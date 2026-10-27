@@ -53,8 +53,8 @@ actually support — label anything that exists only for the showcase.
 1. **Consistency over novelty.** Reach for an existing token/component
    before inventing a look. A near-identical hand-typed hex is a bug.
 2. **Clear information hierarchy.** One card = one concern. Title (`16/700`)
-   → subtitle (`13.5/#8891A6`) → body. Amounts are `tabular-nums` and
-   bold; supporting text is muted.
+   → subtitle (`13.5/#8891A6`) or dense-form helper (`12/#8891A6`) → body.
+   Amounts are `tabular-nums` and bold; supporting text is muted.
 3. **Efficient workflows.** The primary action sits in the card header
    (`headerAction`), not buried in the body. Decisions (Proceed /
    Disapprove) are a single always-visible card at the end of a page.
@@ -148,8 +148,9 @@ in `admin-tokens.ts`; use these exact values rather than a near-miss.
 and secondary both point to it). Weights available: `300 / 400 / 500 /
 600 / 700 / 800`.
 
-Admin screens set sizes/weights inline (they do not use the theme's
-`h1`–`h6` variants). The roles in use:
+Admin screens do not use the theme's `h1`–`h6` variants. Reusable roles
+come from `adminTypographySx`; screen-specific display roles listed below
+may remain local. The roles in use:
 
 | Role | Size | Weight | Colour | Extras |
 | --- | --- | --- | --- | --- |
@@ -158,13 +159,14 @@ Admin screens set sizes/weights inline (they do not use the theme's
 | Showcase section heading | `20` | `800` | `#14172A` | `letterSpacing: -0.01em` |
 | Card title | `16` | `700` | `#14172A` | — |
 | Card / section subtitle | `13.5` | `400` | `#8891A6` | — |
+| Dense form subtitle | `12` | `400` | `#8891A6` | Long, space-saving workflow cards such as Credit Scoring |
 | Body text | `13.5` | `400` | `#3B4256` | `line-height: 1.6` |
 | Field label | `12.5` | `600` | `#3B4256` | required marker `#F04438` |
 | Sub-section label | `12` | `700` | `#8891A6` | uppercase / `0.06em` |
 | Role eyebrow | `13` | `700` | `#3448B0` | uppercase / `0.06em` — the "APPRAISAL OFFICER" / "APPRAISER" / "CI HEAD" label on a personal role workspace (see §10) |
 | Table header | `11` | `700` | `#8891A6` | uppercase / `0.05em` |
 | Badge / pill | `11.5` | `700` | per tone | — |
-| Meta / timestamp | `11`–`11.5` | `400` | `#98A1B3` | — |
+| Meta / timestamp | `11.5` | `400` | `#98A1B3` | — |
 | Dashboard greeting | `15` (line 1) + `30` / `800` (line 2) | — | line 1 `#667085`, line 2 `#14172A` | "Welcome back" + "Hi, {name} 👋" — the dashboard only (§13) |
 | Dashboard stat value | `26` | `800` | `#14172A` | the big number in a `StatCard` — the dashboard only |
 
@@ -174,10 +176,10 @@ MUI spacing unit = `8px`. Values in use:
 
 | Token | Value | Where |
 | --- | --- | --- |
-| Card padding | `p: { xs: 3, md: 4 }` (24 / 32) | `adminCardSx` |
+| Card padding | `p: { xs: 2, md: 2.5 }` (16 / 20) | `adminCardSx` |
 | Tighter card padding | `p: { xs: 2.5, md: 3 }` (20 / 24) | `ApplicationDetailsCard` `collapsible` variant |
-| Card stack gap | `Stack spacing={2.5}` (20) | every review page |
-| Page vertical padding | `py: { xs: 4, md: 6 }` (32 / 48) | `<Container>` |
+| Card stack gap | `Stack spacing={ADMIN_CARD_STACK_SPACING}` = `2` (16) | every review page |
+| Page vertical padding | `adminPageSx` = `py: { xs: 3, md: 5 }` (24 / 40) | `<Container>` |
 | Card radius | `16px` | `adminCardSx` |
 | Button radius | `10px` (primary) / `9px` (`outlinedNavyButtonSx`, `iconButtonBorderedSx`) | tokens |
 | Pill / badge radius | `999px` | `StatusBadge` |
@@ -201,9 +203,9 @@ MUI default breakpoints, **not overridden**: `xs 0` / `sm 600` / `md 900`
 
 ## 5. Layout and Responsive Rules
 
-- **Page shell:** `<Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>`
+- **Page shell:** `<Container maxWidth="lg" sx={adminPageSx}>`
   → `<ApplicationReviewHeader …>` (per-application pages only) →
-  `<Stack spacing={2.5}>` of cards. **Width:** `"lg"` for a multi-card
+  `<Stack spacing={ADMIN_CARD_STACK_SPACING}>` of cards. **Width:** `"lg"` for a multi-card
   review page or a list/queue page; `"md"` for a focused single-column
   detail / form page; `"xl"` only for a two-column split; see §4.6 for the
   full page → tier mapping.
@@ -232,12 +234,38 @@ MUI default breakpoints, **not overridden**: `xs 0` / `sm 600` / `md 900`
 
 ## 6. Component Inventory
 
+### `adminPageSx` + `ADMIN_CARD_STACK_SPACING`
+
+- **Source:** `admin-tokens.ts`
+- **Purpose:** the compact Credit Scoring page rhythm shared by admin
+  workflow, queue, and detail screens.
+- **Values:** `adminPageSx = { py: { xs: 3, md: 5 } }` and
+  `ADMIN_CARD_STACK_SPACING = 2`.
+- **Usage:** `<Container maxWidth="lg" sx={adminPageSx}>` and
+  `<Stack spacing={ADMIN_CARD_STACK_SPACING}>`.
+- Width remains page-specific (`lg`, `md`, `xl`, or full bleed) according
+  to §4.6; these tokens standardize vertical density only.
+
+### `adminTypographySx`
+
+- **Source:** `admin-tokens.ts`
+- **Purpose:** reusable typography roles so pages share the same visual
+  hierarchy without retyping font size, weight, and colour.
+- **Roles:** `pageTitle`, `pageSubtitle`, `cardTitle`, `cardSubtitle`,
+  `denseSubtitle`, `body`, `fieldLabel`, `subSectionLabel`, `tableHeader`,
+  and `meta`.
+- **Usage:** `sx={adminTypographySx.cardTitle}` or spread it before a
+  scoped adjustment such as margin: `sx={{ ...adminTypographySx.cardTitle,
+  mb: 0.5 }}`.
+- **Rule:** `denseSubtitle` is for long space-saving workflow forms;
+  `cardSubtitle` remains the default for normal cards and action panels.
+
 ### `adminCardSx` (token, not a component)
 
 - **Source:** `admin-tokens.ts`
 - **Purpose:** the one white card container for every top-level admin
   section box.
-- **Value:** `p: { xs: 3, md: 4 }`, `borderRadius: '16px'`,
+- **Value:** `p: { xs: 2, md: 2.5 }`, `borderRadius: '16px'`,
   `bgcolor: 'common.white'`, `border: '1px solid #EBEDF3'`,
   `boxShadow: '0 1px 2px rgba(20,23,42,0.04)'`.
 - **Usage:** `<Box sx={adminCardSx}>`. Spread it; add page-specific keys
@@ -751,7 +779,7 @@ from the **real** shared token/component (label anything showcase-only):
 | Screen / component | Exception | Reason | Source | Status |
 | --- | --- | --- | --- | --- |
 | `ConfirmDialog` | Declares a `tone` prop that is destructured (`tone: _tone`) but **never used** — no `renderAction`. Colour comes from `confirmDialogActionToneSx` spread on the caller's `<Button>` instead. | Left from an earlier API idea; fixing it is outside the design-system/doc scope. | `custom-dialog/confirm-dialog.tsx`, `types.ts` | **Permanent (documented, not fixed).** Do not pass `tone`. |
-| `ApplicationDetailsCard` | Uses `p: { xs: 2.5, md: 3 }`, tighter than `adminCardSx`'s `p: { xs: 3, md: 4 }`. | It's a dense summary card; the standard padding felt loose. | `application-details-card.tsx` | Permanent, intentional. |
+| `ApplicationDetailsCard` | Still uses `p: { xs: 2.5, md: 3 }`, slightly roomier than compact `adminCardSx` (`2/2.5`). | The shared compact baseline landed first; this component will be reviewed during its page migration pass. | `application-details-card.tsx` | Temporary. |
 | Initial Credit Checking (split layout) | `<Container maxWidth="xl">` instead of `"lg"`. | Its optional two-column split view needs the extra width; single-column stays `"lg"`. | `initial-credit-checking-view.tsx` | Permanent, scoped to that view. |
 | Reconsideration, Payment detail, Applicant Profile, all `/current` bundle-detail views | `<Container maxWidth="md">` instead of `"lg"`. | Each is one narrow column — a form, a profile, or an approval detail — with no wide table or side-by-side cards. `"lg"` would leave a large empty gutter. | `reconsideration-view.tsx`, `payment-detail-view.tsx`, `applicant-profile-view.tsx`, `*-bundle-view.tsx` | Permanent, intentional (the `md` tier — see §4.6). |
 | Legacy report views (`*-report.tsx`) | Use **zebra striping** (`&:nth-of-type(even): { bgcolor: '#FAFBFD' }`) — the §6 "no zebra" rule does not apply. | These are read-only print-style tables that mirror the source PGFC spreadsheets (Financial Statement, Financial Highlights, Bank Loan, Cash Flow reports); zebra rows match the reference document. The no-zebra rule is for **interactive data tables** (Application List, bureau results, queues). | `financial-statement-report.tsx`, `financial-highlights-report.tsx`, `bank-loan-report.tsx`, `cash-flow-statement-card.tsx` (report body) | Permanent, intentional. |

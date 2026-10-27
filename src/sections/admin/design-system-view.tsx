@@ -27,6 +27,9 @@ import {
   StatusBadge,
   AiReviewCard,
   adminCardSx,
+  adminPageSx,
+  adminTypographySx,
+  ADMIN_CARD_STACK_SPACING,
   AI_REVIEW_RISK_STYLES,
   outlinedNavyButtonSx,
   iconButtonBorderedSx,
@@ -80,23 +83,25 @@ const STRUCTURAL_HEX: { hex: string; role: string }[] = [
 ];
 
 const TYPE_ROLES: { label: string; spec: string; sx: object }[] = [
-  { label: 'Page title', spec: '30 / 800 / #14172A', sx: { fontSize: 30, fontWeight: 800, color: '#14172A', letterSpacing: '-0.02em' } },
+  { label: 'Page title', spec: '30 / 800 / #14172A', sx: adminTypographySx.pageTitle },
   { label: 'Showcase section heading', spec: '20 / 800 / #14172A', sx: { fontSize: 20, fontWeight: 800, color: '#14172A', letterSpacing: '-0.01em' } },
-  { label: 'Card title', spec: '16 / 700 / #14172A', sx: { fontSize: 16, fontWeight: 700, color: '#14172A' } },
-  { label: 'Card / section subtitle', spec: '13.5 / 400 / #8891A6', sx: { fontSize: 13.5, color: '#8891A6' } },
-  { label: 'Body text', spec: '13.5 / 400 / #3B4256 / lh 1.6', sx: { fontSize: 13.5, color: '#3B4256', lineHeight: 1.6 } },
-  { label: 'Field label', spec: '12.5 / 600 / #3B4256', sx: { fontSize: 12.5, fontWeight: 600, color: '#3B4256' } },
-  { label: 'Sub-section label', spec: '12 / 700 / #8891A6 / uppercase', sx: { fontSize: 12, fontWeight: 700, color: '#8891A6', textTransform: 'uppercase', letterSpacing: '0.06em' } },
-  { label: 'Table header', spec: '11 / 700 / #8891A6 / uppercase', sx: { fontSize: 11, fontWeight: 700, color: '#8891A6', textTransform: 'uppercase', letterSpacing: '0.05em' } },
+  { label: 'Page subtitle', spec: '14 / 400 / #667085', sx: adminTypographySx.pageSubtitle },
+  { label: 'Card title', spec: '16 / 700 / #14172A', sx: adminTypographySx.cardTitle },
+  { label: 'Card / section subtitle', spec: '13.5 / 400 / #8891A6', sx: adminTypographySx.cardSubtitle },
+  { label: 'Dense form subtitle', spec: '12 / 400 / #8891A6', sx: adminTypographySx.denseSubtitle },
+  { label: 'Body text', spec: '13.5 / 400 / #3B4256 / lh 1.6', sx: adminTypographySx.body },
+  { label: 'Field label', spec: '12.5 / 600 / #3B4256', sx: adminTypographySx.fieldLabel },
+  { label: 'Sub-section label', spec: '12 / 700 / #8891A6 / uppercase', sx: adminTypographySx.subSectionLabel },
+  { label: 'Table header', spec: '11 / 700 / #8891A6 / uppercase', sx: adminTypographySx.tableHeader },
   { label: 'Badge / pill', spec: '11.5 / 700', sx: { fontSize: 11.5, fontWeight: 700, color: '#5A6273' } },
-  { label: 'Meta / timestamp', spec: '11 / 400 / #98A1B3', sx: { fontSize: 11, color: '#98A1B3' } },
+  { label: 'Meta / timestamp', spec: '11.5 / 400 / #98A1B3', sx: adminTypographySx.meta },
 ];
 
 const SPACING_SCALE: { token: string; px: number }[] = [
   { token: 'spacing={1}', px: 8 },
   { token: 'spacing={1.5}', px: 12 },
-  { token: 'spacing={2}', px: 16 },
-  { token: 'spacing={2.5}  (card stack)', px: 20 },
+  { token: 'spacing={2}  (card stack)', px: 16 },
+  { token: 'spacing={2.5}', px: 20 },
   { token: 'spacing={3}', px: 24 },
   { token: 'spacing={4}', px: 32 },
 ];
@@ -114,7 +119,9 @@ const SAMPLE_TABLE_ROWS = [
 ];
 
 const SOURCE_MAP: { component: string; source: string; token: string; doc: string; screens: string }[] = [
+  { component: 'Admin page shell', source: 'components/admin-ui/admin-tokens.ts', token: 'adminPageSx + ADMIN_CARD_STACK_SPACING', doc: '220, 225', screens: 'every admin page' },
   { component: 'adminCardSx', source: 'components/admin-ui/admin-tokens.ts', token: '—', doc: '220, 225', screens: 'every admin card' },
+  { component: 'Admin typography roles', source: 'components/admin-ui/admin-tokens.ts', token: 'adminTypographySx', doc: '220, 225', screens: 'every admin page' },
   { component: 'CollapsibleSection', source: 'components/collapsible-section/', token: 'adminCardSx', doc: '090, 100, 120, 225', screens: 'Document Checklist, FE cards, Bureau Reports' },
   { component: 'StatusBadge', source: 'components/admin-ui/status-badge.tsx', token: 'TONE_COLORS', doc: '220, 225', screens: 'Application List, every review header' },
   { component: 'ConfirmDialog', source: 'components/custom-dialog/', token: 'confirmDialogActionToneSx', doc: '100, 110, 120, 130, 160, 190, 210, 225', screens: 'every Proceed/Disapprove, every delete' },
@@ -124,7 +131,7 @@ const SOURCE_MAP: { component: string; source: string; token: string; doc: strin
 
 const KNOWN_EXCEPTIONS: string[] = [
   'ConfirmDialog declares a `tone` prop that is never used — colour comes from the `confirmDialogActionToneSx` spread instead. Do not pass `tone`. (Documented, not fixed.)',
-  'ApplicationDetailsCard uses tighter padding (p {xs:2.5, md:3}) than adminCardSx.',
+  'ApplicationDetailsCard still uses p {xs:2.5, md:3}, slightly roomier than compact adminCardSx, pending its page migration pass.',
   'Initial Credit Checking split layout uses maxWidth="xl" instead of "lg".',
   'Field / CurrencyField / ReportFileDropzone / empty-state / admin table / FactChip are inline patterns re-declared per file — pending component extraction.',
   'Primary navy button style is hand-repeated (no primaryNavyButtonSx token yet).',
@@ -261,7 +268,7 @@ export function DesignSystemView() {
   const [demoAmount, setDemoAmount] = useState('');
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
+    <Container maxWidth="lg" sx={adminPageSx}>
       {/* Overview -------------------------------------------------- */}
       <Stack spacing={1} sx={{ mb: 4 }}>
         <Typography sx={{ fontSize: 30, fontWeight: 800, color: '#14172A', letterSpacing: '-0.02em' }}>
@@ -285,7 +292,7 @@ export function DesignSystemView() {
         </Typography>
       </Stack>
 
-      <Stack spacing={4}>
+      <Stack spacing={ADMIN_CARD_STACK_SPACING}>
         {/* Design principles ------------------------------------- */}
         <SectionCard title="Design principles" subtitle="docs/225 §3.">
           <Box

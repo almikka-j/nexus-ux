@@ -38,7 +38,15 @@ pill/chip across the admin app.
 shadow) was hand-copied onto every top-level section box** (Document
 Checklist, CI Fee, AI Summary, etc.), drifting slightly between screens.
 Fixed by `adminCardSx` — one shared `sx` object every admin page's
-top-level cards spread in.
+top-level cards spread in. Its compact `p: { xs: 2, md: 2.5 }` rhythm is
+the Credit Scoring density adopted as the admin baseline.
+
+**Finding: page shells, card-stack gaps, and typography roles still drifted
+even after cards shared a shell.** Fixed by `adminPageSx`
+(`py: { xs: 3, md: 5 }`), `ADMIN_CARD_STACK_SPACING` (`2`), and
+`adminTypographySx`. The typography token keeps large page/report titles
+intact while standardizing card titles, dense helper copy, body text,
+field labels, table headers, and metadata.
 
 **Finding: the outlined navy "View / Request / secondary" button was the
 single most duplicated button style in the app**, each instance

@@ -36,6 +36,20 @@ function renderDesignSystemView() {
       StatusBadge: 'StatusBadge',
       AiReviewCard: 'AiReviewCard',
       adminCardSx: {},
+      adminPageSx: { marker: 'compact-page' },
+      ADMIN_CARD_STACK_SPACING: 2,
+      adminTypographySx: {
+        pageTitle: {},
+        pageSubtitle: {},
+        cardTitle: {},
+        cardSubtitle: {},
+        denseSubtitle: {},
+        body: {},
+        fieldLabel: {},
+        subSectionLabel: {},
+        tableHeader: {},
+        meta: {},
+      },
       AI_REVIEW_RISK_STYLES: { watch: {} },
       outlinedNavyButtonSx: {},
       iconButtonBorderedSx: {},
@@ -64,6 +78,12 @@ function findAll(node, predicate) {
   if (!node || typeof node !== 'object') return [];
   return [...(predicate(node) ? [node] : []), ...findAll(node.props?.children, predicate)];
 }
+
+test('design-system page demonstrates the shared compact page and card-stack tokens', () => {
+  const tree = renderDesignSystemView();
+  assert.equal(tree.props.sx.marker, 'compact-page');
+  assert.equal(tree.props.children[1].props.spacing, 2);
+});
 
 test('card header showcase separates the example card and guidance callout by 16px', () => {
   const tree = renderDesignSystemView();

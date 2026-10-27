@@ -17,14 +17,78 @@ export const TONE_COLORS: Record<SemanticTone, { bg: string; text: string; borde
   info: { bg: '#EEF1FE', text: '#3448B0', border: '#D6DCFA', solid: '#1C2A6E', solidHover: '#14205A' },
 };
 
+// Compact page shell and card rhythm established by Credit Scoring. Pages
+// migrate to these shared values instead of retyping their own padding.
+export const adminPageSx = {
+  py: { xs: 3, md: 5 },
+} as const;
+
+export const ADMIN_CARD_STACK_SPACING = 2;
+
 // Standard white card container shared by every top-level section box
 // across the admin app (Document Checklist, CI Fee, AI Summary, etc.).
 export const adminCardSx = {
-  p: { xs: 3, md: 4 },
+  p: { xs: 2, md: 2.5 },
   borderRadius: '16px',
   bgcolor: 'common.white',
   border: '1px solid #EBEDF3',
   boxShadow: '0 1px 2px rgba(20,23,42,0.04)',
+} as const;
+
+// Reusable typography roles for admin pages. Large page/report titles retain
+// their own hierarchy; dense form cards use denseSubtitle for helper copy.
+export const adminTypographySx = {
+  pageTitle: {
+    fontSize: 30,
+    fontWeight: 800,
+    color: '#14172A',
+    letterSpacing: '-0.02em',
+  },
+  pageSubtitle: {
+    fontSize: 14,
+    color: '#667085',
+  },
+  cardTitle: {
+    fontSize: 16,
+    fontWeight: 700,
+    color: '#14172A',
+  },
+  cardSubtitle: {
+    fontSize: 13.5,
+    color: '#8891A6',
+  },
+  denseSubtitle: {
+    fontSize: 12,
+    color: '#8891A6',
+  },
+  body: {
+    fontSize: 13.5,
+    color: '#3B4256',
+    lineHeight: 1.6,
+  },
+  fieldLabel: {
+    fontSize: 12.5,
+    fontWeight: 600,
+    color: '#3B4256',
+  },
+  subSectionLabel: {
+    fontSize: 12,
+    fontWeight: 700,
+    color: '#8891A6',
+    textTransform: 'uppercase',
+    letterSpacing: '0.06em',
+  },
+  tableHeader: {
+    fontSize: 11,
+    fontWeight: 700,
+    color: '#8891A6',
+    textTransform: 'uppercase',
+    letterSpacing: '0.05em',
+  },
+  meta: {
+    fontSize: 11.5,
+    color: '#98A1B3',
+  },
 } as const;
 
 // Outlined navy "View / Request / secondary" button, the app's most
