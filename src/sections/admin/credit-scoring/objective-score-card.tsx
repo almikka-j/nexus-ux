@@ -46,7 +46,7 @@ export function ObjectiveScoreCard({ draft, computed, disabled, onChange }: Prop
                 title={factor.label}
                 titleFontSize={13.5}
                 expanded={expanded}
-                onToggle={() => setActiveFactor(expanded ? ('' as CreditScoringFactorId) : factor.id)}
+                onToggle={() => setActiveFactor(factor.id)}
                 subtitle={`Weight ${factor.weight} • ${result.score.toFixed(2)} / ${result.weight}`}
                 badge={<StatusBadge tone={result.status === 'clear' ? 'success' : result.status === 'hold' ? 'warning' : 'neutral'} label={result.status === 'na' ? 'N/A' : result.status.toUpperCase()} />}
               >

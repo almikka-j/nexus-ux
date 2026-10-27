@@ -1755,8 +1755,7 @@ export type CashFlowStatement = {
   savedAt: string | null;
   // Financial Evaluation's own Proceed/Disapprove decision — same shape as
   // creditInvestigation.decision/decisionReason. Proceed routes to Credit
-  // Scoring (paths.admin.creditScoring, currently a "coming soon" stub, same
-  // as Appraisal's own Passed branch); Disapprove routes back to
+  // Scoring (paths.admin.creditScoring); Disapprove routes back to
   // Reconsideration with a required reason, same destination every other
   // disapprove path in this pipeline uses.
   decision: CreditCheckDecision;

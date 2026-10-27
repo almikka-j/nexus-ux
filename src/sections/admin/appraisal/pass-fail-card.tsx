@@ -23,7 +23,7 @@ import { adminCardSx, outlinedNavyButtonSx } from 'src/components/admin-ui';
 // (`headApprovalStatus === 'approved'`, decided entirely on the
 // "Appraisal - Report Approval" page now — this card's parent view
 // doesn't render any Head Approval UI of its own). Pass routes forward
-// to the Credit Scoring stub, which is effectively where this
+// to the Credit Scoring scorecard, which is effectively where this
 // appraisal's own page ends — Pass is the terminal action; Fail requires
 // a typed reason and calls `onFailed` so the parent view swaps to a
 // terminal outcome screen instead — this app has no automated

@@ -44,8 +44,8 @@ import { FINANCIAL_EVALUATION_DOC_META } from './financial-evaluation-docs';
 // read-only, so any outstanding item can only ever produce 'watch', not
 // 'high'; the Cash Flow Statement (cash-flow-statement-card.tsx); and a
 // Proceed/Disapprove decision, same shape as Credit Investigation's —
-// Proceed routes to Credit Scoring (paths.admin.creditScoring, currently a
-// "coming soon" stub, same as Appraisal's own Passed branch), Disapprove
+// Proceed routes to the editable Credit Scoring scorecard
+// (paths.admin.creditScoring); Disapprove
 // routes back to Reconsideration with a required typed reason. No
 // fee/report flow — this page has no fee concept of its own.
 // ----------------------------------------------------------------------

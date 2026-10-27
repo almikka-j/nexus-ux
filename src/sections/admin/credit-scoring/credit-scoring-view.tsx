@@ -31,6 +31,7 @@ export function CreditScoringView() {
   const { signUpData, application } = useRegistration();
   const {
     review,
+    bureauResultRows,
     hydrated,
     setCreditScoringProfile,
     setCreditScoringRedFlag,
@@ -58,6 +59,28 @@ export function CreditScoringView() {
     desiredLoanAmount: Number(application.financialInfo?.desiredLoanAmount || 0) || undefined,
     proposedLoanAmount: Number(review.callReport.proposedLoanAmount || 0) || null,
     evaluationDate: new Date().toISOString().slice(0, 10),
+    bureau: {
+      allReportsUploaded: [
+        review.cibiForm.reportFiles,
+        review.loandexFiles,
+        review.cicFiles,
+        review.cmapFiles,
+        review.nfisBapFiles,
+      ].every((files) => files.length > 0),
+      hasAdverseFinding: review.creditChecking.bureauFindingStatus === 'negative',
+      cmapUploaded: review.cmapFiles.length > 0,
+      cmapStatuses: bureauResultRows.cmapCases.map((row) => row.status),
+      pgfcPaymentStatuses: bureauResultRows.pgfcExposureRecords.map((row) => row.paymentStatus),
+      pgfcExposure: bureauResultRows.pgfcExposureRecords.reduce(
+        (total, row) => total + (Number(String(row.principalBalance).replace(/[^0-9.-]/g, '')) || 0),
+        0
+      ),
+    },
+    bankStatements: review.bankStatements.map((statement) => ({
+      statementFileName: statement.statementFileName,
+      monthFrom: statement.monthFrom,
+      monthTo: statement.monthTo,
+    })),
   });
 
   useEffect(() => {
