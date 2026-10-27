@@ -63,6 +63,7 @@ test('page renders CreditScoringView and pending state is read-only', () => {
   assert.match(view, /approvalStatus === 'pending-approval'/);
   assert.match(view, /Set for Approval/);
   assert.match(view, /Submitted for approval/);
+  assert.match(view, /ApplicationReviewHeader[^>]*hideApplicationCard/);
 });
 
 test('scorecard uses a CI-style side section navigator and unnumbered card headers', () => {

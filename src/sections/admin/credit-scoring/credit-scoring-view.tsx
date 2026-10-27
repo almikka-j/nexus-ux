@@ -118,7 +118,11 @@ export function CreditScoringView() {
 
   return (
     <Container maxWidth="lg" sx={{ py: { xs: 3, md: 5 } }}>
-      <ApplicationReviewHeader step={readOnly ? 'Submitted for approval' : 'Credit Scoring'} reviewStep="creditScoring" />
+      <ApplicationReviewHeader
+        step={readOnly ? 'Submitted for approval' : 'Credit Scoring'}
+        reviewStep="creditScoring"
+        hideApplicationCard
+      />
       <Stack spacing={2}>
         {readOnly && <Alert severity="info" icon={<Iconify icon="solar:lock-keyhole-bold-duotone" />}>Submitted for approval{draft.submittedAt ? ` on ${new Date(draft.submittedAt).toLocaleString()}` : ''}. The submitted scorecard is locked.</Alert>}
         <ApplicationDetailsCard collapsible showCreditCheckingResultAction showCallReportAction />
