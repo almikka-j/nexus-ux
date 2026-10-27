@@ -1,7 +1,7 @@
 # Credit Scoring and For-Approval Queue — Design
 
 **Date:** 2026-10-27  
-**Status:** Draft, pending user approval  
+**Status:** Approved for implementation
 **Reference:** `screencapture-nexus-api-staging-pgfinance-ph-acp-credit-scoring-scorecard-page-2026-10-27-16_18_01.png`  
 **Existing patterns:** `ApplicationListView`, `ApplicationReviewHeader`, `ApplicationDetailsCard`, Credit Investigation report preview, and the Request approval queues.
 
