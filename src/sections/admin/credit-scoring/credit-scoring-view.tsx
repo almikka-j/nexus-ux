@@ -146,13 +146,16 @@ export function CreditScoringView() {
 
             {!readOnly && <Box sx={{ ...adminCardSx, p: { xs: 2, md: 2.5 } }}>
               {validationMessage && <Alert severity="warning" sx={{ mb: 1.5 }}>{validationMessage}</Alert>}
-              <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} justifyContent="space-between" gap={1.5}>
-                <Box><Typography sx={{ fontSize: 13.5, fontWeight: 700, color: '#14172A' }}>Draft actions</Typography><Typography sx={{ fontSize: 12, color: '#8891A6' }}>Edits persist automatically in this prototype. Save All confirms the current draft.</Typography></Box>
-                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-                  <Button variant="outlined" onClick={handleReload} sx={outlinedNavyButtonSx}>Reload from Source</Button>
-                  <Button variant="outlined" onClick={() => setSavedOpen(true)} sx={outlinedNavyButtonSx}>Save All</Button>
-                  <Button variant="contained" onClick={handleSubmit} startIcon={<Iconify icon="solar:send-square-bold" />} sx={{ bgcolor: '#1C2A6E', borderRadius: '10px', textTransform: 'none', '&:hover': { bgcolor: '#16225D' } }}>Set for Approval</Button>
-                </Stack>
+              <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
+                Draft actions
+              </Typography>
+              <Typography sx={{ fontSize: 13.5, color: '#8891A6', mb: 2.5 }}>
+                Edits persist automatically in this prototype. Save All confirms the current draft.
+              </Typography>
+              <Stack direction="row" spacing={1.5} flexWrap="wrap" rowGap={1.5}>
+                <Button variant="contained" onClick={handleSubmit} startIcon={<Iconify icon="solar:check-circle-bold" width={18} />} sx={{ bgcolor: '#12B76A', borderRadius: '10px', px: 2.5, '&:hover': { bgcolor: '#0C8A4F' } }}>Set for Approval</Button>
+                <Button variant="outlined" onClick={handleReload} sx={{ ...outlinedNavyButtonSx, px: 2.5 }}>Reload from Source</Button>
+                <Button variant="outlined" onClick={() => setSavedOpen(true)} sx={{ ...outlinedNavyButtonSx, px: 2.5 }}>Save All</Button>
               </Stack>
             </Box>}
           </Stack>

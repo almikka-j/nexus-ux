@@ -66,6 +66,19 @@ test('page renders CreditScoringView and pending state is read-only', () => {
   assert.match(view, /ApplicationReviewHeader[^>]*hideApplicationCard/);
 });
 
+test('draft action card follows the shared workflow action hierarchy', () => {
+  const view = read(`${base}credit-scoring-view.tsx`);
+  const titleIndex = view.indexOf('Draft actions');
+  const actions = view.slice(view.lastIndexOf('{!readOnly', titleIndex), view.indexOf('</Box>}', titleIndex));
+  assert.match(actions, /fontSize: 16/);
+  assert.match(actions, /fontSize: 13\.5/);
+  assert.match(actions, /direction="row" spacing=\{1\.5\} flexWrap="wrap" rowGap=\{1\.5\}/);
+  assert.match(actions, /bgcolor: '#12B76A'/);
+  assert.match(actions, /'&:hover': \{ bgcolor: '#0C8A4F' \}/);
+  assert.ok(actions.indexOf('onClick={handleSubmit}') < actions.indexOf('onClick={handleReload}'));
+  assert.ok(actions.indexOf('onClick={handleReload}') < actions.indexOf('onClick={() => setSavedOpen(true)}'));
+});
+
 test('scorecard uses a CI-style side section navigator and unnumbered card headers', () => {
   const view = read(`${base}credit-scoring-view.tsx`);
   const nav = read(`${base}credit-scoring-section-nav.tsx`);
