@@ -62,6 +62,7 @@ export const applicationItems = [
 export const approvalItems = [
   { title: 'Fee Approvals', step: null, path: paths.admin.feeApprovals },
   { title: 'Report Approvals', step: null, path: paths.admin.reportApprovals },
+  { title: 'Credit Scoring Approvals', step: null, path: paths.admin.creditScoringApprovals },
   { title: 'Appraiser', step: null, path: paths.admin.appraisalAppraiser },
   { title: 'Appraisal - Request', step: null, path: paths.admin.appraisalRequest },
   { title: 'Payment Verification', step: null, path: paths.admin.payment },

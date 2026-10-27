@@ -108,6 +108,8 @@ export const paths = {
     // of the two report types the detail page shows is meaningful.
     reportApprovals: '/admin/report-approvals',
     reportApprovalsDetail: (kind: 'call-report' | 'appraisal') => `/admin/report-approvals/${kind}`,
+    creditScoringApprovals: '/admin/credit-scoring-approvals',
+    creditScoringApprovalDetail: () => '/admin/credit-scoring-approvals/current',
     // A single unified queue of every approved CI Fee / Appraisal Fee
     // request awaiting payment — see docs/210-request-payments.md.
     payment: '/admin/payment',
