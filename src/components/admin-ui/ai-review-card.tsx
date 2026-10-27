@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import type { SxProps, Theme } from '@mui/material/styles';
 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
@@ -66,6 +67,9 @@ type AiReviewCardProps = {
 
   /** Extra content rendered inside the card, below the AI blocks. */
   footer?: ReactNode;
+
+  /** Optional page-scoped shell override while admin screens migrate density. */
+  sx?: SxProps<Theme>;
 };
 
 function ControlStatement() {
@@ -98,19 +102,23 @@ export function AiReviewCard({
   recommendation,
   showControlStatement = true,
   footer,
+  sx,
 }: AiReviewCardProps) {
   const collapsibleProps =
     expanded === undefined ? {} : { expanded, onToggle };
 
   return (
     <Box
-      sx={{
-        p: { xs: 3, md: 4 },
-        borderRadius: '16px',
-        bgcolor: 'common.white',
-        border: '1px solid #EBEDF3',
-        boxShadow: '0 1px 2px rgba(20,23,42,0.04)',
-      }}
+      sx={[
+        {
+          p: { xs: 3, md: 4 },
+          borderRadius: '16px',
+          bgcolor: 'common.white',
+          border: '1px solid #EBEDF3',
+          boxShadow: '0 1px 2px rgba(20,23,42,0.04)',
+        },
+        ...(Array.isArray(sx) ? sx : [sx]),
+      ]}
     >
       <CollapsibleSection icon={icon} title={title} subtitle={subtitle} {...collapsibleProps}>
         <Stack spacing={2}>

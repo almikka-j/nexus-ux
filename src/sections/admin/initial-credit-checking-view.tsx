@@ -23,7 +23,14 @@ import { Iconify } from 'src/components/iconify';
 import { fileToDataUrl } from 'src/utils/file-to-data-url';
 import { ConfirmDialog } from 'src/components/custom-dialog';
 import { FileThumbnail } from 'src/components/file-thumbnail';
-import { AiReviewCard, adminCardSx, outlinedNavyButtonSx } from 'src/components/admin-ui';
+import {
+  AiReviewCard,
+  adminCardSx,
+  adminPageSx,
+  adminTypographySx,
+  ADMIN_CARD_STACK_SPACING,
+  outlinedNavyButtonSx,
+} from 'src/components/admin-ui';
 
 import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
 
@@ -89,7 +96,7 @@ function JustificationDropzone({
       {value ? (
         <>
           <FileThumbnail file={value} sx={{ width: 28, height: 28 }} />
-          <Typography noWrap sx={{ fontSize: 12.5, fontWeight: 600, color: '#344054', flex: 1, minWidth: 0 }}>
+          <Typography noWrap sx={{ ...adminTypographySx.fieldLabel, color: '#344054', flex: 1, minWidth: 0 }}>
             {value.name}
           </Typography>
           <IconButton size="small" onClick={() => onChange(null)}>
@@ -99,7 +106,7 @@ function JustificationDropzone({
       ) : (
         <>
           <Iconify icon="solar:upload-minimalistic-bold-duotone" width={18} sx={{ color: '#1C2A6E' }} />
-          <Typography sx={{ fontSize: 12.5, fontWeight: 600, color: '#1C2A6E' }}>
+          <Typography sx={{ ...adminTypographySx.fieldLabel, color: '#1C2A6E' }}>
             Choose a file — supporting document
           </Typography>
         </>
@@ -467,14 +474,14 @@ export function InitialCreditCheckingView() {
   };
 
   const rightColumnCards = (
-    <Stack spacing={2.5}>
+    <Stack spacing={ADMIN_CARD_STACK_SPACING}>
         <BureauReportsCard />
 
         <Box sx={adminCardSx}>
           <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2} sx={{ mb: 0.5 }}>
             <Stack direction="row" alignItems="center" spacing={1}>
               <Iconify icon="solar:notes-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
-              <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }}>
+              <Typography sx={adminTypographySx.cardTitle}>
                 Officer notes
               </Typography>
             </Stack>
@@ -488,12 +495,13 @@ export function InitialCreditCheckingView() {
               View all officer notes
             </Button>
           </Stack>
-          <Typography sx={{ fontSize: 13.5, color: '#8891A6', mb: 2 }}>
+          <Typography sx={{ ...adminTypographySx.cardSubtitle, mb: 2 }}>
             Add observations about this application. These notes carry forward to Call Report
             and Reconsideration as read-only context.
           </Typography>
           <TextField
             fullWidth
+            size="small"
             multiline
             minRows={3}
             placeholder="e.g. Borrower's stated employer could not be verified by phone…"
@@ -515,6 +523,7 @@ export function InitialCreditCheckingView() {
         </Box>
 
         <AiReviewCard
+          sx={adminCardSx}
           expanded={aiReviewExpanded}
           onToggle={() => setAiReviewExpanded((prev) => !prev)}
           subtitle={
@@ -534,7 +543,7 @@ export function InitialCreditCheckingView() {
               >
                 <Stack direction="row" spacing={1} alignItems="center">
                   <Iconify icon="solar:document-text-bold-duotone" width={18} sx={{ color: '#5A6273' }} />
-                  <Typography sx={{ fontSize: 13, color: '#5A6273' }}>
+                  <Typography sx={{ ...adminTypographySx.denseSubtitle, color: '#5A6273' }}>
                     View the full formatted report generated from everything above.
                   </Typography>
                 </Stack>
@@ -552,10 +561,10 @@ export function InitialCreditCheckingView() {
         />
 
         <Box sx={adminCardSx}>
-          <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
+          <Typography sx={{ ...adminTypographySx.cardTitle, mb: 0.5 }}>
             Approved?
           </Typography>
-          <Typography sx={{ fontSize: 13.5, color: '#8891A6', mb: 2.5 }}>
+          <Typography sx={{ ...adminTypographySx.cardSubtitle, mb: 2 }}>
             Based on the AI review above, decide whether this application proceeds. Bureau
             reports are supporting evidence, not required to make a decision.
           </Typography>
@@ -604,7 +613,7 @@ export function InitialCreditCheckingView() {
   );
 
   return (
-    <Container maxWidth={isSplitLayout ? 'xl' : 'lg'} sx={{ py: { xs: 4, md: 6 } }}>
+    <Container maxWidth={isSplitLayout ? 'xl' : 'lg'} sx={adminPageSx}>
       <ApplicationReviewHeader
         step="Step 1 · Initial Credit Checking"
         reviewStep="creditChecking"
@@ -612,14 +621,18 @@ export function InitialCreditCheckingView() {
       />
 
       {isSplitLayout ? (
-        <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5} alignItems="flex-start">
+        <Stack
+          direction={{ xs: 'column', md: 'row' }}
+          spacing={ADMIN_CARD_STACK_SPACING}
+          alignItems="flex-start"
+        >
           <Box sx={{ width: { xs: 1, md: 440 }, flexShrink: 0, position: { md: 'sticky' }, top: { md: 24 } }}>
             <ApplicationDetailsCard />
           </Box>
           <Box sx={{ flex: 1, minWidth: 0, width: 1 }}>{rightColumnCards}</Box>
         </Stack>
       ) : (
-        <Stack spacing={2.5}>
+        <Stack spacing={ADMIN_CARD_STACK_SPACING}>
           <ApplicationDetailsCard />
           {rightColumnCards}
         </Stack>
@@ -680,7 +693,7 @@ export function InitialCreditCheckingView() {
         content={
           <Stack spacing={2} sx={{ mt: 1 }}>
             <Box>
-              <Typography sx={{ fontSize: 12.5, fontWeight: 600, color: '#3B4256', mb: 0.75 }}>
+              <Typography sx={{ ...adminTypographySx.fieldLabel, mb: 0.75 }}>
                 Supporting document (optional)
               </Typography>
               <JustificationDropzone value={justificationFile} onChange={setJustificationFile} />
