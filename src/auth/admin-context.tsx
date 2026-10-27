@@ -10,6 +10,27 @@ import {
 } from 'src/auth/financial-statement-details';
 import type { RequirementDocStatus } from 'src/sections/admin/requirement-checklist-docs';
 import { REQUIREMENT_DOC_META, APPRAISAL_DOC_META } from 'src/sections/admin/requirement-checklist-docs';
+import { buildSampleCreditScoring } from 'src/sections/admin/credit-scoring/sample-credit-scoring';
+import {
+  createInitialCreditScoring,
+  hydrateCreditScoring,
+  patchCreditScoringCriterion,
+  patchCreditScoringFinalAssessment,
+  patchCreditScoringOverlay,
+  patchCreditScoringProfile,
+  patchCreditScoringRedFlag,
+  submitCreditScoringDraft,
+} from 'src/sections/admin/credit-scoring/credit-scoring-state';
+import type {
+  CreditScoringCriterionEntry,
+  CreditScoringCriterionId,
+  CreditScoringDraft,
+  CreditScoringFinalAssessment,
+  CreditScoringOverlayAnswer,
+  CreditScoringProfile,
+  CreditScoringRedFlagAnswer,
+  CreditScoringReportSnapshot,
+} from 'src/sections/admin/credit-scoring/credit-scoring-types';
 
 // ----------------------------------------------------------------------
 
@@ -1953,6 +1974,7 @@ export type ApplicationReview = {
   financialHighlights: FinancialHighlights;
   financialHighlightsRemarks: string; // Tiptap HTML
   additionalFinancialFiles: AdditionalFinancialFile[];
+  creditScoring: CreditScoringDraft;
   stepTimestamps: StepTimestamps;
 };
 
@@ -2098,6 +2120,15 @@ type AdminContextValue = AdminState & {
   addAdditionalFinancialFiles: (files: Array<{ fileName: string; fileData: string }>) => void;
   updateAdditionalFinancialFile: (id: string, data: Partial<Pick<AdditionalFinancialFile, 'remarks'>>) => void;
   removeAdditionalFinancialFile: (id: string) => void;
+  setCreditScoringProfile: (data: Partial<CreditScoringProfile>) => void;
+  setCreditScoringRedFlag: (id: string, data: Partial<Omit<CreditScoringRedFlagAnswer, 'id'>>) => void;
+  setCreditScoringCriterion: (id: CreditScoringCriterionId, data: Partial<CreditScoringCriterionEntry>) => void;
+  setCreditScoringOverlay: (id: string, data: Partial<Omit<CreditScoringOverlayAnswer, 'id'>>) => void;
+  setCreditScoringFinalAssessment: (data: Partial<CreditScoringFinalAssessment>) => void;
+  reloadCreditScoringFromSource: (draft: CreditScoringDraft) => void;
+  fillCreditScoringSample: () => void;
+  clearCreditScoringSample: () => void;
+  submitCreditScoringForApproval: (snapshot: CreditScoringReportSnapshot) => void;
   createAppraisalReportBundle: (
     tctGroupIds: string[],
     appraiserType: AppraiserType,
@@ -3502,6 +3533,7 @@ function createInitialReview(): ApplicationReview {
     financialHighlights: createInitialFinancialHighlights(),
     financialHighlightsRemarks: '',
     additionalFinancialFiles: [],
+    creditScoring: createInitialCreditScoring(),
     stepTimestamps: {},
   };
 }
@@ -3791,6 +3823,7 @@ function readStoredState(): AdminState {
               remarks: file.remarks ?? file.note ?? '',
             }))
           : [],
+        creditScoring: hydrateCreditScoring(storedReview.creditScoring),
       },
     };
   } catch {
@@ -4502,6 +4535,75 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             additionalFinancialFiles: prev.review.additionalFinancialFiles.filter(
               (file) => file.id !== id
             ),
+          },
+        })),
+      setCreditScoringProfile: (data) =>
+        setState((prev) => ({
+          ...prev,
+          review: {
+            ...prev.review,
+            creditScoring: patchCreditScoringProfile(prev.review.creditScoring, data),
+          },
+        })),
+      setCreditScoringRedFlag: (id, data) =>
+        setState((prev) => ({
+          ...prev,
+          review: {
+            ...prev.review,
+            creditScoring: patchCreditScoringRedFlag(prev.review.creditScoring, id, data),
+          },
+        })),
+      setCreditScoringCriterion: (id, data) =>
+        setState((prev) => ({
+          ...prev,
+          review: {
+            ...prev.review,
+            creditScoring: patchCreditScoringCriterion(prev.review.creditScoring, id, data),
+          },
+        })),
+      setCreditScoringOverlay: (id, data) =>
+        setState((prev) => ({
+          ...prev,
+          review: {
+            ...prev.review,
+            creditScoring: patchCreditScoringOverlay(prev.review.creditScoring, id, data),
+          },
+        })),
+      setCreditScoringFinalAssessment: (data) =>
+        setState((prev) => ({
+          ...prev,
+          review: {
+            ...prev.review,
+            creditScoring: patchCreditScoringFinalAssessment(prev.review.creditScoring, data),
+          },
+        })),
+      reloadCreditScoringFromSource: (draft) =>
+        setState((prev) => {
+          if (prev.review.creditScoring.approvalStatus !== 'not-submitted') return prev;
+          return { ...prev, review: { ...prev.review, creditScoring: hydrateCreditScoring(draft) } };
+        }),
+      fillCreditScoringSample: () =>
+        setState((prev) => {
+          if (prev.review.creditScoring.approvalStatus !== 'not-submitted') return prev;
+          return {
+            ...prev,
+            review: {
+              ...prev.review,
+              creditScoring: buildSampleCreditScoring(prev.review.creditScoring),
+            },
+          };
+        }),
+      clearCreditScoringSample: () =>
+        setState((prev) => {
+          if (prev.review.creditScoring.approvalStatus !== 'not-submitted') return prev;
+          return { ...prev, review: { ...prev.review, creditScoring: createInitialCreditScoring() } };
+        }),
+      submitCreditScoringForApproval: (snapshot) =>
+        setState((prev) => ({
+          ...prev,
+          review: {
+            ...prev.review,
+            creditScoring: submitCreditScoringDraft(prev.review.creditScoring, snapshot),
           },
         })),
       createAppraisalReportBundle: (tctGroupIds, appraiserType, appraiserName, targetCompletionDate, fee) =>
