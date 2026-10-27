@@ -25,6 +25,7 @@ import { HardStopScreeningCard } from './hard-stop-screening-card';
 import { ObjectiveScoreCard } from './objective-score-card';
 import { RiskOverlayCard } from './risk-overlay-card';
 import { FinalClassificationCard } from './final-classification-card';
+import { CreditScoringPreviewDialog } from './credit-scoring-preview-dialog';
 
 export function CreditScoringView() {
   const { signUpData, application } = useRegistration();
@@ -42,6 +43,7 @@ export function CreditScoringView() {
     submitCreditScoringForApproval,
   } = useAdmin();
   const [savedOpen, setSavedOpen] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [validationMessage, setValidationMessage] = useState('');
   const didSeed = useRef(false);
   const draft = review.creditScoring;
@@ -102,6 +104,13 @@ export function CreditScoringView() {
         <RiskOverlayCard answers={draft.overlays} disabled={readOnly} onChange={setCreditScoringOverlay} />
         <FinalClassificationCard assessment={computed.finalAssessment} computed={computed} disabled={readOnly} onChange={setCreditScoringFinalAssessment} />
 
+        <Box sx={{ ...adminCardSx, p: { xs: 2, md: 2.5 } }}>
+          <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} justifyContent="space-between" gap={1.5}>
+            <Box><Typography sx={{ fontSize: 13.5, fontWeight: 700, color: '#14172A' }}>Credit Scoring Preview</Typography><Typography sx={{ fontSize: 12, color: '#8891A6' }}>Review the complete read-only scorecard before sending it for approval.</Typography></Box>
+            <Button variant="outlined" onClick={() => setPreviewOpen(true)} startIcon={<Iconify icon="solar:eye-bold-duotone" />} sx={outlinedNavyButtonSx}>Preview Credit Scoring</Button>
+          </Stack>
+        </Box>
+
         {!readOnly && <Box sx={{ ...adminCardSx, p: { xs: 2, md: 2.5 } }}>
           {validationMessage && <Alert severity="warning" sx={{ mb: 1.5 }}>{validationMessage}</Alert>}
           <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} justifyContent="space-between" gap={1.5}>
@@ -114,6 +123,7 @@ export function CreditScoringView() {
           </Stack>
         </Box>}
       </Stack>
+      <CreditScoringPreviewDialog open={previewOpen} onClose={() => setPreviewOpen(false)} report={{ draft, computed }} />
       <Snackbar open={savedOpen} autoHideDuration={2500} onClose={() => setSavedOpen(false)} message="Credit scoring draft saved" />
     </Container>
   );
