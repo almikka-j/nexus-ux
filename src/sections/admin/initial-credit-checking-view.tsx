@@ -524,6 +524,7 @@ export function InitialCreditCheckingView() {
 
         <AiReviewCard
           sx={adminCardSx}
+          density="compact"
           expanded={aiReviewExpanded}
           onToggle={() => setAiReviewExpanded((prev) => !prev)}
           subtitle={
@@ -627,13 +628,19 @@ export function InitialCreditCheckingView() {
           alignItems="flex-start"
         >
           <Box sx={{ width: { xs: 1, md: 440 }, flexShrink: 0, position: { md: 'sticky' }, top: { md: 24 } }}>
-            <ApplicationDetailsCard />
+            <ApplicationDetailsCard
+              collapsible
+              officerNotesProcess="Initial Credit Checking"
+            />
           </Box>
           <Box sx={{ flex: 1, minWidth: 0, width: 1 }}>{rightColumnCards}</Box>
         </Stack>
       ) : (
         <Stack spacing={ADMIN_CARD_STACK_SPACING}>
-          <ApplicationDetailsCard />
+          <ApplicationDetailsCard
+            collapsible
+            officerNotesProcess="Initial Credit Checking"
+          />
           {rightColumnCards}
         </Stack>
       )}

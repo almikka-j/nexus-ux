@@ -138,6 +138,11 @@ test('Initial Credit Checking uses the compact page and card-stack rhythm', () =
       node.props.children[0]?.type === 'ApplicationDetailsCard'
   )[0];
   assert.equal(applicationStack.props.spacing, 2);
+  assert.equal(applicationStack.props.children[0].props.collapsible, true);
+  assert.equal(
+    applicationStack.props.children[0].props.officerNotesProcess,
+    'Initial Credit Checking'
+  );
 
   const workflowStack = findAll(
     tree,
@@ -185,6 +190,133 @@ test('AiReviewCard accepts a scoped shell override without changing its default 
   });
 
   const override = { marker: 'compact-card' };
-  const tree = exports.AiReviewCard({ title: 'Review', sx: override });
+  const tree = exports.AiReviewCard({
+    title: 'Review',
+    sx: override,
+    density: 'compact',
+    richResult: {},
+  });
   assert.equal(tree.props.sx.at(-1).marker, 'compact-card');
+  const content = tree.props.children.props.children;
+  assert.equal(tree.props.children.props.bodySx.pt, 1.5);
+  assert.equal(content.props.spacing, 1.5);
+  assert.equal(content.props.children[0].props.compact, true);
+});
+
+test('Bureau Reports renders all six bureau headers with compact row padding', () => {
+  const review = {
+    creditChecking: { bureauFindingStatus: 'pending' },
+    cibiForm: {
+      submitted: true,
+      reportFiles: [],
+      firstName: '',
+      middleName: '',
+      lastName: '',
+      dateOfBirth: '',
+      gender: '',
+      contactType: 'Mobile',
+      contactNumber: '',
+      addressRegion: '',
+      addressProvince: '',
+      addressCity: '',
+      addressStreet: '',
+      idType: '',
+      idNumber: '',
+      creditPurpose: '',
+      creditType: '',
+      financedAmount: '',
+      terms: '',
+      installment: '',
+    },
+    loandexFiles: [],
+    cicFiles: [],
+    cmapFiles: [],
+    nfisBapFiles: [],
+    pgfcExposureFiles: [],
+  };
+  const modules = {
+    react: {
+      useRef: (current) => ({ current }),
+      useState: (initial) => [typeof initial === 'function' ? initial() : initial, () => {}],
+      useEffect: () => {},
+    },
+    'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
+    'src/auth/admin-context': {
+      useAdmin: () => ({
+        review,
+        setCibiForm: () => {},
+        addBureauReportFiles: () => {},
+        replaceBureauReportFile: () => {},
+        removeBureauReportFile: () => {},
+      }),
+    },
+    'src/auth/registration-context': {
+      useRegistration: () => ({
+        signUpData: { firstName: 'Maria', lastName: 'Santos', mobile: '' },
+        application: { financialInfo: {}, personalInfo: {}, loanType: 'personal' },
+      }),
+    },
+    'src/components/iconify': { Iconify: 'Iconify' },
+    'src/utils/file-to-data-url': { fileToDataUrl: async () => '' },
+    'src/components/admin-ui': {
+      StatusBadge: 'StatusBadge',
+      TONE_COLORS: { error: { bg: '#fff' } },
+      adminCardSx: {},
+      adminTypographySx: {
+        cardTitle: {},
+        denseSubtitle: {},
+      },
+      outlinedNavyButtonSx: {},
+      iconButtonBorderedSx: {},
+    },
+    './cibi-form-card': { computeInstallment: () => '' },
+    './bureau-file-summary': {
+      deriveBureauFileSummary: () => ({
+        riskLevel: 'Low',
+        summary: '',
+        recommendation: '',
+        documentMatch: '',
+      }),
+    },
+    './bureau-results-tables': {
+      CmapCasesTable: 'CmapCasesTable',
+      BapNfisRecordsTable: 'BapNfisRecordsTable',
+      CibiResultsTable: 'CibiResultsTable',
+      CicContractsTable: 'CicContractsTable',
+      LoandexRecordsTable: 'LoandexRecordsTable',
+      PgfcExposureTable: 'PgfcExposureTable',
+    },
+  };
+  const exports = {};
+  runInNewContext(transpile('../src/sections/admin/bureau-reports-card.tsx'), {
+    exports,
+    require(name) {
+      if (name.startsWith('@mui/material/')) return { default: name.split('/').at(-1) };
+      assert.ok(name in modules, `Unexpected import: ${name}`);
+      return modules[name];
+    },
+  });
+
+  function expand(node) {
+    if (Array.isArray(node)) return node.map(expand);
+    if (!node || typeof node !== 'object') return node;
+    if (typeof node.type === 'function') return expand(node.type(node.props));
+    return { ...node, props: { ...node.props, children: expand(node.props?.children) } };
+  }
+
+  const tree = expand(exports.BureauReportsCard());
+  const bureauHeaders = findAll(
+    tree,
+    (node) =>
+      node.type === 'Stack' &&
+      typeof node.props.direction === 'object' &&
+      node.props.direction.sm === 'row' &&
+      node.props.sx?.cursor !== 'pointer' &&
+      (node.props.sx?.p === 2 || node.props.sx?.px === 1.5)
+  );
+  assert.equal(bureauHeaders.length, 6);
+  for (const header of bureauHeaders) {
+    assert.equal(header.props.sx.px, 1.5);
+    assert.equal(header.props.sx.py, 1.25);
+  }
 });

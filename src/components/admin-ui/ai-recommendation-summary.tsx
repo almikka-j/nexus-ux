@@ -95,14 +95,22 @@ function AiSummaryGroup({
   );
 }
 
-export function AiRecommendationSummary({ result }: { result: InitialCreditCheckingResult }) {
+export function AiRecommendationSummary({
+  result,
+  compact = false,
+}: {
+  result: InitialCreditCheckingResult;
+  compact?: boolean;
+}) {
   const riskStyle = SCREENING_RISK_STYLES[result.riskLevel];
   const actionTone = RECOMMENDED_ACTION_TONES[result.recommendedAction];
+  const bodyFontSize = compact ? 12.5 : 13.5;
+  const boxPadding = compact ? 1.5 : 2.25;
 
   return (
-    <Stack spacing={2}>
-      <Box sx={{ p: 2.25, borderRadius: '14px', bgcolor: riskStyle.bg }}>
-        <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1.5} sx={{ mb: 1.25 }}>
+    <Stack spacing={compact ? 1.25 : 2}>
+      <Box sx={{ p: boxPadding, borderRadius: '14px', bgcolor: riskStyle.bg }}>
+        <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1.5} sx={{ mb: compact ? 0.75 : 1.25 }}>
           <Typography sx={{ fontSize: 12.5, fontWeight: 700, letterSpacing: '0.03em', textTransform: 'uppercase', color: riskStyle.color }}>
             Overall Assessment
           </Typography>
@@ -118,16 +126,16 @@ export function AiRecommendationSummary({ result }: { result: InitialCreditCheck
             </Typography>
           </Stack>
         </Stack>
-        <Typography sx={{ fontSize: 13.5, color: '#14172A', lineHeight: 1.65, mb: 1.75 }}>
+        <Typography sx={{ fontSize: bodyFontSize, color: '#14172A', lineHeight: 1.55, mb: compact ? 1.25 : 1.75 }}>
           {result.overallAssessment}
         </Typography>
 
-        <Divider sx={{ borderColor: riskStyle.color, opacity: 0.15, mb: 1.75 }} />
+        <Divider sx={{ borderColor: riskStyle.color, opacity: 0.15, mb: compact ? 1.25 : 1.75 }} />
 
-        <Typography sx={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.03em', textTransform: 'uppercase', color: riskStyle.color, mb: 1.25 }}>
+        <Typography sx={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.03em', textTransform: 'uppercase', color: riskStyle.color, mb: compact ? 0.75 : 1.25 }}>
           AI Summary
         </Typography>
-        <Stack spacing={1.5}>
+        <Stack spacing={compact ? 1 : 1.5}>
           <AiSummaryGroup label="Key favorable findings" items={result.favorableFindings} kind="favorable" />
           <AiSummaryGroup label="Key adverse findings" items={result.adverseFindings} kind="adverse" />
           <AiSummaryGroup
@@ -139,7 +147,7 @@ export function AiRecommendationSummary({ result }: { result: InitialCreditCheck
         </Stack>
       </Box>
 
-      <Box sx={{ p: 2.25, borderRadius: '14px', bgcolor: 'common.white', border: '1px solid #EEF0F5' }}>
+      <Box sx={{ p: boxPadding, borderRadius: '14px', bgcolor: 'common.white', border: '1px solid #EEF0F5' }}>
         <Typography sx={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.03em', textTransform: 'uppercase', color: '#8891A6', mb: 1.25 }}>
           AI Recommended Action
         </Typography>
@@ -172,11 +180,11 @@ export function AiRecommendationSummary({ result }: { result: InitialCreditCheck
         <Typography sx={{ fontSize: 12, fontWeight: 700, color: '#5A6273', mb: 0.5 }}>
           Reason for Recommendation
         </Typography>
-        <Typography sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.6, mb: 1.75 }}>
+        <Typography sx={{ fontSize: bodyFontSize, color: '#3B4256', lineHeight: 1.55, mb: compact ? 1.25 : 1.75 }}>
           {result.reasonForRecommendation}
         </Typography>
 
-        <Divider sx={{ borderColor: '#EEF0F5', mb: 1.75 }} />
+        <Divider sx={{ borderColor: '#EEF0F5', mb: compact ? 1.25 : 1.75 }} />
 
         <Typography sx={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.03em', textTransform: 'uppercase', color: '#8891A6', mb: 1 }}>
           AI Review Basis
@@ -188,7 +196,7 @@ export function AiRecommendationSummary({ result }: { result: InitialCreditCheck
         </Stack>
       </Box>
 
-      <Box sx={{ p: 2.25, borderRadius: '14px', bgcolor: 'common.white', border: '1px solid #EEF0F5' }}>
+      <Box sx={{ p: boxPadding, borderRadius: '14px', bgcolor: 'common.white', border: '1px solid #EEF0F5' }}>
         <Stack direction="row" spacing={0.75} alignItems="center" sx={{ mb: 1.25 }}>
           <Iconify icon="solar:checklist-minimalistic-bold-duotone" width={16} sx={{ color: '#8891A6' }} />
           <Typography sx={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.03em', textTransform: 'uppercase', color: '#8891A6' }}>
@@ -198,7 +206,7 @@ export function AiRecommendationSummary({ result }: { result: InitialCreditCheck
         {result.requiredVerification.length === 0 ? (
           <Stack direction="row" spacing={1} alignItems="center">
             <Iconify icon="solar:check-circle-bold" width={16} sx={{ color: TONE_COLORS.success.text }} />
-            <Typography sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.6 }}>
+            <Typography sx={{ fontSize: bodyFontSize, color: '#3B4256', lineHeight: 1.55 }}>
               {NO_ADDITIONAL_VERIFICATION_LABEL}
             </Typography>
           </Stack>
@@ -207,7 +215,7 @@ export function AiRecommendationSummary({ result }: { result: InitialCreditCheck
             {result.requiredVerification.map((item) => (
               <Stack key={item} direction="row" spacing={1} alignItems="flex-start">
                 <Iconify icon="solar:round-arrow-right-bold" width={14} sx={{ color: '#B0B8CC', mt: 0.25, flexShrink: 0 }} />
-                <Typography sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.6 }}>{item}</Typography>
+                <Typography sx={{ fontSize: bodyFontSize, color: '#3B4256', lineHeight: 1.55 }}>{item}</Typography>
               </Stack>
             ))}
           </Stack>

@@ -70,6 +70,9 @@ type AiReviewCardProps = {
 
   /** Optional page-scoped shell override while admin screens migrate density. */
   sx?: SxProps<Theme>;
+
+  /** Compacts the rich Initial Credit Checking body without changing other consumers. */
+  density?: 'default' | 'compact';
 };
 
 function ControlStatement() {
@@ -103,9 +106,11 @@ export function AiReviewCard({
   showControlStatement = true,
   footer,
   sx,
+  density = 'default',
 }: AiReviewCardProps) {
   const collapsibleProps =
     expanded === undefined ? {} : { expanded, onToggle };
+  const compact = density === 'compact';
 
   return (
     <Box
@@ -120,10 +125,16 @@ export function AiReviewCard({
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}
     >
-      <CollapsibleSection icon={icon} title={title} subtitle={subtitle} {...collapsibleProps}>
-        <Stack spacing={2}>
+      <CollapsibleSection
+        icon={icon}
+        title={title}
+        subtitle={subtitle}
+        bodySx={compact ? { pt: 1.5 } : undefined}
+        {...collapsibleProps}
+      >
+        <Stack spacing={compact ? 1.5 : 2}>
           {richResult ? (
-            <AiRecommendationSummary result={richResult} />
+            <AiRecommendationSummary result={richResult} compact={compact} />
           ) : (
             <>
               {summary !== undefined && (

@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import type { SxProps, Theme } from '@mui/material/styles';
 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
@@ -47,6 +48,8 @@ export type CollapsibleSectionProps = {
   children?: ReactNode;
   /** Title font size in px. Defaults to 16 (page-section-sized); pass a smaller value (e.g. 13) for a title that's meant to read as a card/entry label rather than a section heading. */
   titleFontSize?: number;
+  /** Optional spacing override for the revealed body. */
+  bodySx?: SxProps<Theme>;
 };
 
 export function CollapsibleSection({
@@ -60,6 +63,7 @@ export function CollapsibleSection({
   headerAction,
   children,
   titleFontSize = 16,
+  bodySx,
 }: CollapsibleSectionProps) {
   const hasBody = children != null && children !== false;
   const subtitleNode = subtitle && (
@@ -126,7 +130,9 @@ export function CollapsibleSection({
 
       {hasBody && (
         <Collapse in={expanded}>
-          <Box sx={{ pt: 2.5 }}>{children}</Box>
+          <Box sx={[{ pt: 2.5 }, ...(Array.isArray(bodySx) ? bodySx : [bodySx])]}>
+            {children}
+          </Box>
         </Collapse>
       )}
     </Box>

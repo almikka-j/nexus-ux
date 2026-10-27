@@ -94,7 +94,7 @@ function formatUploadedAt(uploadedAt: string | null) {
 }
 
 const fieldSx = {
-  '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14, height: 46 },
+  '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13, height: 40 },
 };
 
 function Field({
@@ -192,7 +192,7 @@ function BureauFilePanel({
         direction="row"
         alignItems="center"
         spacing={1}
-        sx={{ px: 2, py: 1.25, cursor: 'pointer' }}
+        sx={{ px: 1.5, py: 1, cursor: 'pointer' }}
         onClick={onToggle}
       >
         <Iconify
@@ -270,13 +270,13 @@ function BureauFilePanel({
         </Stack>
       </Stack>
       <Collapse in={open} timeout="auto" unmountOnExit>
-        <Box sx={{ px: 2.5, pb: 2.5, pt: 0.5 }}>
+        <Box sx={{ px: 1.5, pb: 1.5, pt: 0.5 }}>
           <Typography sx={{ fontSize: 11, color: '#A0A7B5', mb: 1 }}>
             {bureauTitle} results extracted from {file.fileName}
           </Typography>
           {renderTable(file)}
 
-          <Box sx={{ mt: 2, p: 2.25, borderRadius: '14px', bgcolor: riskStyle.bg }}>
+          <Box sx={{ mt: 1.5, p: 1.5, borderRadius: '12px', bgcolor: riskStyle.bg }}>
             <Stack
               direction="row"
               alignItems="center"
@@ -437,10 +437,10 @@ function BureauFileList({
       <Stack
         direction={{ xs: 'column', sm: 'row' }}
         alignItems={{ xs: 'stretch', sm: 'center' }}
-        spacing={1.5}
-        sx={{ p: 2 }}
+        spacing={1}
+        sx={{ px: 1.5, py: 1.25 }}
       >
-        <Stack direction="row" alignItems="center" spacing={1.5} sx={{ flex: 1, minWidth: 0 }}>
+        <Stack direction="row" alignItems="center" spacing={1} sx={{ flex: 1, minWidth: 0 }}>
           <Iconify
             icon={
               isNegative
@@ -458,7 +458,7 @@ function BureauFileList({
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: '#14172A' }}>{title}</Typography>
             {hasFiles ? (
-              <Typography sx={{ fontSize: 11.5, color: '#A0A7B5', mt: 0.5 }}>
+              <Typography sx={{ fontSize: 11, color: '#A0A7B5', mt: 0.25 }}>
                 {files.length} {files.length === 1 ? 'file' : 'files'} uploaded
               </Typography>
             ) : (
@@ -631,14 +631,14 @@ function CibiRow() {
       />
 
       <Collapse in={formOpen} timeout="auto" unmountOnExit>
-        <Box sx={{ mt: 1.5 }}>
-          <Box sx={{ p: 2.5, borderRadius: '12px', bgcolor: '#FAFBFD', border: '1px solid #EEF0F5' }}>
-            <Typography sx={{ fontSize: 12.5, color: '#8891A6', mb: 2 }}>
+        <Box sx={{ mt: 1 }}>
+          <Box sx={{ p: 1.5, borderRadius: '12px', bgcolor: '#FAFBFD', border: '1px solid #EEF0F5' }}>
+            <Typography sx={{ fontSize: 12, color: '#8891A6', mb: 1.5 }}>
               CIBI is currently the only bureau with an API integration — fields we already have on
               file are pre-filled from the application; fill in the rest before submitting.
             </Typography>
 
-            <Grid container spacing={2}>
+            <Grid container spacing={1.5}>
               <Grid item xs={12} sm={6}>
                 <Field
                   label="First Name"
@@ -845,7 +845,7 @@ function CibiRow() {
               </Grid>
             </Grid>
 
-            <Stack direction="row" justifyContent="flex-end" sx={{ mt: 3 }}>
+            <Stack direction="row" justifyContent="flex-end" sx={{ mt: 2 }}>
               <Button
                 onClick={handleSubmit}
                 variant="contained"
@@ -873,7 +873,7 @@ export function BureauReportsCard() {
         results table. All bureaus are required to make a decision.
       </Typography>
 
-      <Stack spacing={1.5}>
+      <Stack spacing={1}>
         <CibiRow />
         <SimpleBureauRow
           kind="loandex"
