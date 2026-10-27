@@ -152,6 +152,25 @@ test('sample data is deterministic, editable, and never auto-submitted', () => {
   assert.ok(first.criteria.dscr.evidenceBasis);
 });
 
+test('sample fill completes every editable scorecard field', () => {
+  const draft = sample.buildSampleCreditScoring(state.createInitialCreditScoring());
+  const computed = calculations.calculateCreditScoring(draft);
+
+  for (const [id, result] of Object.entries(computed.criteria)) {
+    if (result.applicable) assert.notEqual(result.status, 'missing', `${id} remains missing`);
+    assert.ok(draft.criteria[id].evidenceBasis.trim(), `${id} has no evidence basis`);
+  }
+  assert.ok(draft.redFlags.every((item) => item.result !== 'pending' && item.comments.trim()));
+  assert.ok(draft.overlays.every((item) => item.details.trim()));
+  assert.notEqual(draft.finalAssessment.riskBasedPricing, null);
+  assert.ok(draft.finalAssessment.riskAdjustedProfitability);
+  assert.ok(draft.finalAssessment.policyRacException);
+  assert.ok(draft.finalAssessment.highRiskWatchlistRequired);
+  assert.ok(draft.finalAssessment.keyConditionsMitigants.trim());
+  assert.equal(draft.finalAssessment.attested, true);
+  assert.equal(draft.approvalStatus, 'not-submitted');
+});
+
 test('pending drafts are locked and submission stores a detached snapshot', () => {
   const draft = sample.buildSampleCreditScoring(state.createInitialCreditScoring());
   const computed = calculations.calculateCreditScoring(draft);
