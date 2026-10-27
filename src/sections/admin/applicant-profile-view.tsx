@@ -55,6 +55,7 @@ const STEP_LABELS: Record<ReviewStep, string> = {
   creditInvestigation: 'Credit Investigation',
   appraisal: 'Appraisal',
   financialEvaluation: 'Financial Evaluation',
+  creditScoring: 'Credit Scoring',
 };
 
 // This prototype tracks exactly one application per borrower — there's no

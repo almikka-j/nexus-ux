@@ -49,6 +49,7 @@ const STEP_ORDER: ReviewStep[] = [
   'creditInvestigation',
   'appraisal',
   'financialEvaluation',
+  'creditScoring',
 ];
 
 const STEP_LABELS: Record<ReviewStep, string> = {
@@ -59,6 +60,7 @@ const STEP_LABELS: Record<ReviewStep, string> = {
   creditInvestigation: 'Credit Investigation',
   appraisal: 'Appraisal',
   financialEvaluation: 'Financial Evaluation',
+  creditScoring: 'Credit Scoring',
 };
 
 // Account Solicitation groups these 3 forward-moving intake steps into one
@@ -303,6 +305,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
     creditInvestigation: paths.admin.creditInvestigation,
     appraisal: paths.admin.appraisal,
     financialEvaluation: paths.admin.financialEvaluation,
+    creditScoring: paths.admin.creditScoring,
   };
 
   const handleRowClick = (row: ListRow) => {
