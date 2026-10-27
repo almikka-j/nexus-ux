@@ -1,56 +1,168 @@
 import Box from '@mui/material/Box';
-import Divider from '@mui/material/Divider';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
-import { StatusBadge, adminCardSx } from 'src/components/admin-ui';
+import { FieldTable, FieldTableRow, StatusBadge } from 'src/components/admin-ui';
 
-import { CREDIT_SCORING_CRITERIA, CREDIT_SCORING_FACTORS, OVERLAY_DEFINITIONS, RED_FLAG_DEFINITIONS } from './credit-scoring-config';
-import type { CreditScoringComputedResult, CreditScoringDraft, CreditScoringReportSnapshot } from './credit-scoring-types';
+import {
+  CREDIT_SCORING_CRITERIA,
+  CREDIT_SCORING_FACTORS,
+  OVERLAY_DEFINITIONS,
+  RED_FLAG_DEFINITIONS,
+} from './credit-scoring-config';
+import type {
+  CreditScoringComputedResult,
+  CreditScoringDraft,
+  CreditScoringProfile,
+  CreditScoringReportSnapshot,
+} from './credit-scoring-types';
 
-export type LiveCreditScoringReport = { draft: CreditScoringDraft; computed: CreditScoringComputedResult; submittedAt?: string | null };
+export type LiveCreditScoringReport = {
+  draft: CreditScoringDraft;
+  computed: CreditScoringComputedResult;
+  submittedAt?: string | null;
+};
 type Props = { report: CreditScoringReportSnapshot | LiveCreditScoringReport };
 
-const display = (value: unknown) => {
-  if (value === null || value === undefined || value === '') return '—';
-  if (typeof value === 'number') return value.toLocaleString();
-  if (typeof value === 'object') return 'Calculated from supporting inputs';
-  return String(value).replaceAll('-', ' ');
-};
+const PROFILE_FIELDS: Array<[keyof CreditScoringProfile, string]> = [
+  ['product', 'Product'], ['accountType', 'Account type'], ['incomeSource', 'Income source'],
+  ['collateralType', 'Collateral type'], ['dscrBasis', 'DSCR basis'], ['requestedAmount', 'Requested amount (PHP)'],
+  ['existingPgfcExposure', 'Existing PGFC exposure (PHP)'], ['relationshipMonths', 'Relationship months'],
+  ['evaluationDate', 'Evaluation date'], ['borrowerName', 'Borrower / account name'],
+];
 
-function ReportHeading({ number, title, status }: { number: number; title: string; status?: React.ReactNode }) {
-  return <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1.5} sx={{ mb: 1.5 }}><Stack direction="row" spacing={1} alignItems="center"><Box sx={{ width: 24, height: 24, borderRadius: '7px', bgcolor: '#1C2A6E', color: 'white', display: 'grid', placeItems: 'center', fontSize: 11, fontWeight: 800 }}>{number}</Box><Typography sx={{ fontSize: 14, fontWeight: 800, color: '#14172A' }}>{title}</Typography></Stack>{status}</Stack>;
+const OUTCOME_FIELDS = [
+  ['residualRisk', 'Residual Risk Rating'],
+  ['finalClassification', 'Final Credit Classification'],
+  ['creditRecommendation', 'Credit Recommendation'],
+] as const;
+
+function display(value: unknown) {
+  if (value === null || value === undefined || value === '') return '—';
+  if (typeof value === 'number') return value.toLocaleString('en-PH');
+  if (typeof value === 'object') return 'Calculated from supporting inputs';
+  return String(value).replaceAll('-', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
-function Metric({ label, value }: { label: string; value: React.ReactNode }) {
-  return <Box><Typography sx={{ fontSize: 10.5, fontWeight: 700, color: '#98A1B3', textTransform: 'uppercase', letterSpacing: '.04em' }}>{label}</Typography><Typography sx={{ mt: 0.25, fontSize: 13.5, fontWeight: 700, color: '#14172A' }}>{value}</Typography></Box>;
+function NumberedSectionHeader({ children, status }: { children: React.ReactNode; status?: React.ReactNode }) {
+  return (
+    <Stack direction="row" spacing={1.25} alignItems="center" justifyContent="space-between" sx={{ px: 2, py: 1.25, borderRadius: '10px', bgcolor: '#EEF1FE' }}>
+      <Typography sx={{ fontSize: 12.5, fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#1C2A6E' }}>
+        {children}
+      </Typography>
+      {status}
+    </Stack>
+  );
+}
+
+function Section({ title, status, children }: { title: string; status?: React.ReactNode; children: React.ReactNode }) {
+  return <Stack spacing={1.25}><NumberedSectionHeader status={status}>{title}</NumberedSectionHeader>{children}</Stack>;
+}
+
+function SupportingText({ children }: { children: React.ReactNode }) {
+  return <Typography sx={{ mt: 0.3, fontSize: 11.5, fontWeight: 400, color: '#8891A6', lineHeight: 1.4 }}>{children}</Typography>;
+}
+
+function ChangedValue({ current, original }: { current: unknown; original: unknown }) {
+  const changed = current !== original;
+  return (
+    <Box>
+      <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap">
+        <Box component="span">{display(current)}</Box>
+        {changed && <StatusBadge tone="warning" label="Changed" />}
+      </Stack>
+      {changed && <SupportingText>Original: {display(original)}</SupportingText>}
+    </Box>
+  );
+}
+
+function rowsOfTwo<T>(items: T[]) {
+  const rows: T[][] = [];
+  for (let index = 0; index < items.length; index += 2) rows.push(items.slice(index, index + 2));
+  return rows;
 }
 
 export function CreditScoringReport({ report }: Props) {
   const { draft, computed } = report;
   const submittedAt = 'submittedAt' in report ? report.submittedAt : null;
   const redFlagStatus = computed.hardStop ? 'HARD STOP' : draft.redFlags.some((item) => item.result === 'pending') ? 'HOLD / VERIFY' : 'CLEAR';
+  const profilePairs = PROFILE_FIELDS.map(([key, label]) => [label, <ChangedValue key={key} current={draft.profile[key]} original={draft.profileOriginal[key]} />] as [string, React.ReactNode]);
+
   return (
-    <Stack spacing={2}>
-      <Box sx={{ ...adminCardSx, p: 2.5, borderTop: '4px solid #1C2A6E' }}>
-        <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" gap={2}>
-          <Box><Typography sx={{ fontSize: 20, fontWeight: 900, color: '#14172A' }}>Credit Scoring Report</Typography><Typography sx={{ mt: 0.25, fontSize: 12.5, color: '#8891A6' }}>{draft.profile.borrowerName || 'Borrower'}{submittedAt ? ` • Submitted ${new Date(submittedAt).toLocaleString()}` : ' • Live preview'}</Typography></Box>
-          <StatusBadge tone={computed.creditRecommendation === 'Decline' ? 'error' : 'info'} label={computed.creditRecommendation} />
+    <Stack spacing={2.5}>
+      <Section title="Credit Score Summary" status={<StatusBadge tone={computed.creditRecommendation === 'Decline' ? 'error' : 'info'} label={computed.creditRecommendation} />}>
+        <FieldTable>
+          <FieldTableRow pairs={[["Total Score", `${computed.totalScore.toFixed(2)} / 100`], ["Preliminary Risk Grade", computed.preliminaryGrade]]} />
+          <FieldTableRow pairs={[["Aggregate Exposure", `₱${computed.aggregateExposure.toLocaleString('en-PH')}`], ["Actual LTV", computed.actualLtv == null ? '—' : `${computed.actualLtv.toFixed(2)}%`]]} />
+          <FieldTableRow pairs={[["Report status", submittedAt ? 'Submitted for approval' : 'Live preview'], ["Submitted on", submittedAt ? new Date(submittedAt).toLocaleString('en-PH') : '—']]} />
+        </FieldTable>
+      </Section>
+
+      <Section title="1. Application Profile">
+        <FieldTable>{rowsOfTwo(profilePairs).map((pairs, index) => <FieldTableRow key={index} pairs={pairs} />)}</FieldTable>
+      </Section>
+
+      <Section title="2. Mandatory Red Flag / Hard-Stop Screening" status={<StatusBadge tone={computed.hardStop ? 'error' : redFlagStatus === 'CLEAR' ? 'success' : 'warning'} label={redFlagStatus} />}>
+        <FieldTable>
+          {RED_FLAG_DEFINITIONS.map((definition, index) => {
+            const answer = draft.redFlags.find((item) => item.id === definition.id)!;
+            return <FieldTableRow key={definition.id} pairs={[[`${index + 1}. ${definition.label}`, <Box key={definition.id}><StatusBadge tone={answer.result === 'yes' ? 'error' : answer.result === 'pending' ? 'warning' : 'success'} label={answer.result.toUpperCase()} /><SupportingText>{answer.comments || 'No comments / evidence provided'}</SupportingText></Box>]]} />;
+          })}
+        </FieldTable>
+      </Section>
+
+      <Section title="3. Objective 100-Point Score Summary">
+        <Stack spacing={1.75}>
+          {CREDIT_SCORING_FACTORS.map((factor) => {
+            const factorResult = computed.factors[factor.id];
+            return (
+              <Stack key={factor.id} spacing={1}>
+                <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1.5}>
+                  <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: '#14172A' }}>{factor.label}</Typography>
+                  <StatusBadge tone={factorResult.status === 'clear' ? 'success' : factorResult.status === 'hold' ? 'warning' : 'neutral'} label={`${factorResult.score.toFixed(2)} / ${factorResult.weight}`} />
+                </Stack>
+                <FieldTable>
+                  {factor.criteria.map((id) => {
+                    const definition = CREDIT_SCORING_CRITERIA[id];
+                    const entry = draft.criteria[id];
+                    const result = computed.criteria[id];
+                    return (
+                      <FieldTableRow key={id} pairs={[[definition.label, <Box key={id} sx={{ opacity: result.applicable ? 1 : 0.62 }}><Stack direction={{ xs: 'column', sm: 'row' }} gap={{ xs: 0.3, sm: 1.25 }} alignItems={{ sm: 'center' }}><Box component="span">{result.applicable ? display(entry.value) : 'Not applicable'}</Box><Box component="span" sx={{ color: '#1C2A6E', whiteSpace: 'nowrap' }}>{result.score} / {result.max}</Box><StatusBadge tone={result.status === 'clear' ? 'success' : result.status === 'hold' ? 'warning' : 'neutral'} label={result.status === 'na' ? 'N/A' : result.status} /></Stack><SupportingText>{definition.help} · Evidence: {entry.evidenceBasis || definition.evidenceLabel}</SupportingText></Box>]]} />
+                    );
+                  })}
+                </FieldTable>
+              </Stack>
+            );
+          })}
         </Stack>
-        <Box sx={{ mt: 2, p: 1.5, borderRadius: '12px', bgcolor: '#F8F9FF', display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 2 }}>
-          <Metric label="Total Score" value={`${computed.totalScore.toFixed(2)} / 100`} /><Metric label="Preliminary Risk Grade" value={computed.preliminaryGrade} /><Metric label="Aggregate Exposure" value={`₱${computed.aggregateExposure.toLocaleString()}`} /><Metric label="Actual LTV" value={computed.actualLtv == null ? '—' : `${computed.actualLtv.toFixed(2)}%`} />
+      </Section>
+
+      <Section title="4. Risk / Policy Overlay" status={<StatusBadge tone={computed.overlayCount ? 'warning' : 'success'} label={computed.overlayCount ? `${computed.overlayCount} active` : 'Clear'} />}>
+        <FieldTable>
+          {OVERLAY_DEFINITIONS.map((definition, index) => {
+            const answer = draft.overlays.find((item) => item.id === definition.id)!;
+            return <FieldTableRow key={definition.id} pairs={[[`${index + 1}. ${definition.label}`, <Box key={definition.id}><Typography component="span" sx={{ fontSize: 13.5, fontWeight: 700 }}>{answer.answer ? 'Yes' : 'No'}</Typography><SupportingText>{answer.details || 'No mitigants / evidence provided'}</SupportingText></Box>]]} />;
+          })}
+        </FieldTable>
+      </Section>
+
+      <Section title="5. Residual Risk & Final Classification">
+        <FieldTable>
+          {OUTCOME_FIELDS.map(([key, label]) => {
+            const value = computed.finalAssessment[key];
+            return <FieldTableRow key={key} pairs={[[label, <Box key={key}><Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap"><Box component="span">{value.selected}</Box>{value.overridden && <StatusBadge tone="warning" label="Override" />}</Stack><SupportingText>Suggested: {value.suggested}</SupportingText></Box>]]} />;
+          })}
+          <FieldTableRow pairs={[["Risk-based pricing", computed.finalAssessment.riskBasedPricing == null ? '—' : `${computed.finalAssessment.riskBasedPricing}%`], ["Risk-adjusted profitability", display(computed.finalAssessment.riskAdjustedProfitability)]]} />
+          <FieldTableRow pairs={[["Policy / RAC exception", display(computed.finalAssessment.policyRacException)], ["High-risk watchlist required", display(computed.finalAssessment.highRiskWatchlistRequired)]]} />
+        </FieldTable>
+        <Box sx={{ p: 2, borderRadius: '12px', border: '1px solid #EEF0F5' }}>
+          <Typography sx={{ fontSize: 11.5, fontWeight: 700, color: '#8891A6', mb: 0.75 }}>Key approval conditions / mitigants</Typography>
+          <Typography sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.65, whiteSpace: 'pre-wrap' }}>{computed.finalAssessment.keyConditionsMitigants || '—'}</Typography>
         </Box>
-      </Box>
-
-      <Box sx={{ ...adminCardSx, p: 2.5 }}><ReportHeading number={1} title="Application Profile" /><Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 1.5 }}>{Object.entries(draft.profile).map(([key, value]) => { const original = draft.profileOriginal[key as keyof typeof draft.profileOriginal]; const changed = value !== original; return <Box key={key} sx={{ p: 1.25, border: '1px solid #EEF0F5', borderRadius: '9px' }}><Stack direction="row" justifyContent="space-between" gap={1}><Typography sx={{ fontSize: 10.5, color: '#98A1B3', textTransform: 'uppercase' }}>{key.replace(/([A-Z])/g, ' $1')}</Typography>{changed && <StatusBadge tone="warning" label="Changed" />}</Stack><Typography sx={{ mt: 0.35, fontSize: 13, fontWeight: 700, textTransform: 'capitalize' }}>{display(value)}</Typography>{changed && <Typography sx={{ mt: 0.25, fontSize: 10.5, color: '#98A1B3' }}>Original: {display(original)}</Typography>}</Box>; })}</Box></Box>
-
-      <Box sx={{ ...adminCardSx, p: 2.5 }}><ReportHeading number={2} title="Mandatory Red Flag / Hard-Stop Screening" status={<StatusBadge tone={computed.hardStop ? 'error' : redFlagStatus === 'CLEAR' ? 'success' : 'warning'} label={redFlagStatus} />} />{RED_FLAG_DEFINITIONS.map((definition, index) => { const answer = draft.redFlags.find((item) => item.id === definition.id)!; return <Box key={definition.id} sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 90px minmax(160px, .6fr)' }, gap: 1.5, py: 1, borderTop: index ? '1px solid #EEF0F5' : 0 }}><Typography sx={{ fontSize: 12.5, color: '#344054' }}>{definition.label}</Typography><StatusBadge tone={answer.result === 'yes' ? 'error' : answer.result === 'pending' ? 'warning' : 'success'} label={answer.result.toUpperCase()} /><Typography sx={{ fontSize: 12, color: '#667085' }}>{answer.comments || '—'}</Typography></Box>; })}</Box>
-
-      <Box sx={{ ...adminCardSx, p: 2.5 }}><ReportHeading number={3} title="Objective 100-Point Score Summary" />{CREDIT_SCORING_FACTORS.map((factor) => { const factorResult = computed.factors[factor.id]; return <Box key={factor.id} sx={{ mb: 2, border: '1px solid #E4E7EF', borderRadius: '10px', overflow: 'hidden' }}><Stack direction="row" justifyContent="space-between" sx={{ p: 1.25, bgcolor: '#FAFBFD' }}><Typography sx={{ fontSize: 12.5, fontWeight: 800 }}>{factor.label}</Typography><Typography sx={{ fontSize: 12, fontWeight: 800 }}>{factorResult.score.toFixed(2)} / {factorResult.weight}</Typography></Stack>{factor.criteria.map((id) => { const definition = CREDIT_SCORING_CRITERIA[id]; const entry = draft.criteria[id]; const result = computed.criteria[id]; return <Box key={id} sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.2fr .7fr 1fr 90px' }, gap: 1.25, px: 1.25, py: 1, borderTop: '1px solid #EEF0F5', opacity: result.applicable ? 1 : .6 }}><Box><Typography sx={{ fontSize: 12.5, fontWeight: 700 }}>{definition.label}</Typography><Typography sx={{ fontSize: 10.5, color: '#98A1B3' }}>{definition.help}</Typography></Box><Typography sx={{ fontSize: 12, color: '#475467', textTransform: 'capitalize' }}>{result.applicable ? display(entry.value) : 'Not applicable'}</Typography><Typography sx={{ fontSize: 12, color: '#667085' }}>{entry.evidenceBasis || definition.evidenceLabel}</Typography><Typography sx={{ fontSize: 12, fontWeight: 800, textAlign: { md: 'right' } }}>{result.score} / {result.max}<br /><Box component="span" sx={{ fontSize: 10, color: '#98A1B3', textTransform: 'uppercase' }}>{result.status}</Box></Typography></Box>; })}</Box>; })}</Box>
-
-      <Box sx={{ ...adminCardSx, p: 2.5 }}><ReportHeading number={4} title="Risk / Policy Overlay" status={<StatusBadge tone={computed.overlayCount ? 'warning' : 'success'} label={`${computed.overlayCount} active`} />}/>{OVERLAY_DEFINITIONS.map((definition, index) => { const answer = draft.overlays.find((item) => item.id === definition.id)!; return <Box key={definition.id} sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 70px 1fr' }, gap: 1.5, py: 1, borderTop: index ? '1px solid #EEF0F5' : 0 }}><Typography sx={{ fontSize: 12.5 }}>{definition.label}</Typography><Typography sx={{ fontSize: 12, fontWeight: 700 }}>{answer.answer ? 'Yes' : 'No'}</Typography><Typography sx={{ fontSize: 12, color: '#667085' }}>{answer.details || '—'}</Typography></Box>; })}</Box>
-
-      <Box sx={{ ...adminCardSx, p: 2.5 }}><ReportHeading number={5} title="Residual Risk & Final Classification" /><Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 1.5 }}>{(['residualRisk', 'finalClassification', 'creditRecommendation'] as const).map((key) => { const value = computed.finalAssessment[key]; return <Box key={key} sx={{ p: 1.25, border: '1px solid #E4E7EF', borderRadius: '10px' }}><Typography sx={{ fontSize: 10.5, color: '#98A1B3', textTransform: 'uppercase' }}>{key.replace(/([A-Z])/g, ' $1')}</Typography><Typography sx={{ mt: .4, fontSize: 13.5, fontWeight: 800 }}>{value.selected}</Typography><Typography sx={{ mt: .25, fontSize: 10.5, color: '#98A1B3' }}>Suggested: {value.suggested}{value.overridden ? ' • Overridden' : ''}</Typography></Box>; })}</Box><Divider sx={{ my: 1.5 }} /><Typography sx={{ fontSize: 12.5, color: '#475467' }}><strong>Conditions / mitigants:</strong> {computed.finalAssessment.keyConditionsMitigants || '—'}</Typography><Typography sx={{ mt: .75, fontSize: 12.5, color: computed.finalAssessment.attested ? '#027A48' : '#B54708', fontWeight: 700 }}>{computed.finalAssessment.attested ? 'Attested by credit officer' : 'Attestation incomplete'}</Typography></Box>
+        <Box sx={{ p: 1.5, borderRadius: '10px', bgcolor: computed.finalAssessment.attested ? '#ECFDF3' : '#FFFAEB' }}>
+          <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: computed.finalAssessment.attested ? '#027A48' : '#B54708' }}>{computed.finalAssessment.attested ? 'Attested by credit officer' : 'Attestation incomplete'}</Typography>
+        </Box>
+      </Section>
     </Stack>
   );
 }

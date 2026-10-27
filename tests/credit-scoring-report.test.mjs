@@ -26,9 +26,22 @@ test('shared report renders the complete frozen scoring record without form cont
 test('preview dialog and bottom preview card use the live draft and computed result', () => {
   const dialog = read(`${base}credit-scoring-preview-dialog.tsx`);
   const view = read(`${base}credit-scoring-view.tsx`);
-  assert.match(dialog, /maxWidth="lg"/);
+  assert.match(dialog, /maxWidth="md"/);
   assert.match(dialog, /CreditScoringReport/);
   assert.match(view, /Preview Credit Scoring/);
   assert.match(view, /CreditScoringPreviewDialog/);
   assert.match(view, /report=\{\{ draft, computed \}\}/);
+});
+
+test('preview follows the shared report-result visual language', () => {
+  const report = read(`${base}credit-scoring-report.tsx`);
+  const dialog = read(`${base}credit-scoring-preview-dialog.tsx`);
+  assert.match(report, /FieldTable, FieldTableRow/);
+  assert.match(report, /function NumberedSectionHeader/);
+  assert.match(report, /bgcolor: '#EEF1FE'/);
+  assert.doesNotMatch(report, /adminCardSx/);
+  assert.match(dialog, /IconButton/);
+  assert.match(dialog, /Close preview/);
+  assert.match(dialog, /border: '1px solid #E1E4ED'/);
+  assert.doesNotMatch(dialog, /bgcolor: '#F6F7FA'/);
 });
