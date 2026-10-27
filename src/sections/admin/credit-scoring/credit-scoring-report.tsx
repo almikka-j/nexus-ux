@@ -44,7 +44,7 @@ function display(value: unknown) {
   return String(value).replaceAll('-', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
-function NumberedSectionHeader({ children, status }: { children: React.ReactNode; status?: React.ReactNode }) {
+function SectionHeader({ children, status }: { children: React.ReactNode; status?: React.ReactNode }) {
   return (
     <Stack direction="row" spacing={1.25} alignItems="center" justifyContent="space-between" sx={{ px: 2, py: 1.25, borderRadius: '10px', bgcolor: '#EEF1FE' }}>
       <Typography sx={{ fontSize: 12.5, fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#1C2A6E' }}>
@@ -56,7 +56,7 @@ function NumberedSectionHeader({ children, status }: { children: React.ReactNode
 }
 
 function Section({ title, status, children }: { title: string; status?: React.ReactNode; children: React.ReactNode }) {
-  return <Stack spacing={1.25}><NumberedSectionHeader status={status}>{title}</NumberedSectionHeader>{children}</Stack>;
+  return <Stack spacing={1.25}><SectionHeader status={status}>{title}</SectionHeader>{children}</Stack>;
 }
 
 function SupportingText({ children }: { children: React.ReactNode }) {
@@ -98,20 +98,20 @@ export function CreditScoringReport({ report }: Props) {
         </FieldTable>
       </Section>
 
-      <Section title="1. Application Profile">
+      <Section title="Application Profile">
         <FieldTable>{rowsOfTwo(profilePairs).map((pairs, index) => <FieldTableRow key={index} pairs={pairs} />)}</FieldTable>
       </Section>
 
-      <Section title="2. Mandatory Red Flag / Hard-Stop Screening" status={<StatusBadge tone={computed.hardStop ? 'error' : redFlagStatus === 'CLEAR' ? 'success' : 'warning'} label={redFlagStatus} />}>
+      <Section title="Mandatory Red Flag / Hard-Stop Screening" status={<StatusBadge tone={computed.hardStop ? 'error' : redFlagStatus === 'CLEAR' ? 'success' : 'warning'} label={redFlagStatus} />}>
         <FieldTable>
           {RED_FLAG_DEFINITIONS.map((definition, index) => {
             const answer = draft.redFlags.find((item) => item.id === definition.id)!;
-            return <FieldTableRow key={definition.id} pairs={[[`${index + 1}. ${definition.label}`, <Box key={definition.id}><StatusBadge tone={answer.result === 'yes' ? 'error' : answer.result === 'pending' ? 'warning' : 'success'} label={answer.result.toUpperCase()} /><SupportingText>{answer.comments || 'No comments / evidence provided'}</SupportingText></Box>]]} />;
+            return <FieldTableRow key={definition.id} labelWidth={{ sm: '68%', md: '76%' }} pairs={[[`${index + 1}. ${definition.label}`, <Box key={definition.id}><StatusBadge tone={answer.result === 'yes' ? 'error' : answer.result === 'pending' ? 'warning' : 'success'} label={answer.result.toUpperCase()} /><SupportingText>{answer.comments || 'No comments / evidence provided'}</SupportingText></Box>]]} />;
           })}
         </FieldTable>
       </Section>
 
-      <Section title="3. Objective 100-Point Score Summary">
+      <Section title="Objective 100-Point Score Summary">
         <Stack spacing={1.75}>
           {CREDIT_SCORING_FACTORS.map((factor) => {
             const factorResult = computed.factors[factor.id];
@@ -137,7 +137,7 @@ export function CreditScoringReport({ report }: Props) {
         </Stack>
       </Section>
 
-      <Section title="4. Risk / Policy Overlay" status={<StatusBadge tone={computed.overlayCount ? 'warning' : 'success'} label={computed.overlayCount ? `${computed.overlayCount} active` : 'Clear'} />}>
+      <Section title="Risk / Policy Overlay" status={<StatusBadge tone={computed.overlayCount ? 'warning' : 'success'} label={computed.overlayCount ? `${computed.overlayCount} active` : 'Clear'} />}>
         <FieldTable>
           {OVERLAY_DEFINITIONS.map((definition, index) => {
             const answer = draft.overlays.find((item) => item.id === definition.id)!;
@@ -146,7 +146,7 @@ export function CreditScoringReport({ report }: Props) {
         </FieldTable>
       </Section>
 
-      <Section title="5. Residual Risk & Final Classification">
+      <Section title="Residual Risk & Final Classification">
         <FieldTable>
           {OUTCOME_FIELDS.map(([key, label]) => {
             const value = computed.finalAssessment[key];

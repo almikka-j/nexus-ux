@@ -37,11 +37,28 @@ test('preview follows the shared report-result visual language', () => {
   const report = read(`${base}credit-scoring-report.tsx`);
   const dialog = read(`${base}credit-scoring-preview-dialog.tsx`);
   assert.match(report, /FieldTable, FieldTableRow/);
-  assert.match(report, /function NumberedSectionHeader/);
+  assert.match(report, /function SectionHeader/);
   assert.match(report, /bgcolor: '#EEF1FE'/);
   assert.doesNotMatch(report, /adminCardSx/);
   assert.match(dialog, /IconButton/);
   assert.match(dialog, /Close preview/);
   assert.match(dialog, /border: '1px solid #E1E4ED'/);
   assert.doesNotMatch(dialog, /bgcolor: '#F6F7FA'/);
+});
+
+test('preview section titles do not show ordering numbers', () => {
+  const report = read(`${base}credit-scoring-report.tsx`);
+  assert.match(report, /title="Application Profile"/);
+  assert.match(report, /title="Mandatory Red Flag \/ Hard-Stop Screening"/);
+  assert.match(report, /title="Objective 100-Point Score Summary"/);
+  assert.match(report, /title="Risk \/ Policy Overlay"/);
+  assert.match(report, /title="Residual Risk & Final Classification"/);
+  assert.doesNotMatch(report, /title="[1-5]\. /);
+});
+
+test('mandatory red-flag descriptions receive most of the report row width', () => {
+  const report = read(`${base}credit-scoring-report.tsx`);
+  const fieldTable = read('src/components/admin-ui/report-field.tsx');
+  assert.match(fieldTable, /labelWidth/);
+  assert.match(report, /labelWidth=\{\{ sm: '68%', md: '76%' \}\}/);
 });

@@ -85,8 +85,10 @@ export function FieldGrid({ children }: { children: React.ReactNode }) {
 
 export function FieldTableRow({
   pairs,
+  labelWidth,
 }: {
   pairs: [label: string, value: React.ReactNode][];
+  labelWidth?: { sm?: number | string; md?: number | string; lg?: number | string };
 }) {
   return (
     <Box
@@ -105,7 +107,7 @@ export function FieldTableRow({
         <Box key={label} sx={{ display: 'flex', minWidth: 0 }}>
           <Box
             sx={{
-              width: 200,
+              width: labelWidth ? { xs: 200, ...labelWidth } : 200,
               flexShrink: 0,
               px: 1.5,
               py: 0.75,
