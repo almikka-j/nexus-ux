@@ -41,7 +41,7 @@ export function FinalClassificationCard({ assessment, computed, disabled, onChan
   return (
     <Box id="credit-final-classification" sx={{ ...adminCardSx, p: { xs: 2, md: 2.5 } }}>
       <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" gap={1.5}>
-        <Stack direction="row" spacing={1.25} alignItems="center"><Box sx={{ width: 28, height: 28, borderRadius: '8px', bgcolor: '#1C2A6E', color: 'white', display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 800 }}>5</Box><Box><Typography sx={{ fontSize: 16, fontWeight: 800 }}>Residual Risk & Final Classification</Typography><Typography sx={{ fontSize: 12, color: '#8891A6' }}>Suggested automatically; authorized fields remain editable.</Typography></Box></Stack>
+        <Box><Typography sx={{ fontSize: 16, fontWeight: 800 }}>Residual Risk & Final Classification</Typography><Typography sx={{ fontSize: 12, color: '#8891A6' }}>Suggested automatically; authorized fields remain editable.</Typography></Box>
         <StatusBadge tone={computed.creditRecommendation === 'Decline' ? 'error' : 'info'} label={computed.approvalLane} />
       </Stack>
 

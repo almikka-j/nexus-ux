@@ -26,7 +26,7 @@ const options = {
 } as const;
 
 function SectionTitle() {
-  return <Stack direction="row" spacing={1.25} alignItems="center"><Box sx={{ width: 28, height: 28, borderRadius: '8px', bgcolor: '#1C2A6E', color: 'white', display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 800 }}>1</Box><Box><Typography sx={{ fontSize: 16, fontWeight: 800 }}>Application Profile</Typography><Typography sx={{ fontSize: 12, color: '#8891A6' }}>Editable scoring inputs; source changes are clearly marked.</Typography></Box></Stack>;
+  return <Box><Typography sx={{ fontSize: 16, fontWeight: 800 }}>Application Profile</Typography><Typography sx={{ fontSize: 12, color: '#8891A6' }}>Editable scoring inputs; source changes are clearly marked.</Typography></Box>;
 }
 
 export function ApplicationProfileCard({ profile, original, disabled, onChange }: Props) {

@@ -26,6 +26,7 @@ import { ObjectiveScoreCard } from './objective-score-card';
 import { RiskOverlayCard } from './risk-overlay-card';
 import { FinalClassificationCard } from './final-classification-card';
 import { CreditScoringPreviewDialog } from './credit-scoring-preview-dialog';
+import { CreditScoringSectionNav } from './credit-scoring-section-nav';
 
 export function CreditScoringView() {
   const { signUpData, application } = useRegistration();
@@ -121,30 +122,37 @@ export function CreditScoringView() {
       <Stack spacing={2}>
         {readOnly && <Alert severity="info" icon={<Iconify icon="solar:lock-keyhole-bold-duotone" />}>Submitted for approval{draft.submittedAt ? ` on ${new Date(draft.submittedAt).toLocaleString()}` : ''}. The submitted scorecard is locked.</Alert>}
         <ApplicationDetailsCard collapsible showCreditCheckingResultAction showCallReportAction />
-        <ApplicationProfileCard profile={draft.profile} original={draft.profileOriginal} disabled={readOnly} onChange={setCreditScoringProfile} />
-        <HardStopScreeningCard answers={draft.redFlags} disabled={readOnly} onChange={setCreditScoringRedFlag} />
-        <ObjectiveScoreCard draft={draft} computed={computed} disabled={readOnly} onChange={setCreditScoringCriterion} />
-        <RiskOverlayCard answers={draft.overlays} disabled={readOnly} onChange={setCreditScoringOverlay} />
-        <FinalClassificationCard assessment={computed.finalAssessment} computed={computed} disabled={readOnly} onChange={setCreditScoringFinalAssessment} />
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5} alignItems="flex-start">
+          <Box sx={{ width: { xs: 1, md: 220 }, flexShrink: 0, position: { md: 'sticky' }, top: { md: 92 }, order: { xs: -1, md: 0 } }}>
+            <CreditScoringSectionNav />
+          </Box>
+          <Stack spacing={2} sx={{ flex: 1, minWidth: 0, width: 1 }}>
+            <ApplicationProfileCard profile={draft.profile} original={draft.profileOriginal} disabled={readOnly} onChange={setCreditScoringProfile} />
+            <HardStopScreeningCard answers={draft.redFlags} disabled={readOnly} onChange={setCreditScoringRedFlag} />
+            <ObjectiveScoreCard draft={draft} computed={computed} disabled={readOnly} onChange={setCreditScoringCriterion} />
+            <RiskOverlayCard answers={draft.overlays} disabled={readOnly} onChange={setCreditScoringOverlay} />
+            <FinalClassificationCard assessment={computed.finalAssessment} computed={computed} disabled={readOnly} onChange={setCreditScoringFinalAssessment} />
 
-        <Box sx={{ ...adminCardSx, p: { xs: 2, md: 2.5 } }}>
-          <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} justifyContent="space-between" gap={1.5}>
-            <Box><Typography sx={{ fontSize: 13.5, fontWeight: 700, color: '#14172A' }}>Credit Scoring Preview</Typography><Typography sx={{ fontSize: 12, color: '#8891A6' }}>Review the complete read-only scorecard before sending it for approval.</Typography></Box>
-            <Button variant="outlined" onClick={() => setPreviewOpen(true)} startIcon={<Iconify icon="solar:eye-bold-duotone" />} sx={outlinedNavyButtonSx}>Preview Credit Scoring</Button>
-          </Stack>
-        </Box>
+            <Box id="credit-scoring-preview" sx={{ ...adminCardSx, p: { xs: 2, md: 2.5 } }}>
+              <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} justifyContent="space-between" gap={1.5}>
+                <Box><Typography sx={{ fontSize: 13.5, fontWeight: 700, color: '#14172A' }}>Credit Scoring Preview</Typography><Typography sx={{ fontSize: 12, color: '#8891A6' }}>Review the complete read-only scorecard before sending it for approval.</Typography></Box>
+                <Button variant="outlined" onClick={() => setPreviewOpen(true)} startIcon={<Iconify icon="solar:eye-bold-duotone" />} sx={outlinedNavyButtonSx}>Preview Credit Scoring</Button>
+              </Stack>
+            </Box>
 
-        {!readOnly && <Box sx={{ ...adminCardSx, p: { xs: 2, md: 2.5 } }}>
-          {validationMessage && <Alert severity="warning" sx={{ mb: 1.5 }}>{validationMessage}</Alert>}
-          <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} justifyContent="space-between" gap={1.5}>
-            <Box><Typography sx={{ fontSize: 13.5, fontWeight: 700, color: '#14172A' }}>Draft actions</Typography><Typography sx={{ fontSize: 12, color: '#8891A6' }}>Edits persist automatically in this prototype. Save All confirms the current draft.</Typography></Box>
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-              <Button variant="outlined" onClick={handleReload} sx={outlinedNavyButtonSx}>Reload from Source</Button>
-              <Button variant="outlined" onClick={() => setSavedOpen(true)} sx={outlinedNavyButtonSx}>Save All</Button>
-              <Button variant="contained" onClick={handleSubmit} startIcon={<Iconify icon="solar:send-square-bold" />} sx={{ bgcolor: '#1C2A6E', borderRadius: '10px', textTransform: 'none', '&:hover': { bgcolor: '#16225D' } }}>Set for Approval</Button>
-            </Stack>
+            {!readOnly && <Box sx={{ ...adminCardSx, p: { xs: 2, md: 2.5 } }}>
+              {validationMessage && <Alert severity="warning" sx={{ mb: 1.5 }}>{validationMessage}</Alert>}
+              <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} justifyContent="space-between" gap={1.5}>
+                <Box><Typography sx={{ fontSize: 13.5, fontWeight: 700, color: '#14172A' }}>Draft actions</Typography><Typography sx={{ fontSize: 12, color: '#8891A6' }}>Edits persist automatically in this prototype. Save All confirms the current draft.</Typography></Box>
+                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
+                  <Button variant="outlined" onClick={handleReload} sx={outlinedNavyButtonSx}>Reload from Source</Button>
+                  <Button variant="outlined" onClick={() => setSavedOpen(true)} sx={outlinedNavyButtonSx}>Save All</Button>
+                  <Button variant="contained" onClick={handleSubmit} startIcon={<Iconify icon="solar:send-square-bold" />} sx={{ bgcolor: '#1C2A6E', borderRadius: '10px', textTransform: 'none', '&:hover': { bgcolor: '#16225D' } }}>Set for Approval</Button>
+                </Stack>
+              </Stack>
+            </Box>}
           </Stack>
-        </Box>}
+        </Stack>
       </Stack>
       <CreditScoringPreviewDialog open={previewOpen} onClose={() => setPreviewOpen(false)} report={{ draft, computed }} />
       <Snackbar open={savedOpen} autoHideDuration={2500} onClose={() => setSavedOpen(false)} message="Credit scoring draft saved" />

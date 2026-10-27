@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const base = 'src/sections/admin/credit-scoring/';
 
-test('editable scorecard is composed from five numbered sections', () => {
+test('editable scorecard is composed from five sections', () => {
   const files = [
     'application-profile-card.tsx',
     'hard-stop-screening-card.tsx',
@@ -63,4 +63,27 @@ test('page renders CreditScoringView and pending state is read-only', () => {
   assert.match(view, /approvalStatus === 'pending-approval'/);
   assert.match(view, /Set for Approval/);
   assert.match(view, /Submitted for approval/);
+});
+
+test('scorecard uses a CI-style side section navigator and unnumbered card headers', () => {
+  const view = read(`${base}credit-scoring-view.tsx`);
+  const nav = read(`${base}credit-scoring-section-nav.tsx`);
+  assert.match(view, /CreditScoringSectionNav/);
+  assert.match(view, /position: \{ md: 'sticky' \}/);
+  assert.match(view, /width: \{ xs: 1, md: 220 \}/);
+  assert.match(nav, /IntersectionObserver/);
+  assert.match(nav, /scrollIntoView\(\{ behavior: 'smooth', block: 'start' \}\)/);
+  assert.match(nav, /Application Profile/);
+  assert.match(nav, /Final Classification/);
+
+  for (const file of [
+    'application-profile-card.tsx',
+    'hard-stop-screening-card.tsx',
+    'objective-score-card.tsx',
+    'risk-overlay-card.tsx',
+    'final-classification-card.tsx',
+  ]) {
+    const source = read(`${base}${file}`);
+    assert.doesNotMatch(source, />[1-5]<\/Box>/);
+  }
 });

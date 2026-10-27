@@ -29,7 +29,7 @@ export function ObjectiveScoreCard({ draft, computed, disabled, onChange }: Prop
   const [activeFactor, setActiveFactor] = useState<CreditScoringFactorId>(firstIncomplete);
   return (
     <Box id="credit-objective-score" sx={{ ...adminCardSx, p: 0, overflow: 'visible' }}>
-      <Stack direction="row" spacing={1.25} alignItems="center" sx={{ p: { xs: 2, md: 2.5 }, pb: 2 }}><Box sx={{ width: 28, height: 28, borderRadius: '8px', bgcolor: '#1C2A6E', color: 'white', display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 800 }}>3</Box><Box><Typography sx={{ fontSize: 16, fontWeight: 800 }}>Objective 100-Point Score Summary</Typography><Typography sx={{ fontSize: 12, color: '#8891A6' }}>Scores update instantly from the selected criteria.</Typography></Box></Stack>
+      <Box sx={{ p: { xs: 2, md: 2.5 }, pb: 2 }}><Typography sx={{ fontSize: 16, fontWeight: 800 }}>Objective 100-Point Score Summary</Typography><Typography sx={{ fontSize: 12, color: '#8891A6' }}>Scores update instantly from the selected criteria.</Typography></Box>
       <Box sx={{ position: { xs: 'static', md: 'sticky' }, top: { md: 12 }, zIndex: 3, mx: { xs: 1.5, md: 2.5 }, mb: 2, p: 1.5, border: '1px solid #DCE2F5', borderRadius: '12px', bgcolor: '#F8F9FF', boxShadow: { md: '0 8px 20px rgba(28,42,110,0.08)' }, display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 1.5 }}>
         <SummaryMetric label="Total credit score" value={`${computed.totalScore.toFixed(2)} / 100`} />
         <SummaryMetric label="Preliminary risk grade" value={computed.preliminaryGrade} />

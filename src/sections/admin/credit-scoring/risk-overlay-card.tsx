@@ -19,7 +19,7 @@ export function RiskOverlayCard({ answers, disabled, onChange }: Props) {
   return (
     <Box id="credit-risk-overlay" sx={{ ...adminCardSx, p: 0, overflow: 'hidden' }}>
       <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" gap={1.5} sx={{ p: { xs: 2, md: 2.5 } }}>
-        <Stack direction="row" spacing={1.25} alignItems="center"><Box sx={{ width: 28, height: 28, borderRadius: '8px', bgcolor: '#1C2A6E', color: 'white', display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 800 }}>4</Box><Box><Typography sx={{ fontSize: 16, fontWeight: 800 }}>Risk / Policy Overlay</Typography><Typography sx={{ fontSize: 12, color: '#8891A6' }}>Overlays can worsen, but never improve, the automatic outcome.</Typography></Box></Stack>
+        <Box><Typography sx={{ fontSize: 16, fontWeight: 800 }}>Risk / Policy Overlay</Typography><Typography sx={{ fontSize: 12, color: '#8891A6' }}>Overlays can worsen, but never improve, the automatic outcome.</Typography></Box>
         <StatusBadge tone={count ? 'warning' : 'success'} label={count ? `${count} overlay${count > 1 ? 's' : ''}` : 'Clear'} />
       </Stack>
       {OVERLAY_DEFINITIONS.map((definition, index) => {
