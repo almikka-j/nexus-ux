@@ -13,6 +13,7 @@ import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 
 import { Iconify } from 'src/components/iconify';
+import { adminTypographySx } from 'src/components/admin-ui';
 
 import type { OutreachChannel, OutreachMessage } from 'src/auth/admin-context';
 
@@ -109,10 +110,10 @@ export function RequestDocumentsDrawer({
               <Iconify icon="solar:letter-bold-duotone" width={20} />
             </Box>
             <Box>
-              <Typography sx={{ fontSize: 15, fontWeight: 700, color: '#14172A' }}>
+              <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
                 Request Documents
               </Typography>
-              <Typography sx={{ fontSize: 11.5, color: '#8891A6' }}>{applicantName}</Typography>
+              <Typography sx={adminTypographySx.denseSubtitle}>{applicantName}</Typography>
             </Box>
           </Stack>
           <IconButton onClick={onClose} aria-label="Close request documents drawer">
@@ -167,7 +168,7 @@ export function RequestDocumentsDrawer({
                       {channelMeta?.label ?? message.channel}
                     </Typography>
                   </Stack>
-                  <Typography sx={{ fontSize: 13.5, lineHeight: 1.55, color: 'common.white' }}>
+                  <Typography sx={{ fontSize: 13, lineHeight: 1.55, color: 'common.white' }}>
                     {message.text}
                   </Typography>
                   <Typography sx={{ fontSize: 10.5, color: 'rgba(255,255,255,0.55)', mt: 0.5 }}>
@@ -219,7 +220,7 @@ export function RequestDocumentsDrawer({
               }}
               placeholder="Message to the applicant…"
               sx={{
-                '& .MuiOutlinedInput-root': { borderRadius: '12px', fontSize: 14 },
+                '& .MuiOutlinedInput-root': { borderRadius: '12px', fontSize: 13 },
                 '& textarea::placeholder': { color: '#98A2B3', opacity: 1 },
               }}
             />
@@ -228,8 +229,8 @@ export function RequestDocumentsDrawer({
               disabled={!draft.trim()}
               aria-label="Send document request"
               sx={{
-                width: 44,
-                height: 44,
+                width: 40,
+                height: 40,
                 borderRadius: '11px',
                 bgcolor: '#1C2A6E',
                 color: 'common.white',

@@ -123,6 +123,13 @@ const SECTION_IDS = {
 
 const sectionAnchorSx = { scrollMarginTop: 96 } as const;
 
+// Compact admin field: 13px text, 40px single-line height; multiline
+// fields keep their natural height. Same values as Call Report's fieldSx.
+const compactFieldSx = {
+  '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 },
+  '& .MuiOutlinedInput-root:not(.MuiInputBase-multiline)': { height: 40 },
+};
+
 const RISK_NAV_TONE: Record<RequirementChecklistRiskLevel, SemanticTone> = {
   good: 'success',
   watch: 'warning',
@@ -1171,7 +1178,7 @@ export function RequirementChecklistView() {
                 <>
                   <Box
                     sx={{
-                      mb: 2.5,
+                      mb: 2,
                       p: 2,
                       borderRadius: '13px',
                       bgcolor: '#F8F9FC',
@@ -1212,7 +1219,7 @@ export function RequirementChecklistView() {
                         <Select
                           value={newCollateralType}
                           onChange={(event) => setNewCollateralType(event.target.value as AppraisalCollateralType)}
-                          sx={{ minHeight: 42, borderRadius: '10px', bgcolor: 'common.white', fontSize: 14 }}
+                          sx={{ minHeight: 40, borderRadius: '10px', bgcolor: 'common.white', fontSize: 13 }}
                         >
                           {(Object.keys(COLLATERAL_TYPE_LABEL) as AppraisalCollateralType[]).map((key) => (
                             <MenuItem key={key} value={key}>
@@ -1243,10 +1250,10 @@ export function RequirementChecklistView() {
                         sx={{
                           flex: 1,
                           '& .MuiOutlinedInput-root': {
-                            minHeight: 42,
+                            minHeight: 40,
                             borderRadius: '10px',
                             bgcolor: 'common.white',
-                            fontSize: 14,
+                            fontSize: 13,
                           },
                           '& .MuiFormHelperText-root': { mx: 0, fontSize: 11.5 },
                         }}
@@ -1257,7 +1264,7 @@ export function RequirementChecklistView() {
                         variant="contained"
                         startIcon={<Iconify icon="solar:add-circle-bold" width={18} />}
                         sx={{
-                          minHeight: 42,
+                          minHeight: 40,
                           minWidth: { sm: 148 },
                           borderRadius: '10px',
                           px: 2.25,
@@ -1265,6 +1272,7 @@ export function RequirementChecklistView() {
                           bgcolor: '#1C2A6E',
                           boxShadow: 'none',
                           fontWeight: 700,
+                          fontSize: 13,
                           '&:hover': { bgcolor: '#14205A', boxShadow: 'none' },
                         }}
                       >
@@ -1574,7 +1582,7 @@ export function RequirementChecklistView() {
         onClose={() => setAppraisalNotApplicableConfirmOpen(false)}
         title="Mark Appraisal as not applicable?"
         content={
-          <Typography sx={{ fontSize: 13.5, color: '#667085', lineHeight: 1.6 }}>
+          <Typography sx={{ fontSize: 13, color: '#667085', lineHeight: 1.6 }}>
             The current property records and uploaded documents will be preserved. They will appear
             again if Appraisal is marked applicable later.
           </Typography>
@@ -1606,7 +1614,7 @@ export function RequirementChecklistView() {
               label="Reason"
               value={reasonCategory}
               onChange={(event) => setReasonCategory(event.target.value)}
-              sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } }}
+              sx={compactFieldSx}
             >
               {SALES_REJECT_REASONS.map((reason) => (
                 <MenuItem key={reason} value={reason}>
@@ -1622,7 +1630,7 @@ export function RequirementChecklistView() {
               placeholder="Add any additional details…"
               value={reasonRemarks}
               onChange={(event) => setReasonRemarks(event.target.value)}
-              sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } }}
+              sx={compactFieldSx}
             />
           </Stack>
         }

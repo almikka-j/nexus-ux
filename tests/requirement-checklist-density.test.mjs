@@ -691,3 +691,132 @@ test('document sections use 16px group spacing and 8px row spacing', () => {
   assert.equal(feRows.length, 1);
   assert.equal(feRows[0].props.spacing, 1);
 });
+
+// ----------------------------------------------------------------------
+// Appraisal controls, request drawer, and dialogs.
+
+function findAppraisal(tree) {
+  return findAll(tree, (node) => node.type === 'CollapsibleSection' && node.props.title === 'Appraisal')[0];
+}
+
+const propertyCards = (tree) =>
+  findAll(tree, (node) => node.type === 'Box' && node.props.sx?.border === '1px solid #DDE2EE');
+
+test('Add Collateral controls use the 40px / 13px control rhythm', () => {
+  const { tree } = renderView({ kind: 'complete' });
+  const panel = findAll(tree, (node) => node.type === 'Box' && node.props.sx?.bgcolor === '#F8F9FC')[0];
+  assert.equal(panel.props.sx.p, 2);
+  assert.equal(panel.props.sx.mb, 2);
+
+  const select = findAll(panel, (node) => node.type === 'Select')[0];
+  assert.equal(select.props.sx.minHeight, 40);
+  assert.equal(select.props.sx.fontSize, 13);
+  assert.equal(findAll(select, (node) => node.type === 'MenuItem').length, 3);
+
+  const field = findAll(panel, (node) => node.type === 'TextField')[0];
+  assert.equal(field.props.sx['& .MuiOutlinedInput-root'].minHeight, 40);
+  assert.equal(field.props.sx['& .MuiOutlinedInput-root'].fontSize, 13);
+  assert.equal(typeof field.props.onKeyDown, 'function');
+
+  const button = findButton(panel, 'Add Collateral');
+  assert.equal(button.props.sx.minHeight, 40);
+  assert.equal(button.props.sx.fontSize, 13);
+});
+
+test('dynamic Appraisal states survive the layout wrappers', () => {
+  const noGroups = { ...makeChecklist('complete'), appraisalGroups: [] };
+  const empty = findAppraisal(renderView({ checklist: noGroups }).tree);
+  assert.ok(findText(empty, 'No collateral added yet.'));
+  assert.equal(propertyCards(empty).length, 0);
+
+  const oneGroup = findAppraisal(renderView({ kind: 'complete' }).tree);
+  assert.equal(propertyCards(oneGroup).length, 1);
+  assert.equal(rowStacks(oneGroup).length, 1);
+
+  const collapsed = findAppraisal(
+    renderView({ kind: 'complete', state: { [STATE.collapsedAppraisalGroups]: { 'group-TCT-1': true } } }).tree
+  );
+  assert.equal(propertyCards(collapsed).length, 1);
+  assert.equal(rowStacks(collapsed).length, 0);
+
+  const notApplicable = findAppraisal(renderView({ kind: 'notApplicable' }).tree);
+  assert.equal(propertyCards(notApplicable).length, 0);
+  assert.ok(
+    findAll(notApplicable, (node) => node.type === 'Typography' && textContent(node).includes('preserved')).length
+  );
+});
+
+function renderDrawer({ draft = '' } = {}) {
+  let stateIndex = 0;
+  const sent = [];
+  const modules = {
+    react: {
+      useRef: (current) => ({ current }),
+      useState: (initial) => {
+        const value = stateIndex === 1 ? draft : initial;
+        stateIndex += 1;
+        return [value, () => {}];
+      },
+      useEffect: () => {},
+    },
+    'react/jsx-runtime': jsxRuntime,
+    'src/components/iconify': { Iconify: 'Iconify' },
+    'src/components/admin-ui': layoutTokens,
+  };
+  const { RequestDocumentsDrawer } = loadModule('../src/sections/admin/request-documents-drawer.tsx', modules);
+  const tree = RequestDocumentsDrawer({
+    open: true,
+    onClose: () => {},
+    applicantName: 'Maria Santos',
+    missingDocLabels: ['Valid ID'],
+    history: [{ id: 'm1', channel: 'email', text: 'Earlier request.', sentAt: '2026-10-28T00:00:00.000Z' }],
+    onSend: (message) => sent.push(message),
+  });
+  return { tree, sent };
+}
+
+test('Request Documents drawer uses the compact heading and composer roles', () => {
+  const { tree } = renderDrawer();
+  const title = findText(tree, 'Request Documents');
+  assert.equal(title.props.sx.fontSize, 16);
+  assert.equal(title.props.sx.fontWeight, 800);
+  const applicant = findText(tree, 'Maria Santos');
+  assert.equal(applicant.props.sx.fontSize, 12);
+
+  const message = findText(tree, 'Earlier request.');
+  assert.equal(message.props.sx.fontSize, 13);
+
+  const composer = findAll(tree, (node) => node.type === 'TextField')[0];
+  assert.equal(composer.props.sx['& .MuiOutlinedInput-root'].fontSize, 13);
+  assert.equal(composer.props.multiline, true);
+  const send = findAll(tree, (node) => node.type === 'IconButton' && node.props['aria-label'] === 'Send document request')[0];
+  assert.equal(send.props.sx.width, 40);
+  assert.equal(send.props.sx.height, 40);
+  assert.ok(findText(tree, 'Prototype outreach only. No real message is sent.'));
+});
+
+test('Request Documents drawer keeps Enter-to-send and Shift+Enter behavior', () => {
+  const { tree, sent } = renderDrawer({ draft: 'Please send your ID.' });
+  const composer = findAll(tree, (node) => node.type === 'TextField')[0];
+  composer.props.onKeyDown({ key: 'Enter', shiftKey: true, preventDefault: () => {} });
+  assert.equal(sent.length, 0);
+  composer.props.onKeyDown({ key: 'Enter', shiftKey: false, preventDefault: () => {} });
+  assert.deepEqual(JSON.parse(JSON.stringify(sent)), [{ channel: 'email', text: 'Please send your ID.' }]);
+});
+
+test('Sales Reject and Not Applicable dialogs use compact field and copy roles', () => {
+  const { tree } = renderView({ kind: 'incomplete' });
+  const dialogs = findAll(tree, (node) => node.type === 'ConfirmDialog');
+  const reject = dialogs.find((node) => node.props.title === 'Reason for sales reject');
+  const fields = findAll(reject.props.content, (node) => node.type === 'TextField');
+  assert.equal(fields.length, 2);
+  for (const field of fields) {
+    assert.equal(field.props.sx['& .MuiOutlinedInput-root'].fontSize, 13);
+    assert.equal(field.props.sx['& .MuiOutlinedInput-root:not(.MuiInputBase-multiline)'].height, 40);
+  }
+  assert.equal(fields[1].props.multiline, true);
+  assert.equal(findButton(reject.props.action, 'Confirm').props.disabled, true);
+
+  const notApplicable = dialogs.find((node) => node.props.title === 'Mark Appraisal as not applicable?');
+  assert.equal(notApplicable.props.content.props.sx.fontSize, 13);
+});
