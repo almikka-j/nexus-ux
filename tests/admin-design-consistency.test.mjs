@@ -174,3 +174,13 @@ test('no admin file hand-rolls the table header or avatar palette', async () => 
   });
   assert.deepEqual(offenders.map((path) => path.slice(root.length)), []);
 });
+
+test('Applicant Profile shows Application History with expandable loan releases', () => {
+  const source = read('sections/admin/applicant-profile-view.tsx');
+  assert.match(source, /Application history/);
+  assert.match(source, /buildApplicationHistory\(/);
+  assert.match(source, /<AdminTableExpandableRow/);
+  assert.match(source, /<AdminTableCard/);
+  assert.match(source, /No loan releases yet/);
+  assert.doesNotMatch(source, /Loan history|LoanHistoryTable|buildPastLoans/);
+});

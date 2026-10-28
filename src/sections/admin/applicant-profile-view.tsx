@@ -5,7 +5,6 @@ import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import Link from '@mui/material/Link';
-import Table from '@mui/material/Table';
 import Alert from '@mui/material/Alert';
 import Stack from '@mui/material/Stack';
 import Divider from '@mui/material/Divider';
@@ -17,7 +16,6 @@ import TableCell from '@mui/material/TableCell';
 import TableHead from '@mui/material/TableHead';
 import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
-import TableContainer from '@mui/material/TableContainer';
 
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
@@ -28,21 +26,26 @@ import { useRegistration } from 'src/auth/registration-context';
 import { Iconify } from 'src/components/iconify';
 import { fCurrency } from 'src/utils/format-number';
 import {
-  TONE_COLORS,
   adminCardSx,
   adminTypographySx,
   adminPageSx,
   ADMIN_CARD_STACK_SPACING,
   getAdminAvatarPalette,
   adminTableHeadRowSx,
+  StatusBadge,
+  AdminTableCard,
+  adminTableBodyRowSx,
+  AdminTableExpandableRow,
 } from 'src/components/admin-ui';
-import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import { SAMPLE_APPLICATIONS } from './sample-applications';
 import { PersonalIdDetailsSection, UploadedDocumentsSection } from './application-details-card';
+import { buildApplicationHistory } from './application-history';
 
 import type { ReviewStep } from 'src/auth/admin-context';
 import type { RegistrationState } from 'src/auth/registration-context';
+import type { SemanticTone } from 'src/components/admin-ui';
+import type { LoanRelease, ApplicationHistoryEntry } from './application-history';
 
 // ----------------------------------------------------------------------
 // Read-only borrower profile — "who is this person and what loans have
@@ -66,49 +69,6 @@ const STEP_LABELS: Record<ReviewStep, string> = {
   creditScoring: 'Credit Scoring',
 };
 
-// This prototype tracks exactly one application per borrower — there's no
-// real "multiple loans over time" data model anywhere in RegistrationContext
-// or AdminContext. Loan History is genuinely a per-loan record though (not
-// a per-review-step one), so past loans are deterministically fabricated
-// per email — same hash technique as getLoanNumber()/simulateBureauFinding,
-// not Math.random(), so a given borrower always shows the same fake history
-// on every reload rather than a new one each visit.
-type PastLoan = {
-  loanNumber: string;
-  loanType: 'personal' | 'business';
-  purpose: string;
-  amount: number;
-  status: 'Paid Off' | 'Cancelled';
-  closedYearsAgo: number;
-};
-
-const PAST_LOAN_PURPOSES = ['Working Capital', 'Home Improvement', 'Debt Consolidation', 'Education', 'Business Expansion'];
-
-function hashSeed(seed: string) {
-  let hash = 0;
-  for (let i = 0; i < seed.length; i += 1) {
-    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
-  }
-  return hash;
-}
-
-function buildPastLoans(email: string): PastLoan[] {
-  const baseHash = hashSeed(email);
-  const count = baseHash % 3; // 0, 1, or 2 past loans
-
-  return Array.from({ length: count }, (_, index): PastLoan => {
-    const entryHash = hashSeed(`${email}:${index}`);
-    return {
-      loanNumber: `PGFC-${(entryHash % 1000000).toString().padStart(6, '0')}`,
-      loanType: entryHash % 2 === 0 ? 'personal' : 'business',
-      purpose: PAST_LOAN_PURPOSES[entryHash % PAST_LOAN_PURPOSES.length],
-      amount: 50000 + (entryHash % 40) * 10000,
-      status: entryHash % 5 === 0 ? 'Cancelled' : 'Paid Off',
-      closedYearsAgo: 1 + (entryHash % 3),
-    };
-  }).sort((a, b) => a.closedYearsAgo - b.closedYearsAgo);
-}
-
 const SAMPLE_CHIP = (
   <Chip
     size="small"
@@ -124,77 +84,114 @@ const SAMPLE_CHIP = (
   />
 );
 
-type LoanHistoryRow = {
-  loanNumber: string;
-  loanType: 'personal' | 'business';
-  purpose: string;
-  amount: number;
-  statusLabel: string;
-  statusTone: 'success' | 'info' | 'neutral' | 'warning';
-  dateLabel: string;
+function formatDate(iso: string | null) {
+  return iso
+    ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+    : '—';
+}
+
+const RELEASE_TONE: Record<LoanRelease['status'], SemanticTone> = {
+  Active: 'info',
+  'Paid Off': 'success',
 };
 
-function LoanHistoryTable({ rows }: { rows: LoanHistoryRow[] }) {
-  if (rows.length === 0) {
-    return (
-      <Typography sx={{ fontSize: 13, color: '#8891A6' }}>
-        No loan applications on file.
-      </Typography>
-    );
-  }
+// One row per application; expanding a row lists the loan releases made
+// under it (an approved application can be released in several tranches).
+// Rows with nothing released yet are not expandable.
+function ApplicationHistoryTable({ entries }: { entries: ApplicationHistoryEntry[] }) {
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   return (
-    <TableContainer sx={{ border: '1px solid #EEF0F5', borderRadius: '12px', overflow: 'hidden' }}>
-      <Table size="small">
-        <TableHead>
-          <TableRow sx={adminTableHeadRowSx}>
-            <TableCell>Loan No.</TableCell>
-            <TableCell>Type &amp; Purpose</TableCell>
-            <TableCell align="right">Amount</TableCell>
-            <TableCell>Status</TableCell>
-            <TableCell align="right">Date</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {rows.map((row) => {
-            const colors = TONE_COLORS[row.statusTone];
-            return (
-              <TableRow key={row.loanNumber} sx={{ '&:last-of-type td': { borderBottom: 0 }, '& td': { borderColor: '#EEF0F5' } }}>
-                <TableCell sx={{ fontSize: 13, fontWeight: 700, color: '#14172A', fontVariantNumeric: 'tabular-nums' }}>
-                  {row.loanNumber}
-                </TableCell>
-                <TableCell sx={{ fontSize: 13, color: '#5A6273' }}>
-                  {row.loanType === 'business' ? 'Business Loan' : 'Personal Loan'} · {row.purpose}
-                </TableCell>
-                <TableCell align="right" sx={{ fontSize: 13, fontWeight: 700, color: '#14172A', fontVariantNumeric: 'tabular-nums' }}>
-                  {fCurrency(row.amount)}
-                </TableCell>
-                <TableCell>
-                  <Box
-                    sx={{
-                      display: 'inline-block',
-                      px: 1,
-                      py: 0.3,
-                      borderRadius: '999px',
-                      bgcolor: colors.bg,
-                      color: colors.text,
-                      fontSize: 11.5,
-                      fontWeight: 700,
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {row.statusLabel}
-                  </Box>
-                </TableCell>
-                <TableCell align="right" sx={{ fontSize: 12.5, color: '#8891A6', whiteSpace: 'nowrap' }}>
-                  {row.dateLabel}
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
-    </TableContainer>
+    <AdminTableCard minWidth={720}>
+      <TableHead>
+        <TableRow sx={adminTableHeadRowSx}>
+          <TableCell sx={{ width: 44 }} />
+          <TableCell sx={{ width: '17%' }}>Application No.</TableCell>
+          <TableCell sx={{ width: '27%' }}>Type &amp; Purpose</TableCell>
+          <TableCell align="right" sx={{ width: '15%' }}>Approved</TableCell>
+          <TableCell align="right" sx={{ width: '13%' }}>Releases</TableCell>
+          <TableCell sx={{ width: '15%' }}>Status</TableCell>
+          <TableCell align="right" sx={{ width: '13%' }}>Date Applied</TableCell>
+        </TableRow>
+      </TableHead>
+      <TableBody>
+        {entries.map((entry) => {
+          const hasReleases = entry.releases.length > 0;
+          const typeAndPurpose = `${entry.loanType === 'business' ? 'Business Loan' : 'Personal Loan'} · ${entry.purpose}`;
+          return (
+            <AdminTableExpandableRow
+              key={entry.applicationNumber}
+              colSpan={7}
+              disabled={!hasReleases}
+              expanded={!!expanded[entry.applicationNumber]}
+              onToggle={() =>
+                setExpanded((prev) => ({ ...prev, [entry.applicationNumber]: !prev[entry.applicationNumber] }))
+              }
+              cells={
+                <>
+                  <TableCell sx={{ fontSize: 13, fontWeight: 700, color: '#14172A', fontVariantNumeric: 'tabular-nums' }}>
+                    {entry.applicationNumber}
+                  </TableCell>
+                  <TableCell>
+                    <Typography noWrap title={typeAndPurpose} sx={{ fontSize: 13, color: '#5A6273' }}>
+                      {typeAndPurpose}
+                    </Typography>
+                  </TableCell>
+                  <TableCell align="right" sx={{ fontSize: 13, fontWeight: 700, color: '#14172A', fontVariantNumeric: 'tabular-nums' }}>
+                    {entry.approvedAmount === null ? '—' : fCurrency(entry.approvedAmount)}
+                  </TableCell>
+                  <TableCell align="right" sx={{ fontSize: 13, color: '#5A6273' }}>
+                    {hasReleases ? (
+                      entry.releases.length
+                    ) : (
+                      <Typography component="span" sx={{ fontSize: 12, color: '#98A1B3' }}>
+                        {entry.isCurrent ? 'No loan releases yet' : '—'}
+                      </Typography>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    <StatusBadge tone={entry.statusTone} label={entry.statusLabel} />
+                  </TableCell>
+                  <TableCell align="right" sx={{ fontSize: 12.5, color: '#8891A6', whiteSpace: 'nowrap' }}>
+                    {formatDate(entry.appliedOn)}
+                  </TableCell>
+                </>
+              }
+              detail={
+                <AdminTableCard>
+                  <TableHead>
+                    <TableRow sx={adminTableHeadRowSx}>
+                      <TableCell>Release No.</TableCell>
+                      <TableCell>Released On</TableCell>
+                      <TableCell align="right">Amount</TableCell>
+                      <TableCell>Term</TableCell>
+                      <TableCell>Status</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {entry.releases.map((release) => (
+                      <TableRow key={release.releaseNumber} sx={adminTableBodyRowSx()}>
+                        <TableCell sx={{ fontSize: 13, fontWeight: 700, color: '#14172A', fontVariantNumeric: 'tabular-nums' }}>
+                          {release.releaseNumber}
+                        </TableCell>
+                        <TableCell sx={{ fontSize: 13, color: '#5A6273' }}>{formatDate(release.releasedOn)}</TableCell>
+                        <TableCell align="right" sx={{ fontSize: 13, fontWeight: 700, color: '#14172A', fontVariantNumeric: 'tabular-nums' }}>
+                          {fCurrency(release.amount)}
+                        </TableCell>
+                        <TableCell sx={{ fontSize: 13, color: '#5A6273' }}>{release.termMonths} months</TableCell>
+                        <TableCell>
+                          <StatusBadge tone={RELEASE_TONE[release.status]} label={release.status} />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </AdminTableCard>
+              }
+            />
+          );
+        })}
+      </TableBody>
+    </AdminTableCard>
   );
 }
 
@@ -247,33 +244,18 @@ export function ApplicantProfileView({ email }: ApplicantProfileViewProps) {
   const currentStep = isLive ? (enteredSteps[enteredSteps.length - 1] ?? 'creditChecking') : sampleEntry!.step;
   const avatarPalette = getAdminAvatarPalette(signUpData.email);
 
-  // Loan History: this borrower's current (in-progress) loan plus any
-  // fabricated past loans (see buildPastLoans) — a real per-loan record,
-  // not a per-review-step one, since this prototype has no actual
-  // "multiple loans over time" data to draw from otherwise.
-  const currentLoanRow: LoanHistoryRow = {
-    loanNumber: getLoanNumber(signUpData.email),
-    loanType: loanType === 'business' ? 'business' : 'personal',
-    purpose: financialInfo?.loanPurpose || '—',
-    amount: financialInfo?.desiredLoanAmount ?? 0,
-    statusLabel: isLive ? STEP_LABELS[currentStep] : STEP_LABELS[sampleEntry!.step],
-    statusTone: 'info',
-    dateLabel: application.submittedAt
-      ? new Date(application.submittedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
-      : '—',
-  };
-
-  const pastLoanRows: LoanHistoryRow[] = buildPastLoans(signUpData.email).map((loan) => ({
-    loanNumber: loan.loanNumber,
-    loanType: loan.loanType,
-    purpose: loan.purpose,
-    amount: loan.amount,
-    statusLabel: loan.status,
-    statusTone: loan.status === 'Paid Off' ? 'success' : 'neutral',
-    dateLabel: `${loan.closedYearsAgo} year${loan.closedYearsAgo > 1 ? 's' : ''} ago`,
-  }));
-
-  const loanHistoryRows: LoanHistoryRow[] = [currentLoanRow, ...pastLoanRows];
+  // Application History: the current (real) application plus fabricated
+  // past applications and their loan releases — see application-history.ts.
+  const applicationHistory = buildApplicationHistory({
+    email: signUpData.email,
+    current: {
+      loanType: loanType === 'business' ? 'business' : 'personal',
+      purpose: financialInfo?.loanPurpose || '—',
+      amount: financialInfo?.desiredLoanAmount ?? 0,
+      appliedOn: application.submittedAt ?? null,
+      stepLabel: STEP_LABELS[currentStep],
+    },
+  });
 
   return (
     <Container maxWidth="md" sx={adminPageSx}>
@@ -398,13 +380,13 @@ export function ApplicantProfileView({ email }: ApplicantProfileViewProps) {
 
         <Box sx={adminCardSx}>
           <Typography sx={adminTypographySx.cardTitle}>
-            Loan history
+            Application history
           </Typography>
           <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>
-            Every loan this borrower has applied for, current and past.
+            Every application this borrower has filed, with the loan releases under each.
           </Typography>
 
-          <LoanHistoryTable rows={loanHistoryRows} />
+          <ApplicationHistoryTable entries={applicationHistory} />
         </Box>
       </Stack>
     </Container>

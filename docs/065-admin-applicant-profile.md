@@ -121,55 +121,57 @@ the standard card-header pattern, recorded in
 component's header is a plain string title, so it can't host the
 avatar/name/contact block this card's header actually is.
 
-## Loan History
+## Application History
 
-A table (`LoanHistoryTable`) with columns Loan No. / Type & Purpose / Amount
-/ Status / Date, always showing the **current (in-progress) loan as the
-first row**, using real data:
+Replaced "Loan History" on 2026-10-28. One application can be released in
+several tranches, so the profile lists **applications**, each with its
+**loan releases**. `ApplicationHistoryTable` (local to
+`applicant-profile-view.tsx`) is built on the global table primitives
+(`AdminTableCard`, `adminTableHeadRowSx`, `AdminTableExpandableRow`; see
+`docs/225-admin-design-system.md` §6).
 
-- `loanNumber`: `getLoanNumber(signUpData.email)`.
-- `loanType`/`purpose`/`amount`: from `application.loanType`/
-  `financialInfo.loanPurpose`/`financialInfo.desiredLoanAmount`.
-- `statusLabel`: the current step's label (`STEP_LABELS[currentStep]`),
-  tone `'info'`.
-- `dateLabel`: `application.submittedAt`, formatted, or `'—'`.
+- **Columns:** chevron | Application No. | Type & Purpose | Approved
+  (right) | Releases (right, count) | Status (`StatusBadge`) | Date Applied
+  (right).
+- **First row** is always the current application: `getLoanNumber(email)`,
+  status label = the current step (`STEP_LABELS[currentStep]`, tone
+  `info`), Approved "—", Releases "No loan releases yet". It is not
+  expandable. `currentStep` is the live applicant's most recently entered
+  step (`review.stepTimestamps` in `PIPELINE_STEP_ORDER`), or a sample
+  row's fixed `sampleEntry.step`.
+- **Expanding a row** with releases shows a nested table: Release No. |
+  Released On | Amount (right) | Term | Status (`Active` → `info`,
+  `Paid Off` → `success`). Rows start collapsed. Rows without releases
+  have no chevron.
+- **Data:** `buildApplicationHistory({ email, current })` in
+  `src/sections/admin/application-history.ts` (pure, unit-tested in
+  `tests/application-history.test.mjs`).
 
-`currentStep` is derived differently per source: for the live applicant, the
-most recently entered step per `review.stepTimestamps` (filtered/ordered by
-a local `PIPELINE_STEP_ORDER`, defaulting to `'creditChecking'` if nothing's
-been entered yet); for a sample row, its fixed `sampleEntry.step`.
+### Fabricated past applications and releases
 
-The card header also shows this same `currentStep` as a pill ("Currently at
-{label}") and, when present, a line combining `assignedOfficer` and
-`formatAging(submittedAt)` ("In review for...") — this is the loan-specific
-context that used to live in the person header before the redesign.
+**This prototype tracks exactly one real application per borrower**, and
+there is no loan-release model in `RegistrationContext` / `AdminContext`.
+`buildApplicationHistory` therefore fabricates the rest deterministically
+per email, using `hashSeed()` (a running `hash * 31 + charCode`
+accumulator, never `Math.random()`), so a borrower always shows the same
+history.
 
-### Fabricated past loans
-
-**This prototype tracks exactly one real application per borrower** — there
-is no "multiple loans over time" data model anywhere in
-`RegistrationContext` or `AdminContext`. Since Loan History is genuinely
-meant to be a per-loan record, `buildPastLoans(email)` deterministically
-fabricates 0–2 past, closed loans per email:
-
-- Seeded by a local `hashSeed()` (same technique as `getLoanNumber()`/
-  `simulateBureauFinding()` — a running `hash * 31 + charCode` accumulator,
-  **not** `Math.random()`), so a given borrower always shows the same fake
-  history on every reload rather than a new one each visit.
-- Count (`baseHash % 3`): 0, 1, or 2 past loans.
-- Each entry (seeded independently as `` `${email}:${index}` ``): a
-  `PGFC-######` loan number, alternating `personal`/`business` type, a
-  purpose from a fixed `PAST_LOAN_PURPOSES` list, an amount in
-  ₱50,000–₱440,000, a status of `'Paid Off'` (80% of entries) or
-  `'Cancelled'` (20%, `entryHash % 5 === 0`), and `closedYearsAgo` (1–3),
-  sorted ascending so the most recently closed loan appears first among the
-  past entries.
-- Rendered with `statusTone: 'success'` (Paid Off) or `'neutral'`
-  (Cancelled), `dateLabel` as `"N year(s) ago"`.
-
-**This is intentional prototype filler, not real borrower history** —
-flag it explicitly if a future change makes it look more "real" than it is
-(e.g. wiring it to look like it came from a credit bureau).
+- **Past applications:** 0–2 (`hashSeed(email) % 3`, the same count rule
+  as the former `buildPastLoans`). Each is seeded by
+  `` `${email}:${index}` ``.
+- **Each past application:** a `PGFC-######` number, personal/business
+  type, a purpose from a fixed list, and a status. The status is
+  `Cancelled` when `seed % 5 === 0`, else `Declined` when `seed % 7 === 0`,
+  else `Approved`.
+- **Approved applications:** an approved amount of ₱50,000–₱440,000 and
+  **1–3 releases**. Releases are equal tranches rounded down to ₱1,000, so
+  the total never exceeds the approved amount. They are dated 30 days
+  after applying and then every 90 days, with terms of 6 / 12 / 24 / 36
+  months. A release is `Paid Off` once its term has ended, otherwise
+  `Active`.
+- **Cancelled / Declined applications** have no approved amount and no
+  releases.
+- **Release numbers:** `{application no.}-R{n}`.
 
 ## Document preview pattern
 
