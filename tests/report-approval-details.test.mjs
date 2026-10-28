@@ -8,7 +8,7 @@ test('Call Report approval header shows the call report details', () => {
   const view = read('call-report-approval-bundle-view.tsx');
   assert.match(view, /<AdminFactChipRow>/);
   for (const label of ['Interaction Type', 'Identity Status', 'Call Disposition', 'Requested By', 'Submitted On']) {
-    assert.match(view, new RegExp(`<AdminFactChip label="${label}"`), label);
+    assert.match(view, new RegExp(`<AdminFactChip\\s+label="${label}"`), label);
   }
   assert.match(view, /adminTypographySx\.cardTitle/);
   assert.doesNotMatch(view, /fontSize: 15, fontWeight: 800/);
@@ -19,4 +19,25 @@ test('Call Report approval ends with a Your Decision card', () => {
   assert.match(view, /<AdminDecisionCard\s+title="Your Decision"/);
   assert.match(view, /label: 'Approve Call Report'/);
   assert.match(view, /label: 'Decline'/);
+});
+
+test('Appraisal approval shows each bundle report in its own titled card', () => {
+  const view = read('appraisal-approver-bundle-view.tsx');
+  assert.match(view, /Appraisal Report · \{getAppraisalNumber\(bundle\.tctGroupIds\)\}/);
+  assert.match(view, /Review the full appraisal report below before deciding\./);
+  assert.match(view, /<AppraisalReportView bundleId=\{bundle\.id\}/);
+  // An unsubmitted bundle explains itself instead of rendering nothing.
+  assert.match(view, /<AdminNotice tone="info">\s*Report not submitted yet\./);
+});
+
+test('Appraisal approval header and decision use the shared components', () => {
+  const view = read('appraisal-approver-bundle-view.tsx');
+  for (const label of ['Appraisal No.', 'Properties', 'Appraiser', 'Requested By', 'Submitted On']) {
+    assert.match(view, new RegExp(`<AdminFactChip\\s+label="${label}"`), label);
+  }
+  assert.match(view, /<AdminDecisionCard\s+title="Your Decision"/);
+  assert.match(view, /<AdminTableEmptyState/);
+  // Approve/Decline only once every bundle's report has been submitted.
+  assert.match(view, /const canDecide = isPending && allReportsSubmitted && !justApproved;/);
+  assert.doesNotMatch(view, /^function FactChip/m);
 });

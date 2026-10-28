@@ -17,6 +17,25 @@
 > Decision" card is the §10 decision-gate pattern, and Decline uses a §6
 > `ConfirmDialog`).
 
+> **Page fix (2026-10-28).** The Appraisal row is now always listed in
+> Report Approvals, so this page can open before every report is in.
+> `AppraisalReportView` renders nothing for an unsubmitted bundle, which
+> left the page blank with a misleading "Reviewed and noted" message.
+> Now:
+> - **Header card:** `AdminFactChipRow` with Appraisal No. · Properties ·
+>   Appraiser · Requested By · Submitted On. Name and contact line use
+>   `cardTitle` / `denseSubtitle`.
+> - **One card per bundle:** titled "Appraisal Report · {appraisal no.}".
+>   It renders the full read-only `AppraisalReportView`, or an `AdminNotice`
+>   ("Report not submitted yet…") when that bundle has no report.
+> - **Your Decision:** an `AdminDecisionCard`.
+>   - Approve (Reviewed and Noted) / Decline appear only when the status is
+>     pending **and every bundle's report is submitted**.
+>   - Otherwise it shows "Waiting on N appraisal report(s)…" or the
+>     reviewed-and-noted message.
+>   - A previous decline reason appears as an error notice.
+> - **Empty state:** `AdminTableEmptyState`.
+
 ## What this is
 
 **The detail page** (`appraisal-approver-bundle-view.tsx`, reached at

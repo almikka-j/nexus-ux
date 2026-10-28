@@ -22,6 +22,11 @@ import {
   type SemanticTone,
   adminTypographySx,
   adminPageSx,
+  AdminFactChip,
+  AdminFactChipRow,
+  AdminDecisionCard,
+  AdminNotice,
+  AdminTableEmptyState,
 } from 'src/components/admin-ui';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
 import { getLoanNumber } from 'src/utils/get-loan-number';
@@ -105,48 +110,9 @@ const HEAD_APPROVAL_STATUS_COPY: Record<'pending' | 'approved' | 'declined', { l
   declined: { label: 'Declined', tone: 'error' },
 };
 
-// Same label-over-value chip convention every other detail page's own
-// unexported FactChip uses (appraisal-fee-approval-bundle-view.tsx,
-// appraisal-appraiser-bundle-view.tsx) — kept in sync manually rather than
-// sharing a module, matching this codebase's convention for this exact
-// component.
-function FactChip({ label, value }: { label: string; value?: string }) {
-  return (
-    <Stack spacing={0.35} sx={{ px: 1.75, py: 1, minWidth: 0, flex: '1 1 128px' }}>
-      <Typography
-        sx={{
-          fontSize: 11,
-          fontWeight: 700,
-          letterSpacing: '0.04em',
-          textTransform: 'uppercase',
-          color: '#9AA2B4',
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-        }}
-        title={label}
-      >
-        {label}
-      </Typography>
-      <Typography
-        sx={{
-          fontSize: 13.5,
-          fontWeight: 700,
-          color: '#14172A',
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-        }}
-        title={value}
-      >
-        {value || '—'}
-      </Typography>
-    </Stack>
-  );
-}
 
 export function AppraisalApproverBundleView() {
-  const { signUpData } = useRegistration();
+  const { signUpData, application } = useRegistration();
   const { review, setAppraisal, clearAllAppraisalBundleReports } = useAdmin();
   const { appraisalGroups } = review.requirementChecklist;
   const { headApprovalStatus, headApprovalDeclineReason, reportBundles } = review.appraisal;
@@ -158,18 +124,16 @@ export function AppraisalApproverBundleView() {
   if (!signUpData || reportBundles.length === 0) {
     return (
       <Container maxWidth="md" sx={adminPageSx}>
-        <Box sx={{ ...adminCardSx, p: { xs: 4, md: 6 }, textAlign: 'center' }}>
-          <Iconify icon="solar:clipboard-check-bold-duotone" width={48} sx={{ color: '#C7CCDA', mb: 2 }} />
-          <Typography sx={adminTypographySx.cardTitle}>
-            Appraisal not found
-          </Typography>
-          <Typography sx={{ fontSize: 14, color: '#8891A6', mb: 2.5 }}>
-            This appraisal isn&apos;t in your current session.
-          </Typography>
-          <Button component={RouterLink} href={paths.admin.reportApprovals} variant="outlined">
-            Back to Report Approvals
-          </Button>
-        </Box>
+        <AdminTableEmptyState
+          icon="solar:clipboard-check-bold-duotone"
+          title="Appraisal not found"
+          description="This appraisal isn't in your current session."
+          action={
+            <Button component={RouterLink} href={paths.admin.reportApprovals} variant="outlined">
+              Back to Report Approvals
+            </Button>
+          }
+        />
       </Container>
     );
   }
@@ -178,6 +142,10 @@ export function AppraisalApproverBundleView() {
   const appraiserName =
     reportBundles.map((bundle) => bundle.appraiserName).filter(Boolean).join(', ') || 'No appraiser assigned';
   const propertyCount = reportBundles.reduce((sum, bundle) => sum + bundle.tctGroupIds.length, 0);
+  // Every pledged property's report must be in before the Head Approver
+  // can decide; until then each missing bundle shows a notice instead.
+  const allReportsSubmitted = reportBundles.every((bundle) => !!getBundleUploadedAt(bundle));
+  const appraisalNumbers = reportBundles.map((bundle) => getAppraisalNumber(bundle.tctGroupIds)).join(', ');
   const latestReportSubmittedAt = reportBundles
     .map((bundle) => getBundleUploadedAt(bundle))
     .filter((value): value is string => !!value)
@@ -186,6 +154,7 @@ export function AppraisalApproverBundleView() {
 
   const copy = HEAD_APPROVAL_STATUS_COPY[headApprovalStatus];
   const isPending = headApprovalStatus === 'pending';
+  const canDecide = isPending && allReportsSubmitted && !justApproved;
 
   const approve = () => {
     setAppraisal({ headApprovalStatus: 'approved' });
@@ -219,7 +188,7 @@ export function AppraisalApproverBundleView() {
           </Button>
         </Box>
 
-        <Box sx={{ ...adminCardSx, p: { xs: 2.5, md: 3 } }}>
+        <Box sx={adminCardSx}>
           <Stack
             direction={{ xs: 'column', sm: 'row' }}
             alignItems={{ xs: 'flex-start', sm: 'center' }}
@@ -242,10 +211,10 @@ export function AppraisalApproverBundleView() {
                 <Iconify icon="solar:clipboard-check-bold-duotone" width={20} sx={{ color: '#1C2A6E' }} />
               </Box>
               <Box>
-                <Typography sx={{ fontSize: 15, fontWeight: 800, color: '#14172A' }}>
+                <Typography sx={adminTypographySx.cardTitle}>
                   {applicantName}
                 </Typography>
-                <Typography sx={{ fontSize: 13, color: '#8891A6', mt: 0.25 }}>
+                <Typography sx={adminTypographySx.denseSubtitle}>
                   App No. {getLoanNumber(signUpData.email)} · {signUpData.email}
                 </Typography>
               </Box>
@@ -253,99 +222,75 @@ export function AppraisalApproverBundleView() {
             <StatusBadge tone={copy.tone} label={copy.label} />
           </Stack>
 
-          <Stack
-            direction="row"
-            flexWrap="wrap"
-            sx={{
-              mt: 2.5,
-              border: '1px solid #EEF0F5',
-              borderRadius: '12px',
-              bgcolor: '#FAFBFD',
-              '& > div:not(:last-of-type)': { borderRight: { xs: 'none', sm: '1px solid #EEF0F5' } },
-            }}
-          >
-            <FactChip label="Properties" value={String(propertyCount)} />
-            <FactChip label="Appraiser" value={appraiserName} />
-            <FactChip
-              label="Requested On"
-              value={latestReportSubmittedAt ? new Date(latestReportSubmittedAt).toLocaleDateString() : undefined}
-            />
-          </Stack>
+          <Box sx={{ mt: 2 }}>
+            <AdminFactChipRow>
+              <AdminFactChip label="Appraisal No." value={appraisalNumbers} />
+              <AdminFactChip label="Properties" value={String(propertyCount)} />
+              <AdminFactChip label="Appraiser" value={appraiserName} />
+              <AdminFactChip label="Requested By" value={application.assignedOfficer ?? '—'} />
+              <AdminFactChip
+                label="Submitted On"
+                value={latestReportSubmittedAt ? new Date(latestReportSubmittedAt).toLocaleDateString() : '—'}
+              />
+            </AdminFactChipRow>
+          </Box>
 
-          {headApprovalDeclineReason && isPending && (
-            <Stack
-              direction="row"
-              spacing={1.25}
-              sx={{ mt: 2, p: 1.5, borderRadius: '10px', border: '1px solid #F3C4BE', bgcolor: '#FDF2F1' }}
-            >
-              <Iconify icon="solar:danger-triangle-bold" width={17} sx={{ color: '#B32C22', flexShrink: 0, mt: 0.1 }} />
-              <Stack spacing={0.25}>
-                <Typography sx={{ fontSize: 11.5, fontWeight: 700, color: '#B32C22', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
-                  Reason for decline
-                </Typography>
-                <Typography sx={{ fontSize: 13, color: '#B32C22' }}>{headApprovalDeclineReason}</Typography>
-              </Stack>
-            </Stack>
-          )}
         </Box>
 
-        <Stack spacing={1.5}>
-          {reportBundles.map((bundle) => {
-            const bundleTctNumbers = appraisalGroups
-              .filter((group) => bundle.tctGroupIds.includes(group.id))
-              .map((group) => group.tctNumber);
-            return (
-              <Stack key={bundle.id} spacing={1}>
-                {reportBundles.length > 1 && (
-                  <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#5A6273', px: 0.5 }}>
-                    {getAppraisalNumber(bundle.tctGroupIds)}
-                  </Typography>
-                )}
+        {reportBundles.map((bundle) => {
+          const bundleTctNumbers = appraisalGroups
+            .filter((group) => bundle.tctGroupIds.includes(group.id))
+            .map((group) => group.tctNumber);
+          return (
+            <Box key={bundle.id} sx={adminCardSx}>
+              <Typography sx={adminTypographySx.cardTitle}>
+                Appraisal Report · {getAppraisalNumber(bundle.tctGroupIds)}
+              </Typography>
+              <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>
+                Review the full appraisal report below before deciding.
+              </Typography>
+              {getBundleUploadedAt(bundle) ? (
                 <AppraisalReportView bundleId={bundle.id} tctNumbers={bundleTctNumbers} />
-              </Stack>
-            );
-          })}
-
-          <Box sx={{ ...adminCardSx }}>
-            <Typography sx={adminTypographySx.cardTitle}>
-              Your Decision
-            </Typography>
-            <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>
-              {isPending && !justApproved
-                ? "Every pledged property's appraisal report has been submitted. Review and note this appraisal before it proceeds to Credit Scoring."
-                : headApprovalStatus === 'approved'
-                  ? `You already reviewed and noted the appraisal for ${applicantName}.`
-                  : `Reviewed and noted the appraisal for ${applicantName}.`}
-            </Typography>
-
-            <Stack direction="row" spacing={1.5} flexWrap="wrap" rowGap={1.5}>
-              <Button
-                onClick={approve}
-                disabled={!isPending || justApproved}
-                variant="contained"
-                startIcon={
-                  <Iconify
-                    icon={isPending && !justApproved ? 'solar:check-circle-bold' : 'solar:check-circle-bold-duotone'}
-                    width={18}
-                  />
-                }
-                sx={{ bgcolor: '#0C8A4F', borderRadius: '10px', px: 2.5, '&:hover': { bgcolor: '#0A7042' } }}
-              >
-                {isPending && !justApproved ? 'Approve (Reviewed and Noted)' : 'Approved'}
-              </Button>
-              {isPending && !justApproved && (
-                <Button
-                  onClick={() => setDeclineOpen(true)}
-                  variant="outlined"
-                  startIcon={<Iconify icon="solar:close-circle-bold" width={18} />}
-                  sx={{ color: '#B32C22', borderColor: '#F3C4BE', borderRadius: '10px', px: 2.5, '&:hover': { borderColor: '#B32C22', bgcolor: 'rgba(179,44,34,0.04)' } }}
-                >
-                  Decline
-                </Button>
+              ) : (
+                <AdminNotice tone="info">
+                  Report not submitted yet. The appraiser ({bundle.appraiserName || 'unassigned'}) still needs to
+                  submit it.
+                </AdminNotice>
               )}
-            </Stack>
-          </Box>
-        </Stack>
+            </Box>
+          );
+        })}
+
+        <AdminDecisionCard
+          title="Your Decision"
+          subtitle={
+            canDecide
+              ? "Every pledged property's appraisal report has been submitted. Review and note this appraisal before it proceeds to Credit Scoring."
+              : 'Review and note this appraisal before it proceeds to Credit Scoring.'
+          }
+          notice={
+            headApprovalDeclineReason && isPending ? (
+              <AdminNotice tone="error" title="Reason for decline">
+                {headApprovalDeclineReason}
+              </AdminNotice>
+            ) : undefined
+          }
+          primary={canDecide ? { label: 'Approve (Reviewed and Noted)', onClick: approve } : undefined}
+          secondary={
+            canDecide ? { label: 'Decline', tone: 'destructive', onClick: () => setDeclineOpen(true) } : undefined
+          }
+          resolved={
+            canDecide
+              ? undefined
+              : !isPending || justApproved
+                ? { tone: 'success', message: `Reviewed and noted the appraisal for ${applicantName}.` }
+                : {
+                    tone: 'neutral',
+                    icon: 'solar:clock-circle-bold-duotone',
+                    message: `Waiting on ${reportBundles.filter((bundle) => !getBundleUploadedAt(bundle)).length} appraisal report(s) before you can decide.`,
+                  }
+          }
+        />
       </Stack>
 
       <ConfirmDialog
