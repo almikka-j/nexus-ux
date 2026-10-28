@@ -15,6 +15,7 @@ import { paths } from 'src/routes/paths';
 
 import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
+import type { PersonalInfo, FinancialInfo } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
 import { FileThumbnail } from 'src/components/file-thumbnail';
@@ -227,6 +228,96 @@ function DetailSection({
   );
 }
 
+// FieldTableRow takes up to 2 pairs per row (label-left/value-right,
+// matching Initial Credit Checking Result's own Memorandum table) — a
+// trailing odd field renders alone on its own full-width row.
+function rowsOf2(pairs: [label: string, value: React.ReactNode][]) {
+  const rows: [label: string, value: React.ReactNode][][] = [];
+  for (let i = 0; i < pairs.length; i += 2) rows.push(pairs.slice(i, i + 2));
+  return rows;
+}
+
+/**
+ * "Personal & ID information" report section — shared by the Full
+ * Application report and the Applicant Profile page, which passes its own
+ * live-or-sample personalInfo rather than reading the registration context.
+ */
+export function PersonalIdDetailsSection({ personalInfo }: { personalInfo: PersonalInfo }) {
+  const personalPairsA: [string, React.ReactNode][] = [
+    ['Birthday', personalInfo.birthday],
+    ['Gender', personalInfo.gender],
+    ['Civil status', personalInfo.civilStatus],
+    ['ID type', personalInfo.idType],
+    ['ID number', personalInfo.idNumber],
+  ];
+  const personalPairsB: [string, React.ReactNode][] = [
+    ['Address', personalInfo.address],
+    ['Barangay', personalInfo.barangay],
+    ['City', personalInfo.city],
+    ['Province', personalInfo.province],
+    ['Zip code', personalInfo.zipCode],
+    ['TIN number', personalInfo.tinNumber],
+    ['Referral source', personalInfo.referralSource],
+    ...(personalInfo.referralSource === 'Agent'
+      ? ([['Agent code', personalInfo.agentCode]] as [string, React.ReactNode][])
+      : []),
+  ];
+
+  return (
+    <DetailSection icon="solar:user-id-bold-duotone" title="Personal & ID information">
+      <FieldTable>
+        {rowsOf2(personalPairsA).map((pairs, index) => (
+          <FieldTableRow key={`a-${index}`} pairs={pairs} />
+        ))}
+        {rowsOf2(personalPairsB).map((pairs, index) => (
+          <FieldTableRow key={`b-${index}`} pairs={pairs} />
+        ))}
+      </FieldTable>
+    </DetailSection>
+  );
+}
+
+/** "Uploaded documents" report section — shared like PersonalIdDetailsSection. */
+export function UploadedDocumentsSection({
+  personalInfo,
+  financialInfo,
+  selfiePhoto,
+}: {
+  personalInfo: PersonalInfo;
+  financialInfo: FinancialInfo | null | undefined;
+  selfiePhoto: string | null;
+}) {
+  return (
+    <DetailSection icon="solar:gallery-bold-duotone" title="Uploaded documents">
+      <Stack direction="row" flexWrap="wrap" sx={{ gap: 2 }}>
+        <DocumentPreview
+          label={personalInfo.idFileBack ? 'Uploaded ID — Front' : 'Uploaded ID'}
+          src={typeof personalInfo.idFile === 'string' ? personalInfo.idFile : null}
+          placeholderIcon="solar:card-2-bold-duotone"
+        />
+        {!!personalInfo.idFileBack && (
+          <DocumentPreview
+            label="Uploaded ID — Back"
+            src={typeof personalInfo.idFileBack === 'string' ? personalInfo.idFileBack : null}
+            placeholderIcon="solar:card-2-bold-duotone"
+          />
+        )}
+        <DocumentPreview
+          label="Selfie with ID"
+          src={selfiePhoto}
+          placeholderIcon="solar:user-rounded-bold-duotone"
+        />
+        {financialInfo?.employmentStatus === 'Business Owner' && (
+          <BusinessDocumentPreview
+            label={financialInfo.businessType ? `${financialInfo.businessType} document` : 'Business document'}
+            src={financialInfo.businessDocument ?? null}
+          />
+        )}
+      </Stack>
+    </DetailSection>
+  );
+}
+
 /**
  * The borrower's full submission (Applicant, Loan request, Personal & ID
  * information, Spouse information, Uploaded documents) — shared between
@@ -246,15 +337,6 @@ export function ApplicationFullDetails() {
   const desiredAmount = financialInfo
     ? `₱${Number(financialInfo.desiredLoanAmount).toLocaleString()}`
     : '—';
-
-  // FieldTableRow takes up to 2 pairs per row (label-left/value-right,
-  // matching Initial Credit Checking Result's own Memorandum table) — a
-  // trailing odd field renders alone on its own full-width row.
-  const rowsOf2 = (pairs: [label: string, value: React.ReactNode][]) => {
-    const rows: [label: string, value: React.ReactNode][][] = [];
-    for (let i = 0; i < pairs.length; i += 2) rows.push(pairs.slice(i, i + 2));
-    return rows;
-  };
 
   const applicantPairs: [string, React.ReactNode][] = [
     ['Full name', fullName],
@@ -276,30 +358,6 @@ export function ApplicationFullDetails() {
       loanRequestPairs.push(['Business type', financialInfo.businessType]);
     }
   }
-
-  const personalPairsA: [string, React.ReactNode][] = personalInfo
-    ? [
-        ['Birthday', personalInfo.birthday],
-        ['Gender', personalInfo.gender],
-        ['Civil status', personalInfo.civilStatus],
-        ['ID type', personalInfo.idType],
-        ['ID number', personalInfo.idNumber],
-      ]
-    : [];
-  const personalPairsB: [string, React.ReactNode][] = personalInfo
-    ? [
-        ['Address', personalInfo.address],
-        ['Barangay', personalInfo.barangay],
-        ['City', personalInfo.city],
-        ['Province', personalInfo.province],
-        ['Zip code', personalInfo.zipCode],
-        ['TIN number', personalInfo.tinNumber],
-        ['Referral source', personalInfo.referralSource],
-        ...(personalInfo.referralSource === 'Agent'
-          ? ([['Agent code', personalInfo.agentCode]] as [string, React.ReactNode][])
-          : []),
-      ]
-    : [];
 
   const spousePairs: [string, React.ReactNode][] = personalInfo
     ? [
@@ -336,16 +394,7 @@ export function ApplicationFullDetails() {
 
       {personalInfo && (
         <>
-          <DetailSection icon="solar:user-id-bold-duotone" title="Personal & ID information">
-            <FieldTable>
-              {rowsOf2(personalPairsA).map((pairs, index) => (
-                <FieldTableRow key={`a-${index}`} pairs={pairs} />
-              ))}
-              {rowsOf2(personalPairsB).map((pairs, index) => (
-                <FieldTableRow key={`b-${index}`} pairs={pairs} />
-              ))}
-            </FieldTable>
-          </DetailSection>
+          <PersonalIdDetailsSection personalInfo={personalInfo} />
 
           {personalInfo.civilStatus === 'Married' && (
             <DetailSection icon="solar:heart-bold-duotone" title="Spouse information">
@@ -357,33 +406,11 @@ export function ApplicationFullDetails() {
             </DetailSection>
           )}
 
-          <DetailSection icon="solar:gallery-bold-duotone" title="Uploaded documents">
-            <Stack direction="row" flexWrap="wrap" sx={{ gap: 2 }}>
-              <DocumentPreview
-                label={personalInfo.idFileBack ? 'Uploaded ID — Front' : 'Uploaded ID'}
-                src={typeof personalInfo.idFile === 'string' ? personalInfo.idFile : null}
-                placeholderIcon="solar:card-2-bold-duotone"
-              />
-              {!!personalInfo.idFileBack && (
-                <DocumentPreview
-                  label="Uploaded ID — Back"
-                  src={typeof personalInfo.idFileBack === 'string' ? personalInfo.idFileBack : null}
-                  placeholderIcon="solar:card-2-bold-duotone"
-                />
-              )}
-              <DocumentPreview
-                label="Selfie with ID"
-                src={application.selfiePhoto}
-                placeholderIcon="solar:user-rounded-bold-duotone"
-              />
-              {financialInfo?.employmentStatus === 'Business Owner' && (
-                <BusinessDocumentPreview
-                  label={financialInfo.businessType ? `${financialInfo.businessType} document` : 'Business document'}
-                  src={financialInfo.businessDocument ?? null}
-                />
-              )}
-            </Stack>
-          </DetailSection>
+          <UploadedDocumentsSection
+            personalInfo={personalInfo}
+            financialInfo={financialInfo}
+            selfiePhoto={application.selfiePhoto}
+          />
         </>
       )}
     </Stack>

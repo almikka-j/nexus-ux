@@ -87,12 +87,23 @@ ahead of Loan History so the page reads person-first, loans-second.
   chip when `!isLive`, and two contact lines (email, mobile as
   `+63 {mobile}`) — no `DetailField` duplicates these; the header is the only
   place they render.
-- **Personal & ID information** (only when `application.personalInfo`
-  exists): gender, civil status, ID type/number, TIN, address
-  (address/barangay/city/province), referral source, and agent code (only
-  when `referralSource === 'Agent'`).
-- **Uploaded documents** (same `personalInfo` guard): ID front/back, selfie,
-  business document — see "Document preview pattern" below.
+- **Personal & ID information** and **Uploaded documents** (only when
+  `application.personalInfo` exists) use the **same report layout as the Full
+  Application report**. Both render the shared `PersonalIdDetailsSection` /
+  `UploadedDocumentsSection` exported from `application-details-card.tsx`,
+  which `ApplicationFullDetails` also uses, so the two pages can't drift apart.
+  - Each section has a navy pill header with an icon.
+  - Personal & ID information is a `FieldTable` with two label/value pairs per
+    row: birthday, gender, civil status, ID type/number, address,
+    barangay/city/province, zip code, TIN, referral source, and agent code
+    (only when `referralSource === 'Agent'`).
+  - Uploaded documents shows ID front/back, selfie, and business document
+    (see "Document preview pattern" below).
+  - The components take `personalInfo` / `financialInfo` / `selfiePhoto` as
+    props rather than reading the registration context, since this page
+    renders either the live application or a sample one.
+  - Changed 2026-10-28. Previously these were loose `DetailField` rows under
+    plain uppercase labels.
 
 No loan-specific data (loan number, type, current step, officer) renders in
 this card — see "Loan History" for where that context lives instead.
@@ -162,7 +173,9 @@ flag it explicitly if a future change makes it look more "real" than it is
 
 ## Document preview pattern
 
-`DocumentPreview`/`BusinessDocumentPreview` use the established **small
+`DocumentPreview`/`BusinessDocumentPreview` (now only in
+`application-details-card.tsx`, behind `UploadedDocumentsSection`; this
+page's local copies were removed) use the established **small
 76px-square thumbnail + label/status row** pattern shared across the admin
 app (`application-details-card.tsx`, `bureau-reports-card.tsx`,
 `requirement-doc-row.tsx`) — not a large aspect-ratio photo card. Each shows

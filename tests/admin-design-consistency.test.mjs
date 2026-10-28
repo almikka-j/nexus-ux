@@ -125,3 +125,18 @@ test('Financial Evaluation modals use the compact header roles', () => {
     assert.match(source, /adminTypographySx\.cardTitle/, file);
   }
 });
+
+// Applicant Profile renders Personal & ID information and Uploaded documents
+// with the same report sections as the Full Application report.
+test('Applicant Profile reuses the Full Application report sections', () => {
+  const details = read('sections/admin/application-details-card.tsx');
+  const profile = read('sections/admin/applicant-profile-view.tsx');
+  assert.match(details, /export function PersonalIdDetailsSection/);
+  assert.match(details, /export function UploadedDocumentsSection/);
+  for (const source of [details, profile]) {
+    assert.match(source, /<PersonalIdDetailsSection/);
+    assert.match(source, /<UploadedDocumentsSection/);
+  }
+  assert.doesNotMatch(profile, /<DetailField label="Gender"/);
+  assert.doesNotMatch(profile, /<SectionLabel>Uploaded documents<\/SectionLabel>/);
+});
