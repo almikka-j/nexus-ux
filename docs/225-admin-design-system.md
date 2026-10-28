@@ -581,6 +581,27 @@ these instead of re-typing the pattern.
 
   `ApprovalStatus` is the matching type.
 
+### Data-entry grid (`admin-data-grid.tsx`, G15)
+
+A spreadsheet-style table for figures entered per period, added
+2026-10-28. It is used by the Financial Statement form; any future
+per-period form should use it.
+
+- **`AdminDataGrid({ columns, labelWidth?, children })`:** the grid shell.
+  - It scrolls horizontally inside its (caller-provided) card, and the
+    label column (300px) stays sticky.
+  - Header cells use the admin table header values; each column can carry
+    a sub-label such as "12 Mos.".
+- **`AdminDataGridSectionRow`:** a full-width category band (`#EEF1FE`,
+  12/800 navy).
+- **`AdminDataGridInputRow`:** a white row of ₱ money inputs (13px,
+  32px high, right-aligned, thousand separators). A value commits **on
+  blur** only when it changed, so it saves once per edit.
+- **`AdminDataGridComputedRow`:** a tinted read-only row of derived
+  figures (`#F7F8FE`, 700). `emphasis="total"` gives `#EEF1FE` and 800.
+- **`AdminDataGridStatusRow`:** a `StatusBadge` per column, e.g. the
+  balance-sheet Tally.
+
 ### Identity card header (pattern)
 
 The header of a card that is about a *person*: the Applicant Profile's

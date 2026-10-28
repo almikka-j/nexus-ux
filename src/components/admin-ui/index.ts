@@ -6,3 +6,4 @@ export * from './ai-recommendation-summary';
 export * from './report-field';
 export * from './admin-table';
 export * from './admin-cards';
+export * from './admin-data-grid';
