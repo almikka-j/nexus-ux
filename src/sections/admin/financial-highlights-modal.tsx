@@ -21,6 +21,7 @@ import {
 import { fCurrency } from 'src/utils/format-number';
 
 import { Iconify } from 'src/components/iconify';
+import { adminTypographySx } from 'src/components/admin-ui';
 import { RichTextField } from 'src/components/rich-text-field';
 
 import { parseNum, fRatio, fPct, deriveHighlightsRow } from './financial-summary-calcs';
@@ -76,10 +77,10 @@ export function FinancialHighlightsModal({ open, onClose }: { open: boolean; onC
       <DialogTitle sx={{ p: 3, pb: 2 }}>
         <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2}>
           <Box>
-            <Typography sx={{ fontSize: 18, fontWeight: 800, color: '#14172A' }}>
+            <Typography sx={adminTypographySx.cardTitle}>
               Financial Highlights
             </Typography>
-            <Typography sx={{ fontSize: 13, color: '#8891A6', mt: 0.25 }}>
+            <Typography sx={adminTypographySx.denseSubtitle}>
               Viewing only — Remarks is the only editable field
             </Typography>
           </Box>

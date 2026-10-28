@@ -35,7 +35,7 @@ import {
 import { fCurrency } from 'src/utils/format-number';
 
 import { Iconify } from 'src/components/iconify';
-import { TONE_COLORS, outlinedNavyButtonSx } from 'src/components/admin-ui';
+import { TONE_COLORS, outlinedNavyButtonSx, adminTypographySx } from 'src/components/admin-ui';
 import { RichTextField } from 'src/components/rich-text-field';
 import { CollapsibleSection } from 'src/components/collapsible-section';
 
@@ -631,10 +631,10 @@ export function FinancialStatementModal({ open, onClose }: FinancialStatementMod
       <DialogTitle sx={{ p: 3, pb: 2 }}>
         <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2}>
           <Box>
-            <Typography sx={{ fontSize: 18, fontWeight: 800, color: '#14172A' }}>
+            <Typography sx={adminTypographySx.cardTitle}>
               Financial Statement
             </Typography>
-            <Typography sx={{ fontSize: 13, color: '#8891A6', mt: 0.25 }}>
+            <Typography sx={adminTypographySx.denseSubtitle}>
               Every period&apos;s income statement &amp; balance sheet — expand a period to enter or review its figures.
             </Typography>
           </Box>

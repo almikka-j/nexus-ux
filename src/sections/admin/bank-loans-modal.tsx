@@ -21,7 +21,7 @@ import { useAdmin } from 'src/auth/admin-context';
 import type { BankLoanKind, BankLoanRow } from 'src/auth/admin-context';
 
 import { Iconify } from 'src/components/iconify';
-import { TONE_COLORS, outlinedNavyButtonSx } from 'src/components/admin-ui';
+import { TONE_COLORS, outlinedNavyButtonSx, adminTypographySx } from 'src/components/admin-ui';
 import { fCurrency } from 'src/utils/format-number';
 
 // ----------------------------------------------------------------------
@@ -374,8 +374,8 @@ export function BankLoansModal({ open, onClose }: { open: boolean; onClose: () =
       <DialogTitle sx={{ p: 3, pb: 2 }}>
         <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2}>
           <Box>
-            <Typography sx={{ fontSize: 18, fontWeight: 800, color: '#14172A' }}>Bank Loans</Typography>
-            <Typography sx={{ fontSize: 13, color: '#8891A6', mt: 0.25 }}>
+            <Typography sx={adminTypographySx.cardTitle}>Bank Loans</Typography>
+            <Typography sx={adminTypographySx.denseSubtitle}>
               Existing bank / PGFC loan balances &amp; the PGFC proposed loan
             </Typography>
           </Box>

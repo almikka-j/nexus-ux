@@ -18,6 +18,7 @@ import type { BankLoanRow } from 'src/auth/admin-context';
 import { fCurrency } from 'src/utils/format-number';
 
 import { Iconify } from 'src/components/iconify';
+import { adminTypographySx } from 'src/components/admin-ui';
 
 import { parseNum, fRatio, computeDscr, computeBankLoanTotals } from './financial-summary-calcs';
 
@@ -92,8 +93,8 @@ export function BankLoanReport({ open, onClose }: { open: boolean; onClose: () =
       <DialogTitle sx={{ p: 3, pb: 2 }}>
         <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2}>
           <Box>
-            <Typography sx={{ fontSize: 18, fontWeight: 800, color: '#14172A' }}>Bank Loan Report</Typography>
-            <Typography sx={{ fontSize: 13, color: '#8891A6', mt: 0.25 }}>{applicantName}</Typography>
+            <Typography sx={adminTypographySx.cardTitle}>Bank Loan Report</Typography>
+            <Typography sx={adminTypographySx.denseSubtitle}>{applicantName}</Typography>
           </Box>
           <IconButton onClick={onClose} aria-label="Close Bank Loan Report">
             <Iconify icon="mingcute:close-line" width={22} />

@@ -105,3 +105,25 @@ test('no admin file keeps the legacy 13.5px row label or 14px input text', async
   });
   assert.deepEqual(offenders.map((path) => path.slice(root.length)), []);
 });
+
+// Financial Evaluation modal and report headers use the same compact roles as
+// the CI Fee and CI Report preview dialogs.
+test('Financial Evaluation modals use the compact header roles', () => {
+  const files = [
+    'cash-flow-statement-card.tsx',
+    'bank-statement-modal.tsx',
+    'bank-loans-modal.tsx',
+    'bank-loan-report.tsx',
+    'financial-highlights-modal.tsx',
+    'financial-highlights-report.tsx',
+    'financial-statement-modal.tsx',
+    'financial-statement-report.tsx',
+  ];
+  for (const file of files) {
+    const source = read(`sections/admin/${file}`);
+    assertNoMatch(source, /fontSize: 18, fontWeight: 800, color: '#14172A'/, file);
+    assertNoMatch(source, /fontSize: 13, color: '#8891A6', mt: 0\.25/, file);
+    assertNoMatch(source, /borderRadius: '9px', fontSize: 13\.5/, file);
+    assert.match(source, /adminTypographySx\.cardTitle/, file);
+  }
+});

@@ -26,7 +26,13 @@ import type { CashFlowComputationType } from 'src/auth/admin-context';
 import { fCurrency } from 'src/utils/format-number';
 
 import { Iconify } from 'src/components/iconify';
-import { StatusBadge, TONE_COLORS, adminCardSx, outlinedNavyButtonSx } from 'src/components/admin-ui';
+import {
+  StatusBadge,
+  TONE_COLORS,
+  adminCardSx,
+  outlinedNavyButtonSx,
+  adminTypographySx,
+} from 'src/components/admin-ui';
 import { CollapsibleSection } from 'src/components/collapsible-section';
 
 import {
@@ -110,7 +116,7 @@ const CFS_SECTION_BG = '#F1F3F8';
 
 const cellFieldSx = {
   width: '100%',
-  '& .MuiOutlinedInput-root': { borderRadius: '9px', fontSize: 13.5, bgcolor: 'common.white' },
+  '& .MuiOutlinedInput-root': { borderRadius: '9px', fontSize: 13, bgcolor: 'common.white' },
   '& input': { textAlign: 'right' },
 };
 
@@ -431,10 +437,10 @@ export function CashFlowStatementModal({ open, onClose }: { open: boolean; onClo
       <DialogTitle sx={{ p: 3, pb: 2 }}>
         <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2}>
           <Box>
-            <Typography sx={{ fontSize: 18, fontWeight: 800, color: '#14172A' }}>
+            <Typography sx={adminTypographySx.cardTitle}>
               Cash Flow Statement
             </Typography>
-            <Typography sx={{ fontSize: 13, color: '#8891A6', mt: 0.25 }}>
+            <Typography sx={adminTypographySx.denseSubtitle}>
               Combined / Borrower Only — Debt Service Ratio for the proposed loan
             </Typography>
           </Box>
@@ -871,10 +877,10 @@ export function CashFlowStatementReport({ open, onClose }: { open: boolean; onCl
       <DialogTitle sx={{ p: 3, pb: 2 }}>
         <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2}>
           <Box>
-            <Typography sx={{ fontSize: 18, fontWeight: 800, color: '#14172A' }}>
+            <Typography sx={adminTypographySx.cardTitle}>
               Cash Flow Statement Report
             </Typography>
-            <Typography sx={{ fontSize: 13, color: '#8891A6', mt: 0.25 }}>
+            <Typography sx={adminTypographySx.denseSubtitle}>
               {applicantName} · Combined / Borrower Only
             </Typography>
           </Box>

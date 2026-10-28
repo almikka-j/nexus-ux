@@ -26,6 +26,7 @@ import {
 import { fCurrency } from 'src/utils/format-number';
 
 import { Iconify } from 'src/components/iconify';
+import { adminTypographySx } from 'src/components/admin-ui';
 
 import {
   parseNum,
@@ -150,10 +151,10 @@ export function FinancialStatementReport({
         <DialogTitle sx={{ p: 3, pb: 2 }}>
           <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2}>
             <Box>
-              <Typography sx={{ fontSize: 18, fontWeight: 800, color: '#14172A' }}>
+              <Typography sx={adminTypographySx.cardTitle}>
                 Financial Statement Report · {FINANCIAL_PERIOD_LABELS[period]}
               </Typography>
-              <Typography sx={{ fontSize: 13, color: '#8891A6', mt: 0.25 }}>{applicantName}</Typography>
+              <Typography sx={adminTypographySx.denseSubtitle}>{applicantName}</Typography>
             </Box>
             <IconButton onClick={onClose} aria-label="Close Financial Statement Report">
               <Iconify icon="mingcute:close-line" width={22} />
@@ -236,10 +237,10 @@ export function FinancialStatementReport({
       <DialogTitle sx={{ p: 3, pb: 2 }}>
         <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2}>
           <Box>
-            <Typography sx={{ fontSize: 18, fontWeight: 800, color: '#14172A' }}>
+            <Typography sx={adminTypographySx.cardTitle}>
               Financial Statement Report
             </Typography>
-            <Typography sx={{ fontSize: 13, color: '#8891A6', mt: 0.25 }}>{applicantName}</Typography>
+            <Typography sx={adminTypographySx.denseSubtitle}>{applicantName}</Typography>
           </Box>
           <Stack direction="row" spacing={1} alignItems="center">
             <Tooltip title="PDF export coming soon">

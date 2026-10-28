@@ -23,7 +23,7 @@ import { useAdmin } from 'src/auth/admin-context';
 import { fCurrency } from 'src/utils/format-number';
 
 import { Iconify } from 'src/components/iconify';
-import { TONE_COLORS, outlinedNavyButtonSx } from 'src/components/admin-ui';
+import { TONE_COLORS, outlinedNavyButtonSx, adminTypographySx } from 'src/components/admin-ui';
 
 import {
   MONTHS,
@@ -199,10 +199,10 @@ export function BankStatementModal({ open, statementId, onClose }: BankStatement
                   <Iconify icon="solar:bill-list-bold-duotone" width={20} />
                 </Box>
                 <Box>
-                  <Typography sx={{ fontSize: 18, fontWeight: 800, color: '#14172A' }}>
+                  <Typography sx={adminTypographySx.cardTitle}>
                     Bank Statement
                   </Typography>
-                  <Typography sx={{ fontSize: 13, color: '#8891A6', mt: 0.25 }}>
+                  <Typography sx={adminTypographySx.denseSubtitle}>
                     {statement.depositoryBank.trim() || 'New statement'}
                   </Typography>
                 </Box>
