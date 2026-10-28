@@ -280,13 +280,14 @@ export const APPROVAL_STATUS_COPY: Record<ApprovalStatus, { label: string; tone:
  * status, then a fact-chip strip of the request's key details.
  */
 export function AdminApprovalHeaderCard({
-  icon,
+  icon = 'solar:document-text-bold-duotone',
   title,
   subtitle,
   status,
   chips,
 }: {
-  icon: string;
+  /** Defaults to the original report icon — every approval page uses it. */
+  icon?: string;
   title: string;
   subtitle: ReactNode;
   status: { tone: SemanticTone; label: string };

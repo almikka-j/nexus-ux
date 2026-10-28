@@ -192,7 +192,6 @@ export function AppraisalApproverBundleView() {
         </Box>
 
         <AdminApprovalHeaderCard
-          icon="solar:clipboard-check-bold-duotone"
           title={applicantName}
           subtitle={`App No. ${getLoanNumber(signUpData.email)} · ${signUpData.email}`}
           status={copy}

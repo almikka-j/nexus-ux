@@ -157,7 +157,6 @@ export function CallReportApprovalBundleView() {
         </Box>
 
         <AdminApprovalHeaderCard
-          icon="solar:document-text-bold-duotone"
           title={applicantName}
           subtitle={`App No. ${getLoanNumber(signUpData.email)} · ${signUpData.email}`}
           status={copy}

@@ -128,7 +128,6 @@ export function FinancialReportApprovalView() {
         </Box>
 
         <AdminApprovalHeaderCard
-          icon="solar:chart-2-bold-duotone"
           title={applicantName}
           subtitle={`App No. ${getLoanNumber(signUpData.email)} · ${signUpData.email}`}
           status={statusCopy}

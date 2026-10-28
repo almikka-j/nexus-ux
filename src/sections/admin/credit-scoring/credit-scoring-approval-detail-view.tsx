@@ -73,7 +73,6 @@ export function CreditScoringApprovalDetailView() {
       <Stack spacing={ADMIN_CARD_STACK_SPACING}>
         {backLink}
         <AdminApprovalHeaderCard
-          icon="solar:chart-square-bold-duotone"
           title={`${signUpData.firstName} ${signUpData.lastName}`}
           subtitle={`App No. ${getLoanNumber(signUpData.email)} · ${signUpData.email}`}
           status={{ tone: 'warning', label: 'For Approval' }}

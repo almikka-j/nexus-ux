@@ -564,7 +564,8 @@ these instead of re-typing the pattern.
 - **`AdminApprovalHeaderCard({ icon, title, subtitle, status, chips })`** *(G14, 2026-10-28)*:
   the one header card for every Report Approvals detail page (Call
   Report, Appraisal, Credit Scoring, Financial Report).
-  - Layout: a 42px icon tile (`TONE_COLORS.info.bg`) with the applicant
+  - Layout: a 42px icon tile (`TONE_COLORS.info.bg`, always the original
+    `solar:document-text-bold-duotone` report icon) with the applicant
     (`cardTitle`) and "App No. · email" (`denseSubtitle`); a `StatusBadge`
     on the right; then an `AdminFactChipRow` of the request's key details.
   - Every detail page using it is `Container maxWidth="md"` with a

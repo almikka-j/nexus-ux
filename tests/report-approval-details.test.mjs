@@ -63,3 +63,16 @@ test('the appraisal report sits inside its approval card without a nested card',
   assert.equal((view.match(/<Box sx=\{embedded \? undefined : adminCardSx\}>/g) ?? []).length, 4);
   assert.doesNotMatch(view, /<Box sx=\{adminCardSx\}>/);
 });
+
+test('every approval header card uses the same original report icon', () => {
+  for (const file of [
+    'call-report-approval-bundle-view.tsx',
+    'appraisal-approver-bundle-view.tsx',
+    'financial-report-approval-view.tsx',
+    'credit-scoring/credit-scoring-approval-detail-view.tsx',
+  ]) {
+    assert.doesNotMatch(read(file), /<AdminApprovalHeaderCard\s+icon=/, file);
+  }
+  const cards = readFileSync(new URL('../src/components/admin-ui/admin-cards.tsx', import.meta.url), 'utf8');
+  assert.match(cards, /icon = 'solar:document-text-bold-duotone'/);
+});
