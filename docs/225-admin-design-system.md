@@ -488,23 +488,51 @@ MUI default breakpoints, **not overridden**: `xs 0` / `sm 600` / `md 900`
   Credit Investigation, Appraisal, Financial Evaluation, Reconsideration.
 - **Feature notes:** each of those screens' docs.
 
-### Admin table (recipe, not a component)
+### Admin table (`admin-table.tsx`)
 
-- Header row: `bgcolor: '#FBFBFD'`, `borderBottom: '1px solid #E1E4ED'`,
-  `fontSize: 11 / 700 / #8891A6`, uppercase, `letterSpacing: 0.05em`,
-  `py: 1.5, px: 2`.
-- Body rows: **plain white — no zebra.** `td` border `#EEF0F5`,
-  `fontSize: 13`, `#5A6273`, `py: 1.375, px: 2`; last row `borderBottom: 0`.
-- Amounts: `fontVariantNumeric: 'tabular-nums'`, `fontWeight: 700`, `#14172A`.
-- Wrapper: `<Box border 1px #EBEDF3, radius 16, overflow hidden>` around a
-  `<TableContainer sx={{ overflowX: 'auto' }}>`.
-- Fit-to-width (no scroll): `tableLayout: fixed` + `width: 100%` +
-  per-column `<colgroup>` weight; cells ellipsis-clip with the full value
-  on a hover tooltip. Reference: `BureauTable` in `bureau-results-tables.tsx`.
-- **Reference impls:** `application-list-view.tsx` (the queue table),
-  `applicant-profile-view.tsx` (Loan History), `bureau-results-tables.tsx`.
-- **Status:** recipe only — the closest shared implementation is
-  `BureauTable`, still local to its file. **Pending component extraction.**
+- **Source:** `src/components/admin-ui/admin-table.tsx`, exported from
+  `src/components/admin-ui`. It was extracted on 2026-10-28 from
+  Account Solicitation's queue table (`application-list-view.tsx`), which
+  is the visual reference. Every admin data table builds on these pieces
+  instead of re-typing the recipe.
+- **`AdminTableCard`:** a `TableContainer` (`adminCardSx`, `p: 0`,
+  `overflowX: 'auto'`) around a `Table` (`tableLayout: 'fixed'`,
+  `borderCollapse: 'separate'`, optional `minWidth`). Wide tables scroll
+  inside their card; the page never scrolls sideways.
+- **`adminTableHeadRowSx`** (on the header `TableRow`): `bgcolor: '#FBFBFD'`,
+  `borderBottom: '1px solid #E1E4ED'`, `fontSize: 11 / 700 / #8891A6`,
+  uppercase, `letterSpacing: 0.05em`, `py: 1.5, px: 2`.
+- **`adminTableBodyRowSx({ clickable })`:** plain white rows, no zebra.
+  `td` border `#EEF0F5`, `py: 1.375, px: 2`, last row `borderBottom: 0`.
+  A clickable row adds `cursor: pointer` and hover `#FAFBFF`; a static row
+  gets neither.
+- **Cell text:** body 13px `#5A6273`. Amounts are 13px/700 `#14172A` with
+  `fontVariantNumeric: 'tabular-nums'`, right-aligned. Long values
+  ellipsis-clip, with the full value in `title`.
+- **`AdminTablePrimaryCell`:** `AdminAvatar` (30px) + name (13.5px/600) +
+  optional sub-line (11.5px `#98A1B3`, tabular-nums) + optional `badge`.
+  `onTitleClick` makes the name a link (e.g. to the Applicant Profile).
+- **`AdminAvatar` / `getAdminAvatarPalette(seed)`:** initial on a
+  deterministic per-seed palette (6 tones), sizes 30 / 52 / 60. *(G4:
+  previously duplicated in two files.)*
+- **`AdminTypePill({ label, tone })`:** a flat 6px-radius category pill
+  (e.g. Personal, CI Fee, Appraisal Report), coloured from `TONE_COLORS`,
+  default `neutral`. Use it for a *kind*; a *status* stays a
+  `StatusBadge`. *(G5: previously ad-hoc `Chip` colours per page.)*
+- **`adminTableToolbarSx`:** the search/filter bar above a table (`p: 1`,
+  radius 14, `#F7F8FB`, border `#EEF0F5`). *(G2.)*
+- **`AdminTableEmptyState({ icon, title, description, action? })`:** the
+  one empty state for a table that has no rows. It is an `adminCardSx`
+  card with a 48px `#C7CCDA` icon and a `cardTitle`. *(G3: replaces the
+  dashed-box variant.)*
+- **`AdminTableExpandableRow({ cells, colSpan, expanded, onToggle, detail, disabled? })`:**
+  a row with a leading chevron cell that reveals a full-width detail row
+  (`#FAFBFD`, `px: 2, py: 1.5`, MUI `Collapse`). A `disabled` row has no
+  chevron and no toggle. Used by the Applicant Profile's Application
+  History for each application's loan releases. *(G6.)*
+- **Fit-to-width variant:** `BureauTable` (`bureau-results-tables.tsx`)
+  keeps `size="small"`, a per-column `<colgroup>` and hover tooltips. Its
+  header and row styling still come from these primitives.
 
 ### FactChip / FactChipRow (recipe, not a component)
 
