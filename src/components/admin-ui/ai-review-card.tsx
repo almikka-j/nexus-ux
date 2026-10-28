@@ -129,6 +129,8 @@ export function AiReviewCard({
         icon={icon}
         title={title}
         subtitle={subtitle}
+        titleFontWeight={compact ? 800 : undefined}
+        subtitleSx={compact ? { fontSize: 12 } : undefined}
         bodySx={compact ? { pt: 1.5 } : undefined}
         {...collapsibleProps}
       >

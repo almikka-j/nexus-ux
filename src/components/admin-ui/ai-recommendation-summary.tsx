@@ -71,10 +71,12 @@ function AiSummaryGroup({
   label,
   items,
   kind,
+  compact,
 }: {
   label: string;
   items: string[];
   kind: keyof typeof SUMMARY_GROUP_STYLES;
+  compact?: boolean;
 }) {
   if (items.length === 0) return null;
   const { icon, color } = SUMMARY_GROUP_STYLES[kind];
@@ -86,7 +88,10 @@ function AiSummaryGroup({
       </Stack>
       <Stack spacing={0.4} sx={{ pl: 2.75 }}>
         {items.map((item) => (
-          <Typography key={item} sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.6 }}>
+          <Typography
+            key={item}
+            sx={{ fontSize: compact ? 12.5 : 13.5, color: '#3B4256', lineHeight: compact ? 1.5 : 1.6 }}
+          >
             {item}
           </Typography>
         ))}
@@ -136,14 +141,15 @@ export function AiRecommendationSummary({
           AI Summary
         </Typography>
         <Stack spacing={compact ? 1 : 1.5}>
-          <AiSummaryGroup label="Key favorable findings" items={result.favorableFindings} kind="favorable" />
-          <AiSummaryGroup label="Key adverse findings" items={result.adverseFindings} kind="adverse" />
+          <AiSummaryGroup label="Key favorable findings" items={result.favorableFindings} kind="favorable" compact={compact} />
+          <AiSummaryGroup label="Key adverse findings" items={result.adverseFindings} kind="adverse" compact={compact} />
           <AiSummaryGroup
             label="Discrepancies or items requiring verification"
             items={result.discrepancies}
             kind="discrepancy"
+            compact={compact}
           />
-          <AiSummaryGroup label="Missing information" items={result.missingInformation} kind="missing" />
+          <AiSummaryGroup label="Missing information" items={result.missingInformation} kind="missing" compact={compact} />
         </Stack>
       </Box>
 
@@ -167,7 +173,7 @@ export function AiRecommendationSummary({
           <Iconify icon={actionTone.icon} width={17} sx={{ color: TONE_COLORS[actionTone.tone].text }} />
           <Typography
             sx={{
-              fontSize: 13.5,
+              fontSize: compact ? 13 : 13.5,
               fontWeight: 800,
               letterSpacing: '0.01em',
               color: TONE_COLORS[actionTone.tone].text,

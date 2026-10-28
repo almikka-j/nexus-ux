@@ -316,7 +316,7 @@ function BureauFilePanel({
               </Stack>
             </Stack>
 
-            <Typography sx={{ fontSize: 13.5, color: '#14172A', lineHeight: 1.65 }}>
+            <Typography sx={{ fontSize: 12.5, color: '#14172A', lineHeight: 1.5 }}>
               {fileSummary.summary}
             </Typography>
 
@@ -342,7 +342,7 @@ function BureauFilePanel({
                   >
                     {label}
                   </Typography>
-                  <Typography sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.6 }}>
+                  <Typography sx={{ fontSize: 12.5, color: '#3B4256', lineHeight: 1.5 }}>
                     {value}
                   </Typography>
                 </Box>
@@ -456,7 +456,7 @@ function BureauFileList({
             }}
           />
           <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: '#14172A' }}>{title}</Typography>
+            <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>{title}</Typography>
             {hasFiles ? (
               <Typography sx={{ fontSize: 11, color: '#A0A7B5', mt: 0.25 }}>
                 {files.length} {files.length === 1 ? 'file' : 'files'} uploaded
@@ -865,7 +865,7 @@ function CibiRow() {
 export function BureauReportsCard() {
   return (
     <Box sx={adminCardSx}>
-      <Typography sx={{ ...adminTypographySx.cardTitle, mb: 0.5 }}>
+      <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800, mb: 0.5 }}>
         Bureau Reports
       </Typography>
       <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>

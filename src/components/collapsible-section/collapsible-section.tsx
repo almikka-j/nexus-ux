@@ -48,6 +48,10 @@ export type CollapsibleSectionProps = {
   children?: ReactNode;
   /** Title font size in px. Defaults to 16 (page-section-sized); pass a smaller value (e.g. 13) for a title that's meant to read as a card/entry label rather than a section heading. */
   titleFontSize?: number;
+  /** Title weight override for dense workflow section headings. */
+  titleFontWeight?: number;
+  /** Optional typography override for the header subtitle. */
+  subtitleSx?: SxProps<Theme>;
   /** Optional spacing override for the revealed body. */
   bodySx?: SxProps<Theme>;
 };
@@ -63,11 +67,20 @@ export function CollapsibleSection({
   headerAction,
   children,
   titleFontSize = 16,
+  titleFontWeight = 700,
+  subtitleSx,
   bodySx,
 }: CollapsibleSectionProps) {
   const hasBody = children != null && children !== false;
   const subtitleNode = subtitle && (
-    <Typography sx={{ fontSize: 13.5, color: '#8891A6', mt: 0.25 }}>{subtitle}</Typography>
+    <Typography
+      sx={[
+        { fontSize: 13.5, color: '#8891A6', mt: 0.25 },
+        ...(Array.isArray(subtitleSx) ? subtitleSx : [subtitleSx]),
+      ]}
+    >
+      {subtitle}
+    </Typography>
   );
   const iconNode = icon && (
     <Iconify icon={icon} width={18} sx={{ color: '#8891A6', flexShrink: 0 }} />
@@ -101,7 +114,7 @@ export function CollapsibleSection({
                   }}
                 />
                 {iconNode}
-                <Typography sx={{ fontSize: titleFontSize, fontWeight: 700, color: '#14172A' }}>
+                <Typography sx={{ fontSize: titleFontSize, fontWeight: titleFontWeight, color: '#14172A' }}>
                   {title}
                 </Typography>
                 {badge}
@@ -115,7 +128,7 @@ export function CollapsibleSection({
             <>
               <Stack direction="row" alignItems="center" spacing={1}>
                 {iconNode}
-                <Typography sx={{ fontSize: titleFontSize, fontWeight: 700, color: '#14172A' }}>
+                <Typography sx={{ fontSize: titleFontSize, fontWeight: titleFontWeight, color: '#14172A' }}>
                   {title}
                 </Typography>
                 {badge}

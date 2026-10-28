@@ -199,6 +199,8 @@ test('AiReviewCard accepts a scoped shell override without changing its default 
   assert.equal(tree.props.sx.at(-1).marker, 'compact-card');
   const content = tree.props.children.props.children;
   assert.equal(tree.props.children.props.bodySx.pt, 1.5);
+  assert.equal(tree.props.children.props.titleFontWeight, 800);
+  assert.equal(tree.props.children.props.subtitleSx.fontSize, 12);
   assert.equal(content.props.spacing, 1.5);
   assert.equal(content.props.children[0].props.compact, true);
 });
@@ -263,7 +265,7 @@ test('Bureau Reports renders all six bureau headers with compact row padding', (
       TONE_COLORS: { error: { bg: '#fff' } },
       adminCardSx: {},
       adminTypographySx: {
-        cardTitle: {},
+        cardTitle: { fontSize: 16, fontWeight: 700 },
         denseSubtitle: {},
       },
       outlinedNavyButtonSx: {},
@@ -305,6 +307,22 @@ test('Bureau Reports renders all six bureau headers with compact row padding', (
   }
 
   const tree = expand(exports.BureauReportsCard());
+  const bureauReportsTitle = findAll(
+    tree,
+    (node) => node.type === 'Typography' && node.props.children === 'Bureau Reports'
+  )[0];
+  assert.equal(bureauReportsTitle.props.sx.fontSize, 16);
+  assert.equal(bureauReportsTitle.props.sx.fontWeight, 800);
+
+  for (const title of ['CIBI', 'LOANDEX', 'CIC', 'CMAP', 'NFIS / BAP', 'PGFC Existing Exposure']) {
+    const rowTitle = findAll(
+      tree,
+      (node) => node.type === 'Typography' && node.props.children === title
+    )[0];
+    assert.equal(rowTitle.props.sx.fontSize, 13);
+    assert.equal(rowTitle.props.sx.fontWeight, 700);
+  }
+
   const bureauHeaders = findAll(
     tree,
     (node) =>
@@ -319,4 +337,71 @@ test('Bureau Reports renders all six bureau headers with compact row padding', (
     assert.equal(header.props.sx.px, 1.5);
     assert.equal(header.props.sx.py, 1.25);
   }
+});
+
+test('compact AI findings use the same dense body type as Credit Scoring rows', () => {
+  const modules = {
+    'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
+    'src/components/iconify': { Iconify: 'Iconify' },
+    './status-badge': { StatusBadge: 'StatusBadge' },
+    './admin-tokens': {
+      TONE_COLORS: {
+        success: { bg: '#fff', text: '#111' },
+        info: { bg: '#fff', text: '#111' },
+        warning: { bg: '#fff', text: '#111' },
+        neutral: { bg: '#fff', text: '#111' },
+        error: { bg: '#fff', text: '#111' },
+      },
+    },
+    './ai-review-tokens': {
+      SCREENING_RISK_STYLES: {
+        low: { bg: '#fff', color: '#111', icon: 'icon', label: 'Low' },
+      },
+    },
+    '../../sections/admin/initial-credit-checking-risk': {
+      REVIEW_BASIS_LABELS: { application: 'Application' },
+      RECOMMENDED_ACTION_LABELS: { 'clear-to-proceed': 'Clear to proceed' },
+    },
+  };
+  const exports = {};
+  runInNewContext(transpile('../src/components/admin-ui/ai-recommendation-summary.tsx'), {
+    exports,
+    require(name) {
+      if (name.startsWith('@mui/material/')) return { default: name.split('/').at(-1) };
+      assert.ok(name in modules, `Unexpected import: ${name}`);
+      return modules[name];
+    },
+  });
+
+  function expand(node) {
+    if (Array.isArray(node)) return node.map(expand);
+    if (!node || typeof node !== 'object') return node;
+    if (typeof node.type === 'function') return expand(node.type(node.props));
+    return { ...node, props: { ...node.props, children: expand(node.props?.children) } };
+  }
+
+  const tree = expand(
+    exports.AiRecommendationSummary({
+      compact: true,
+      result: {
+        riskLevel: 'low',
+        recommendedAction: 'clear-to-proceed',
+        overallAssessment: 'Low risk.',
+        favorableFindings: ['Verified employment and identity.'],
+        adverseFindings: [],
+        discrepancies: [],
+        missingInformation: [],
+        reasonForRecommendation: 'No adverse findings.',
+        reviewBasis: ['application'],
+        requiredVerification: [],
+      },
+    })
+  );
+  const finding = findAll(
+    tree,
+    (node) =>
+      node.type === 'Typography' && node.props.children === 'Verified employment and identity.'
+  )[0];
+  assert.equal(finding.props.sx.fontSize, 12.5);
+  assert.equal(finding.props.sx.lineHeight, 1.5);
 });
