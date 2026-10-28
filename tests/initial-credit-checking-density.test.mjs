@@ -113,7 +113,12 @@ function renderInitialCreditChecking({ splitLayout = false } = {}) {
     'src/utils/file-to-data-url': { fileToDataUrl: async () => '' },
     'src/components/custom-dialog': { ConfirmDialog: 'ConfirmDialog' },
     'src/components/file-thumbnail': { FileThumbnail: 'FileThumbnail' },
-    'src/components/admin-ui': { AiReviewCard: 'AiReviewCard', ...layoutTokens },
+    'src/components/admin-ui': {
+      AiReviewCard: 'AiReviewCard',
+      AdminPreviewCard: 'AdminPreviewCard',
+      AdminDecisionCard: 'AdminDecisionCard',
+      ...layoutTokens,
+    },
     'src/layouts/admin/page-actions-context': { useRegisterPageActions: () => {} },
     './application-review-header': { ApplicationReviewHeader: 'ApplicationReviewHeader' },
     './application-details-card': { ApplicationDetailsCard: 'ApplicationDetailsCard' },
@@ -184,26 +189,15 @@ test('Initial Credit Checking applies compact hierarchy to its local cards', () 
     tree,
     (node) => node.type === 'Typography' && node.props.children === 'Officer Notes'
   )[0];
-  const decision = findAll(
-    tree,
-    (node) => node.type === 'Typography' && node.props.children === 'Approved?'
-  )[0];
+  const decision = findAll(tree, (node) => node.type === 'AdminDecisionCard')[0];
   assert.equal(officerNotes.props.sx.marker, 'card-title');
   assert.equal(officerNotes.props.sx.fontSize, 16);
   assert.equal(officerNotes.props.sx.fontWeight, 800);
-  assert.equal(decision.props.sx.marker, 'card-title');
-  assert.equal(decision.props.sx.fontSize, 16);
-  assert.equal(decision.props.sx.fontWeight, 800);
-  assert.equal(decision.props.sx.mb, 0);
-
-  const decisionSubtitle = findAll(
-    tree,
-    (node) =>
-      node.type === 'Typography' &&
-      textContent(node).startsWith('Based on the AI review above')
-  )[0];
-  assert.equal(decisionSubtitle.props.sx.marker, 'dense-subtitle');
-  assert.equal(decisionSubtitle.props.sx.fontSize, 12);
+  // Heading roles come from the shared AdminDecisionCard (tests/admin-cards.test.mjs).
+  assert.equal(decision.props.title, 'Approved?');
+  assert.ok(textContent(decision.props.subtitle).startsWith('Based on the AI review above'));
+  assert.equal(decision.props.primary.label, 'Proceed to Call Report');
+  assert.equal(decision.props.secondary.label, 'Sales Reject');
 
   const officerSubtitle = findAll(
     tree,
@@ -474,4 +468,22 @@ test('compact AI findings use the same dense body type as Credit Scoring rows', 
   )[0];
   assert.equal(finding.props.sx.fontSize, 12.5);
   assert.equal(finding.props.sx.lineHeight, 1.5);
+});
+
+test('Initial Credit Checking preview is its own card above the decision', () => {
+  const tree = renderInitialCreditChecking();
+  const aiReview = findAll(tree, (node) => node.type === 'AiReviewCard')[0];
+  assert.equal(aiReview.props.footer, undefined);
+  const stack = findAll(
+    tree,
+    (node) =>
+      node.type === 'Stack' &&
+      Array.isArray(node.props.children) &&
+      node.props.children.some((child) => child?.type === 'AdminDecisionCard')
+  )[0];
+  const children = stack.props.children.filter(Boolean);
+  const previewIndex = children.findIndex((child) => child.type === 'AdminPreviewCard');
+  const decisionIndex = children.findIndex((child) => child.type === 'AdminDecisionCard');
+  assert.equal(children[previewIndex].props.buttonLabel, 'Preview Result');
+  assert.equal(previewIndex, decisionIndex - 1);
 });

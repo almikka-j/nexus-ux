@@ -323,9 +323,14 @@ Negative always sets `bureauFindingBureau: 'CMAP'` /
 The card is rendered by the shared **`AiReviewCard`**
 (`src/components/admin-ui/ai-review-card.tsx`) in its **rich** variant:
 `richResult={creditCheckingResult}` routes the body through
-`AiRecommendationSummary` (moved to `src/components/admin-ui/`), and the
-"View Initial Credit Checking Result" row is passed as the card's
-`footer` slot so it stays last, in its existing order. The card is
+`AiRecommendationSummary` (moved to `src/components/admin-ui/`). **Since
+2026-10-28 the result preview is no longer the card's `footer`.** It is
+its own `AdminPreviewCard` ("View the full credit checking result
+generated from everything above." with the button **"Preview Result"**,
+which opens `CreditCheckingResultModal`). It sits directly above the
+"Approved?" decision, which is now an `AdminDecisionCard` with the same
+actions. This is the same preview-then-decision pair as Call Report,
+Credit Investigation and Credit Scoring. The card is
 `CollapsibleSection`-based with a magic-stick header icon, collapsible
 and **expanded by default** (`aiReviewExpanded` state). The five-level
 risk scale it displays is `SCREENING_RISK_STYLES`

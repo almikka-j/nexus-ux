@@ -7,7 +7,6 @@ import { useRouter } from 'next/navigation';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
-import Divider from '@mui/material/Divider';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import Container from '@mui/material/Container';
@@ -31,6 +30,8 @@ import {
   ADMIN_CARD_HEADING_GAP,
   ADMIN_CARD_STACK_SPACING,
   outlinedNavyButtonSx,
+  AdminPreviewCard,
+  AdminDecisionCard,
 } from 'src/components/admin-ui';
 
 import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
@@ -547,88 +548,29 @@ export function InitialCreditCheckingView() {
               : 'Based on application details — upload the CIBI, LOANDEX, CIC, CMAP, NFIS/BAP, and PGFC Existing Exposure reports above to confirm with the full bureau review.'
           }
           richResult={creditCheckingResult}
-          footer={
-            <>
-              <Divider sx={{ borderColor: '#EEF0F5' }} />
-              <Stack
-                direction={{ xs: 'column', sm: 'row' }}
-                alignItems={{ xs: 'stretch', sm: 'center' }}
-                justifyContent="space-between"
-                spacing={1.5}
-              >
-                <Stack direction="row" spacing={1} alignItems="center">
-                  <Iconify icon="solar:document-text-bold-duotone" width={18} sx={{ color: '#5A6273' }} />
-                  <Typography sx={{ ...adminTypographySx.denseSubtitle, color: '#5A6273' }}>
-                    View the full formatted report generated from everything above.
-                  </Typography>
-                </Stack>
-                <Button
-                  onClick={() => setCreditCheckingResultModalOpen(true)}
-                  variant="outlined"
-                  startIcon={<Iconify icon="solar:document-text-bold-duotone" width={18} />}
-                  sx={{ ...outlinedNavyButtonSx, px: 2, flexShrink: 0 }}
-                >
-                  View Initial Credit Checking Result
-                </Button>
-              </Stack>
-            </>
-          }
         />
 
-        <Box sx={adminCardSx}>
-          <Typography
-            sx={{
-              ...adminTypographySx.cardTitle,
-              mb: ADMIN_CARD_HEADING_GAP,
-            }}
-          >
-            Approved?
-          </Typography>
-          <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>
-            Based on the AI review above, decide whether this application proceeds. Bureau
-            reports are supporting evidence, not required to make a decision.
-          </Typography>
+        <AdminPreviewCard
+          text="View the full credit checking result generated from everything above."
+          buttonLabel="Preview Result"
+          onClick={() => setCreditCheckingResultModalOpen(true)}
+        />
 
-          <Stack direction="row" spacing={1.5} flexWrap="wrap" rowGap={1.5}>
-            <Button
-              onClick={
-                creditChecking.bureauFindingStatus === 'negative'
-                  ? () => setJustifyDialogOpen(true)
-                  : handleApprove
-              }
-              variant="contained"
-              startIcon={<Iconify icon="solar:check-circle-bold" width={18} />}
-              sx={{
-                bgcolor: '#12B76A',
-                borderRadius: '10px',
-                px: 2.5,
-                '&:hover': { bgcolor: '#0C8A4F' },
-              }}
-            >
-              {creditChecking.bureauFindingStatus === 'negative'
+        <AdminDecisionCard
+          title="Approved?"
+          subtitle="Based on the AI review above, decide whether this application proceeds. Bureau reports are supporting evidence, not required to make a decision."
+          primary={{
+            label:
+              creditChecking.bureauFindingStatus === 'negative'
                 ? 'Proceed with Justification'
-                : 'Proceed to Call Report'}
-            </Button>
-            <Button
-              onClick={() => setDisapproveDialogOpen(true)}
-              variant="outlined"
-              startIcon={<Iconify icon="solar:close-circle-bold" width={18} />}
-              sx={{
-                color: '#5A6273',
-                borderColor: '#C7CCDA',
-                borderRadius: '10px',
-                px: 2.5,
-                '&:hover': {
-                  color: '#1C2A6E',
-                  borderColor: '#1C2A6E',
-                  bgcolor: '#F5F7FF',
-                },
-              }}
-            >
-              Sales Reject
-            </Button>
-          </Stack>
-        </Box>
+                : 'Proceed to Call Report',
+            onClick:
+              creditChecking.bureauFindingStatus === 'negative'
+                ? () => setJustifyDialogOpen(true)
+                : handleApprove,
+          }}
+          secondary={{ label: 'Sales Reject', onClick: () => setDisapproveDialogOpen(true) }}
+        />
     </Stack>
   );
 
