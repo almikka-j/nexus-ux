@@ -283,7 +283,7 @@ export function ReportApprovalsView() {
   const requestedByDisplay = application.assignedOfficer ?? '—';
 
   return (
-    <Container maxWidth="lg" sx={adminPageSx}>
+    <Container disableGutters maxWidth={false} sx={{ ...adminPageSx, px: { xs: 2, md: 5 } }}>
       <Stack spacing={3}>
         <Box sx={{ px: 1 }}>
           <Typography sx={{ fontSize: 30, fontWeight: 800, color: '#14172A', letterSpacing: '-0.02em' }}>

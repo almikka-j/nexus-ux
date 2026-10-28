@@ -194,3 +194,12 @@ test('Applicant Profile identity card uses the card design', () => {
   assert.doesNotMatch(source, /const SAMPLE_CHIP/);
   assert.doesNotMatch(source, /getAdminAvatarPalette/);
 });
+
+// Request-menu list pages match the Application pages' full-width layout
+// (a page-level choice, not a global rule).
+test('Request menu list pages use the Application pages full-width container', () => {
+  for (const file of ['fee-approvals-view.tsx', 'report-approvals-view.tsx', 'appraisal-appraiser-view.tsx', 'payment-view.tsx']) {
+    const source = read(`sections/admin/${file}`);
+    assert.match(source, /<Container disableGutters maxWidth=\{false\} sx=\{\{ \.\.\.adminPageSx, px: \{ xs: 2, md: 5 \} \}\}>/, file);
+  }
+});

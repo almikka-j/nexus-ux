@@ -435,7 +435,7 @@ export function AppraisalAppraiserView() {
   );
 
   return (
-    <Container maxWidth="lg" sx={adminPageSx}>
+    <Container disableGutters maxWidth={false} sx={{ ...adminPageSx, px: { xs: 2, md: 5 } }}>
       <Stack spacing={5}>
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
