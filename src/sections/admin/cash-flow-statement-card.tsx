@@ -1197,6 +1197,9 @@ export function CashFlowStatementCard() {
     <Box sx={adminCardSx}>
       <CollapsibleSection
         title="Cash Flow Statement"
+        titleFontWeight={800}
+        subtitleSx={{ fontSize: 12, mt: 0 }}
+        bodySx={{ pt: 2 }}
         subtitle="Combined / Borrower Only income-expense form computing the Debt Service Ratio. Supporting evidence — not required to proceed."
         expanded={expanded}
         onToggle={() => setExpanded((prev) => !prev)}
@@ -1211,11 +1214,12 @@ export function CashFlowStatementCard() {
             borderRadius: '13px',
             border: '1px solid #EBEDF3',
             bgcolor: 'common.white',
-            p: 2,
+            px: 1.5,
+            py: 1.25,
           }}
         >
           <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} spacing={1}>
-            <Typography sx={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: 700, color: '#14172A' }}>
+            <Typography sx={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 700, color: '#14172A' }}>
               Cash Flow Statement
             </Typography>
             <Stack direction="row" spacing={1} alignItems="center">

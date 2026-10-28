@@ -64,11 +64,14 @@ export function FinancialSummaryCard() {
     <Box sx={adminCardSx}>
       <CollapsibleSection
         title="Financial Summary"
+        titleFontWeight={800}
+        subtitleSx={{ fontSize: 12, mt: 0 }}
+        bodySx={{ pt: 2 }}
         subtitle="The three financial work products. Use Manage to enter data and View for the computed report."
         expanded={expanded}
         onToggle={() => setExpanded((prev) => !prev)}
       >
-        <Stack spacing={1.5}>
+        <Stack spacing={1}>
           {ITEMS.map((item) => (
             <Box
               key={item.key}
@@ -76,7 +79,8 @@ export function FinancialSummaryCard() {
                 borderRadius: '13px',
                 border: '1px solid #EBEDF3',
                 bgcolor: 'common.white',
-                p: 2,
+                px: 1.5,
+                py: 1.25,
               }}
             >
               <Stack
@@ -85,7 +89,7 @@ export function FinancialSummaryCard() {
                 spacing={1}
               >
                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: '#14172A' }}>
+                  <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>
                     {item.label}
                   </Typography>
                   <Typography sx={{ fontSize: 11.5, color: '#A0A7B5', mt: 0.25 }}>

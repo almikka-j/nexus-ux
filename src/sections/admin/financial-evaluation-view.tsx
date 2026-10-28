@@ -20,7 +20,14 @@ import type { RequirementDoc } from 'src/auth/admin-context';
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
 import { CollapsibleSection, CollapsibleSectionBadge } from 'src/components/collapsible-section';
-import { AiReviewCard, adminCardSx, AI_REVIEW_RISK_STYLES } from 'src/components/admin-ui';
+import {
+  AiReviewCard,
+  adminPageSx,
+  adminCardSx,
+  adminTypographySx,
+  AI_REVIEW_RISK_STYLES,
+  ADMIN_CARD_STACK_SPACING,
+} from 'src/components/admin-ui';
 import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
 
 import { ApplicationReviewHeader } from './application-review-header';
@@ -136,19 +143,21 @@ export function FinancialEvaluationView() {
   };
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
+    <Container maxWidth="lg" sx={adminPageSx}>
       <ApplicationReviewHeader
         step="Financial Evaluation"
         reviewStep="financialEvaluation"
         hideApplicationCard
       />
 
-      <Stack spacing={2.5}>
+      <Stack spacing={ADMIN_CARD_STACK_SPACING}>
         <ApplicationDetailsCard collapsible officerNotesProcess="Financial Evaluation" />
 
         <Box sx={adminCardSx}>
           <CollapsibleSection
             title="Document Checklist"
+            titleFontWeight={800}
+            bodySx={{ pt: 2 }}
             expanded={checklistExpanded}
             onToggle={() => setChecklistExpanded((prev) => !prev)}
             badge={
@@ -163,7 +172,7 @@ export function FinancialEvaluationView() {
               )
             }
           >
-            <Stack spacing={1.25}>
+            <Stack spacing={1}>
               {FINANCIAL_EVALUATION_DOC_META.map((meta) => {
                 const doc = fixedDocsByKey.get(meta.key);
                 if (!doc) return null;
@@ -181,6 +190,9 @@ export function FinancialEvaluationView() {
         </Box>
 
         <AiReviewCard
+          sx={adminCardSx}
+          density="compact"
+          title="AI Review, Summary & Recommendation"
           subtitle="Automatically checks each uploaded document for completeness against the checklist above."
           expanded={aiReviewExpanded}
           onToggle={() => setAiReviewExpanded((prev) => !prev)}
@@ -196,13 +208,13 @@ export function FinancialEvaluationView() {
         <BankStatementCard />
 
         <Box sx={adminCardSx}>
-          <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
+          <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
             Proceed application?
           </Typography>
-          <Typography sx={{ fontSize: 13.5, color: '#8891A6', mb: 2.5 }}>
+          <Typography sx={adminTypographySx.denseSubtitle}>
             Decide whether to endorse this application to Credit Scoring or disapprove it.
           </Typography>
-          <Stack direction="row" spacing={1.5} flexWrap="wrap" rowGap={1.5}>
+          <Stack direction="row" spacing={1.5} flexWrap="wrap" rowGap={1.5} sx={{ mt: 2 }}>
             <Button
               onClick={handleProceed}
               variant="contained"
@@ -236,7 +248,7 @@ export function FinancialEvaluationView() {
             placeholder="Explain why…"
             value={disapproveReason}
             onChange={(event) => setDisapproveReason(event.target.value)}
-            sx={{ mt: 1, '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } }}
+            sx={{ mt: 1, '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
           />
         }
         action={

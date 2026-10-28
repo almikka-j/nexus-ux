@@ -88,6 +88,19 @@ this build. The page is:
 Statement and the decision card — removed from the page 2026-10-21; see
 "Additional Financial Files (removed)" below and the History entry.)
 
+**Compact Credit Scoring shell (2026-10-28).** The page uses the shared admin
+tokens, like Credit Investigation (see `docs/226-admin-design-consistency-migration.md`):
+`Container` with `adminPageSx` and a 16px card stack (`ADMIN_CARD_STACK_SPACING`).
+Document Checklist, Financial Summary, Cash Flow Statement, and Bank Statement pass
+`titleFontWeight={800}` and `bodySx={{ pt: 2 }}` to `CollapsibleSection`. The three
+financial cards also pass `subtitleSx={{ fontSize: 12, mt: 0 }}`. Their rows use
+`px: 1.5, py: 1.25` with 13px/700 labels, 8px apart. AI Review renders `AiReviewCard`
+with `sx={adminCardSx}` and `density="compact"`, titled "AI Review, Summary &
+Recommendation". The decision card uses `adminTypographySx.cardTitle` (800) over
+`denseSubtitle`, with 16px before its actions, and the Disapprove field is 13px. The
+data-entry and report modals inside these cards are not yet migrated. Behavior is
+unchanged; `tests/financial-evaluation-density.test.mjs` guards it.
+
 ## Financial Summary
 
 A card (`FinancialSummaryCard` in `financial-summary-card.tsx`) — same
