@@ -12,6 +12,14 @@ import type { RequirementDocStatus } from 'src/sections/admin/requirement-checkl
 import { REQUIREMENT_DOC_META, APPRAISAL_DOC_META } from 'src/sections/admin/requirement-checklist-docs';
 import { buildSampleCreditScoring } from 'src/sections/admin/credit-scoring/sample-credit-scoring';
 import {
+  hydrateFinancialReportApprovals,
+  createInitialFinancialReportApprovals,
+} from 'src/sections/admin/financial-report-approvals';
+import type {
+  FinancialReportPart,
+  FinancialReportApprovals,
+} from 'src/sections/admin/financial-report-approvals';
+import {
   createInitialCreditScoring,
   hydrateCreditScoring,
   patchCreditScoringCriterion,
@@ -1975,6 +1983,10 @@ export type ApplicationReview = {
   financialHighlightsRemarks: string; // Tiptap HTML
   additionalFinancialFiles: AdditionalFinancialFile[];
   creditScoring: CreditScoringDraft;
+  // Per-report approvals for Financial Statement / Financial Highlights /
+  // Cash Flow Statement (Request → Report Approvals) — see
+  // src/sections/admin/financial-report-approvals.ts.
+  financialReportApprovals: FinancialReportApprovals;
   stepTimestamps: StepTimestamps;
 };
 
@@ -2042,6 +2054,12 @@ type AdminContextValue = AdminState & {
   setCiReport: (data: Partial<CiReport>) => void;
   setAppraisal: (data: Partial<Appraisal>) => void;
   setCashFlowStatement: (data: Partial<CashFlowStatement>) => void;
+  /** Filled-in report → 'pending-approval' (Request → Report Approvals). */
+  submitFinancialReportForApproval: (part: FinancialReportPart) => void;
+  approveFinancialReport: (part: FinancialReportPart, approverName: string) => void;
+  declineFinancialReport: (part: FinancialReportPart, reason: string) => void;
+  /** Back to 'not-submitted' — called after the report's data is edited. */
+  resetFinancialReportApproval: (part: FinancialReportPart) => void;
   addCashFlowOtherLoan: () => void;
   removeCashFlowOtherLoan: (id: string) => void;
   updateCashFlowOtherLoan: (id: string, data: Partial<CashFlowOtherLoan>) => void;
@@ -3534,6 +3552,7 @@ function createInitialReview(): ApplicationReview {
     financialHighlightsRemarks: '',
     additionalFinancialFiles: [],
     creditScoring: createInitialCreditScoring(),
+    financialReportApprovals: createInitialFinancialReportApprovals(),
     stepTimestamps: {},
   };
 }
@@ -3824,6 +3843,9 @@ function readStoredState(): AdminState {
             }))
           : [],
         creditScoring: hydrateCreditScoring(storedReview.creditScoring),
+        financialReportApprovals: hydrateFinancialReportApprovals(
+          (storedReview as { financialReportApprovals?: unknown }).financialReportApprovals
+        ),
       },
     };
   } catch {
@@ -4166,6 +4188,64 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             cashFlowStatement: { ...prev.review.cashFlowStatement, ...data },
           },
         })),
+      submitFinancialReportForApproval: (part) =>
+        setState((prev) => ({
+          ...prev,
+          review: {
+            ...prev.review,
+            financialReportApprovals: {
+              ...prev.review.financialReportApprovals,
+              [part]: {
+                status: 'pending-approval',
+                submittedAt: new Date().toISOString(),
+                decidedAt: null,
+                decidedBy: null,
+                declineReason: null,
+              },
+            },
+          },
+        })),
+      approveFinancialReport: (part, approverName) =>
+        setState((prev) => {
+          const current = prev.review.financialReportApprovals[part];
+          if (current.status !== 'pending-approval') return prev;
+          return {
+            ...prev,
+            review: {
+              ...prev.review,
+              financialReportApprovals: {
+                ...prev.review.financialReportApprovals,
+                [part]: { ...current, status: 'approved', decidedAt: new Date().toISOString(), decidedBy: approverName },
+              },
+            },
+          };
+        }),
+      declineFinancialReport: (part, reason) =>
+        setState((prev) => {
+          const current = prev.review.financialReportApprovals[part];
+          if (current.status !== 'pending-approval') return prev;
+          return {
+            ...prev,
+            review: {
+              ...prev.review,
+              financialReportApprovals: {
+                ...prev.review.financialReportApprovals,
+                [part]: { ...current, status: 'declined', decidedAt: new Date().toISOString(), declineReason: reason },
+              },
+            },
+          };
+        }),
+      resetFinancialReportApproval: (part) =>
+        setState((prev) => ({
+          ...prev,
+          review: {
+            ...prev.review,
+            financialReportApprovals: {
+              ...prev.review.financialReportApprovals,
+              [part]: createInitialFinancialReportApprovals()[part],
+            },
+          },
+        })),
       addCashFlowOtherLoan: () =>
         setState((prev) => ({
           ...prev,
@@ -4330,6 +4410,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             bankLoans: createSampleBankLoans(),
             financialHighlights: createSampleFinancialHighlights(),
             financialHighlightsRemarks: '<p>Ratios and coverage metrics reviewed for the five reporting periods.</p>',
+            financialReportApprovals: createInitialFinancialReportApprovals(),
           },
         })),
       clearFinancialEvaluationSample: () =>
@@ -4344,6 +4425,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             bankLoans: createInitialBankLoans(),
             financialHighlights: createInitialFinancialHighlights(),
             financialHighlightsRemarks: '',
+            financialReportApprovals: createInitialFinancialReportApprovals(),
           },
         })),
       setFinancialStatementField: (period, field, value) =>
