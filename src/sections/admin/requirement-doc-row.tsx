@@ -156,7 +156,7 @@ export function RequirementDocRow({
         direction={{ xs: 'column', sm: 'row' }}
         alignItems={{ xs: 'stretch', sm: 'center' }}
         spacing={1.5}
-        sx={{ p: 2 }}
+        sx={{ px: 1.5, py: 1.25 }}
       >
         <Stack direction="row" alignItems="center" spacing={1.5} sx={{ flex: 1, minWidth: 0 }}>
           {isMissing || hideReviewedCheckbox ? (
@@ -171,7 +171,7 @@ export function RequirementDocRow({
             />
           )}
           <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: '#14172A' }}>
+            <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>
               {meta.label}
             </Typography>
             {!isMissing && doc.aiNote && (
@@ -286,7 +286,7 @@ export function RequirementDocRow({
             value={remarksDraft}
             onChange={(event) => setRemarksDraft(event.target.value)}
             placeholder="Record review findings or acceptance notes"
-            sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13.5 } }}
+            sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
           />
         </DialogContent>
         <DialogActions>

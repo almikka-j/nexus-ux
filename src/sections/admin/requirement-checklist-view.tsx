@@ -1050,7 +1050,7 @@ export function RequirementChecklistView() {
                   </Button>
                 }
               >
-                <Stack spacing={3}>
+                <Stack spacing={2}>
                   {REQUIREMENT_SUBGROUP_ORDER.map((subgroup) => {
                     const subgroupEntries: { meta: RequirementDocMeta; doc: RequirementDoc }[] =
                       CREDIT_INVESTIGATION_DOC_META.filter((meta) => meta.subgroup === subgroup)
@@ -1058,9 +1058,9 @@ export function RequirementChecklistView() {
                         .filter((entry): entry is { meta: RequirementDocMeta; doc: RequirementDoc } => !!entry.doc);
                     const sortedEntries = sortByAttentionFirst(subgroupEntries);
                     return (
-                      <Stack key={subgroup} spacing={1.25}>
+                      <Stack key={subgroup} spacing={1}>
                         <SectionLabel>{REQUIREMENT_SUBGROUP_LABELS[subgroup]}</SectionLabel>
-                        <Stack spacing={1.25}>
+                        <Stack spacing={1}>
                           {sortedEntries.map(({ meta, doc }) => (
                             <Box
                               key={meta.key}
@@ -1291,7 +1291,7 @@ export function RequirementChecklistView() {
                       </Typography>
                     </Stack>
                   ) : (
-                    <Stack spacing={3}>
+                    <Stack spacing={2}>
                       {appraisalGroups.map((group) => {
                         const groupDocsByKey = new Map(group.documents.map((doc) => [doc.key, doc]));
                         const groupCollapsed = collapsedAppraisalGroups[group.id] ?? false;
@@ -1303,7 +1303,7 @@ export function RequirementChecklistView() {
                           <Box
                             key={group.id}
                             sx={{
-                              p: 2.5,
+                              p: 2,
                               borderRadius: '13px',
                               bgcolor: 'common.white',
                               border: '1px solid #DDE2EE',
@@ -1328,8 +1328,11 @@ export function RequirementChecklistView() {
                                 direction="row"
                                 alignItems="center"
                                 spacing={1}
+                                useFlexGap
+                                flexWrap="wrap"
                                 sx={{
                                   flex: 1,
+                                  minWidth: 0,
                                   justifyContent: 'flex-start',
                                   borderRadius: '8px',
                                   textAlign: 'left',
@@ -1389,7 +1392,7 @@ export function RequirementChecklistView() {
                                 </IconButton>
                               </Stack>
                             </Stack>
-                            {!groupCollapsed && <Stack spacing={1.25}>
+                            {!groupCollapsed && <Stack spacing={1}>
                               {sortByAttentionFirst(
                                 APPRAISAL_DOC_META
                                   .map((meta) => ({ meta, doc: groupDocsByKey.get(meta.key) }))
@@ -1470,7 +1473,7 @@ export function RequirementChecklistView() {
                   </Button>
                 }
               >
-                <Stack spacing={1.25}>
+                <Stack spacing={1}>
                   {sortByAttentionFirst(
                     FINANCIAL_EVALUATION_DOC_META
                       .map((meta) => ({ meta, doc: requiredDocsByKey.get(meta.key) }))

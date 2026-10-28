@@ -588,3 +588,106 @@ test('Decision card uses the compact heading and a 16px gap before actions', () 
   )[0];
   assert.equal(actions.props.sx.mt, 2);
 });
+
+// ----------------------------------------------------------------------
+// Document row and list density.
+
+const ROW_FIXTURES = {
+  missing: makeDoc('validId', 'missing'),
+  needsReview: makeDoc('validId', 'needs-review'),
+  verified: makeDoc('validId', 'verified'),
+  reviewed: { ...makeDoc('validId', 'needs-review'), reviewed: true, remarks: 'Checked.' },
+};
+
+const statusBadgeLabels = (tree) =>
+  findAll(tree, (node) => node.type === 'StatusBadge').map((node) => node.props.label);
+
+test('document rows use the compact 13px label and 12/10px shell rhythm', () => {
+  for (const [name, doc] of Object.entries(ROW_FIXTURES)) {
+    const row = renderDocRow(doc);
+    const label = findText(row, 'Valid ID');
+    assert.equal(label.props.sx.fontSize, 13, name);
+    assert.equal(label.props.sx.fontWeight, 700, name);
+
+    const shell = findAll(
+      row,
+      (node) => node.type === 'Stack' && node.props.direction?.sm === 'row'
+    )[0];
+    assert.equal(shell.props.sx.px, 1.5, name);
+    assert.equal(shell.props.sx.py, 1.25, name);
+  }
+
+  const verified = renderDocRow(ROW_FIXTURES.verified);
+  const aiCopy = findAll(
+    verified,
+    (node) => node.type === 'Typography' && textContent(node).startsWith('The Valid ID for Maria Santos')
+  )[0];
+  assert.equal(aiCopy.props.sx.fontSize, 12);
+  const meta = findAll(
+    verified,
+    (node) => node.type === 'Typography' && textContent(node).startsWith('sample.pdf')
+  )[0];
+  assert.equal(meta.props.sx.fontSize, 11.5);
+  const remarks = findAll(
+    renderDocRow(ROW_FIXTURES.reviewed),
+    (node) => node.type === 'Typography' && textContent(node).startsWith('Remarks:')
+  )[0];
+  assert.equal(remarks.props.sx.fontSize, 11.5);
+});
+
+test('document row badges and actions are unchanged by the density pass', () => {
+  assert.deepEqual(statusBadgeLabels(renderDocRow(ROW_FIXTURES.missing)), ['Missing']);
+  assert.deepEqual(statusBadgeLabels(renderDocRow(ROW_FIXTURES.needsReview)), ['Needs review']);
+  assert.deepEqual(statusBadgeLabels(renderDocRow(ROW_FIXTURES.verified)), []);
+  assert.deepEqual(statusBadgeLabels(renderDocRow(ROW_FIXTURES.reviewed)), ['Reviewed']);
+
+  const reviewedCalls = [];
+  const needsReview = renderDocRow(ROW_FIXTURES.needsReview, {
+    onToggleReviewed: (value) => reviewedCalls.push(value),
+  });
+  findAll(needsReview, (node) => node.type === 'Checkbox')[0].props.onChange({ target: { checked: true } });
+  assert.deepEqual(reviewedCalls, [true]);
+  assert.ok(findAll(needsReview, (node) => node.type === 'IconButton').length === 1);
+});
+
+test('the remarks dialog field uses 13px text and the 10px control radius', () => {
+  const row = renderDocRow(ROW_FIXTURES.verified);
+  const field = findAll(row, (node) => node.type === 'TextField' && node.props.multiline)[0];
+  assert.equal(field.props.sx['& .MuiOutlinedInput-root'].fontSize, 13);
+  assert.equal(field.props.sx['& .MuiOutlinedInput-root'].borderRadius, '10px');
+  assert.equal(field.props.minRows, 4);
+});
+
+function rowStacks(tree) {
+  return findAll(
+    tree,
+    (node) =>
+      node.type === 'Stack' &&
+      [node.props.children].flat(2).some((child) => child?.props?.children?.type === 'RequirementDocRow')
+  );
+}
+
+test('document sections use 16px group spacing and 8px row spacing', () => {
+  const { tree } = renderView({ kind: 'incomplete' });
+  const [ci, appraisal, fe] = findAll(tree, (node) => node.type === 'CollapsibleSection');
+
+  const ciGroups = ci.props.children;
+  assert.equal(ciGroups.props.spacing, 2);
+  for (const stack of rowStacks(ci)) assert.equal(stack.props.spacing, 1);
+  for (const subgroup of [ciGroups.props.children].flat()) assert.equal(subgroup.props.spacing, 1);
+
+  const propertyStack = findAll(
+    appraisal,
+    (node) =>
+      node.type === 'Stack' &&
+      [node.props.children].flat().some((child) => child?.props?.sx?.border === '1px solid #DDE2EE')
+  )[0];
+  assert.equal(propertyStack.props.spacing, 2);
+  const propertyCard = [propertyStack.props.children].flat()[0];
+  assert.equal(propertyCard.props.sx.p, 2);
+  for (const stack of rowStacks(appraisal)) assert.equal(stack.props.spacing, 1);
+
+  const feRows = rowStacks(fe);
+  assert.equal(feRows.length, 1);
+  assert.equal(feRows[0].props.spacing, 1);
+});
