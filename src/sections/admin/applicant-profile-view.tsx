@@ -203,7 +203,7 @@ export function ApplicantProfileView({ email }: ApplicantProfileViewProps) {
 
   if (!registration?.signUpData) {
     return (
-      <Container maxWidth="md" sx={adminPageSx}>
+      <Container maxWidth="lg" sx={adminPageSx}>
         <Typography sx={{ fontSize: 16, color: '#8891A6' }}>Application not found.</Typography>
       </Container>
     );
@@ -242,7 +242,7 @@ export function ApplicantProfileView({ email }: ApplicantProfileViewProps) {
   });
 
   return (
-    <Container maxWidth="md" sx={adminPageSx}>
+    <Container maxWidth="lg" sx={adminPageSx}>
       <Stack spacing={2.5} sx={{ mb: 4 }}>
         <Link
           component={RouterLink}

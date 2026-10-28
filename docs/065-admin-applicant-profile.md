@@ -63,6 +63,11 @@ passed through* (a per-step record) — see "Loan History" below.
 
 ## Page layout
 
+The page `Container` is `maxWidth="lg"`. It was widened from `"md"` on
+2026-10-28 so the Application History table (7 columns plus nested
+releases) fits without scrolling. This is a page-level choice, not a
+global rule.
+
 1. **Back link** — "← Application List" (`paths.admin.applications`).
 2. **Sample-only info `Alert`** — only when `!isLive`.
 3. **User details card** (`adminCardSx`) — see below. First card; leads with
