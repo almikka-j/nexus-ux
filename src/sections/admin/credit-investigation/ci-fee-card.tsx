@@ -18,7 +18,7 @@ import { useAdmin } from 'src/auth/admin-context';
 import { fCurrency } from 'src/utils/format-number';
 
 import { Iconify } from 'src/components/iconify';
-import { adminCardSx, StatusBadge, type SemanticTone } from 'src/components/admin-ui';
+import { adminCardSx, StatusBadge, adminTypographySx, type SemanticTone } from 'src/components/admin-ui';
 
 // ----------------------------------------------------------------------
 // CI Fee request/approval gate. Not every application has a CI Fee — the
@@ -157,18 +157,18 @@ export function CiFeeCard() {
       >
         <Box>
           <Stack direction="row" alignItems="center" spacing={1}>
-            <Typography sx={{ fontSize: 15, fontWeight: 700, color: '#14172A' }}>
+            <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
               CI Fee
             </Typography>
             <StatusBadge tone={badgeCopy.tone} label={badgeCopy.label} />
           </Stack>
           {(ciFeeStatus === 'pending-approval' || ciFeeStatus === 'approved') && (
-            <Typography sx={{ fontSize: 12.5, color: '#8891A6', mt: 0.5 }}>
+            <Typography sx={adminTypographySx.denseSubtitle}>
               {fCurrency(ciFeeAmount)} requested
             </Typography>
           )}
           {ciFeeStatus === 'not-applicable' && (
-            <Typography sx={{ fontSize: 12.5, color: '#8891A6', mt: 0.5 }}>
+            <Typography sx={adminTypographySx.denseSubtitle}>
               No fee needed for this application.
             </Typography>
           )}
@@ -198,10 +198,10 @@ export function CiFeeCard() {
         <DialogTitle sx={{ p: 3, pb: 2 }}>
           <Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={2}>
             <Box>
-              <Typography sx={{ fontSize: 17, fontWeight: 800, color: '#14172A' }}>
+              <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
                 CI Fee
               </Typography>
-              <Typography sx={{ fontSize: 13, color: '#8891A6', mt: 0.5 }}>
+              <Typography sx={adminTypographySx.denseSubtitle}>
                 {feeEditable
                   ? 'Decide this application’s fee, then send it for approval.'
                   : 'This application’s fee decision.'}
@@ -263,7 +263,7 @@ export function CiFeeCard() {
                     }}
                     inputProps={{ inputMode: 'decimal' }}
                     sx={{
-                      '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 },
+                      '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 },
                       '& .MuiFormHelperText-root': { mx: 0, fontSize: 11 },
                     }}
                   />
@@ -275,7 +275,7 @@ export function CiFeeCard() {
                     placeholder="What this amount covers, e.g. Site visit + verification fee"
                     value={descriptionDraft}
                     onChange={(event) => setDescriptionDraft(event.target.value)}
-                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } }}
+                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
                   />
                   <TextField
                     fullWidth
@@ -285,7 +285,7 @@ export function CiFeeCard() {
                     placeholder="Optional notes for this request"
                     value={remarksDraft}
                     onChange={(event) => setRemarksDraft(event.target.value)}
-                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } }}
+                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
                   />
                 </Stack>
               )}

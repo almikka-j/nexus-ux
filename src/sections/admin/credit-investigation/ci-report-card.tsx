@@ -25,7 +25,7 @@ import type { CiReport } from 'src/auth/admin-context';
 
 import { Iconify } from 'src/components/iconify';
 import { RichTextField } from 'src/components/rich-text-field';
-import { adminCardSx, outlinedNavyButtonSx } from 'src/components/admin-ui';
+import { adminCardSx, adminTypographySx, outlinedNavyButtonSx } from 'src/components/admin-ui';
 
 import { buildTranscriptAutoFill } from '../credit-investigation-transcript';
 
@@ -61,7 +61,7 @@ import {
 // never touches the header block, Loan Purpose, or Comaker.
 // ----------------------------------------------------------------------
 
-export const fieldSx = { '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } };
+export const fieldSx = { '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } };
 
 export const YES_NO_OPTIONS: { value: 'yes' | 'no'; label: string }[] = [
   { value: 'yes', label: 'Yes' },
@@ -676,9 +676,9 @@ export function CiReportCard() {
         <Box>
           <Stack direction="row" alignItems="center" spacing={1}>
             <Iconify icon="solar:document-text-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
-            <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }}>CI Report</Typography>
+            <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>CI Report</Typography>
           </Stack>
-          <Typography sx={{ fontSize: 13.5, color: '#8891A6', mt: 0.5 }}>
+          <Typography sx={adminTypographySx.denseSubtitle}>
             Upload the site-visit transcript to auto-fill applicable fields, or type directly into any field below.
           </Typography>
         </Box>
@@ -712,7 +712,7 @@ export function CiReportCard() {
       </Stack>
 
       {!report.type && (
-        <Typography sx={{ fontSize: 13.5, color: '#8891A6', fontStyle: 'italic' }}>
+        <Typography sx={{ fontSize: 13, color: '#8891A6', fontStyle: 'italic' }}>
           Select a report type to continue.
         </Typography>
       )}

@@ -47,6 +47,30 @@ collapsible `ApplicationDetailsCard`'s header (full name, email/mobile
 beneath, and the Officer pill + App No. pill grouped on the right) has room
 to breathe without wrapping awkwardly.
 
+**Compact Credit Scoring shell (2026-10-28).** The page uses the shared admin
+tokens, same as Credit Scoring, Initial Credit Checking, Call Report, and
+Requirement Checklist: `Container` with `adminPageSx`, a card stack at
+`ADMIN_CARD_STACK_SPACING` (16px), and card headings built from
+`adminTypographySx.cardTitle` at weight 800 (16px) over
+`adminTypographySx.denseSubtitle` (12px) with no added gap. That applies to
+Document Checklist (`titleFontWeight={800}`, `bodySx={{ pt: 2 }}`), the CI
+Fee card and its modal title, the CI Report card header, the CI Report
+preview dialog title, and the Proceed decision card (16px before its
+actions). AI Review renders `AiReviewCard` with `sx={adminCardSx}` and
+`density="compact"`, titled "AI Review, Summary & Recommendation". Document
+rows sit 8px apart with 16px between subgroups; `ReadOnlyRequirementDocRow`
+uses the same compact shell as `RequirementDocRow` (`px: 1.5, py: 1.25`,
+13px label). Text inputs (CI Report `fieldSx`, CI Fee modal, Disapprove /
+Decline CI Fee dialogs, Add document label) use 13px text; CI Report fields
+were already `size="small"`, so no height override was added.
+
+There is no page-level section navigator here (unlike Requirement Checklist):
+the CI Report card already owns a 220px sticky `CiSectionNav` for its own
+long section list, and a second sticky nav in the same column would compete
+with it. Workflow behavior (collapse rules, CI Fee gate, sample data, auto
+fill, Proceed/Disapprove routing) is unchanged;
+`tests/credit-investigation-density.test.mjs` guards both.
+
 1. `ApplicationReviewHeader` (`step="Step 4 · Credit Investigation"`,
    `reviewStep="creditInvestigation"`, `hideApplicationCard`).
 2. `ApplicationDetailsCard` (collapsible, with Credit Checking Result and
@@ -122,8 +146,8 @@ Plus two groups outside the fixed metadata:
   convention used for CI Fee's request-amount box and CI Report's
   transcript-upload row elsewhere in this app — so the form visually stands
   apart from the white document rows around it while it's open. Its own
-  title ("Add document", `14px` bold) and subtitle ("Attach a document that
-  isn't part of the standard checklist above.", `12.5px` gray) sit above a
+  title ("Add document", `13px` bold) and subtitle ("Attach a document that
+  isn't part of the standard checklist above.", `12px` gray) sit above a
   tight `spacing={1.5}` field stack — deliberately smaller type/spacing
   than a full top-level card header (the `docs/225-admin-design-system.md`
   §4.4 card-title / section-subtitle sizes, `16px`/`13.5px`, which an

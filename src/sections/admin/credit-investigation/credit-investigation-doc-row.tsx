@@ -67,7 +67,7 @@ export function ReadOnlyRequirementDocRow({
         direction={{ xs: 'column', sm: 'row' }}
         alignItems={{ xs: 'stretch', sm: 'center' }}
         spacing={1.5}
-        sx={{ p: 2 }}
+        sx={{ px: 1.5, py: 1.25 }}
       >
         <Stack direction="row" alignItems="center" spacing={1.5} sx={{ flex: 1, minWidth: 0 }}>
           <Iconify
@@ -76,7 +76,7 @@ export function ReadOnlyRequirementDocRow({
             sx={{ color: STATUS_ICON_COLOR[status], flexShrink: 0 }}
           />
           <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: '#14172A' }}>
+            <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>
               {label}
             </Typography>
             {status !== 'missing' && doc?.aiNote && (

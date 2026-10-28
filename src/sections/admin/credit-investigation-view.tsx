@@ -25,7 +25,15 @@ import { Iconify } from 'src/components/iconify';
 import { FileThumbnail } from 'src/components/file-thumbnail';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
 import { CollapsibleSection, CollapsibleSectionBadge } from 'src/components/collapsible-section';
-import { AiReviewCard, adminCardSx, AI_REVIEW_RISK_STYLES, outlinedNavyButtonSx } from 'src/components/admin-ui';
+import {
+  AiReviewCard,
+  adminPageSx,
+  adminCardSx,
+  adminTypographySx,
+  AI_REVIEW_RISK_STYLES,
+  outlinedNavyButtonSx,
+  ADMIN_CARD_STACK_SPACING,
+} from 'src/components/admin-ui';
 
 import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
 
@@ -424,14 +432,14 @@ export function CreditInvestigationView() {
   };
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
+    <Container maxWidth="lg" sx={adminPageSx}>
       <ApplicationReviewHeader
         step="Step 4 · Credit Investigation"
         reviewStep="creditInvestigation"
         hideApplicationCard
       />
 
-      <Stack spacing={2.5}>
+      <Stack spacing={ADMIN_CARD_STACK_SPACING}>
         <ApplicationDetailsCard
           collapsible
           showCreditCheckingResultAction
@@ -442,6 +450,8 @@ export function CreditInvestigationView() {
         <Box sx={adminCardSx}>
           <CollapsibleSection
             title="Document Checklist"
+            titleFontWeight={800}
+            bodySx={{ pt: 2 }}
             expanded={checklistExpanded}
             onToggle={() => setChecklistExpanded((prev) => !prev)}
             badge={
@@ -467,7 +477,7 @@ export function CreditInvestigationView() {
               </Button>
             }
           >
-          <Stack spacing={3}>
+          <Stack spacing={2}>
             {REQUIREMENT_SUBGROUP_ORDER.map((subgroup) => {
               const entries = sortByAttentionFirst(
                 CI_FIXED_DOC_META.filter((meta) => meta.subgroup === subgroup)
@@ -478,11 +488,11 @@ export function CreditInvestigationView() {
               );
               if (entries.length === 0) return null;
               return (
-                <Stack key={subgroup} spacing={1.25}>
+                <Stack key={subgroup} spacing={1}>
                   <Typography sx={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#8891A6' }}>
                     {REQUIREMENT_SUBGROUP_LABELS[subgroup]}
                   </Typography>
-                  <Stack spacing={1.25}>
+                  <Stack spacing={1}>
                     {entries.map(({ meta, doc }) => (
                       <ReadOnlyRequirementDocRow
                         key={meta.key}
@@ -497,11 +507,11 @@ export function CreditInvestigationView() {
             })}
 
             {customDocs.length > 0 && (
-              <Stack spacing={1.25}>
+              <Stack spacing={1}>
                 <Typography sx={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#8891A6' }}>
                   Additional Documents
                 </Typography>
-                <Stack spacing={1.25}>
+                <Stack spacing={1}>
                   {customDocs.map((doc) => (
                     <RequirementDocRow
                       key={doc.key}
@@ -528,10 +538,10 @@ export function CreditInvestigationView() {
                   border: '1px solid #EEF0F5',
                 }}
               >
-                <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#14172A', mb: 0.25 }}>
+                <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>
                   Add document
                 </Typography>
-                <Typography sx={{ fontSize: 12.5, color: '#8891A6', mb: 1.75 }}>
+                <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 1.5 }}>
                   Attach a document that isn&apos;t part of the standard checklist above.
                 </Typography>
 
@@ -551,7 +561,7 @@ export function CreditInvestigationView() {
                         onKeyDown={(event) => {
                           if (event.key === 'Enter' && newDocFile) handleAddDoc();
                         }}
-                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', bgcolor: 'common.white' } }}
+                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', bgcolor: 'common.white', fontSize: 13 } }}
                       />
                     </Box>
                     <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -600,6 +610,9 @@ export function CreditInvestigationView() {
         </Box>
 
         <AiReviewCard
+          sx={adminCardSx}
+          density="compact"
+          title="AI Review, Summary & Recommendation"
           subtitle="Automatically checks each uploaded document for completeness against the checklist above."
           expanded={aiReviewExpanded}
           onToggle={() => setAiReviewExpanded((prev) => !prev)}
@@ -649,20 +662,20 @@ export function CreditInvestigationView() {
         ) : (
           <Box sx={{ ...adminCardSx, bgcolor: '#F9FAFC', border: '1px dashed #E1E4ED', boxShadow: 'none', textAlign: 'center' }}>
             <Iconify icon="solar:lock-keyhole-bold-duotone" width={26} sx={{ color: '#C7CCDA', mb: 1 }} />
-            <Typography sx={{ fontSize: 13.5, color: '#8891A6' }}>
+            <Typography sx={{ fontSize: 13, color: '#8891A6' }}>
               Resolve the CI Fee above — approve the request or mark it as not applicable — to unlock the CI Report.
             </Typography>
           </Box>
         )}
 
         <Box sx={adminCardSx}>
-          <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
+          <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
             Proceed application?
           </Typography>
-          <Typography sx={{ fontSize: 13.5, color: '#8891A6', mb: 2.5 }}>
+          <Typography sx={adminTypographySx.denseSubtitle}>
             Decide whether to proceed or disapprove this application.
           </Typography>
-          <Stack direction="row" spacing={1.5} flexWrap="wrap" rowGap={1.5}>
+          <Stack direction="row" spacing={1.5} flexWrap="wrap" rowGap={1.5} sx={{ mt: 2 }}>
             <Button
               onClick={handleProceed}
               variant="contained"
@@ -696,7 +709,7 @@ export function CreditInvestigationView() {
             placeholder="Explain why…"
             value={disapproveReason}
             onChange={(event) => setDisapproveReason(event.target.value)}
-            sx={{ mt: 1, '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } }}
+            sx={{ mt: 1, '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
           />
         }
         action={
@@ -724,7 +737,7 @@ export function CreditInvestigationView() {
             placeholder="Explain why this CI Fee request is being declined…"
             value={declineCiFeeReason}
             onChange={(event) => setDeclineCiFeeReason(event.target.value)}
-            sx={{ mt: 1, '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } }}
+            sx={{ mt: 1, '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
           />
         }
         action={
@@ -742,7 +755,7 @@ export function CreditInvestigationView() {
       <Dialog open={ciReportPreviewOpen} onClose={() => setCiReportPreviewOpen(false)} fullWidth maxWidth="md">
         <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', p: 3, pb: 2 }}>
           <Box>
-            <Typography sx={{ fontSize: 18, fontWeight: 700, color: '#14172A' }}>CI Report</Typography>
+            <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>CI Report</Typography>
             {ciReport.type && (
               <Stack direction="row" spacing={0.75} sx={{ mt: 0.75 }}>
                 <Box
