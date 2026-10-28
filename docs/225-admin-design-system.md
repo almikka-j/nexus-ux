@@ -591,6 +591,17 @@ these instead of re-typing the pattern.
   primary action, so Submit stays in reach.
   First used by the Financial Statement form.
 
+- **`AdminSegmentedControl({ value, options, onChange })`** *(G18,
+  2026-10-28)*: the navy `ToggleButtonGroup` (12.5/700, selected
+  `#1C2A6E`) as one component. Options may carry a `count` badge, so it
+  serves both filter tabs ("All 3 · Bank Loans 2") and kind toggles
+  ("Bank Loan / PGFC Loan Balance"). First used by the Bank Loans form.
+  The CI Report type toggle and Risk Overlay still style their own.
+- **`AdminFormGroupLabel({ index, title, hint? })`** *(G19, 2026-10-28)*:
+  a numbered circle (info tint), an uppercase 11.5/800 title and a muted
+  "— hint", above one group of form fields or read-only values (Bank
+  Loans: 1 Loan, 2 Terms, 3 Balances, 4 Payments).
+
 ### Data-entry grid (`admin-data-grid.tsx`, G15)
 
 A spreadsheet-style table for figures entered per period, added
@@ -984,6 +995,9 @@ any of these change:
   `docs/230-project-overview.md` (Theming)
 
 ## 16. Change History
+
+- **2026-10-28 (Bank Loans)** — added `AdminSegmentedControl` (G18) and
+  `AdminFormGroupLabel` (G19), first used by the rebuilt Bank Loans form.
 
 - **2026-10-28 (later)** — added `AdminSignOff` (G16) and the sticky
   modal header pattern (G17), both first used by the rebuilt Financial

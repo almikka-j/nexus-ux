@@ -270,59 +270,59 @@ before these fields existed still fills the gap.
 principalPaymentAsOfDate, interestPaymentAsOfDate,
 projectedPrincipalPaymentDec, projectedInterestDec }` (unchanged — a
 separate, smaller struct for the one proposed-loan block, not a row).
-Setters: `addBankLoanRow(kind)` / `updateBankLoanRow(kind, id, data)` /
-`removeBankLoanRow(kind, id)` (`kind: 'bank' | 'pgfc'`) and
-`setPgfcProposedLoan(data)`.
+Setters: `addBankLoanRow(kind, data?)` (`data` pre-fills the new row) /
+`updateBankLoanRow(kind, id, data)` / `removeBankLoanRow(kind, id)`
+(`kind: 'bank' | 'pgfc'`) and `setPgfcProposedLoan(data)`.
 
-**Form** (`bank-loans-modal.tsx`, restyled 2026-09-11) — `<Dialog
-maxWidth="md">`, three sections: **Bank Loans** and **PGFC Loan Balance**
-(each supports adding multiple rows) and the **PGFC Proposed Loan**
-6-field grid — no `<Divider />` between the three sections (removed
-2026-09-11); the section spacing alone separates them. **Bank Loans** and
-**PGFC Loan Balance** now follow the same flat-list pattern as the
-Financial Statement modal's Balance Sheet
-sub-step: a plain uppercase section label above one shared `#F9FAFC` /
-`1px #EEF0F5` / `11px`-radius inset box holding all of that section's
-loans. Each loan collapses to a single **summary line**
-(`LoanSummaryLine` — `Institution — Facility` + the Amount Outstanding,
-falling back to "PGFC Loan" for a PGFC row with neither field filled in,
-a pencil, and a red-×); clicking the pencil expands that line in place
-into the full field form (`LoanRowForm`, fields 3–4 per line — `md={4}`
-on most money-and-date fields, `md={3}` on the Payment as of Date /
-Payment Projected sub-groups, which now sit **side by side** on one row
-instead of stacked), and the pencil becomes a collapse chevron.
-**`LoanRowForm` takes a `kind` prop** — Bank Loan rows show "Bank /
-Financial Institution" and "Facilities"; **PGFC rows skip both fields
-entirely** (every PGFC loan is from PGFC by definition, matching the
-legacy PGFC form, which starts straight at Approved Amount). Newly added
-rows (`addBankLoanRow`) start expanded. Rows are separated by a plain
-divider inside the shared box; an empty section shows a dashed-border
-"No {section} recorded yet." box, matching the Balance Sheet's
-empty-category state. The Add button ("Add Bank Loan" / "Add PGFC Loan")
-sits below the inset box, right-aligned — outside the box, not inside it
-and not in the section header. Each loan also has **Payment Handling**
-(text), **Principal /
-Interest Amortization per Month**, a
-**"Payment as of Date"** sub-group
-(Principal Payment + Interest, side by side), and a **"Payment Projected"**
-sub-group (Principal Payment + Interest December, side by side).
+**Form** (`bank-loans-modal.tsx`, rebuilt 2026-10-28 on the reference
+screen) — `<Dialog maxWidth="xl" scroll="paper">` with a sticky title
+(G17) and, in the body:
+- **Fact chips** — Applicant, Amount Applied, Existing Loan Balance (Σ
+  outstanding, bank + PGFC) and DSCR (100%, as of date).
+- **Loans** card — an `AdminSegmentedControl` filter **All / Bank Loans /
+  PGFC Loan Balance** with counts, an **Add loan** button, and an
+  Outstanding / Projection / Approved chip strip for the filtered loans.
+  Each loan is a read-only card: a BANK / PGFC pill, "Institution —
+  Facility" (fallback "Bank Loan" / "PGFC Loan"), the outstanding amount,
+  **Edit** and **Remove**, then its values in four numbered groups
+  (`AdminFormGroupLabel` + `AdminFactChipRow`):
+  1. **Loan** — Bank / Financial Institution, Facility, Date Granted, Expiry
+  2. **Terms** — Term (months), Interest Rate (%), Security, Payment Handling
+  3. **Balances** — Approved Amount, Prev. Year Amount, Outstanding,
+     Balance As Of, Projection Amount, Principal Paid
+  4. **Payments** — principal + interest pairs for Amortization / Mo.,
+     Payment As Of Date, Projected (Dec)
+- **Add loan / Edit** open a navy-bordered editor with the same four
+  groups as inputs. A new loan picks **Bank Loan / PGFC Loan Balance**
+  (defaults to the active filter) and both kinds show every field. The
+  draft is local: **Add loan** (or **Save**) writes it via
+  `addBankLoanRow` / `updateBankLoanRow`, **Cancel** discards it, and
+  saving is disabled while every field is blank. One editor at a time.
+- **PGFC Proposed Loan** — Projection Amount, Interest Rate (%), and
+  Projected (Dec) principal / interest; saved as you type. The stored
+  `principalPaymentAsOfDate` / `interestPaymentAsOfDate` are no longer
+  shown (the reference form has no such fields; nothing reads them).
+- **Bank Loan Report** — `BankLoanReportContent`, inline.
 
-**Report** (`bank-loan-report.tsx`) — read-only:
-- **Computation of DSCR** — rows "DSCR 100% / 50% / 20% / Based on
-  Amortization" with an *as of Date* and *Projection* column, plus a
-  **"Depreciation"** row (the 2025 Financial Statement's `depreciation`).
+**Report** (`bank-loan-report.tsx`) — `BankLoanReportContent` (inline in
+the form) and `BankLoanReport` (the same content in the Financial Summary
+card's **View** dialog):
+- **Computation of DSCR** — two panels, **As of Date** and
+  **Projection**, each listing DSCR 100% (tinted) / 50% / 20% / Based on
+  Amortization, then a strip with **Serviceable income** and
+  **Depreciation** (the 2025 Financial Statement's `depreciation`).
   `serviceableIncome` = latest actual EBITDA
-  (`financialHighlights['2025'].ebitda` when entered, else the 2025 Financial
-  Statement's `operating income + interest + depreciation`). Debt service is
-  an **interest-only proxy** (`Σ amountOutstanding × interestRate/100`);
-  `DSCR X% = serviceableIncome × X/100 ÷ debtService`. "Based on
-  Amortization" uses an add-on proxy (`Σ approvedAmount/term × 12`).
-  Legacy `NaN` cells become `—`.
-- **Bank Loan** wide table — one row per `bankRows` entry + a **Total**, one
-  per `pgfcRows` + a **Total**, a **Grand Total (balance)**, a **PGFC
-  (proposed)** row, and a **Grand Total** (balances + proposed projection).
-  Horizontal-scroll container. `LOAN_COLUMNS` now has 20 columns (was 13) —
-  the 7 new `BankLoanRow` fields are appended after Principal Paid.
+  (`financialHighlights['2025'].ebitda` when entered, else the 2025
+  Financial Statement's `operating income + interest + depreciation`).
+  Debt service is an **interest-only proxy** (`Σ amountOutstanding ×
+  interestRate/100`); `DSCR X% = serviceableIncome × X/100 ÷
+  debtService`. "Based on Amortization" uses an add-on proxy
+  (`Σ approvedAmount/term × 12`).
+- **Bank Loan** — a chip strip (Bank Loans, PGFC Loans and Grand Total
+  balances, PGFC Proposed projection, Grand Total incl. Proposed), then
+  the wide 20-column table: one row per `bankRows` entry + a **Total**,
+  one per `pgfcRows` + a **Total**, **Grand Total (balance)**, **PGFC
+  (proposed)**, and **Grand Total**, in a rounded scroll frame.
 
 ### Financial Highlights (sub-tool 3)
 
@@ -805,6 +805,9 @@ it directly rather than filtering `REQUIREMENT_DOC_META` by tab.
 
 ### 2026-10-28
 
+- Bank Loans form rebuilt on the reference screen (see "Bank Loans"):
+  filterable loan cards in four numbered groups, a draft Add loan / Edit
+  editor, the PGFC Proposed Loan, and the Bank Loan Report inline.
 - Financial Statement form rebuilt on the reference screen (see
   "Financial Statement"): periods 2024 · 2025 · 2026 · Interim ·
   Projected, 41 fixed Balance Sheet rows, ratios with Growth %, Computed

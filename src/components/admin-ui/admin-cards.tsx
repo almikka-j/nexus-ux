@@ -6,6 +6,8 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
+import ToggleButton from '@mui/material/ToggleButton';
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 
 import { Iconify } from 'src/components/iconify';
 
@@ -366,6 +368,93 @@ export function AdminSignOff({
           {entry.meta && <Typography sx={{ fontSize: 12, color: '#8891A6' }}>{entry.meta}</Typography>}
         </Box>
       ))}
+    </Stack>
+  );
+}
+
+/** A navy segmented control — filter tabs with counts, or a kind toggle (G18). */
+export function AdminSegmentedControl<T extends string>({
+  value,
+  options,
+  onChange,
+}: {
+  value: T;
+  options: { value: T; label: string; count?: number }[];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <ToggleButtonGroup
+      exclusive
+      size="small"
+      value={value}
+      onChange={(_event, next: T | null) => {
+        if (next) onChange(next);
+      }}
+      sx={{
+        flexShrink: 0,
+        '& .MuiToggleButton-root': {
+          gap: 0.75,
+          px: 1.5,
+          py: 0.5,
+          textTransform: 'none',
+          fontSize: 12.5,
+          fontWeight: 700,
+          borderColor: '#DDE1EA',
+          color: '#5A6273',
+          '&.Mui-selected': { bgcolor: '#1C2A6E', color: 'common.white', '&:hover': { bgcolor: '#14205A' } },
+        },
+      }}
+    >
+      {options.map((option) => (
+        <ToggleButton key={option.value} value={option.value}>
+          {option.label}
+          {option.count !== undefined && (
+            <Box
+              component="span"
+              sx={{
+                minWidth: 18,
+                px: 0.5,
+                borderRadius: '999px',
+                fontSize: 11,
+                lineHeight: '18px',
+                bgcolor: value === option.value ? 'rgba(255,255,255,0.18)' : '#EEF0F5',
+              }}
+            >
+              {option.count}
+            </Box>
+          )}
+        </ToggleButton>
+      ))}
+    </ToggleButtonGroup>
+  );
+}
+
+/** "① LOAN — who & what": the numbered label above one group of form fields (G19). */
+export function AdminFormGroupLabel({ index, title, hint }: { index: number; title: string; hint?: string }) {
+  return (
+    <Stack direction="row" alignItems="center" spacing={1}>
+      <Box
+        sx={{
+          width: 20,
+          height: 20,
+          flexShrink: 0,
+          borderRadius: '50%',
+          display: 'grid',
+          placeItems: 'center',
+          fontSize: 11,
+          fontWeight: 800,
+          color: TONE_COLORS.info.text,
+          bgcolor: TONE_COLORS.info.bg,
+        }}
+      >
+        {index}
+      </Box>
+      <Typography
+        sx={{ fontSize: 11.5, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#3B4256' }}
+      >
+        {title}
+      </Typography>
+      {hint && <Typography sx={{ fontSize: 11.5, color: '#9AA2B4' }}>— {hint}</Typography>}
     </Stack>
   );
 }

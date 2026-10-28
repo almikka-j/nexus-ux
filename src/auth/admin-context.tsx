@@ -2111,7 +2111,8 @@ type AdminContextValue = AdminState & {
   /** One fixed Balance Sheet row's value for a period ('' clears it). */
   setBalanceSheetValue: (period: FinancialPeriod, key: BalanceSheetRowKey, value: string) => void;
   setFinancialStatementDetails: (data: Partial<FinancialStatementDetails>) => void;
-  addBankLoanRow: (kind: BankLoanKind) => void;
+  // `data` pre-fills the new row (the Bank Loans form's "Add loan" draft).
+  addBankLoanRow: (kind: BankLoanKind, data?: Partial<Omit<BankLoanRow, 'id'>>) => void;
   updateBankLoanRow: (kind: BankLoanKind, id: string, data: Partial<Omit<BankLoanRow, 'id'>>) => void;
   removeBankLoanRow: (kind: BankLoanKind, id: string) => void;
   setPgfcProposedLoan: (data: Partial<PgfcProposedLoan>) => void;
@@ -4455,7 +4456,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             ),
           },
         })),
-      addBankLoanRow: (kind) =>
+      addBankLoanRow: (kind, data) =>
         setState((prev) => {
           const key = kind === 'bank' ? 'bankRows' : 'pgfcRows';
           return {
@@ -4464,7 +4465,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
               ...prev.review,
               bankLoans: {
                 ...prev.review.bankLoans,
-                [key]: [...prev.review.bankLoans[key], createBankLoanRow()],
+                [key]: [...prev.review.bankLoans[key], { ...createBankLoanRow(), ...data }],
               },
             },
           };

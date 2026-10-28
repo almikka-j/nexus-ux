@@ -184,3 +184,30 @@ test('AdminSignOff renders each sign-off with a pending state', () => {
   assert.ok(text.includes('Noted By'));
   assert.ok(text.includes('Pending review'));
 });
+
+test('AdminSegmentedControl renders one toggle per option with its count and ignores a null change', () => {
+  const { AdminSegmentedControl } = loadCards();
+  const changes = [];
+  const tree = AdminSegmentedControl({
+    value: 'all',
+    onChange: (value) => changes.push(value),
+    options: [{ value: 'all', label: 'All', count: 3 }, { value: 'bank', label: 'Bank Loans', count: 2 }],
+  });
+  assert.equal(tree.type, 'ToggleButtonGroup');
+  assert.equal(tree.props.value, 'all');
+  const toggles = findAll(tree, (node) => node.type === 'ToggleButton');
+  assert.deepEqual(toggles.map((toggle) => toggle.props.value), ['all', 'bank']);
+  assert.deepEqual(toggles.map(textOf), ['All3', 'Bank Loans2']);
+  tree.props.onChange({}, null);
+  tree.props.onChange({}, 'bank');
+  assert.deepEqual(changes, ['bank']);
+});
+
+test('AdminFormGroupLabel numbers a form group with an optional hint', () => {
+  const { AdminFormGroupLabel } = loadCards();
+  const text = textOf(AdminFormGroupLabel({ index: 1, title: 'Loan', hint: 'who & what' }));
+  assert.ok(text.includes('1'));
+  assert.ok(text.includes('Loan'));
+  assert.ok(text.includes('who & what'));
+  assert.ok(!textOf(AdminFormGroupLabel({ index: 2, title: 'Terms' })).includes('—'));
+});
