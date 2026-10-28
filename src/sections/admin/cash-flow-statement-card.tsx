@@ -764,7 +764,16 @@ export function CashFlowStatementModal({ open, onClose }: { open: boolean; onClo
 // Read-only report — the computed Cash Flow results (both columns), no
 // inputs. Opened from the card's "View report".
 // ----------------------------------------------------------------------
-export function CashFlowStatementReport({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function CashFlowStatementReport({
+  open,
+  onClose,
+  inline = false,
+}: {
+  open: boolean;
+  onClose: () => void;
+  /** Render the report body without the dialog. */
+  inline?: boolean;
+}) {
   const { signUpData, application } = useRegistration();
   const { review } = useAdmin();
   const cashFlow = review.cashFlowStatement;
@@ -883,6 +892,148 @@ export function CashFlowStatementReport({ open, onClose }: { open: boolean; onCl
     minute: '2-digit',
   });
 
+  // The report body, without the dialog — rendered inline (inline=true) on
+  // the Report Approvals detail page and inside the dialog otherwise.
+  const reportBody = (
+    <>
+      {/* Meta — the Application Details card's FactChip strip. */}
+      <Stack
+        direction="row"
+        flexWrap="wrap"
+        sx={{
+          mb: 2.5,
+          border: '1px solid #EEF0F5',
+          borderRadius: '12px',
+          bgcolor: '#FAFBFD',
+          '& > div:not(:last-of-type)': { borderRight: { xs: 'none', sm: '1px solid #EEF0F5' } },
+        }}
+      >
+        <FactChip label="Borrower's Name" value={applicantName} />
+        <FactChip label="Amount of Loan" value={loanAmount !== null ? fCurrency(loanAmount) : '—'} />
+        <FactChip label="Computation Type" value={COMPUTATION_TYPE_LABELS[cashFlow.computationType]} />
+      </Stack>
+
+      <Box
+        sx={{
+          overflowX: 'auto',
+          border: '1px solid #EBEDF3',
+          borderRadius: '13px',
+        }}
+      >
+        <Box component="table" sx={{ width: '100%', minWidth: 560, borderCollapse: 'collapse' }}>
+          <Box component="thead">
+            <Box component="tr" sx={{ bgcolor: '#EEF1FE' }}>
+              <Box
+                component="th"
+                sx={{ ...reportCellSx, textAlign: 'left', fontWeight: 800, color: '#14172A' }}
+              >
+                Personal Income &amp; Expenses
+              </Box>
+              <Box component="th" sx={{ ...reportCellSx, fontWeight: 800, color: '#14172A' }}>
+                Combined
+              </Box>
+              <Box component="th" sx={{ ...reportCellSx, fontWeight: 800, color: '#14172A' }}>
+                Borrower Only
+              </Box>
+            </Box>
+          </Box>
+          <Box component="tbody">
+            <ReportGroupRow label="Source of Income" />
+            <ReportLineRow label="Fixed Income" combined={fmtDash(cashFlow.fixedIncomeCombined)} borrowerOnly={fmtDash(cashFlow.fixedIncomeBorrowerOnly)} />
+            <ReportLineRow label="Variable Income" combined={fmtDash(cashFlow.variableIncomeCombined)} borrowerOnly={fmtDash(cashFlow.variableIncomeBorrowerOnly)} />
+            <ReportLineRow label="Other Income (Spouse Income / Profit Sharing)" combined={fmtDash(cashFlow.otherIncomeCombined)} borrowerOnly={fmtDash(cashFlow.otherIncomeBorrowerOnly)} />
+            <ReportLineRow label="Less: Deductions" combined={fmtDash(cashFlow.lessDeductionsCombined)} borrowerOnly={fmtDash(cashFlow.lessDeductionsBorrowerOnly)} />
+            <ReportTotalRow label="Total Income" combined={fmtOrDash(totalIncomeCombined)} borrowerOnly={fmtOrDash(totalIncomeBorrowerOnly)} />
+
+            <ReportGroupRow label="Less Expenses" />
+            <ReportLineRow label="Fixed Expense" combined={fmtDash(cashFlow.fixedExpenseCombined)} borrowerOnly={fmtDash(cashFlow.fixedExpenseBorrowerOnly)} />
+            <ReportLineRow label="Utilities" combined={fmtDash(cashFlow.utilitiesCombined)} borrowerOnly={fmtDash(cashFlow.utilitiesBorrowerOnly)} />
+            <ReportLineRow label="Transport" combined={fmtDash(cashFlow.transportCombined)} borrowerOnly={fmtDash(cashFlow.transportBorrowerOnly)} />
+            <ReportLineRow label="Other Expense" combined={fmtDash(cashFlow.otherExpenseCombined)} borrowerOnly={fmtDash(cashFlow.otherExpenseBorrowerOnly)} />
+            <ReportLineRow label="Miscellaneous Expenses" combined={fmtDash(cashFlow.miscExpensesCombined)} borrowerOnly={fmtDash(cashFlow.miscExpensesBorrowerOnly)} />
+            <ReportLineRow label="Sub-total" combined={fmtOrDash(subtotalCombined)} borrowerOnly={fmtOrDash(subtotalBorrowerOnly)} muted />
+            <ReportLineRow
+              label={`Add: Adjusted Expense (${cashFlow.adjustedExpensePercentCombined || '0'}% / ${cashFlow.adjustedExpensePercentBorrowerOnly || '0'}%)`}
+              combined={fmtOrDash(adjustedExpenseCombined)}
+              borrowerOnly={fmtOrDash(adjustedExpenseBorrowerOnly)}
+              muted
+            />
+            <ReportTotalRow label="Total Expenses" combined={fmtOrDash(totalExpensesCombined)} borrowerOnly={fmtOrDash(totalExpensesBorrowerOnly)} />
+
+            <ReportTotalRow label="Income Available for Debt Service" combined={fmtOrDash(incomeAvailableCombined)} borrowerOnly={fmtOrDash(incomeAvailableBorrowerOnly)} />
+
+            <ReportGroupRow label="Other Loans" />
+            {cashFlow.otherLoans.length === 0 ? (
+              <ReportLineRow label="No other loans recorded" combined="—" borrowerOnly="—" muted />
+            ) : (
+              cashFlow.otherLoans.map((loan) => (
+                <ReportLineRow
+                  key={loan.id}
+                  label={loan.lender || 'Other loan'}
+                  combined={fmtDash(loan.monthlyAmortizationCombined)}
+                  borrowerOnly={fmtDash(loan.monthlyAmortizationBorrowerOnly)}
+                />
+              ))
+            )}
+            <ReportLineRow label="Total of Other Loans" combined={fmtOrDash(totalOtherLoansCombined)} borrowerOnly={fmtOrDash(totalOtherLoansBorrowerOnly)} muted />
+            <ReportLineRow label="PGFC Loan – Principal & Interest" combined={fmtNullDash(pgfcAnnualCombined)} borrowerOnly={fmtNullDash(pgfcAnnualBorrowerOnly)} />
+            <ReportTotalRow label="Total Loans" combined={fmtOrDash(totalLoansCombined)} borrowerOnly={fmtOrDash(totalLoansBorrowerOnly)} />
+
+            <ReportTotalRow label="Net Income" combined={fmtOrDash(netIncomeCombined)} borrowerOnly={fmtOrDash(netIncomeBorrowerOnly)} />
+            <ReportTotalRow label="Debt Service Ratio" combined={fmtPct(dsrCombined)} borrowerOnly={fmtPct(dsrBorrowerOnly)} />
+            <ReportLineRow
+              label="Percentage of Net Income Over Gross"
+              combined={fmtPct(pctNetOverGross(netIncomeCombined, totalIncomeCombined))}
+              borrowerOnly={fmtPct(pctNetOverGross(netIncomeBorrowerOnly, totalIncomeBorrowerOnly))}
+              muted
+            />
+          </Box>
+        </Box>
+      </Box>
+
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        spacing={2}
+        sx={{ mt: 3 }}
+      >
+        <Box sx={{ flex: 1, p: 2, borderRadius: '12px', border: '1px solid #EEF0F5' }}>
+          <Typography
+            sx={{
+              fontSize: 11.5,
+              fontWeight: 700,
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              color: '#8891A6',
+            }}
+          >
+            Prepared by
+          </Typography>
+          <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#14172A', mt: 1 }}>
+            {application.assignedOfficer ?? '—'}
+          </Typography>
+          <Typography sx={{ fontSize: 12.5, color: '#8891A6' }}>Credit Officer · {nowLabel}</Typography>
+        </Box>
+        <Box sx={{ flex: 1, p: 2, borderRadius: '12px', border: '1px solid #EEF0F5' }}>
+          <Typography
+            sx={{
+              fontSize: 11.5,
+              fontWeight: 700,
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              color: '#8891A6',
+            }}
+          >
+            Noted by
+          </Typography>
+          <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#14172A', mt: 1 }}>—</Typography>
+          <Typography sx={{ fontSize: 12.5, color: '#8891A6' }}>Pending review</Typography>
+        </Box>
+      </Stack>
+    </>
+  );
+
+  if (inline) return reportBody;
+
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="md" scroll="paper">
       <DialogTitle sx={{ p: 3, pb: 2 }}>
@@ -917,139 +1068,7 @@ export function CashFlowStatementReport({ open, onClose }: { open: boolean; onCl
       <Divider />
 
       <DialogContent sx={{ p: 3 }}>
-        {/* Meta — the Application Details card's FactChip strip. */}
-        <Stack
-          direction="row"
-          flexWrap="wrap"
-          sx={{
-            mb: 2.5,
-            border: '1px solid #EEF0F5',
-            borderRadius: '12px',
-            bgcolor: '#FAFBFD',
-            '& > div:not(:last-of-type)': { borderRight: { xs: 'none', sm: '1px solid #EEF0F5' } },
-          }}
-        >
-          <FactChip label="Borrower's Name" value={applicantName} />
-          <FactChip label="Amount of Loan" value={loanAmount !== null ? fCurrency(loanAmount) : '—'} />
-          <FactChip label="Computation Type" value={COMPUTATION_TYPE_LABELS[cashFlow.computationType]} />
-        </Stack>
-
-        <Box
-          sx={{
-            overflowX: 'auto',
-            border: '1px solid #EBEDF3',
-            borderRadius: '13px',
-          }}
-        >
-          <Box component="table" sx={{ width: '100%', minWidth: 560, borderCollapse: 'collapse' }}>
-            <Box component="thead">
-              <Box component="tr" sx={{ bgcolor: '#EEF1FE' }}>
-                <Box
-                  component="th"
-                  sx={{ ...reportCellSx, textAlign: 'left', fontWeight: 800, color: '#14172A' }}
-                >
-                  Personal Income &amp; Expenses
-                </Box>
-                <Box component="th" sx={{ ...reportCellSx, fontWeight: 800, color: '#14172A' }}>
-                  Combined
-                </Box>
-                <Box component="th" sx={{ ...reportCellSx, fontWeight: 800, color: '#14172A' }}>
-                  Borrower Only
-                </Box>
-              </Box>
-            </Box>
-            <Box component="tbody">
-              <ReportGroupRow label="Source of Income" />
-              <ReportLineRow label="Fixed Income" combined={fmtDash(cashFlow.fixedIncomeCombined)} borrowerOnly={fmtDash(cashFlow.fixedIncomeBorrowerOnly)} />
-              <ReportLineRow label="Variable Income" combined={fmtDash(cashFlow.variableIncomeCombined)} borrowerOnly={fmtDash(cashFlow.variableIncomeBorrowerOnly)} />
-              <ReportLineRow label="Other Income (Spouse Income / Profit Sharing)" combined={fmtDash(cashFlow.otherIncomeCombined)} borrowerOnly={fmtDash(cashFlow.otherIncomeBorrowerOnly)} />
-              <ReportLineRow label="Less: Deductions" combined={fmtDash(cashFlow.lessDeductionsCombined)} borrowerOnly={fmtDash(cashFlow.lessDeductionsBorrowerOnly)} />
-              <ReportTotalRow label="Total Income" combined={fmtOrDash(totalIncomeCombined)} borrowerOnly={fmtOrDash(totalIncomeBorrowerOnly)} />
-
-              <ReportGroupRow label="Less Expenses" />
-              <ReportLineRow label="Fixed Expense" combined={fmtDash(cashFlow.fixedExpenseCombined)} borrowerOnly={fmtDash(cashFlow.fixedExpenseBorrowerOnly)} />
-              <ReportLineRow label="Utilities" combined={fmtDash(cashFlow.utilitiesCombined)} borrowerOnly={fmtDash(cashFlow.utilitiesBorrowerOnly)} />
-              <ReportLineRow label="Transport" combined={fmtDash(cashFlow.transportCombined)} borrowerOnly={fmtDash(cashFlow.transportBorrowerOnly)} />
-              <ReportLineRow label="Other Expense" combined={fmtDash(cashFlow.otherExpenseCombined)} borrowerOnly={fmtDash(cashFlow.otherExpenseBorrowerOnly)} />
-              <ReportLineRow label="Miscellaneous Expenses" combined={fmtDash(cashFlow.miscExpensesCombined)} borrowerOnly={fmtDash(cashFlow.miscExpensesBorrowerOnly)} />
-              <ReportLineRow label="Sub-total" combined={fmtOrDash(subtotalCombined)} borrowerOnly={fmtOrDash(subtotalBorrowerOnly)} muted />
-              <ReportLineRow
-                label={`Add: Adjusted Expense (${cashFlow.adjustedExpensePercentCombined || '0'}% / ${cashFlow.adjustedExpensePercentBorrowerOnly || '0'}%)`}
-                combined={fmtOrDash(adjustedExpenseCombined)}
-                borrowerOnly={fmtOrDash(adjustedExpenseBorrowerOnly)}
-                muted
-              />
-              <ReportTotalRow label="Total Expenses" combined={fmtOrDash(totalExpensesCombined)} borrowerOnly={fmtOrDash(totalExpensesBorrowerOnly)} />
-
-              <ReportTotalRow label="Income Available for Debt Service" combined={fmtOrDash(incomeAvailableCombined)} borrowerOnly={fmtOrDash(incomeAvailableBorrowerOnly)} />
-
-              <ReportGroupRow label="Other Loans" />
-              {cashFlow.otherLoans.length === 0 ? (
-                <ReportLineRow label="No other loans recorded" combined="—" borrowerOnly="—" muted />
-              ) : (
-                cashFlow.otherLoans.map((loan) => (
-                  <ReportLineRow
-                    key={loan.id}
-                    label={loan.lender || 'Other loan'}
-                    combined={fmtDash(loan.monthlyAmortizationCombined)}
-                    borrowerOnly={fmtDash(loan.monthlyAmortizationBorrowerOnly)}
-                  />
-                ))
-              )}
-              <ReportLineRow label="Total of Other Loans" combined={fmtOrDash(totalOtherLoansCombined)} borrowerOnly={fmtOrDash(totalOtherLoansBorrowerOnly)} muted />
-              <ReportLineRow label="PGFC Loan – Principal & Interest" combined={fmtNullDash(pgfcAnnualCombined)} borrowerOnly={fmtNullDash(pgfcAnnualBorrowerOnly)} />
-              <ReportTotalRow label="Total Loans" combined={fmtOrDash(totalLoansCombined)} borrowerOnly={fmtOrDash(totalLoansBorrowerOnly)} />
-
-              <ReportTotalRow label="Net Income" combined={fmtOrDash(netIncomeCombined)} borrowerOnly={fmtOrDash(netIncomeBorrowerOnly)} />
-              <ReportTotalRow label="Debt Service Ratio" combined={fmtPct(dsrCombined)} borrowerOnly={fmtPct(dsrBorrowerOnly)} />
-              <ReportLineRow
-                label="Percentage of Net Income Over Gross"
-                combined={fmtPct(pctNetOverGross(netIncomeCombined, totalIncomeCombined))}
-                borrowerOnly={fmtPct(pctNetOverGross(netIncomeBorrowerOnly, totalIncomeBorrowerOnly))}
-                muted
-              />
-            </Box>
-          </Box>
-        </Box>
-
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          spacing={2}
-          sx={{ mt: 3 }}
-        >
-          <Box sx={{ flex: 1, p: 2, borderRadius: '12px', border: '1px solid #EEF0F5' }}>
-            <Typography
-              sx={{
-                fontSize: 11.5,
-                fontWeight: 700,
-                letterSpacing: '0.06em',
-                textTransform: 'uppercase',
-                color: '#8891A6',
-              }}
-            >
-              Prepared by
-            </Typography>
-            <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#14172A', mt: 1 }}>
-              {application.assignedOfficer ?? '—'}
-            </Typography>
-            <Typography sx={{ fontSize: 12.5, color: '#8891A6' }}>Credit Officer · {nowLabel}</Typography>
-          </Box>
-          <Box sx={{ flex: 1, p: 2, borderRadius: '12px', border: '1px solid #EEF0F5' }}>
-            <Typography
-              sx={{
-                fontSize: 11.5,
-                fontWeight: 700,
-                letterSpacing: '0.06em',
-                textTransform: 'uppercase',
-                color: '#8891A6',
-              }}
-            >
-              Noted by
-            </Typography>
-            <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#14172A', mt: 1 }}>—</Typography>
-            <Typography sx={{ fontSize: 12.5, color: '#8891A6' }}>Pending review</Typography>
-          </Box>
-        </Stack>
+        {reportBody}
       </DialogContent>
 
       <Divider />
@@ -1271,4 +1290,9 @@ export function CashFlowStatementCard() {
       <CashFlowStatementReport open={mode === 'view'} onClose={() => setMode(null)} />
     </Box>
   );
+}
+
+/** The Cash Flow Statement report body, for inline rendering (Report Approvals detail). */
+export function CashFlowStatementReportContent() {
+  return <CashFlowStatementReport open onClose={() => {}} inline />;
 }

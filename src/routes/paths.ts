@@ -106,7 +106,11 @@ export const paths = {
     // this prototype (at most one row of each kind per session), but which
     // of the two report types the detail page shows is meaningful.
     reportApprovals: '/admin/report-approvals',
-    reportApprovalsDetail: (kind: 'call-report' | 'appraisal' | 'credit-scoring') => `/admin/report-approvals/${kind}`,
+    // `part` picks the financial report (financial-report kind only).
+    reportApprovalsDetail: (
+      kind: 'call-report' | 'appraisal' | 'credit-scoring' | 'financial-report',
+      part?: string
+    ) => `/admin/report-approvals/${kind}${part ? `?part=${part}` : ''}`,
     // A single unified queue of every approved CI Fee / Appraisal Fee
     // request awaiting payment — see docs/210-request-payments.md.
     payment: '/admin/payment',

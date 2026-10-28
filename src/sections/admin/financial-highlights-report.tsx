@@ -42,7 +42,16 @@ const cellSx = { fontSize: 11.5, px: 1.25, py: 0.6, whiteSpace: 'nowrap' as cons
 const labelCellSx = { ...cellSx, fontWeight: 700, color: '#14172A', textAlign: 'left' as const, minWidth: 190 };
 const numCellSx = { ...cellSx, textAlign: 'right' as const, color: '#3B4256' };
 
-export function FinancialHighlightsReport({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function FinancialHighlightsReport({
+  open,
+  onClose,
+  inline = false,
+}: {
+  open: boolean;
+  onClose: () => void;
+  /** Render the report body without the dialog. */
+  inline?: boolean;
+}) {
   const { review } = useAdmin();
   const { signUpData, application } = useRegistration();
   const { financialStatement, financialHighlights } = review;
@@ -82,6 +91,109 @@ export function FinancialHighlightsReport({ open, onClose }: { open: boolean; on
     { label: 'Adjusted Rate', render: (p) => (financialHighlights[p].adjustedRate ? `${financialHighlights[p].adjustedRate}%` : '—') },
   ];
 
+  // The report body, without the dialog — rendered inline (inline=true) on
+  // the Report Approvals detail page and inside the dialog otherwise.
+  const reportBody = (
+    <>
+      <Box sx={{ overflowX: 'auto', border: '1px solid #EBEDF3', borderRadius: '13px' }}>
+        <Box component="table" sx={{ borderCollapse: 'collapse', width: '100%', minWidth: 1000 }}>
+          <Box component="thead">
+            <Box component="tr" sx={{ bgcolor: '#EEF1FE' }}>
+              <Box component="th" sx={labelCellSx} />
+              {FINANCIAL_PERIODS.map((p) => (
+                <Box
+                  component="th"
+                  key={p}
+                  colSpan={2}
+                  sx={{ ...cellSx, fontWeight: 800, color: '#14172A', textAlign: 'center', borderLeft: '1px solid #D6DCFA' }}
+                >
+                  {FINANCIAL_PERIOD_LABELS[p]}
+                  <Typography component="span" sx={{ display: 'block', fontSize: 9.5, color: '#667085', fontWeight: 600 }}>
+                    12 Mos.
+                  </Typography>
+                </Box>
+              ))}
+            </Box>
+            <Box component="tr" sx={{ bgcolor: '#F5F7FF' }}>
+              <Box component="th" sx={labelCellSx} />
+              {FINANCIAL_PERIODS.map((p) => (
+                <Box key={p} sx={{ display: 'contents' }}>
+                  <Box component="th" sx={{ ...cellSx, textAlign: 'right', color: '#9AA2B4', fontWeight: 700, borderLeft: '1px solid #E1E4ED' }} />
+                  <Box component="th" sx={{ ...cellSx, textAlign: 'right', color: '#9AA2B4', fontWeight: 700 }}>
+                    % Sale
+                  </Box>
+                </Box>
+              ))}
+            </Box>
+          </Box>
+          <Box component="tbody">
+            {rows.map((row) => (
+              <Box component="tr" key={row.label} sx={{ '&:nth-of-type(even)': { bgcolor: '#FAFBFD' } }}>
+                <Box component="td" sx={labelCellSx}>{row.label}</Box>
+                {FINANCIAL_PERIODS.map((p) => (
+                  <Box key={p} sx={{ display: 'contents' }}>
+                    <Box component="td" sx={{ ...numCellSx, borderLeft: '1px solid #F0F1F5' }}>
+                      {row.render(p)}
+                    </Box>
+                    <Box component="td" sx={numCellSx}>
+                      {row.pctOfSales ? fPct(computePctOfSales(row.pctOfSales(p), grossSalesOf(p))) : ''}
+                    </Box>
+                  </Box>
+                ))}
+              </Box>
+            ))}
+          </Box>
+        </Box>
+      </Box>
+
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mt: 3 }}>
+        <Box sx={{ flex: 1, p: 2, borderRadius: '12px', border: '1px solid #EEF0F5' }}>
+          <Typography
+            sx={{
+              fontSize: 11.5,
+              fontWeight: 700,
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              color: '#8891A6',
+            }}
+          >
+            Prepared by
+          </Typography>
+          <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#14172A', mt: 1 }}>
+            {application.assignedOfficer ?? '—'}
+          </Typography>
+          <Typography sx={{ fontSize: 12.5, color: '#8891A6' }}>
+            Credit Officer ·{' '}
+            {new Date().toLocaleString('en-PH', {
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit',
+              hour: '2-digit',
+              minute: '2-digit',
+            })}
+          </Typography>
+        </Box>
+        <Box sx={{ flex: 1, p: 2, borderRadius: '12px', border: '1px solid #EEF0F5' }}>
+          <Typography
+            sx={{
+              fontSize: 11.5,
+              fontWeight: 700,
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              color: '#8891A6',
+            }}
+          >
+            Noted by
+          </Typography>
+          <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#14172A', mt: 1 }}>—</Typography>
+          <Typography sx={{ fontSize: 12.5, color: '#8891A6' }}>Pending review</Typography>
+        </Box>
+      </Stack>
+    </>
+  );
+
+  if (inline) return reportBody;
+
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="lg" scroll="paper">
       <DialogTitle sx={{ p: 3, pb: 2 }}>
@@ -116,100 +228,7 @@ export function FinancialHighlightsReport({ open, onClose }: { open: boolean; on
       <Divider />
 
       <DialogContent sx={{ p: 3 }}>
-        <Box sx={{ overflowX: 'auto', border: '1px solid #EBEDF3', borderRadius: '13px' }}>
-          <Box component="table" sx={{ borderCollapse: 'collapse', width: '100%', minWidth: 1000 }}>
-            <Box component="thead">
-              <Box component="tr" sx={{ bgcolor: '#EEF1FE' }}>
-                <Box component="th" sx={labelCellSx} />
-                {FINANCIAL_PERIODS.map((p) => (
-                  <Box
-                    component="th"
-                    key={p}
-                    colSpan={2}
-                    sx={{ ...cellSx, fontWeight: 800, color: '#14172A', textAlign: 'center', borderLeft: '1px solid #D6DCFA' }}
-                  >
-                    {FINANCIAL_PERIOD_LABELS[p]}
-                    <Typography component="span" sx={{ display: 'block', fontSize: 9.5, color: '#667085', fontWeight: 600 }}>
-                      12 Mos.
-                    </Typography>
-                  </Box>
-                ))}
-              </Box>
-              <Box component="tr" sx={{ bgcolor: '#F5F7FF' }}>
-                <Box component="th" sx={labelCellSx} />
-                {FINANCIAL_PERIODS.map((p) => (
-                  <Box key={p} sx={{ display: 'contents' }}>
-                    <Box component="th" sx={{ ...cellSx, textAlign: 'right', color: '#9AA2B4', fontWeight: 700, borderLeft: '1px solid #E1E4ED' }} />
-                    <Box component="th" sx={{ ...cellSx, textAlign: 'right', color: '#9AA2B4', fontWeight: 700 }}>
-                      % Sale
-                    </Box>
-                  </Box>
-                ))}
-              </Box>
-            </Box>
-            <Box component="tbody">
-              {rows.map((row) => (
-                <Box component="tr" key={row.label} sx={{ '&:nth-of-type(even)': { bgcolor: '#FAFBFD' } }}>
-                  <Box component="td" sx={labelCellSx}>{row.label}</Box>
-                  {FINANCIAL_PERIODS.map((p) => (
-                    <Box key={p} sx={{ display: 'contents' }}>
-                      <Box component="td" sx={{ ...numCellSx, borderLeft: '1px solid #F0F1F5' }}>
-                        {row.render(p)}
-                      </Box>
-                      <Box component="td" sx={numCellSx}>
-                        {row.pctOfSales ? fPct(computePctOfSales(row.pctOfSales(p), grossSalesOf(p))) : ''}
-                      </Box>
-                    </Box>
-                  ))}
-                </Box>
-              ))}
-            </Box>
-          </Box>
-        </Box>
-
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mt: 3 }}>
-          <Box sx={{ flex: 1, p: 2, borderRadius: '12px', border: '1px solid #EEF0F5' }}>
-            <Typography
-              sx={{
-                fontSize: 11.5,
-                fontWeight: 700,
-                letterSpacing: '0.06em',
-                textTransform: 'uppercase',
-                color: '#8891A6',
-              }}
-            >
-              Prepared by
-            </Typography>
-            <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#14172A', mt: 1 }}>
-              {application.assignedOfficer ?? '—'}
-            </Typography>
-            <Typography sx={{ fontSize: 12.5, color: '#8891A6' }}>
-              Credit Officer ·{' '}
-              {new Date().toLocaleString('en-PH', {
-                year: 'numeric',
-                month: '2-digit',
-                day: '2-digit',
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
-            </Typography>
-          </Box>
-          <Box sx={{ flex: 1, p: 2, borderRadius: '12px', border: '1px solid #EEF0F5' }}>
-            <Typography
-              sx={{
-                fontSize: 11.5,
-                fontWeight: 700,
-                letterSpacing: '0.06em',
-                textTransform: 'uppercase',
-                color: '#8891A6',
-              }}
-            >
-              Noted by
-            </Typography>
-            <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#14172A', mt: 1 }}>—</Typography>
-            <Typography sx={{ fontSize: 12.5, color: '#8891A6' }}>Pending review</Typography>
-          </Box>
-        </Stack>
+        {reportBody}
       </DialogContent>
 
       <Divider />
@@ -232,4 +251,9 @@ export function FinancialHighlightsReport({ open, onClose }: { open: boolean; on
       </DialogActions>
     </Dialog>
   );
+}
+
+/** FinancialHighlightsReport's report body, for inline rendering (Report Approvals detail). */
+export function FinancialHighlightsReportContent() {
+  return <FinancialHighlightsReport open onClose={() => {}} inline />;
 }

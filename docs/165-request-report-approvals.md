@@ -76,6 +76,7 @@ always visible" convention as `application-list-view.tsx` and Fee Approvals.
 | Call Report | `CALL_REPORT_ROW_STATUS_COPY`: Not Submitted → For Approval → Approved |
 | Appraisal Report | `APPRAISAL_ROW_STATUS_COPY`: **Not Submitted** until every pledged property's report is submitted (`reportSubmitted`), then `headApprovalStatus`: For Approval → Approved / Declined |
 | Credit Scoring | `CREDIT_SCORING_ROW_STATUS_COPY`: Not Submitted → For Approval |
+| Financial Report × 3 (Financial Statement, Financial Highlights, Cash Flow Statement) | `APPROVAL_STATUS_COPY`: Not Submitted → For Approval → Approved / Declined. One row per part, Type pill **"Financial Report"**, Details = the part. Opens `reportApprovalsDetail('financial-report', part)`. See `docs/205-request-financial-report-approval.md`. |
 
 **Superseded:** earlier versions only rendered the Appraisal row once every
 report was submitted *and* `headApprovalStatus === 'pending'`. The row now

@@ -32,6 +32,7 @@ import {
   adminTableBodyRowSx,
   AdminTableCard,
   AdminTypePill,
+  APPROVAL_STATUS_COPY,
 } from 'src/components/admin-ui';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 import { getAppraisalNumber } from 'src/utils/get-appraisal-number';
@@ -39,6 +40,7 @@ import { getAppraisalNumber } from 'src/utils/get-appraisal-number';
 import { APPRAISAL_DOC_META } from './requirement-checklist-docs';
 import { SAMPLE_APPLICATION } from './sample-application';
 import { buildSampleCallReportFields } from './call-report/sample-call-report';
+import { FINANCIAL_REPORT_PARTS } from './financial-report-approvals';
 import {
   buildSampleAppraisalReport,
   buildSampleChattelReport,
@@ -290,7 +292,7 @@ export function ReportApprovalsView() {
             Report Approvals
           </Typography>
           <Typography sx={{ fontSize: 14, color: '#667085', mt: 0.5 }}>
-            Call Report, Appraisal Report, and Credit Scoring submissions from the officer, past and present.
+            Call Report, Appraisal Report, Credit Scoring, and Financial Report submissions from the officer, past and present.
           </Typography>
         </Box>
 
@@ -436,6 +438,52 @@ export function ReportApprovalsView() {
                       </IconButton>
                     </TableCell>
                   </TableRow>
+                  {/* Financial Evaluation's reports, one approval each (always listed). */}
+                  {FINANCIAL_REPORT_PARTS.map((part) => {
+                    const approval = review.financialReportApprovals[part.key];
+                    const statusCopy = APPROVAL_STATUS_COPY[approval.status];
+                    return (
+                      <TableRow
+                        key={part.key}
+                        hover
+                        onClick={() => router.push(paths.admin.reportApprovalsDetail('financial-report', part.key))}
+                        sx={adminTableBodyRowSx({ clickable: true })}
+                      >
+                        <TableCell>
+                          <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>
+                            {applicantName}
+                          </Typography>
+                          <Typography sx={{ fontSize: 12, color: '#8891A6' }}>App No. {appNo}</Typography>
+                        </TableCell>
+                        <TableCell>
+                          <AdminTypePill label="Financial Report" tone="info" />
+                        </TableCell>
+                        <TableCell>
+                          <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={part.label}>
+                            {part.label}
+                          </Typography>
+                        </TableCell>
+                        <TableCell>
+                          <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={requestedByDisplay}>
+                            {requestedByDisplay}
+                          </Typography>
+                        </TableCell>
+                        <TableCell>
+                          <Typography sx={{ fontSize: 13.5, color: '#5A6273' }}>
+                            {approval.submittedAt ? new Date(approval.submittedAt).toLocaleDateString() : '—'}
+                          </Typography>
+                        </TableCell>
+                        <TableCell>
+                          <StatusBadge tone={statusCopy.tone} label={statusCopy.label} />
+                        </TableCell>
+                        <TableCell>
+                          <IconButton size="small" sx={{ color: '#8891A6' }}>
+                            <Iconify icon="eva:arrow-ios-forward-fill" width={18} />
+                          </IconButton>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
                 </TableBody>
               </AdminTableCard>
         )}

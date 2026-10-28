@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { AppraisalApproverBundleView } from 'src/sections/admin/appraisal-approver-bundle-view';
 import { CallReportApprovalBundleView } from 'src/sections/admin/call-report-approval-bundle-view';
 import { CreditScoringApprovalDetailView } from 'src/sections/admin/credit-scoring/credit-scoring-approval-detail-view';
+import { FinancialReportApprovalView } from 'src/sections/admin/financial-report-approval-view';
 
 // ----------------------------------------------------------------------
 
@@ -16,5 +17,6 @@ export default function Page({ params }: { params: { kind: string } }) {
   // the UI itself ever produces) falls back to 'call-report'.
   if (params.kind === 'appraisal') return <AppraisalApproverBundleView />;
   if (params.kind === 'credit-scoring') return <CreditScoringApprovalDetailView />;
+  if (params.kind === 'financial-report') return <FinancialReportApprovalView />;
   return <CallReportApprovalBundleView />;
 }

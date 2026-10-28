@@ -63,10 +63,13 @@ export function FinancialStatementReport({
   open,
   onClose,
   period,
+  inline = false,
 }: {
   open: boolean;
   onClose: () => void;
   period?: FinancialPeriod;
+  /** Render the full report body without the dialog. */
+  inline?: boolean;
 }) {
   const { review } = useAdmin();
   const { signUpData, application } = useRegistration();
@@ -232,6 +235,259 @@ export function FinancialStatementReport({
     );
   }
 
+  // The report body, without the dialog — rendered inline (inline=true) on
+  // the Report Approvals detail page and inside the dialog otherwise.
+  const reportBody = (
+    <>
+      <Stack
+        direction="row"
+        flexWrap="wrap"
+        sx={{
+          mb: 2.5,
+          border: '1px solid #EEF0F5',
+          borderRadius: '12px',
+          bgcolor: '#FAFBFD',
+          '& > div:not(:last-of-type)': { borderRight: { xs: 'none', sm: '1px solid #EEF0F5' } },
+        }}
+      >
+        <FactChip label="Applicant Name" value={applicantName} />
+        <FactChip
+          label="Amount Applied"
+          value={amountApplied == null ? '—' : money(amountApplied)}
+        />
+        <FactChip label="Product Line" value={details.productLine} />
+        <FactChip label="AMD" value={details.amd} />
+      </Stack>
+
+      <Box sx={{ overflowX: 'auto', border: '1px solid #EBEDF3', borderRadius: '13px' }}>
+        <Box
+          component="table"
+          sx={{ borderCollapse: 'collapse', width: '100%', minWidth: 900 }}
+        >
+          <Box component="thead">
+            <Box component="tr" sx={{ bgcolor: '#EEF1FE' }}>
+              <Box component="th" sx={{ ...labelCellSx, minWidth: 230 }} />
+              {periods.map((p) => (
+                <Box
+                  component="th"
+                  key={p}
+                  colSpan={3}
+                  sx={{ ...cellSx, fontWeight: 800, color: '#14172A', textAlign: 'center', borderLeft: '1px solid #D6DCFA' }}
+                >
+                  {FINANCIAL_PERIOD_LABELS[p]}
+                  <Typography component="span" sx={{ display: 'block', fontSize: 9.5, color: '#667085', fontWeight: 600 }}>
+                    12 Mos.
+                  </Typography>
+                </Box>
+              ))}
+            </Box>
+            <Box component="tr" sx={{ bgcolor: '#F5F7FF' }}>
+              <Box component="th" sx={labelCellSx} />
+              {periods.map((p) => (
+                <Box key={p} sx={{ display: 'contents' }}>
+                  <Box component="th" sx={{ ...cellSx, textAlign: 'right', color: '#9AA2B4', fontWeight: 700, borderLeft: '1px solid #E1E4ED' }}>
+                    Amount
+                  </Box>
+                  <Box component="th" sx={{ ...cellSx, textAlign: 'right', color: '#9AA2B4', fontWeight: 700 }}>
+                    % Sales
+                  </Box>
+                  <Box component="th" sx={{ ...cellSx, textAlign: 'right', color: '#9AA2B4', fontWeight: 700 }}>
+                    Growth
+                  </Box>
+                </Box>
+              ))}
+            </Box>
+          </Box>
+
+          <Box component="tbody">
+            <SectionHeaderRow label="Income Statement" span={1 + periods.length * 3} />
+            {incomeRows.map((row) => (
+              <Box component="tr" key={row.label} sx={{ '&:nth-of-type(even)': { bgcolor: '#FAFBFD' } }}>
+                <Box component="td" sx={labelCellSx}>{row.label}</Box>
+                {periods.map((p) => (
+                  <Box key={p} sx={{ display: 'contents' }}>
+                    <Box component="td" sx={{ ...numCellSx, borderLeft: '1px solid #F0F1F5' }}>
+                      {money(row.value(p))}
+                    </Box>
+                    <Box component="td" sx={numCellSx}>
+                      {row.pct ? fPct(computePctOfSales(row.value(p), parseNum(statement[p].grossSales))) : ''}
+                    </Box>
+                    <Box component="td" sx={numCellSx}>{growthCell(p, row.value)}</Box>
+                  </Box>
+                ))}
+              </Box>
+            ))}
+
+            <SectionHeaderRow label="Balance Sheet" span={1 + periods.length * 3} />
+
+            <GroupHeaderRow label="Assets" span={1 + periods.length * 3} />
+            {assetRows.map((row) => (
+              <Box component="tr" key={row.label} sx={{ '&:nth-of-type(even)': { bgcolor: '#FAFBFD' } }}>
+                <Box component="td" sx={labelCellSx}>{row.label}</Box>
+                {periods.map((p) => (
+                  <Box key={p} sx={{ display: 'contents' }}>
+                    <Box component="td" sx={{ ...numCellSx, borderLeft: '1px solid #F0F1F5' }}>
+                      {money(row.value(p))}
+                    </Box>
+                    <Box component="td" sx={numCellSx} />
+                    <Box component="td" sx={numCellSx}>{growthCell(p, row.value)}</Box>
+                  </Box>
+                ))}
+              </Box>
+            ))}
+
+            <GroupHeaderRow label="Liabilities" span={1 + periods.length * 3} />
+            {liabilityRows.map((row) => (
+              <Box component="tr" key={row.label} sx={{ '&:nth-of-type(even)': { bgcolor: '#FAFBFD' } }}>
+                <Box component="td" sx={labelCellSx}>{row.label}</Box>
+                {periods.map((p) => (
+                  <Box key={p} sx={{ display: 'contents' }}>
+                    <Box component="td" sx={{ ...numCellSx, borderLeft: '1px solid #F0F1F5' }}>
+                      {money(row.value(p))}
+                    </Box>
+                    <Box component="td" sx={numCellSx} />
+                    <Box component="td" sx={numCellSx}>{growthCell(p, row.value)}</Box>
+                  </Box>
+                ))}
+              </Box>
+            ))}
+
+            <GroupHeaderRow label="Equity" span={1 + periods.length * 3} />
+            {equityRows.map((row) => (
+              <Box component="tr" key={row.label} sx={{ '&:nth-of-type(even)': { bgcolor: '#FAFBFD' } }}>
+                <Box component="td" sx={labelCellSx}>{row.label}</Box>
+                {periods.map((p) => (
+                  <Box key={p} sx={{ display: 'contents' }}>
+                    <Box component="td" sx={{ ...numCellSx, borderLeft: '1px solid #F0F1F5' }}>
+                      {money(row.value(p))}
+                    </Box>
+                    <Box component="td" sx={numCellSx} />
+                    <Box component="td" sx={numCellSx}>{growthCell(p, row.value)}</Box>
+                  </Box>
+                ))}
+              </Box>
+            ))}
+            <Box component="tr">
+              <Box component="td" sx={{ ...labelCellSx, fontWeight: 800 }}>
+                Assets and Liabilities &amp; Stockholders&apos; Equity Tally
+              </Box>
+              {periods.map((p) => {
+                const bs = computeBalanceSheet(statement[p]);
+                return (
+                  <Box
+                    component="td"
+                    key={p}
+                    colSpan={3}
+                    sx={{
+                      ...cellSx,
+                      textAlign: 'center',
+                      fontWeight: 700,
+                      borderLeft: '1px solid #F0F1F5',
+                      color: bs.tallyMatched ? '#0C8A4F' : '#B36A05',
+                    }}
+                  >
+                    {bs.tallyMatched ? 'Matched' : `Off by ${money(Math.abs(bs.tallyDelta))}`}
+                  </Box>
+                );
+              })}
+            </Box>
+
+            <SectionHeaderRow label="Ratios" span={1 + periods.length * 3} />
+            {ratioRows.map((row) => (
+              <Box component="tr" key={row.label} sx={{ '&:nth-of-type(even)': { bgcolor: '#FAFBFD' } }}>
+                <Box component="td" sx={labelCellSx}>{row.label}</Box>
+                {periods.map((p) => (
+                  <Box
+                    component="td"
+                    key={p}
+                    colSpan={3}
+                    sx={{ ...cellSx, textAlign: 'right', color: '#3B4256', borderLeft: '1px solid #F0F1F5' }}
+                  >
+                    {row.value(p)}
+                  </Box>
+                ))}
+              </Box>
+            ))}
+          </Box>
+        </Box>
+      </Box>
+
+      <Typography sx={{ fontSize: 11, color: '#98A2B3', mt: 2, textAlign: 'center' }}>
+        Days&apos; Receivable / Inventory / Payable and Quick Ratio are approximated — this build
+        has no receivable / inventory / payable balance fields. All figures are computed on screen.
+      </Typography>
+
+      <Box sx={{ mt: 2.5, p: 2, borderRadius: '12px', border: '1px solid #EEF0F5' }}>
+        <Typography
+          sx={{
+            fontSize: 11.5,
+            fontWeight: 700,
+            letterSpacing: '0.06em',
+            textTransform: 'uppercase',
+            color: '#8891A6',
+            mb: 1,
+          }}
+        >
+          Remarks
+        </Typography>
+        {details.remarks ? (
+          <Box
+            sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.6, '& p': { m: 0 } }}
+            dangerouslySetInnerHTML={{ __html: details.remarks }}
+          />
+        ) : (
+          <Typography sx={{ fontSize: 13, color: '#98A2B3' }}>No remarks recorded.</Typography>
+        )}
+      </Box>
+
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mt: 2.5 }}>
+        <Box sx={{ flex: 1, p: 2, borderRadius: '12px', border: '1px solid #EEF0F5' }}>
+          <Typography
+            sx={{
+              fontSize: 11.5,
+              fontWeight: 700,
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              color: '#8891A6',
+            }}
+          >
+            Prepared by
+          </Typography>
+          <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#14172A', mt: 1 }}>
+            {application.assignedOfficer ?? '—'}
+          </Typography>
+          <Typography sx={{ fontSize: 12.5, color: '#8891A6' }}>
+            Credit Officer ·{' '}
+            {new Date().toLocaleString('en-PH', {
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit',
+              hour: '2-digit',
+              minute: '2-digit',
+            })}
+          </Typography>
+        </Box>
+        <Box sx={{ flex: 1, p: 2, borderRadius: '12px', border: '1px solid #EEF0F5' }}>
+          <Typography
+            sx={{
+              fontSize: 11.5,
+              fontWeight: 700,
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              color: '#8891A6',
+            }}
+          >
+            Noted by
+          </Typography>
+          <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#14172A', mt: 1 }}>—</Typography>
+          <Typography sx={{ fontSize: 12.5, color: '#8891A6' }}>Pending review</Typography>
+        </Box>
+      </Stack>
+    </>
+  );
+
+  if (inline) return reportBody;
+
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="lg" scroll="paper">
       <DialogTitle sx={{ p: 3, pb: 2 }}>
@@ -264,250 +520,7 @@ export function FinancialStatementReport({
       <Divider />
 
       <DialogContent sx={{ p: 3 }}>
-        <Stack
-          direction="row"
-          flexWrap="wrap"
-          sx={{
-            mb: 2.5,
-            border: '1px solid #EEF0F5',
-            borderRadius: '12px',
-            bgcolor: '#FAFBFD',
-            '& > div:not(:last-of-type)': { borderRight: { xs: 'none', sm: '1px solid #EEF0F5' } },
-          }}
-        >
-          <FactChip label="Applicant Name" value={applicantName} />
-          <FactChip
-            label="Amount Applied"
-            value={amountApplied == null ? '—' : money(amountApplied)}
-          />
-          <FactChip label="Product Line" value={details.productLine} />
-          <FactChip label="AMD" value={details.amd} />
-        </Stack>
-
-        <Box sx={{ overflowX: 'auto', border: '1px solid #EBEDF3', borderRadius: '13px' }}>
-          <Box
-            component="table"
-            sx={{ borderCollapse: 'collapse', width: '100%', minWidth: 900 }}
-          >
-            <Box component="thead">
-              <Box component="tr" sx={{ bgcolor: '#EEF1FE' }}>
-                <Box component="th" sx={{ ...labelCellSx, minWidth: 230 }} />
-                {periods.map((p) => (
-                  <Box
-                    component="th"
-                    key={p}
-                    colSpan={3}
-                    sx={{ ...cellSx, fontWeight: 800, color: '#14172A', textAlign: 'center', borderLeft: '1px solid #D6DCFA' }}
-                  >
-                    {FINANCIAL_PERIOD_LABELS[p]}
-                    <Typography component="span" sx={{ display: 'block', fontSize: 9.5, color: '#667085', fontWeight: 600 }}>
-                      12 Mos.
-                    </Typography>
-                  </Box>
-                ))}
-              </Box>
-              <Box component="tr" sx={{ bgcolor: '#F5F7FF' }}>
-                <Box component="th" sx={labelCellSx} />
-                {periods.map((p) => (
-                  <Box key={p} sx={{ display: 'contents' }}>
-                    <Box component="th" sx={{ ...cellSx, textAlign: 'right', color: '#9AA2B4', fontWeight: 700, borderLeft: '1px solid #E1E4ED' }}>
-                      Amount
-                    </Box>
-                    <Box component="th" sx={{ ...cellSx, textAlign: 'right', color: '#9AA2B4', fontWeight: 700 }}>
-                      % Sales
-                    </Box>
-                    <Box component="th" sx={{ ...cellSx, textAlign: 'right', color: '#9AA2B4', fontWeight: 700 }}>
-                      Growth
-                    </Box>
-                  </Box>
-                ))}
-              </Box>
-            </Box>
-
-            <Box component="tbody">
-              <SectionHeaderRow label="Income Statement" span={1 + periods.length * 3} />
-              {incomeRows.map((row) => (
-                <Box component="tr" key={row.label} sx={{ '&:nth-of-type(even)': { bgcolor: '#FAFBFD' } }}>
-                  <Box component="td" sx={labelCellSx}>{row.label}</Box>
-                  {periods.map((p) => (
-                    <Box key={p} sx={{ display: 'contents' }}>
-                      <Box component="td" sx={{ ...numCellSx, borderLeft: '1px solid #F0F1F5' }}>
-                        {money(row.value(p))}
-                      </Box>
-                      <Box component="td" sx={numCellSx}>
-                        {row.pct ? fPct(computePctOfSales(row.value(p), parseNum(statement[p].grossSales))) : ''}
-                      </Box>
-                      <Box component="td" sx={numCellSx}>{growthCell(p, row.value)}</Box>
-                    </Box>
-                  ))}
-                </Box>
-              ))}
-
-              <SectionHeaderRow label="Balance Sheet" span={1 + periods.length * 3} />
-
-              <GroupHeaderRow label="Assets" span={1 + periods.length * 3} />
-              {assetRows.map((row) => (
-                <Box component="tr" key={row.label} sx={{ '&:nth-of-type(even)': { bgcolor: '#FAFBFD' } }}>
-                  <Box component="td" sx={labelCellSx}>{row.label}</Box>
-                  {periods.map((p) => (
-                    <Box key={p} sx={{ display: 'contents' }}>
-                      <Box component="td" sx={{ ...numCellSx, borderLeft: '1px solid #F0F1F5' }}>
-                        {money(row.value(p))}
-                      </Box>
-                      <Box component="td" sx={numCellSx} />
-                      <Box component="td" sx={numCellSx}>{growthCell(p, row.value)}</Box>
-                    </Box>
-                  ))}
-                </Box>
-              ))}
-
-              <GroupHeaderRow label="Liabilities" span={1 + periods.length * 3} />
-              {liabilityRows.map((row) => (
-                <Box component="tr" key={row.label} sx={{ '&:nth-of-type(even)': { bgcolor: '#FAFBFD' } }}>
-                  <Box component="td" sx={labelCellSx}>{row.label}</Box>
-                  {periods.map((p) => (
-                    <Box key={p} sx={{ display: 'contents' }}>
-                      <Box component="td" sx={{ ...numCellSx, borderLeft: '1px solid #F0F1F5' }}>
-                        {money(row.value(p))}
-                      </Box>
-                      <Box component="td" sx={numCellSx} />
-                      <Box component="td" sx={numCellSx}>{growthCell(p, row.value)}</Box>
-                    </Box>
-                  ))}
-                </Box>
-              ))}
-
-              <GroupHeaderRow label="Equity" span={1 + periods.length * 3} />
-              {equityRows.map((row) => (
-                <Box component="tr" key={row.label} sx={{ '&:nth-of-type(even)': { bgcolor: '#FAFBFD' } }}>
-                  <Box component="td" sx={labelCellSx}>{row.label}</Box>
-                  {periods.map((p) => (
-                    <Box key={p} sx={{ display: 'contents' }}>
-                      <Box component="td" sx={{ ...numCellSx, borderLeft: '1px solid #F0F1F5' }}>
-                        {money(row.value(p))}
-                      </Box>
-                      <Box component="td" sx={numCellSx} />
-                      <Box component="td" sx={numCellSx}>{growthCell(p, row.value)}</Box>
-                    </Box>
-                  ))}
-                </Box>
-              ))}
-              <Box component="tr">
-                <Box component="td" sx={{ ...labelCellSx, fontWeight: 800 }}>
-                  Assets and Liabilities &amp; Stockholders&apos; Equity Tally
-                </Box>
-                {periods.map((p) => {
-                  const bs = computeBalanceSheet(statement[p]);
-                  return (
-                    <Box
-                      component="td"
-                      key={p}
-                      colSpan={3}
-                      sx={{
-                        ...cellSx,
-                        textAlign: 'center',
-                        fontWeight: 700,
-                        borderLeft: '1px solid #F0F1F5',
-                        color: bs.tallyMatched ? '#0C8A4F' : '#B36A05',
-                      }}
-                    >
-                      {bs.tallyMatched ? 'Matched' : `Off by ${money(Math.abs(bs.tallyDelta))}`}
-                    </Box>
-                  );
-                })}
-              </Box>
-
-              <SectionHeaderRow label="Ratios" span={1 + periods.length * 3} />
-              {ratioRows.map((row) => (
-                <Box component="tr" key={row.label} sx={{ '&:nth-of-type(even)': { bgcolor: '#FAFBFD' } }}>
-                  <Box component="td" sx={labelCellSx}>{row.label}</Box>
-                  {periods.map((p) => (
-                    <Box
-                      component="td"
-                      key={p}
-                      colSpan={3}
-                      sx={{ ...cellSx, textAlign: 'right', color: '#3B4256', borderLeft: '1px solid #F0F1F5' }}
-                    >
-                      {row.value(p)}
-                    </Box>
-                  ))}
-                </Box>
-              ))}
-            </Box>
-          </Box>
-        </Box>
-
-        <Typography sx={{ fontSize: 11, color: '#98A2B3', mt: 2, textAlign: 'center' }}>
-          Days&apos; Receivable / Inventory / Payable and Quick Ratio are approximated — this build
-          has no receivable / inventory / payable balance fields. All figures are computed on screen.
-        </Typography>
-
-        <Box sx={{ mt: 2.5, p: 2, borderRadius: '12px', border: '1px solid #EEF0F5' }}>
-          <Typography
-            sx={{
-              fontSize: 11.5,
-              fontWeight: 700,
-              letterSpacing: '0.06em',
-              textTransform: 'uppercase',
-              color: '#8891A6',
-              mb: 1,
-            }}
-          >
-            Remarks
-          </Typography>
-          {details.remarks ? (
-            <Box
-              sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.6, '& p': { m: 0 } }}
-              dangerouslySetInnerHTML={{ __html: details.remarks }}
-            />
-          ) : (
-            <Typography sx={{ fontSize: 13, color: '#98A2B3' }}>No remarks recorded.</Typography>
-          )}
-        </Box>
-
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mt: 2.5 }}>
-          <Box sx={{ flex: 1, p: 2, borderRadius: '12px', border: '1px solid #EEF0F5' }}>
-            <Typography
-              sx={{
-                fontSize: 11.5,
-                fontWeight: 700,
-                letterSpacing: '0.06em',
-                textTransform: 'uppercase',
-                color: '#8891A6',
-              }}
-            >
-              Prepared by
-            </Typography>
-            <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#14172A', mt: 1 }}>
-              {application.assignedOfficer ?? '—'}
-            </Typography>
-            <Typography sx={{ fontSize: 12.5, color: '#8891A6' }}>
-              Credit Officer ·{' '}
-              {new Date().toLocaleString('en-PH', {
-                year: 'numeric',
-                month: '2-digit',
-                day: '2-digit',
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
-            </Typography>
-          </Box>
-          <Box sx={{ flex: 1, p: 2, borderRadius: '12px', border: '1px solid #EEF0F5' }}>
-            <Typography
-              sx={{
-                fontSize: 11.5,
-                fontWeight: 700,
-                letterSpacing: '0.06em',
-                textTransform: 'uppercase',
-                color: '#8891A6',
-              }}
-            >
-              Noted by
-            </Typography>
-            <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#14172A', mt: 1 }}>—</Typography>
-            <Typography sx={{ fontSize: 12.5, color: '#8891A6' }}>Pending review</Typography>
-          </Box>
-        </Stack>
+        {reportBody}
       </DialogContent>
 
       <Divider />
@@ -678,4 +691,9 @@ function SingleTotalRow({ label, value }: { label: string; value: string }) {
       <Box component="td" sx={{ ...singleValueCellSx, fontWeight: 800, color: '#3448B0' }}>{value}</Box>
     </Box>
   );
+}
+
+/** FinancialStatementReport's report body, for inline rendering (Report Approvals detail). */
+export function FinancialStatementReportContent() {
+  return <FinancialStatementReport open onClose={() => {}} inline />;
 }
