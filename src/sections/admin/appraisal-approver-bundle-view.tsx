@@ -22,11 +22,10 @@ import {
   type SemanticTone,
   adminTypographySx,
   adminPageSx,
-  AdminFactChip,
-  AdminFactChipRow,
   AdminDecisionCard,
   AdminNotice,
   AdminTableEmptyState,
+  AdminApprovalHeaderCard,
 } from 'src/components/admin-ui';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
 import { getLoanNumber } from 'src/utils/get-loan-number';
@@ -192,54 +191,22 @@ export function AppraisalApproverBundleView() {
           </Button>
         </Box>
 
-        <Box sx={adminCardSx}>
-          <Stack
-            direction={{ xs: 'column', sm: 'row' }}
-            alignItems={{ xs: 'flex-start', sm: 'center' }}
-            justifyContent="space-between"
-            spacing={1}
-          >
-            <Stack direction="row" spacing={1.75} alignItems="center">
-              <Box
-                sx={{
-                  width: 42,
-                  height: 42,
-                  flexShrink: 0,
-                  borderRadius: '11px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  bgcolor: '#EEF1FE',
-                }}
-              >
-                <Iconify icon="solar:clipboard-check-bold-duotone" width={20} sx={{ color: '#1C2A6E' }} />
-              </Box>
-              <Box>
-                <Typography sx={adminTypographySx.cardTitle}>
-                  {applicantName}
-                </Typography>
-                <Typography sx={adminTypographySx.denseSubtitle}>
-                  App No. {getLoanNumber(signUpData.email)} · {signUpData.email}
-                </Typography>
-              </Box>
-            </Stack>
-            <StatusBadge tone={copy.tone} label={copy.label} />
-          </Stack>
-
-          <Box sx={{ mt: 2 }}>
-            <AdminFactChipRow>
-              <AdminFactChip label="Appraisal No." value={appraisalNumbers} />
-              <AdminFactChip label="Properties" value={String(propertyCount)} />
-              <AdminFactChip label="Appraiser" value={appraiserName} />
-              <AdminFactChip label="Requested By" value={application.assignedOfficer ?? '—'} />
-              <AdminFactChip
-                label="Submitted On"
-                value={latestReportSubmittedAt ? new Date(latestReportSubmittedAt).toLocaleDateString() : '—'}
-              />
-            </AdminFactChipRow>
-          </Box>
-
-        </Box>
+        <AdminApprovalHeaderCard
+          icon="solar:clipboard-check-bold-duotone"
+          title={applicantName}
+          subtitle={`App No. ${getLoanNumber(signUpData.email)} · ${signUpData.email}`}
+          status={copy}
+          chips={[
+            { label: 'Appraisal No.', value: appraisalNumbers },
+            { label: 'Properties', value: String(propertyCount) },
+            { label: 'Appraiser', value: appraiserName },
+            { label: 'Requested By', value: application.assignedOfficer ?? '—' },
+            {
+              label: 'Submitted On',
+              value: latestReportSubmittedAt ? new Date(latestReportSubmittedAt).toLocaleDateString() : '—',
+            },
+          ]}
+        />
 
         {reportBundles.map((bundle) => {
           const bundleTctNumbers = appraisalGroups

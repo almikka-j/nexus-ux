@@ -21,16 +21,14 @@ import { getLoanNumber } from 'src/utils/get-loan-number';
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
 import {
-  StatusBadge,
   adminCardSx,
   adminPageSx,
-  AdminFactChip,
-  AdminFactChipRow,
   adminTypographySx,
   AdminDecisionCard,
   AdminTableEmptyState,
   APPROVAL_STATUS_COPY,
   ADMIN_CARD_STACK_SPACING,
+  AdminApprovalHeaderCard,
 } from 'src/components/admin-ui';
 
 import { CashFlowStatementReportContent } from './cash-flow-statement-card';
@@ -129,31 +127,18 @@ export function FinancialReportApprovalView() {
           </Button>
         </Box>
 
-        <Box sx={adminCardSx}>
-          <Stack
-            direction={{ xs: 'column', sm: 'row' }}
-            alignItems={{ xs: 'flex-start', sm: 'center' }}
-            justifyContent="space-between"
-            spacing={1}
-            sx={{ mb: 2 }}
-          >
-            <Box>
-              <Typography sx={adminTypographySx.cardTitle}>{applicantName}</Typography>
-              <Typography sx={adminTypographySx.denseSubtitle}>
-                App No. {getLoanNumber(signUpData.email)} · {signUpData.email}
-              </Typography>
-            </Box>
-            <Box sx={{ flexShrink: 0 }}>
-              <StatusBadge tone={statusCopy.tone} label={statusCopy.label} />
-            </Box>
-          </Stack>
-          <AdminFactChipRow>
-            <AdminFactChip label="Report" value={label} />
-            <AdminFactChip label="Requested By" value={application.assignedOfficer ?? '—'} />
-            <AdminFactChip label="Submitted On" value={formatDate(approval.submittedAt)} />
-            <AdminFactChip label="Status" value={statusCopy.label} />
-          </AdminFactChipRow>
-        </Box>
+        <AdminApprovalHeaderCard
+          icon="solar:chart-2-bold-duotone"
+          title={applicantName}
+          subtitle={`App No. ${getLoanNumber(signUpData.email)} · ${signUpData.email}`}
+          status={statusCopy}
+          chips={[
+            { label: 'Report', value: label },
+            { label: 'Requested By', value: application.assignedOfficer ?? '—' },
+            { label: 'Submitted On', value: formatDate(approval.submittedAt) },
+            { label: 'Status', value: statusCopy.label },
+          ]}
+        />
 
         <Box sx={adminCardSx}>
           <Typography sx={adminTypographySx.cardTitle}>{label}</Typography>

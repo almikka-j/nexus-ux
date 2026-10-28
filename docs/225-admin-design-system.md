@@ -561,6 +561,14 @@ these instead of re-typing the pattern.
 - **`AdminNotice({ tone, title?, children })`** *(G12)*: a tinted inline
   message (`TONE_COLORS[tone].bg`, toned icon, 12.5px body), e.g. why an
   action is blocked.
+- **`AdminApprovalHeaderCard({ icon, title, subtitle, status, chips })`** *(G14, 2026-10-28)*:
+  the one header card for every Report Approvals detail page (Call
+  Report, Appraisal, Credit Scoring, Financial Report).
+  - Layout: a 42px icon tile (`TONE_COLORS.info.bg`) with the applicant
+    (`cardTitle`) and "App No. · email" (`denseSubtitle`); a `StatusBadge`
+    on the right; then an `AdminFactChipRow` of the request's key details.
+  - Every detail page using it is `Container maxWidth="md"` with a
+    "Back to Report Approvals" link above.
 - **`APPROVAL_STATUS_COPY`** *(G13)*: the four approval-stage labels.
 
   | Status | Label | Tone |

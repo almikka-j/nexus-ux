@@ -44,6 +44,7 @@ function loadAdminCards(tokens) {
     'react/jsx-runtime': jsxRuntime,
     'src/components/iconify': { Iconify: 'Iconify' },
     './admin-tokens': tokens,
+    './status-badge': { StatusBadge: 'StatusBadge' },
   });
 }
 

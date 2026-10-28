@@ -1,37 +1,90 @@
 'use client';
 
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
+import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
-import Typography from '@mui/material/Typography';
 
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 import { Iconify } from 'src/components/iconify';
-import { StatusBadge, adminCardSx, outlinedNavyButtonSx, adminPageSx } from 'src/components/admin-ui';
+import {
+  adminPageSx,
+  outlinedNavyButtonSx,
+  AdminTableEmptyState,
+  AdminApprovalHeaderCard,
+  ADMIN_CARD_STACK_SPACING,
+} from 'src/components/admin-ui';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import { CreditScoringReport } from './credit-scoring-report';
 import { useReportApprovalSamples } from '../report-approval-samples';
 
+// Report Approvals detail for a submitted Credit Scoring scorecard: the
+// shared approval header card, then the read-only submitted snapshot. No
+// decision actions yet (docs/165-request-report-approvals.md).
 export function CreditScoringApprovalDetailView() {
   // Open filled in and waiting on a decision (sample data).
   useReportApprovalSamples('credit-scoring');
 
   const { review } = useAdmin();
-  const { signUpData } = useRegistration();
+  const { signUpData, application } = useRegistration();
   const { approvalStatus, submittedSnapshot } = review.creditScoring;
+
+  const backLink = (
+    <Box>
+      <Button
+        component={RouterLink}
+        href={paths.admin.reportApprovals}
+        startIcon={<Iconify icon="eva:arrow-ios-back-fill" width={18} />}
+        sx={{ color: '#5A6273', fontWeight: 600, fontSize: 13, px: 0.5 }}
+      >
+        Back to Report Approvals
+      </Button>
+    </Box>
+  );
+
   if (approvalStatus !== 'pending-approval' || !submittedSnapshot || !signUpData) {
-    return <Container maxWidth="md" sx={adminPageSx}><Stack alignItems="center" spacing={2} sx={{ ...adminCardSx, p: 6, textAlign: 'center' }}><Iconify icon="solar:document-text-bold-duotone" width={48} sx={{ color: '#C7CCDA' }} /><Typography sx={{ fontSize: 20, fontWeight: 800 }}>Request Not Found</Typography><Typography sx={{ fontSize: 13.5, color: '#8891A6' }}>This scorecard has not been submitted for approval.</Typography><Button component={RouterLink} href={paths.admin.reportApprovals} variant="outlined" sx={outlinedNavyButtonSx}>Back to Report Approvals</Button></Stack></Container>;
+    return (
+      <Container maxWidth="md" sx={adminPageSx}>
+        <Stack spacing={ADMIN_CARD_STACK_SPACING}>
+          {backLink}
+          <AdminTableEmptyState
+            icon="solar:document-text-bold-duotone"
+            title="Request not found"
+            description="This scorecard has not been submitted for approval."
+            action={
+              <Button component={RouterLink} href={paths.admin.reportApprovals} variant="outlined" sx={outlinedNavyButtonSx}>
+                Back to Report Approvals
+              </Button>
+            }
+          />
+        </Stack>
+      </Container>
+    );
   }
+
+  const { computed } = submittedSnapshot;
+
   return (
-    <Container maxWidth="lg" sx={adminPageSx}>
-      <Stack spacing={2.5}>
-        <Button component={RouterLink} href={paths.admin.reportApprovals} startIcon={<Iconify icon="eva:arrow-ios-back-fill" />} sx={{ alignSelf: 'flex-start', color: '#667085', textTransform: 'none' }}>Report Approvals</Button>
-        <Box sx={{ ...adminCardSx, p: { xs: 2, md: 2.5 } }}><Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" gap={2}><Box><Typography sx={{ fontSize: 20, fontWeight: 800 }}>{`${signUpData.firstName} ${signUpData.lastName}`}</Typography><Typography sx={{ mt: .3, fontSize: 12.5, color: '#8891A6' }}>{getLoanNumber(signUpData.email)} • Submitted {new Date(submittedSnapshot.submittedAt).toLocaleString()}</Typography></Box><Stack direction="row" spacing={2} alignItems="center"><Box><Typography sx={{ fontSize: 10.5, color: '#98A1B3', textTransform: 'uppercase' }}>Total score</Typography><Typography sx={{ fontSize: 18, fontWeight: 900 }}>{submittedSnapshot.computed.totalScore.toFixed(2)}</Typography></Box><StatusBadge tone="warning" label="For Approval" /></Stack></Stack></Box>
+    <Container maxWidth="md" sx={adminPageSx}>
+      <Stack spacing={ADMIN_CARD_STACK_SPACING}>
+        {backLink}
+        <AdminApprovalHeaderCard
+          icon="solar:chart-square-bold-duotone"
+          title={`${signUpData.firstName} ${signUpData.lastName}`}
+          subtitle={`App No. ${getLoanNumber(signUpData.email)} · ${signUpData.email}`}
+          status={{ tone: 'warning', label: 'For Approval' }}
+          chips={[
+            { label: 'Total Score', value: computed.totalScore.toFixed(2) },
+            { label: 'Final Classification', value: computed.finalAssessment.finalClassification.selected },
+            { label: 'Recommendation', value: computed.finalAssessment.creditRecommendation.selected },
+            { label: 'Requested By', value: application.assignedOfficer ?? '—' },
+            { label: 'Submitted On', value: new Date(submittedSnapshot.submittedAt).toLocaleDateString() },
+          ]}
+        />
         <CreditScoringReport report={submittedSnapshot} />
       </Stack>
     </Container>

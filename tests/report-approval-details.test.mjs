@@ -6,11 +6,9 @@ const read = (path) => readFileSync(new URL(`../src/sections/admin/${path}`, imp
 
 test('Call Report approval header shows the call report details', () => {
   const view = read('call-report-approval-bundle-view.tsx');
-  assert.match(view, /<AdminFactChipRow>/);
   for (const label of ['Interaction Type', 'Identity Status', 'Call Disposition', 'Requested By', 'Submitted On']) {
-    assert.match(view, new RegExp(`<AdminFactChip\\s+label="${label}"`), label);
+    assert.match(view, new RegExp(`label: '${label.replace('.', '\\.')}'`), label);
   }
-  assert.match(view, /adminTypographySx\.cardTitle/);
   assert.doesNotMatch(view, /fontSize: 15, fontWeight: 800/);
 });
 
@@ -33,11 +31,25 @@ test('Appraisal approval shows each bundle report in its own titled card', () =>
 test('Appraisal approval header and decision use the shared components', () => {
   const view = read('appraisal-approver-bundle-view.tsx');
   for (const label of ['Appraisal No.', 'Properties', 'Appraiser', 'Requested By', 'Submitted On']) {
-    assert.match(view, new RegExp(`<AdminFactChip\\s+label="${label}"`), label);
+    assert.match(view, new RegExp(`label: '${label.replace('.', '\\.')}'`), label);
   }
   assert.match(view, /<AdminDecisionCard\s+title="Your Decision"/);
   assert.match(view, /<AdminTableEmptyState/);
   // Approve/Decline only once every bundle's report has been submitted.
   assert.match(view, /const canDecide = isPending && allReportsSubmitted && !justApproved;/);
   assert.doesNotMatch(view, /^function FactChip/m);
+});
+
+test('every report approval detail page uses the same header card', () => {
+  for (const file of [
+    'call-report-approval-bundle-view.tsx',
+    'appraisal-approver-bundle-view.tsx',
+    'financial-report-approval-view.tsx',
+    'credit-scoring/credit-scoring-approval-detail-view.tsx',
+  ]) {
+    const view = read(file);
+    assert.match(view, /<AdminApprovalHeaderCard/, file);
+    assert.match(view, /maxWidth="md"/, file);
+    assert.match(view, /Back to Report Approvals/, file);
+  }
 });

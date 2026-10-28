@@ -149,3 +149,22 @@ test('AdminDecisionCard renders extra outlined navy actions after the primary pa
   assert.deepEqual(labels, ['Set for Approval', 'Reload from Source', 'Save All']);
   assert.equal(buttons(tree)[1].props.sx.marker, 'outlined-navy');
 });
+
+test('AdminApprovalHeaderCard renders the shared approval header', () => {
+  const { AdminApprovalHeaderCard } = loadCards();
+  const tree = AdminApprovalHeaderCard({
+    icon: 'solar:document-text-bold-duotone',
+    title: 'Maria Santos',
+    subtitle: 'App No. PGFC-1 · maria@example.com',
+    status: { tone: 'warning', label: 'For Approval' },
+    chips: [{ label: 'Report', value: 'Call Report' }, { label: 'Submitted On', value: 'Oct 28, 2026' }],
+  });
+  assert.equal(tree.props.sx.marker, 'compact-card');
+  const title = findAll(tree, (node) => node.type === 'Typography' && textOf(node) === 'Maria Santos')[0];
+  assert.equal(title.props.sx.marker, 'card-title');
+  assert.ok(findAll(tree, (node) => node.type === 'Iconify' && node.props.icon === 'solar:document-text-bold-duotone').length);
+  const badge = findAll(tree, (node) => node.type === 'StatusBadge')[0];
+  assert.equal(badge.props.label, 'For Approval');
+  const chips = findAll(tree, (node) => node.type === 'Stack' && node.props.sx?.flex === '1 1 128px');
+  assert.deepEqual(chips.map((chip) => textOf(chip.props.children[0])), ['Report', 'Submitted On']);
+});

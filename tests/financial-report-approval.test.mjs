@@ -55,6 +55,7 @@ function renderDetail({ part, status }) {
     'src/components/custom-dialog': { ConfirmDialog: 'ConfirmDialog', confirmDialogActionToneSx: { destructive: {} } },
     'src/components/admin-ui': {
       StatusBadge: 'StatusBadge',
+      AdminApprovalHeaderCard: 'AdminApprovalHeaderCard',
       AdminFactChip: 'AdminFactChip',
       AdminFactChipRow: 'AdminFactChipRow',
       AdminDecisionCard: 'AdminDecisionCard',
@@ -108,7 +109,8 @@ test('the detail page renders the matching report inline for each part', () => {
   for (const [part, component] of Object.entries(expected)) {
     const { tree } = renderDetail({ part, status: 'pending-approval' });
     assert.equal(findAll(tree, (node) => node.type === component).length, 1, part);
-    const chips = findAll(tree, (node) => node.type === 'AdminFactChip').map((node) => node.props.label);
+    const header = findAll(tree, (node) => node.type === 'AdminApprovalHeaderCard')[0];
+    const chips = JSON.parse(JSON.stringify(header.props.chips.map((chip) => chip.label)));
     assert.deepEqual(chips, ['Report', 'Requested By', 'Submitted On', 'Status'], part);
   }
 });

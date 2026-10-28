@@ -33,7 +33,7 @@ test('approval detail renders only the submitted snapshot and links back to Repo
   const detail = read('src/sections/admin/credit-scoring/credit-scoring-approval-detail-view.tsx');
   assert.match(detail, /submittedSnapshot/);
   assert.match(detail, /<CreditScoringReport/);
-  assert.match(detail, /Request Not Found/);
+  assert.match(detail, /Request not found/);
   assert.match(detail, /paths\.admin\.reportApprovals\b/);
   assert.doesNotMatch(detail, />Approve<|>Decline</);
 });

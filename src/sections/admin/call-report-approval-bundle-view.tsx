@@ -20,13 +20,11 @@ import { useRegistration } from 'src/auth/registration-context';
 import { Iconify } from 'src/components/iconify';
 import {
   adminCardSx,
-  StatusBadge,
   type SemanticTone,
   adminTypographySx,
   adminPageSx,
-  AdminFactChip,
-  AdminFactChipRow,
   AdminDecisionCard,
+  AdminApprovalHeaderCard,
 } from 'src/components/admin-ui';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
 import { getLoanNumber } from 'src/utils/get-loan-number';
@@ -158,50 +156,19 @@ export function CallReportApprovalBundleView() {
           </Button>
         </Box>
 
-        <Box sx={adminCardSx}>
-          <Stack
-            direction={{ xs: 'column', sm: 'row' }}
-            alignItems={{ xs: 'flex-start', sm: 'center' }}
-            justifyContent="space-between"
-            spacing={1}
-          >
-            <Stack direction="row" spacing={1.75} alignItems="center">
-              <Box
-                sx={{
-                  width: 42,
-                  height: 42,
-                  flexShrink: 0,
-                  borderRadius: '11px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  bgcolor: '#EEF1FE',
-                }}
-              >
-                <Iconify icon="solar:document-text-bold-duotone" width={20} sx={{ color: '#1C2A6E' }} />
-              </Box>
-              <Box>
-                <Typography sx={adminTypographySx.cardTitle}>
-                  {applicantName}
-                </Typography>
-                <Typography sx={adminTypographySx.denseSubtitle}>
-                  App No. {getLoanNumber(signUpData.email)} · {signUpData.email}
-                </Typography>
-              </Box>
-            </Stack>
-            <StatusBadge tone={copy.tone} label={copy.label} />
-          </Stack>
-
-          <Box sx={{ mt: 2 }}>
-            <AdminFactChipRow>
-              <AdminFactChip label="Interaction Type" value={optionLabel(INTERACTION_TYPE_OPTIONS, callReport.interactionType)} />
-              <AdminFactChip label="Identity Status" value={optionLabel(IDENTITY_STATUS_OPTIONS, callReport.identityStatus)} />
-              <AdminFactChip label="Call Disposition" value={optionLabel(CALL_DISPOSITION_OPTIONS, callReport.callDisposition)} />
-              <AdminFactChip label="Requested By" value={application.assignedOfficer ?? '—'} />
-              <AdminFactChip label="Submitted On" value={submittedOnLabel} />
-            </AdminFactChipRow>
-          </Box>
-        </Box>
+        <AdminApprovalHeaderCard
+          icon="solar:document-text-bold-duotone"
+          title={applicantName}
+          subtitle={`App No. ${getLoanNumber(signUpData.email)} · ${signUpData.email}`}
+          status={copy}
+          chips={[
+            { label: 'Interaction Type', value: optionLabel(INTERACTION_TYPE_OPTIONS, callReport.interactionType) },
+            { label: 'Identity Status', value: optionLabel(IDENTITY_STATUS_OPTIONS, callReport.identityStatus) },
+            { label: 'Call Disposition', value: optionLabel(CALL_DISPOSITION_OPTIONS, callReport.callDisposition) },
+            { label: 'Requested By', value: application.assignedOfficer ?? '—' },
+            { label: 'Submitted On', value: submittedOnLabel },
+          ]}
+        />
 
         <Box sx={{ ...adminCardSx }}>
           <Stack direction="row" spacing={1.25} alignItems="center" sx={{ mb: 2.5 }}>

@@ -16,6 +16,7 @@ import {
   outlinedNavyButtonSx,
   type SemanticTone,
 } from './admin-tokens';
+import { StatusBadge } from './status-badge';
 
 // ----------------------------------------------------------------------
 // Shared card patterns for the bottom of process and approval pages
@@ -272,3 +273,63 @@ export const APPROVAL_STATUS_COPY: Record<ApprovalStatus, { label: string; tone:
   approved: { label: 'Approved', tone: 'success' },
   declined: { label: 'Declined', tone: 'error' },
 };
+
+/**
+ * The header card at the top of every approval detail page: an icon tile,
+ * the applicant (title) and "App No. · email" (subtitle), the request's
+ * status, then a fact-chip strip of the request's key details.
+ */
+export function AdminApprovalHeaderCard({
+  icon,
+  title,
+  subtitle,
+  status,
+  chips,
+}: {
+  icon: string;
+  title: string;
+  subtitle: ReactNode;
+  status: { tone: SemanticTone; label: string };
+  chips: { label: string; value: ReactNode }[];
+}) {
+  return (
+    <Box sx={adminCardSx}>
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        alignItems={{ xs: 'flex-start', sm: 'center' }}
+        justifyContent="space-between"
+        spacing={1.5}
+      >
+        <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 0 }}>
+          <Box
+            sx={{
+              width: 42,
+              height: 42,
+              flexShrink: 0,
+              borderRadius: '11px',
+              display: 'grid',
+              placeItems: 'center',
+              bgcolor: TONE_COLORS.info.bg,
+            }}
+          >
+            <Iconify icon={icon} width={20} sx={{ color: '#1C2A6E' }} />
+          </Box>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography sx={adminTypographySx.cardTitle}>{title}</Typography>
+            <Typography sx={{ ...adminTypographySx.denseSubtitle, wordBreak: 'break-word' }}>{subtitle}</Typography>
+          </Box>
+        </Stack>
+        <Box sx={{ flexShrink: 0 }}>
+          <StatusBadge tone={status.tone} label={status.label} />
+        </Box>
+      </Stack>
+      <Box sx={{ mt: 2 }}>
+        <AdminFactChipRow>
+          {chips.map((chip) => (
+            <AdminFactChip key={chip.label} label={chip.label} value={chip.value} />
+          ))}
+        </AdminFactChipRow>
+      </Box>
+    </Box>
+  );
+}
