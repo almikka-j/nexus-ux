@@ -1,0 +1,338 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import ts from 'typescript';
+
+const jsx = (type, props) => ({ type, props: props ?? {} });
+const jsxRuntime = { jsx, jsxs: jsx, Fragment: 'Fragment' };
+
+function transpile(relativePath) {
+  const source = readFileSync(new URL(relativePath, import.meta.url), 'utf8');
+  return ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
+  }).outputText;
+}
+
+function loadModule(relativePath, modules, globals = {}) {
+  const exports = {};
+  runInNewContext(transpile(relativePath), {
+    exports,
+    ...globals,
+    require(name) {
+      if (name.startsWith('@mui/material/')) return { default: name.split('/').at(-1) };
+      assert.ok(name in modules, `Unexpected import: ${name}`);
+      return modules[name];
+    },
+  });
+  return exports;
+}
+
+// Real document metadata and risk logic — pure modules, so the tests
+// exercise the same counts and gates the page uses in production.
+const creditInvestigationDocs = loadModule('../src/sections/admin/credit-investigation-docs.ts', {});
+const financialEvaluationDocs = loadModule('../src/sections/admin/financial-evaluation-docs.ts', {});
+const requirementDocs = loadModule('../src/sections/admin/requirement-checklist-docs.ts', {
+  './credit-investigation-docs': creditInvestigationDocs,
+  './financial-evaluation-docs': financialEvaluationDocs,
+});
+const requirementRisk = loadModule('../src/sections/admin/requirement-checklist-risk.ts', {});
+
+const layoutTokens = {
+  adminCardSx: { marker: 'compact-card' },
+  adminPageSx: { marker: 'compact-page' },
+  ADMIN_CARD_STACK_SPACING: 2,
+  ADMIN_CARD_HEADING_GAP: 0,
+  adminTypographySx: {
+    cardTitle: { marker: 'card-title', fontSize: 16, fontWeight: 700 },
+    cardSubtitle: { marker: 'card-subtitle', fontSize: 13.5 },
+    denseSubtitle: { marker: 'dense-subtitle', fontSize: 12 },
+  },
+  outlinedNavyButtonSx: {},
+  iconButtonBorderedSx: {},
+  TONE_COLORS: {
+    success: { bg: '#E7F8F0', text: '#0C8A4F', solid: '#12B76A' },
+    warning: { bg: '#FEF0D6', text: '#B36A05', solid: '#F79009' },
+    error: { bg: '#FDE2DF', text: '#B32C22', solid: '#F04438' },
+    neutral: { bg: '#F5F6FA', text: '#8891A6', solid: '#8891A6' },
+    info: { bg: '#EEF1FE', text: '#3448B0', solid: '#1C2A6E' },
+  },
+  AI_REVIEW_RISK_STYLES: {
+    good: { label: 'Ready' },
+    watch: { label: 'Almost ready' },
+    high: { label: 'Not ready' },
+  },
+};
+
+function makeDoc(key, status) {
+  const missing = status === 'missing';
+  return {
+    key,
+    status,
+    aiNote: missing ? '' : 'Looks consistent.',
+    fileName: missing ? null : 'sample.pdf',
+    fileUrl: missing ? null : '/sample.pdf',
+    uploadedAt: missing ? null : '2026-10-28T00:00:00.000Z',
+    uploadedBy: missing ? null : 'Officer',
+    remarks: '',
+    reviewed: false,
+  };
+}
+
+function makeGroup(tctNumber, status) {
+  return {
+    id: `group-${tctNumber}`,
+    tctNumber,
+    collateralType: 'real-estate',
+    documents: requirementDocs.APPRAISAL_DOC_META.map((meta) => makeDoc(meta.key, status)),
+    reportId: null,
+  };
+}
+
+function makeChecklist(kind) {
+  const fixedStatus = kind === 'incomplete' ? 'missing' : 'verified';
+  return {
+    documents: requirementDocs.REQUIREMENT_DOC_META.map((meta) => makeDoc(meta.key, fixedStatus)),
+    appraisalGroups:
+      kind === 'notApplicable' ? [makeGroup('TCT-1', 'missing')] : [makeGroup('TCT-1', fixedStatus)],
+    appraisalNotApplicable: kind === 'notApplicable',
+    outreachMessages: [],
+    endorsed: false,
+    rejected: false,
+  };
+}
+
+// useState call order inside RequirementChecklistView, so a test can seed a
+// specific piece of local state without a real React renderer.
+const STATE = {
+  disapproveDialogOpen: 0,
+  reasonCategory: 1,
+  reasonRemarks: 2,
+  appraisalNotApplicableConfirmOpen: 3,
+  newTctNumber: 4,
+  newCollateralType: 5,
+  requestDrawerOpen: 6,
+  creditInvestigationCollapsed: 7,
+  financialEvaluationCollapsed: 8,
+  appraisalCollapsed: 9,
+  aiReviewExpanded: 10,
+  collapsedAppraisalGroups: 11,
+};
+
+function renderView({ kind = 'complete', state = {}, checklist } = {}) {
+  const requirementChecklist = checklist ?? makeChecklist(kind);
+  const setterCalls = [];
+  const frames = [];
+  let stateIndex = 0;
+  const modules = {
+    react: {
+      useRef: (current) => ({ current }),
+      useMemo: (factory) => factory(),
+      useState: (initial) => {
+        const index = stateIndex;
+        stateIndex += 1;
+        const value = index in state ? state[index] : initial;
+        return [value, (next) => setterCalls.push({ index, next })];
+      },
+      useEffect: () => {},
+    },
+    'react/jsx-runtime': jsxRuntime,
+    'next/navigation': { useRouter: () => ({ push: () => {} }) },
+    'src/routes/paths': {
+      paths: {
+        admin: {
+          accountSolicitation: '/admin',
+          creditInvestigation: () => '/credit-investigation',
+          reconsideration: () => '/reconsideration',
+        },
+      },
+    },
+    'src/auth/admin-context': {
+      useAdmin: () => ({
+        review: { requirementChecklist },
+        adminUser: null,
+        hydrated: true,
+        setRequirementChecklist: () => {},
+        addAppraisalGroup: () => {},
+        removeAppraisalGroup: () => {},
+        updateAppraisalGroupDoc: () => {},
+        addOutreachMessage: () => {},
+      }),
+    },
+    'src/auth/registration-context': {
+      useRegistration: () => ({
+        signUpData: { email: 'maria@example.com', firstName: 'Maria', lastName: 'Santos' },
+        application: { financialInfo: { monthlyIncome: 50000, desiredLoanAmount: 100000 } },
+      }),
+    },
+    'src/components/iconify': { Iconify: 'Iconify' },
+    'src/components/admin-ui': {
+      AiReviewCard: 'AiReviewCard',
+      StatusBadge: 'StatusBadge',
+      ...layoutTokens,
+    },
+    'src/components/custom-dialog': {
+      ConfirmDialog: 'ConfirmDialog',
+      confirmDialogActionToneSx: { default: {}, destructive: {} },
+    },
+    'src/components/collapsible-section': {
+      CollapsibleSection: 'CollapsibleSection',
+      CollapsibleSectionBadge: 'CollapsibleSectionBadge',
+    },
+    'src/layouts/admin/page-actions-context': { useRegisterPageActions: () => {} },
+    './application-review-header': { ApplicationReviewHeader: 'ApplicationReviewHeader' },
+    './application-details-card': { ApplicationDetailsCard: 'ApplicationDetailsCard' },
+    './requirement-doc-row': { RequirementDocRow: 'RequirementDocRow' },
+    './request-documents-drawer': { RequestDocumentsDrawer: 'RequestDocumentsDrawer' },
+    './requirement-checklist-section-nav': {
+      RequirementChecklistSectionNav: 'RequirementChecklistSectionNav',
+      useActiveSection: (_refs, keys) => keys[0] ?? null,
+    },
+    './requirement-checklist-risk': requirementRisk,
+    './requirement-checklist-docs': requirementDocs,
+  };
+  const { RequirementChecklistView } = loadModule(
+    '../src/sections/admin/requirement-checklist-view.tsx',
+    modules,
+    { requestAnimationFrame: (callback) => frames.push(callback) }
+  );
+  return { tree: RequirementChecklistView(), setterCalls, frames, requirementChecklist };
+}
+
+function findAll(node, predicate) {
+  if (Array.isArray(node)) return node.flatMap((child) => findAll(child, predicate));
+  if (!node || typeof node !== 'object') return [];
+  if (typeof node.type === 'function') return findAll(node.type(node.props), predicate);
+  return [...(predicate(node) ? [node] : []), ...findAll(node.props?.children, predicate)];
+}
+
+function textContent(node) {
+  if (Array.isArray(node)) return node.map(textContent).join('');
+  if (node == null || typeof node === 'boolean') return '';
+  if (typeof node !== 'object') return String(node);
+  return textContent(node.props?.children);
+}
+
+const findButton = (tree, label) =>
+  findAll(tree, (node) => node.type === 'Button' && textContent(node.props.children) === label)[0];
+const findText = (tree, text) =>
+  findAll(tree, (node) => node.type === 'Typography' && textContent(node) === text)[0];
+
+function renderDocRow(doc, props = {}) {
+  const modules = {
+    react: {
+      useRef: (current) => ({ current }),
+      useState: (initial) => [initial, () => {}],
+    },
+    'react/jsx-runtime': jsxRuntime,
+    'src/components/iconify': { Iconify: 'Iconify' },
+    'src/components/admin-ui': { StatusBadge: 'StatusBadge', ...layoutTokens },
+  };
+  const { RequirementDocRow } = loadModule('../src/sections/admin/requirement-doc-row.tsx', modules);
+  return RequirementDocRow({
+    meta: { label: 'Valid ID', required: true, freshStatus: 'verified', freshNote: 'OK' },
+    doc,
+    applicantName: 'Maria Santos',
+    onUpload: () => {},
+    onRemove: () => {},
+    onToggleReviewed: () => {},
+    onRemarksChange: () => {},
+    ...props,
+  });
+}
+
+function loadSectionNav() {
+  const modules = {
+    react: { useState: (initial) => [initial, () => {}], useEffect: () => {} },
+    'react/jsx-runtime': jsxRuntime,
+    'src/components/admin-ui': layoutTokens,
+  };
+  return loadModule('../src/sections/admin/requirement-checklist-section-nav.tsx', modules);
+}
+
+// ----------------------------------------------------------------------
+// Workflow guardrails — behavior that must survive the visual migration.
+
+test('document rows keep their upload, view, and reviewed affordances', () => {
+  const missingRow = renderDocRow(makeDoc('validId', 'missing'));
+  const uploadedRow = renderDocRow(makeDoc('validId', 'verified'));
+  const reviewedRow = renderDocRow({ ...makeDoc('validId', 'verified'), reviewed: true });
+
+  const missingRowHasUpload = !!findButton(missingRow, 'Upload');
+  const uploadedRowHasView = !!findButton(uploadedRow, 'View');
+  const reviewedRowHasReviewedBadge = findAll(
+    reviewedRow,
+    (node) => node.type === 'StatusBadge' && node.props.label === 'Reviewed'
+  ).length === 1;
+
+  assert.equal(missingRowHasUpload, true);
+  assert.equal(uploadedRowHasView, true);
+  assert.equal(reviewedRowHasReviewedBadge, true);
+  assert.equal(findButton(missingRow, 'View'), undefined);
+  assert.equal(findButton(uploadedRow, 'Upload'), undefined);
+});
+
+test('Endorse is gated on every required document being on file', () => {
+  const incomplete = renderView({ kind: 'incomplete' }).tree;
+  const complete = renderView({ kind: 'complete' }).tree;
+
+  assert.equal(findButton(incomplete, 'Endorse').props.disabled, true);
+  assert.equal(findButton(complete, 'Endorse').props.disabled, false);
+  assert.ok(findButton(incomplete, 'Sales Reject'));
+});
+
+test('Appraisal Not Applicable excludes its requirement count and keeps Endorse reachable', () => {
+  const requiredFixed = requirementDocs.REQUIREMENT_DOC_META.filter((meta) => meta.required).length;
+  const requiredAppraisal = requirementDocs.APPRAISAL_DOC_META.filter((meta) => meta.required).length;
+
+  const notApplicable = renderView({ kind: 'notApplicable' }).tree;
+  const complete = renderView({ kind: 'complete' }).tree;
+
+  assert.ok(findText(notApplicable, `of ${requiredFixed}`));
+  assert.ok(findText(complete, `of ${requiredFixed + requiredAppraisal}`));
+  assert.equal(findButton(notApplicable, 'Endorse').props.disabled, false);
+  assert.equal(findButton(notApplicable, 'Add Collateral'), undefined);
+});
+
+test('a duplicate collateral number disables Add Collateral', () => {
+  const unique = renderView({ kind: 'complete', state: { [STATE.newTctNumber]: 'TCT-2' } }).tree;
+  const duplicate = renderView({ kind: 'complete', state: { [STATE.newTctNumber]: ' tct-1 ' } }).tree;
+
+  assert.equal(findButton(unique, 'Add Collateral').props.disabled, false);
+  assert.equal(findButton(duplicate, 'Add Collateral').props.disabled, true);
+  const field = findAll(duplicate, (node) => node.type === 'TextField' && node.props.label === 'Collateral No.')[0];
+  assert.equal(field.props.error, true);
+});
+
+test('the endorsed state renders the success screen', () => {
+  const checklist = { ...makeChecklist('complete'), endorsed: true };
+  const { tree } = renderView({ checklist });
+  assert.ok(findText(tree, 'Endorsed for comprehensive process'));
+  assert.ok(findButton(tree, 'Continue to Credit Investigation'));
+});
+
+test('section navigator reports progress, status labels, active item, and jumps', () => {
+  const { RequirementChecklistSectionNav } = loadSectionNav();
+  const jumps = [];
+  const tree = RequirementChecklistSectionNav({
+    items: [
+      { key: 'a', label: 'Credit Investigation', icon: 'x', received: 3, total: 3, collapsed: false },
+      { key: 'b', label: 'Appraisal', icon: 'x', received: 0, total: 0, collapsed: false },
+      { key: 'c', label: 'Financial Evaluation', icon: 'x', received: 1, total: 3, collapsed: true },
+    ],
+    activeKey: 'c',
+    onJump: (key) => jumps.push(key),
+  });
+
+  assert.ok(findText(tree, '67%'));
+  assert.ok(findText(tree, 'Complete'));
+  assert.ok(findText(tree, 'N/A'));
+  assert.ok(findText(tree, '2 to do'));
+
+  const entries = findAll(tree, (node) => node.type === 'ButtonBase');
+  assert.equal(entries.length, 3);
+  assert.equal(entries[2].props.sx.bgcolor, '#F5F7FF');
+  assert.equal(entries[0].props.sx.bgcolor, 'transparent');
+  entries[1].props.onClick();
+  assert.deepEqual(jumps, ['b']);
+});
