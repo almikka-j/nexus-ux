@@ -123,6 +123,7 @@ function renderView({ kind = 'complete', state = {}, checklist } = {}) {
   const requirementChecklist = checklist ?? makeChecklist(kind);
   const setterCalls = [];
   const frames = [];
+  const activeSectionCalls = [];
   let stateIndex = 0;
   const modules = {
     react: {
@@ -186,7 +187,10 @@ function renderView({ kind = 'complete', state = {}, checklist } = {}) {
     './request-documents-drawer': { RequestDocumentsDrawer: 'RequestDocumentsDrawer' },
     './requirement-checklist-section-nav': {
       RequirementChecklistSectionNav: 'RequirementChecklistSectionNav',
-      useActiveSection: (_refs, keys) => keys[0] ?? null,
+      useActiveSection: (...args) => {
+        activeSectionCalls.push(args);
+        return args[1][0] ?? null;
+      },
     },
     './requirement-checklist-risk': requirementRisk,
     './requirement-checklist-docs': requirementDocs,
@@ -196,7 +200,7 @@ function renderView({ kind = 'complete', state = {}, checklist } = {}) {
     modules,
     { requestAnimationFrame: (callback) => frames.push(callback) }
   );
-  return { tree: RequirementChecklistView(), setterCalls, frames, requirementChecklist };
+  return { tree: RequirementChecklistView(), setterCalls, frames, requirementChecklist, activeSectionCalls };
 }
 
 function findAll(node, predicate) {
@@ -819,4 +823,30 @@ test('Sales Reject and Not Applicable dialogs use compact field and copy roles',
 
   const notApplicable = dialogs.find((node) => node.props.title === 'Mark Appraisal as not applicable?');
   assert.equal(notApplicable.props.content.props.sx.fontSize, 13);
+});
+
+// ----------------------------------------------------------------------
+// Final review fix: active-section tracking must re-attach once the page
+// content mounts (signUpData hydrates after the first render).
+
+test('useActiveSection re-runs its observer effect when the remount key changes', () => {
+  const effects = [];
+  const modules = {
+    react: {
+      useState: (initial) => [initial, () => {}],
+      useEffect: (_effect, deps) => effects.push(deps),
+    },
+    'react/jsx-runtime': jsxRuntime,
+    'src/components/admin-ui': layoutTokens,
+  };
+  const { useActiveSection } = loadModule('../src/sections/admin/requirement-checklist-section-nav.tsx', modules);
+  useActiveSection({ current: new Map() }, ['a', 'b'], false);
+  useActiveSection({ current: new Map() }, ['a', 'b'], true);
+  assert.notDeepEqual(JSON.parse(JSON.stringify(effects[0])), JSON.parse(JSON.stringify(effects[1])));
+});
+
+test('the view keys active-section tracking on the hydrated application', () => {
+  const { activeSectionCalls } = renderView({ kind: 'complete' });
+  assert.equal(activeSectionCalls.length, 1);
+  assert.equal(activeSectionCalls[0][2], true);
 });

@@ -703,7 +703,8 @@ export function RequirementChecklistView() {
 
   const activeSectionKey = useActiveSection(
     sectionRefs,
-    sectionNavItems.map((item) => item.key)
+    sectionNavItems.map((item) => item.key),
+    !!signUpData
   );
 
   const handleJumpToSection = (key: string) => {

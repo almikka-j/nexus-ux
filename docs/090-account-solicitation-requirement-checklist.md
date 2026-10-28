@@ -135,7 +135,10 @@ caller but not rendered.
 file): an `IntersectionObserver` watches all six `sectionRefs` entries and
 tracks whichever one is nearest the top of the viewport (`rootMargin:
 '-96px 0px -70% 0px'`), so the nav reflects "where you are" during an
-ordinary scroll, not only after a jump-click.
+ordinary scroll, not only after a jump-click. The hook also takes a
+`remountKey` (the view passes `!!signUpData`): the page renders nothing until
+the application hydrates from localStorage, so the observer re-attaches once
+the anchors actually mount — otherwise a hard refresh left the highlight stuck.
 `requirement-checklist-view.tsx` computes `activeSectionKey` once via this
 hook and passes it into the nav's `activeKey` prop.
 

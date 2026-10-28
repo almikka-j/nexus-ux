@@ -212,10 +212,14 @@ export function RequirementChecklistSectionNav({
 // Tracks which registered section is closest to the top of the viewport,
 // so the nav can highlight "where you are" during a normal scroll, not
 // only right after a jump-click. Re-observes whenever the ref map's
-// contents could have changed shape (keyed by item count).
+// contents could have changed shape (keyed by item count), and whenever
+// `remountKey` changes — the page renders nothing until the application
+// hydrates from localStorage, so the first run finds no anchors and must
+// re-attach once they mount (same fix as ci-report-card's useCiActiveSection).
 export function useActiveSection(
   sectionRefs: React.MutableRefObject<Map<string, HTMLDivElement | null>>,
-  keys: string[]
+  keys: string[],
+  remountKey?: unknown
 ) {
   const [activeKey, setActiveKey] = useState<string | null>(keys[0] ?? null);
 
@@ -241,7 +245,7 @@ export function useActiveSection(
     entries.forEach(([, el]) => observer.observe(el));
     return () => observer.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [keys.length]);
+  }, [keys.length, remountKey]);
 
   return activeKey;
 }
