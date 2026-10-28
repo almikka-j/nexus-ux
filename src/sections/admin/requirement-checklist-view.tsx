@@ -24,7 +24,15 @@ import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
-import { AiReviewCard, adminCardSx, StatusBadge, AI_REVIEW_RISK_STYLES, outlinedNavyButtonSx } from 'src/components/admin-ui';
+import {
+  AiReviewCard,
+  adminPageSx,
+  adminCardSx,
+  StatusBadge,
+  AI_REVIEW_RISK_STYLES,
+  outlinedNavyButtonSx,
+  ADMIN_CARD_STACK_SPACING,
+} from 'src/components/admin-ui';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
 import { CollapsibleSection, CollapsibleSectionBadge } from 'src/components/collapsible-section';
 
@@ -98,6 +106,19 @@ function sortByAttentionFirst<T extends { doc: RequirementDoc }>(entries: T[]): 
     .map(({ entry }) => entry);
 }
 
+// Stable anchor ids for the six side-nav sections, in page order. The same
+// ids key sectionRefs, the nav items, and active-section tracking.
+const SECTION_IDS = {
+  overview: 'requirement-overview',
+  creditInvestigation: 'requirement-credit-investigation',
+  appraisal: 'requirement-appraisal',
+  financialEvaluation: 'requirement-financial-evaluation',
+  aiReview: 'requirement-ai-review',
+  decision: 'requirement-decision',
+} as const;
+
+const sectionAnchorSx = { scrollMarginTop: 96 } as const;
+
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
     <Typography
@@ -128,14 +149,14 @@ function SuccessState({
   forwardLabel?: string;
 }) {
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
+    <Container maxWidth="lg" sx={adminPageSx}>
       <ApplicationReviewHeader
         step={stepLabel}
         reviewStep="requirementChecklist"
         hideApplicationCard
       />
 
-      <Box sx={{ mb: 2.5 }}>
+      <Box sx={{ mb: 2 }}>
         <ApplicationDetailsCard
           collapsible
           showCreditCheckingResultAction
@@ -596,7 +617,7 @@ export function RequirementChecklistView() {
 
   const sectionNavItems = [
     {
-      key: 'creditInvestigation',
+      key: SECTION_IDS.creditInvestigation,
       label: REQUIREMENT_TAB_LABELS.creditInvestigation,
       icon: 'solar:shield-check-bold-duotone',
       received: creditInvestigationDocs.filter((doc) => doc.status !== 'missing').length,
@@ -604,7 +625,7 @@ export function RequirementChecklistView() {
       collapsed: creditInvestigationCollapsed,
     },
     {
-      key: 'appraisal',
+      key: SECTION_IDS.appraisal,
       label: 'Appraisal',
       icon: 'solar:home-2-bold-duotone',
       received: appraisalReceivedCount,
@@ -612,7 +633,7 @@ export function RequirementChecklistView() {
       collapsed: appraisalCollapsed,
     },
     {
-      key: 'financialEvaluation',
+      key: SECTION_IDS.financialEvaluation,
       label: REQUIREMENT_TAB_LABELS.financialEvaluation,
       icon: 'solar:wallet-money-bold-duotone',
       received: financialEvaluationDocs.filter((doc) => doc.status !== 'missing').length,
@@ -627,9 +648,9 @@ export function RequirementChecklistView() {
   );
 
   const handleJumpToSection = (key: string) => {
-    if (key === 'creditInvestigation') setCreditInvestigationCollapsed(false);
-    if (key === 'appraisal') setAppraisalCollapsed(false);
-    if (key === 'financialEvaluation') setFinancialEvaluationCollapsed(false);
+    if (key === SECTION_IDS.creditInvestigation) setCreditInvestigationCollapsed(false);
+    if (key === SECTION_IDS.appraisal) setAppraisalCollapsed(false);
+    if (key === SECTION_IDS.financialEvaluation) setFinancialEvaluationCollapsed(false);
     requestAnimationFrame(() => {
       sectionRefs.current.get(key)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
@@ -780,32 +801,14 @@ export function RequirementChecklistView() {
   }
 
   return (
-    <Box sx={{ px: { xs: 2, md: 5 }, py: { xs: 4, md: 6 } }}>
+    <Container maxWidth="lg" sx={adminPageSx}>
       <ApplicationReviewHeader
         step="Step 3 · Requirement Checklist"
         reviewStep="requirementChecklist"
         hideApplicationCard
       />
 
-      <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5} alignItems="flex-start">
-        <Box
-          sx={{
-            width: { xs: 1, md: 240 },
-            flexShrink: 0,
-            position: { md: 'sticky' },
-            top: { md: 92 },
-            zIndex: (theme) => theme.zIndex.appBar - 1,
-            order: { xs: -1, md: 0 },
-          }}
-        >
-          <RequirementChecklistSectionNav
-            items={sectionNavItems}
-            activeKey={activeSectionKey}
-            onJump={handleJumpToSection}
-          />
-        </Box>
-
-        <Stack spacing={2.5} sx={{ flex: 1, minWidth: 0, width: 1 }}>
+      <Stack spacing={ADMIN_CARD_STACK_SPACING}>
         <ApplicationDetailsCard
           collapsible
           showCreditCheckingResultAction
@@ -813,304 +816,44 @@ export function RequirementChecklistView() {
           officerNotesProcess="Requirement Checklist"
         />
 
-        <Box sx={adminCardSx}>
-          <Stack
-            direction={{ xs: 'column', sm: 'row' }}
-            alignItems={{ xs: 'stretch', sm: 'center' }}
-            justifyContent="space-between"
-            spacing={2}
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5} alignItems="flex-start">
+          <Box
+            sx={{
+              width: { xs: 1, md: 220 },
+              flexShrink: 0,
+              position: { md: 'sticky' },
+              top: { md: 92 },
+              zIndex: (theme) => theme.zIndex.appBar - 1,
+              order: { xs: -1, md: 0 },
+            }}
           >
-            <Stack direction="row" alignItems="center" spacing={1.5}>
-              <Box
-                sx={{
-                  width: 42,
-                  height: 42,
-                  borderRadius: '11px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  bgcolor: '#EEF1FE',
-                  flexShrink: 0,
-                }}
-              >
-                <Iconify icon="solar:checklist-minimalistic-bold-duotone" width={21} sx={{ color: '#1C2A6E' }} />
-              </Box>
-              <Box>
-                <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }}>
-                  Requirement Checklist
-                </Typography>
-                <Typography sx={{ fontSize: 12.5, color: '#8891A6', mt: 0.25 }}>
-                  Track required documents and officer acceptance.
-                </Typography>
-              </Box>
-            </Stack>
-            <Button
-              onClick={() => setRequestDrawerOpen(true)}
-              variant="outlined"
-              size="small"
-              startIcon={<Iconify icon="solar:letter-bold-duotone" width={16} />}
-              sx={{
-                ...outlinedNavyButtonSx,
-                minHeight: 38,
-                px: 2,
-                boxShadow: 'none',
-                flexShrink: 0,
-              }}
-            >
-              Request Documents
-            </Button>
-          </Stack>
-
-          <Box sx={{ mt: 3, p: 2.25, borderRadius: '13px', bgcolor: '#F9FAFC', border: '1px solid #EEF0F5' }}>
-            <Stack direction="row" alignItems="flex-end" justifyContent="space-between" spacing={2}>
-              <Box>
-                <Stack direction="row" alignItems="baseline" spacing={0.75}>
-                  <Typography sx={{ fontSize: 28, lineHeight: 1, fontWeight: 800, color: '#14172A' }}>
-                    {receivedRequiredCount}
-                  </Typography>
-                  <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#8891A6' }}>
-                    of {totalRequiredCount}
-                  </Typography>
-                </Stack>
-                <Typography sx={{ fontSize: 12, color: '#667085', mt: 0.75 }}>
-                  Required documents received
-                </Typography>
-              </Box>
-              <Stack alignItems="flex-end">
-                <Typography sx={{ fontSize: 20, fontWeight: 800, color: '#1C2A6E' }}>
-                  {Math.round(progressFraction * 100)}%
-                </Typography>
-              </Stack>
-            </Stack>
-            <Box sx={{ height: 8, borderRadius: 999, bgcolor: '#E3E7EF', overflow: 'hidden', mt: 2 }}>
-              <Box
-                sx={{
-                  width: `${progressFraction * 100}%`,
-                  height: '100%',
-                  borderRadius: 999,
-                  bgcolor: allRequiredReceived ? '#12B76A' : '#1C2A6E',
-                  transition: 'width 0.2s ease',
-                }}
-              />
-            </Box>
+            <RequirementChecklistSectionNav
+              items={sectionNavItems}
+              activeKey={activeSectionKey}
+              onJump={handleJumpToSection}
+            />
           </Box>
 
-          <Stack
-            direction="row"
-            alignItems="flex-start"
-            spacing={1.25}
-            sx={{ mt: 2, p: 1.5, borderRadius: '10px', bgcolor: '#F5F7FF' }}
-          >
-            <Iconify icon="solar:info-circle-bold-duotone" width={18} sx={{ color: '#1C2A6E', flexShrink: 0, mt: 0.1 }} />
-            <Typography sx={{ fontSize: 12.5, color: '#5A6273', lineHeight: 1.55 }}>
-              Check a document after review and acceptance. Add optional remarks from its
-              three-dot menu when supporting notes are needed.
-            </Typography>
-          </Stack>
-
-          {lastOutreachMessage && (
-            <Stack
-              component={ButtonBase}
-              onClick={() => setRequestDrawerOpen(true)}
-              direction="row"
-              alignItems="center"
-              spacing={1}
-              sx={{
-                mt: 1.5,
-                px: 0.5,
-                width: '100%',
-                justifyContent: 'flex-start',
-                textAlign: 'left',
-                color: '#667085',
-                '&:hover': { color: '#1C2A6E' },
+          <Stack spacing={ADMIN_CARD_STACK_SPACING} sx={{ flex: 1, minWidth: 0, width: 1 }}>
+            <Box
+              id={SECTION_IDS.overview}
+              sx={{ ...adminCardSx, ...sectionAnchorSx }}
+              ref={(el: HTMLDivElement | null) => {
+                sectionRefs.current.set(SECTION_IDS.overview, el);
               }}
             >
-              <Iconify icon="solar:history-bold-duotone" width={16} sx={{ flexShrink: 0 }} />
-              <Typography sx={{ fontSize: 11.5 }}>
-                Last request:{' '}
-                {new Date(lastOutreachMessage.sentAt).toLocaleDateString('en-PH', {
-                  year: 'numeric',
-                  month: 'short',
-                  day: 'numeric',
-                })}{' '}
-                via {lastOutreachMessage.channel} · {outreachMessages.length} sent
-              </Typography>
-            </Stack>
-          )}
-        </Box>
-
-        <Box
-          sx={adminCardSx}
-          ref={(el: HTMLDivElement | null) => {
-            sectionRefs.current.set('creditInvestigation', el);
-          }}
-        >
-          <CollapsibleSection
-            title={REQUIREMENT_TAB_LABELS.creditInvestigation}
-            expanded={!creditInvestigationCollapsed}
-            onToggle={() => setCreditInvestigationCollapsed((prev) => !prev)}
-            badge={
-              <CollapsibleSectionBadge
-                received={creditInvestigationDocs.filter((doc) => doc.status !== 'missing').length}
-                total={creditInvestigationDocs.length}
-              />
-            }
-            completeIcon={
-              creditInvestigationFullyVerified && (
-                <Iconify icon="solar:check-circle-bold" width={17} sx={{ color: '#0C8A4F' }} />
-              )
-            }
-            headerAction={
-              <Button
-                onClick={handleMarkAllReviewed(creditInvestigationDocs.map((doc) => doc.key))}
-                disabled={creditInvestigationDocs.every((doc) => doc.status === 'missing' || doc.reviewed)}
-                size="small"
-                variant="outlined"
-                startIcon={<Iconify icon="solar:check-read-bold" width={16} />}
-                sx={{
-                  ...outlinedNavyButtonSx,
-                  borderRadius: '10px',
-                  px: 1.75,
-                  fontWeight: 700,
-                  fontSize: 12.5,
-                  flexShrink: 0,
-                }}
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                alignItems={{ xs: 'stretch', sm: 'center' }}
+                justifyContent="space-between"
+                spacing={2}
               >
-                Mark All as Reviewed
-              </Button>
-            }
-          >
-            <Stack spacing={3}>
-              {REQUIREMENT_SUBGROUP_ORDER.map((subgroup) => {
-                const subgroupEntries: { meta: RequirementDocMeta; doc: RequirementDoc }[] =
-                  CREDIT_INVESTIGATION_DOC_META.filter((meta) => meta.subgroup === subgroup)
-                    .map((meta) => ({ meta, doc: requiredDocsByKey.get(meta.key) }))
-                    .filter((entry): entry is { meta: RequirementDocMeta; doc: RequirementDoc } => !!entry.doc);
-                const sortedEntries = sortByAttentionFirst(subgroupEntries);
-                return (
-                  <Stack key={subgroup} spacing={1.25}>
-                    <SectionLabel>{REQUIREMENT_SUBGROUP_LABELS[subgroup]}</SectionLabel>
-                    <Stack spacing={1.25}>
-                      {sortedEntries.map(({ meta, doc }) => (
-                        <Box
-                          key={meta.key}
-                          ref={(el: HTMLDivElement | null) => {
-                            rowRefs.current.set(meta.key, el);
-                          }}
-                        >
-                          <RequirementDocRow
-                            meta={meta}
-                            doc={doc}
-                            applicantName={applicantName}
-                            onUpload={handleUploadDoc(meta.key)}
-                            onRemove={handleRemoveDoc(meta.key)}
-                            onToggleReviewed={handleToggleReviewed(meta.key)}
-                            onRemarksChange={handleRemarksChange(meta.key)}
-                            removeMeansMissing
-                          />
-                        </Box>
-                      ))}
-                    </Stack>
-                  </Stack>
-                );
-              })}
-            </Stack>
-          </CollapsibleSection>
-        </Box>
-
-        <Box
-          sx={adminCardSx}
-          ref={(el: HTMLDivElement | null) => {
-            sectionRefs.current.set('appraisal', el);
-          }}
-        >
-          <CollapsibleSection
-            title="Appraisal"
-            expanded={!appraisalCollapsed}
-            onToggle={() => setAppraisalCollapsed((prev) => !prev)}
-            badge={
-              <>
-                <CollapsibleSectionBadge
-                  received={
-                    appraisalNotApplicable
-                      ? 0
-                      : appraisalGroups
-                          .flatMap((group) => group.documents)
-                          .filter((doc) => doc.status !== 'missing').length
-                  }
-                  total={
-                    appraisalNotApplicable
-                      ? 0
-                      : appraisalGroups.reduce((total, group) => total + group.documents.length, 0)
-                  }
-                />
-                {!appraisalNotApplicable && appraisalGroups.length > 0 && (
-                  <StatusBadge
-                    tone={appraisalGroupsComplete ? 'success' : 'warning'}
-                    label={`${appraisalGroups.length} ${appraisalGroups.length === 1 ? 'property' : 'properties'}`}
-                  />
-                )}
-              </>
-            }
-            completeIcon={
-              appraisalFullyVerified && (
-                <Iconify icon="solar:check-circle-bold" width={17} sx={{ color: '#0C8A4F' }} />
-              )
-            }
-            headerAction={
-              <Button
-                onClick={handleToggleAppraisalNotApplicable}
-                size="small"
-                variant="outlined"
-                startIcon={
-                  <Iconify
-                    icon={appraisalNotApplicable ? 'solar:restart-bold' : 'solar:minus-circle-bold'}
-                    width={16}
-                  />
-                }
-                sx={{
-                  ...outlinedNavyButtonSx,
-                  borderRadius: '10px',
-                  px: 1.75,
-                  fontWeight: 700,
-                  fontSize: 12.5,
-                  flexShrink: 0,
-                }}
-              >
-                {appraisalNotApplicable ? 'Mark as Applicable' : 'Set as Not Applicable'}
-              </Button>
-            }
-          >
-          {appraisalNotApplicable ? (
-            <Stack
-              direction="row"
-              alignItems="center"
-              spacing={1.5}
-              sx={{ p: 2, borderRadius: '11px', bgcolor: '#F5F6FA', border: '1px solid #EEF0F5' }}
-            >
-              <Iconify icon="solar:check-circle-bold" width={20} sx={{ color: '#8891A6', flexShrink: 0 }} />
-              <Typography sx={{ fontSize: 13.5, color: '#5A6273' }}>
-                Marked as not applicable. Existing property records are preserved and will return
-                when Appraisal is marked applicable again.
-              </Typography>
-            </Stack>
-          ) : (
-            <>
-              <Box
-                sx={{
-                  mb: 2.5,
-                  p: 2,
-                  borderRadius: '13px',
-                  bgcolor: '#F8F9FC',
-                  border: '1px solid #E3E7F0',
-                }}
-              >
-                <Stack direction="row" alignItems="center" spacing={1.25} sx={{ mb: 1.75 }}>
+                <Stack direction="row" alignItems="center" spacing={1.5}>
                   <Box
                     sx={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: '10px',
+                      width: 42,
+                      height: 42,
+                      borderRadius: '11px',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -1118,357 +861,660 @@ export function RequirementChecklistView() {
                       flexShrink: 0,
                     }}
                   >
-                    <Iconify icon="solar:home-add-bold-duotone" width={19} sx={{ color: '#1C2A6E' }} />
+                    <Iconify icon="solar:checklist-minimalistic-bold-duotone" width={21} sx={{ color: '#1C2A6E' }} />
                   </Box>
                   <Box>
-                    <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#14172A' }}>
-                      Add Collateral
+                    <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }}>
+                      Requirement Checklist
                     </Typography>
                     <Typography sx={{ fontSize: 12.5, color: '#8891A6', mt: 0.25 }}>
-                      Select the collateral type and enter its number to create a separate appraisal checklist.
+                      Track required documents and officer acceptance.
                     </Typography>
                   </Box>
                 </Stack>
-
-                <Stack
-                  direction={{ xs: 'column', sm: 'row' }}
-                  alignItems={{ xs: 'stretch', sm: 'flex-start' }}
-                  spacing={{ xs: 1, sm: 1.25 }}
+                <Button
+                  onClick={() => setRequestDrawerOpen(true)}
+                  variant="outlined"
+                  size="small"
+                  startIcon={<Iconify icon="solar:letter-bold-duotone" width={16} />}
+                  sx={{
+                    ...outlinedNavyButtonSx,
+                    minHeight: 38,
+                    px: 2,
+                    boxShadow: 'none',
+                    flexShrink: 0,
+                  }}
                 >
-                  <FormControl size="small" sx={{ flexShrink: 0, width: { xs: '100%', sm: 170 } }}>
-                    <Select
-                      value={newCollateralType}
-                      onChange={(event) => setNewCollateralType(event.target.value as AppraisalCollateralType)}
-                      sx={{ minHeight: 42, borderRadius: '10px', bgcolor: 'common.white', fontSize: 14 }}
-                    >
-                      {(Object.keys(COLLATERAL_TYPE_LABEL) as AppraisalCollateralType[]).map((key) => (
-                        <MenuItem key={key} value={key}>
-                          {COLLATERAL_TYPE_LABEL[key]}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    label="Collateral No."
-                    placeholder={newCollateralType === 'chattel' ? 'e.g. Plate/Serial No.' : 'e.g. TCT-2024-00981'}
-                    value={newTctNumber}
-                    onChange={(event) => setNewTctNumber(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter') handleAddTctGroup();
-                    }}
-                    error={isDuplicateTctNumber}
-                    helperText={isDuplicateTctNumber ? 'This collateral is already included.' : undefined}
-                    InputProps={{
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <Iconify icon="solar:document-text-bold-duotone" width={17} sx={{ color: '#8891A6' }} />
-                        </InputAdornment>
-                      ),
-                    }}
+                  Request Documents
+                </Button>
+              </Stack>
+
+              <Box sx={{ mt: 3, p: 2.25, borderRadius: '13px', bgcolor: '#F9FAFC', border: '1px solid #EEF0F5' }}>
+                <Stack direction="row" alignItems="flex-end" justifyContent="space-between" spacing={2}>
+                  <Box>
+                    <Stack direction="row" alignItems="baseline" spacing={0.75}>
+                      <Typography sx={{ fontSize: 28, lineHeight: 1, fontWeight: 800, color: '#14172A' }}>
+                        {receivedRequiredCount}
+                      </Typography>
+                      <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#8891A6' }}>
+                        of {totalRequiredCount}
+                      </Typography>
+                    </Stack>
+                    <Typography sx={{ fontSize: 12, color: '#667085', mt: 0.75 }}>
+                      Required documents received
+                    </Typography>
+                  </Box>
+                  <Stack alignItems="flex-end">
+                    <Typography sx={{ fontSize: 20, fontWeight: 800, color: '#1C2A6E' }}>
+                      {Math.round(progressFraction * 100)}%
+                    </Typography>
+                  </Stack>
+                </Stack>
+                <Box sx={{ height: 8, borderRadius: 999, bgcolor: '#E3E7EF', overflow: 'hidden', mt: 2 }}>
+                  <Box
                     sx={{
-                      flex: 1,
-                      '& .MuiOutlinedInput-root': {
-                        minHeight: 42,
-                        borderRadius: '10px',
-                        bgcolor: 'common.white',
-                        fontSize: 14,
-                      },
-                      '& .MuiFormHelperText-root': { mx: 0, fontSize: 11.5 },
+                      width: `${progressFraction * 100}%`,
+                      height: '100%',
+                      borderRadius: 999,
+                      bgcolor: allRequiredReceived ? '#12B76A' : '#1C2A6E',
+                      transition: 'width 0.2s ease',
                     }}
                   />
-                  <Button
-                    onClick={handleAddTctGroup}
-                    disabled={!newTctNumber.trim() || isDuplicateTctNumber}
-                    variant="contained"
-                    startIcon={<Iconify icon="solar:add-circle-bold" width={18} />}
-                    sx={{
-                      minHeight: 42,
-                      minWidth: { sm: 148 },
-                      borderRadius: '10px',
-                      px: 2.25,
-                      flexShrink: 0,
-                      bgcolor: '#1C2A6E',
-                      boxShadow: 'none',
-                      fontWeight: 700,
-                      '&:hover': { bgcolor: '#14205A', boxShadow: 'none' },
-                    }}
-                  >
-                    Add Collateral
-                  </Button>
-                </Stack>
-
+                </Box>
               </Box>
 
-              {appraisalGroups.length === 0 ? (
+              <Stack
+                direction="row"
+                alignItems="flex-start"
+                spacing={1.25}
+                sx={{ mt: 2, p: 1.5, borderRadius: '10px', bgcolor: '#F5F7FF' }}
+              >
+                <Iconify icon="solar:info-circle-bold-duotone" width={18} sx={{ color: '#1C2A6E', flexShrink: 0, mt: 0.1 }} />
+                <Typography sx={{ fontSize: 12.5, color: '#5A6273', lineHeight: 1.55 }}>
+                  Check a document after review and acceptance. Add optional remarks from its
+                  three-dot menu when supporting notes are needed.
+                </Typography>
+              </Stack>
+
+              {lastOutreachMessage && (
                 <Stack
+                  component={ButtonBase}
+                  onClick={() => setRequestDrawerOpen(true)}
+                  direction="row"
                   alignItems="center"
-                  textAlign="center"
                   spacing={1}
-                  sx={{ py: 4, borderRadius: '11px', border: '1px dashed #E1E4ED' }}
+                  sx={{
+                    mt: 1.5,
+                    px: 0.5,
+                    width: '100%',
+                    justifyContent: 'flex-start',
+                    textAlign: 'left',
+                    color: '#667085',
+                    '&:hover': { color: '#1C2A6E' },
+                  }}
                 >
-                  <Iconify icon="solar:home-2-bold-duotone" width={26} sx={{ color: '#C7CCDA' }} />
-                  <Typography sx={{ fontSize: 13.5, color: '#8891A6' }}>
-                    No collateral added yet.
-                  </Typography>
-                  <Typography sx={{ fontSize: 12.5, color: '#B0B6C3' }}>
-                    Add a collateral above, or mark this application as not applicable if there
-                    is no collateral.
+                  <Iconify icon="solar:history-bold-duotone" width={16} sx={{ flexShrink: 0 }} />
+                  <Typography sx={{ fontSize: 11.5 }}>
+                    Last request:{' '}
+                    {new Date(lastOutreachMessage.sentAt).toLocaleDateString('en-PH', {
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric',
+                    })}{' '}
+                    via {lastOutreachMessage.channel} · {outreachMessages.length} sent
                   </Typography>
                 </Stack>
-              ) : (
+              )}
+            </Box>
+
+            <Box
+              id={SECTION_IDS.creditInvestigation}
+              sx={{ ...adminCardSx, ...sectionAnchorSx }}
+              ref={(el: HTMLDivElement | null) => {
+                sectionRefs.current.set(SECTION_IDS.creditInvestigation, el);
+              }}
+            >
+              <CollapsibleSection
+                title={REQUIREMENT_TAB_LABELS.creditInvestigation}
+                expanded={!creditInvestigationCollapsed}
+                onToggle={() => setCreditInvestigationCollapsed((prev) => !prev)}
+                badge={
+                  <CollapsibleSectionBadge
+                    received={creditInvestigationDocs.filter((doc) => doc.status !== 'missing').length}
+                    total={creditInvestigationDocs.length}
+                  />
+                }
+                completeIcon={
+                  creditInvestigationFullyVerified && (
+                    <Iconify icon="solar:check-circle-bold" width={17} sx={{ color: '#0C8A4F' }} />
+                  )
+                }
+                headerAction={
+                  <Button
+                    onClick={handleMarkAllReviewed(creditInvestigationDocs.map((doc) => doc.key))}
+                    disabled={creditInvestigationDocs.every((doc) => doc.status === 'missing' || doc.reviewed)}
+                    size="small"
+                    variant="outlined"
+                    startIcon={<Iconify icon="solar:check-read-bold" width={16} />}
+                    sx={{
+                      ...outlinedNavyButtonSx,
+                      borderRadius: '10px',
+                      px: 1.75,
+                      fontWeight: 700,
+                      fontSize: 12.5,
+                      flexShrink: 0,
+                    }}
+                  >
+                    Mark All as Reviewed
+                  </Button>
+                }
+              >
                 <Stack spacing={3}>
-                  {appraisalGroups.map((group) => {
-                    const groupDocsByKey = new Map(group.documents.map((doc) => [doc.key, doc]));
-                    const groupCollapsed = collapsedAppraisalGroups[group.id] ?? false;
-                    const groupReceivedDocuments = group.documents.filter(
-                      (doc) => doc.status !== 'missing'
-                    ).length;
-                    const groupComplete = groupReceivedDocuments === group.documents.length;
+                  {REQUIREMENT_SUBGROUP_ORDER.map((subgroup) => {
+                    const subgroupEntries: { meta: RequirementDocMeta; doc: RequirementDoc }[] =
+                      CREDIT_INVESTIGATION_DOC_META.filter((meta) => meta.subgroup === subgroup)
+                        .map((meta) => ({ meta, doc: requiredDocsByKey.get(meta.key) }))
+                        .filter((entry): entry is { meta: RequirementDocMeta; doc: RequirementDoc } => !!entry.doc);
+                    const sortedEntries = sortByAttentionFirst(subgroupEntries);
                     return (
-                      <Box
-                        key={group.id}
-                        sx={{
-                          p: 2.5,
-                          borderRadius: '13px',
-                          bgcolor: 'common.white',
-                          border: '1px solid #DDE2EE',
-                          boxShadow: '0 2px 8px rgba(20,23,42,0.05)',
-                        }}
-                      >
-                        <Stack
-                          direction="row"
-                          alignItems="center"
-                          justifyContent="space-between"
-                          spacing={2}
-                          sx={{ mb: groupCollapsed ? 0 : 1.5 }}
-                        >
-                          <Stack
-                            component={ButtonBase}
-                            onClick={() =>
-                              setCollapsedAppraisalGroups((current) => ({
-                                ...current,
-                                [group.id]: !groupCollapsed,
-                              }))
-                            }
-                            direction="row"
-                            alignItems="center"
-                            spacing={1}
-                            sx={{
-                              flex: 1,
-                              justifyContent: 'flex-start',
-                              borderRadius: '8px',
-                              textAlign: 'left',
-                            }}
-                          >
-                            <Iconify icon="solar:home-2-bold-duotone" width={18} sx={{ color: '#5A6273' }} />
-                            <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#14172A' }}>
-                              {group.tctNumber}
-                            </Typography>
-                            <StatusBadge tone="info" label={COLLATERAL_TYPE_LABEL[group.collateralType]} />
-                            <StatusBadge
-                              tone={groupComplete ? 'success' : 'warning'}
-                              label={`${groupReceivedDocuments}/${group.documents.length} documents`}
-                            />
-                          </Stack>
-                          <Stack direction="row" alignItems="center" spacing={0.5}>
-                            <Tooltip title="Mark all documents in this property as reviewed">
-                              <span>
-                                <IconButton
-                                  onClick={handleMarkAllAppraisalDocsReviewed(group.id, group.documents)}
-                                  disabled={group.documents.every((doc) => doc.status === 'missing' || doc.reviewed)}
-                                  aria-label={`Mark all documents in ${group.tctNumber} as reviewed`}
-                                  size="small"
-                                  sx={{ color: '#8891A6' }}
-                                >
-                                  <Iconify icon="solar:check-read-bold" width={18} />
-                                </IconButton>
-                              </span>
-                            </Tooltip>
-                            <IconButton
-                              onClick={() =>
-                                setCollapsedAppraisalGroups((current) => ({
-                                  ...current,
-                                  [group.id]: !groupCollapsed,
-                                }))
-                              }
-                              aria-label={groupCollapsed ? `Expand ${group.tctNumber}` : `Collapse ${group.tctNumber}`}
-                              size="small"
-                              sx={{ color: '#8891A6' }}
-                            >
-                              <Iconify
-                                icon="eva:chevron-down-fill"
-                                width={19}
-                                sx={{
-                                  transition: 'transform 0.15s ease',
-                                  transform: groupCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)',
-                                }}
-                              />
-                            </IconButton>
-                            <IconButton
-                              onClick={() => handleRemoveAppraisalGroup(group.id)}
-                              aria-label={`Remove property ${group.tctNumber}`}
-                              size="small"
-                              sx={{ color: '#B0B6C3', '&:hover': { color: '#F04438', bgcolor: 'rgba(240,68,56,0.06)' } }}
-                            >
-                              <Iconify icon="solar:trash-bin-trash-bold" width={18} />
-                            </IconButton>
-                          </Stack>
-                        </Stack>
-                        {!groupCollapsed && <Stack spacing={1.25}>
-                          {sortByAttentionFirst(
-                            APPRAISAL_DOC_META
-                              .map((meta) => ({ meta, doc: groupDocsByKey.get(meta.key) }))
-                              .filter(
-                                (entry): entry is { meta: AppraisalDocMeta; doc: RequirementDoc } => !!entry.doc
-                              )
-                          ).map(({ meta, doc }) => (
+                      <Stack key={subgroup} spacing={1.25}>
+                        <SectionLabel>{REQUIREMENT_SUBGROUP_LABELS[subgroup]}</SectionLabel>
+                        <Stack spacing={1.25}>
+                          {sortedEntries.map(({ meta, doc }) => (
                             <Box
                               key={meta.key}
                               ref={(el: HTMLDivElement | null) => {
-                                rowRefs.current.set(`${group.id}:${meta.key}`, el);
+                                rowRefs.current.set(meta.key, el);
                               }}
                             >
                               <RequirementDocRow
                                 meta={meta}
                                 doc={doc}
                                 applicantName={applicantName}
-                                onUpload={handleUploadAppraisalDoc(group.id, meta.key)}
-                                onRemove={handleRemoveAppraisalDoc(group.id, meta.key)}
-                                onToggleReviewed={handleToggleAppraisalDocReviewed(group.id, meta.key)}
-                                onRemarksChange={handleAppraisalDocRemarksChange(group.id, meta.key)}
+                                onUpload={handleUploadDoc(meta.key)}
+                                onRemove={handleRemoveDoc(meta.key)}
+                                onToggleReviewed={handleToggleReviewed(meta.key)}
+                                onRemarksChange={handleRemarksChange(meta.key)}
                                 removeMeansMissing
                               />
                             </Box>
                           ))}
-                        </Stack>}
-                      </Box>
+                        </Stack>
+                      </Stack>
                     );
                   })}
                 </Stack>
-              )}
-            </>
-          )}
-          </CollapsibleSection>
-        </Box>
+              </CollapsibleSection>
+            </Box>
 
-        <Box
-          sx={adminCardSx}
-          ref={(el: HTMLDivElement | null) => {
-            sectionRefs.current.set('financialEvaluation', el);
-          }}
-        >
-          <CollapsibleSection
-            title={REQUIREMENT_TAB_LABELS.financialEvaluation}
-            expanded={!financialEvaluationCollapsed}
-            onToggle={() => setFinancialEvaluationCollapsed((prev) => !prev)}
-            badge={
-              <CollapsibleSectionBadge
-                received={financialEvaluationDocs.filter((doc) => doc.status !== 'missing').length}
-                total={financialEvaluationDocs.length}
-              />
-            }
-            completeIcon={
-              financialEvaluationFullyVerified && (
-                <Iconify icon="solar:check-circle-bold" width={17} sx={{ color: '#0C8A4F' }} />
-              )
-            }
-            headerAction={
-              <Button
-                onClick={handleMarkAllReviewed(financialEvaluationDocs.map((doc) => doc.key))}
-                disabled={financialEvaluationDocs.every((doc) => doc.status === 'missing' || doc.reviewed)}
-                size="small"
-                variant="outlined"
-                startIcon={<Iconify icon="solar:check-read-bold" width={16} />}
-                sx={{
-                  ...outlinedNavyButtonSx,
-                  borderRadius: '10px',
-                  px: 1.75,
-                  fontWeight: 700,
-                  fontSize: 12.5,
-                  flexShrink: 0,
-                }}
-              >
-                Mark All as Reviewed
-              </Button>
-            }
-          >
-            <Stack spacing={1.25}>
-              {sortByAttentionFirst(
-                FINANCIAL_EVALUATION_DOC_META
-                  .map((meta) => ({ meta, doc: requiredDocsByKey.get(meta.key) }))
-                  .filter(
-                    (entry): entry is { meta: RequirementDocMeta; doc: RequirementDoc } => !!entry.doc
-                  )
-              ).map(({ meta, doc }) => (
-                <Box
-                  key={meta.key}
-                  ref={(el: HTMLDivElement | null) => {
-                    rowRefs.current.set(meta.key, el);
-                  }}
-                >
-                  <RequirementDocRow
-                    meta={meta}
-                    doc={doc}
-                    applicantName={applicantName}
-                    onUpload={handleUploadDoc(meta.key)}
-                    onRemove={handleRemoveDoc(meta.key)}
-                    onToggleReviewed={handleToggleReviewed(meta.key)}
-                    onRemarksChange={handleRemarksChange(meta.key)}
-                    removeMeansMissing
-                  />
-                </Box>
-              ))}
-            </Stack>
-          </CollapsibleSection>
-        </Box>
-
-        <AiReviewCard
-          subtitle="Automatically checks each uploaded document for completeness, validity and consistency with the application."
-          expanded={aiReviewExpanded}
-          onToggle={() => setAiReviewExpanded((prev) => !prev)}
-          risk={riskStyle}
-          summary={summary}
-          recommendation={recommendation}
-        />
-
-        <Box sx={adminCardSx}>
-          <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
-            Ready to endorse?
-          </Typography>
-          <Typography sx={{ fontSize: 13.5, color: '#8891A6', mb: 2.5 }}>
-            {allRequiredReceived
-              ? 'All required documents are on file — ready to endorse to the next step.'
-              : `Clear the ${totalRequiredCount - receivedRequiredCount} outstanding item(s) above, then endorse this application to the next step.`}
-          </Typography>
-
-          <Stack direction="row" spacing={1.5} flexWrap="wrap" rowGap={1.5}>
-            <Button
-              onClick={handleEndorse}
-              disabled={!allRequiredReceived}
-              variant="contained"
-              startIcon={<Iconify icon="solar:check-circle-bold" width={18} />}
-              sx={{ bgcolor: '#12B76A', borderRadius: '10px', px: 2.5, '&:hover': { bgcolor: '#0C8A4F' } }}
-            >
-              Endorse
-            </Button>
-            <Button
-              onClick={() => setDisapproveDialogOpen(true)}
-              variant="outlined"
-              startIcon={<Iconify icon="solar:close-circle-bold" width={18} />}
-              sx={{
-                color: '#5A6273',
-                borderColor: '#C7CCDA',
-                borderRadius: '10px',
-                px: 2.5,
-                '&:hover': { color: '#1C2A6E', borderColor: '#1C2A6E', bgcolor: '#F5F7FF' },
+            <Box
+              id={SECTION_IDS.appraisal}
+              sx={{ ...adminCardSx, ...sectionAnchorSx }}
+              ref={(el: HTMLDivElement | null) => {
+                sectionRefs.current.set(SECTION_IDS.appraisal, el);
               }}
             >
-              Sales Reject
-            </Button>
+              <CollapsibleSection
+                title="Appraisal"
+                expanded={!appraisalCollapsed}
+                onToggle={() => setAppraisalCollapsed((prev) => !prev)}
+                badge={
+                  <>
+                    <CollapsibleSectionBadge
+                      received={
+                        appraisalNotApplicable
+                          ? 0
+                          : appraisalGroups
+                              .flatMap((group) => group.documents)
+                              .filter((doc) => doc.status !== 'missing').length
+                      }
+                      total={
+                        appraisalNotApplicable
+                          ? 0
+                          : appraisalGroups.reduce((total, group) => total + group.documents.length, 0)
+                      }
+                    />
+                    {!appraisalNotApplicable && appraisalGroups.length > 0 && (
+                      <StatusBadge
+                        tone={appraisalGroupsComplete ? 'success' : 'warning'}
+                        label={`${appraisalGroups.length} ${appraisalGroups.length === 1 ? 'property' : 'properties'}`}
+                      />
+                    )}
+                  </>
+                }
+                completeIcon={
+                  appraisalFullyVerified && (
+                    <Iconify icon="solar:check-circle-bold" width={17} sx={{ color: '#0C8A4F' }} />
+                  )
+                }
+                headerAction={
+                  <Button
+                    onClick={handleToggleAppraisalNotApplicable}
+                    size="small"
+                    variant="outlined"
+                    startIcon={
+                      <Iconify
+                        icon={appraisalNotApplicable ? 'solar:restart-bold' : 'solar:minus-circle-bold'}
+                        width={16}
+                      />
+                    }
+                    sx={{
+                      ...outlinedNavyButtonSx,
+                      borderRadius: '10px',
+                      px: 1.75,
+                      fontWeight: 700,
+                      fontSize: 12.5,
+                      flexShrink: 0,
+                    }}
+                  >
+                    {appraisalNotApplicable ? 'Mark as Applicable' : 'Set as Not Applicable'}
+                  </Button>
+                }
+              >
+              {appraisalNotApplicable ? (
+                <Stack
+                  direction="row"
+                  alignItems="center"
+                  spacing={1.5}
+                  sx={{ p: 2, borderRadius: '11px', bgcolor: '#F5F6FA', border: '1px solid #EEF0F5' }}
+                >
+                  <Iconify icon="solar:check-circle-bold" width={20} sx={{ color: '#8891A6', flexShrink: 0 }} />
+                  <Typography sx={{ fontSize: 13.5, color: '#5A6273' }}>
+                    Marked as not applicable. Existing property records are preserved and will return
+                    when Appraisal is marked applicable again.
+                  </Typography>
+                </Stack>
+              ) : (
+                <>
+                  <Box
+                    sx={{
+                      mb: 2.5,
+                      p: 2,
+                      borderRadius: '13px',
+                      bgcolor: '#F8F9FC',
+                      border: '1px solid #E3E7F0',
+                    }}
+                  >
+                    <Stack direction="row" alignItems="center" spacing={1.25} sx={{ mb: 1.75 }}>
+                      <Box
+                        sx={{
+                          width: 36,
+                          height: 36,
+                          borderRadius: '10px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          bgcolor: '#EEF1FE',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Iconify icon="solar:home-add-bold-duotone" width={19} sx={{ color: '#1C2A6E' }} />
+                      </Box>
+                      <Box>
+                        <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#14172A' }}>
+                          Add Collateral
+                        </Typography>
+                        <Typography sx={{ fontSize: 12.5, color: '#8891A6', mt: 0.25 }}>
+                          Select the collateral type and enter its number to create a separate appraisal checklist.
+                        </Typography>
+                      </Box>
+                    </Stack>
+
+                    <Stack
+                      direction={{ xs: 'column', sm: 'row' }}
+                      alignItems={{ xs: 'stretch', sm: 'flex-start' }}
+                      spacing={{ xs: 1, sm: 1.25 }}
+                    >
+                      <FormControl size="small" sx={{ flexShrink: 0, width: { xs: '100%', sm: 170 } }}>
+                        <Select
+                          value={newCollateralType}
+                          onChange={(event) => setNewCollateralType(event.target.value as AppraisalCollateralType)}
+                          sx={{ minHeight: 42, borderRadius: '10px', bgcolor: 'common.white', fontSize: 14 }}
+                        >
+                          {(Object.keys(COLLATERAL_TYPE_LABEL) as AppraisalCollateralType[]).map((key) => (
+                            <MenuItem key={key} value={key}>
+                              {COLLATERAL_TYPE_LABEL[key]}
+                            </MenuItem>
+                          ))}
+                        </Select>
+                      </FormControl>
+                      <TextField
+                        fullWidth
+                        size="small"
+                        label="Collateral No."
+                        placeholder={newCollateralType === 'chattel' ? 'e.g. Plate/Serial No.' : 'e.g. TCT-2024-00981'}
+                        value={newTctNumber}
+                        onChange={(event) => setNewTctNumber(event.target.value)}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter') handleAddTctGroup();
+                        }}
+                        error={isDuplicateTctNumber}
+                        helperText={isDuplicateTctNumber ? 'This collateral is already included.' : undefined}
+                        InputProps={{
+                          startAdornment: (
+                            <InputAdornment position="start">
+                              <Iconify icon="solar:document-text-bold-duotone" width={17} sx={{ color: '#8891A6' }} />
+                            </InputAdornment>
+                          ),
+                        }}
+                        sx={{
+                          flex: 1,
+                          '& .MuiOutlinedInput-root': {
+                            minHeight: 42,
+                            borderRadius: '10px',
+                            bgcolor: 'common.white',
+                            fontSize: 14,
+                          },
+                          '& .MuiFormHelperText-root': { mx: 0, fontSize: 11.5 },
+                        }}
+                      />
+                      <Button
+                        onClick={handleAddTctGroup}
+                        disabled={!newTctNumber.trim() || isDuplicateTctNumber}
+                        variant="contained"
+                        startIcon={<Iconify icon="solar:add-circle-bold" width={18} />}
+                        sx={{
+                          minHeight: 42,
+                          minWidth: { sm: 148 },
+                          borderRadius: '10px',
+                          px: 2.25,
+                          flexShrink: 0,
+                          bgcolor: '#1C2A6E',
+                          boxShadow: 'none',
+                          fontWeight: 700,
+                          '&:hover': { bgcolor: '#14205A', boxShadow: 'none' },
+                        }}
+                      >
+                        Add Collateral
+                      </Button>
+                    </Stack>
+
+                  </Box>
+
+                  {appraisalGroups.length === 0 ? (
+                    <Stack
+                      alignItems="center"
+                      textAlign="center"
+                      spacing={1}
+                      sx={{ py: 4, borderRadius: '11px', border: '1px dashed #E1E4ED' }}
+                    >
+                      <Iconify icon="solar:home-2-bold-duotone" width={26} sx={{ color: '#C7CCDA' }} />
+                      <Typography sx={{ fontSize: 13.5, color: '#8891A6' }}>
+                        No collateral added yet.
+                      </Typography>
+                      <Typography sx={{ fontSize: 12.5, color: '#B0B6C3' }}>
+                        Add a collateral above, or mark this application as not applicable if there
+                        is no collateral.
+                      </Typography>
+                    </Stack>
+                  ) : (
+                    <Stack spacing={3}>
+                      {appraisalGroups.map((group) => {
+                        const groupDocsByKey = new Map(group.documents.map((doc) => [doc.key, doc]));
+                        const groupCollapsed = collapsedAppraisalGroups[group.id] ?? false;
+                        const groupReceivedDocuments = group.documents.filter(
+                          (doc) => doc.status !== 'missing'
+                        ).length;
+                        const groupComplete = groupReceivedDocuments === group.documents.length;
+                        return (
+                          <Box
+                            key={group.id}
+                            sx={{
+                              p: 2.5,
+                              borderRadius: '13px',
+                              bgcolor: 'common.white',
+                              border: '1px solid #DDE2EE',
+                              boxShadow: '0 2px 8px rgba(20,23,42,0.05)',
+                            }}
+                          >
+                            <Stack
+                              direction="row"
+                              alignItems="center"
+                              justifyContent="space-between"
+                              spacing={2}
+                              sx={{ mb: groupCollapsed ? 0 : 1.5 }}
+                            >
+                              <Stack
+                                component={ButtonBase}
+                                onClick={() =>
+                                  setCollapsedAppraisalGroups((current) => ({
+                                    ...current,
+                                    [group.id]: !groupCollapsed,
+                                  }))
+                                }
+                                direction="row"
+                                alignItems="center"
+                                spacing={1}
+                                sx={{
+                                  flex: 1,
+                                  justifyContent: 'flex-start',
+                                  borderRadius: '8px',
+                                  textAlign: 'left',
+                                }}
+                              >
+                                <Iconify icon="solar:home-2-bold-duotone" width={18} sx={{ color: '#5A6273' }} />
+                                <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#14172A' }}>
+                                  {group.tctNumber}
+                                </Typography>
+                                <StatusBadge tone="info" label={COLLATERAL_TYPE_LABEL[group.collateralType]} />
+                                <StatusBadge
+                                  tone={groupComplete ? 'success' : 'warning'}
+                                  label={`${groupReceivedDocuments}/${group.documents.length} documents`}
+                                />
+                              </Stack>
+                              <Stack direction="row" alignItems="center" spacing={0.5}>
+                                <Tooltip title="Mark all documents in this property as reviewed">
+                                  <span>
+                                    <IconButton
+                                      onClick={handleMarkAllAppraisalDocsReviewed(group.id, group.documents)}
+                                      disabled={group.documents.every((doc) => doc.status === 'missing' || doc.reviewed)}
+                                      aria-label={`Mark all documents in ${group.tctNumber} as reviewed`}
+                                      size="small"
+                                      sx={{ color: '#8891A6' }}
+                                    >
+                                      <Iconify icon="solar:check-read-bold" width={18} />
+                                    </IconButton>
+                                  </span>
+                                </Tooltip>
+                                <IconButton
+                                  onClick={() =>
+                                    setCollapsedAppraisalGroups((current) => ({
+                                      ...current,
+                                      [group.id]: !groupCollapsed,
+                                    }))
+                                  }
+                                  aria-label={groupCollapsed ? `Expand ${group.tctNumber}` : `Collapse ${group.tctNumber}`}
+                                  size="small"
+                                  sx={{ color: '#8891A6' }}
+                                >
+                                  <Iconify
+                                    icon="eva:chevron-down-fill"
+                                    width={19}
+                                    sx={{
+                                      transition: 'transform 0.15s ease',
+                                      transform: groupCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)',
+                                    }}
+                                  />
+                                </IconButton>
+                                <IconButton
+                                  onClick={() => handleRemoveAppraisalGroup(group.id)}
+                                  aria-label={`Remove property ${group.tctNumber}`}
+                                  size="small"
+                                  sx={{ color: '#B0B6C3', '&:hover': { color: '#F04438', bgcolor: 'rgba(240,68,56,0.06)' } }}
+                                >
+                                  <Iconify icon="solar:trash-bin-trash-bold" width={18} />
+                                </IconButton>
+                              </Stack>
+                            </Stack>
+                            {!groupCollapsed && <Stack spacing={1.25}>
+                              {sortByAttentionFirst(
+                                APPRAISAL_DOC_META
+                                  .map((meta) => ({ meta, doc: groupDocsByKey.get(meta.key) }))
+                                  .filter(
+                                    (entry): entry is { meta: AppraisalDocMeta; doc: RequirementDoc } => !!entry.doc
+                                  )
+                              ).map(({ meta, doc }) => (
+                                <Box
+                                  key={meta.key}
+                                  ref={(el: HTMLDivElement | null) => {
+                                    rowRefs.current.set(`${group.id}:${meta.key}`, el);
+                                  }}
+                                >
+                                  <RequirementDocRow
+                                    meta={meta}
+                                    doc={doc}
+                                    applicantName={applicantName}
+                                    onUpload={handleUploadAppraisalDoc(group.id, meta.key)}
+                                    onRemove={handleRemoveAppraisalDoc(group.id, meta.key)}
+                                    onToggleReviewed={handleToggleAppraisalDocReviewed(group.id, meta.key)}
+                                    onRemarksChange={handleAppraisalDocRemarksChange(group.id, meta.key)}
+                                    removeMeansMissing
+                                  />
+                                </Box>
+                              ))}
+                            </Stack>}
+                          </Box>
+                        );
+                      })}
+                    </Stack>
+                  )}
+                </>
+              )}
+              </CollapsibleSection>
+            </Box>
+
+            <Box
+              id={SECTION_IDS.financialEvaluation}
+              sx={{ ...adminCardSx, ...sectionAnchorSx }}
+              ref={(el: HTMLDivElement | null) => {
+                sectionRefs.current.set(SECTION_IDS.financialEvaluation, el);
+              }}
+            >
+              <CollapsibleSection
+                title={REQUIREMENT_TAB_LABELS.financialEvaluation}
+                expanded={!financialEvaluationCollapsed}
+                onToggle={() => setFinancialEvaluationCollapsed((prev) => !prev)}
+                badge={
+                  <CollapsibleSectionBadge
+                    received={financialEvaluationDocs.filter((doc) => doc.status !== 'missing').length}
+                    total={financialEvaluationDocs.length}
+                  />
+                }
+                completeIcon={
+                  financialEvaluationFullyVerified && (
+                    <Iconify icon="solar:check-circle-bold" width={17} sx={{ color: '#0C8A4F' }} />
+                  )
+                }
+                headerAction={
+                  <Button
+                    onClick={handleMarkAllReviewed(financialEvaluationDocs.map((doc) => doc.key))}
+                    disabled={financialEvaluationDocs.every((doc) => doc.status === 'missing' || doc.reviewed)}
+                    size="small"
+                    variant="outlined"
+                    startIcon={<Iconify icon="solar:check-read-bold" width={16} />}
+                    sx={{
+                      ...outlinedNavyButtonSx,
+                      borderRadius: '10px',
+                      px: 1.75,
+                      fontWeight: 700,
+                      fontSize: 12.5,
+                      flexShrink: 0,
+                    }}
+                  >
+                    Mark All as Reviewed
+                  </Button>
+                }
+              >
+                <Stack spacing={1.25}>
+                  {sortByAttentionFirst(
+                    FINANCIAL_EVALUATION_DOC_META
+                      .map((meta) => ({ meta, doc: requiredDocsByKey.get(meta.key) }))
+                      .filter(
+                        (entry): entry is { meta: RequirementDocMeta; doc: RequirementDoc } => !!entry.doc
+                      )
+                  ).map(({ meta, doc }) => (
+                    <Box
+                      key={meta.key}
+                      ref={(el: HTMLDivElement | null) => {
+                        rowRefs.current.set(meta.key, el);
+                      }}
+                    >
+                      <RequirementDocRow
+                        meta={meta}
+                        doc={doc}
+                        applicantName={applicantName}
+                        onUpload={handleUploadDoc(meta.key)}
+                        onRemove={handleRemoveDoc(meta.key)}
+                        onToggleReviewed={handleToggleReviewed(meta.key)}
+                        onRemarksChange={handleRemarksChange(meta.key)}
+                        removeMeansMissing
+                      />
+                    </Box>
+                  ))}
+                </Stack>
+              </CollapsibleSection>
+            </Box>
+
+            <Box
+              id={SECTION_IDS.aiReview}
+              sx={sectionAnchorSx}
+              ref={(el: HTMLDivElement | null) => {
+                sectionRefs.current.set(SECTION_IDS.aiReview, el);
+              }}
+            >
+              <AiReviewCard
+                subtitle="Automatically checks each uploaded document for completeness, validity and consistency with the application."
+                expanded={aiReviewExpanded}
+                onToggle={() => setAiReviewExpanded((prev) => !prev)}
+                risk={riskStyle}
+                summary={summary}
+                recommendation={recommendation}
+              />
+            </Box>
+
+            <Box
+              id={SECTION_IDS.decision}
+              sx={{ ...adminCardSx, ...sectionAnchorSx }}
+              ref={(el: HTMLDivElement | null) => {
+                sectionRefs.current.set(SECTION_IDS.decision, el);
+              }}
+            >
+              <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
+                Ready to endorse?
+              </Typography>
+              <Typography sx={{ fontSize: 13.5, color: '#8891A6', mb: 2.5 }}>
+                {allRequiredReceived
+                  ? 'All required documents are on file — ready to endorse to the next step.'
+                  : `Clear the ${totalRequiredCount - receivedRequiredCount} outstanding item(s) above, then endorse this application to the next step.`}
+              </Typography>
+
+              <Stack direction="row" spacing={1.5} flexWrap="wrap" rowGap={1.5}>
+                <Button
+                  onClick={handleEndorse}
+                  disabled={!allRequiredReceived}
+                  variant="contained"
+                  startIcon={<Iconify icon="solar:check-circle-bold" width={18} />}
+                  sx={{ bgcolor: '#12B76A', borderRadius: '10px', px: 2.5, '&:hover': { bgcolor: '#0C8A4F' } }}
+                >
+                  Endorse
+                </Button>
+                <Button
+                  onClick={() => setDisapproveDialogOpen(true)}
+                  variant="outlined"
+                  startIcon={<Iconify icon="solar:close-circle-bold" width={18} />}
+                  sx={{
+                    color: '#5A6273',
+                    borderColor: '#C7CCDA',
+                    borderRadius: '10px',
+                    px: 2.5,
+                    '&:hover': { color: '#1C2A6E', borderColor: '#1C2A6E', bgcolor: '#F5F7FF' },
+                  }}
+                >
+                  Sales Reject
+                </Button>
+              </Stack>
+            </Box>
           </Stack>
-        </Box>
         </Stack>
       </Stack>
 
@@ -1549,6 +1595,6 @@ export function RequirementChecklistView() {
         history={outreachMessages}
         onSend={handleSendOutreachMessage}
       />
-    </Box>
+    </Container>
   );
 }

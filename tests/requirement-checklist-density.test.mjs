@@ -336,3 +336,102 @@ test('section navigator reports progress, status labels, active item, and jumps'
   entries[1].props.onClick();
   assert.deepEqual(jumps, ['b']);
 });
+
+// ----------------------------------------------------------------------
+// Page shell and side-section layout.
+
+const SECTION_IDS = [
+  'requirement-overview',
+  'requirement-credit-investigation',
+  'requirement-appraisal',
+  'requirement-financial-evaluation',
+  'requirement-ai-review',
+  'requirement-decision',
+];
+
+function findSideLayout(tree) {
+  return findAll(
+    tree,
+    (node) =>
+      node.type === 'Stack' &&
+      typeof node.props.direction === 'object' &&
+      node.props.direction.md === 'row' &&
+      findAll(node, (child) => child.type === 'RequirementChecklistSectionNav').length === 1
+  )[0];
+}
+
+test('Requirement Checklist uses the compact admin page shell', () => {
+  const { tree } = renderView();
+  assert.equal(tree.type, 'Container');
+  assert.equal(tree.props.maxWidth, 'lg');
+  assert.equal(tree.props.sx.marker, 'compact-page');
+
+  const reviewHeader = findAll(tree, (node) => node.type === 'ApplicationReviewHeader')[0];
+  assert.equal(reviewHeader.props.hideApplicationCard, true);
+
+  const workflowStack = findAll(
+    tree,
+    (node) =>
+      node.type === 'Stack' &&
+      Array.isArray(node.props.children) &&
+      node.props.children[0]?.type === 'ApplicationDetailsCard'
+  )[0];
+  assert.equal(workflowStack.props.spacing, 2);
+
+  const sideLayout = findSideLayout(tree);
+  const applicationDetailsIsBeforeSideLayout = workflowStack.props.children.indexOf(sideLayout) > 0;
+  assert.equal(applicationDetailsIsBeforeSideLayout, true);
+
+  const details = workflowStack.props.children[0];
+  assert.equal(details.props.collapsible, true);
+  assert.equal(details.props.showCreditCheckingResultAction, true);
+  assert.equal(details.props.showCallReportAction, true);
+  assert.equal(details.props.officerNotesProcess, 'Requirement Checklist');
+  assert.equal(
+    findAll(sideLayout, (node) => node.type === 'ApplicationDetailsCard').length,
+    0
+  );
+});
+
+test('Requirement Checklist mirrors the Credit Scoring side-section layout', () => {
+  const { tree } = renderView();
+  const sideLayout = findSideLayout(tree);
+  assert.equal(sideLayout.props.direction.md, 'row');
+  assert.equal(sideLayout.props.spacing, 2.5);
+
+  const navColumn = findAll(
+    sideLayout,
+    (node) => node.type === 'Box' && node.props.sx?.width?.md === 220
+  )[0];
+  assert.equal(navColumn.props.sx.width.md, 220);
+  assert.equal(navColumn.props.sx.position.md, 'sticky');
+  assert.equal(navColumn.props.sx.top.md, 92);
+  assert.equal(navColumn.props.sx.order.xs, -1);
+
+  const contentStack = findAll(
+    sideLayout,
+    (node) => node.type === 'Stack' && node.props.sx?.flex === 1
+  )[0];
+  assert.equal(contentStack.props.spacing, 2);
+  assert.equal(contentStack.props.sx.minWidth, 0);
+
+  const anchors = findAll(
+    sideLayout,
+    (node) => typeof node.props?.id === 'string' && node.props.id.startsWith('requirement-')
+  );
+  assert.deepEqual(anchors.map((node) => node.props.id), SECTION_IDS);
+  for (const anchor of anchors) assert.equal(anchor.props.sx.scrollMarginTop, 96);
+});
+
+test('the endorsed success state uses the shared page shell', () => {
+  const checklist = { ...makeChecklist('complete'), endorsed: true };
+  const { tree } = renderView({ checklist });
+  const shell = findAll(tree, (node) => node.type === 'Container')[0];
+  assert.equal(shell.props.maxWidth, 'lg');
+  assert.equal(shell.props.sx.marker, 'compact-page');
+  const detailsWrapper = findAll(
+    shell,
+    (node) => node.type === 'Box' && node.props.children?.type === 'ApplicationDetailsCard'
+  )[0];
+  assert.equal(detailsWrapper.props.sx.mb, 2);
+});
