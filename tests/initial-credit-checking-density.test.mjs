@@ -16,7 +16,7 @@ const layoutTokens = {
   adminCardSx: { marker: 'compact-card' },
   adminPageSx: { marker: 'compact-page' },
   ADMIN_CARD_STACK_SPACING: 2,
-  ADMIN_CARD_HEADING_GAP: 0.5,
+  ADMIN_CARD_HEADING_GAP: 0,
   adminTypographySx: {
     cardTitle: { marker: 'card-title', fontSize: 16, fontWeight: 700 },
     cardSubtitle: { marker: 'card-subtitle' },
@@ -194,7 +194,7 @@ test('Initial Credit Checking applies compact hierarchy to its local cards', () 
   assert.equal(decision.props.sx.marker, 'card-title');
   assert.equal(decision.props.sx.fontSize, 16);
   assert.equal(decision.props.sx.fontWeight, 800);
-  assert.equal(decision.props.sx.mb, 0.5);
+  assert.equal(decision.props.sx.mb, 0);
 
   const decisionSubtitle = findAll(
     tree,
@@ -213,7 +213,7 @@ test('Initial Credit Checking applies compact hierarchy to its local cards', () 
   )[0];
   assert.equal(officerSubtitle.props.sx.marker, 'dense-subtitle');
   assert.equal(officerSubtitle.props.sx.fontSize, 12);
-  assert.equal(officerSubtitle.props.sx.mt, 0.5);
+  assert.equal(officerSubtitle.props.sx.mt, 0);
 });
 
 test('Initial Credit Checking keeps the compact rhythm in 2-column layout', () => {
@@ -244,7 +244,7 @@ test('AiReviewCard accepts a scoped shell override without changing its default 
     'src/components/collapsible-section': { CollapsibleSection: 'CollapsibleSection' },
     './ai-review-tokens': { AI_CONTROL_STATEMENT: '', AI_REVIEW_RISK_STYLES: {} },
     './ai-recommendation-summary': { AiRecommendationSummary: 'AiRecommendationSummary' },
-    './admin-tokens': { ADMIN_CARD_HEADING_GAP: 0.5 },
+    './admin-tokens': { ADMIN_CARD_HEADING_GAP: 0 },
   };
   const exports = {};
   runInNewContext(transpile('../src/components/admin-ui/ai-review-card.tsx'), {
@@ -268,7 +268,7 @@ test('AiReviewCard accepts a scoped shell override without changing its default 
   assert.equal(tree.props.children.props.bodySx.pt, 1.5);
   assert.equal(tree.props.children.props.titleFontWeight, 800);
   assert.equal(tree.props.children.props.subtitleSx.fontSize, 12);
-  assert.equal(tree.props.children.props.subtitleSx.mt, 0.5);
+  assert.equal(tree.props.children.props.subtitleSx.mt, 0);
   assert.equal(content.props.spacing, 1.5);
   assert.equal(content.props.children[0].props.compact, true);
 });
@@ -336,7 +336,7 @@ test('Bureau Reports renders all six bureau headers with compact row padding', (
         cardTitle: { fontSize: 16, fontWeight: 700 },
         denseSubtitle: {},
       },
-      ADMIN_CARD_HEADING_GAP: 0.5,
+      ADMIN_CARD_HEADING_GAP: 0,
       outlinedNavyButtonSx: {},
       iconButtonBorderedSx: {},
     },
@@ -382,7 +382,7 @@ test('Bureau Reports renders all six bureau headers with compact row padding', (
   )[0];
   assert.equal(bureauReportsTitle.props.sx.fontSize, 16);
   assert.equal(bureauReportsTitle.props.sx.fontWeight, 800);
-  assert.equal(bureauReportsTitle.props.sx.mb, 0.5);
+  assert.equal(bureauReportsTitle.props.sx.mb, 0);
 
   for (const title of ['CIBI', 'LOANDEX', 'CIC', 'CMAP', 'NFIS / BAP', 'PGFC Existing Exposure']) {
     const rowTitle = findAll(

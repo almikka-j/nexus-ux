@@ -24,6 +24,7 @@ test('shared admin layout tokens expose the compact Credit Scoring rhythm', () =
   assert.equal(tokens.adminCardSx.p.xs, 2);
   assert.equal(tokens.adminCardSx.p.md, 2.5);
   assert.equal(tokens.ADMIN_CARD_STACK_SPACING, 2);
+  assert.equal(tokens.ADMIN_CARD_HEADING_GAP, 0);
 });
 
 test('shared admin typography tokens define each reusable information role', () => {

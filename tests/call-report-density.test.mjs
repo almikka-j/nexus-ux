@@ -29,7 +29,7 @@ function loadCallReportTypes() {
             cardTitle: { marker: 'card-title', fontSize: 16, fontWeight: 700 },
             denseSubtitle: { marker: 'dense-subtitle', fontSize: 12 },
           },
-          ADMIN_CARD_HEADING_GAP: 0.5,
+          ADMIN_CARD_HEADING_GAP: 0,
         };
       }
       assert.fail(`Unexpected import: ${name}`);
@@ -138,7 +138,7 @@ test('Call Report section heading renders the compact Credit Scoring hierarchy',
   assert.equal(title.props.sx.marker, 'card-title');
   assert.equal(title.props.sx.fontSize, 16);
   assert.equal(title.props.sx.fontWeight, 800);
-  assert.equal(title.props.sx.mb, 0.5);
+  assert.equal(title.props.sx.mb, 0);
   assert.equal(subtitle.props.sx.marker, 'dense-subtitle');
   assert.equal(subtitle.props.sx.fontSize, 12);
   assert.equal(tree.props.sx.mb, 2);
@@ -191,5 +191,5 @@ test('Call Report page uses the compact shell and heading rhythm end to end', ()
       node.props.children === 'Proceed application?'
   )[0];
   assert.equal(decisionHeading.props.sx.fontWeight, 800);
-  assert.equal(decisionHeading.props.sx.mb, 0.5);
+  assert.equal(decisionHeading.props.sx.mb, 0);
 });
