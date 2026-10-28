@@ -12,7 +12,7 @@ import { useRegistration } from 'src/auth/registration-context';
 import { Iconify } from 'src/components/iconify';
 import { outlinedNavyButtonSx } from 'src/components/admin-ui';
 
-import { cardSx } from './call-report-types';
+import { cardSx, CallReportCardHeading } from './call-report-types';
 import { buildCallSummary, buildCallReportAiExceptions } from './call-report-summary';
 import {
   buildCallReportAiRecommendation,
@@ -55,35 +55,21 @@ export function SystemValidationCard({ onViewResult }: { onViewResult: () => voi
 
   return (
     <Box sx={cardSx}>
-      <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        alignItems={{ xs: 'flex-start', sm: 'flex-start' }}
-        justifyContent="space-between"
-        spacing={1.5}
-        sx={{ mb: 2.5 }}
-      >
-        <Box>
-          <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.5 }}>
-            <Iconify icon="solar:magic-stick-3-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
-            <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }}>
-              AI review, summary &amp; recommendation
-            </Typography>
-          </Stack>
-          <Typography sx={{ fontSize: 13.5, color: '#8891A6' }}>
-            System-generated validation only. AI / automated rules are advisory and must not replace
-            authorized credit, compliance, or approval judgment.
-          </Typography>
-        </Box>
-
-        <Button
-          onClick={refreshAiReview}
-          variant="outlined"
-          startIcon={<Iconify icon="solar:refresh-bold" width={18} />}
-          sx={{ ...outlinedNavyButtonSx, px: 2, flexShrink: 0, whiteSpace: 'nowrap' }}
-        >
-          Refresh AI Review
-        </Button>
-      </Stack>
+      <CallReportCardHeading
+        title="AI Review, Summary & Recommendation"
+        subtitle="System-generated validation only. AI / automated rules are advisory and must not replace authorized credit, compliance, or approval judgment."
+        icon={<Iconify icon="solar:magic-stick-3-bold-duotone" width={18} sx={{ color: '#8891A6' }} />}
+        action={
+          <Button
+            onClick={refreshAiReview}
+            variant="outlined"
+            startIcon={<Iconify icon="solar:refresh-bold" width={18} />}
+            sx={{ ...outlinedNavyButtonSx, px: 2, flexShrink: 0, whiteSpace: 'nowrap' }}
+          >
+            Refresh AI Review
+          </Button>
+        }
+      />
 
       <Stack spacing={2}>
         <Box sx={{ p: 2, borderRadius: '11px', bgcolor: '#F9FAFC', border: '1px solid #EEF0F5' }}>

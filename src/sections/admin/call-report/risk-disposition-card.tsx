@@ -12,6 +12,7 @@ import {
   fieldSx,
   RadioRow,
   ChipToggleGroup,
+  CallReportCardHeading,
   AO_PRELIMINARY_RISK_LEVEL_OPTIONS,
   RISK_DRIVER_OPTIONS,
   CALL_DISPOSITION_OPTIONS,
@@ -45,14 +46,12 @@ export function RiskDispositionCard() {
 
   return (
     <Box sx={cardSx}>
-      <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
-        AO Preliminary Risk &amp; Call Disposition
-      </Typography>
-      <Typography sx={{ fontSize: 13.5, color: '#8891A6', mb: 2.5 }}>
-        The officer&apos;s own preliminary read on this application, based on the call.
-      </Typography>
+      <CallReportCardHeading
+        title="AO Preliminary Risk & Call Disposition"
+        subtitle="The officer's own preliminary read on this application, based on the call."
+      />
 
-      <Stack spacing={2.5}>
+      <Stack spacing={2}>
         <RadioRow
           label="AO Preliminary Risk"
           value={callReport.preliminaryRiskLevel}

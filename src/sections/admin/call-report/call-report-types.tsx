@@ -1,3 +1,4 @@
+import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -5,6 +6,13 @@ import FormControl from '@mui/material/FormControl';
 import RadioGroup from '@mui/material/RadioGroup';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Radio from '@mui/material/Radio';
+
+import type { ReactNode } from 'react';
+
+import {
+  adminTypographySx,
+  ADMIN_CARD_HEADING_GAP,
+} from 'src/components/admin-ui';
 
 import type {
   InteractionType,
@@ -190,11 +198,65 @@ export const CALL_DISPOSITION_OPTIONS: Option<CallDispositionType>[] = [
 
 // Shared MUI sx used by every text/select field across all Call Report cards.
 export const fieldSx = {
-  '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 },
+  '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 },
+  '& .MuiOutlinedInput-root:not(.MuiInputBase-multiline)': { height: 40 },
 };
+
+export const callReportRowLabelSx = {
+  fontSize: 13,
+  fontWeight: 700,
+  color: '#14172A',
+} as const;
 
 // Shared card container sx, matching this app's standard rounded white card.
 export { adminCardSx as cardSx } from 'src/components/admin-ui';
+
+export function CallReportCardHeading({
+  title,
+  subtitle,
+  icon,
+  action,
+}: {
+  title: ReactNode;
+  subtitle?: ReactNode;
+  icon?: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <Stack
+      direction={{ xs: 'column', sm: 'row' }}
+      alignItems={{ xs: 'flex-start', sm: 'flex-start' }}
+      justifyContent="space-between"
+      spacing={1.5}
+      sx={{ mb: 2 }}
+    >
+      <Box sx={{ minWidth: 0 }}>
+        {icon ? (
+          <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: ADMIN_CARD_HEADING_GAP }}>
+            {icon}
+            <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+              {title}
+            </Typography>
+          </Stack>
+        ) : (
+          <Typography
+            sx={{
+              ...adminTypographySx.cardTitle,
+              fontWeight: 800,
+              mb: ADMIN_CARD_HEADING_GAP,
+            }}
+          >
+            {title}
+          </Typography>
+        )}
+        {subtitle != null && (
+          <Typography sx={adminTypographySx.denseSubtitle}>{subtitle}</Typography>
+        )}
+      </Box>
+      {action}
+    </Stack>
+  );
+}
 
 export function labelFor<T extends string>(options: Option<T>[], value: T | ''): string | null {
   if (!value) return null;
@@ -216,7 +278,7 @@ export function RadioRow<T extends string>({
 }) {
   return (
     <FormControl disabled={disabled}>
-      <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A', mb: 0.75 }}>
+      <Typography sx={{ ...callReportRowLabelSx, mb: 0.75 }}>
         {label}
       </Typography>
       <RadioGroup row value={value} onChange={(event) => onChange(event.target.value as T)}>
@@ -225,7 +287,7 @@ export function RadioRow<T extends string>({
             key={option.value}
             value={option.value}
             control={<Radio size="small" />}
-            label={<Typography sx={{ fontSize: 13.5 }}>{option.label}</Typography>}
+            label={<Typography sx={{ fontSize: 13 }}>{option.label}</Typography>}
             disabled={disabled}
           />
         ))}

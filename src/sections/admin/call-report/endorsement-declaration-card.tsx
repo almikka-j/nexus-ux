@@ -10,7 +10,7 @@ import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
 
-import { cardSx } from './call-report-types';
+import { cardSx, CallReportCardHeading } from './call-report-types';
 
 // ----------------------------------------------------------------------
 // PDF section 8 (second occurrence — the source PDF numbers both this
@@ -98,9 +98,7 @@ export function EndorsementDeclarationCard() {
 
   return (
     <Box sx={cardSx}>
-      <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 2 }}>
-        Account Officer Endorsement Declaration
-      </Typography>
+      <CallReportCardHeading title="Account Officer Endorsement Declaration" />
 
       <Stack spacing={1.5} sx={{ mb: 2.5 }}>
         {DECLARATION_PARAGRAPHS.map((paragraph) => (

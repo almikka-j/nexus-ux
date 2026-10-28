@@ -7,7 +7,15 @@ import Typography from '@mui/material/Typography';
 
 import { useAdmin } from 'src/auth/admin-context';
 
-import { cardSx, fieldSx, RadioRow, ChipToggleGroup, UNDERSTANDING_LEVEL_OPTIONS, LOAN_TERM_ITEM_OPTIONS } from './call-report-types';
+import {
+  cardSx,
+  fieldSx,
+  RadioRow,
+  ChipToggleGroup,
+  CallReportCardHeading,
+  UNDERSTANDING_LEVEL_OPTIONS,
+  LOAN_TERM_ITEM_OPTIONS,
+} from './call-report-types';
 
 // ----------------------------------------------------------------------
 // PDF section 4: Customer Understanding of Loan Terms & Requirements.
@@ -26,14 +34,12 @@ export function CustomerUnderstandingCard() {
 
   return (
     <Box sx={cardSx}>
-      <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
-        Customer Understanding of Loan Terms &amp; Requirements
-      </Typography>
-      <Typography sx={{ fontSize: 13.5, color: '#8891A6', mb: 2.5 }}>
-        Confirm that the customer understands and is aware of the loan terms discussed.
-      </Typography>
+      <CallReportCardHeading
+        title="Customer Understanding of Loan Terms & Requirements"
+        subtitle="Confirm that the customer understands and is aware of the loan terms discussed."
+      />
 
-      <Stack spacing={2.5}>
+      <Stack spacing={2}>
         <RadioRow
           label="Customer Level of Understanding"
           value={callReport.understandingLevel}

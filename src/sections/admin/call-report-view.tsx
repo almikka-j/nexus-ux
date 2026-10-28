@@ -18,6 +18,10 @@ import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog';
+import {
+  adminPageSx,
+  ADMIN_CARD_STACK_SPACING,
+} from 'src/components/admin-ui';
 
 import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
 
@@ -32,7 +36,7 @@ import { ProposedLoanPackageCard } from './call-report/proposed-loan-package-car
 import { RiskDispositionCard } from './call-report/risk-disposition-card';
 import { SystemValidationCard } from './call-report/system-validation-card';
 import { EndorsementDeclarationCard } from './call-report/endorsement-declaration-card';
-import { cardSx } from './call-report/call-report-types';
+import { cardSx, CallReportCardHeading } from './call-report/call-report-types';
 import { SALES_REJECT_REASONS, buildDecisionReason } from './call-report/call-report-decline';
 import { buildSampleCallReportFields } from './call-report/sample-call-report';
 
@@ -235,10 +239,10 @@ export function CallReportView() {
   if (!signUpData || !application.financialInfo || !application.personalInfo) return null;
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
+    <Container maxWidth="lg" sx={adminPageSx}>
       <ApplicationReviewHeader step="Step 2 · Call Report" reviewStep="callReport" hideApplicationCard />
 
-      <Stack spacing={2.5}>
+      <Stack spacing={ADMIN_CARD_STACK_SPACING}>
         <ApplicationDetailsCard
           collapsible
           showCreditCheckingResultAction
@@ -255,18 +259,18 @@ export function CallReportView() {
         <EndorsementDeclarationCard />
 
         <Box sx={cardSx}>
-          <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
-            Proceed application?
-          </Typography>
-          <Typography sx={{ fontSize: 13.5, color: '#8891A6', mb: 2.5 }}>
-            {callReport.callReportApprovalStatus === 'approved'
-              ? 'This call report has been approved.'
-              : callReport.callReportApprovalStatus === 'pending-approval'
-                ? 'This call report is awaiting a decision from the Call Report Approver.'
-                : canProceed
-                  ? 'Submit the call report for approval, or sales reject this application.'
-                  : 'Complete Interaction Type, Identity Status, and Call Disposition before submitting.'}
-          </Typography>
+          <CallReportCardHeading
+            title="Proceed application?"
+            subtitle={
+              callReport.callReportApprovalStatus === 'approved'
+                ? 'This call report has been approved.'
+                : callReport.callReportApprovalStatus === 'pending-approval'
+                  ? 'This call report is awaiting a decision from the Call Report Approver.'
+                  : canProceed
+                    ? 'Submit the call report for approval, or sales reject this application.'
+                    : 'Complete Interaction Type, Identity Status, and Call Disposition before submitting.'
+            }
+          />
 
           {callReport.callReportApprovalStatus === 'approved' ? (
             <Stack spacing={1.5}>

@@ -16,6 +16,7 @@ import {
   cardSx,
   fieldSx,
   RadioRow,
+  CallReportCardHeading,
   LOAN_FACILITY_OPTIONS,
   PROPOSAL_INTEREST_RATE_BASIS_OPTIONS,
   PROPOSAL_COMPUTATION_TYPE_OPTIONS,
@@ -54,14 +55,12 @@ export function ProposedLoanPackageCard() {
 
   return (
     <Box sx={cardSx}>
-      <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
-        Proposed Loan Package
-      </Typography>
-      <Typography sx={{ fontSize: 13.5, color: '#8891A6', mb: 2.5 }}>
-        The preliminary package the officer is proposing based on this call.
-      </Typography>
+      <CallReportCardHeading
+        title="Proposed Loan Package"
+        subtitle="The preliminary package the officer is proposing based on this call."
+      />
 
-      <Stack spacing={2.5}>
+      <Stack spacing={2}>
         <Box sx={{ px: 1.75, py: 1.25, borderRadius: '10px', bgcolor: '#F9FAFC', border: '1px solid #EEF0F5' }}>
           <Typography sx={{ fontSize: 11.5, color: '#8891A6', mb: 0.3 }}>
             Original Requested Amount — from the applicant&apos;s own submission

@@ -10,7 +10,14 @@ import FormControlLabel from '@mui/material/FormControlLabel';
 import { useAdmin } from 'src/auth/admin-context';
 import type { PaymentHistoryDescriptor, YesNoVerify } from 'src/auth/admin-context';
 
-import { cardSx, Option, YES_NO_VERIFY_OPTIONS, PAYMENT_HISTORY_DESCRIPTOR_OPTIONS } from './call-report-types';
+import {
+  cardSx,
+  Option,
+  CallReportCardHeading,
+  callReportRowLabelSx,
+  YES_NO_VERIFY_OPTIONS,
+  PAYMENT_HISTORY_DESCRIPTOR_OPTIONS,
+} from './call-report-types';
 
 // ----------------------------------------------------------------------
 // PDF section 3: AML / KYC Questions. Six declarations retained because
@@ -33,7 +40,7 @@ function QuestionRow<T extends string>({
   return (
     <Box sx={{ py: 1.5, borderBottom: '1px solid #EEF0F5' }}>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ xs: 'flex-start', sm: 'center' }}>
-        <Typography sx={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: 700, color: '#14172A' }}>
+        <Typography sx={{ ...callReportRowLabelSx, flex: 1, minWidth: 0 }}>
           {label}
         </Typography>
         <RadioGroup
@@ -62,13 +69,10 @@ export function AmlKycCard() {
 
   return (
     <Box sx={cardSx}>
-      <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
-        AML / KYC Questions
-      </Typography>
-      <Typography sx={{ fontSize: 13.5, color: '#8891A6', mb: 2.5 }}>
-        Record customer declarations. Positive responses or uncertainty should be routed for
-        independent verification under the applicable PGFC AML/KYC policy.
-      </Typography>
+      <CallReportCardHeading
+        title="AML / KYC Questions"
+        subtitle="Record customer declarations. Positive responses or uncertainty should be routed for independent verification under the applicable PGFC AML/KYC policy."
+      />
 
       <Stack>
         <QuestionRow<YesNoVerify>

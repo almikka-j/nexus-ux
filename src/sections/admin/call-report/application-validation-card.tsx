@@ -17,6 +17,8 @@ import {
   fieldSx,
   RadioRow,
   ChipToggleGroup,
+  CallReportCardHeading,
+  callReportRowLabelSx,
   LOAN_FACILITY_OPTIONS,
   LOAN_PURPOSE_OPTIONS,
   WORKING_CAPITAL_USE_OPTIONS,
@@ -86,7 +88,7 @@ function ValidationRow({
     <Box sx={{ py: 1.5, borderBottom: '1px solid #EEF0F5' }}>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ xs: 'flex-start', sm: 'center' }}>
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: '#14172A' }}>{label}</Typography>
+          <Typography sx={callReportRowLabelSx}>{label}</Typography>
           {currentValue && (
             <Typography sx={{ fontSize: 12.5, color: '#8891A6', mt: 0.25 }} noWrap title={currentValue}>
               {currentValue}
@@ -124,12 +126,10 @@ export function ApplicationValidationCard() {
 
   return (
     <Box sx={cardSx}>
-      <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
-        Application Validation — Confirm, Change or Verify
-      </Typography>
-      <Typography sx={{ fontSize: 13.5, color: '#8891A6', mb: 2.5 }}>
-        Validate only relevant information discussed during the call.
-      </Typography>
+      <CallReportCardHeading
+        title="Application Validation — Confirm, Change or Verify"
+        subtitle="Validate only relevant information discussed during the call."
+      />
 
       <Stack>
         <ValidationRow
