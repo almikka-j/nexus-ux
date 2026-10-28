@@ -31,7 +31,7 @@ export function FinancialReportApprovalStatus({ part }: { part: FinancialReportP
   const copy = APPROVAL_STATUS_COPY[approval.status];
 
   let meta = '';
-  if (!filled) meta = 'Not filled in. Optional.';
+  if (!filled) meta = 'Needs approval once filled in.';
   else if (approval.status === 'pending-approval') meta = `Submitted ${formatDate(approval.submittedAt)}`;
   else if (approval.status === 'approved') meta = `Approved by ${approval.decidedBy ?? 'the approver'} · ${formatDate(approval.decidedAt)}`;
   else if (approval.status === 'declined') meta = `Declined: ${approval.declineReason ?? 'no reason given'}`;

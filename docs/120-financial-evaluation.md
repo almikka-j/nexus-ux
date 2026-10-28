@@ -762,8 +762,8 @@ in Financial Summary, and the Cash Flow Statement card's row):
 
 - **Status line** (`FinancialReportApprovalStatus`): a `StatusBadge`
   (Not Submitted / For Approval / Approved / Declined) plus a meta line —
-  submitted date, "Approved by …", the decline reason, or "Not filled in.
-  Optional."
+  submitted date, "Approved by …", the decline reason, or "Needs approval
+  once filled in."
 - **Submit for Approval** (`FinancialReportSubmitButton`): shown only for a
   filled-in report that is Not Submitted or Declined.
 - **Re-approval:** **Save Record** in each report's Manage modal resets

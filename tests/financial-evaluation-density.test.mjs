@@ -267,7 +267,7 @@ test('decision card blocks endorsement until a financial report is filled and ap
   assert.equal(decision.props.secondary.label, 'Disapprove');
   assert.equal(decision.props.notice.type, 'AdminNotice');
   assert.equal(decision.props.notice.props.tone, 'warning');
-  assert.match(textContent(decision.props.notice.props.children), /Fill in at least one of Financial Statement/);
+  assert.match(textContent(decision.props.notice.props.children), /Fill in at least one of Financial Summary or Cash Flow Statement, then submit it for approval\./);
 
   const dialog = findAll(tree, (node) => node.type === 'ConfirmDialog')[0];
   assert.equal(dialog.props.content.props.sx['& .MuiOutlinedInput-root'].fontSize, 13);

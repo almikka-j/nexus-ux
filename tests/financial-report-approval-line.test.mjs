@@ -86,9 +86,9 @@ test('a declined report shows the reason and can be resubmitted', () => {
   assert.equal(textOf(button), 'Submit for Approval');
 });
 
-test('an unfilled report is optional and has no button', () => {
+test('an unfilled report says it needs approval and has no button', () => {
   const { status, button } = render('cash-flow', { filled: false, status: 'not-submitted' });
-  assert.ok(textOf(status).includes('Not filled in'));
+  assert.ok(textOf(status).includes('Needs approval once filled in.'));
   assert.equal(button, null);
 });
 

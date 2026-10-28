@@ -218,8 +218,8 @@ export function FinancialEvaluationView() {
           notice={
             endorsementGate.reason === 'none-filled' ? (
               <AdminNotice tone="warning" title="A financial report is required">
-                Fill in at least one of Financial Statement, Financial Highlights, or Cash Flow
-                Statement, then submit it for approval.
+                Fill in at least one of Financial Summary or Cash Flow Statement, then submit it for
+                approval.
               </AdminNotice>
             ) : endorsementGate.reason === 'awaiting-approval' ? (
               <AdminNotice tone="info" title="Approval needed before endorsement">
