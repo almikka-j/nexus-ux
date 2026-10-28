@@ -40,7 +40,6 @@ const MIGRATED_FILES = [
   'sections/admin/appraisal-appraiser-view.tsx',
   'sections/admin/appraisal-approver-bundle-view.tsx',
   'sections/admin/appraisal-fee-approval-bundle-view.tsx',
-  'sections/admin/appraisal-request-view.tsx',
   'sections/admin/appraisal-view.tsx',
   'sections/admin/call-report-approval-bundle-view.tsx',
   'sections/admin/call-report-result-view.tsx',
@@ -56,7 +55,6 @@ const MIGRATED_FILES = [
   'sections/admin/appraisal/appraisal-report-result-view.tsx',
   'sections/admin/credit-scoring/credit-scoring-view.tsx',
   'sections/admin/credit-scoring/credit-scoring-approval-detail-view.tsx',
-  'sections/admin/credit-scoring/credit-scoring-approvals-view.tsx',
 ];
 
 test('every migrated admin page uses the shared page shell', () => {

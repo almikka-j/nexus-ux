@@ -19,7 +19,7 @@
 A dedicated admin nav page, nav label **"Payment Verification"**
 (`src/sections/admin/payment-view.tsx`, rendered at `/admin/payment`,
 nested last under the same **"Request"** nav dropdown as Fee Approvals /
-Report Approvals / Appraiser / Appraisal - Request). It's a
+Report Approvals / Appraiser). It's a
 single unified queue of every **approved** fee
 request — CI Fee and Appraisal Fee alike — so an officer records how a
 fee was actually paid/deposited without checking two different screens.

@@ -17,7 +17,6 @@
 > under the same "Request" nav dropdown:
 > `docs/170-request-appraiser.md` (the Appraiser's own workspace — fee request,
 > report form, Advise Client / Payment Received),
-> `docs/180-request-appraisal-request.md` (the read-only status list),
 > `docs/190-request-appraisal-fee-approval.md` (the Fee Approver's screens),
 > `docs/200-request-appraisal-report-approval.md` (the Report Approver's
 > screens), `docs/150-request-credit-investigation-fee-approval.md` (CI Fee
@@ -523,9 +522,9 @@ panel described above.
 **Status derivation is shared, not local.** `getAppraisalBundleStatus()`
 (`src/sections/admin/appraisal/appraisal-bundle-status.ts`) is the single
 source of truth for a bundle's On Process / For Approval / For Report /
-Reported stage. Its call sites — this card, `appraisal-appraiser-view.tsx`'s
-table, and the Appraisal - Request list (see
-`docs/180-request-appraisal-request.md`) — each decide for themselves how to
+Reported stage. Its call sites — this card and `appraisal-appraiser-view.tsx`'s
+table (the read-only "Appraisal - Request" list that also used it was removed
+on 2026-10-28) — each decide for themselves how to
 render the `'reported'` case: this card shows a "Report submitted" pill +
 the inline `AppraisalReportView` panel; `appraisal-appraiser-view.tsx`'s
 table shows a plain "Reported" pill.

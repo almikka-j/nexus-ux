@@ -9,6 +9,8 @@
 > exact same `headApprovalStatus` fields the Appraisal detail page does),
 > `docs/170-request-appraiser.md` (owns `AppraisalReportView`, the
 > read-only report component the Appraisal detail page renders),
+> `docs/superpowers/specs/2026-10-27-credit-scoring-design.md` (Credit
+> Scoring, whose submitted scorecards now land here too),
 > `docs/155-request-fee-approvals.md` (the sibling merge this one follows
 > the exact same pattern as), and `docs/225-admin-design-system.md` (the
 > `StatusBadge`/`ConfirmDialog` patterns both detail pages follow, per
@@ -41,6 +43,27 @@ navigates to `paths.admin.reportApprovalsDetail('appraisal')`
 **unchanged** except for their "Back to Report Approvals" links, which
 now point at `paths.admin.reportApprovals` instead of their own former
 list route.
+
+## Credit Scoring row (added 2026-10-28)
+
+The separate "Credit Scoring Approvals" list page and nav entry
+(`/admin/credit-scoring-approvals`, `credit-scoring-approvals-view.tsx`) were
+removed and merged into this page as a third row type.
+
+- **Shown when:** `review.creditScoring.approvalStatus === 'pending-approval'`
+  and a `submittedSnapshot` exists, i.e. after "Set for Approval" on the Credit
+  Scoring scorecard. Like the Appraisal row, it is conditional: nothing to
+  review until a snapshot exists.
+- **Columns:** Type pill "Credit Scoring"; Details
+  `Score {total} · {final classification}`; Submitted On = the snapshot's
+  `submittedAt`; Status "For Approval".
+- **Detail:** `paths.admin.reportApprovalsDetail('credit-scoring')`
+  (`/admin/report-approvals/credit-scoring`) renders the unchanged
+  `CreditScoringApprovalDetailView` (read-only `CreditScoringReport` of the
+  snapshot, no Approve/Decline yet). Its back links now point to
+  `paths.admin.reportApprovals`.
+- `paths.admin.creditScoringApprovals` / `creditScoringApprovalDetail` were
+  removed from `paths.ts`.
 
 ## Rows are not symmetric — one key difference from Fee Approvals
 
@@ -126,12 +149,12 @@ section) for `appraisal-approver-bundle-view.tsx`'s own per-bundle
 
 `paths.admin.reportApprovals` (`/admin/report-approvals`) is the list;
 `paths.admin.reportApprovalsDetail(kind)`
-(`/admin/report-approvals/[kind]`, `kind: 'call-report' | 'appraisal'`)
+(`/admin/report-approvals/[kind]`, `kind: 'call-report' | 'appraisal' | 'credit-scoring'`)
 is the detail route — a real discriminator, not an opaque ID (same
 convention `feeApprovalsDetail(kind)` already uses), rendered by a thin
 `[kind]/page.tsx` that switches between
-`CallReportApprovalBundleView`/`AppraisalApproverBundleView` with no
-other logic. Replaces the four former path helpers
+`CallReportApprovalBundleView`/`AppraisalApproverBundleView`/
+`CreditScoringApprovalDetailView` with no other logic. Replaces the four former path helpers
 `callReportApproval`, `callReportApprovalBundle`, `appraisalApprover`,
 `appraisalApproverBundle` (all removed from `paths.ts`).
 

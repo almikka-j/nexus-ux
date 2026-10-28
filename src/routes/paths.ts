@@ -84,7 +84,6 @@ export const paths = {
     // never creates or edits a bundle, only lists them, so it links back
     // into the same appraisalAppraiserBundle detail route rather than
     // having its own.
-    appraisalRequest: '/admin/appraisal-request',
     // Merged CI Fee Approval + Appraisal Fee Approval into one combined
     // list — see docs/155-request-fee-approvals.md. `kind` is a real
     // discriminator (same convention as `paymentDetail`), not a dummy
@@ -107,9 +106,7 @@ export const paths = {
     // this prototype (at most one row of each kind per session), but which
     // of the two report types the detail page shows is meaningful.
     reportApprovals: '/admin/report-approvals',
-    reportApprovalsDetail: (kind: 'call-report' | 'appraisal') => `/admin/report-approvals/${kind}`,
-    creditScoringApprovals: '/admin/credit-scoring-approvals',
-    creditScoringApprovalDetail: () => '/admin/credit-scoring-approvals/current',
+    reportApprovalsDetail: (kind: 'call-report' | 'appraisal' | 'credit-scoring') => `/admin/report-approvals/${kind}`,
     // A single unified queue of every approved CI Fee / Appraisal Fee
     // request awaiting payment — see docs/210-request-payments.md.
     payment: '/admin/payment',

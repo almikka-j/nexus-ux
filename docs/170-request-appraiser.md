@@ -14,8 +14,7 @@
 > `docs/190-request-appraisal-fee-approval.md` (where each bundle's own fee is
 > approved or declined, independently of its siblings). Also companion to
 > `docs/200-request-appraisal-report-approval.md` (where a submitted report is
-> reviewed), `docs/180-request-appraisal-request.md` (the read-only status list
-> over the same bundles), `docs/210-request-payments.md` (once a bundle's own
+> reviewed), `docs/210-request-payments.md` (once a bundle's own
 > Appraisal Fee is approved, that bundle's own `feePayment` and the actual
 > "record payment / mark as paid" action live entirely on that page, not
 > here), `docs/225-admin-design-system.md` (the admin design system — this
@@ -155,8 +154,8 @@ not sample/filler rows), columns:
   (`src/sections/admin/appraisal/appraisal-bundle-status.ts` — see
   `docs/110-appraisal.md`'s "Assigned Appraiser"). This table renders the
   `'reported'` case as a plain "Reported" pill; the Officer's card shows the
-  report inline, and the Appraisal - Request list swaps in a "View Report"
-  button.
+  report inline. (The read-only "Appraisal - Request" status list was removed
+  on 2026-10-28.)
 - A trailing chevron (`eva:arrow-ios-forward-fill`) signaling navigation,
   not expand.
 

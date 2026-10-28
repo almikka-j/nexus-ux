@@ -10,8 +10,8 @@ import type { AppraisalReportBundle } from 'src/auth/admin-context';
 // appraisal-appraiser-view.tsx's table (a 4-value union including
 // 'reported') and as assigned-appraiser-card.tsx's bundleStatus() (the
 // same 3 in-progress values, using `null` as a "render a button instead"
-// sentinel for the reported case). Both call sites, plus
-// appraisal-request-view.tsx, now share this one function; each caller
+// sentinel for the reported case). Both call sites (and the since-removed
+// appraisal-request-view.tsx) share this one function; each caller
 // still decides for itself how to render the 'reported' case (a pill vs.
 // a "View Report" button).
 //
