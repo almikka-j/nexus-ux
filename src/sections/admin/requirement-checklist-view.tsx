@@ -33,6 +33,7 @@ import {
   AI_REVIEW_RISK_STYLES,
   outlinedNavyButtonSx,
   ADMIN_CARD_STACK_SPACING,
+  AdminDecisionCard,
 } from 'src/components/admin-ui';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
 import { CollapsibleSection, CollapsibleSectionBadge } from 'src/components/collapsible-section';
@@ -118,7 +119,7 @@ const SECTION_IDS = {
   appraisal: 'requirement-appraisal',
   financialEvaluation: 'requirement-financial-evaluation',
   aiReview: 'requirement-ai-review',
-  decision: 'requirement-decision',
+  previewSubmit: 'requirement-preview-submit',
 } as const;
 
 const sectionAnchorSx = { scrollMarginTop: 96 } as const;
@@ -692,8 +693,8 @@ export function RequirementChecklistView() {
       status: { kind: 'label', label: riskStyle.label, tone: RISK_NAV_TONE[level] },
     },
     {
-      key: SECTION_IDS.decision,
-      label: 'Decision',
+      key: SECTION_IDS.previewSubmit,
+      label: 'Preview & Submit',
       icon: 'solar:check-circle-bold',
       status: allRequiredReceived
         ? { kind: 'label', label: 'Ready', tone: 'success' }
@@ -1532,47 +1533,25 @@ export function RequirementChecklistView() {
               />
             </Box>
 
+            {/* Preview & Submit: this page has no formatted report, so the
+                entry holds just the endorsement decision. */}
             <Box
-              id={SECTION_IDS.decision}
-              sx={{ ...adminCardSx, ...sectionAnchorSx }}
+              id={SECTION_IDS.previewSubmit}
+              sx={sectionAnchorSx}
               ref={(el: HTMLDivElement | null) => {
-                sectionRefs.current.set(SECTION_IDS.decision, el);
+                sectionRefs.current.set(SECTION_IDS.previewSubmit, el);
               }}
             >
-              <Typography sx={adminTypographySx.cardTitle}>
-                Ready to endorse?
-              </Typography>
-              <Typography sx={adminTypographySx.denseSubtitle}>
-                {allRequiredReceived
-                  ? 'All required documents are on file — ready to endorse to the next step.'
-                  : `Clear the ${totalRequiredCount - receivedRequiredCount} outstanding item(s) above, then endorse this application to the next step.`}
-              </Typography>
-
-              <Stack direction="row" spacing={1.5} flexWrap="wrap" rowGap={1.5} sx={{ mt: 2 }}>
-                <Button
-                  onClick={handleEndorse}
-                  disabled={!allRequiredReceived}
-                  variant="contained"
-                  startIcon={<Iconify icon="solar:check-circle-bold" width={18} />}
-                  sx={{ bgcolor: '#12B76A', borderRadius: '10px', px: 2.5, '&:hover': { bgcolor: '#0C8A4F' } }}
-                >
-                  Endorse
-                </Button>
-                <Button
-                  onClick={() => setDisapproveDialogOpen(true)}
-                  variant="outlined"
-                  startIcon={<Iconify icon="solar:close-circle-bold" width={18} />}
-                  sx={{
-                    color: '#5A6273',
-                    borderColor: '#C7CCDA',
-                    borderRadius: '10px',
-                    px: 2.5,
-                    '&:hover': { color: '#1C2A6E', borderColor: '#1C2A6E', bgcolor: '#F5F7FF' },
-                  }}
-                >
-                  Sales Reject
-                </Button>
-              </Stack>
+              <AdminDecisionCard
+                title="Ready to endorse?"
+                subtitle={
+                  allRequiredReceived
+                    ? 'All required documents are on file — ready to endorse to the next step.'
+                    : `Clear the ${totalRequiredCount - receivedRequiredCount} outstanding item(s) above, then endorse this application to the next step.`
+                }
+                primary={{ label: 'Endorse', onClick: handleEndorse, disabled: !allRequiredReceived }}
+                secondary={{ label: 'Sales Reject', onClick: () => setDisapproveDialogOpen(true) }}
+              />
             </Box>
           </Stack>
         </Stack>

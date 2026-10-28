@@ -38,6 +38,15 @@ const requirementDocs = loadModule('../src/sections/admin/requirement-checklist-
 });
 const requirementRisk = loadModule('../src/sections/admin/requirement-checklist-risk.ts', {});
 
+// The real shared AdminDecisionCard, so decision-gate tests can find its buttons.
+function loadAdminCards(tokens) {
+  return loadModule('../src/components/admin-ui/admin-cards.tsx', {
+    'react/jsx-runtime': jsxRuntime,
+    'src/components/iconify': { Iconify: 'Iconify' },
+    './admin-tokens': tokens,
+  });
+}
+
 const layoutTokens = {
   adminCardSx: { marker: 'compact-card' },
   adminPageSx: { marker: 'compact-page' },
@@ -170,6 +179,7 @@ function renderView({ kind = 'complete', state = {}, checklist } = {}) {
     'src/components/admin-ui': {
       AiReviewCard: 'AiReviewCard',
       StatusBadge: 'StatusBadge',
+      AdminDecisionCard: loadAdminCards(layoutTokens).AdminDecisionCard,
       ...layoutTokens,
     },
     'src/components/custom-dialog': {
@@ -371,7 +381,7 @@ const SECTION_IDS = [
   'requirement-appraisal',
   'requirement-financial-evaluation',
   'requirement-ai-review',
-  'requirement-decision',
+  'requirement-preview-submit',
 ];
 
 function findSideLayout(tree) {
@@ -475,7 +485,7 @@ test('the navigator covers all six page sections in order', () => {
   assert.deepEqual(items.map((item) => item.key), SECTION_IDS);
   assert.deepEqual(
     items.map((item) => item.label),
-    ['Overview', 'Credit Investigation', 'Appraisal', 'Financial Evaluation', 'AI Review', 'Decision']
+    ['Overview', 'Credit Investigation', 'Appraisal', 'Financial Evaluation', 'AI Review', 'Preview & Submit']
   );
   assert.deepEqual(
     items.map((item) => item.status.kind),
@@ -585,7 +595,7 @@ test('AI Review renders in compact density with the shared card shell', () => {
 test('Decision card uses the compact heading and a 16px gap before actions', () => {
   const { tree } = renderView({ kind: 'incomplete' });
   assertCompactHeading(tree, 'Ready to endorse?', 'Clear the ');
-  const decision = findAll(tree, (node) => node.props?.id === 'requirement-decision')[0];
+  const decision = findAll(tree, (node) => node.props?.id === 'requirement-preview-submit')[0];
   const actions = findAll(
     decision,
     (node) => node.type === 'Stack' && findAll(node, (child) => child.type === 'Button').length === 2

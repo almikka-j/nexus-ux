@@ -66,7 +66,7 @@ Container (adminPageSx)
             ├── #requirement-appraisal
             ├── #requirement-financial-evaluation
             ├── #requirement-ai-review
-            └── #requirement-decision
+            └── #requirement-preview-submit
 ```
 
 Every anchor carries `scrollMarginTop: 96` so a jump lands below the fixed
@@ -97,7 +97,7 @@ and those behaviors.
 
 `RequirementChecklistSectionNav` (`requirement-checklist-section-nav.tsx`)
 lists **six** entries in page order — Overview, Credit Investigation,
-Appraisal, Financial Evaluation, AI Review, Decision — keyed by the same
+Appraisal, Financial Evaluation, AI Review, Preview & Submit — keyed by the same
 `requirement-*` anchor ids used by `sectionRefs` and `useActiveSection`. On
 `md`+ it is a 220px column, `position: sticky, top: 92` (68px top nav + 24px
 margin, `zIndex: theme.zIndex.appBar - 1`); on `xs` it renders full-width
@@ -111,7 +111,7 @@ Each `ChecklistSectionNavItem` carries a discriminated `status`:
 | Credit Investigation / Financial Evaluation | count: received (not `missing`) / total |
 | Appraisal | count across all property groups; `0/0` (shown as **N/A**) when Not Applicable |
 | AI Review | label: `AI_REVIEW_RISK_STYLES[level].label` (Ready / Almost ready / Not ready), tone `success` / `warning` / `error` |
-| Decision | label: **Ready** (`success`) when `allRequiredReceived`, else **Blocked** (`warning`) |
+| Preview & Submit | label: **Ready** (`success`) when `allRequiredReceived`, else **Blocked** (`warning`). Renamed from "Decision" on 2026-10-28 to match Credit Scoring and Call Report. The page has no formatted report, so the entry holds only the "Ready to endorse?" `AdminDecisionCard`. |
 
 Only `count` entries feed the header's overall percentage and progress bar;
 label entries never do, and a zero total adds nothing to the denominator, so
