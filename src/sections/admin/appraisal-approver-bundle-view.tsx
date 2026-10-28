@@ -361,7 +361,7 @@ export function AppraisalApproverBundleView() {
             placeholder="Explain what needs revision…"
             value={declineReason}
             onChange={(event) => setDeclineReason(event.target.value)}
-            sx={{ mt: 1, '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } }}
+            sx={{ mt: 1, '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
           />
         }
         action={

@@ -424,7 +424,7 @@ export function MultiPhotoDropzone({
                 value={photo.label ?? ''}
                 disabled={disabled}
                 onChange={(event) => updatePhotoLabel(index, event.target.value)}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } }}
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
               />
               {!disabled && (
                 <IconButton size="small" onClick={() => removePhoto(index)} aria-label="Remove photo">

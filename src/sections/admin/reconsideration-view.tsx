@@ -157,7 +157,7 @@ export function ReconsiderationView() {
             value={notes}
             onChange={(event) => setNotes(event.target.value)}
             sx={{
-              '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 },
+              '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 },
             }}
           />
         </Box>

@@ -38,7 +38,7 @@ import { fCurrency } from 'src/utils/format-number';
 // ----------------------------------------------------------------------
 
 const fieldSx = {
-  '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14, bgcolor: 'common.white' },
+  '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13, bgcolor: 'common.white' },
 };
 
 function TextInput({

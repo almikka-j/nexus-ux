@@ -84,7 +84,7 @@ function FileRow({
           sx={{ color: '#8891A6', flexShrink: 0 }}
         />
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography noWrap sx={{ fontSize: 13.5, fontWeight: 700, color: '#14172A' }}>
+          <Typography noWrap sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>
             {file.fileName}
           </Typography>
           <Typography sx={{ fontSize: 11, color: '#A0A7B5', mt: 0.25 }}>

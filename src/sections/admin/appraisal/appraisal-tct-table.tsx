@@ -104,7 +104,7 @@ function AppraiserTypeOption({
         {abbrev}
       </Box>
       <Box>
-        <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: '#14172A' }}>{label}</Typography>
+        <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>{label}</Typography>
         <Typography sx={{ fontSize: 12, color: '#8891A6' }}>{description}</Typography>
       </Box>
     </Box>
@@ -822,7 +822,7 @@ export function AppraisalTctTable({ applicantName }: { applicantName: string }) 
                 sx={{ p: 1.5, borderRadius: '10px', border: '1px solid #EBEDF3' }}
               >
                 <Iconify icon="solar:home-2-bold-duotone" width={18} sx={{ color: '#1C2A6E', flexShrink: 0 }} />
-                <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: '#14172A' }}>
+                <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>
                   Collateral No. {group.tctNumber}
                 </Typography>
               </Stack>
@@ -870,7 +870,7 @@ export function AppraisalTctTable({ applicantName }: { applicantName: string }) 
               value={assignTargetDate}
               onChange={(event) => setAssignTargetDate(event.target.value)}
               InputLabelProps={{ shrink: true }}
-              sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } }}
+              sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
             />
           </Stack>
         </DialogContent>
@@ -1010,7 +1010,7 @@ export function AppraisalTctTable({ applicantName }: { applicantName: string }) 
                 placeholder="Optional notes for this request"
                 value={requestRemarks}
                 onChange={(event) => setRequestRemarks(event.target.value)}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } }}
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
               />
             </Stack>
           )}

@@ -833,7 +833,7 @@ function ComakerSection({ comakers }: { comakers: CiComakerEntry[] }) {
         <Stack spacing={1.25}>
           {comakers.map((comaker) => (
             <Box key={comaker.id} sx={{ p: 1.5, borderRadius: '11px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
-              <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: '#14172A' }}>
+              <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>
                 {comaker.name || 'Unnamed comaker'}
               </Typography>
               <Typography sx={{ fontSize: 12.5, color: '#5A6273', mt: 0.25 }}>

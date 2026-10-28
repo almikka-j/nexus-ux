@@ -96,7 +96,7 @@ export function OfficerNotesHistory({ notes }: { notes: string }) {
           sx={{ p: 1.5, borderRadius: '10px', bgcolor: '#F9FAFC', border: '1px solid #EEF0F5' }}
         >
           <Stack direction="row" alignItems="center" flexWrap="wrap" useFlexGap sx={{ gap: 0.75 }}>
-            <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: '#14172A' }}>
+            <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>
               {entry.officer}
             </Typography>
             <Box sx={{ width: 3, height: 3, borderRadius: '50%', bgcolor: '#C7CCDA' }} />

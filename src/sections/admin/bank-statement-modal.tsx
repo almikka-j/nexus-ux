@@ -58,7 +58,7 @@ import {
 // ----------------------------------------------------------------------
 
 const fieldSx = {
-  '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14, bgcolor: 'common.white' },
+  '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13, bgcolor: 'common.white' },
 };
 
 function FieldLabel({ children }: { children: React.ReactNode }) {

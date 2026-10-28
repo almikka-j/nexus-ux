@@ -71,7 +71,7 @@ export function OfficerNotesCard() {
           placeholder="Add a note from the call report review…"
           value={noteDraft}
           onChange={(event) => setNoteDraft(event.target.value)}
-          sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } }}
+          sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
         />
         <Stack direction="row" justifyContent="flex-end" sx={{ mt: 1.5 }}>
           <Button

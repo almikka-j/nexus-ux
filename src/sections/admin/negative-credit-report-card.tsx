@@ -38,7 +38,7 @@ import type { NegativeReportEntry, NegativeReportEntryListKey } from 'src/auth/a
 // ----------------------------------------------------------------------
 
 const fieldSx = {
-  '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 },
+  '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 },
 };
 
 function SectionLabel({ children }: { children: React.ReactNode }) {

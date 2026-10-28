@@ -118,7 +118,7 @@ export function CreditScoringReport({ report }: Props) {
             return (
               <Stack key={factor.id} spacing={1}>
                 <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1.5}>
-                  <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: '#14172A' }}>{factor.label}</Typography>
+                  <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>{factor.label}</Typography>
                   <StatusBadge tone={factorResult.status === 'clear' ? 'success' : factorResult.status === 'hold' ? 'warning' : 'neutral'} label={`${factorResult.score.toFixed(2)} / ${factorResult.weight}`} />
                 </Stack>
                 <FieldTable>

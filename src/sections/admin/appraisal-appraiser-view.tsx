@@ -670,7 +670,7 @@ export function AppraisalAppraiserView() {
             placeholder="Explain why…"
             value={declineReasonDraft}
             onChange={(event) => setDeclineReasonDraft(event.target.value)}
-            sx={{ mt: 1, '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } }}
+            sx={{ mt: 1, '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
           />
         }
         action={

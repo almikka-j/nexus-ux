@@ -241,7 +241,7 @@ function FactChip({ label, value }: { label: string; value: React.ReactNode }) {
       >
         {label}
       </Typography>
-      <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: '#14172A', mt: 0.25 }}>
+      <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A', mt: 0.25 }}>
         {value}
       </Typography>
     </Box>
@@ -532,7 +532,7 @@ export function DesignSystemView() {
                 placeholder="Type here"
                 value={demoText}
                 onChange={(e) => setDemoText(e.target.value)}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14, bgcolor: 'common.white' } }}
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13, bgcolor: 'common.white' } }}
               />
             </Stack>
 
@@ -558,7 +558,7 @@ export function DesignSystemView() {
                     </InputAdornment>
                   ),
                 }}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14, bgcolor: 'common.white' } }}
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13, bgcolor: 'common.white' } }}
               />
             </Stack>
 
@@ -569,7 +569,7 @@ export function DesignSystemView() {
                 size="small"
                 type="date"
                 InputLabelProps={{ shrink: true }}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14, bgcolor: 'common.white' } }}
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13, bgcolor: 'common.white' } }}
               />
             </Stack>
 
@@ -580,7 +580,7 @@ export function DesignSystemView() {
                 size="small"
                 disabled
                 value="Read-only value"
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } }}
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
               />
             </Stack>
           </Box>

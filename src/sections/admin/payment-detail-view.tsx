@@ -448,7 +448,7 @@ export function PaymentDetailView({ kind, bundleId }: { kind: PaymentKind; bundl
                   value={payment.orNumber}
                   disabled={!editable}
                   onChange={(event) => setPayment({ orNumber: event.target.value })}
-                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } }}
+                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
                 />
               </Stack>
               <Stack spacing={0.75} sx={{ flex: 1 }}>
@@ -460,7 +460,7 @@ export function PaymentDetailView({ kind, bundleId }: { kind: PaymentKind; bundl
                   value={payment.orDate}
                   disabled={!editable}
                   onChange={(event) => setPayment({ orDate: event.target.value })}
-                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } }}
+                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
                 />
               </Stack>
             </Stack>
@@ -480,7 +480,7 @@ export function PaymentDetailView({ kind, bundleId }: { kind: PaymentKind; bundl
                 value={payment.remarks}
                 disabled={!editable}
                 onChange={(event) => setPayment({ remarks: event.target.value })}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } }}
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
               />
             </Stack>
           </Stack>

@@ -520,7 +520,7 @@ export function InitialCreditCheckingView() {
             placeholder="e.g. Borrower's stated employer could not be verified by phone…"
             value={noteDraft}
             onChange={(event) => setNoteDraft(event.target.value)}
-            sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } }}
+            sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
           />
           <Stack direction="row" justifyContent="flex-end" sx={{ mt: 1.5 }}>
             <Button
@@ -677,7 +677,7 @@ export function InitialCreditCheckingView() {
               label="Reason"
               value={reasonCategory}
               onChange={(event) => setReasonCategory(event.target.value)}
-              sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } }}
+              sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
             >
               {SALES_REJECT_REASONS.map((reason) => (
                 <MenuItem key={reason} value={reason}>
@@ -693,7 +693,7 @@ export function InitialCreditCheckingView() {
               placeholder="Add any additional details…"
               value={reasonRemarks}
               onChange={(event) => setReasonRemarks(event.target.value)}
-              sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } }}
+              sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
             />
           </Stack>
         }
@@ -733,7 +733,7 @@ export function InitialCreditCheckingView() {
               placeholder="Explain why this application should proceed despite the negative bureau finding…"
               value={justificationDraft}
               onChange={(event) => setJustificationDraft(event.target.value)}
-              sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } }}
+              sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
             />
           </Stack>
         }

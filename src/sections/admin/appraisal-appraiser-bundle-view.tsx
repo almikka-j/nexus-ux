@@ -1077,7 +1077,7 @@ export function AppraisalAppraiserBundleView({ bundleId }: { bundleId: string })
                     }}
                     inputProps={{ inputMode: 'decimal' }}
                     sx={{
-                      '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 },
+                      '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 },
                       '& .MuiFormHelperText-root': { mx: 0, fontSize: 11 },
                     }}
                   />
@@ -1089,7 +1089,7 @@ export function AppraisalAppraiserBundleView({ bundleId }: { bundleId: string })
                     placeholder="What this amount covers, e.g. Site visit + valuation fee"
                     value={bundle.feeDescription}
                     onChange={(event) => setAppraisalBundleFee(bundle.id, { feeDescription: event.target.value })}
-                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } }}
+                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
                   />
                   <TextField
                     fullWidth
@@ -1099,7 +1099,7 @@ export function AppraisalAppraiserBundleView({ bundleId }: { bundleId: string })
                     placeholder="Optional notes for this request"
                     value={bundle.feeRemarks}
                     onChange={(event) => setAppraisalBundleFee(bundle.id, { feeRemarks: event.target.value })}
-                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } }}
+                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
                   />
                 </Stack>
               )}
@@ -1171,7 +1171,7 @@ export function AppraisalAppraiserBundleView({ bundleId }: { bundleId: string })
             placeholder="Explain why…"
             value={feeDeclineReasonDraft}
             onChange={(event) => setFeeDeclineReasonDraft(event.target.value)}
-            sx={{ mt: 1, '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } }}
+            sx={{ mt: 1, '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
           />
         }
         action={

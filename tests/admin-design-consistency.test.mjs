@@ -83,3 +83,25 @@ test('migrated pages and cards use the 16px/800 card title role', () => {
     assertNoMatch(read(file), /sx=\{\{ fontSize: (?:15|16|16\.5|17|18), fontWeight: 700, color: '#14172A'(?:, mb: 0\.5)? \}\}/, file);
   }
 });
+
+// Compact row and control density, admin-wide: 13px/700 row labels and 13px
+// input text (docs/226-admin-design-consistency-migration.md §13).
+test('no admin file keeps the legacy 13.5px row label or 14px input text', async () => {
+  const { readdirSync, statSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const root = fileURLToPath(new URL('../src/sections/admin/', import.meta.url));
+  const walk = (dir) =>
+    readdirSync(dir).flatMap((name) => {
+      const path = join(dir, name);
+      return statSync(path).isDirectory() ? walk(path) : path.endsWith('.tsx') ? [path] : [];
+    });
+  const offenders = walk(root).filter((path) => {
+    const source = readFileSync(path, 'utf8');
+    return (
+      /fontSize: 13\.5, fontWeight: 700, color: '#14172A'/.test(source) ||
+      /'& \.MuiOutlinedInput-root': \{ borderRadius: '10px', fontSize: 14/.test(source)
+    );
+  });
+  assert.deepEqual(offenders.map((path) => path.slice(root.length)), []);
+});

@@ -123,7 +123,7 @@ function BureauResultSection({
     >
       <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1.5}>
         <Box sx={{ minWidth: 0 }}>
-          <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: '#14172A' }}>{title}</Typography>
+          <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>{title}</Typography>
           <Typography sx={{ fontSize: 11.5, color: '#8891A6' }}>
             {hasFiles
               ? `${files.length} ${files.length === 1 ? 'file' : 'files'} uploaded`

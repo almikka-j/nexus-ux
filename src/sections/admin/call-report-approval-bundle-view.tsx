@@ -263,7 +263,7 @@ export function CallReportApprovalBundleView() {
               label="Reason"
               value={reasonCategory}
               onChange={(event) => setReasonCategory(event.target.value)}
-              sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } }}
+              sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
             >
               {SALES_REJECT_REASONS.map((reason) => (
                 <MenuItem key={reason} value={reason}>
@@ -279,7 +279,7 @@ export function CallReportApprovalBundleView() {
               placeholder="Add any additional details…"
               value={reasonRemarks}
               onChange={(event) => setReasonRemarks(event.target.value)}
-              sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } }}
+              sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
             />
           </Stack>
         }

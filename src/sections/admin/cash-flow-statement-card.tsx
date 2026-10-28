@@ -72,7 +72,7 @@ const COMPUTATION_TYPE_LABELS: Record<CashFlowComputationType, string> = {
 };
 
 const fieldSx = {
-  '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14, bgcolor: 'common.white' },
+  '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13, bgcolor: 'common.white' },
 };
 
 function Field({
@@ -301,8 +301,8 @@ const RESULT_TONE_SX: Record<ResultTone, { row: object; label: object; value: ob
   },
   total: {
     row: { bgcolor: '#F9FAFC' },
-    label: { fontSize: 13.5, fontWeight: 700, color: '#14172A' },
-    value: { fontSize: 13.5, fontWeight: 700, color: '#14172A' },
+    label: { fontSize: 13, fontWeight: 700, color: '#14172A' },
+    value: { fontSize: 13, fontWeight: 700, color: '#14172A' },
   },
   headline: {
     row: { bgcolor: '#EEF1FE' },

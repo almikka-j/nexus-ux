@@ -139,7 +139,7 @@ export function CreditScoringView() {
 
             <Box id="credit-scoring-preview" sx={{ ...adminCardSx, p: { xs: 2, md: 2.5 } }}>
               <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} justifyContent="space-between" gap={1.5}>
-                <Box><Typography sx={{ fontSize: 13.5, fontWeight: 700, color: '#14172A' }}>Credit Scoring Preview</Typography><Typography sx={{ fontSize: 12, color: '#8891A6' }}>Review the complete read-only scorecard before sending it for approval.</Typography></Box>
+                <Box><Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>Credit Scoring Preview</Typography><Typography sx={{ fontSize: 12, color: '#8891A6' }}>Review the complete read-only scorecard before sending it for approval.</Typography></Box>
                 <Button variant="outlined" onClick={() => setPreviewOpen(true)} startIcon={<Iconify icon="solar:eye-bold-duotone" />} sx={outlinedNavyButtonSx}>Preview Credit Scoring</Button>
               </Stack>
             </Box>

@@ -107,7 +107,7 @@ export function PassFailCard({ onFailed }: { onFailed: (reason: string) => void 
             placeholder="Explain why…"
             value={failReasonDraft}
             onChange={(event) => setFailReasonDraft(event.target.value)}
-            sx={{ mt: 1, '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 14 } }}
+            sx={{ mt: 1, '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
           />
         }
         action={
