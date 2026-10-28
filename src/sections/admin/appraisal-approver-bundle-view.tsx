@@ -16,7 +16,13 @@ import { useAdmin, getBundleUploadedAt } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
-import { adminCardSx, StatusBadge, type SemanticTone } from 'src/components/admin-ui';
+import {
+  adminCardSx,
+  StatusBadge,
+  type SemanticTone,
+  adminTypographySx,
+  adminPageSx,
+} from 'src/components/admin-ui';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 import { getAppraisalNumber } from 'src/utils/get-appraisal-number';
@@ -151,10 +157,10 @@ export function AppraisalApproverBundleView() {
 
   if (!signUpData || reportBundles.length === 0) {
     return (
-      <Container maxWidth="md" sx={{ py: { xs: 4, md: 6 } }}>
+      <Container maxWidth="md" sx={adminPageSx}>
         <Box sx={{ ...adminCardSx, p: { xs: 4, md: 6 }, textAlign: 'center' }}>
           <Iconify icon="solar:clipboard-check-bold-duotone" width={48} sx={{ color: '#C7CCDA', mb: 2 }} />
-          <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
+          <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
             Appraisal not found
           </Typography>
           <Typography sx={{ fontSize: 14, color: '#8891A6', mb: 2.5 }}>
@@ -200,7 +206,7 @@ export function AppraisalApproverBundleView() {
   };
 
   return (
-    <Container maxWidth="md" sx={{ py: { xs: 4, md: 6 } }}>
+    <Container maxWidth="md" sx={adminPageSx}>
       <Stack spacing={3}>
         <Box>
           <Button
@@ -301,10 +307,10 @@ export function AppraisalApproverBundleView() {
           })}
 
           <Box sx={{ ...adminCardSx }}>
-            <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
+            <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
               Your Decision
             </Typography>
-            <Typography sx={{ fontSize: 13.5, color: '#8891A6', mb: 2.5 }}>
+            <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>
               {isPending && !justApproved
                 ? "Every pledged property's appraisal report has been submitted. Review and note this appraisal before it proceeds to Credit Scoring."
                 : headApprovalStatus === 'approved'

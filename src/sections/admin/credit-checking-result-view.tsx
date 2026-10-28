@@ -8,7 +8,7 @@ import IconButton from '@mui/material/IconButton';
 import { useAdmin } from 'src/auth/admin-context';
 
 import { Iconify } from 'src/components/iconify';
-import { adminCardSx } from 'src/components/admin-ui';
+import { adminCardSx, adminPageSx } from 'src/components/admin-ui';
 
 import { ResultPageHeader } from './result-page-header';
 import { CreditCheckingResultContent } from './call-report/credit-checking-result-modal';
@@ -25,7 +25,7 @@ export function CreditCheckingResultView() {
     : undefined;
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
+    <Container maxWidth="lg" sx={adminPageSx}>
       <ResultPageHeader
         title="Initial Credit Checking Result"
         meta={generatedLabel}

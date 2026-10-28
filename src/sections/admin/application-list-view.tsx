@@ -28,7 +28,14 @@ import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
-import { adminCardSx, StatusBadge, STEP_TONE, outlinedNavyButtonSx } from 'src/components/admin-ui';
+import {
+  adminCardSx,
+  StatusBadge,
+  STEP_TONE,
+  outlinedNavyButtonSx,
+  adminTypographySx,
+  adminPageSx,
+} from 'src/components/admin-ui';
 import { AGING_LEVEL_COLORS, formatAging, getAgingLevel } from 'src/utils/format-aging';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 import { fCurrency } from 'src/utils/format-number';
@@ -359,7 +366,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
   ).sort();
 
   return (
-    <Container disableGutters maxWidth={false} sx={{ py: { xs: 4, md: 6 }, px: { xs: 2, md: 5 } }}>
+    <Container disableGutters maxWidth={false} sx={{ ...adminPageSx, px: { xs: 2, md: 5 } }}>
       <Stack spacing={4}>
         <Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={2}>
           <Box sx={{ px: 1 }}>
@@ -847,7 +854,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
               width={48}
               sx={{ color: '#C7CCDA', mb: 2 }}
             />
-            <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
+            <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
               No applications yet
             </Typography>
             <Typography sx={{ fontSize: 14, color: '#8891A6' }}>

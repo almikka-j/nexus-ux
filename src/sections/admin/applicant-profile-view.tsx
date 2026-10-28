@@ -27,7 +27,13 @@ import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
 import { fCurrency } from 'src/utils/format-number';
-import { TONE_COLORS, adminCardSx } from 'src/components/admin-ui';
+import {
+  TONE_COLORS,
+  adminCardSx,
+  adminTypographySx,
+  adminPageSx,
+  ADMIN_CARD_STACK_SPACING,
+} from 'src/components/admin-ui';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 import { FileThumbnail } from 'src/components/file-thumbnail';
 
@@ -351,7 +357,7 @@ export function ApplicantProfileView({ email }: ApplicantProfileViewProps) {
 
   if (!registration?.signUpData) {
     return (
-      <Container maxWidth="md" sx={{ py: { xs: 4, md: 6 } }}>
+      <Container maxWidth="md" sx={adminPageSx}>
         <Typography sx={{ fontSize: 16, color: '#8891A6' }}>Application not found.</Typography>
       </Container>
     );
@@ -406,7 +412,7 @@ export function ApplicantProfileView({ email }: ApplicantProfileViewProps) {
   const loanHistoryRows: LoanHistoryRow[] = [currentLoanRow, ...pastLoanRows];
 
   return (
-    <Container maxWidth="md" sx={{ py: { xs: 4, md: 6 } }}>
+    <Container maxWidth="md" sx={adminPageSx}>
       <Stack spacing={2.5} sx={{ mb: 4 }}>
         <Link
           component={RouterLink}
@@ -434,7 +440,7 @@ export function ApplicantProfileView({ email }: ApplicantProfileViewProps) {
         )}
       </Stack>
 
-      <Stack spacing={2.5}>
+      <Stack spacing={ADMIN_CARD_STACK_SPACING}>
         <Box sx={adminCardSx}>
           <Stack
             direction={{ xs: 'column', sm: 'row' }}
@@ -573,10 +579,10 @@ export function ApplicantProfileView({ email }: ApplicantProfileViewProps) {
         </Box>
 
         <Box sx={adminCardSx}>
-          <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
+          <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
             Loan history
           </Typography>
-          <Typography sx={{ fontSize: 13.5, color: '#8891A6', mb: 2 }}>
+          <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>
             Every loan this borrower has applied for, current and past.
           </Typography>
 

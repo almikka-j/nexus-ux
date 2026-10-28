@@ -11,7 +11,13 @@ import type { AppraisalCollateralType } from 'src/auth/admin-context';
 import { paths } from 'src/routes/paths';
 
 import { Iconify } from 'src/components/iconify';
-import { adminCardSx, TONE_COLORS, outlinedNavyButtonSx, StatusBadge } from 'src/components/admin-ui';
+import {
+  adminCardSx,
+  TONE_COLORS,
+  outlinedNavyButtonSx,
+  StatusBadge,
+  adminTypographySx,
+} from 'src/components/admin-ui';
 
 import { getAppraisalBundleStatus, APPRAISAL_BUNDLE_STATUS_COPY } from './appraisal-bundle-status';
 
@@ -46,10 +52,10 @@ export function AssignedAppraiserCard() {
 
   return (
     <Box sx={adminCardSx}>
-      <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
+      <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
         Assigned Appraiser
       </Typography>
-      <Typography sx={{ fontSize: 13.5, color: '#8891A6', mb: 2 }}>
+      <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>
         Every property&apos;s assigned appraiser — submitted reports are shown in full below.
       </Typography>
 

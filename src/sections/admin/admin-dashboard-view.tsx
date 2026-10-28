@@ -13,7 +13,7 @@ import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
-import { adminCardSx } from 'src/components/admin-ui';
+import { adminCardSx, adminTypographySx, adminPageSx } from 'src/components/admin-ui';
 import { getAgingLevel } from 'src/utils/format-aging';
 
 // ----------------------------------------------------------------------
@@ -68,7 +68,7 @@ export function AdminDashboardView() {
   const isOverdue = hasApplication && getAgingLevel(application.submittedAt) === 'overdue';
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
+    <Container maxWidth="lg" sx={adminPageSx}>
       <Stack spacing={4}>
         <Box sx={{ px: 1 }}>
           <Typography sx={{ fontSize: 15, color: '#667085' }}>Welcome back</Typography>
@@ -115,10 +115,10 @@ export function AdminDashboardView() {
         <Box sx={adminCardSx}>
           <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2}>
             <Stack spacing={0.5}>
-              <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }}>
+              <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
                 Applications awaiting review
               </Typography>
-              <Typography sx={{ fontSize: 13.5, color: '#8891A6' }}>
+              <Typography sx={adminTypographySx.denseSubtitle}>
                 Start initial credit checking for newly submitted applications.
               </Typography>
             </Stack>

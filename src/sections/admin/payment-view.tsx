@@ -22,7 +22,7 @@ import { useRegistration } from 'src/auth/registration-context';
 import { fCurrency } from 'src/utils/format-number';
 
 import { Iconify } from 'src/components/iconify';
-import { adminCardSx, StatusBadge } from 'src/components/admin-ui';
+import { adminCardSx, StatusBadge, adminPageSx } from 'src/components/admin-ui';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import type { PaymentDetails } from 'src/auth/admin-context';
@@ -113,7 +113,7 @@ export function PaymentView() {
   const applicantAppNo = signUpData ? getLoanNumber(signUpData.email) : '';
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
+    <Container maxWidth="lg" sx={adminPageSx}>
       <Stack spacing={5}>
         <Stack
           direction={{ xs: 'column', sm: 'row' }}

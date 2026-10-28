@@ -13,7 +13,7 @@ import Typography from '@mui/material/Typography';
 import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 import { Iconify } from 'src/components/iconify';
-import { adminCardSx, outlinedNavyButtonSx } from 'src/components/admin-ui';
+import { adminCardSx, outlinedNavyButtonSx, adminPageSx, adminTypographySx } from 'src/components/admin-ui';
 import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
 
 import { ApplicationReviewHeader } from '../application-review-header';
@@ -117,7 +117,7 @@ export function CreditScoringView() {
   };
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 3, md: 5 } }}>
+    <Container maxWidth="lg" sx={adminPageSx}>
       <ApplicationReviewHeader
         step={readOnly ? 'Submitted for approval' : 'Credit Scoring'}
         reviewStep="creditScoring"
@@ -146,10 +146,10 @@ export function CreditScoringView() {
 
             {!readOnly && <Box sx={{ ...adminCardSx, p: { xs: 2, md: 2.5 } }}>
               {validationMessage && <Alert severity="warning" sx={{ mb: 1.5 }}>{validationMessage}</Alert>}
-              <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
+              <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
                 Draft actions
               </Typography>
-              <Typography sx={{ fontSize: 13.5, color: '#8891A6', mb: 2.5 }}>
+              <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>
                 Edits persist automatically in this prototype. Save All confirms the current draft.
               </Typography>
               <Stack direction="row" spacing={1.5} flexWrap="wrap" rowGap={1.5}>

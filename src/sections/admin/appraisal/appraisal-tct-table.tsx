@@ -31,7 +31,7 @@ import { useAdmin, APPRAISER_ROSTER, getBundleUploadedAt, getBundleCollateralTyp
 import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
 
 import { Iconify } from 'src/components/iconify';
-import { adminCardSx, outlinedNavyButtonSx, TONE_COLORS } from 'src/components/admin-ui';
+import { adminCardSx, outlinedNavyButtonSx, TONE_COLORS, adminTypographySx } from 'src/components/admin-ui';
 
 import { APPRAISAL_DOC_META } from '../requirement-checklist-docs';
 import { ReadOnlyRequirementDocRow } from '../credit-investigation/credit-investigation-doc-row';
@@ -425,7 +425,7 @@ export function AppraisalTctTable({ applicantName }: { applicantName: string }) 
           )}
           <Box sx={{ minWidth: 0 }}>
             <Stack direction="row" alignItems="center" spacing={1.25} sx={{ mb: 0.5 }}>
-              <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }}>
+              <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
                 Collateral
               </Typography>
               <Box

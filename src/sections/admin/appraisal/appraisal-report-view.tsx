@@ -16,6 +16,7 @@ import {
   TONE_COLORS,
   FieldTableRow,
   outlinedNavyButtonSx,
+  adminTypographySx,
 } from 'src/components/admin-ui';
 
 import { computeTotalAppraisedValue } from './appraisal-machineries-report-fields';
@@ -804,10 +805,10 @@ export function AppraisalReportView({ bundleId, tctNumbers }: { bundleId: string
     const externalReport = bundle.realEstateReport;
     return (
       <Box sx={adminCardSx}>
-        <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
+        <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
           Appraisal Report
         </Typography>
-        <Typography sx={{ fontSize: 13.5, color: '#8891A6', mb: 2 }}>
+        <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>
           Covers {tctNumbers.join(', ')}. Submitted by {appraiserName ?? 'the assigned appraiser'} on{' '}
           {new Date(uploadedAt).toLocaleString()}.
         </Typography>

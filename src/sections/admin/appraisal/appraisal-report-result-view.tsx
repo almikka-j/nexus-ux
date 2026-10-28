@@ -6,7 +6,7 @@ import Typography from '@mui/material/Typography';
 
 import { useAdmin, getBundleCollateralType } from 'src/auth/admin-context';
 
-import { adminCardSx } from 'src/components/admin-ui';
+import { adminCardSx, adminTypographySx, adminPageSx } from 'src/components/admin-ui';
 
 import { ResultPageHeader } from '../result-page-header';
 import { AppraisalReportView } from './appraisal-report-view';
@@ -36,9 +36,9 @@ export function AppraisalReportResultView({ bundleId }: { bundleId: string }) {
 
   if (!bundle) {
     return (
-      <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
+      <Container maxWidth="lg" sx={adminPageSx}>
         <Box sx={{ ...adminCardSx, p: { xs: 4, md: 6 }, textAlign: 'center' }}>
-          <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
+          <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
             Assignment not found
           </Typography>
           <Typography sx={{ fontSize: 14, color: '#8891A6' }}>
@@ -59,7 +59,7 @@ export function AppraisalReportResultView({ bundleId }: { bundleId: string }) {
   // card — nesting that inside another card here would show two stacked
   // card borders, so it renders directly, without the outer wrapper.
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
+    <Container maxWidth="lg" sx={adminPageSx}>
       <ResultPageHeader title="Appraisal Report" meta={`Covers ${tctNumbers.join(', ')}`} />
       {realCollateralType === 'real-estate' ? (
         <Box

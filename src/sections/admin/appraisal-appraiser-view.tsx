@@ -32,7 +32,14 @@ import { fCurrency } from 'src/utils/format-number';
 
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
-import { adminCardSx, StatusBadge, TONE_COLORS, outlinedNavyButtonSx, type SemanticTone } from 'src/components/admin-ui';
+import {
+  adminCardSx,
+  StatusBadge,
+  TONE_COLORS,
+  outlinedNavyButtonSx,
+  type SemanticTone,
+  adminPageSx,
+} from 'src/components/admin-ui';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 import { getAppraisalNumber } from 'src/utils/get-appraisal-number';
 
@@ -427,7 +434,7 @@ export function AppraisalAppraiserView() {
   );
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
+    <Container maxWidth="lg" sx={adminPageSx}>
       <Stack spacing={5}>
         <Stack
           direction={{ xs: 'column', sm: 'row' }}

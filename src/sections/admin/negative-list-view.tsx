@@ -8,7 +8,7 @@ import Typography from '@mui/material/Typography';
 import { useAdmin } from 'src/auth/admin-context';
 
 import { Iconify } from 'src/components/iconify';
-import { adminCardSx } from 'src/components/admin-ui';
+import { adminCardSx, adminTypographySx, adminPageSx } from 'src/components/admin-ui';
 
 // ----------------------------------------------------------------------
 
@@ -16,7 +16,7 @@ export function NegativeListView() {
   const { negativeList } = useAdmin();
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
+    <Container maxWidth="lg" sx={adminPageSx}>
       <Stack spacing={4}>
         <Box sx={{ px: 1 }}>
           <Typography sx={{ fontSize: 30, fontWeight: 800, color: '#14172A', letterSpacing: '-0.02em' }}>
@@ -74,7 +74,7 @@ export function NegativeListView() {
               width={48}
               sx={{ color: '#C7CCDA', mb: 2 }}
             />
-            <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
+            <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
               No records yet
             </Typography>
             <Typography sx={{ fontSize: 14, color: '#8891A6' }}>

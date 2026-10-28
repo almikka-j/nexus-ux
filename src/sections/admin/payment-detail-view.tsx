@@ -23,7 +23,7 @@ import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import { Iconify } from 'src/components/iconify';
 import { FileThumbnail } from 'src/components/file-thumbnail';
-import { adminCardSx, StatusBadge } from 'src/components/admin-ui';
+import { adminCardSx, StatusBadge, adminTypographySx, adminPageSx } from 'src/components/admin-ui';
 
 import type { PaymentDetails, PaymentMethod } from 'src/auth/admin-context';
 import { PAYMENT_METHOD_OPTIONS, DEPOSITED_TO_ROSTER } from 'src/auth/admin-context';
@@ -201,10 +201,10 @@ export function PaymentDetailView({ kind, bundleId }: { kind: PaymentKind; bundl
 
   if (!signUpData || !requestExists || (kind === 'appraisal-fee' && !bundle)) {
     return (
-      <Container maxWidth="md" sx={{ py: { xs: 4, md: 6 } }}>
+      <Container maxWidth="md" sx={adminPageSx}>
         <Box sx={{ ...adminCardSx, p: { xs: 4, md: 6 }, textAlign: 'center' }}>
           <Iconify icon="solar:wallet-money-bold-duotone" width={48} sx={{ color: '#C7CCDA', mb: 2 }} />
-          <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
+          <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
             Request not found
           </Typography>
           <Typography sx={{ fontSize: 14, color: '#8891A6', mb: 2.5 }}>
@@ -252,7 +252,7 @@ export function PaymentDetailView({ kind, bundleId }: { kind: PaymentKind; bundl
     !!payment.paymentMethod && !!payment.depositedTo && !!payment.orNumber.trim() && !!payment.orDate && !!payment.attachmentFileName;
 
   return (
-    <Container maxWidth="md" sx={{ py: { xs: 4, md: 6 } }}>
+    <Container maxWidth="md" sx={adminPageSx}>
       <Stack spacing={3}>
         <Box>
           <Button
@@ -377,8 +377,8 @@ export function PaymentDetailView({ kind, bundleId }: { kind: PaymentKind; bundl
         </Box>
 
         <Box sx={{ ...adminCardSx }}>
-          <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>Payment Details</Typography>
-          <Typography sx={{ fontSize: 13.5, color: '#8891A6', mb: 2.5 }}>
+          <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>Payment Details</Typography>
+          <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>
             Record how this fee was paid, then mark it paid.
           </Typography>
 

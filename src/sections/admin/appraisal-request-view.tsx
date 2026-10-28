@@ -19,7 +19,7 @@ import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
-import { adminCardSx, TONE_COLORS } from 'src/components/admin-ui';
+import { adminCardSx, TONE_COLORS, adminPageSx } from 'src/components/admin-ui';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 import { getAppraisalNumber } from 'src/utils/get-appraisal-number';
 
@@ -58,7 +58,7 @@ export function AppraisalRequestView() {
   const applicantName = signUpData ? `${signUpData.firstName} ${signUpData.lastName}` : '';
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
+    <Container maxWidth="lg" sx={adminPageSx}>
       <Stack spacing={5}>
         <Stack
           direction={{ xs: 'column', sm: 'row' }}

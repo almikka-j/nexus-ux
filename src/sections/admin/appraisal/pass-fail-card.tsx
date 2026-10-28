@@ -16,7 +16,7 @@ import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
-import { adminCardSx, outlinedNavyButtonSx } from 'src/components/admin-ui';
+import { adminCardSx, outlinedNavyButtonSx, adminTypographySx } from 'src/components/admin-ui';
 
 // ----------------------------------------------------------------------
 // Manual Pass/Fail judgment call, gated on Head Approval
@@ -55,10 +55,10 @@ export function PassFailCard({ onFailed }: { onFailed: (reason: string) => void 
 
   return (
     <Box sx={adminCardSx}>
-      <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
+      <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
         Passed?
       </Typography>
-      <Typography sx={{ fontSize: 13.5, color: '#8891A6', mb: 2.5 }}>
+      <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>
         Decide whether this appraisal passes or fails.
       </Typography>
 

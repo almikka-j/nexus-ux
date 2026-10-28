@@ -3,7 +3,7 @@
 import Box from '@mui/material/Box';
 import Container from '@mui/material/Container';
 
-import { adminCardSx } from 'src/components/admin-ui';
+import { adminCardSx, adminPageSx } from 'src/components/admin-ui';
 
 import { ResultPageHeader } from './result-page-header';
 import { CallReportResultContent } from './call-report/call-report-result-modal';
@@ -12,7 +12,7 @@ import { CallReportResultContent } from './call-report/call-report-result-modal'
 
 export function CallReportResultView() {
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
+    <Container maxWidth="lg" sx={adminPageSx}>
       <ResultPageHeader title="Call Report Result" />
       <Box
         sx={{

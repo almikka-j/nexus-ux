@@ -16,7 +16,7 @@ import { paths } from 'src/routes/paths';
 import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 import { Iconify } from 'src/components/iconify';
-import { StatusBadge, adminCardSx } from 'src/components/admin-ui';
+import { StatusBadge, adminCardSx, adminPageSx } from 'src/components/admin-ui';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 
 export function CreditScoringApprovalsView() {
@@ -27,7 +27,7 @@ export function CreditScoringApprovalsView() {
   const visible = scoring.approvalStatus === 'pending-approval' && !!scoring.submittedSnapshot && !!signUpData;
   const snapshot = scoring.submittedSnapshot;
   return (
-    <Container maxWidth="xl" sx={{ py: { xs: 3, md: 5 } }}>
+    <Container maxWidth="xl" sx={adminPageSx}>
       <Stack spacing={2.5}>
         <Box><Typography sx={{ fontSize: { xs: 22, md: 26 }, fontWeight: 800, color: '#14172A' }}>Credit Scoring Approvals</Typography><Typography sx={{ mt: .5, fontSize: 13.5, color: '#8891A6' }}>Scorecards submitted for review. Decision actions will be added in a later phase.</Typography></Box>
         {visible && snapshot && signUpData ? (

@@ -11,7 +11,7 @@ import { RouterLink } from 'src/routes/components';
 import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 import { Iconify } from 'src/components/iconify';
-import { StatusBadge, adminCardSx, outlinedNavyButtonSx } from 'src/components/admin-ui';
+import { StatusBadge, adminCardSx, outlinedNavyButtonSx, adminPageSx } from 'src/components/admin-ui';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import { CreditScoringReport } from './credit-scoring-report';
@@ -21,10 +21,10 @@ export function CreditScoringApprovalDetailView() {
   const { signUpData } = useRegistration();
   const { approvalStatus, submittedSnapshot } = review.creditScoring;
   if (approvalStatus !== 'pending-approval' || !submittedSnapshot || !signUpData) {
-    return <Container maxWidth="md" sx={{ py: 6 }}><Stack alignItems="center" spacing={2} sx={{ ...adminCardSx, p: 6, textAlign: 'center' }}><Iconify icon="solar:document-text-bold-duotone" width={48} sx={{ color: '#C7CCDA' }} /><Typography sx={{ fontSize: 20, fontWeight: 800 }}>Request Not Found</Typography><Typography sx={{ fontSize: 13.5, color: '#8891A6' }}>This scorecard has not been submitted for approval.</Typography><Button component={RouterLink} href={paths.admin.creditScoringApprovals} variant="outlined" sx={outlinedNavyButtonSx}>Back to Credit Scoring Approvals</Button></Stack></Container>;
+    return <Container maxWidth="md" sx={adminPageSx}><Stack alignItems="center" spacing={2} sx={{ ...adminCardSx, p: 6, textAlign: 'center' }}><Iconify icon="solar:document-text-bold-duotone" width={48} sx={{ color: '#C7CCDA' }} /><Typography sx={{ fontSize: 20, fontWeight: 800 }}>Request Not Found</Typography><Typography sx={{ fontSize: 13.5, color: '#8891A6' }}>This scorecard has not been submitted for approval.</Typography><Button component={RouterLink} href={paths.admin.creditScoringApprovals} variant="outlined" sx={outlinedNavyButtonSx}>Back to Credit Scoring Approvals</Button></Stack></Container>;
   }
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 3, md: 5 } }}>
+    <Container maxWidth="lg" sx={adminPageSx}>
       <Stack spacing={2.5}>
         <Button component={RouterLink} href={paths.admin.creditScoringApprovals} startIcon={<Iconify icon="eva:arrow-ios-back-fill" />} sx={{ alignSelf: 'flex-start', color: '#667085', textTransform: 'none' }}>Credit Scoring Approvals</Button>
         <Box sx={{ ...adminCardSx, p: { xs: 2, md: 2.5 } }}><Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" gap={2}><Box><Typography sx={{ fontSize: 20, fontWeight: 800 }}>{`${signUpData.firstName} ${signUpData.lastName}`}</Typography><Typography sx={{ mt: .3, fontSize: 12.5, color: '#8891A6' }}>{getLoanNumber(signUpData.email)} • Submitted {new Date(submittedSnapshot.submittedAt).toLocaleString()}</Typography></Box><Stack direction="row" spacing={2} alignItems="center"><Box><Typography sx={{ fontSize: 10.5, color: '#98A1B3', textTransform: 'uppercase' }}>Total score</Typography><Typography sx={{ fontSize: 18, fontWeight: 900 }}>{submittedSnapshot.computed.totalScore.toFixed(2)}</Typography></Box><StatusBadge tone="warning" label="For Approval" /></Stack></Stack></Box>

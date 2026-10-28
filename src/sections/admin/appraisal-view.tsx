@@ -14,7 +14,7 @@ import { useAdmin, getBundleUploadedAt } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
-import { adminCardSx } from 'src/components/admin-ui';
+import { adminCardSx, adminTypographySx, adminPageSx, ADMIN_CARD_STACK_SPACING } from 'src/components/admin-ui';
 
 import { ApplicationReviewHeader } from './application-review-header';
 import { ApplicationDetailsCard } from './application-details-card';
@@ -26,7 +26,7 @@ import { AssignedAppraiserCard } from './appraisal/assigned-appraiser-card';
 
 function FailedOutcome({ reason }: { reason: string }) {
   return (
-    <Container maxWidth="md" sx={{ py: { xs: 4, md: 6 } }}>
+    <Container maxWidth="md" sx={adminPageSx}>
       <Stack
         alignItems="center"
         textAlign="center"
@@ -105,15 +105,15 @@ export function AppraisalView() {
   const headApproved = headApprovalStatus === 'approved';
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
+    <Container maxWidth="lg" sx={adminPageSx}>
       <ApplicationReviewHeader step="Step 5 · Appraisal" reviewStep="appraisal" hideApplicationCard />
 
-      <Stack spacing={2.5}>
+      <Stack spacing={ADMIN_CARD_STACK_SPACING}>
         <ApplicationDetailsCard collapsible officerNotesProcess="Appraisal" />
 
         {appraisalNotApplicable ? (
           <Box sx={adminCardSx}>
-            <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
+            <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
               Pledged Properties
             </Typography>
             <Typography sx={{ fontSize: 13.5, color: '#5A6273' }}>

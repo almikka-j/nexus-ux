@@ -29,7 +29,7 @@ import {
 
 import { Iconify } from 'src/components/iconify';
 import { FileThumbnail } from 'src/components/file-thumbnail';
-import { TONE_COLORS, adminCardSx, outlinedNavyButtonSx } from 'src/components/admin-ui';
+import { TONE_COLORS, adminCardSx, outlinedNavyButtonSx, adminTypographySx } from 'src/components/admin-ui';
 import { CollapsibleSection } from 'src/components/collapsible-section';
 
 import { AppraisalReportPreview } from './appraisal-report-preview';
@@ -1124,10 +1124,10 @@ export function AppraiserAssignmentCard({
       <Box sx={{ ...adminCardSx, flex: 1, minWidth: 0, width: 1 }}>
       <Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={1}>
         <Box>
-          <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
+          <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
             Appraisal Report
           </Typography>
-          <Typography sx={{ fontSize: 13.5, color: '#8891A6', mb: 2 }}>
+          <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>
             Covers {tctNumbers.join(', ')}.
           </Typography>
         </Box>
@@ -2237,7 +2237,7 @@ export function AppraiserAssignmentCard({
         <Dialog open={previewOpen} onClose={() => setPreviewOpen(false)} fullWidth maxWidth="md">
           <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', p: 3, pb: 2 }}>
             <Box>
-              <Typography sx={{ fontSize: 18, fontWeight: 700, color: '#14172A' }}>Appraisal Report</Typography>
+              <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>Appraisal Report</Typography>
               <Stack direction="row" spacing={0.75} flexWrap="wrap" rowGap={0.75} sx={{ mt: 0.75 }}>
                 {tctNumbers.map((tctNumber) => (
                   <Box
@@ -2276,7 +2276,7 @@ export function AppraiserAssignmentCard({
         <Dialog open={chattelPreviewOpen} onClose={() => setChattelPreviewOpen(false)} fullWidth maxWidth="md">
           <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', p: 3, pb: 2 }}>
             <Box>
-              <Typography sx={{ fontSize: 18, fontWeight: 700, color: '#14172A' }}>Appraisal Report</Typography>
+              <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>Appraisal Report</Typography>
               <Stack direction="row" spacing={0.75} flexWrap="wrap" rowGap={0.75} sx={{ mt: 0.75 }}>
                 {tctNumbers.map((tctNumber) => (
                   <Box
@@ -2315,7 +2315,7 @@ export function AppraiserAssignmentCard({
         <Dialog open={machineriesPreviewOpen} onClose={() => setMachineriesPreviewOpen(false)} fullWidth maxWidth="md">
           <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', p: 3, pb: 2 }}>
             <Box>
-              <Typography sx={{ fontSize: 18, fontWeight: 700, color: '#14172A' }}>Appraisal Report</Typography>
+              <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>Appraisal Report</Typography>
               <Stack direction="row" spacing={0.75} flexWrap="wrap" rowGap={0.75} sx={{ mt: 0.75 }}>
                 {tctNumbers.map((tctNumber) => (
                   <Box
@@ -2407,10 +2407,10 @@ export function AppraisalReportSubmitCard({ bundleId }: { bundleId: string }) {
 
   return (
     <Box sx={adminCardSx}>
-      <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
+      <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
         Submit Appraisal Report
       </Typography>
-      <Typography sx={{ fontSize: 13.5, color: '#8891A6', mb: 2 }}>
+      <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>
         {uploadedAt
           ? 'This report has been submitted and is now read-only.'
           : 'Submit the report once ready.'}

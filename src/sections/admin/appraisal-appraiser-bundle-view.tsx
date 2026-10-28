@@ -24,7 +24,14 @@ import { fCurrency } from 'src/utils/format-number';
 
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
-import { adminCardSx, StatusBadge, TONE_COLORS, type SemanticTone } from 'src/components/admin-ui';
+import {
+  adminCardSx,
+  StatusBadge,
+  TONE_COLORS,
+  type SemanticTone,
+  adminTypographySx,
+  adminPageSx,
+} from 'src/components/admin-ui';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 import { getAppraisalNumber } from 'src/utils/get-appraisal-number';
 import { CollapsibleSection, CollapsibleSectionBadge } from 'src/components/collapsible-section';
@@ -654,10 +661,10 @@ export function AppraisalAppraiserBundleView({ bundleId }: { bundleId: string })
 
   if (!signUpData || !bundle) {
     return (
-      <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
+      <Container maxWidth="lg" sx={adminPageSx}>
         <Box sx={{ ...adminCardSx, p: { xs: 4, md: 6 }, textAlign: 'center' }}>
           <Iconify icon="solar:document-text-bold-duotone" width={48} sx={{ color: '#C7CCDA', mb: 2 }} />
-          <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
+          <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
             Assignment not found
           </Typography>
           <Typography sx={{ fontSize: 14, color: '#8891A6', mb: 2.5 }}>
@@ -793,7 +800,7 @@ export function AppraisalAppraiserBundleView({ bundleId }: { bundleId: string })
   );
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
+    <Container maxWidth="lg" sx={adminPageSx}>
       <Stack spacing={3}>
         <Box>
           <Button
@@ -880,7 +887,7 @@ export function AppraisalAppraiserBundleView({ bundleId }: { bundleId: string })
           >
             <Box>
               <Stack direction="row" alignItems="center" spacing={1}>
-                <Typography sx={{ fontSize: 15, fontWeight: 700, color: '#14172A' }}>
+                <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
                   Appraisal Fee
                 </Typography>
                 <StatusBadge tone={feeCopy.tone} label={feeCopy.label} />
@@ -959,7 +966,7 @@ export function AppraisalAppraiserBundleView({ bundleId }: { bundleId: string })
           ) : (
             <Stack>
               <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2.5 }}>
-                <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }}>Appraisal Documents</Typography>
+                <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>Appraisal Documents</Typography>
                 <CollapsibleSectionBadge
                   received={docsReceivedCount}
                   total={APPRAISAL_DOC_META.length * bundleGroups.length}

@@ -1,0 +1,85 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+// Source-level guards for the admin design consistency migration
+// (docs/226-admin-design-consistency-migration.md). Cheaper than render
+// harnesses: each migrated file must use the shared tokens and must not
+// reintroduce the pre-migration literals.
+
+const read = (path) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
+
+const OLD_PAGE_SHELL = /py: \{ xs: 4, md: 6 \}/;
+const OLD_CARD_TITLE = /fontSize: 1[5-8](\.5)?, fontWeight: 700/;
+
+function assertNoMatch(source, pattern, label) {
+  const match = source.match(pattern);
+  assert.equal(match, null, `${label}: found legacy "${match?.[0]}"`);
+}
+
+test('ApplicationDetailsCard uses the compact heading roles', () => {
+  const source = read('sections/admin/application-details-card.tsx');
+  assertNoMatch(source, OLD_CARD_TITLE, 'application-details-card');
+  assertNoMatch(source, /\.\.\.adminCardSx, p: \{ xs: 2\.5, md: 3 \}/, 'application-details-card padding override');
+  assert.match(source, /adminTypographySx\.cardTitle, fontWeight: 800/);
+  assert.match(source, /adminTypographySx\.denseSubtitle/);
+});
+
+test('ApplicationReviewHeader uses the compact heading roles', () => {
+  const source = read('sections/admin/application-review-header.tsx');
+  assertNoMatch(source, OLD_CARD_TITLE, 'application-review-header');
+  assertNoMatch(source, /p: \{ xs: 2\.5, md: 3 \}/, 'application-review-header padding');
+  assert.match(source, /adminTypographySx\.cardTitle, fontWeight: 800/);
+});
+
+const MIGRATED_FILES = [
+  'sections/admin/admin-dashboard-view.tsx',
+  'sections/admin/applicant-profile-view.tsx',
+  'sections/admin/application-list-view.tsx',
+  'sections/admin/appraisal-appraiser-bundle-view.tsx',
+  'sections/admin/appraisal-appraiser-view.tsx',
+  'sections/admin/appraisal-approver-bundle-view.tsx',
+  'sections/admin/appraisal-fee-approval-bundle-view.tsx',
+  'sections/admin/appraisal-request-view.tsx',
+  'sections/admin/appraisal-view.tsx',
+  'sections/admin/call-report-approval-bundle-view.tsx',
+  'sections/admin/call-report-result-view.tsx',
+  'sections/admin/ci-fee-approval-bundle-view.tsx',
+  'sections/admin/credit-checking-result-view.tsx',
+  'sections/admin/fee-approvals-view.tsx',
+  'sections/admin/full-application-view.tsx',
+  'sections/admin/negative-list-view.tsx',
+  'sections/admin/payment-detail-view.tsx',
+  'sections/admin/payment-view.tsx',
+  'sections/admin/reconsideration-view.tsx',
+  'sections/admin/report-approvals-view.tsx',
+  'sections/admin/appraisal/appraisal-report-result-view.tsx',
+  'sections/admin/credit-scoring/credit-scoring-view.tsx',
+  'sections/admin/credit-scoring/credit-scoring-approval-detail-view.tsx',
+  'sections/admin/credit-scoring/credit-scoring-approvals-view.tsx',
+];
+
+test('every migrated admin page uses the shared page shell', () => {
+  for (const file of MIGRATED_FILES) {
+    const source = read(file);
+    assertNoMatch(source, OLD_PAGE_SHELL, file);
+    assertNoMatch(source, /sx=\{\{ py: \{ xs: 3, md: 5 \} \}\}/, `${file} literal shell`);
+    assert.match(source, /adminPageSx/, file);
+  }
+});
+
+const MIGRATED_CARD_FILES = [
+  ...MIGRATED_FILES,
+  'sections/admin/appraisal/pass-fail-card.tsx',
+  'sections/admin/appraisal/assigned-appraiser-card.tsx',
+  'sections/admin/appraisal/head-approval-card.tsx',
+  'sections/admin/appraisal/appraisal-report-view.tsx',
+  'sections/admin/appraisal/appraiser-assignment-card.tsx',
+  'sections/admin/appraisal/appraisal-tct-table.tsx',
+];
+
+test('migrated pages and cards use the 16px/800 card title role', () => {
+  for (const file of MIGRATED_CARD_FILES) {
+    assertNoMatch(read(file), /sx=\{\{ fontSize: (?:15|16|16\.5|17|18), fontWeight: 700, color: '#14172A'(?:, mb: 0\.5)? \}\}/, file);
+  }
+});

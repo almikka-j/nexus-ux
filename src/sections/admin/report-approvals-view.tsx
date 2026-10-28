@@ -24,7 +24,14 @@ import { useAdmin, APPRAISER_ROSTER, getBundleUploadedAt, getBundleCollateralTyp
 import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
-import { adminCardSx, StatusBadge, outlinedNavyButtonSx, type SemanticTone } from 'src/components/admin-ui';
+import {
+  adminCardSx,
+  StatusBadge,
+  outlinedNavyButtonSx,
+  type SemanticTone,
+  adminTypographySx,
+  adminPageSx,
+} from 'src/components/admin-ui';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 import { getAppraisalNumber } from 'src/utils/get-appraisal-number';
 
@@ -252,7 +259,7 @@ export function ReportApprovalsView() {
   const requestedByDisplay = application.assignedOfficer ?? '—';
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
+    <Container maxWidth="lg" sx={adminPageSx}>
       <Stack spacing={3}>
         <Box sx={{ px: 1 }}>
           <Typography sx={{ fontSize: 30, fontWeight: 800, color: '#14172A', letterSpacing: '-0.02em' }}>
@@ -266,7 +273,7 @@ export function ReportApprovalsView() {
         {!signUpData ? (
           <Box sx={{ ...adminCardSx, p: { xs: 4, md: 6 }, textAlign: 'center' }}>
             <Iconify icon="solar:document-text-bold-duotone" width={48} sx={{ color: '#C7CCDA', mb: 2 }} />
-            <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
+            <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
               Nothing waiting on you yet
             </Typography>
             <Typography sx={{ fontSize: 14, color: '#8891A6', mb: 2.5 }}>

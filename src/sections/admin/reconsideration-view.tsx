@@ -16,7 +16,13 @@ import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
-import { TONE_COLORS, adminCardSx } from 'src/components/admin-ui';
+import {
+  TONE_COLORS,
+  adminCardSx,
+  adminTypographySx,
+  adminPageSx,
+  ADMIN_CARD_STACK_SPACING,
+} from 'src/components/admin-ui';
 
 import { ApplicationReviewHeader } from './application-review-header';
 import { OfficerNotesHistory } from './officer-notes-history';
@@ -49,7 +55,7 @@ export function ReconsiderationView() {
 
   if (notified) {
     return (
-      <Container maxWidth="md" sx={{ py: { xs: 4, md: 6 } }}>
+      <Container maxWidth="md" sx={adminPageSx}>
         <ApplicationReviewHeader step="Reconsideration · Client Notified" reviewStep="reconsideration" />
 
         <Stack
@@ -95,10 +101,10 @@ export function ReconsiderationView() {
   }
 
   return (
-    <Container maxWidth="md" sx={{ py: { xs: 4, md: 6 } }}>
+    <Container maxWidth="md" sx={adminPageSx}>
       <ApplicationReviewHeader step="Reconsideration" reviewStep="reconsideration" />
 
-      <Stack spacing={2.5}>
+      <Stack spacing={ADMIN_CARD_STACK_SPACING}>
         <Box
           sx={{
             p: { xs: 3, md: 4 },
@@ -127,7 +133,7 @@ export function ReconsiderationView() {
 
         {review.creditChecking.notes && (
           <Box sx={adminCardSx}>
-            <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
+            <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
               Notes from initial credit checking
             </Typography>
             <Box sx={{ mt: 2 }}>
@@ -137,10 +143,10 @@ export function ReconsiderationView() {
         )}
 
         <Box sx={adminCardSx}>
-          <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
+          <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
             Reconsideration notes
           </Typography>
-          <Typography sx={{ fontSize: 13.5, color: '#8891A6', mb: 2 }}>
+          <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>
             Document any adjustments, additional information, or context for this reconsideration.
           </Typography>
           <TextField
@@ -157,10 +163,10 @@ export function ReconsiderationView() {
         </Box>
 
         <Box sx={adminCardSx}>
-          <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
+          <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
             Approved?
           </Typography>
-          <Typography sx={{ fontSize: 13.5, color: '#8891A6', mb: 2.5 }}>
+          <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>
             Decide whether this application is approved on reconsideration.
           </Typography>
 

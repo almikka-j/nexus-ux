@@ -18,7 +18,14 @@ import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
 import { FileThumbnail } from 'src/components/file-thumbnail';
-import { StatusBadge, FieldTable, FieldTableRow, adminCardSx, outlinedNavyButtonSx } from 'src/components/admin-ui';
+import {
+  StatusBadge,
+  FieldTable,
+  FieldTableRow,
+  adminCardSx,
+  adminTypographySx,
+  outlinedNavyButtonSx,
+} from 'src/components/admin-ui';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import { OfficerNotesDialog } from './officer-notes-history';
@@ -437,7 +444,7 @@ export function ApplicationDetailsCard({
   if (collapsible) {
     return (
       <>
-        <Box sx={{ ...adminCardSx, p: { xs: 2.5, md: 3 } }}>
+        <Box sx={adminCardSx}>
           <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems={{ md: 'flex-start' }}>
             <Box
               sx={{
@@ -457,8 +464,8 @@ export function ApplicationDetailsCard({
               />
             </Box>
             <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography sx={{ fontSize: 16.5, fontWeight: 700, color: '#14172A' }}>{fullName}</Typography>
-              <Typography sx={{ fontSize: 13.5, color: '#8891A6', wordBreak: 'break-word', mt: 0.25 }}>
+              <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>{fullName}</Typography>
+              <Typography sx={{ ...adminTypographySx.denseSubtitle, wordBreak: 'break-word' }}>
                 {signUpData.email}{signUpData.mobile ? ` · +63 ${signUpData.mobile}` : ''}
               </Typography>
             </Box>
@@ -633,10 +640,10 @@ export function ApplicationDetailsCard({
           <Iconify icon="solar:clipboard-list-bold-duotone" width={20} sx={{ color: '#3448B0' }} />
         </Box>
         <Box sx={{ minWidth: 0 }}>
-          <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }}>
+          <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
             Application details
           </Typography>
-          <Typography sx={{ fontSize: 13, color: '#8891A6' }}>
+          <Typography sx={adminTypographySx.denseSubtitle}>
             Everything the borrower submitted, for review before deciding.
           </Typography>
         </Box>

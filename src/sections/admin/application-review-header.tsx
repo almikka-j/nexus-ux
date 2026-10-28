@@ -17,7 +17,7 @@ import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
-import { TONE_COLORS, adminCardSx, STEP_TONE } from 'src/components/admin-ui';
+import { TONE_COLORS, adminCardSx, STEP_TONE, adminTypographySx } from 'src/components/admin-ui';
 import { AGING_LEVEL_COLORS, formatAging, getAgingLevel } from 'src/utils/format-aging';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 
@@ -160,7 +160,7 @@ export function ApplicationReviewHeader({
           alignItems={{ xs: 'flex-start', sm: 'center' }}
           justifyContent="space-between"
           spacing={2}
-          sx={{ p: { xs: 2.5, md: 3 } }}
+          sx={{ p: { xs: 2, md: 2.5 } }}
         >
           {applicationSummaryStyle ? (
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'center' }}>
@@ -178,14 +178,14 @@ export function ApplicationReviewHeader({
                 <Iconify icon="solar:clipboard-list-bold-duotone" width={27} sx={{ color: '#3448B0' }} />
               </Box>
               <Box sx={{ minWidth: 0 }}>
-                <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }}>
+                <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
                   {signUpData.prefix ? `${signUpData.prefix} ` : ''}
                   {signUpData.firstName}{' '}
                   {signUpData.middleName ? `${signUpData.middleName} ` : ''}
                   {signUpData.lastName}
                   {signUpData.extensionName ? ` ${signUpData.extensionName}` : ''}
                 </Typography>
-                <Typography sx={{ fontSize: 13.5, color: '#8891A6', wordBreak: 'break-word', mt: 0.25 }}>
+                <Typography sx={{ ...adminTypographySx.denseSubtitle, wordBreak: 'break-word' }}>
                   {signUpData.email}{signUpData.mobile ? ` · +63 ${signUpData.mobile}` : ''}
                 </Typography>
               </Box>

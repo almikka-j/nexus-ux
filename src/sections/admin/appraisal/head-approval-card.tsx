@@ -12,7 +12,7 @@ import { useAdmin } from 'src/auth/admin-context';
 
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
-import { adminCardSx, outlinedNavyButtonSx, TONE_COLORS } from 'src/components/admin-ui';
+import { adminCardSx, outlinedNavyButtonSx, TONE_COLORS, adminTypographySx } from 'src/components/admin-ui';
 
 // ----------------------------------------------------------------------
 // Simulated head-officer review of the submitted appraisal report/file —
@@ -44,10 +44,10 @@ export function HeadApprovalCard() {
 
   return (
     <Box sx={adminCardSx}>
-      <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
+      <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
         Head Approval
       </Typography>
-      <Typography sx={{ fontSize: 13.5, color: '#8891A6', mb: 2 }}>
+      <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>
         Reviewed and noted by the department head before the Pass/Fail decision below.
       </Typography>
 
