@@ -71,6 +71,7 @@ function renderDetail({ part, status }) {
       adminTypographySx: { cardTitle: {}, denseSubtitle: {} },
     },
     './financial-report-approvals': approvalsModule,
+    './report-approval-samples': { useReportApprovalSamples: () => {} },
     './financial-statement-report': { FinancialStatementReportContent: 'FinancialStatementReportContent' },
     './financial-highlights-report': { FinancialHighlightsReportContent: 'FinancialHighlightsReportContent' },
     './cash-flow-statement-card': { CashFlowStatementReportContent: 'CashFlowStatementReportContent' },

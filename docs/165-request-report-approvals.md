@@ -106,28 +106,45 @@ tracks a separate per-submission submitter field.
 plain-text pill, not a `StatusBadge` tone — it names a category, not a
 status.
 
-## Auto-seed on hydrate
+## Sample data (auto-seed)
 
-**Both former list pages' auto-seed effects are preserved verbatim**, now
-running together in this one component instead of two — they are
-genuinely different rules, so they were not merged into one generic
-effect:
+**Changed 2026-10-28:** every approval request now opens **filled in and
+waiting on a decision**, so Approve / Decline are always there to try. The
+earlier rules seeded fields only and left submitting, fee approval and
+payment to real clicks.
 
-- **Call Report**: if the session hydrates with no live application,
-  load the shared sample dataset (guarded so it only fires once); then,
-  unless already `'pending-approval'` or just declined
-  (`'not-submitted'` with a `decisionReason` set), seed a fresh
-  submission — a full 8-section report via the same
-  `buildSampleCallReportFields()` builder Call Report's own "Fill with
-  Sample Data" uses if the report is genuinely empty, or just the status
-  fields if it already has real content. Excludes `'approved'`.
-- **Appraisal**: if there are no `reportBundles` yet, create one from
-  every still-unassigned, docs-complete `appraisalGroups` entry with its
-  fee already settled (`feeApprovalStatus: 'approved'` and every
-  downstream timestamp stamped directly, skipping the request/approve
-  steps since nothing on this page needs them mid-flight); then fill in
-  and submit whichever bundle is still missing a report via
-  `buildSampleAppraisalReport(..., true)`.
+`useReportApprovalSamples()` (`report-approval-samples.ts`) runs on this
+list **and on every approval detail page** (Call Report, Appraisal,
+Credit Scoring, Financial Report).
+
+**How it runs:**
+- It applies one step per render.
+- The pure `nextReportApprovalSampleStep()`
+  (`report-approval-sample-steps.ts`, unit-tested) picks the step.
+- It stops once everything is actionable.
+
+**The steps, in order:**
+1. Load the sample application if there is none.
+2. Fill the Call Report if it is empty, then submit it for approval
+   (`pending-approval`, with no approver).
+3. Appraisal:
+   1. Create one bundle per collateral kind from the docs-complete groups.
+   2. Submit each fee.
+   3. Approve each pending fee.
+   4. Mark the client-advisory payment received.
+   5. Fill and submit each bundle's sample report.
+4. Fill the Credit Scoring sample, then submit its snapshot.
+5. Fill the Financial Evaluation sample, then submit each filled report
+   for approval.
+
+**Never overridden** (real decisions):
+- a declined call report (`decisionReason` set)
+- a declined appraisal fee
+- approved or declined financial reports
+
+**Approved By:** the Call Report result now shows Approved By / Approval
+Date **only after** the report is actually approved. The earlier
+placeholder approver shown while still pending was removed.
 
 ## The detail pages
 

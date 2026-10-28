@@ -1,7 +1,5 @@
 'use client';
 
-import { useRef, useEffect } from 'react';
-
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
@@ -17,7 +15,7 @@ import { useRouter } from 'src/routes/hooks';
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
-import { useAdmin, APPRAISER_ROSTER, getBundleUploadedAt, getBundleCollateralType } from 'src/auth/admin-context';
+import { useAdmin, getBundleUploadedAt } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
@@ -37,15 +35,8 @@ import {
 import { getLoanNumber } from 'src/utils/get-loan-number';
 import { getAppraisalNumber } from 'src/utils/get-appraisal-number';
 
-import { APPRAISAL_DOC_META } from './requirement-checklist-docs';
-import { SAMPLE_APPLICATION } from './sample-application';
-import { buildSampleCallReportFields } from './call-report/sample-call-report';
+import { useReportApprovalSamples } from './report-approval-samples';
 import { FINANCIAL_REPORT_PARTS } from './financial-report-approvals';
-import {
-  buildSampleAppraisalReport,
-  buildSampleChattelReport,
-  buildSampleMachineriesReport,
-} from './appraisal/sample-appraisal-report';
 
 import type { CallReportApprovalStatus, HeadApprovalStatus } from 'src/auth/admin-context';
 import type { CreditScoringApprovalStatus } from './credit-scoring/credit-scoring-types';
@@ -58,25 +49,11 @@ import type { CreditScoringApprovalStatus } from './credit-scoring/credit-scorin
 // see config-nav-admin.tsx), one table, up to two rows (one per report
 // type).
 //
-// Unlike the Fee Approvals merge (fee-approvals-view.tsx), the two rows
-// here are NOT symmetric:
-//
-// - The Call Report row always renders whenever a live application
-//   exists (`hasApplication`), regardless of status — same convention
-//   every other list page here uses. Only its StatusBadge varies.
-// - The Appraisal row is genuinely conditional: it only renders once
-//   every pledged property's report has actually been submitted
-//   (`reportSubmitted`) AND `headApprovalStatus === 'pending'` — this is
-//   NOT a status-gating anti-pattern (unlike the old CI/Appraisal Fee
-//   list pages' removed status gates), it's a real completeness gate:
-//   there is nothing for the Head Approver to review until every report
-//   exists. This is preserved unchanged from appraisal-approver-view.tsx.
-//
-// Both former screens' auto-seed-on-hydrate effects are preserved
-// verbatim (not merged into one generic effect — the seeding rules are
-// genuinely different), just running together in this one component.
-// `loadSample` only needs to fire once if `!hasApplication` — guarded by
-// the same `didSeedApplication` ref the Call Report effect used.
+// Every approval type is always listed for the live application (Call
+// Report, Appraisal Report, Credit Scoring, and one row per Financial
+// Report); only the status badge varies. Sample data comes from
+// useReportApprovalSamples() — every request opens filled in and waiting
+// on a decision (report-approval-samples.ts).
 //
 // See docs/165-request-report-approvals.md.
 // ----------------------------------------------------------------------
@@ -104,154 +81,18 @@ const CREDIT_SCORING_ROW_STATUS_COPY: Record<CreditScoringApprovalStatus, { labe
 
 export function ReportApprovalsView() {
   const router = useRouter();
-  const { signUpData, application, hydrated, loadSample } = useRegistration();
-  const {
-    review,
-    setCallReport,
-    createAppraisalReportBundle,
-    setAppraisalBundleReport,
-    setAppraisalBundleChattelReport,
-    setAppraisalBundleMachineriesReport,
-    submitAppraisalBundleFeeForApproval,
-  } = useAdmin();
+  const { signUpData, application } = useRegistration();
+  const { review } = useAdmin();
   const { callReportApprovalStatus, callReportSubmittedAt } = review.callReport;
-  const isCallReportEmpty =
-    !review.callReport.interactionType &&
-    !review.callReport.identityStatus &&
-    !review.callReport.callDisposition;
   const { appraisalGroups, appraisalNotApplicable } = review.requirementChecklist;
-  const { headApprovalStatus, reportBundles, paymentReceivedAt } = review.appraisal;
+  const { headApprovalStatus, reportBundles } = review.appraisal;
   // Credit Scoring scorecards submitted for approval
   // (credit-scoring-view.tsx's "Set for Approval").
   const { approvalStatus: creditScoringApprovalStatus, submittedSnapshot } = review.creditScoring;
 
-  const hasApplication = !!signUpData && !!application.personalInfo;
 
-  // Call Report's auto-seed rule: FIELDS ONLY. Load the sample application
-  // once if there's no live application yet; then, if the Call Report is
-  // still empty and not submitted, fill its fields — but leave it
-  // 'not-submitted' (same convention as call-report-view.tsx's sample
-  // fill). Submitting for approval is the officer's own click on the Call
-  // Report page; this list never submits (or re-submits) on their behalf.
-  const didSeedApplication = useRef(false);
-  useEffect(() => {
-    if (!hydrated) return;
-    if (!hasApplication) {
-      if (didSeedApplication.current) return;
-      didSeedApplication.current = true;
-      loadSample(SAMPLE_APPLICATION);
-      return;
-    }
-    if (callReportApprovalStatus !== 'not-submitted') return;
-    // Never overwrite a declined-but-untouched report.
-    if (review.callReport.decisionReason) return;
-    if (!isCallReportEmpty) return;
-    setCallReport({
-      ...buildSampleCallReportFields({
-        firstName: signUpData?.firstName ?? '',
-        assignedOfficer: application.assignedOfficer,
-        desiredLoanAmount: application.financialInfo?.desiredLoanAmount,
-        loanTermMonths: application.financialInfo?.loanTermMonths,
-      }),
-      callReportApprovalStatus: 'not-submitted',
-      callReportSubmittedAt: null,
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, hasApplication, callReportApprovalStatus, isCallReportEmpty]);
-
-  // Appraisal Head Approval's auto-seed rule: FIELDS ONLY. Seed one sample
-  // bundle with its fee proposal filled in, submit that fee for approval
-  // (a request, not a decision — Approve/Decline stays a real click on the
-  // Appraisal Fee Approval page), and fill a sample report only once the
-  // bundle's fee is genuinely settled (approved by a real click AND the
-  // client-advisory payment marked received by a real click) or no fee is
-  // needed. Never approves a fee, never re-submits a declined fee, and
-  // never fakes the client-advisory / payment timestamps.
-  const hasBundleNeedingFeeSubmit = reportBundles.some(
-    (bundle) => bundle.feeNeeded === 'yes' && bundle.feeApprovalStatus === 'not-submitted'
-  );
-  const isPaymentReceived = !!paymentReceivedAt;
-  const hasBundleSettledForReport = reportBundles.some(
-    (bundle) =>
-      !getBundleUploadedAt(bundle) &&
-      (bundle.feeNeeded !== 'yes' || (bundle.feeApprovalStatus === 'approved' && isPaymentReceived))
-  );
-  const hasBundleNeedingReport = reportBundles.some((bundle) => !getBundleUploadedAt(bundle));
-  useEffect(() => {
-    if (!hydrated) return;
-    if (!hasApplication) return;
-    if (reportBundles.length === 0) {
-      const eligibleGroups = appraisalGroups.filter(
-        (group) =>
-          group.reportId === null &&
-          APPRAISAL_DOC_META.every((meta) => group.documents.find((doc) => doc.key === meta.key)?.status === 'verified')
-      );
-      // One bundle per collateral kind — a bundle can only ever cover ONE
-      // kind (Real Estate, Chattel, or Machineries), same rule the
-      // Collateral table's own "Assign Appraiser" modal enforces. Lumping
-      // every eligible group together regardless of kind would create a
-      // single bundle spanning multiple kinds, which nothing downstream
-      // (report forms, previews) is built to handle.
-      (['real-estate', 'chattel', 'machineries'] as const).forEach((kind) => {
-        const groupIds = eligibleGroups.filter((group) => group.collateralType === kind).map((group) => group.id);
-        if (groupIds.length > 0) {
-          createAppraisalReportBundle(groupIds, 'inhouse', APPRAISER_ROSTER[0], null, {
-            feeNeeded: 'yes',
-            feeAmount: '5000',
-            feeDescription: 'Site visit + valuation fee',
-            feeRemarks: '',
-          });
-        }
-      });
-      return;
-    }
-    // The bundle now exists (created on the previous render's branch
-    // above). Submit its fee for approval if it hasn't been submitted yet —
-    // only 'not-submitted', so a 'declined' fee (a real decision) is never
-    // silently re-submitted. Approval itself is left to a real click.
-    const bundleNeedingFeeSubmit = reportBundles.find(
-      (bundle) => bundle.feeNeeded === 'yes' && bundle.feeApprovalStatus === 'not-submitted'
-    );
-    if (bundleNeedingFeeSubmit) {
-      submitAppraisalBundleFeeForApproval(bundleNeedingFeeSubmit.id);
-      return;
-    }
-    // Only fill a sample report for a bundle whose fee is genuinely settled
-    // (same `feeSettled` gate the appraiser pages use) or that needs no fee.
-    const bundleNeedingReport = reportBundles.find(
-      (bundle) =>
-        !getBundleUploadedAt(bundle) &&
-        (bundle.feeNeeded !== 'yes' || (bundle.feeApprovalStatus === 'approved' && isPaymentReceived))
-    );
-    if (bundleNeedingReport && signUpData) {
-      const bundleTctNumbers = appraisalGroups
-        .filter((group) => bundleNeedingReport.tctGroupIds.includes(group.id))
-        .map((group) => group.tctNumber);
-      const applicantNameForReport = `${signUpData.firstName} ${signUpData.lastName}`;
-      // Exactly one kind's sample report per bundle. External appraisers
-      // upload a file on ANY kind (stored on realEstateReport — see
-      // appraiser-assignment-card.tsx's external dropzone), so they always
-      // get the Real Estate builder's sample-file shape.
-      const bundleCollateralType = getBundleCollateralType(bundleNeedingReport, appraisalGroups);
-      if (bundleNeedingReport.appraiserType === 'inhouse' && bundleCollateralType === 'chattel') {
-        setAppraisalBundleChattelReport(
-          bundleNeedingReport.id,
-          buildSampleChattelReport(bundleNeedingReport, bundleTctNumbers, applicantNameForReport, true)
-        );
-      } else if (bundleNeedingReport.appraiserType === 'inhouse' && bundleCollateralType === 'machineries') {
-        setAppraisalBundleMachineriesReport(
-          bundleNeedingReport.id,
-          buildSampleMachineriesReport(bundleNeedingReport, bundleTctNumbers, applicantNameForReport, true)
-        );
-      } else {
-        setAppraisalBundleReport(
-          bundleNeedingReport.id,
-          buildSampleAppraisalReport(bundleNeedingReport, bundleTctNumbers, applicantNameForReport, true)
-        );
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, hasApplication, reportBundles.length, hasBundleNeedingFeeSubmit, hasBundleSettledForReport, hasBundleNeedingReport]);
+  // Every approval request opens filled in and waiting on a decision.
+  useReportApprovalSamples();
 
   const applicantName = signUpData ? `${signUpData.firstName} ${signUpData.lastName}` : '';
   const appNo = signUpData ? getLoanNumber(signUpData.email) : '';

@@ -33,6 +33,7 @@ import { getLoanNumber } from 'src/utils/get-loan-number';
 import { getAppraisalNumber } from 'src/utils/get-appraisal-number';
 
 import { AppraisalReportView } from './appraisal/appraisal-report-view';
+import { useReportApprovalSamples } from './report-approval-samples';
 
 // ----------------------------------------------------------------------
 // Detail page for the Head/Approver — reached by clicking the Appraisal
@@ -112,6 +113,9 @@ const HEAD_APPROVAL_STATUS_COPY: Record<'pending' | 'approved' | 'declined', { l
 
 
 export function AppraisalApproverBundleView() {
+  // Open filled in and waiting on a decision (sample data).
+  useReportApprovalSamples();
+
   const { signUpData, application } = useRegistration();
   const { review, setAppraisal, clearAllAppraisalBundleReports } = useAdmin();
   const { appraisalGroups } = review.requirementChecklist;

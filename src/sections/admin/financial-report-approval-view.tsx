@@ -39,6 +39,7 @@ import { FinancialHighlightsReportContent } from './financial-highlights-report'
 import { FINANCIAL_REPORT_PARTS, FINANCIAL_REPORT_PART_LABEL } from './financial-report-approvals';
 
 import type { FinancialReportPart } from './financial-report-approvals';
+import { useReportApprovalSamples } from './report-approval-samples';
 
 // ----------------------------------------------------------------------
 // Report Approvals detail for one financial report (Financial Statement,
@@ -63,6 +64,9 @@ function formatDate(iso: string | null) {
 }
 
 export function FinancialReportApprovalView() {
+  // Open filled in and waiting on a decision (sample data).
+  useReportApprovalSamples();
+
   const searchParams = useSearchParams();
   const { review, approveFinancialReport, declineFinancialReport } = useAdmin();
   const { signUpData, application } = useRegistration();

@@ -40,6 +40,7 @@ import {
 import { SALES_REJECT_REASONS, buildDecisionReason } from './call-report/call-report-decline';
 
 import type { CallReportApprovalStatus } from 'src/auth/admin-context';
+import { useReportApprovalSamples } from './report-approval-samples';
 
 // ----------------------------------------------------------------------
 // Detail page for the Call Report Approver — reached by clicking the
@@ -74,6 +75,9 @@ function optionLabel(options: { value: string; label: string }[], value: string)
 }
 
 export function CallReportApprovalBundleView() {
+  // Open filled in and waiting on a decision (sample data).
+  useReportApprovalSamples();
+
   const router = useRouter();
   const { signUpData, application } = useRegistration();
   const { review, setCallReport } = useAdmin();

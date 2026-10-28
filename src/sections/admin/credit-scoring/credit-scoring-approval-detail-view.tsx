@@ -15,8 +15,12 @@ import { StatusBadge, adminCardSx, outlinedNavyButtonSx, adminPageSx } from 'src
 import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import { CreditScoringReport } from './credit-scoring-report';
+import { useReportApprovalSamples } from '../report-approval-samples';
 
 export function CreditScoringApprovalDetailView() {
+  // Open filled in and waiting on a decision (sample data).
+  useReportApprovalSamples();
+
   const { review } = useAdmin();
   const { signUpData } = useRegistration();
   const { approvalStatus, submittedSnapshot } = review.creditScoring;
