@@ -370,6 +370,23 @@ Implemented from `docs/superpowers/plans/2026-10-28-profile-application-history-
 - **Applicant Profile:** "Loan history" became **Application history**, with expandable loan releases. Its identity card follows the new "Identity card header" pattern.
 - **Design-system gaps G1–G8** from the plan are now documented in `docs/225-admin-design-system.md`.
 
+### 13.5 Approvals, previews and financial report approvals (2026-10-28)
+
+Implemented from `docs/superpowers/plans/2026-10-28-approvals-previews-and-financial-report-approvals.md`:
+
+- **New shared components:** `AdminPreviewCard`, `AdminDecisionCard` (with `more` actions and a `resolved` icon), `AdminFactChip(Row)`, `AdminNotice`, `APPROVAL_STATUS_COPY` (G9–G13, in `docs/225`).
+- **Preview & Submit:**
+  - Call Report, Requirement Checklist, Credit Investigation, Appraiser and Credit Scoring navs end with **Preview & Submit**.
+  - Initial Credit Checking and Call Report have a separate preview card.
+  - Credit Scoring's preview uses the shared card. Its pills are fixed (title case, no stretching, approval lane as text).
+- **Copy:** "CI Fee" now reads **"Credit Investigation Fee"** everywhere users see it.
+- **Financial report approvals:**
+  - Financial Statement, Financial Highlights and Cash Flow Statement are each approved in Report Approvals, with type pill "Financial Report" and Details naming the part (`docs/205`).
+  - Endorsement from Financial Evaluation now requires at least one report filled in and every filled-in report approved (`docs/120`).
+- **Approval detail pages:**
+  - Call Report approval has header details and a "Your Decision" card.
+  - Appraisal approval shows each bundle's full report in its own card, and only allows a decision once every report is in.
+
 ## 14. Recipe: migrating a page
 
 1. **Test first.**
