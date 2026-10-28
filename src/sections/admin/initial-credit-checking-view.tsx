@@ -638,7 +638,7 @@ export function InitialCreditCheckingView() {
       <ApplicationReviewHeader
         step="Step 1 · Initial Credit Checking"
         reviewStep="creditChecking"
-        applicationSummaryStyle
+        hideApplicationCard
       />
 
       {isSplitLayout ? (

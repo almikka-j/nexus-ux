@@ -143,6 +143,13 @@ test('Initial Credit Checking uses the compact page and card-stack rhythm', () =
   const tree = renderInitialCreditChecking();
   assert.equal(tree.props.sx.marker, 'compact-page');
 
+  const reviewHeader = findAll(
+    tree,
+    (node) => node.type === 'ApplicationReviewHeader'
+  )[0];
+  assert.equal(reviewHeader.props.hideApplicationCard, true);
+  assert.equal(reviewHeader.props.applicationSummaryStyle, undefined);
+
   const applicationStack = findAll(
     tree,
     (node) =>
