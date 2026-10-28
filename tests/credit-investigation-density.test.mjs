@@ -138,7 +138,7 @@ function renderView({ review = makeReview(), state = {} } = {}) {
     './request-documents-drawer': { RequestDocumentsDrawer: 'RequestDocumentsDrawer' },
     './credit-investigation/ci-fee-card': { CiFeeCard: 'CiFeeCard' },
     './credit-investigation/ci-report-card': { CiReportCard: 'CiReportCard' },
-    './credit-investigation/ci-report-preview': { CiReportPreview: 'CiReportPreview' },
+    './credit-investigation/ci-report-preview-dialog': { CiReportPreviewDialog: 'CiReportPreviewDialog' },
     './credit-investigation/sample-ci-report': {
       buildSampleCiReportFields: () => ({}),
       buildClearedSampleCiReportFields: () => ({}),
@@ -150,7 +150,6 @@ function renderView({ review = makeReview(), state = {} } = {}) {
     './credit-investigation-risk': {
       buildCreditInvestigationSummary: () => ({ level: 'watch', summary: 'Summary.', recommendation: 'Do it.' }),
     },
-    './credit-investigation-transcript': { buildTranscriptAutoFill: () => ({ aiSummary: '' }) },
     './credit-investigation-docs': creditInvestigationDocs,
   };
   const { CreditInvestigationView } = loadModule('../src/sections/admin/credit-investigation-view.tsx', modules);
@@ -311,10 +310,9 @@ test('dialogs use compact field and heading roles', () => {
     assert.equal(field.props.multiline, true);
     assert.equal(field.props.sx['& .MuiOutlinedInput-root'].fontSize, 13);
   }
-  const preview = findAll(tree, (node) => node.type === 'Dialog')[0];
-  const previewTitle = findText(preview, 'CI Report');
-  assert.equal(previewTitle.props.sx.fontSize, 16);
-  assert.equal(previewTitle.props.sx.fontWeight, 800);
+  // The preview dialog is the shared CiReportPreviewDialog (also used by
+  // the CI Fee approval page); its 16/800 cardTitle is guarded at source level.
+  assert.equal(findAll(tree, (node) => node.type === 'CiReportPreviewDialog').length, 1);
 });
 
 // ----------------------------------------------------------------------

@@ -24,9 +24,12 @@ import {
   type SemanticTone,
   adminTypographySx,
   adminPageSx,
+  outlinedNavyButtonSx,
 } from 'src/components/admin-ui';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
 import { getLoanNumber } from 'src/utils/get-loan-number';
+
+import { CiReportPreviewDialog } from './credit-investigation/ci-report-preview-dialog';
 
 import type { CiFeeStatus } from 'src/auth/admin-context';
 
@@ -117,6 +120,7 @@ export function CiFeeApprovalBundleView() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [declineOpen, setDeclineOpen] = useState(false);
   const [declineReason, setDeclineReason] = useState('');
+  const [ciReportOpen, setCiReportOpen] = useState(false);
   const [justApproved, setJustApproved] = useState(false);
 
   if (!signUpData) {
@@ -213,10 +217,10 @@ export function CiFeeApprovalBundleView() {
                 <Iconify icon="solar:wallet-money-bold-duotone" width={20} sx={{ color: '#1C2A6E' }} />
               </Box>
               <Box>
-                <Typography sx={{ fontSize: 15, fontWeight: 800, color: '#14172A' }}>
+                <Typography sx={adminTypographySx.cardTitle}>
                   {applicantName}
                 </Typography>
-                <Typography sx={{ fontSize: 13, color: '#8891A6', mt: 0.25 }}>
+                <Typography sx={adminTypographySx.denseSubtitle}>
                   App No. {getLoanNumber(signUpData.email)} · {signUpData.email}
                 </Typography>
               </Box>
@@ -237,6 +241,20 @@ export function CiFeeApprovalBundleView() {
           >
             <FactChip label="Description" value={ciFeeAmountDescription} />
             <FactChip label="CI Fee Amount" value={fCurrency(ciFeeAmount)} />
+          </Stack>
+
+          {/* Same row shape as Appraisal Fee approval's "View Appraisal
+              Documents" — opens the shared read-only CI Report preview. */}
+          <Divider sx={{ my: 2.5, borderColor: '#EEF0F5' }} />
+          <Stack direction="row" spacing={1.25} alignItems="center">
+            <Button
+              onClick={() => setCiReportOpen(true)}
+              variant="outlined"
+              startIcon={<Iconify icon="solar:document-text-bold-duotone" width={18} />}
+              sx={{ ...outlinedNavyButtonSx, px: 2 }}
+            >
+              View CI Report
+            </Button>
           </Stack>
         </Box>
 
@@ -330,6 +348,8 @@ export function CiFeeApprovalBundleView() {
           )}
         </Box>
       </Stack>
+
+      <CiReportPreviewDialog open={ciReportOpen} onClose={() => setCiReportOpen(false)} />
 
       <ConfirmDialog
         open={confirmOpen}

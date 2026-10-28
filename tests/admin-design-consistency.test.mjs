@@ -230,3 +230,17 @@ test('CI Report and Appraiser navs end with a Preview & Submit entry', () => {
   assert.equal((appraiserCard.match(/\.current\.set\(PREVIEW_SUBMIT_KEY, el\)/g) ?? []).length, 3);
   assert.match(read('sections/admin/credit-scoring/credit-scoring-section-nav.tsx'), /label: 'Preview & Submit'/);
 });
+
+// CI Fee approval can open the same CI Report preview the Credit
+// Investigation page uses, from its header card.
+test('CI Fee approval header card has a View CI Report button', () => {
+  const dialog = read('sections/admin/credit-investigation/ci-report-preview-dialog.tsx');
+  assert.match(dialog, /export function CiReportPreviewDialog/);
+  assert.match(dialog, /<CiReportPreview/);
+  const feeView = read('sections/admin/ci-fee-approval-bundle-view.tsx');
+  assert.match(feeView, />\s*View CI Report\s*</);
+  assert.match(feeView, /<CiReportPreviewDialog/);
+  const ciView = read('sections/admin/credit-investigation-view.tsx');
+  assert.match(ciView, /<CiReportPreviewDialog/);
+  assert.doesNotMatch(ciView, /<CiReportPreview\s/);
+});

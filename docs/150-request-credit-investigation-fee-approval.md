@@ -88,6 +88,16 @@ approval on per-property document completeness — CI Fee is a flat fee
 amount/description with no equivalent document-completeness concept tied
 to the decision), then a "CI Fee Details" card with the fee breakdown.
 
+**View CI Report (2026-10-28).** The header card ends with a divider and
+an outlined **"View CI Report"** button, the same row shape as Appraisal
+Fee approval's "View Appraisal Documents". It opens
+`CiReportPreviewDialog` (`credit-investigation/ci-report-preview-dialog.tsx`),
+the same read-only preview the Credit Investigation page's Preview Report
+opens, extracted so both pages share one component. It shows whatever the
+live application's `review.creditInvestigation.report` holds. Before a
+report type is chosen, that is just the empty preview. The header's name
+and contact line now use `cardTitle` / `denseSubtitle`.
+
 When `ciFeeStatus === 'pending-approval'`, it shows the same
 **"Approve CI Fee"** / **"Decline CI Fee"** pair as the inline page action
 on `credit-investigation-view.tsx`, each behind its own `ConfirmDialog` —

@@ -8,12 +8,10 @@ import { useDropzone } from 'react-dropzone';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
-import Dialog from '@mui/material/Dialog';
 import TextField from '@mui/material/TextField';
 import Container from '@mui/material/Container';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
-import DialogContent from '@mui/material/DialogContent';
 
 import { paths } from 'src/routes/paths';
 
@@ -43,7 +41,7 @@ import { RequirementDocRow } from './requirement-doc-row';
 import { RequestDocumentsDrawer } from './request-documents-drawer';
 import { CiFeeCard } from './credit-investigation/ci-fee-card';
 import { CiReportCard } from './credit-investigation/ci-report-card';
-import { CiReportPreview } from './credit-investigation/ci-report-preview';
+import { CiReportPreviewDialog } from './credit-investigation/ci-report-preview-dialog';
 import {
   buildSampleCiReportFields,
   SAMPLE_CI_TRANSCRIPT_FILE_NAME,
@@ -51,7 +49,6 @@ import {
 } from './credit-investigation/sample-ci-report';
 import { ReadOnlyRequirementDocRow } from './credit-investigation/credit-investigation-doc-row';
 import { buildCreditInvestigationSummary } from './credit-investigation-risk';
-import { buildTranscriptAutoFill } from './credit-investigation-transcript';
 import {
   CREDIT_INVESTIGATION_DOC_META,
   REQUIREMENT_SUBGROUP_LABELS,
@@ -384,11 +381,6 @@ export function CreditInvestigationView() {
 
   const ciReport = review.creditInvestigation.report;
   const ciReportUnlocked = ciFeeStatus === 'approved' || ciFeeStatus === 'not-applicable';
-  // Same derivation CiReportCard uses for its own "AI Summary" box, so the
-  // preview shows the identical text.
-  const ciReportAiSummary = ciReport.transcriptFileName
-    ? buildTranscriptAutoFill([signUpData.email, ciReport.transcriptFileName], applicantName).aiSummary
-    : null;
 
   const handleProceed = () => {
     setCreditInvestigation({ decision: 'approved' });
@@ -766,62 +758,7 @@ export function CreditInvestigationView() {
         }
       />
 
-      <Dialog open={ciReportPreviewOpen} onClose={() => setCiReportPreviewOpen(false)} fullWidth maxWidth="md">
-        <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', p: 3, pb: 2 }}>
-          <Box>
-            <Typography sx={adminTypographySx.cardTitle}>CI Report</Typography>
-            {ciReport.type && (
-              <Stack direction="row" spacing={0.75} sx={{ mt: 0.75 }}>
-                <Box
-                  sx={{
-                    px: 1.25,
-                    py: 0.4,
-                    borderRadius: '999px',
-                    border: '1px solid #E3E7F5',
-                    bgcolor: '#F7F8FE',
-                    fontSize: 12,
-                    fontWeight: 700,
-                    color: '#1C2A6E',
-                  }}
-                >
-                  {ciReport.type === 'commercial' ? 'Commercial' : 'Consumer'}
-                </Box>
-                <Box
-                  sx={{
-                    px: 1.25,
-                    py: 0.4,
-                    borderRadius: '999px',
-                    border: '1px solid #E3E7F5',
-                    bgcolor: '#F7F8FE',
-                    fontSize: 12,
-                    fontWeight: 700,
-                    color: '#1C2A6E',
-                  }}
-                >
-                  {applicantName}
-                </Box>
-              </Stack>
-            )}
-          </Box>
-          <IconButton
-            onClick={() => setCiReportPreviewOpen(false)}
-            aria-label="Close preview"
-            sx={{ border: '1px solid #E1E4ED', borderRadius: '10px' }}
-          >
-            <Iconify icon="solar:close-circle-bold" width={18} sx={{ color: '#8891A6' }} />
-          </IconButton>
-        </Box>
-        <DialogContent sx={{ px: 3, pb: 3 }}>
-          <CiReportPreview
-            report={ciReport}
-            applicantName={applicantName}
-            financialInfo={application.financialInfo}
-            loanType={application.loanType}
-            comakers={review.callReport.comakers}
-            aiSummary={ciReportAiSummary}
-          />
-        </DialogContent>
-      </Dialog>
+      <CiReportPreviewDialog open={ciReportPreviewOpen} onClose={() => setCiReportPreviewOpen(false)} />
 
       <RequestDocumentsDrawer
         open={requestDrawerOpen}
