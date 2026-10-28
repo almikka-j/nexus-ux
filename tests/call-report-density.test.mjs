@@ -96,6 +96,7 @@ function renderCallReportView() {
     './call-report/risk-disposition-card': { RiskDispositionCard: 'RiskDispositionCard' },
     './call-report/system-validation-card': { SystemValidationCard: 'SystemValidationCard' },
     './call-report/endorsement-declaration-card': { EndorsementDeclarationCard: 'EndorsementDeclarationCard' },
+    './call-report/call-report-section-nav': { CallReportSectionNav: 'CallReportSectionNav' },
     './call-report/call-report-types': callReportTypes,
     './call-report/call-report-decline': {
       SALES_REJECT_REASONS: [],
@@ -192,4 +193,43 @@ test('Call Report page uses the compact shell and heading rhythm end to end', ()
   )[0];
   assert.equal(decisionHeading.props.sx.fontWeight, 800);
   assert.equal(decisionHeading.props.sx.mb, 0);
+});
+
+test('Call Report page mirrors the Credit Scoring side-section layout', () => {
+  const tree = renderCallReportView();
+  const sectionNav = findAll(tree, (node) => node.type === 'CallReportSectionNav')[0];
+  assert.ok(sectionNav);
+
+  const sideLayout = findAll(
+    tree,
+    (node) =>
+      node.type === 'Stack' &&
+      typeof node.props.direction === 'object' &&
+      node.props.direction.md === 'row' &&
+      findAll(node, (child) => child.type === 'CallReportSectionNav').length === 1
+  )[0];
+  assert.equal(sideLayout.props.spacing, 2.5);
+
+  const navColumn = findAll(
+    sideLayout,
+    (node) => node.type === 'Box' && node.props.sx?.width?.md === 220
+  )[0];
+  assert.equal(navColumn.props.sx.position.md, 'sticky');
+  assert.equal(navColumn.props.sx.top.md, 92);
+
+  const sectionIds = findAll(
+    sideLayout,
+    (node) => typeof node.props?.id === 'string' && node.props.id.startsWith('call-report-')
+  ).map((node) => node.props.id);
+  assert.deepEqual(sectionIds, [
+    'call-report-interaction',
+    'call-report-validation',
+    'call-report-aml-kyc',
+    'call-report-understanding',
+    'call-report-loan-package',
+    'call-report-risk-disposition',
+    'call-report-system-validation',
+    'call-report-endorsement',
+    'call-report-decision',
+  ]);
 });

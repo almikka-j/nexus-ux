@@ -36,6 +36,7 @@ import { ProposedLoanPackageCard } from './call-report/proposed-loan-package-car
 import { RiskDispositionCard } from './call-report/risk-disposition-card';
 import { SystemValidationCard } from './call-report/system-validation-card';
 import { EndorsementDeclarationCard } from './call-report/endorsement-declaration-card';
+import { CallReportSectionNav } from './call-report/call-report-section-nav';
 import { cardSx, CallReportCardHeading } from './call-report/call-report-types';
 import { SALES_REJECT_REASONS, buildDecisionReason } from './call-report/call-report-decline';
 import { buildSampleCallReportFields } from './call-report/sample-call-report';
@@ -249,81 +250,117 @@ export function CallReportView() {
           officerNotesProcess="Call Report"
         />
 
-        <InteractionRecordCard />
-        <ApplicationValidationCard />
-        <AmlKycCard />
-        <CustomerUnderstandingCard />
-        <ProposedLoanPackageCard />
-        <RiskDispositionCard />
-        <SystemValidationCard onViewResult={() => setCallReportResultModalOpen(true)} />
-        <EndorsementDeclarationCard />
+        <Stack
+          direction={{ xs: 'column', md: 'row' }}
+          spacing={2.5}
+          alignItems="flex-start"
+        >
+          <Box
+            sx={{
+              width: { xs: 1, md: 220 },
+              flexShrink: 0,
+              position: { md: 'sticky' },
+              top: { md: 92 },
+              order: { xs: -1, md: 0 },
+            }}
+          >
+            <CallReportSectionNav />
+          </Box>
 
-        <Box sx={cardSx}>
-          <CallReportCardHeading
-            title="Proceed application?"
-            subtitle={
-              callReport.callReportApprovalStatus === 'approved'
-                ? 'This call report has been approved.'
-                : callReport.callReportApprovalStatus === 'pending-approval'
-                  ? 'This call report is awaiting a decision from the Call Report Approver.'
-                  : canProceed
-                    ? 'Submit the call report for approval, or sales reject this application.'
-                    : 'Complete Interaction Type, Identity Status, and Call Disposition before submitting.'
-            }
-          />
+          <Stack spacing={ADMIN_CARD_STACK_SPACING} sx={{ flex: 1, minWidth: 0, width: 1 }}>
+            <Box id="call-report-interaction" sx={{ scrollMarginTop: 96 }}>
+              <InteractionRecordCard />
+            </Box>
+            <Box id="call-report-validation" sx={{ scrollMarginTop: 96 }}>
+              <ApplicationValidationCard />
+            </Box>
+            <Box id="call-report-aml-kyc" sx={{ scrollMarginTop: 96 }}>
+              <AmlKycCard />
+            </Box>
+            <Box id="call-report-understanding" sx={{ scrollMarginTop: 96 }}>
+              <CustomerUnderstandingCard />
+            </Box>
+            <Box id="call-report-loan-package" sx={{ scrollMarginTop: 96 }}>
+              <ProposedLoanPackageCard />
+            </Box>
+            <Box id="call-report-risk-disposition" sx={{ scrollMarginTop: 96 }}>
+              <RiskDispositionCard />
+            </Box>
+            <Box id="call-report-system-validation" sx={{ scrollMarginTop: 96 }}>
+              <SystemValidationCard onViewResult={() => setCallReportResultModalOpen(true)} />
+            </Box>
+            <Box id="call-report-endorsement" sx={{ scrollMarginTop: 96 }}>
+              <EndorsementDeclarationCard />
+            </Box>
 
-          {callReport.callReportApprovalStatus === 'approved' ? (
-            <Stack spacing={1.5}>
-              <Stack direction="row" spacing={1.25} alignItems="center">
-                <Iconify icon="solar:check-circle-bold-duotone" width={20} sx={{ color: '#0C8A4F' }} />
-                <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#14172A' }}>
-                  Approved by {callReport.callReportApprovedBy || 'the approver'}.
-                </Typography>
-              </Stack>
-              <Button
-                onClick={handleContinueToRequirementChecklist}
-                variant="contained"
-                startIcon={<Iconify icon="eva:arrow-ios-forward-fill" width={18} />}
-                sx={{ bgcolor: '#12B76A', borderRadius: '10px', px: 2.5, alignSelf: 'flex-start', '&:hover': { bgcolor: '#0C8A4F' } }}
-              >
-                Continue to Requirement Checklist
-              </Button>
-            </Stack>
-          ) : callReport.callReportApprovalStatus === 'pending-approval' ? (
-            <Stack direction="row" spacing={1.25} alignItems="center">
-              <Iconify icon="solar:clock-circle-bold-duotone" width={20} sx={{ color: '#B36A05' }} />
-              <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#14172A' }}>
-                Submitted for approval — waiting on the Call Report Approver.
-              </Typography>
-            </Stack>
-          ) : (
-            <Stack direction="row" spacing={1.5} flexWrap="wrap" rowGap={1.5}>
-              <Button
-                onClick={handleSubmitForApproval}
-                disabled={!canProceed}
-                variant="contained"
-                startIcon={<Iconify icon="solar:check-circle-bold" width={18} />}
-                sx={{ bgcolor: '#12B76A', borderRadius: '10px', px: 2.5, '&:hover': { bgcolor: '#0C8A4F' } }}
-              >
-                Submit for Approval
-              </Button>
-              <Button
-                onClick={() => setDisapproveDialogOpen(true)}
-                variant="outlined"
-                startIcon={<Iconify icon="solar:close-circle-bold" width={18} />}
-                sx={{
-                  color: '#5A6273',
-                  borderColor: '#C7CCDA',
-                  borderRadius: '10px',
-                  px: 2.5,
-                  '&:hover': { color: '#1C2A6E', borderColor: '#1C2A6E', bgcolor: '#F5F7FF' },
-                }}
-              >
-                Sales Reject
-              </Button>
-            </Stack>
-          )}
-        </Box>
+            <Box id="call-report-decision" sx={{ ...cardSx, scrollMarginTop: 96 }}>
+              <CallReportCardHeading
+                title="Proceed application?"
+                subtitle={
+                  callReport.callReportApprovalStatus === 'approved'
+                    ? 'This call report has been approved.'
+                    : callReport.callReportApprovalStatus === 'pending-approval'
+                      ? 'This call report is awaiting a decision from the Call Report Approver.'
+                      : canProceed
+                        ? 'Submit the call report for approval, or sales reject this application.'
+                        : 'Complete Interaction Type, Identity Status, and Call Disposition before submitting.'
+                }
+              />
+
+              {callReport.callReportApprovalStatus === 'approved' ? (
+                <Stack spacing={1.5}>
+                  <Stack direction="row" spacing={1.25} alignItems="center">
+                    <Iconify icon="solar:check-circle-bold-duotone" width={20} sx={{ color: '#0C8A4F' }} />
+                    <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#14172A' }}>
+                      Approved by {callReport.callReportApprovedBy || 'the approver'}.
+                    </Typography>
+                  </Stack>
+                  <Button
+                    onClick={handleContinueToRequirementChecklist}
+                    variant="contained"
+                    startIcon={<Iconify icon="eva:arrow-ios-forward-fill" width={18} />}
+                    sx={{ bgcolor: '#12B76A', borderRadius: '10px', px: 2.5, alignSelf: 'flex-start', '&:hover': { bgcolor: '#0C8A4F' } }}
+                  >
+                    Continue to Requirement Checklist
+                  </Button>
+                </Stack>
+              ) : callReport.callReportApprovalStatus === 'pending-approval' ? (
+                <Stack direction="row" spacing={1.25} alignItems="center">
+                  <Iconify icon="solar:clock-circle-bold-duotone" width={20} sx={{ color: '#B36A05' }} />
+                  <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#14172A' }}>
+                    Submitted for approval — waiting on the Call Report Approver.
+                  </Typography>
+                </Stack>
+              ) : (
+                <Stack direction="row" spacing={1.5} flexWrap="wrap" rowGap={1.5}>
+                  <Button
+                    onClick={handleSubmitForApproval}
+                    disabled={!canProceed}
+                    variant="contained"
+                    startIcon={<Iconify icon="solar:check-circle-bold" width={18} />}
+                    sx={{ bgcolor: '#12B76A', borderRadius: '10px', px: 2.5, '&:hover': { bgcolor: '#0C8A4F' } }}
+                  >
+                    Submit for Approval
+                  </Button>
+                  <Button
+                    onClick={() => setDisapproveDialogOpen(true)}
+                    variant="outlined"
+                    startIcon={<Iconify icon="solar:close-circle-bold" width={18} />}
+                    sx={{
+                      color: '#5A6273',
+                      borderColor: '#C7CCDA',
+                      borderRadius: '10px',
+                      px: 2.5,
+                      '&:hover': { color: '#1C2A6E', borderColor: '#1C2A6E', bgcolor: '#F5F7FF' },
+                    }}
+                  >
+                    Sales Reject
+                  </Button>
+                </Stack>
+              )}
+            </Box>
+          </Stack>
+        </Stack>
       </Stack>
 
       <ConfirmDialog
