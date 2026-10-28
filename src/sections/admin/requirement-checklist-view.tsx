@@ -29,6 +29,7 @@ import {
   adminPageSx,
   adminCardSx,
   StatusBadge,
+  adminTypographySx,
   AI_REVIEW_RISK_STYLES,
   outlinedNavyButtonSx,
   ADMIN_CARD_STACK_SPACING,
@@ -902,10 +903,10 @@ export function RequirementChecklistView() {
                     <Iconify icon="solar:checklist-minimalistic-bold-duotone" width={21} sx={{ color: '#1C2A6E' }} />
                   </Box>
                   <Box>
-                    <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }}>
+                    <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
                       Requirement Checklist
                     </Typography>
-                    <Typography sx={{ fontSize: 12.5, color: '#8891A6', mt: 0.25 }}>
+                    <Typography sx={adminTypographySx.denseSubtitle}>
                       Track required documents and officer acceptance.
                     </Typography>
                   </Box>
@@ -927,7 +928,7 @@ export function RequirementChecklistView() {
                 </Button>
               </Stack>
 
-              <Box sx={{ mt: 3, p: 2.25, borderRadius: '13px', bgcolor: '#F9FAFC', border: '1px solid #EEF0F5' }}>
+              <Box sx={{ mt: 2, p: 1.75, borderRadius: '13px', bgcolor: '#F9FAFC', border: '1px solid #EEF0F5' }}>
                 <Stack direction="row" alignItems="flex-end" justifyContent="space-between" spacing={2}>
                   <Box>
                     <Stack direction="row" alignItems="baseline" spacing={0.75}>
@@ -965,7 +966,7 @@ export function RequirementChecklistView() {
                 direction="row"
                 alignItems="flex-start"
                 spacing={1.25}
-                sx={{ mt: 2, p: 1.5, borderRadius: '10px', bgcolor: '#F5F7FF' }}
+                sx={{ mt: 1.5, p: 1.25, borderRadius: '10px', bgcolor: '#F5F7FF' }}
               >
                 <Iconify icon="solar:info-circle-bold-duotone" width={18} sx={{ color: '#1C2A6E', flexShrink: 0, mt: 0.1 }} />
                 <Typography sx={{ fontSize: 12.5, color: '#5A6273', lineHeight: 1.55 }}>
@@ -982,7 +983,7 @@ export function RequirementChecklistView() {
                   alignItems="center"
                   spacing={1}
                   sx={{
-                    mt: 1.5,
+                    mt: 1.25,
                     px: 0.5,
                     width: '100%',
                     justifyContent: 'flex-start',
@@ -1014,6 +1015,8 @@ export function RequirementChecklistView() {
             >
               <CollapsibleSection
                 title={REQUIREMENT_TAB_LABELS.creditInvestigation}
+                titleFontWeight={800}
+                bodySx={{ pt: 2 }}
                 expanded={!creditInvestigationCollapsed}
                 onToggle={() => setCreditInvestigationCollapsed((prev) => !prev)}
                 badge={
@@ -1094,6 +1097,8 @@ export function RequirementChecklistView() {
             >
               <CollapsibleSection
                 title="Appraisal"
+                titleFontWeight={800}
+                bodySx={{ pt: 2 }}
                 expanded={!appraisalCollapsed}
                 onToggle={() => setAppraisalCollapsed((prev) => !prev)}
                 badge={
@@ -1430,6 +1435,8 @@ export function RequirementChecklistView() {
             >
               <CollapsibleSection
                 title={REQUIREMENT_TAB_LABELS.financialEvaluation}
+                titleFontWeight={800}
+                bodySx={{ pt: 2 }}
                 expanded={!financialEvaluationCollapsed}
                 onToggle={() => setFinancialEvaluationCollapsed((prev) => !prev)}
                 badge={
@@ -1501,6 +1508,9 @@ export function RequirementChecklistView() {
               }}
             >
               <AiReviewCard
+                sx={adminCardSx}
+                density="compact"
+                title="AI Review, Summary & Recommendation"
                 subtitle="Automatically checks each uploaded document for completeness, validity and consistency with the application."
                 expanded={aiReviewExpanded}
                 onToggle={() => setAiReviewExpanded((prev) => !prev)}
@@ -1517,16 +1527,16 @@ export function RequirementChecklistView() {
                 sectionRefs.current.set(SECTION_IDS.decision, el);
               }}
             >
-              <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 0.5 }}>
+              <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
                 Ready to endorse?
               </Typography>
-              <Typography sx={{ fontSize: 13.5, color: '#8891A6', mb: 2.5 }}>
+              <Typography sx={adminTypographySx.denseSubtitle}>
                 {allRequiredReceived
                   ? 'All required documents are on file — ready to endorse to the next step.'
                   : `Clear the ${totalRequiredCount - receivedRequiredCount} outstanding item(s) above, then endorse this application to the next step.`}
               </Typography>
 
-              <Stack direction="row" spacing={1.5} flexWrap="wrap" rowGap={1.5}>
+              <Stack direction="row" spacing={1.5} flexWrap="wrap" rowGap={1.5} sx={{ mt: 2 }}>
                 <Button
                   onClick={handleEndorse}
                   disabled={!allRequiredReceived}

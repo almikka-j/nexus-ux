@@ -521,3 +521,70 @@ test('jumping expands a collapsed document section before scrolling to it', () =
   frames.splice(0).forEach((frame) => frame());
   assert.deepEqual(scrolled, ['requirement-appraisal', 'requirement-ai-review', 'requirement-overview']);
 });
+
+// ----------------------------------------------------------------------
+// Card heading hierarchy.
+
+function assertCompactHeading(tree, titleText, subtitleStart) {
+  const title = findText(tree, titleText);
+  assert.equal(title.props.sx.marker, 'card-title');
+  assert.equal(title.props.sx.fontSize, 16);
+  assert.equal(title.props.sx.fontWeight, 800);
+  assert.equal(title.props.sx.mb ?? 0, 0);
+  const subtitle = findAll(
+    tree,
+    (node) => node.type === 'Typography' && textContent(node).startsWith(subtitleStart)
+  )[0];
+  assert.equal(subtitle.props.sx.marker, 'dense-subtitle');
+  assert.equal(subtitle.props.sx.fontSize, 12);
+  assert.equal(subtitle.props.sx.mt ?? 0, 0);
+}
+
+test('Overview card uses the compact heading and 16px content offset', () => {
+  const { tree } = renderView({ kind: 'incomplete' });
+  assertCompactHeading(tree, 'Requirement Checklist', 'Track required documents');
+  const overview = findAll(tree, (node) => node.props?.id === 'requirement-overview')[0];
+  const progressPanel = findAll(
+    overview,
+    (node) => node.type === 'Box' && node.props.sx?.bgcolor === '#F9FAFC'
+  )[0];
+  assert.equal(progressPanel.props.sx.mt, 2);
+  assert.equal(progressPanel.props.sx.p, 1.75);
+  assert.ok(findButton(overview, 'Request Documents'));
+});
+
+test('document sections use 800-weight titles and a 16px body offset', () => {
+  const { tree } = renderView({ kind: 'incomplete' });
+  const sections = findAll(tree, (node) => node.type === 'CollapsibleSection');
+  assert.deepEqual(
+    sections.map((node) => node.props.title),
+    ['Credit Investigation', 'Appraisal', 'Financial Evaluation']
+  );
+  for (const section of sections) {
+    assert.equal(section.props.titleFontWeight, 800);
+    assert.equal(section.props.bodySx.pt, 2);
+  }
+});
+
+test('AI Review renders in compact density with the shared card shell', () => {
+  const { tree } = renderView({ kind: 'incomplete' });
+  const aiReview = findAll(tree, (node) => node.type === 'AiReviewCard')[0];
+  assert.equal(aiReview.props.sx.marker, 'compact-card');
+  assert.equal(aiReview.props.density, 'compact');
+  assert.equal(aiReview.props.title, 'AI Review, Summary & Recommendation');
+  assert.equal(aiReview.props.expanded, true);
+  assert.equal(typeof aiReview.props.onToggle, 'function');
+  assert.ok(aiReview.props.summary);
+  assert.ok(aiReview.props.recommendation);
+});
+
+test('Decision card uses the compact heading and a 16px gap before actions', () => {
+  const { tree } = renderView({ kind: 'incomplete' });
+  assertCompactHeading(tree, 'Ready to endorse?', 'Clear the ');
+  const decision = findAll(tree, (node) => node.props?.id === 'requirement-decision')[0];
+  const actions = findAll(
+    decision,
+    (node) => node.type === 'Stack' && findAll(node, (child) => child.type === 'Button').length === 2
+  )[0];
+  assert.equal(actions.props.sx.mt, 2);
+});
