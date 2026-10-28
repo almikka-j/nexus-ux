@@ -14,6 +14,16 @@
 > behavior this doc used to cover), and `docs/225-admin-design-system.md`
 > (the admin design system — the Approve/Decline confirms follow §6).
 
+> **Layout update (2026-10-28):**
+> - **Header card:** an `AdminFactChipRow` with Interaction Type ·
+>   Identity Status · Call Disposition · Requested By (assigned officer) ·
+>   Submitted On. It replaces the lone "Submitted on" box. The applicant
+>   name and contact line use `cardTitle` / `denseSubtitle`.
+> - **Decision:** now a titled **"Your Decision"** `AdminDecisionCard`
+>   (Approve Call Report / Decline, with the same Sales Reject reason flow).
+>   Once decided, it shows the approved / not-submitted message.
+> - **Back link:** reads "Back to Report Approvals".
+
 ## What this is
 
 **Call Report Approval's detail page**

@@ -24,11 +24,19 @@ import {
   type SemanticTone,
   adminTypographySx,
   adminPageSx,
+  AdminFactChip,
+  AdminFactChipRow,
+  AdminDecisionCard,
 } from 'src/components/admin-ui';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import { CallReportResultContent } from './call-report/call-report-result-modal';
+import {
+  IDENTITY_STATUS_OPTIONS,
+  CALL_DISPOSITION_OPTIONS,
+  INTERACTION_TYPE_OPTIONS,
+} from './call-report/call-report-types';
 import { SALES_REJECT_REASONS, buildDecisionReason } from './call-report/call-report-decline';
 
 import type { CallReportApprovalStatus } from 'src/auth/admin-context';
@@ -60,11 +68,17 @@ const CALL_REPORT_STATUS_COPY: Record<CallReportApprovalStatus, { label: string;
   approved: { label: 'Approved', tone: 'success' },
 };
 
+// Option value → its display label ("—" when unset).
+function optionLabel(options: { value: string; label: string }[], value: string) {
+  return options.find((option) => option.value === value)?.label ?? '—';
+}
+
 export function CallReportApprovalBundleView() {
   const router = useRouter();
-  const { signUpData } = useRegistration();
+  const { signUpData, application } = useRegistration();
   const { review, setCallReport } = useAdmin();
-  const { callReportApprovalStatus, callReportSubmittedAt } = review.callReport;
+  const { callReport } = review;
+  const { callReportApprovalStatus, callReportSubmittedAt } = callReport;
 
   const [declineOpen, setDeclineOpen] = useState(false);
   const [reasonCategory, setReasonCategory] = useState('');
@@ -83,7 +97,7 @@ export function CallReportApprovalBundleView() {
             This request isn&apos;t in your current session.
           </Typography>
           <Button component={RouterLink} href={paths.admin.reportApprovals} variant="outlined">
-            Back to Call Report Approvals
+            Back to Report Approvals
           </Button>
         </Box>
       </Container>
@@ -136,11 +150,11 @@ export function CallReportApprovalBundleView() {
             startIcon={<Iconify icon="eva:arrow-ios-back-fill" width={18} />}
             sx={{ color: '#5A6273', fontWeight: 600, fontSize: 13, px: 0.5 }}
           >
-            Back to Call Report Approvals
+            Back to Report Approvals
           </Button>
         </Box>
 
-        <Box sx={{ ...adminCardSx, p: { xs: 2.5, md: 3 } }}>
+        <Box sx={adminCardSx}>
           <Stack
             direction={{ xs: 'column', sm: 'row' }}
             alignItems={{ xs: 'flex-start', sm: 'center' }}
@@ -163,10 +177,10 @@ export function CallReportApprovalBundleView() {
                 <Iconify icon="solar:document-text-bold-duotone" width={20} sx={{ color: '#1C2A6E' }} />
               </Box>
               <Box>
-                <Typography sx={{ fontSize: 15, fontWeight: 800, color: '#14172A' }}>
+                <Typography sx={adminTypographySx.cardTitle}>
                   {applicantName}
                 </Typography>
-                <Typography sx={{ fontSize: 13, color: '#8891A6', mt: 0.25 }}>
+                <Typography sx={adminTypographySx.denseSubtitle}>
                   App No. {getLoanNumber(signUpData.email)} · {signUpData.email}
                 </Typography>
               </Box>
@@ -174,21 +188,15 @@ export function CallReportApprovalBundleView() {
             <StatusBadge tone={copy.tone} label={copy.label} />
           </Stack>
 
-          <Stack
-            direction="row"
-            flexWrap="wrap"
-            sx={{
-              mt: 2.5,
-              border: '1px solid #EEF0F5',
-              borderRadius: '12px',
-              bgcolor: '#FAFBFD',
-              p: 1.75,
-            }}
-          >
-            <Typography sx={{ fontSize: 13, color: '#5A6273' }}>
-              Submitted on {submittedOnLabel}
-            </Typography>
-          </Stack>
+          <Box sx={{ mt: 2 }}>
+            <AdminFactChipRow>
+              <AdminFactChip label="Interaction Type" value={optionLabel(INTERACTION_TYPE_OPTIONS, callReport.interactionType)} />
+              <AdminFactChip label="Identity Status" value={optionLabel(IDENTITY_STATUS_OPTIONS, callReport.identityStatus)} />
+              <AdminFactChip label="Call Disposition" value={optionLabel(CALL_DISPOSITION_OPTIONS, callReport.callDisposition)} />
+              <AdminFactChip label="Requested By" value={application.assignedOfficer ?? '—'} />
+              <AdminFactChip label="Submitted On" value={submittedOnLabel} />
+            </AdminFactChipRow>
+          </Box>
         </Box>
 
         <Box sx={{ ...adminCardSx }}>
@@ -202,52 +210,36 @@ export function CallReportApprovalBundleView() {
           <CallReportResultContent />
         </Box>
 
-        <Box sx={{ ...adminCardSx }}>
-          {isPending && !justApproved ? (
-            <Stack spacing={1.25}>
-              <Typography sx={{ fontSize: 12.5, color: '#5A6273' }}>
-                This call report is waiting on your decision before Requirement Checklist unlocks.
-              </Typography>
-              <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap sx={{ mt: 0.75 }}>
-                <Button
-                  onClick={handleApprove}
-                  variant="contained"
-                  startIcon={<Iconify icon="solar:check-circle-bold" width={18} />}
-                  sx={{ bgcolor: '#1C2A6E', borderRadius: '10px', px: 2.5, '&:hover': { bgcolor: '#14205A' } }}
-                >
-                  Approve Call Report
-                </Button>
-                <Button
-                  onClick={() => setDeclineOpen(true)}
-                  variant="outlined"
-                  startIcon={<Iconify icon="solar:close-circle-bold" width={18} />}
-                  sx={{ color: '#B32C22', borderColor: '#F3C4BE', borderRadius: '10px', px: 2.5, '&:hover': { borderColor: '#B32C22', bgcolor: 'rgba(179,44,34,0.04)' } }}
-                >
-                  Decline
-                </Button>
-              </Stack>
-            </Stack>
-          ) : (
-            <Stack direction="row" spacing={1.25} alignItems="center">
-              <Iconify
-                icon={
-                  callReportApprovalStatus === 'approved' && justApproved
-                    ? 'solar:check-circle-bold-duotone'
-                    : 'solar:info-circle-bold-duotone'
-                }
-                width={20}
-                sx={{ color: callReportApprovalStatus === 'approved' ? '#0C8A4F' : '#8891A6' }}
-              />
-              <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#14172A' }}>
-                {callReportApprovalStatus === 'approved'
-                  ? justApproved
-                    ? `Approved the call report for ${applicantName}.`
-                    : `You already approved the call report for ${applicantName}.`
-                  : `No call report has been submitted for ${applicantName} yet.`}
-              </Typography>
-            </Stack>
-          )}
-        </Box>
+        <AdminDecisionCard
+          title="Your Decision"
+          subtitle="This call report is waiting on your decision before Requirement Checklist unlocks."
+          primary={
+            isPending && !justApproved
+              ? { label: 'Approve Call Report', tone: 'primary', onClick: handleApprove }
+              : undefined
+          }
+          secondary={
+            isPending && !justApproved
+              ? { label: 'Decline', tone: 'destructive', onClick: () => setDeclineOpen(true) }
+              : undefined
+          }
+          resolved={
+            isPending && !justApproved
+              ? undefined
+              : callReportApprovalStatus === 'approved'
+                ? {
+                    tone: 'success',
+                    message: justApproved
+                      ? `Approved the call report for ${applicantName}.`
+                      : `You already approved the call report for ${applicantName}.`,
+                  }
+                : {
+                    tone: 'neutral',
+                    icon: 'solar:info-circle-bold-duotone',
+                    message: `No call report has been submitted for ${applicantName} yet.`,
+                  }
+          }
+        />
       </Stack>
 
       <ConfirmDialog
