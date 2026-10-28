@@ -546,14 +546,23 @@ its own.
 - **Shared sample/decline modules.** `sample-call-report.ts` and
   `call-report-decline.ts` are reused verbatim by the Call Report Approval
   screen so both call sites seed and reject identically.
+- **Preview & Submit (2026-10-28).** The "View Call Report Result" row
+  moved out of the AI Validation card (`SystemValidationCard` no longer
+  takes `onViewResult`) into its own `AdminPreviewCard`: "View the full
+  call report generated from everything above." with the button "Preview
+  Call Report". It sits directly above the "Proceed application?"
+  decision, which is now an `AdminDecisionCard` with the same three
+  states and actions. Both are in one anchor, `#call-report-preview-submit`,
+  and the side nav's last entry is **"Preview & Submit"** (was "Proceed
+  Application"), matching Credit Scoring.
 
 ## Verification checklist
 
 After changing Call Report:
 
 1. Confirm all 8 cards still render in order, with `ApplicationDetailsCard`
-   first and **View Call Report Result** + **Proceed application?** after
-   them.
+   first and the **Preview & Submit** pair (Preview Call Report card +
+   Proceed application? decision) after them.
 2. Confirm every enum field added/changed has a matching option list in
    `call-report-types.tsx` and an initial value in `admin-context.tsx`'s
    `createInitialReview()`.
