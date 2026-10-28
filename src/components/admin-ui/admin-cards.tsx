@@ -126,7 +126,7 @@ export function AdminDecisionCard({
   subtitle: ReactNode;
   primary?: AdminDecisionAction;
   secondary?: AdminDecisionAction;
-  resolved?: { tone: SemanticTone; message: ReactNode };
+  resolved?: { tone: SemanticTone; message: ReactNode; icon?: string };
   notice?: ReactNode;
 }) {
   return (
@@ -137,7 +137,10 @@ export function AdminDecisionCard({
       {resolved ? (
         <Stack direction="row" spacing={1.25} alignItems="center" sx={{ mt: 2 }}>
           <Iconify
-            icon={resolved.tone === 'error' ? 'solar:close-circle-bold-duotone' : 'solar:check-circle-bold-duotone'}
+            icon={
+              resolved.icon ??
+              (resolved.tone === 'error' ? 'solar:close-circle-bold-duotone' : 'solar:check-circle-bold-duotone')
+            }
             width={20}
             sx={{ color: TONE_COLORS[resolved.tone].text, flexShrink: 0 }}
           />

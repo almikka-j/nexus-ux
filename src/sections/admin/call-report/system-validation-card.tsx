@@ -3,7 +3,6 @@
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
-import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
 
 import { useAdmin } from 'src/auth/admin-context';
@@ -30,7 +29,7 @@ import {
 // silently on every render.
 // ----------------------------------------------------------------------
 
-export function SystemValidationCard({ onViewResult }: { onViewResult: () => void }) {
+export function SystemValidationCard() {
   const { review, setCallReport } = useAdmin();
   const { callReport } = review;
   const { signUpData } = useRegistration();
@@ -135,29 +134,6 @@ export function SystemValidationCard({ onViewResult }: { onViewResult: () => voi
           </Typography>
         </Stack>
 
-        <Divider sx={{ borderColor: '#EEF0F5' }} />
-
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          alignItems={{ xs: 'stretch', sm: 'center' }}
-          justifyContent="space-between"
-          spacing={1.5}
-        >
-          <Stack direction="row" spacing={1} alignItems="center">
-            <Iconify icon="solar:document-text-bold-duotone" width={18} sx={{ color: '#5A6273' }} />
-            <Typography sx={{ fontSize: 13, color: '#5A6273' }}>
-              View the full formatted report generated from everything entered above.
-            </Typography>
-          </Stack>
-          <Button
-            onClick={onViewResult}
-            variant="outlined"
-            startIcon={<Iconify icon="solar:document-text-bold-duotone" width={18} />}
-            sx={{ ...outlinedNavyButtonSx, px: 2, flexShrink: 0 }}
-          >
-            View Call Report Result
-          </Button>
-        </Stack>
       </Stack>
     </Box>
   );

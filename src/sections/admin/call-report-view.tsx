@@ -9,18 +9,18 @@ import Button from '@mui/material/Button';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import Container from '@mui/material/Container';
-import Typography from '@mui/material/Typography';
 
 import { paths } from 'src/routes/paths';
 
 import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 
-import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog';
 import {
   adminPageSx,
   ADMIN_CARD_STACK_SPACING,
+  AdminPreviewCard,
+  AdminDecisionCard,
 } from 'src/components/admin-ui';
 
 import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
@@ -37,7 +37,6 @@ import { RiskDispositionCard } from './call-report/risk-disposition-card';
 import { SystemValidationCard } from './call-report/system-validation-card';
 import { EndorsementDeclarationCard } from './call-report/endorsement-declaration-card';
 import { CallReportSectionNav } from './call-report/call-report-section-nav';
-import { cardSx, CallReportCardHeading } from './call-report/call-report-types';
 import { SALES_REJECT_REASONS, buildDecisionReason } from './call-report/call-report-decline';
 import { buildSampleCallReportFields } from './call-report/sample-call-report';
 
@@ -287,78 +286,58 @@ export function CallReportView() {
               <RiskDispositionCard />
             </Box>
             <Box id="call-report-system-validation" sx={{ scrollMarginTop: 96 }}>
-              <SystemValidationCard onViewResult={() => setCallReportResultModalOpen(true)} />
+              <SystemValidationCard />
             </Box>
             <Box id="call-report-endorsement" sx={{ scrollMarginTop: 96 }}>
               <EndorsementDeclarationCard />
             </Box>
 
-            <Box id="call-report-decision" sx={{ ...cardSx, scrollMarginTop: 96 }}>
-              <CallReportCardHeading
+            {/* Preview & Submit: the formatted report preview and the
+                decision, together under one side-nav entry. */}
+            <Stack id="call-report-preview-submit" spacing={ADMIN_CARD_STACK_SPACING} sx={{ scrollMarginTop: 96 }}>
+              <AdminPreviewCard
+                text="View the full call report generated from everything above."
+                buttonLabel="Preview Call Report"
+                onClick={() => setCallReportResultModalOpen(true)}
+              />
+              <AdminDecisionCard
                 title="Proceed application?"
                 subtitle={
                   callReport.callReportApprovalStatus === 'approved'
-                    ? 'This call report has been approved.'
+                    ? `Approved by ${callReport.callReportApprovedBy || 'the approver'}.`
                     : callReport.callReportApprovalStatus === 'pending-approval'
                       ? 'This call report is awaiting a decision from the Call Report Approver.'
                       : canProceed
                         ? 'Submit the call report for approval, or sales reject this application.'
                         : 'Complete Interaction Type, Identity Status, and Call Disposition before submitting.'
                 }
+                primary={
+                  callReport.callReportApprovalStatus === 'approved'
+                    ? {
+                        label: 'Continue to Requirement Checklist',
+                        icon: 'eva:arrow-ios-forward-fill',
+                        onClick: handleContinueToRequirementChecklist,
+                      }
+                    : callReport.callReportApprovalStatus === 'pending-approval'
+                      ? undefined
+                      : { label: 'Submit for Approval', onClick: handleSubmitForApproval, disabled: !canProceed }
+                }
+                secondary={
+                  callReport.callReportApprovalStatus === 'not-submitted'
+                    ? { label: 'Sales Reject', onClick: () => setDisapproveDialogOpen(true) }
+                    : undefined
+                }
+                resolved={
+                  callReport.callReportApprovalStatus === 'pending-approval'
+                    ? {
+                        tone: 'warning',
+                        icon: 'solar:clock-circle-bold-duotone',
+                        message: 'Submitted for approval — waiting on the Call Report Approver.',
+                      }
+                    : undefined
+                }
               />
-
-              {callReport.callReportApprovalStatus === 'approved' ? (
-                <Stack spacing={1.5}>
-                  <Stack direction="row" spacing={1.25} alignItems="center">
-                    <Iconify icon="solar:check-circle-bold-duotone" width={20} sx={{ color: '#0C8A4F' }} />
-                    <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#14172A' }}>
-                      Approved by {callReport.callReportApprovedBy || 'the approver'}.
-                    </Typography>
-                  </Stack>
-                  <Button
-                    onClick={handleContinueToRequirementChecklist}
-                    variant="contained"
-                    startIcon={<Iconify icon="eva:arrow-ios-forward-fill" width={18} />}
-                    sx={{ bgcolor: '#12B76A', borderRadius: '10px', px: 2.5, alignSelf: 'flex-start', '&:hover': { bgcolor: '#0C8A4F' } }}
-                  >
-                    Continue to Requirement Checklist
-                  </Button>
-                </Stack>
-              ) : callReport.callReportApprovalStatus === 'pending-approval' ? (
-                <Stack direction="row" spacing={1.25} alignItems="center">
-                  <Iconify icon="solar:clock-circle-bold-duotone" width={20} sx={{ color: '#B36A05' }} />
-                  <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#14172A' }}>
-                    Submitted for approval — waiting on the Call Report Approver.
-                  </Typography>
-                </Stack>
-              ) : (
-                <Stack direction="row" spacing={1.5} flexWrap="wrap" rowGap={1.5}>
-                  <Button
-                    onClick={handleSubmitForApproval}
-                    disabled={!canProceed}
-                    variant="contained"
-                    startIcon={<Iconify icon="solar:check-circle-bold" width={18} />}
-                    sx={{ bgcolor: '#12B76A', borderRadius: '10px', px: 2.5, '&:hover': { bgcolor: '#0C8A4F' } }}
-                  >
-                    Submit for Approval
-                  </Button>
-                  <Button
-                    onClick={() => setDisapproveDialogOpen(true)}
-                    variant="outlined"
-                    startIcon={<Iconify icon="solar:close-circle-bold" width={18} />}
-                    sx={{
-                      color: '#5A6273',
-                      borderColor: '#C7CCDA',
-                      borderRadius: '10px',
-                      px: 2.5,
-                      '&:hover': { color: '#1C2A6E', borderColor: '#1C2A6E', bgcolor: '#F5F7FF' },
-                    }}
-                  >
-                    Sales Reject
-                  </Button>
-                </Stack>
-              )}
-            </Box>
+            </Stack>
           </Stack>
         </Stack>
       </Stack>

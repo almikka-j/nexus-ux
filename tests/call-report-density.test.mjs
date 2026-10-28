@@ -77,6 +77,8 @@ function renderCallReportView() {
     'src/components/iconify': { Iconify: 'Iconify' },
     'src/components/custom-dialog': { ConfirmDialog: 'ConfirmDialog' },
     'src/components/admin-ui': {
+      AdminPreviewCard: 'AdminPreviewCard',
+      AdminDecisionCard: 'AdminDecisionCard',
       adminPageSx: { marker: 'compact-page' },
       adminTypographySx: {
         cardTitle: { marker: 'card-title', fontSize: 16, fontWeight: 800 },
@@ -185,14 +187,10 @@ test('Call Report page uses the compact shell and heading rhythm end to end', ()
   const reviewHeader = findAll(tree, (node) => node.type === 'ApplicationReviewHeader')[0];
   assert.equal(reviewHeader.props.hideApplicationCard, true);
 
-  const decisionHeading = findAll(
-    tree,
-    (node) =>
-      node.type === 'Typography' &&
-      node.props.children === 'Proceed application?'
-  )[0];
-  assert.equal(decisionHeading.props.sx.fontWeight, 800);
-  assert.equal(decisionHeading.props.sx.mb, 0);
+  // The decision heading comes from the shared AdminDecisionCard (cardTitle
+  // 16/800, no gap — guarded in tests/admin-cards.test.mjs).
+  const decision = findAll(tree, (node) => node.type === 'AdminDecisionCard')[0];
+  assert.equal(decision.props.title, 'Proceed application?');
 });
 
 test('Call Report page mirrors the Credit Scoring side-section layout', () => {
@@ -230,6 +228,22 @@ test('Call Report page mirrors the Credit Scoring side-section layout', () => {
     'call-report-risk-disposition',
     'call-report-system-validation',
     'call-report-endorsement',
-    'call-report-decision',
+    'call-report-preview-submit',
   ]);
+});
+
+test('Call Report preview is its own card above the decision', () => {
+  const tree = renderCallReportView();
+  const anchor = findAll(tree, (node) => node.props?.id === 'call-report-preview-submit')[0];
+  const [preview, decision] = [anchor.props.children].flat().filter(Boolean);
+  assert.equal(preview.type, 'AdminPreviewCard');
+  assert.equal(preview.props.buttonLabel, 'Preview Call Report');
+  assert.equal(decision.type, 'AdminDecisionCard');
+  assert.equal(decision.props.title, 'Proceed application?');
+  assert.equal(anchor.props.sx.scrollMarginTop, 96);
+  const validation = findAll(tree, (node) => node.type === 'SystemValidationCard')[0];
+  assert.equal(validation.props.onViewResult, undefined);
+  const nav = readFileSync(new URL('../src/sections/admin/call-report/call-report-section-nav.tsx', import.meta.url), 'utf8');
+  assert.match(nav, /\{ id: 'call-report-preview-submit', label: 'Preview & Submit' \}/);
+  assert.doesNotMatch(nav, /Proceed Application/);
 });

@@ -16,7 +16,7 @@ const SECTION_ITEMS = [
   { id: 'call-report-risk-disposition', label: 'Risk & Disposition' },
   { id: 'call-report-system-validation', label: 'AI Validation' },
   { id: 'call-report-endorsement', label: 'Endorsement' },
-  { id: 'call-report-decision', label: 'Proceed Application' },
+  { id: 'call-report-preview-submit', label: 'Preview & Submit' },
 ] as const;
 
 export function CallReportSectionNav() {
