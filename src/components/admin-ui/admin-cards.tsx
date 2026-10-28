@@ -334,3 +334,38 @@ export function AdminApprovalHeaderCard({
     </Box>
   );
 }
+
+/** Prepared By / Noted By sign-off cells at the foot of a report form. */
+export function AdminSignOff({
+  entries,
+}: {
+  entries: { label: string; name: string; meta?: string; pending?: boolean }[];
+}) {
+  return (
+    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
+      {entries.map((entry) => (
+        <Box
+          key={entry.label}
+          sx={{ flex: 1, minWidth: 0, p: 1.75, borderRadius: '12px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}
+        >
+          <Typography
+            sx={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#9AA2B4' }}
+          >
+            {entry.label}
+          </Typography>
+          <Typography
+            sx={{
+              mt: 0.5,
+              fontSize: 13,
+              fontWeight: entry.pending ? 600 : 700,
+              color: entry.pending ? '#98A1B3' : '#14172A',
+            }}
+          >
+            {entry.pending ? 'Pending review' : entry.name}
+          </Typography>
+          {entry.meta && <Typography sx={{ fontSize: 12, color: '#8891A6' }}>{entry.meta}</Typography>}
+        </Box>
+      ))}
+    </Stack>
+  );
+}

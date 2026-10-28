@@ -6,10 +6,11 @@
 // every report figure is recomputed from the raw string state on render,
 // same convention as cash-flow-statement.ts.
 //
-// Several legacy ratios have no source field in this build (inventory /
-// receivable / payable balances, depreciation). Those are approximated or
-// returned as 0 and flagged inline — the legacy screens also show 0 for
-// them.
+// The Balance Sheet is the fixed-row model (financial-statement-model.ts),
+// so the quick ratio and receivable / inventory / payable days read their
+// own rows (Inventory, Account Receivable - Trade, Accounts Payable -
+// Trade) on a 360-day basis — standard formulas, not yet confirmed as
+// HHC/PGFC credit policy (docs/120-financial-evaluation.md).
 // ----------------------------------------------------------------------
 
 import type {
@@ -20,6 +21,8 @@ import type {
   FinancialStatementPeriod,
 } from 'src/auth/admin-context';
 import { FINANCIAL_PERIODS } from 'src/auth/admin-context';
+
+import { sumBalanceSheetCategory } from './financial-statement-model';
 
 export function parseNum(raw: string | undefined | null): number {
   const n = Number(String(raw ?? '').replace(/,/g, ''));
@@ -67,8 +70,10 @@ export function computeIncomeStatement(p: FinancialStatementPeriod): IncomeState
 
 export type BalanceSheetTotals = {
   totalCurrentAssets: number;
+  totalNonCurrentAssets: number;
   totalAssets: number;
   totalCurrentLiabilities: number;
+  totalNonCurrentLiabilities: number;
   totalLiabilities: number;
   totalEquity: number;
   totalLiabEquity: number;
@@ -76,27 +81,27 @@ export type BalanceSheetTotals = {
   tallyDelta: number;
 };
 
-/** Sum a Balance Sheet category's line-item values. */
-export function sumBalanceSheetLines(lines: { value: string }[]): number {
-  return lines.reduce((acc, line) => acc + parseNum(line.value), 0);
-}
-
 export function computeBalanceSheet(p: FinancialStatementPeriod): BalanceSheetTotals {
-  const totalCurrentAssets = sumBalanceSheetLines(p.currentAssets);
-  const totalAssets = totalCurrentAssets + sumBalanceSheetLines(p.nonCurrentAssets);
-  const totalCurrentLiabilities = sumBalanceSheetLines(p.currentLiabilities);
-  const totalLiabilities = totalCurrentLiabilities + sumBalanceSheetLines(p.nonCurrentLiabilities);
-  const totalEquity = sumBalanceSheetLines(p.equity);
+  const totalCurrentAssets = sumBalanceSheetCategory(p.balanceSheet, 'currentAssets');
+  const totalNonCurrentAssets = sumBalanceSheetCategory(p.balanceSheet, 'nonCurrentAssets');
+  const totalAssets = totalCurrentAssets + totalNonCurrentAssets;
+  const totalCurrentLiabilities = sumBalanceSheetCategory(p.balanceSheet, 'currentLiabilities');
+  const totalNonCurrentLiabilities = sumBalanceSheetCategory(p.balanceSheet, 'nonCurrentLiabilities');
+  const totalLiabilities = totalCurrentLiabilities + totalNonCurrentLiabilities;
+  const totalEquity = sumBalanceSheetCategory(p.balanceSheet, 'equity');
   const totalLiabEquity = totalLiabilities + totalEquity;
   const tallyDelta = totalAssets - totalLiabEquity;
   return {
     totalCurrentAssets,
+    totalNonCurrentAssets,
     totalAssets,
     totalCurrentLiabilities,
+    totalNonCurrentLiabilities,
     totalLiabilities,
     totalEquity,
     totalLiabEquity,
-    tallyMatched: tallyDelta === 0,
+    // Cent-level rounding noise never counts as a mismatch.
+    tallyMatched: Math.abs(tallyDelta) < 0.005,
     tallyDelta,
   };
 }
@@ -105,10 +110,10 @@ export type FinancialRatios = {
   netWorkingCapital: number;
   netWorth: number;
   currentRatio: number | null;
-  quickRatio: number | null; // approximated == currentRatio (no inventory field)
-  daysReceivable: number; // no receivable balance field → 0
-  daysInventory: number; // no inventory balance field → 0
-  daysPayable: number; // no payable balance field → 0
+  quickRatio: number | null; // (current assets − inventory) ÷ current liabilities
+  daysReceivable: number; // AR-Trade ÷ net sales × 360 (0 when no sales)
+  daysInventory: number; // inventory ÷ COGS × 360 (0 when no COGS)
+  daysPayable: number; // AP-Trade ÷ COGS × 360 (0 when no COGS)
   returnOnEquity: number | null;
   returnOnAssets: number | null;
   grossProfitMargin: number | null;
@@ -126,14 +131,17 @@ export function computeRatios(p: FinancialStatementPeriod): FinancialRatios {
   const bs = computeBalanceSheet(p);
   const currentRatio = safeDiv(bs.totalCurrentAssets, bs.totalCurrentLiabilities);
   const interestExpense = parseNum(p.interestExpense);
+  const cogs = parseNum(p.costOfGoodsSold);
+  const inventory = parseNum(p.balanceSheet.inventory);
+  const days = (balance: number, base: number) => (safeDiv(balance, base) ?? 0) * 360;
   return {
     netWorkingCapital: bs.totalCurrentAssets - bs.totalCurrentLiabilities,
     netWorth: bs.totalAssets - bs.totalLiabilities,
     currentRatio,
-    quickRatio: currentRatio,
-    daysReceivable: 0,
-    daysInventory: 0,
-    daysPayable: 0,
+    quickRatio: safeDiv(bs.totalCurrentAssets - inventory, bs.totalCurrentLiabilities),
+    daysReceivable: days(parseNum(p.balanceSheet.accountsReceivableTrade), inc.netSales),
+    daysInventory: days(inventory, cogs),
+    daysPayable: days(parseNum(p.balanceSheet.accountsPayableTrade), cogs),
     returnOnEquity: safeDiv(inc.netIncomeAfterTax, bs.totalEquity),
     returnOnAssets: safeDiv(inc.netIncomeAfterTax, bs.totalAssets),
     grossProfitMargin: safeDiv(inc.grossProfit, inc.netSales),

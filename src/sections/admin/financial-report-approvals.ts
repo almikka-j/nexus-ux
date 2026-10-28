@@ -87,13 +87,10 @@ export function isFinancialReportPartFilled(part: FinancialReportPart, review: F
   const periods = Object.values(
     part === 'financial-statement' ? review.financialStatement : review.financialHighlights
   ) as Record<string, unknown>[];
-  return periods.some((period) =>
-    Object.values(period).some((value) =>
-      Array.isArray(value)
-        ? value.some((line) => hasText((line as { value?: unknown }).value))
-        : hasText(value)
-    )
-  );
+  // Strings are inputs; the Balance Sheet is a nested record of row values.
+  const anyText = (value: unknown): boolean =>
+    value && typeof value === 'object' ? Object.values(value).some(anyText) : hasText(value);
+  return periods.some((period) => Object.values(period).some(anyText));
 }
 
 export type FinancialEndorsementGate = {

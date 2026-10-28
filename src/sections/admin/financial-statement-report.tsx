@@ -19,11 +19,16 @@ import {
   FINANCIAL_PERIODS,
   FINANCIAL_PERIOD_LABELS,
   type FinancialPeriod,
-  type BalanceSheetLine,
-  type BalanceSheetCategory,
 } from 'src/auth/admin-context';
 
 import { fCurrency } from 'src/utils/format-number';
+
+import {
+  BALANCE_SHEET_ROWS,
+  BALANCE_SHEET_CATEGORIES,
+  sumBalanceSheetCategory,
+  BALANCE_SHEET_CATEGORY_LABEL,
+} from './financial-statement-model';
 
 import { Iconify } from 'src/components/iconify';
 import { adminTypographySx } from 'src/components/admin-ui';
@@ -64,12 +69,15 @@ export function FinancialStatementReport({
   onClose,
   period,
   inline = false,
+  hideFacts = false,
 }: {
   open: boolean;
   onClose: () => void;
   period?: FinancialPeriod;
   /** Render the full report body without the dialog. */
   inline?: boolean;
+  /** Skip the Applicant / Amount / Product Line / AMD chips (the host already shows them). */
+  hideFacts?: boolean;
 }) {
   const { review } = useAdmin();
   const { signUpData, application } = useRegistration();
@@ -140,14 +148,14 @@ export function FinancialStatementReport({
   if (period) {
     const fs = statement[period];
     const inc = computeIncomeStatement(fs);
-    const balanceCategories: { key: BalanceSheetCategory; label: string; lines: BalanceSheetLine[] }[] = [
-      { key: 'currentAssets', label: 'Current Assets', lines: fs.currentAssets },
-      { key: 'nonCurrentAssets', label: 'Non-Current Asset', lines: fs.nonCurrentAssets },
-      { key: 'currentLiabilities', label: 'Current Liabilities', lines: fs.currentLiabilities },
-      { key: 'nonCurrentLiabilities', label: 'Non-Current Liabilities', lines: fs.nonCurrentLiabilities },
-      { key: 'equity', label: 'Equity', lines: fs.equity },
-    ];
-    const bsTotal = (lines: BalanceSheetLine[]) => lines.reduce((acc, l) => acc + parseNum(l.value), 0);
+    // Fixed Balance Sheet rows (financial-statement-model.ts); only rows
+    // with a value are listed, totals use the same signed sums as the form.
+    const balanceCategories = BALANCE_SHEET_CATEGORIES.map((key) => ({
+      key,
+      label: BALANCE_SHEET_CATEGORY_LABEL[key],
+      lines: BALANCE_SHEET_ROWS.filter((row) => row.category === key && fs.balanceSheet[row.key] !== ''),
+      total: sumBalanceSheetCategory(fs.balanceSheet, key),
+    }));
 
     return (
       <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm" scroll="paper">
@@ -199,13 +207,13 @@ export function FinancialStatementReport({
                   <Box key={cat.key} component="tbody" sx={{ display: 'contents' }}>
                     <SingleCategoryHeadingRow label={cat.label} />
                     {cat.lines.length === 0 ? (
-                      <SingleLineRow label="No line items recorded" value="—" />
+                      <SingleLineRow label="No figures recorded" value="—" />
                     ) : (
-                      cat.lines.map((line) => (
-                        <SingleLineRow key={line.id} label={line.label || '—'} value={money(parseNum(line.value))} />
+                      cat.lines.map((row) => (
+                        <SingleLineRow key={row.key} label={row.label} value={money(parseNum(fs.balanceSheet[row.key]))} />
                       ))
                     )}
-                    <SingleTotalRow label={`Total ${cat.label}`} value={money(bsTotal(cat.lines))} />
+                    <SingleTotalRow label={`Total ${cat.label}`} value={money(cat.total)} />
                   </Box>
                 ))}
               </SinglePeriodTable>
@@ -239,6 +247,7 @@ export function FinancialStatementReport({
   // the Report Approvals detail page and inside the dialog otherwise.
   const reportBody = (
     <>
+      {!hideFacts && (
       <Stack
         direction="row"
         flexWrap="wrap"
@@ -258,6 +267,7 @@ export function FinancialStatementReport({
         <FactChip label="Product Line" value={details.productLine} />
         <FactChip label="AMD" value={details.amd} />
       </Stack>
+      )}
 
       <Box sx={{ overflowX: 'auto', border: '1px solid #EBEDF3', borderRadius: '13px' }}>
         <Box
@@ -413,8 +423,8 @@ export function FinancialStatementReport({
       </Box>
 
       <Typography sx={{ fontSize: 11, color: '#98A2B3', mt: 2, textAlign: 'center' }}>
-        Days&apos; Receivable / Inventory / Payable and Quick Ratio are approximated — this build
-        has no receivable / inventory / payable balance fields. All figures are computed on screen.
+        Activity days use a 360-day year (Receivable ÷ Net Sales, Inventory and Payable ÷ Cost of
+        Goods Sold). All figures are computed on screen.
       </Typography>
 
       <Box sx={{ mt: 2.5, p: 2, borderRadius: '12px', border: '1px solid #EEF0F5' }}>
@@ -696,4 +706,9 @@ function SingleTotalRow({ label, value }: { label: string; value: string }) {
 /** FinancialStatementReport's report body, for inline rendering (Report Approvals detail). */
 export function FinancialStatementReportContent() {
   return <FinancialStatementReport open onClose={() => {}} inline />;
+}
+
+/** The comparative Computed Report (Amount / % Sales / Growth) for the statement form. */
+export function FinancialStatementComputedReport() {
+  return <FinancialStatementReport open onClose={() => {}} inline hideFacts />;
 }

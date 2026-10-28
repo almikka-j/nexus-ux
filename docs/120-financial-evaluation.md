@@ -123,118 +123,73 @@ recomputed on render — nothing derived is stored.
 ### The 5-period model
 
 Every sub-tool works across a fixed period set
-(`FINANCIAL_PERIODS` in `admin-context.tsx`): `2023`, `2024`, `2025`,
-`interim`, `projected` (labelled "Interim" / "Projected", each "12 Mos." in
-reports). `FinancialStatement` and `FinancialHighlights` are
-`Record<FinancialPeriod, …>`; the modals switch periods with a button-group
-selector (the app has no `Tabs` component).
+(`FINANCIAL_PERIODS` in `admin-context.tsx`): `2024`, `2025`, `2026`,
+`interim`, `projected` (labelled "Interim" / "Projected", each "12 Mos."
+in reports). Changed 2026-10-28 to follow the reference form: a stored
+`2023` period is dropped on hydrate and `2026` starts blank.
+`FinancialStatement` and `FinancialHighlights` are
+`Record<FinancialPeriod, …>`.
 
 ### Financial Statement (sub-tool 1)
 
 **State** — `review.financialStatement: FinancialStatement`
-(`Record<FinancialPeriod, FinancialStatementPeriod>`). Each period record is
-13 free-text numeric strings: `grossSales`, `salesReturns` (kept for the Net
-Sales formula but not surfaced in the form — legacy flows Gross Sales
-straight to Net Sale), `costOfGoodsSold`, `operatingExpenses`,
-`otherIncomeExpense` (signed — negatives allowed), `interestExpense`,
-`provisionForTaxes`, `depreciation` (feeds a real EBITDA), `currentAssets`,
-`nonCurrentAssets`, `currentLiabilities`, `nonCurrentLiabilities`, `equity`.
-Setter: `setFinancialStatementField(period, field, value)`.
+(`Record<FinancialPeriod, FinancialStatementPeriod>`). Each period holds
+the income-statement strings (`grossSales`, `salesReturns` — kept for the
+Net Sales formula, not shown — `costOfGoodsSold`, `operatingExpenses`,
+`otherIncomeExpense` (signed), `interestExpense`, `provisionForTaxes`,
+`depreciation`), `balanceSheetSaved` (legacy, unread) and
+`balanceSheet: BalanceSheetValues` — one string per fixed row.
+Setters: `setFinancialStatementField(period, field, value)` and
+`setBalanceSheetValue(period, key, value)`.
 
-The modal-level metadata is stored separately as
-`review.financialStatementDetails: FinancialStatementDetails` with four
-fields: `productLine`, `amd`, rich-text HTML `remarks`, and nullable ISO
-`submittedAt`. It is initialized and backward-compatibly hydrated with safe
-defaults, and partial edits persist through `setFinancialStatementDetails()`.
-The sample-data action seeds these details; Remove Sample Data resets them.
+`review.financialStatementDetails` keeps `productLine`, `amd`, rich-text
+`remarks` and `submittedAt`, edited via `setFinancialStatementDetails()`.
 
-**Form** (`financial-statement-modal.tsx`) — as of 2026-10-21, a single
-scrollable `<Dialog maxWidth="md">` with **every period inline**, no
-separate "Manage" click per period and no income→balance step gating:
-- A read-only **`InfoChip1`** strip (bordered `#FAFBFD`, a flexbox strip
-  with simple right-hand borders — this file's original local chip
-  component) with **Applicant Name** and **Amount Applied** (from
-  registration/application state) sits at the top.
-- Each of the 5 periods (2023 … Projected) is its own
-  `CollapsibleSection` (the same shared header component
-  `BankStatementCard`/`FinancialSummaryCard` use elsewhere on this page),
-  collapsed by default — the officer expands whichever period they want
-  to work on; there's nothing to navigate into. The section header
-  carries a "Filled" / "Empty" `badge` chip and a **View** button (→ that
-  one period's single-period report, `FinancialStatementReport` with
-  `period` set) in `headerAction`.
-- Expanding a period reveals its **Income Statement** and **Balance
-  Sheet** together (`PeriodForm`), separated by **"Income Statement"** /
-  **"Balance Sheet"** title banners (`sectionBannerSx`) styled to match
-  the Initial Credit Checking Result's own section header pill
-  (`credit-checking-result-modal.tsx`'s `NumberedSectionHeader`) —
-  light-blue `#EEF1FE` background, uppercase navy `#1C2A6E` text,
-  `10px` radius — rather than the solid navy banner this used before
-  2026-10-21. Both sections always show together — no more staged
-  `income`/`balance`/`combined` steps.
-  Income Statement (restyled 2026-10-21): the **7 live computed values**
-  (Net Sale, Gross Profit, Operating Income Before Other Income
-  (Expenses), Operating Income, Net Income Before Tax, Net Income After
-  Tax, EBITDA) sit **above** the inputs, as **`InfoChip2`**/`InfoChip2Row`
-  — a second, distinct chip component in this same file matching Credit
-  Investigation's own `CommercialInfoChips` grid exactly
-  (`ci-report-card.tsx`'s exported `FactChip`/`FactChipRow`, renamed
-  locally to `InfoChip2` to avoid colliding with this file's own
-  `InfoChip1` above) — reimplemented the same way
-  `credit-checking-result-modal.tsx` does (see
-  `docs/080-account-solicitation-call-report.md`'s 2026-10-20 "fourth
-  later revision" entry for that precedent). Same CSS-grid-with-
-  box-shadow-dividers construction: cells divide with `boxShadow` insets
-  rather than borders, only the strip's own outer corners round. A
-  single `cols={3}` `FactChipRow` (`position="only"`, the default) —
-  matching exactly how Credit Investigation's own `CommercialInfoChips`
-  handles its one long-labeled cell: the long-labeled "Op. Income Before
-  Other Inc. (Exp.)" cell is `wide` and placed **first**, so it takes a
-  full row by itself (a `wide` cell always starts its own row), then the
-  remaining 6 short-labeled values pack cleanly into two 3-column rows
-  after it — the grid adapts to content the same way Credit
-  Investigation's does, rather than a fixed 4-column grid with a blank
-  filler cell (an earlier, same-day attempt that didn't actually fix the
-  underlying misalignment). The **7 editable ₱ inputs** (Gross Sales, Cost of Goods Sold,
-  Operating Expenses, Other Income (Expense), Interest Expense
-  (Expense), Provision for Taxes, Depreciation) sit below the strip, in
-  a plain 2-column grid (`sm:` 2 cols, `xs:` 1 col) rather than a
-  label/computed-value pairing. Balance Sheet: the same **flat
-  full-width list** of five dynamic line-item categories — Current
-  Assets, Non-Current Asset, Current Liabilities, Non-Current
-  Liabilities, Equity (`BalanceCategoryBlock`, stacked) — unchanged from
-  before: each category is a §4.4 **sub-section label**
-  (`12/700/#8891A6` uppercase) above a `#F9FAFC` / `1px #EEF0F5` /
-  `11px`-radius inset holding its line rows; each row is inline on `sm+`
-  (item dropdown + `Php` value input + red-× remove, stacking full-width
-  on `xs`); an empty category shows a dashed-border empty-state box
-  (§9); an outlined-navy **"Add {Category}"** button sits below each
-  inset, right-aligned.
-- A rich-text **Remarks** field sits below all 5 periods. **Save Record**
-  (renamed from "Submit" 2026-10-24 — there's no backend to submit to;
-  matches Cash Flow Statement's own "Save Record" button, the app's
-  "I'm done for now" marker convention) simply stamps `submittedAt` with
-  the current ISO timestamp and closes — there is no required-field gate,
-  and it is the dialog's only footer button now (no more period-specific
-  Back/Proceed/Save/Done buttons, since every field already persists on
-  keystroke and there's no screen to navigate out of).
+**Balance Sheet model** (`financial-statement-model.ts`, 2026-10-28) —
+the reference form's **41 fixed rows** (`BALANCE_SHEET_ROWS`) in five
+categories: Current Assets 9, Non-Current Assets 8, Current Liabilities
+11, Non-Current Liabilities 6, Equity 7. **Withdrawal** is flagged
+`subtract` and counts negative in Total Equity
+(`sumBalanceSheetCategory`). There is no free-form line entry any more.
+`migrateLegacyBalanceSheet` converts older sessions: their line items
+map to the row whose label matches (case-insensitive, summed); unmatched
+lines are dropped.
 
-**Balance Sheet data model.** The five categories on
-`FinancialStatementPeriod` are `BalanceSheetLine[]` (`{ id, label, value }`)
-rather than flat string totals. `computeBalanceSheet` sums each category's
-line values via `sumBalanceSheetLines`; its `BalanceSheetTotals` output
-shape is unchanged, so the comparative report, `computeRatios`, and
-Financial Highlights are untouched. Context setters:
-`addBalanceSheetLine` / `updateBalanceSheetLine` / `removeBalanceSheetLine`
-(keyed by `BalanceSheetCategory`). Hydration converts an older stored
-string total into a single `{ label: 'Opening balance', value }` line.
-`FinancialStatementField` is now the income-statement string keys only.
-`balanceSheetSaved: boolean` is still on the stored shape (default `false`;
-sample data sets it `true` for all 5 periods) but is no longer read by the
-Manage UI as of 2026-10-21 — it only ever controlled which step the old
-two-level modal opened to, and there are no more steps to open to. Product
-Line / AMD were removed from this modal (2026-09-10) and there is no
-required Submit gate.
+**Form** (`financial-statement-modal.tsx`, rebuilt 2026-10-28 on the
+reference screen) — `<Dialog maxWidth="xl" scroll="paper">`:
+- **Sticky header** — "Financial Statement", `AdminFactChip`s
+  **Applicant** and **Amount Applied**, and the **Submit for Approval**
+  button (→ "For Approval" / "Approved"; disabled until a figure is
+  entered or while pending/approved). Submit requires **Product Line**
+  (focuses the field with an error otherwise), stamps `submittedAt` and
+  calls `submitFinancialReportForApproval('financial-statement')`.
+- **Statement Details** — Product Line (required) and AMD.
+- **Income Statement** — `AdminDataGrid`, one column per period ("12
+  Mos." sub-label), 7 input rows interleaved with 6 computed rows in
+  statement order, ending on EBITDA (total).
+- **Balance Sheet** — the 41 rows under five category bands, a `Total
+  {Category}` row after each, **Total Assets**, **Total Liabilities &
+  Equity**, and a **Tally** status row ("Matched" / "Off by ₱x").
+- **Financial Ratios** — 17 read-only rows in Liquidity / Activity /
+  Profitability / Leverage / Solvency bands; a **Growth %** column
+  follows every period after the first (`—` when either side is
+  missing or the prior is 0).
+- **Computed Report** — `FinancialStatementComputedReport` (the
+  comparative report inline, without its fact strip).
+- **Remarks** (rich text) and an `AdminSignOff` — **Prepared By** (the
+  signed-in officer, `submittedAt`), **Noted By** (the Report Approvals
+  approver once approved; "Pending review" before).
+- Figures save **on blur**. Editing any figure on a statement that is
+  For Approval or Approved calls
+  `resetFinancialReportApproval('financial-statement')` — it needs a
+  fresh approval.
+
+**Ratio formulas** (`computeRatios`) now use the fixed rows: Quick Ratio
+= (Current Assets − Inventory) ÷ Current Liabilities; Days' Receivable =
+AR-Trade ÷ Net Sales × 360; Days' Inventory = Inventory ÷ COGS × 360;
+Days' Payable = AP-Trade ÷ COGS × 360. **The 360-day basis is a
+working default, not confirmed HHC credit policy** — Credit should
+confirm it.
 
 **Report** (`financial-statement-report.tsx`) — two distinct layouts,
 branched on whether a `period` is passed in:
@@ -246,10 +201,8 @@ branched on whether a `period` is passed in:
   `label : ₱ amount` rows (`SingleLineRow`), zebra-striped, with tinted
   `#EEF1FE` total rows (`SingleTotalRow` — Net Sale, Net Income After
   Tax, and each Balance Sheet category's `Total {Category}`). The
-  Balance Sheet section renders each category's actual **line items**
-  (label + value from `BalanceSheetLine[]`, e.g. "Cash", "Account
-  Receivable – Trade") under a plain category heading, not just a
-  category total. No % of Sales, Growth, or Ratios in this view — it is
+  Balance Sheet section renders each category's non-empty **fixed
+  rows** (`BALANCE_SHEET_ROWS`) under a plain category heading. No % of Sales, Growth, or Ratios in this view — it is
   a single point-in-time statement, not a comparison. Closing returns to
   the modal landing.
 - **Comparative** (Financial Summary card's **View**, no `period`,
@@ -286,11 +239,10 @@ branched on whether a `period` is passed in:
     ROE, ROA, GPM, Operating Margin, Return on Sales, Total
     Assets/Equity, Debt/Equity, Debt/Asset, Interest Coverage, Debt
     Service Coverage. Divide-by-zero → `—`.
-  - **Approximations** footnote — unchanged: **Quick Ratio = Current
-    Ratio** (no inventory balance field); **Days' Receivable / Inventory
-    / Payable = 0** (no receivable/inventory/payable balance fields);
-    **Debt Service Coverage ≈ `(NIAT + interest) / interest`** (no
-    principal-due field).
+  - **Basis** footnote (2026-10-28): activity days use a 360-day year
+    (Receivable ÷ Net Sales, Inventory and Payable ÷ COGS). **Debt
+    Service Coverage ≈ `(NIAT + interest) / interest`** remains an
+    approximation (no principal-due field).
   - New **Remarks** box (bordered, `financialStatementDetails.remarks`
     HTML rendered read-only; "No remarks recorded." when blank) and a
     **Prepared by** / **Noted by** footer (two bordered cards — Prepared
@@ -850,6 +802,14 @@ it directly rather than filtering `REQUIREMENT_DOC_META` by tab.
   become exact.
 
 ## History
+
+### 2026-10-28
+
+- Financial Statement form rebuilt on the reference screen (see
+  "Financial Statement"): periods 2024 · 2025 · 2026 · Interim ·
+  Projected, 41 fixed Balance Sheet rows, ratios with Growth %, Computed
+  Report, Remarks and Prepared By / Noted By, Submit for Approval in the
+  sticky header.
 
 ### 2026-10-24
 

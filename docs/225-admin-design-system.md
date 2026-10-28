@@ -581,6 +581,16 @@ these instead of re-typing the pattern.
 
   `ApprovalStatus` is the matching type.
 
+- **`AdminSignOff({ entries })`** *(G16, 2026-10-28)*: a row of
+  bordered sign-off cells (`label`, `name`, optional `meta`); an entry
+  with `pending` shows "Pending review". Used for Prepared By / Noted By
+  on the Financial Statement form.
+- **Sticky modal header** *(G17, pattern, 2026-10-28)*: a long form
+  dialog (`scroll="paper"`) keeps its `DialogTitle` sticky (`position:
+  sticky`, white, bottom border `#EEF0F5`) holding the title, the
+  applicant fact chips and the primary action, so Submit stays in reach.
+  First used by the Financial Statement form.
+
 ### Data-entry grid (`admin-data-grid.tsx`, G15)
 
 A spreadsheet-style table for figures entered per period, added
@@ -974,6 +984,10 @@ any of these change:
   `docs/230-project-overview.md` (Theming)
 
 ## 16. Change History
+
+- **2026-10-28 (later)** — added `AdminSignOff` (G16) and the sticky
+  modal header pattern (G17), both first used by the rebuilt Financial
+  Statement form (`docs/120-financial-evaluation.md`).
 
 - **2026-10-20 (second later revision)** — the System Validation card's
   "View Result" button (Call Report page) and the Initial Credit

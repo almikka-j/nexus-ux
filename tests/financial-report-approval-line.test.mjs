@@ -94,7 +94,7 @@ test('an unfilled report says it needs approval and has no button', () => {
 
 test('saving in Manage resets that report approval', () => {
   const read = (path) => readFileSync(new URL(`../src/sections/admin/${path}`, import.meta.url), 'utf8');
-  assert.match(read('financial-statement-modal.tsx'), /resetFinancialReportApproval\('financial-statement'\)/);
+  assert.match(read('financial-statement-modal.tsx'), /const PART = 'financial-statement'[\s\S]*resetFinancialReportApproval\(PART\)/);
   assert.match(read('financial-highlights-modal.tsx'), /resetFinancialReportApproval\('financial-highlights'\)/);
   assert.match(read('cash-flow-statement-card.tsx'), /resetFinancialReportApproval\('cash-flow'\)/);
 });

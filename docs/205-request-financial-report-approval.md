@@ -42,7 +42,7 @@ holds `status`, `submittedAt`, `decidedAt`, `decidedBy`, and
 - **Sample data:** Fill and Remove Sample Data reset every approval.
 - **"Filled in":**
   - Financial Statement and Financial Highlights: any non-empty value in
-    any period (balance-sheet line values included).
+    any period (fixed Balance Sheet row values included).
   - Cash Flow Statement: `savedAt !== null`.
 
 ## The detail page

@@ -12,6 +12,11 @@ import type { RequirementDocStatus } from 'src/sections/admin/requirement-checkl
 import { REQUIREMENT_DOC_META, APPRAISAL_DOC_META } from 'src/sections/admin/requirement-checklist-docs';
 import { buildSampleCreditScoring } from 'src/sections/admin/credit-scoring/sample-credit-scoring';
 import {
+  createBlankBalanceSheet,
+  migrateLegacyBalanceSheet,
+} from 'src/sections/admin/financial-statement-model';
+import type { BalanceSheetRowKey, BalanceSheetValues } from 'src/sections/admin/financial-statement-model';
+import {
   hydrateFinancialReportApprovals,
   createInitialFinancialReportApprovals,
 } from 'src/sections/admin/financial-report-approvals';
@@ -1820,12 +1825,12 @@ export type BankStatement = {
 // ----------------------------------------------------------------------
 
 // The fixed period set every Financial Summary sub-tool works across.
-export const FINANCIAL_PERIODS = ['2023', '2024', '2025', 'interim', 'projected'] as const;
+export const FINANCIAL_PERIODS = ['2024', '2025', '2026', 'interim', 'projected'] as const;
 export type FinancialPeriod = (typeof FINANCIAL_PERIODS)[number];
 export const FINANCIAL_PERIOD_LABELS: Record<FinancialPeriod, string> = {
-  '2023': '2023',
   '2024': '2024',
   '2025': '2025',
+  '2026': '2026',
   interim: 'Interim',
   projected: 'Projected',
 };
@@ -1833,15 +1838,10 @@ export const FINANCIAL_PERIOD_LABELS: Record<FinancialPeriod, string> = {
 // --- Financial Statement (sub-tool 1) — one record per period. Every value
 // is a free-text numeric string (blank/garbage → 0 for arithmetic).
 /** One Balance Sheet line item — a labelled amount inside a category. */
-export type BalanceSheetLine = { id: string; label: string; value: string };
-
-/** The five Balance Sheet categories, each a dynamic list of line items. */
-export type BalanceSheetCategory =
-  | 'currentAssets'
-  | 'nonCurrentAssets'
-  | 'currentLiabilities'
-  | 'nonCurrentLiabilities'
-  | 'equity';
+// The Balance Sheet is the fixed set of predefined rows in
+// src/sections/admin/financial-statement-model.ts (2026-10-28 reference
+// form), one value per row per period.
+export type { BalanceSheetCategory, BalanceSheetRowKey, BalanceSheetValues } from 'src/sections/admin/financial-statement-model';
 
 export type FinancialStatementPeriod = {
   grossSales: string;
@@ -1852,11 +1852,7 @@ export type FinancialStatementPeriod = {
   interestExpense: string;
   provisionForTaxes: string;
   depreciation: string; // feeds real EBITDA (operating income + depreciation)
-  currentAssets: BalanceSheetLine[];
-  nonCurrentAssets: BalanceSheetLine[];
-  currentLiabilities: BalanceSheetLine[];
-  nonCurrentLiabilities: BalanceSheetLine[];
-  equity: BalanceSheetLine[];
+  balanceSheet: BalanceSheetValues;
   // No longer read by the Manage UI (2026-10-21: Financial Statement shows
   // every period's Income Statement + Balance Sheet inline, nothing to
   // step through) — kept on the stored shape so existing saved sessions /
@@ -1865,7 +1861,7 @@ export type FinancialStatementPeriod = {
 };
 export type FinancialStatement = Record<FinancialPeriod, FinancialStatementPeriod>;
 
-/** Income-statement string fields only — the Balance Sheet is now line-item lists. */
+/** Income-statement string fields only — the Balance Sheet lives in `balanceSheet`. */
 export type FinancialStatementField =
   | 'grossSales'
   | 'salesReturns'
@@ -2112,18 +2108,8 @@ type AdminContextValue = AdminState & {
     value: string
   ) => void;
   markFinancialStatementBalanceSheetSaved: (period: FinancialPeriod) => void;
-  addBalanceSheetLine: (period: FinancialPeriod, category: BalanceSheetCategory) => void;
-  updateBalanceSheetLine: (
-    period: FinancialPeriod,
-    category: BalanceSheetCategory,
-    id: string,
-    patch: Partial<Omit<BalanceSheetLine, 'id'>>
-  ) => void;
-  removeBalanceSheetLine: (
-    period: FinancialPeriod,
-    category: BalanceSheetCategory,
-    id: string
-  ) => void;
+  /** One fixed Balance Sheet row's value for a period ('' clears it). */
+  setBalanceSheetValue: (period: FinancialPeriod, key: BalanceSheetRowKey, value: string) => void;
   setFinancialStatementDetails: (data: Partial<FinancialStatementDetails>) => void;
   addBankLoanRow: (kind: BankLoanKind) => void;
   updateBankLoanRow: (kind: BankLoanKind, id: string, data: Partial<Omit<BankLoanRow, 'id'>>) => void;
@@ -2713,69 +2699,73 @@ function createSampleCashFlowStatement(): CashFlowStatement {
 }
 
 function createSampleFinancialStatement(): FinancialStatement {
-  const line = (label: string, value: string): BalanceSheetLine => ({
-    id: crypto.randomUUID(),
-    label,
-    value,
-  });
-
-  // 2023 → 2025 growing actuals; Interim ≈ half-year; Projected ≈ 2025 + growth.
-  // Balance Sheet: a few line items per category summing near the old totals.
+  // 2024 → 2026 growing actuals; Interim ≈ half-year; Projected ≈ 2026 +
+  // growth. Each period's Balance Sheet tallies (assets = liabilities +
+  // equity) on the fixed rows.
+  const sheet = (rows: Partial<BalanceSheetValues>): BalanceSheetValues => ({ ...createBlankBalanceSheet(), ...rows });
   const base: Record<FinancialPeriod, Partial<FinancialStatementPeriod>> = {
-    '2023': {
-      grossSales: '18500000', costOfGoodsSold: '12200000', operatingExpenses: '3600000',
-      otherIncomeExpense: '120000', interestExpense: '420000', provisionForTaxes: '480000',
-      depreciation: '350000',
-      currentAssets: [line('Cash', '2800000'), line('Account Receivable – Trade', '2600000'), line('Inventory', '1400000')],
-      nonCurrentAssets: [line('Property, plant and equipment (net of depr.)', '9200000')],
-      currentLiabilities: [line('Accounts Payable – Trade', '2500000'), line('Short-term Loans', '1600000')],
-      nonCurrentLiabilities: [line('Long-term Loans', '5200000')],
-      equity: [line('Capital', '3000000'), line('Retained Earnings', '3400000'), line('Net Income', '300000')],
-    },
     '2024': {
       grossSales: '21300000', costOfGoodsSold: '13800000', operatingExpenses: '3950000',
       otherIncomeExpense: '150000', interestExpense: '390000', provisionForTaxes: '640000',
       depreciation: '380000',
-      currentAssets: [line('Cash', '3200000'), line('Account Receivable – Trade', '2900000'), line('Inventory', '1500000')],
-      nonCurrentAssets: [line('Property, plant and equipment (net of depr.)', '9600000')],
-      currentLiabilities: [line('Accounts Payable – Trade', '2600000'), line('Short-term Loans', '1700000')],
-      nonCurrentLiabilities: [line('Long-term Loans', '4800000')],
-      equity: [line('Capital', '3000000'), line('Retained Earnings', '4700000'), line('Net Income', '400000')],
+      balanceSheet: sheet({
+        cash: '3200000', accountsReceivableTrade: '2900000', inventory: '1500000',
+        propertyPlantEquipment: '9600000',
+        accountsPayableTrade: '2600000', shortTermLoansPayable: '1700000',
+        longTermLoanPayable: '4800000',
+        capital: '3000000', retainedEarnings: '4700000', netIncome: '400000',
+      }),
     },
     '2025': {
       grossSales: '24800000', costOfGoodsSold: '15600000', operatingExpenses: '4300000',
       otherIncomeExpense: '180000', interestExpense: '360000', provisionForTaxes: '850000',
       depreciation: '410000',
-      currentAssets: [line('Cash', '3700000'), line('Account Receivable – Trade', '3300000'), line('Inventory', '1700000')],
-      nonCurrentAssets: [line('Property, plant and equipment (net of depr.)', '10100000')],
-      currentLiabilities: [line('Accounts Payable – Trade', '2800000'), line('Short-term Loans', '1700000')],
-      nonCurrentLiabilities: [line('Long-term Loans', '4400000')],
-      equity: [line('Capital', '3000000'), line('Retained Earnings', '6400000'), line('Net Income', '500000')],
+      balanceSheet: sheet({
+        cash: '3700000', accountsReceivableTrade: '3300000', inventory: '1700000',
+        propertyPlantEquipment: '10100000',
+        accountsPayableTrade: '2800000', shortTermLoansPayable: '1700000',
+        longTermLoanPayable: '4400000',
+        capital: '3000000', retainedEarnings: '6400000', netIncome: '500000',
+      }),
+    },
+    '2026': {
+      grossSales: '26200000', costOfGoodsSold: '16400000', operatingExpenses: '4450000',
+      otherIncomeExpense: '190000', interestExpense: '350000', provisionForTaxes: '920000',
+      depreciation: '420000',
+      balanceSheet: sheet({
+        cash: '4000000', accountsReceivableTrade: '3400000', inventory: '1750000',
+        propertyPlantEquipment: '10250000',
+        accountsPayableTrade: '2850000', shortTermLoansPayable: '1700000',
+        longTermLoanPayable: '4200000',
+        capital: '3000000', retainedEarnings: '7100000', netIncome: '550000',
+      }),
     },
     interim: {
       grossSales: '13200000', costOfGoodsSold: '8300000', operatingExpenses: '2250000',
       otherIncomeExpense: '95000', interestExpense: '180000', provisionForTaxes: '460000',
       depreciation: '210000',
-      currentAssets: [line('Cash', '4000000'), line('Account Receivable – Trade', '3400000'), line('Inventory', '1700000')],
-      nonCurrentAssets: [line('Property, plant and equipment (net of depr.)', '10000000')],
-      currentLiabilities: [line('Accounts Payable – Trade', '2700000'), line('Short-term Loans', '1700000')],
-      nonCurrentLiabilities: [line('Long-term Loans', '4200000')],
-      equity: [line('Capital', '3000000'), line('Retained Earnings', '7200000'), line('Net Income', '300000')],
+      balanceSheet: sheet({
+        cash: '4000000', accountsReceivableTrade: '3400000', inventory: '1700000',
+        propertyPlantEquipment: '10000000',
+        accountsPayableTrade: '2700000', shortTermLoansPayable: '1700000',
+        longTermLoanPayable: '4200000',
+        capital: '3000000', retainedEarnings: '7200000', netIncome: '300000',
+      }),
     },
     projected: {
       grossSales: '27500000', costOfGoodsSold: '17100000', operatingExpenses: '4600000',
       otherIncomeExpense: '200000', interestExpense: '340000', provisionForTaxes: '980000',
       depreciation: '430000',
-      currentAssets: [line('Cash', '4300000'), line('Account Receivable – Trade', '3500000'), line('Inventory', '1800000')],
-      nonCurrentAssets: [line('Property, plant and equipment (net of depr.)', '10400000')],
-      currentLiabilities: [line('Accounts Payable – Trade', '2900000'), line('Short-term Loans', '1700000')],
-      nonCurrentLiabilities: [line('Long-term Loans', '4000000')],
-      equity: [line('Capital', '3000000'), line('Retained Earnings', '7800000'), line('Net Income', '600000')],
+      balanceSheet: sheet({
+        cash: '4300000', accountsReceivableTrade: '3500000', inventory: '1800000',
+        propertyPlantEquipment: '10400000',
+        accountsPayableTrade: '2900000', shortTermLoansPayable: '1700000',
+        longTermLoanPayable: '4000000',
+        capital: '3000000', retainedEarnings: '7800000', netIncome: '600000',
+      }),
     },
   };
   return FINANCIAL_PERIODS.reduce((acc, period) => {
-    // Sample data already carries Balance Sheet figures — mark it saved so
-    // Manage opens straight to the Balance Sheet step.
     acc[period] = { ...createBlankFinancialStatementPeriod(), ...base[period], balanceSheetSaved: true };
     return acc;
   }, {} as FinancialStatement);
@@ -2869,9 +2859,9 @@ function createSampleBankLoans(): BankLoans {
 
 function createSampleFinancialHighlights(): FinancialHighlights {
   const base: Record<FinancialPeriod, Partial<FinancialHighlightsPeriod>> = {
-    '2023': { daysInventory: '58', daysReceivable: '42', daysPayable: '35', ebitda: '3100000', totalLoans: '11700000', annualDebtService: '2400000', rating: 'BB+', adjustedRate: '18' },
     '2024': { daysInventory: '54', daysReceivable: '39', daysPayable: '37', ebitda: '3650000', totalLoans: '10600000', annualDebtService: '2350000', rating: 'BBB-', adjustedRate: '17.5' },
     '2025': { daysInventory: '51', daysReceivable: '37', daysPayable: '38', ebitda: '4250000', totalLoans: '9600000', annualDebtService: '2300000', rating: 'BBB', adjustedRate: '17' },
+    '2026': { daysInventory: '50', daysReceivable: '36', daysPayable: '39', ebitda: '4500000', totalLoans: '9300000', annualDebtService: '2280000', rating: 'BBB', adjustedRate: '17' },
     interim: { daysInventory: '50', daysReceivable: '36', daysPayable: '39', ebitda: '2400000', totalLoans: '9200000', annualDebtService: '1150000', rating: 'BBB', adjustedRate: '17' },
     projected: { daysInventory: '49', daysReceivable: '35', daysPayable: '40', ebitda: '4700000', totalLoans: '9000000', annualDebtService: '2250000', rating: 'BBB', adjustedRate: '16.5' },
   };
@@ -2891,11 +2881,7 @@ function createBlankFinancialStatementPeriod(): FinancialStatementPeriod {
     interestExpense: '',
     provisionForTaxes: '',
     depreciation: '',
-    currentAssets: [],
-    nonCurrentAssets: [],
-    currentLiabilities: [],
-    nonCurrentLiabilities: [],
-    equity: [],
+    balanceSheet: createBlankBalanceSheet(),
     balanceSheetSaved: false,
   };
 }
@@ -3783,25 +3769,19 @@ function readStoredState(): AdminState {
           : [],
         // Per-period deep merge so a session saved before a field was added
         // still fills the gap; guarantees all 5 period keys exist. The five
-        // Balance Sheet categories became line-item arrays — an older
-        // session may have stored a flat string total, which we wrap as a
-        // single migrated line.
+        // Periods follow FINANCIAL_PERIODS (stored periods outside it are
+        // dropped, new ones start blank); the Balance Sheet moves from free-form line items to
+        // the fixed rows (migrateLegacyBalanceSheet).
         financialStatement: FINANCIAL_PERIODS.reduce((acc, period) => {
-          const merged = {
-            ...initialState.review.financialStatement[period],
-            ...storedReview.financialStatement?.[period],
-          };
-          (
-            ['currentAssets', 'nonCurrentAssets', 'currentLiabilities', 'nonCurrentLiabilities', 'equity'] as const
-          ).forEach((cat) => {
-            const raw = (merged as Record<string, unknown>)[cat];
-            if (Array.isArray(raw)) return;
-            merged[cat] =
-              typeof raw === 'string' && raw.trim()
-                ? [{ id: crypto.randomUUID(), label: 'Opening balance', value: raw }]
-                : [];
-          });
-          acc[period] = merged;
+          const stored = storedReview.financialStatement?.[period];
+          const merged = { ...initialState.review.financialStatement[period], ...stored };
+          acc[period] = {
+            ...createBlankFinancialStatementPeriod(),
+            ...Object.fromEntries(
+              Object.entries(merged).filter(([key]) => key in createBlankFinancialStatementPeriod())
+            ),
+            balanceSheet: migrateLegacyBalanceSheet(stored),
+          } as FinancialStatementPeriod;
           return acc;
         }, {} as FinancialStatement),
         financialStatementDetails: hydrateFinancialStatementDetails(
@@ -4450,7 +4430,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             },
           },
         })),
-      addBalanceSheetLine: (period, category) =>
+      setBalanceSheetValue: (period, key, value) =>
         setState((prev) => ({
           ...prev,
           review: {
@@ -4459,40 +4439,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
               ...prev.review.financialStatement,
               [period]: {
                 ...prev.review.financialStatement[period],
-                [category]: [
-                  ...prev.review.financialStatement[period][category],
-                  { id: crypto.randomUUID(), label: '', value: '' },
-                ],
-              },
-            },
-          },
-        })),
-      updateBalanceSheetLine: (period, category, id, patch) =>
-        setState((prev) => ({
-          ...prev,
-          review: {
-            ...prev.review,
-            financialStatement: {
-              ...prev.review.financialStatement,
-              [period]: {
-                ...prev.review.financialStatement[period],
-                [category]: prev.review.financialStatement[period][category].map((row) =>
-                  row.id === id ? { ...row, ...patch } : row
-                ),
-              },
-            },
-          },
-        })),
-      removeBalanceSheetLine: (period, category, id) =>
-        setState((prev) => ({
-          ...prev,
-          review: {
-            ...prev.review,
-            financialStatement: {
-              ...prev.review.financialStatement,
-              [period]: {
-                ...prev.review.financialStatement[period],
-                [category]: prev.review.financialStatement[period][category].filter((row) => row.id !== id),
+                balanceSheet: { ...prev.review.financialStatement[period].balanceSheet, [key]: value },
               },
             },
           },

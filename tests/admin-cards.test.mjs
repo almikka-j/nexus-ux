@@ -168,3 +168,19 @@ test('AdminApprovalHeaderCard renders the shared approval header', () => {
   const chips = findAll(tree, (node) => node.type === 'Stack' && node.props.sx?.flex === '1 1 128px');
   assert.deepEqual(chips.map((chip) => textOf(chip.props.children[0])), ['Report', 'Submitted On']);
 });
+
+test('AdminSignOff renders each sign-off with a pending state', () => {
+  const { AdminSignOff } = loadCards();
+  const tree = AdminSignOff({
+    entries: [
+      { label: 'Prepared By', name: 'Credit Officer', meta: 'Oct 28, 2026, 4:23 PM' },
+      { label: 'Noted By', name: '', pending: true },
+    ],
+  });
+  const text = textOf(tree);
+  assert.ok(text.includes('Prepared By'));
+  assert.ok(text.includes('Credit Officer'));
+  assert.ok(text.includes('Oct 28, 2026, 4:23 PM'));
+  assert.ok(text.includes('Noted By'));
+  assert.ok(text.includes('Pending review'));
+});
