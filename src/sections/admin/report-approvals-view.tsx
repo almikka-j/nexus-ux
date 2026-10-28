@@ -44,7 +44,8 @@ import {
   buildSampleMachineriesReport,
 } from './appraisal/sample-appraisal-report';
 
-import type { CallReportApprovalStatus } from 'src/auth/admin-context';
+import type { CallReportApprovalStatus, HeadApprovalStatus } from 'src/auth/admin-context';
+import type { CreditScoringApprovalStatus } from './credit-scoring/credit-scoring-types';
 
 // ----------------------------------------------------------------------
 // Merged "Report Approvals" list — replaces the two former separate list
@@ -83,6 +84,21 @@ const CALL_REPORT_ROW_STATUS_COPY: Record<CallReportApprovalStatus, { label: str
   approved: { label: 'Approved', tone: 'success' },
 };
 
+// Every approval type is always listed for the live application; only the
+// status changes. 'not-submitted' covers an Appraisal whose reports aren't
+// all in yet (there is no stored status for that stage).
+const APPRAISAL_ROW_STATUS_COPY: Record<'not-submitted' | HeadApprovalStatus, { label: string; tone: SemanticTone }> = {
+  'not-submitted': { label: 'Not Submitted', tone: 'neutral' },
+  pending: { label: 'For Approval', tone: 'warning' },
+  approved: { label: 'Approved', tone: 'success' },
+  declined: { label: 'Declined', tone: 'error' },
+};
+
+const CREDIT_SCORING_ROW_STATUS_COPY: Record<CreditScoringApprovalStatus, { label: string; tone: SemanticTone }> = {
+  'not-submitted': { label: 'Not Submitted', tone: 'neutral' },
+  'pending-approval': { label: 'For Approval', tone: 'warning' },
+};
+
 export function ReportApprovalsView() {
   const router = useRouter();
   const { signUpData, application, hydrated, loadSample } = useRegistration();
@@ -103,8 +119,7 @@ export function ReportApprovalsView() {
   const { appraisalGroups, appraisalNotApplicable } = review.requirementChecklist;
   const { headApprovalStatus, reportBundles, paymentReceivedAt } = review.appraisal;
   // Credit Scoring scorecards submitted for approval
-  // (credit-scoring-view.tsx's "Set for Approval") — conditional like the
-  // Appraisal row: there is nothing to review until a snapshot exists.
+  // (credit-scoring-view.tsx's "Set for Approval").
   const { approvalStatus: creditScoringApprovalStatus, submittedSnapshot } = review.creditScoring;
 
   const hasApplication = !!signUpData && !!application.personalInfo;
@@ -245,9 +260,8 @@ export function ReportApprovalsView() {
   const allBundlesSubmitted = reportBundles.every((bundle) => !!getBundleUploadedAt(bundle));
   const reportSubmitted =
     appraisalNotApplicable || (allGroupsAssigned && reportBundles.length > 0 && allBundlesSubmitted);
-  const showAppraisalRow = hasApplication && reportSubmitted && headApprovalStatus === 'pending';
-  const showCreditScoringRow =
-    hasApplication && creditScoringApprovalStatus === 'pending-approval' && !!submittedSnapshot;
+  const appraisalRowStatusCopy = APPRAISAL_ROW_STATUS_COPY[reportSubmitted ? headApprovalStatus : 'not-submitted'];
+  const creditScoringRowStatusCopy = CREDIT_SCORING_ROW_STATUS_COPY[creditScoringApprovalStatus];
   const creditScoringDetails = submittedSnapshot
     ? `Score ${submittedSnapshot.computed.totalScore.toFixed(2)} · ${submittedSnapshot.computed.finalAssessment.finalClassification.selected}`
     : '—';
@@ -259,7 +273,7 @@ export function ReportApprovalsView() {
   const appraisalNumberDisplay = firstBundle
     ? `${getAppraisalNumber(firstBundle.tctGroupIds)}${reportBundles.length > 1 ? ` +${reportBundles.length - 1} more` : ''}`
     : '—';
-  const appraisalDetails = `${appraisalNumberDisplay} · ${propertyCount} ${propertyCount === 1 ? 'property' : 'properties'} · ${appraiserName}`;
+  const appraisalDetails = reportBundles.length === 0 ? '—' : `${appraisalNumberDisplay} · ${propertyCount} ${propertyCount === 1 ? 'property' : 'properties'} · ${appraiserName}`;
 
   // Same "Requested By" source payment-detail-view.tsx and
   // fee-approvals-view.tsx already use (`application.assignedOfficer`) —
@@ -368,98 +382,94 @@ export function ReportApprovalsView() {
                       </IconButton>
                     </TableCell>
                   </TableRow>
-                  {showAppraisalRow && (
-                    <TableRow
-                      hover
-                      onClick={() => router.push(paths.admin.reportApprovalsDetail('appraisal'))}
-                      sx={{
-                        cursor: 'pointer',
-                        '& td': {
-                          borderColor: '#EEF0F5',
-                          py: 1.375,
-                          px: 2,
-                        },
-                      }}
-                    >
-                      <TableCell>
-                        <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>
-                          {applicantName}
-                        </Typography>
-                        <Typography sx={{ fontSize: 12, color: '#8891A6' }}>App No. {appNo}</Typography>
-                      </TableCell>
-                      <TableCell>
-                        <Chip label="Appraisal Report" size="small" sx={{ fontSize: 11.5, fontWeight: 700, bgcolor: '#FDF2E9', color: '#B15E1F' }} />
-                      </TableCell>
-                      <TableCell>
-                        <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={appraisalDetails}>
-                          {appraisalDetails}
-                        </Typography>
-                      </TableCell>
-                      <TableCell>
-                        <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={requestedByDisplay}>
-                          {requestedByDisplay}
-                        </Typography>
-                      </TableCell>
-                      <TableCell>
-                        <Typography sx={{ fontSize: 13.5, color: '#5A6273' }}>—</Typography>
-                      </TableCell>
-                      <TableCell>
-                        <StatusBadge tone="warning" label="For Approval" />
-                      </TableCell>
-                      <TableCell>
-                        <IconButton size="small" sx={{ color: '#8891A6' }}>
-                          <Iconify icon="eva:arrow-ios-forward-fill" width={18} />
-                        </IconButton>
-                      </TableCell>
-                    </TableRow>
-                  )}
-                  {showCreditScoringRow && submittedSnapshot && (
-                    <TableRow
-                      hover
-                      onClick={() => router.push(paths.admin.reportApprovalsDetail('credit-scoring'))}
-                      sx={{
-                        cursor: 'pointer',
-                        '& td': {
-                          borderColor: '#EEF0F5',
-                          py: 1.375,
-                          px: 2,
-                        },
-                      }}
-                    >
-                      <TableCell>
-                        <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>
-                          {applicantName}
-                        </Typography>
-                        <Typography sx={{ fontSize: 12, color: '#8891A6' }}>App No. {appNo}</Typography>
-                      </TableCell>
-                      <TableCell>
-                        <Chip label="Credit Scoring" size="small" sx={{ fontSize: 11.5, fontWeight: 700, bgcolor: '#E7F8F0', color: '#0C8A4F' }} />
-                      </TableCell>
-                      <TableCell>
-                        <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={creditScoringDetails}>
-                          {creditScoringDetails}
-                        </Typography>
-                      </TableCell>
-                      <TableCell>
-                        <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={requestedByDisplay}>
-                          {requestedByDisplay}
-                        </Typography>
-                      </TableCell>
-                      <TableCell>
-                        <Typography sx={{ fontSize: 13.5, color: '#5A6273' }}>
-                          {new Date(submittedSnapshot.submittedAt).toLocaleDateString()}
-                        </Typography>
-                      </TableCell>
-                      <TableCell>
-                        <StatusBadge tone="warning" label="For Approval" />
-                      </TableCell>
-                      <TableCell>
-                        <IconButton size="small" sx={{ color: '#8891A6' }}>
-                          <Iconify icon="eva:arrow-ios-forward-fill" width={18} />
-                        </IconButton>
-                      </TableCell>
-                    </TableRow>
-                  )}
+                  <TableRow
+                    hover
+                    onClick={() => router.push(paths.admin.reportApprovalsDetail('appraisal'))}
+                    sx={{
+                      cursor: 'pointer',
+                      '& td': {
+                        borderColor: '#EEF0F5',
+                        py: 1.375,
+                        px: 2,
+                      },
+                    }}
+                  >
+                    <TableCell>
+                      <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>
+                        {applicantName}
+                      </Typography>
+                      <Typography sx={{ fontSize: 12, color: '#8891A6' }}>App No. {appNo}</Typography>
+                    </TableCell>
+                    <TableCell>
+                      <Chip label="Appraisal Report" size="small" sx={{ fontSize: 11.5, fontWeight: 700, bgcolor: '#FDF2E9', color: '#B15E1F' }} />
+                    </TableCell>
+                    <TableCell>
+                      <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={appraisalDetails}>
+                        {appraisalDetails}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={requestedByDisplay}>
+                        {requestedByDisplay}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      <Typography sx={{ fontSize: 13.5, color: '#5A6273' }}>—</Typography>
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge tone={appraisalRowStatusCopy.tone} label={appraisalRowStatusCopy.label} />
+                    </TableCell>
+                    <TableCell>
+                      <IconButton size="small" sx={{ color: '#8891A6' }}>
+                        <Iconify icon="eva:arrow-ios-forward-fill" width={18} />
+                      </IconButton>
+                    </TableCell>
+                  </TableRow>
+                  <TableRow
+                    hover
+                    onClick={() => router.push(paths.admin.reportApprovalsDetail('credit-scoring'))}
+                    sx={{
+                      cursor: 'pointer',
+                      '& td': {
+                        borderColor: '#EEF0F5',
+                        py: 1.375,
+                        px: 2,
+                      },
+                    }}
+                  >
+                    <TableCell>
+                      <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>
+                        {applicantName}
+                      </Typography>
+                      <Typography sx={{ fontSize: 12, color: '#8891A6' }}>App No. {appNo}</Typography>
+                    </TableCell>
+                    <TableCell>
+                      <Chip label="Credit Scoring" size="small" sx={{ fontSize: 11.5, fontWeight: 700, bgcolor: '#E7F8F0', color: '#0C8A4F' }} />
+                    </TableCell>
+                    <TableCell>
+                      <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={creditScoringDetails}>
+                        {creditScoringDetails}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={requestedByDisplay}>
+                        {requestedByDisplay}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      <Typography sx={{ fontSize: 13.5, color: '#5A6273' }}>
+                        {submittedSnapshot ? new Date(submittedSnapshot.submittedAt).toLocaleDateString() : '—'}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge tone={creditScoringRowStatusCopy.tone} label={creditScoringRowStatusCopy.label} />
+                    </TableCell>
+                    <TableCell>
+                      <IconButton size="small" sx={{ color: '#8891A6' }}>
+                        <Iconify icon="eva:arrow-ios-forward-fill" width={18} />
+                      </IconButton>
+                    </TableCell>
+                  </TableRow>
                 </TableBody>
               </Table>
             </TableContainer>

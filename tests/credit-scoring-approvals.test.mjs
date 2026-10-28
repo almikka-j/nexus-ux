@@ -18,9 +18,9 @@ test('Credit Scoring approval is a Report Approvals kind, not its own menu entry
   assert.equal(exists('src/sections/admin/credit-scoring/credit-scoring-approvals-view.tsx'), false);
 });
 
-test('Report Approvals lists a pending Credit Scoring row that opens its detail', () => {
+test('Report Approvals lists a Credit Scoring row that opens its detail', () => {
   const list = read('src/sections/admin/report-approvals-view.tsx');
-  assert.match(list, /creditScoringApprovalStatus === 'pending-approval'/);
+  assert.match(list, /CREDIT_SCORING_ROW_STATUS_COPY\[creditScoringApprovalStatus\]/);
   assert.match(list, /submittedSnapshot/);
   assert.match(list, /label="Credit Scoring"/);
   assert.match(list, /reportApprovalsDetail\('credit-scoring'\)/);
@@ -43,4 +43,15 @@ test('the Appraisal - Request status page is removed', () => {
   assert.doesNotMatch(read('src/layouts/admin/config-nav-admin.tsx'), /Appraisal - Request/);
   assert.equal(exists('src/app/admin/appraisal-request'), false);
   assert.equal(exists('src/sections/admin/appraisal-request-view.tsx'), false);
+});
+
+// Report Approvals always lists every approval type for the live
+// application; only the status varies (feedback: list pages always show the
+// live row, never gated behind one status).
+test('Report Approvals always lists all three approval types with a status', () => {
+  const list = read('src/sections/admin/report-approvals-view.tsx');
+  assert.doesNotMatch(list, /\{showAppraisalRow &&|\{showCreditScoringRow &&/);
+  assert.match(list, /APPRAISAL_ROW_STATUS_COPY/);
+  assert.match(list, /CREDIT_SCORING_ROW_STATUS_COPY/);
+  for (const label of ['Not Submitted', 'For Approval', 'Approved', 'Declined']) assert.match(list, new RegExp(`label: '${label}'`));
 });

@@ -50,13 +50,12 @@ The separate "Credit Scoring Approvals" list page and nav entry
 (`/admin/credit-scoring-approvals`, `credit-scoring-approvals-view.tsx`) were
 removed and merged into this page as a third row type.
 
-- **Shown when:** `review.creditScoring.approvalStatus === 'pending-approval'`
-  and a `submittedSnapshot` exists, i.e. after "Set for Approval" on the Credit
-  Scoring scorecard. Like the Appraisal row, it is conditional: nothing to
-  review until a snapshot exists.
+- **Always listed** for the live application (see "Every approval type is
+  always listed" below). Status: **Not Submitted** until "Set for Approval" on
+  the scorecard, then **For Approval**.
 - **Columns:** Type pill "Credit Scoring"; Details
-  `Score {total} · {final classification}`; Submitted On = the snapshot's
-  `submittedAt`; Status "For Approval".
+  `Score {total} · {final classification}` (or "—" before submission);
+  Submitted On = the snapshot's `submittedAt` (or "—").
 - **Detail:** `paths.admin.reportApprovalsDetail('credit-scoring')`
   (`/admin/report-approvals/credit-scoring`) renders the unchanged
   `CreditScoringApprovalDetailView` (read-only `CreditScoringReport` of the
@@ -65,30 +64,25 @@ removed and merged into this page as a third row type.
 - `paths.admin.creditScoringApprovals` / `creditScoringApprovalDetail` were
   removed from `paths.ts`.
 
-## Rows are not symmetric — one key difference from Fee Approvals
+## Every approval type is always listed (changed 2026-10-28)
 
-Unlike the Fee Approvals merge, where both rows always render whenever a
-live application exists, **only the Call Report row follows that
-convention here**:
+Whenever a live application exists (`hasApplication`), the table always shows
+**one row per approval type**: Call Report, Appraisal Report, and Credit
+Scoring. Only the status pill varies. This follows the same "the live row is
+always visible" convention as `application-list-view.tsx` and Fee Approvals.
 
-- **Call Report row**: always renders whenever a live application exists
-  (`hasApplication`), regardless of `callReportApprovalStatus` — same
-  convention `application-list-view.tsx` uses for its own live row. Only
-  the `StatusBadge` tone/label varies.
-- **Appraisal row**: genuinely **conditional** — it only renders once
-  every pledged property's report has actually been submitted
-  (`reportSubmitted`) **and** `headApprovalStatus === 'pending'`. This is
-  **not** the status-gating anti-pattern the old CI Fee / Appraisal Fee
-  list pages used to have (removed in the Fee Approvals merge) — it's a
-  real completeness gate: there is nothing for the Head Approver to
-  review until every assigned property's report actually exists. This
-  behavior is preserved unchanged from `appraisal-approver-view.tsx` and
-  intentionally **not** loosened to "always show" — showing an empty
-  review row with nothing to review would be worse, not more consistent.
+| Row | Status progression |
+|---|---|
+| Call Report | `CALL_REPORT_ROW_STATUS_COPY`: Not Submitted → For Approval → Approved |
+| Appraisal Report | `APPRAISAL_ROW_STATUS_COPY`: **Not Submitted** until every pledged property's report is submitted (`reportSubmitted`), then `headApprovalStatus`: For Approval → Approved / Declined |
+| Credit Scoring | `CREDIT_SCORING_ROW_STATUS_COPY`: Not Submitted → For Approval |
 
-So a fresh session may show only the Call Report row until every
-pledged property's appraisal report is submitted, at which point the
-Appraisal row appears alongside it.
+**Superseded:** earlier versions only rendered the Appraisal row once every
+report was submitted *and* `headApprovalStatus === 'pending'`. The row now
+always appears, with "Not Submitted" covering that earlier stage. The detail
+pages already handle a not-yet-submitted state: the Appraisal detail page has
+its own empty state when there are no bundles, and the Credit Scoring detail
+page shows "Request Not Found" until a snapshot exists.
 
 ## Columns
 
@@ -99,7 +93,7 @@ Appraisal row appears alongside it.
 | Details | "—" (nothing to disambiguate — a flat per-application object) | `"{appraisal no.} · {N properties} · {appraiser(s)}"` |
 | Requested By | `application.assignedOfficer` (or "—" if unassigned) | same |
 | Submitted On | `callReportSubmittedAt`, formatted | "—" (no per-batch submitted timestamp surfaced on the old list either) |
-| Status | `CALL_REPORT_ROW_STATUS_COPY[callReportApprovalStatus]` | always "For Approval" (the row is conditional on being pending, so there is nothing else to show) |
+| Status | `CALL_REPORT_ROW_STATUS_COPY[callReportApprovalStatus]` | `APPRAISAL_ROW_STATUS_COPY` (see above) |
 
 **"Requested By" is the application's assigned officer**, same source
 `payment-detail-view.tsx` and `fee-approvals-view.tsx` already use
@@ -165,8 +159,8 @@ convention `feeApprovalsDetail(kind)` already uses), rendered by a thin
 - **Always one actionable Call Report request** — the list page's
   auto-seed effect re-arms a `'pending-approval'` submission whenever the
   status drifts off it (excluding `'approved'`).
-- **The Appraisal row only appears once genuinely reviewable** — this is
-  a real completeness gate, not a simulated status.
+- **The Appraisal row shows "Not Submitted" until genuinely reviewable**:
+  this is a real completeness check, not a simulated status.
 - **No request ID** — the `[kind]` route segment is a real discriminator
   but not a per-request ID; at most one row of each kind exists per
   session.
