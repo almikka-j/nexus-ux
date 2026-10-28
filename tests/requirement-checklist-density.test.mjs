@@ -316,25 +316,46 @@ test('section navigator reports progress, status labels, active item, and jumps'
   const jumps = [];
   const tree = RequirementChecklistSectionNav({
     items: [
-      { key: 'a', label: 'Credit Investigation', icon: 'x', received: 3, total: 3, collapsed: false },
-      { key: 'b', label: 'Appraisal', icon: 'x', received: 0, total: 0, collapsed: false },
-      { key: 'c', label: 'Financial Evaluation', icon: 'x', received: 1, total: 3, collapsed: true },
+      { key: 'o', label: 'Overview', icon: 'x', status: { kind: 'label', label: '40%', tone: 'info' } },
+      { key: 'a', label: 'Credit Investigation', icon: 'x', status: { kind: 'count', received: 3, total: 3 } },
+      { key: 'b', label: 'Appraisal', icon: 'x', status: { kind: 'count', received: 0, total: 0 } },
+      { key: 'c', label: 'Financial Evaluation', icon: 'x', status: { kind: 'count', received: 1, total: 3 } },
+      { key: 'r', label: 'AI Review', icon: 'x', status: { kind: 'label', label: 'Not ready', tone: 'error' } },
+      { key: 'd', label: 'Decision', icon: 'x', status: { kind: 'label', label: 'Blocked', tone: 'warning' } },
     ],
     activeKey: 'c',
     onJump: (key) => jumps.push(key),
   });
 
+  // Label-only entries never enter the overall progress: (3 + 0 + 1) / (3 + 0 + 3).
   assert.ok(findText(tree, '67%'));
   assert.ok(findText(tree, 'Complete'));
   assert.ok(findText(tree, 'N/A'));
   assert.ok(findText(tree, '2 to do'));
+  assert.ok(findText(tree, 'Not ready'));
+  assert.ok(findText(tree, 'Blocked'));
+  assert.ok(findText(tree, '40%'));
+  assert.equal(findAll(tree, (node) => node.type === 'Typography' && /NaN/.test(textContent(node))).length, 0);
 
   const entries = findAll(tree, (node) => node.type === 'ButtonBase');
-  assert.equal(entries.length, 3);
-  assert.equal(entries[2].props.sx.bgcolor, '#F5F7FF');
+  assert.equal(entries.length, 6);
+  assert.equal(entries[3].props.sx.bgcolor, '#F5F7FF');
   assert.equal(entries[0].props.sx.bgcolor, 'transparent');
-  entries[1].props.onClick();
+  entries[2].props.onClick();
   assert.deepEqual(jumps, ['b']);
+});
+
+test('section navigator hides overall progress when no entry has a document count', () => {
+  const { RequirementChecklistSectionNav } = loadSectionNav();
+  const tree = RequirementChecklistSectionNav({
+    items: [
+      { key: 'b', label: 'Appraisal', icon: 'x', status: { kind: 'count', received: 0, total: 0 } },
+      { key: 'd', label: 'Decision', icon: 'x', status: { kind: 'label', label: 'Ready', tone: 'success' } },
+    ],
+    onJump: () => {},
+  });
+  assert.equal(findAll(tree, (node) => node.type === 'Typography' && /%$/.test(textContent(node))).length, 0);
+  assert.equal(findAll(tree, (node) => /NaN/.test(textContent(node))).length, 0);
 });
 
 // ----------------------------------------------------------------------
@@ -434,4 +455,69 @@ test('the endorsed success state uses the shared page shell', () => {
     (node) => node.type === 'Box' && node.props.children?.type === 'ApplicationDetailsCard'
   )[0];
   assert.equal(detailsWrapper.props.sx.mb, 2);
+});
+
+// ----------------------------------------------------------------------
+// Six-entry section navigation.
+
+// JSON round-trip strips the vm-context prototypes so deepEqual compares values.
+const navItemsOf = (tree) =>
+  JSON.parse(
+    JSON.stringify(findAll(tree, (node) => node.type === 'RequirementChecklistSectionNav')[0].props.items)
+  );
+
+test('the navigator covers all six page sections in order', () => {
+  const items = navItemsOf(renderView({ kind: 'incomplete' }).tree);
+  assert.deepEqual(items.map((item) => item.key), SECTION_IDS);
+  assert.deepEqual(
+    items.map((item) => item.label),
+    ['Overview', 'Credit Investigation', 'Appraisal', 'Financial Evaluation', 'AI Review', 'Decision']
+  );
+  assert.deepEqual(
+    items.map((item) => item.status.kind),
+    ['label', 'count', 'count', 'count', 'label', 'label']
+  );
+  assert.deepEqual(items[0].status, { kind: 'label', label: '0%', tone: 'info' });
+  assert.equal(items[4].status.label, 'Not ready');
+  assert.equal(items[4].status.tone, 'error');
+  assert.deepEqual(items[5].status, { kind: 'label', label: 'Blocked', tone: 'warning' });
+  assert.equal(items[1].status.received, 0);
+  assert.ok(items[1].status.total > 0);
+});
+
+test('navigator statuses reflect complete and Not Applicable checklists', () => {
+  const complete = navItemsOf(renderView({ kind: 'complete' }).tree);
+  assert.deepEqual(complete[0].status, { kind: 'label', label: '100%', tone: 'success' });
+  assert.equal(complete[4].status.label, 'Ready');
+  assert.equal(complete[4].status.tone, 'success');
+  assert.deepEqual(complete[5].status, { kind: 'label', label: 'Ready', tone: 'success' });
+
+  const notApplicable = navItemsOf(renderView({ kind: 'notApplicable' }).tree);
+  assert.deepEqual(notApplicable[2].status, { kind: 'count', received: 0, total: 0 });
+  assert.deepEqual(notApplicable[5].status, { kind: 'label', label: 'Ready', tone: 'success' });
+});
+
+test('jumping expands a collapsed document section before scrolling to it', () => {
+  const { tree, setterCalls, frames } = renderView({
+    kind: 'complete',
+    state: { [STATE.appraisalCollapsed]: true },
+  });
+  const scrolled = [];
+  for (const id of SECTION_IDS) {
+    const anchor = findAll(tree, (node) => node.props?.id === id)[0];
+    anchor.props.ref({ scrollIntoView: () => scrolled.push(id) });
+  }
+  const nav = findAll(tree, (node) => node.type === 'RequirementChecklistSectionNav')[0];
+
+  nav.props.onJump('requirement-appraisal');
+  assert.deepEqual(setterCalls, [{ index: STATE.appraisalCollapsed, next: false }]);
+  assert.deepEqual(scrolled, []);
+  frames.splice(0).forEach((frame) => frame());
+  assert.deepEqual(scrolled, ['requirement-appraisal']);
+
+  nav.props.onJump('requirement-ai-review');
+  nav.props.onJump('requirement-overview');
+  assert.equal(setterCalls.length, 1);
+  frames.splice(0).forEach((frame) => frame());
+  assert.deepEqual(scrolled, ['requirement-appraisal', 'requirement-ai-review', 'requirement-overview']);
 });

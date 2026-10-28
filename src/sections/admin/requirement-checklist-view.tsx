@@ -54,7 +54,10 @@ import {
   FINANCIAL_EVALUATION_DOC_META,
 } from './requirement-checklist-docs';
 
+import type { SemanticTone } from 'src/components/admin-ui';
 import type { RequirementDoc, OutreachChannel, AppraisalCollateralType } from 'src/auth/admin-context';
+import type { ChecklistSectionNavItem } from './requirement-checklist-section-nav';
+import type { RequirementChecklistRiskLevel } from './requirement-checklist-risk';
 import type { AppraisalDocMeta, RequirementDocMeta, RequirementDocStatus } from './requirement-checklist-docs';
 
 // ----------------------------------------------------------------------
@@ -118,6 +121,12 @@ const SECTION_IDS = {
 } as const;
 
 const sectionAnchorSx = { scrollMarginTop: 96 } as const;
+
+const RISK_NAV_TONE: Record<RequirementChecklistRiskLevel, SemanticTone> = {
+  good: 'success',
+  watch: 'warning',
+  high: 'error',
+};
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
@@ -615,30 +624,72 @@ export function RequirementChecklistView() {
     ? 0
     : appraisalGroups.reduce((total, group) => total + group.documents.length, 0);
 
-  const sectionNavItems = [
+  const allAppraisalDocs = appraisalGroups.flatMap((group) => group.documents);
+  const { level, summary, recommendation } = buildRequirementChecklistSummary(
+    documents,
+    REQUIREMENT_DOC_META,
+    application.financialInfo?.monthlyIncome ?? 0,
+    application.financialInfo?.desiredLoanAmount ?? 0,
+    allAppraisalDocs,
+    APPRAISAL_DOC_META,
+    hasAppraisalGroups,
+    appraisalNotApplicable
+  );
+  const riskStyle = AI_REVIEW_RISK_STYLES[level];
+
+  const sectionNavItems: ChecklistSectionNavItem[] = [
+    {
+      key: SECTION_IDS.overview,
+      label: 'Overview',
+      icon: 'solar:checklist-minimalistic-bold-duotone',
+      status: {
+        kind: 'label',
+        label: `${Math.round(progressFraction * 100)}%`,
+        tone: allRequiredReceived ? 'success' : 'info',
+      },
+    },
     {
       key: SECTION_IDS.creditInvestigation,
       label: REQUIREMENT_TAB_LABELS.creditInvestigation,
       icon: 'solar:shield-check-bold-duotone',
-      received: creditInvestigationDocs.filter((doc) => doc.status !== 'missing').length,
-      total: creditInvestigationDocs.length,
       collapsed: creditInvestigationCollapsed,
+      status: {
+        kind: 'count',
+        received: creditInvestigationDocs.filter((doc) => doc.status !== 'missing').length,
+        total: creditInvestigationDocs.length,
+      },
     },
     {
       key: SECTION_IDS.appraisal,
       label: 'Appraisal',
       icon: 'solar:home-2-bold-duotone',
-      received: appraisalReceivedCount,
-      total: appraisalTotalCount,
       collapsed: appraisalCollapsed,
+      status: { kind: 'count', received: appraisalReceivedCount, total: appraisalTotalCount },
     },
     {
       key: SECTION_IDS.financialEvaluation,
       label: REQUIREMENT_TAB_LABELS.financialEvaluation,
       icon: 'solar:wallet-money-bold-duotone',
-      received: financialEvaluationDocs.filter((doc) => doc.status !== 'missing').length,
-      total: financialEvaluationDocs.length,
       collapsed: financialEvaluationCollapsed,
+      status: {
+        kind: 'count',
+        received: financialEvaluationDocs.filter((doc) => doc.status !== 'missing').length,
+        total: financialEvaluationDocs.length,
+      },
+    },
+    {
+      key: SECTION_IDS.aiReview,
+      label: 'AI Review',
+      icon: 'solar:magic-stick-3-bold-duotone',
+      status: { kind: 'label', label: riskStyle.label, tone: RISK_NAV_TONE[level] },
+    },
+    {
+      key: SECTION_IDS.decision,
+      label: 'Decision',
+      icon: 'solar:check-circle-bold',
+      status: allRequiredReceived
+        ? { kind: 'label', label: 'Ready', tone: 'success' }
+        : { kind: 'label', label: 'Blocked', tone: 'warning' },
     },
   ];
 
@@ -749,19 +800,6 @@ export function RequirementChecklistView() {
   );
 
   if (!signUpData) return null;
-
-  const allAppraisalDocs = appraisalGroups.flatMap((group) => group.documents);
-  const { level, summary, recommendation } = buildRequirementChecklistSummary(
-    documents,
-    REQUIREMENT_DOC_META,
-    application.financialInfo?.monthlyIncome ?? 0,
-    application.financialInfo?.desiredLoanAmount ?? 0,
-    allAppraisalDocs,
-    APPRAISAL_DOC_META,
-    hasAppraisalGroups,
-    appraisalNotApplicable
-  );
-  const riskStyle = AI_REVIEW_RISK_STYLES[level];
 
   const handleEndorse = () => {
     setRequirementChecklist({ endorsed: true });

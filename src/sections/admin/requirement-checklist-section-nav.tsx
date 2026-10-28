@@ -10,7 +10,7 @@ import Typography from '@mui/material/Typography';
 import { TONE_COLORS, type SemanticTone } from 'src/components/admin-ui';
 
 // ----------------------------------------------------------------------
-// Sticky jump-nav for the Requirement Checklist's three cards — mirrors
+// Sticky jump-nav for the Requirement Checklist's six sections — mirrors
 // the app's left sidebar for quickly locating which section still has
 // outstanding items, since the page can run long with Appraisal's
 // per-property groups. Sticky-on-md follows the same recipe as
@@ -26,25 +26,33 @@ import { TONE_COLORS, type SemanticTone } from 'src/components/admin-ui';
 // the top nav.
 // ----------------------------------------------------------------------
 
+// Document sections report a received/total count and feed the overall
+// progress bar; the other sections (Overview, AI Review, Decision) show a
+// plain status label and are left out of that percentage.
+export type ChecklistSectionNavStatus =
+  | { kind: 'count'; received: number; total: number }
+  | { kind: 'label'; label: string; tone: SemanticTone };
+
 export type ChecklistSectionNavItem = {
   key: string;
   label: string;
   icon: string;
-  received: number;
-  total: number;
-  collapsed: boolean;
+  collapsed?: boolean;
+  status: ChecklistSectionNavStatus;
 };
 
-function statusTone(received: number, total: number): SemanticTone {
-  if (total === 0) return 'neutral';
-  if (received >= total) return 'success';
+function statusTone(status: ChecklistSectionNavStatus): SemanticTone {
+  if (status.kind === 'label') return status.tone;
+  if (status.total === 0) return 'neutral';
+  if (status.received >= status.total) return 'success';
   return 'warning';
 }
 
-function statusLabel(received: number, total: number) {
-  if (total === 0) return 'N/A';
-  if (received >= total) return 'Complete';
-  return `${total - received} to do`;
+function statusLabel(status: ChecklistSectionNavStatus) {
+  if (status.kind === 'label') return status.label;
+  if (status.total === 0) return 'N/A';
+  if (status.received >= status.total) return 'Complete';
+  return `${status.total - status.received} to do`;
 }
 
 // Sticky headers have no natural "scrolled past" signal to key off of on
@@ -75,8 +83,9 @@ export function RequirementChecklistSectionNav({
   onJump: (key: string) => void;
 }) {
   const stuck = useIsStuck(40);
-  const totalReceived = items.reduce((sum, item) => sum + item.received, 0);
-  const totalDocs = items.reduce((sum, item) => sum + item.total, 0);
+  const counts = items.flatMap((item) => (item.status.kind === 'count' ? [item.status] : []));
+  const totalReceived = counts.reduce((sum, count) => sum + count.received, 0);
+  const totalDocs = counts.reduce((sum, count) => sum + count.total, 0);
   const overallPct = totalDocs > 0 ? Math.round((totalReceived / totalDocs) * 100) : 0;
   const allComplete = totalDocs > 0 && totalReceived >= totalDocs;
 
@@ -127,10 +136,9 @@ export function RequirementChecklistSectionNav({
 
       <Stack sx={{ px: 1, pb: 1 }} spacing={0.25}>
         {items.map((item) => {
-          const tone = statusTone(item.received, item.total);
+          const tone = statusTone(item.status);
           const colors = TONE_COLORS[tone];
           const isActive = activeKey === item.key;
-          const isComplete = item.total > 0 && item.received >= item.total;
           return (
             <ButtonBase
               key={item.key}
@@ -185,11 +193,11 @@ export function RequirementChecklistSectionNav({
                   sx={{
                     fontSize: 11,
                     fontWeight: 700,
-                    color: isComplete ? TONE_COLORS.success.text : colors.text,
+                    color: colors.text,
                     flexShrink: 0,
                   }}
                 >
-                  {statusLabel(item.received, item.total)}
+                  {statusLabel(item.status)}
                 </Typography>
               </Stack>
             </ButtonBase>
