@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 import Box from '@mui/material/Box';
-import Table from '@mui/material/Table';
 import Button from '@mui/material/Button';
 import Select from '@mui/material/Select';
 import Stack from '@mui/material/Stack';
@@ -20,7 +19,6 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import ListItemText from '@mui/material/ListItemText';
 import InputAdornment from '@mui/material/InputAdornment';
-import TableContainer from '@mui/material/TableContainer';
 
 import { paths } from 'src/routes/paths';
 
@@ -29,12 +27,17 @@ import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
 import {
-  adminCardSx,
   StatusBadge,
   STEP_TONE,
-  outlinedNavyButtonSx,
-  adminTypographySx,
+  AdminTypePill,
+  AdminTableCard,
   adminPageSx,
+  adminTableToolbarSx,
+  adminTableHeadRowSx,
+  adminTableBodyRowSx,
+  outlinedNavyButtonSx,
+  AdminTableEmptyState,
+  AdminTablePrimaryCell,
 } from 'src/components/admin-ui';
 import { AGING_LEVEL_COLORS, formatAging, getAgingLevel } from 'src/utils/format-aging';
 import { getLoanNumber } from 'src/utils/get-loan-number';
@@ -105,27 +108,6 @@ type ListRow = {
   /** Only the row matching the application's actual current step is clickable. */
   isActionable: boolean;
 };
-
-// Deterministic per-borrower avatar color (same person always gets the same
-// color across renders/reloads) — a small but real "modern table" signal
-// that makes rows easier to tell apart at a glance, vs. every avatar being
-// identical navy-on-lavender.
-const AVATAR_PALETTES = [
-  { bg: '#EEF1FE', text: '#3448B0' },
-  { bg: '#E7F8F0', text: '#0C8A4F' },
-  { bg: '#FEF0D6', text: '#B36A05' },
-  { bg: '#FDE2DF', text: '#B32C22' },
-  { bg: '#F3E8FD', text: '#7C3AED' },
-  { bg: '#E0F7FA', text: '#0E7490' },
-];
-
-function getAvatarPalette(seed: string) {
-  let hash = 0;
-  for (let i = 0; i < seed.length; i += 1) {
-    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
-  }
-  return AVATAR_PALETTES[hash % AVATAR_PALETTES.length];
-}
 
 function renderOptionalColumnValue(
   columnKey: OptionalColumnKey,
@@ -410,12 +392,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
           alignItems="center"
           flexWrap="wrap"
           rowGap={1}
-          sx={{
-            p: 1,
-            borderRadius: '14px',
-            bgcolor: '#F7F8FB',
-            border: '1px solid #EEF0F5',
-          }}
+          sx={adminTableToolbarSx}
         >
           <TextField
             size="small"
@@ -558,30 +535,9 @@ export function ApplicationListView({ accountSolicitation = false }: Application
         </Stack>
 
         {filteredRows.length > 0 ? (
-          <TableContainer
-            sx={{
-              ...adminCardSx,
-              p: 0,
-              overflowX: 'auto',
-            }}
-          >
-            <Table sx={{ minWidth: 1180, tableLayout: 'fixed', borderCollapse: 'separate' }}>
+          <AdminTableCard minWidth={1180}>
               <TableHead>
-                <TableRow
-                  sx={{
-                    '& th': {
-                      bgcolor: '#FBFBFD',
-                      borderBottom: '1px solid #E1E4ED',
-                      fontSize: 11,
-                      fontWeight: 700,
-                      color: '#8891A6',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.05em',
-                      py: 1.5,
-                      px: 2,
-                    },
-                  }}
-                >
+                <TableRow sx={adminTableHeadRowSx}>
                   <TableCell sx={{ width: '19%' }}>Borrower</TableCell>
                   <TableCell align="right" sx={{ width: '9%' }}>Loan size</TableCell>
                   <TableCell sx={{ width: '9%' }}>Type</TableCell>
@@ -606,84 +562,41 @@ export function ApplicationListView({ accountSolicitation = false }: Application
                   const assignedOfficer =
                     sampleOfficerAssignments[row.key] ?? rowApplication.assignedOfficer;
                   const fullName = `${rowSignUp!.firstName} ${rowSignUp!.lastName}`;
-                  const initial = rowSignUp!.firstName?.[0]?.toUpperCase() ?? '?';
-                  const avatarPalette = getAvatarPalette(rowSignUp!.email);
 
                   return (
                     <TableRow
                       key={row.key}
                       hover={isActionable}
                       onClick={isActionable ? () => handleRowClick(row) : undefined}
-                      sx={{
-                        cursor: isActionable ? 'pointer' : 'default',
-                        transition: 'background-color 0.12s ease',
-                        '&:last-of-type td': { borderBottom: 0 },
-                        '& td': { borderColor: '#EEF0F5', py: 1.375, px: 2 },
-                        '&:hover': isActionable ? { bgcolor: '#FAFBFF' } : undefined,
-                      }}
+                      sx={adminTableBodyRowSx({ clickable: isActionable })}
                     >
                       <TableCell>
-                        <Stack direction="row" spacing={1.5} alignItems="center">
-                          <Box
-                            sx={{
-                              width: 30,
-                              height: 30,
-                              flexShrink: 0,
-                              borderRadius: '50%',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              bgcolor: avatarPalette.bg,
-                              color: avatarPalette.text,
-                              fontSize: 12.5,
-                              fontWeight: 700,
-                            }}
-                          >
-                            {initial}
-                          </Box>
-                          <Stack spacing={0.15} sx={{ minWidth: 0 }}>
-                            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" rowGap={0.5}>
-                              <Typography
-                                title={fullName}
-                                onClick={(event) => handleNameClick(row, event)}
+                        <AdminTablePrimaryCell
+                          seed={rowSignUp!.email}
+                          title={fullName}
+                          subtitle={getLoanNumber(rowSignUp!.email)}
+                          onTitleClick={(event) => handleNameClick(row, event)}
+                          badge={
+                            !row.isLive && (
+                              <Box
                                 sx={{
-                                  fontSize: 13.5,
-                                  fontWeight: 600,
-                                  color: '#14172A',
-                                  whiteSpace: 'nowrap',
-                                  overflow: 'hidden',
-                                  textOverflow: 'ellipsis',
-                                  maxWidth: 220,
-                                  cursor: 'pointer',
-                                  '&:hover': { color: '#1C2A6E', textDecoration: 'underline' },
+                                  px: 0.75,
+                                  py: 0.1,
+                                  borderRadius: '5px',
+                                  bgcolor: '#F5F6FA',
+                                  color: '#8891A6',
+                                  fontSize: 9.5,
+                                  fontWeight: 700,
+                                  textTransform: 'uppercase',
+                                  letterSpacing: '0.04em',
+                                  flexShrink: 0,
                                 }}
                               >
-                                {fullName}
-                              </Typography>
-                              {!row.isLive && (
-                                <Box
-                                  sx={{
-                                    px: 0.75,
-                                    py: 0.1,
-                                    borderRadius: '5px',
-                                    bgcolor: '#F5F6FA',
-                                    color: '#8891A6',
-                                    fontSize: 9.5,
-                                    fontWeight: 700,
-                                    textTransform: 'uppercase',
-                                    letterSpacing: '0.04em',
-                                    flexShrink: 0,
-                                  }}
-                                >
-                                  Sample
-                                </Box>
-                              )}
-                            </Stack>
-                            <Typography sx={{ fontSize: 11.5, color: '#98A1B3', fontVariantNumeric: 'tabular-nums' }}>
-                              {getLoanNumber(rowSignUp!.email)}
-                            </Typography>
-                          </Stack>
-                        </Stack>
+                                Sample
+                              </Box>
+                            )
+                          }
+                        />
                       </TableCell>
 
                       <TableCell align="right">
@@ -704,21 +617,9 @@ export function ApplicationListView({ accountSolicitation = false }: Application
                       </TableCell>
 
                       <TableCell>
-                        <Box
-                          sx={{
-                            display: 'inline-block',
-                            px: 1,
-                            py: 0.3,
-                            borderRadius: '6px',
-                            bgcolor: '#F5F6FA',
-                            fontSize: 11.5,
-                            fontWeight: 600,
-                            color: '#5A6273',
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          {rowApplication.loanType === 'business' ? 'Business' : 'Personal'}
-                        </Box>
+                        <AdminTypePill
+                          label={rowApplication.loanType === 'business' ? 'Business' : 'Personal'}
+                        />
                       </TableCell>
 
                       {visibleOptionalColumns.map((columnKey) => (
@@ -843,26 +744,17 @@ export function ApplicationListView({ accountSolicitation = false }: Application
                   );
                 })}
               </TableBody>
-            </Table>
-          </TableContainer>
+          </AdminTableCard>
         ) : (
-          <Box
-            sx={{ ...adminCardSx, p: { xs: 4, md: 6 }, textAlign: 'center' }}
-          >
-            <Iconify
-              icon="solar:inbox-line-bold-duotone"
-              width={48}
-              sx={{ color: '#C7CCDA', mb: 2 }}
-            />
-            <Typography sx={adminTypographySx.cardTitle}>
-              No applications yet
-            </Typography>
-            <Typography sx={{ fontSize: 14, color: '#8891A6' }}>
-              {accountSolicitation
+          <AdminTableEmptyState
+            icon="solar:inbox-line-bold-duotone"
+            title="No applications yet"
+            description={
+              accountSolicitation
                 ? 'No applications are currently in Account Solicitation.'
-                : `No applications are currently at ${pageTitle}.`}
-            </Typography>
-          </Box>
+                : `No applications are currently at ${pageTitle}.`
+            }
+          />
         )}
 
         <Popover

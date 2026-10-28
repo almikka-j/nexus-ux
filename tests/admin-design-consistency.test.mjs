@@ -140,3 +140,20 @@ test('Applicant Profile reuses the Full Application report sections', () => {
   assert.doesNotMatch(profile, /<DetailField label="Gender"/);
   assert.doesNotMatch(profile, /<SectionLabel>Uploaded documents<\/SectionLabel>/);
 });
+
+test('Account Solicitation uses the global table primitives', () => {
+  const source = read('sections/admin/application-list-view.tsx');
+  for (const pattern of [
+    /<AdminTableCard/,
+    /adminTableHeadRowSx/,
+    /adminTableBodyRowSx\(\{ clickable: isActionable \}\)/,
+    /<AdminTablePrimaryCell/,
+    /<AdminTypePill/,
+    /<AdminTableEmptyState/,
+    /adminTableToolbarSx/,
+  ]) {
+    assert.match(source, pattern);
+  }
+  assert.doesNotMatch(source, /bgcolor: '#FBFBFD'/);
+  assert.doesNotMatch(source, /function getAvatarPalette/);
+});
