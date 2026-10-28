@@ -534,6 +534,44 @@ MUI default breakpoints, **not overridden**: `xs 0` / `sm 600` / `md 900`
   keeps `size="small"`, a per-column `<colgroup>` and hover tooltips. Its
   header and row styling still come from these primitives.
 
+### Preview, decision, fact chips, notice, approval copy (`admin-cards.tsx`)
+
+`src/components/admin-ui/admin-cards.tsx`, added 2026-10-28 (G9–G13). Use
+these instead of re-typing the pattern.
+
+- **`AdminPreviewCard({ text, buttonLabel, onClick, disabled?, disabledText?, icon? })`** *(G9)*:
+  the card that opens a page's formatted report. It sits directly above
+  the decision card.
+  - Layout: `adminCardSx`; an 18px `#5A6273` icon and a 13px `#5A6273`
+    sentence on the left; an outlined navy button on the right. The row
+    stacks on `xs`.
+  - Copy pattern: "View the full … generated from everything above." with
+    the button "Preview …".
+- **`AdminDecisionCard({ title, subtitle, primary?, secondary?, resolved?, notice? })`** *(G10)*:
+  the decision at the bottom of a process or approval page.
+  - Heading: `cardTitle` + `denseSubtitle`, then an optional `notice`,
+    then the actions row (`mt: 2`, `spacing 1.5`, wraps).
+  - `primary` is contained: `success` (green) or `primary` (navy).
+    `secondary` is outlined: `neutral` or `destructive`.
+  - `resolved` replaces the actions with a toned icon and message once a
+    decision exists.
+  - Approval detail pages title it "Your Decision".
+- **`AdminFactChip` / `AdminFactChipRow`** *(G11)*: the FactChip recipe
+  below as components. Approval detail header cards use them.
+- **`AdminNotice({ tone, title?, children })`** *(G12)*: a tinted inline
+  message (`TONE_COLORS[tone].bg`, toned icon, 12.5px body), e.g. why an
+  action is blocked.
+- **`APPROVAL_STATUS_COPY`** *(G13)*: the four approval-stage labels.
+
+  | Status | Label | Tone |
+  |---|---|---|
+  | `not-submitted` | Not Submitted | neutral |
+  | `pending-approval` | For Approval | warning |
+  | `approved` | Approved | success |
+  | `declined` | Declined | error |
+
+  `ApprovalStatus` is the matching type.
+
 ### Identity card header (pattern)
 
 The header of a card that is about a *person*: the Applicant Profile's

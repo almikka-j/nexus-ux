@@ -1,0 +1,256 @@
+'use client';
+
+import type { ReactNode } from 'react';
+
+import Box from '@mui/material/Box';
+import Stack from '@mui/material/Stack';
+import Button from '@mui/material/Button';
+import Typography from '@mui/material/Typography';
+
+import { Iconify } from 'src/components/iconify';
+
+import {
+  TONE_COLORS,
+  adminCardSx,
+  adminTypographySx,
+  outlinedNavyButtonSx,
+  type SemanticTone,
+} from './admin-tokens';
+
+// ----------------------------------------------------------------------
+// Shared card patterns for the bottom of process and approval pages
+// (docs/225 §6): the preview row, the decision card, the fact-chip strip,
+// an inline notice, and the approval status copy (G9–G13).
+// ----------------------------------------------------------------------
+
+/** "View the full … generated from everything above." + a Preview button. */
+export function AdminPreviewCard({
+  text,
+  buttonLabel,
+  onClick,
+  disabled = false,
+  disabledText,
+  icon = 'solar:document-text-bold-duotone',
+}: {
+  text: string;
+  buttonLabel: string;
+  onClick: () => void;
+  disabled?: boolean;
+  disabledText?: string;
+  icon?: string;
+}) {
+  return (
+    <Box sx={adminCardSx}>
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        alignItems={{ xs: 'stretch', sm: 'center' }}
+        justifyContent="space-between"
+        spacing={1.5}
+      >
+        <Stack direction="row" spacing={1} alignItems="center">
+          <Iconify icon={icon} width={18} sx={{ color: '#5A6273', flexShrink: 0 }} />
+          <Typography sx={{ fontSize: 13, color: '#5A6273' }}>
+            {disabled && disabledText ? disabledText : text}
+          </Typography>
+        </Stack>
+        <Button
+          onClick={onClick}
+          disabled={disabled}
+          variant="outlined"
+          startIcon={<Iconify icon={icon} width={18} />}
+          sx={{ ...outlinedNavyButtonSx, px: 2, flexShrink: 0 }}
+        >
+          {buttonLabel}
+        </Button>
+      </Stack>
+    </Box>
+  );
+}
+
+export type AdminDecisionAction = {
+  label: string;
+  onClick: () => void;
+  icon?: string;
+  disabled?: boolean;
+  tone?: 'success' | 'primary' | 'neutral' | 'destructive';
+};
+
+const CONTAINED_TONES = {
+  success: { bgcolor: '#12B76A', '&:hover': { bgcolor: '#0C8A4F' } },
+  primary: { bgcolor: '#1C2A6E', '&:hover': { bgcolor: '#14205A' } },
+} as const;
+
+const OUTLINED_TONES = {
+  neutral: {
+    color: '#5A6273',
+    borderColor: '#C7CCDA',
+    '&:hover': { color: '#1C2A6E', borderColor: '#1C2A6E', bgcolor: '#F5F7FF' },
+  },
+  destructive: {
+    color: '#B32C22',
+    borderColor: '#F3C4BE',
+    '&:hover': { borderColor: '#B32C22', bgcolor: 'rgba(179,44,34,0.04)' },
+  },
+} as const;
+
+function DecisionButton({ action, variant }: { action: AdminDecisionAction; variant: 'contained' | 'outlined' }) {
+  const tone = action.tone ?? (variant === 'contained' ? 'success' : 'neutral');
+  const toneSx =
+    variant === 'contained'
+      ? CONTAINED_TONES[tone === 'primary' ? 'primary' : 'success']
+      : OUTLINED_TONES[tone === 'destructive' ? 'destructive' : 'neutral'];
+  const defaultIcon = variant === 'contained' ? 'solar:check-circle-bold' : 'solar:close-circle-bold';
+  return (
+    <Button
+      onClick={action.onClick}
+      disabled={action.disabled}
+      variant={variant}
+      startIcon={<Iconify icon={action.icon ?? defaultIcon} width={18} />}
+      sx={{ borderRadius: '10px', px: 2.5, ...toneSx }}
+    >
+      {action.label}
+    </Button>
+  );
+}
+
+/** Title + subtitle + primary/secondary actions; `resolved` replaces the actions. */
+export function AdminDecisionCard({
+  title,
+  subtitle,
+  primary,
+  secondary,
+  resolved,
+  notice,
+}: {
+  title: string;
+  subtitle: ReactNode;
+  primary?: AdminDecisionAction;
+  secondary?: AdminDecisionAction;
+  resolved?: { tone: SemanticTone; message: ReactNode };
+  notice?: ReactNode;
+}) {
+  return (
+    <Box sx={adminCardSx}>
+      <Typography sx={adminTypographySx.cardTitle}>{title}</Typography>
+      <Typography sx={adminTypographySx.denseSubtitle}>{subtitle}</Typography>
+      {notice && <Box sx={{ mt: 2 }}>{notice}</Box>}
+      {resolved ? (
+        <Stack direction="row" spacing={1.25} alignItems="center" sx={{ mt: 2 }}>
+          <Iconify
+            icon={resolved.tone === 'error' ? 'solar:close-circle-bold-duotone' : 'solar:check-circle-bold-duotone'}
+            width={20}
+            sx={{ color: TONE_COLORS[resolved.tone].text, flexShrink: 0 }}
+          />
+          <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#14172A' }}>{resolved.message}</Typography>
+        </Stack>
+      ) : (
+        (primary || secondary) && (
+          <Stack direction="row" spacing={1.5} flexWrap="wrap" rowGap={1.5} sx={{ mt: 2 }}>
+            {primary && <DecisionButton action={primary} variant="contained" />}
+            {secondary && <DecisionButton action={secondary} variant="outlined" />}
+          </Stack>
+        )
+      )}
+    </Box>
+  );
+}
+
+/** One label-over-value cell of an AdminFactChipRow. */
+export function AdminFactChip({ label, value }: { label: string; value: ReactNode }) {
+  return (
+    <Stack spacing={0.25} sx={{ px: 1.75, py: 1, minWidth: 0, flex: '1 1 128px' }}>
+      <Typography
+        title={label}
+        sx={{
+          fontSize: 11,
+          fontWeight: 700,
+          letterSpacing: '0.04em',
+          textTransform: 'uppercase',
+          color: '#9AA2B4',
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+        }}
+      >
+        {label}
+      </Typography>
+      <Typography
+        title={typeof value === 'string' ? value : undefined}
+        sx={{
+          fontSize: 13.5,
+          fontWeight: 700,
+          color: '#14172A',
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+        }}
+      >
+        {value || '—'}
+      </Typography>
+    </Stack>
+  );
+}
+
+/** A quick-read strip of AdminFactChips (docs/225 §6 FactChip recipe). */
+export function AdminFactChipRow({ children }: { children: ReactNode }) {
+  return (
+    <Stack
+      direction="row"
+      flexWrap="wrap"
+      sx={{
+        borderRadius: '12px',
+        border: '1px solid #EEF0F5',
+        bgcolor: '#FAFBFD',
+        overflow: 'hidden',
+        '& > div:not(:last-of-type)': { borderRight: { xs: 'none', sm: '1px solid #EEF0F5' } },
+      }}
+    >
+      {children}
+    </Stack>
+  );
+}
+
+const NOTICE_ICON = {
+  info: 'solar:info-circle-bold-duotone',
+  warning: 'solar:danger-triangle-bold',
+  error: 'solar:danger-triangle-bold',
+  success: 'solar:check-circle-bold',
+} as const;
+
+/** A tinted inline message, e.g. "Approval needed before endorsement". */
+export function AdminNotice({
+  tone,
+  title,
+  children,
+}: {
+  tone: 'info' | 'warning' | 'success' | 'error';
+  title?: string;
+  children: ReactNode;
+}) {
+  return (
+    <Stack
+      direction="row"
+      spacing={1.25}
+      alignItems="flex-start"
+      sx={{ p: 1.5, borderRadius: '10px', bgcolor: TONE_COLORS[tone].bg }}
+    >
+      <Iconify icon={NOTICE_ICON[tone]} width={18} sx={{ color: TONE_COLORS[tone].text, flexShrink: 0, mt: 0.1 }} />
+      <Box sx={{ minWidth: 0 }}>
+        {title && (
+          <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: TONE_COLORS[tone].text }}>{title}</Typography>
+        )}
+        <Typography sx={{ fontSize: 12.5, color: '#5A6273', lineHeight: 1.55 }}>{children}</Typography>
+      </Box>
+    </Stack>
+  );
+}
+
+export type ApprovalStatus = 'not-submitted' | 'pending-approval' | 'approved' | 'declined';
+
+/** One status label/tone per approval stage, shared by lists and detail pages. */
+export const APPROVAL_STATUS_COPY: Record<ApprovalStatus, { label: string; tone: SemanticTone }> = {
+  'not-submitted': { label: 'Not Submitted', tone: 'neutral' },
+  'pending-approval': { label: 'For Approval', tone: 'warning' },
+  approved: { label: 'Approved', tone: 'success' },
+  declined: { label: 'Declined', tone: 'error' },
+};

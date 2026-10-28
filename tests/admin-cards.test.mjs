@@ -1,0 +1,138 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import ts from 'typescript';
+
+const jsx = (type, props) => ({ type, props: props ?? {} });
+
+const TONE_COLORS = {
+  success: { bg: '#E7F8F0', text: '#0C8A4F' },
+  warning: { bg: '#FEF0D6', text: '#B36A05' },
+  error: { bg: '#FDE2DF', text: '#B32C22' },
+  neutral: { bg: '#F5F6FA', text: '#8891A6' },
+  info: { bg: '#EEF1FE', text: '#3448B0' },
+};
+
+function loadCards() {
+  const source = readFileSync(new URL('../src/components/admin-ui/admin-cards.tsx', import.meta.url), 'utf8');
+  const output = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
+  }).outputText;
+  const exports = {};
+  runInNewContext(output, {
+    exports,
+    require(name) {
+      if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
+      if (name.startsWith('@mui/material/')) return { default: name.split('/').at(-1) };
+      if (name === 'src/components/iconify') return { Iconify: 'Iconify' };
+      if (name === './admin-tokens') {
+        return {
+          TONE_COLORS,
+          adminCardSx: { marker: 'compact-card' },
+          outlinedNavyButtonSx: { marker: 'outlined-navy' },
+          adminTypographySx: {
+            cardTitle: { marker: 'card-title' },
+            denseSubtitle: { marker: 'dense-subtitle' },
+          },
+        };
+      }
+      if (name === './status-badge') return { StatusBadge: 'StatusBadge' };
+      assert.fail(`Unexpected import: ${name}`);
+    },
+  });
+  return exports;
+}
+
+function findAll(node, predicate) {
+  if (Array.isArray(node)) return node.flatMap((child) => findAll(child, predicate));
+  if (!node || typeof node !== 'object') return [];
+  if (typeof node.type === 'function') return findAll(node.type(node.props), predicate);
+  return [...(predicate(node) ? [node] : []), ...findAll(node.props?.children, predicate)];
+}
+const textOf = (node) =>
+  Array.isArray(node)
+    ? node.map(textOf).join('')
+    : node && typeof node === 'object'
+      ? textOf(node.props?.children)
+      : node == null || typeof node === 'boolean'
+        ? ''
+        : String(node);
+const buttons = (tree) => findAll(tree, (node) => node.type === 'Button');
+
+test('AdminPreviewCard shows text, button, and disabled text', () => {
+  const { AdminPreviewCard } = loadCards();
+  let clicks = 0;
+  const tree = AdminPreviewCard({ text: 'View it.', buttonLabel: 'Preview Report', onClick: () => { clicks += 1; } });
+  assert.equal(tree.props.sx.marker, 'compact-card');
+  assert.ok(textOf(tree).includes('View it.'));
+  const [button] = buttons(tree);
+  assert.equal(textOf(button), 'Preview Report');
+  assert.equal(button.props.sx.marker, 'outlined-navy');
+  button.props.onClick();
+  assert.equal(clicks, 1);
+
+  const disabled = AdminPreviewCard({ text: 'View it.', disabledText: 'Pick a type first.', buttonLabel: 'Preview', onClick: () => {}, disabled: true });
+  assert.equal(buttons(disabled)[0].props.disabled, true);
+  assert.ok(textOf(disabled).includes('Pick a type first.'));
+  assert.ok(!textOf(disabled).includes('View it.'));
+});
+
+test('AdminDecisionCard renders heading, actions, and resolved state', () => {
+  const { AdminDecisionCard } = loadCards();
+  const fired = [];
+  const tree = AdminDecisionCard({
+    title: 'Your Decision',
+    subtitle: 'Decide.',
+    primary: { label: 'Approve', onClick: () => fired.push('a'), tone: 'success' },
+    secondary: { label: 'Decline', onClick: () => fired.push('d'), tone: 'destructive' },
+    notice: 'NOTICE',
+  });
+  const title = findAll(tree, (node) => node.type === 'Typography' && textOf(node) === 'Your Decision')[0];
+  assert.equal(title.props.sx.marker, 'card-title');
+  const actionsRow = findAll(tree, (node) => node.type === 'Stack' && buttons(node).length === 2).at(-1);
+  assert.equal(actionsRow.props.sx.mt, 2);
+  buttons(tree).forEach((button) => button.props.onClick());
+  assert.deepEqual(fired, ['a', 'd']);
+  assert.ok(textOf(tree).includes('NOTICE'));
+
+  const resolved = AdminDecisionCard({ title: 'Your Decision', subtitle: 'Done.', resolved: { tone: 'success', message: 'Approved.' } });
+  assert.equal(buttons(resolved).length, 0);
+  assert.ok(textOf(resolved).includes('Approved.'));
+});
+
+test('AdminFactChipRow uses the FactChip recipe values', () => {
+  const { AdminFactChip, AdminFactChipRow } = loadCards();
+  const chip = AdminFactChip({ label: 'Report', value: 'Cash Flow' });
+  const [label, value] = chip.props.children;
+  assert.equal(label.props.sx.fontSize, 11);
+  assert.equal(label.props.sx.fontWeight, 700);
+  assert.equal(label.props.sx.textTransform, 'uppercase');
+  assert.equal(label.props.sx.color, '#9AA2B4');
+  assert.equal(value.props.sx.fontSize, 13.5);
+  assert.equal(value.props.sx.fontWeight, 700);
+  assert.equal(chip.props.sx.flex, '1 1 128px');
+  assert.equal(chip.props.sx.px, 1.75);
+  const row = AdminFactChipRow({ children: [chip] });
+  assert.equal(row.props.sx.borderRadius, '12px');
+  assert.equal(row.props.sx.bgcolor, '#FAFBFD');
+  assert.equal(row.props.sx.border, '1px solid #EEF0F5');
+});
+
+test('AdminNotice uses tone colours', () => {
+  const { AdminNotice } = loadCards();
+  const tree = AdminNotice({ tone: 'warning', title: 'Heads up', children: 'Body text' });
+  assert.equal(tree.props.sx.bgcolor, TONE_COLORS.warning.bg);
+  assert.ok(textOf(tree).includes('Heads up'));
+  assert.ok(textOf(tree).includes('Body text'));
+});
+
+test('APPROVAL_STATUS_COPY maps all four statuses', () => {
+  const { APPROVAL_STATUS_COPY } = loadCards();
+  assert.deepEqual(JSON.parse(JSON.stringify(APPROVAL_STATUS_COPY)), {
+    'not-submitted': { label: 'Not Submitted', tone: 'neutral' },
+    'pending-approval': { label: 'For Approval', tone: 'warning' },
+    approved: { label: 'Approved', tone: 'success' },
+    declined: { label: 'Declined', tone: 'error' },
+  });
+});
