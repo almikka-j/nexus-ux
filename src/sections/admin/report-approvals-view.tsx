@@ -31,6 +31,10 @@ import {
   type SemanticTone,
   adminTypographySx,
   adminPageSx,
+  adminTableHeadRowSx,
+  adminTableBodyRowSx,
+  AdminTableCard,
+  AdminTypePill,
 } from 'src/components/admin-ui';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 import { getAppraisalNumber } from 'src/utils/get-appraisal-number';
@@ -312,24 +316,10 @@ export function ReportApprovalsView() {
             </Button>
           </Box>
         ) : (
-          <Box sx={{ ...adminCardSx, p: 0, overflow: 'hidden' }}>
-            <TableContainer>
-              <Table sx={{ tableLayout: 'fixed' }}>
+          <AdminTableCard>
                 <TableHead>
                   <TableRow
-                    sx={{
-                      '& th': {
-                        bgcolor: '#FBFBFD',
-                        borderBottom: '1px solid #E1E4ED',
-                        fontSize: 11,
-                        fontWeight: 700,
-                        color: '#8891A6',
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.05em',
-                        py: 1.5,
-                        px: 2,
-                      },
-                    }}
+                    sx={adminTableHeadRowSx}
                   >
                     <TableCell sx={{ width: '19%' }}>Applicant</TableCell>
                     <TableCell sx={{ width: '12%' }}>Type</TableCell>
@@ -344,14 +334,7 @@ export function ReportApprovalsView() {
                   <TableRow
                     hover
                     onClick={() => router.push(paths.admin.reportApprovalsDetail('call-report'))}
-                    sx={{
-                      cursor: 'pointer',
-                      '& td': {
-                        borderColor: '#EEF0F5',
-                        py: 1.375,
-                        px: 2,
-                      },
-                    }}
+                    sx={adminTableBodyRowSx({ clickable: true })}
                   >
                     <TableCell>
                       <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>
@@ -360,7 +343,7 @@ export function ReportApprovalsView() {
                       <Typography sx={{ fontSize: 12, color: '#8891A6' }}>App No. {appNo}</Typography>
                     </TableCell>
                     <TableCell>
-                      <Chip label="Call Report" size="small" sx={{ fontSize: 11.5, fontWeight: 700, bgcolor: '#EEF1FE', color: '#3448B0' }} />
+                      <AdminTypePill label="Call Report" tone="info" />
                     </TableCell>
                     <TableCell>
                       <Typography sx={{ fontSize: 13.5, color: '#5A6273' }}>—</Typography>
@@ -385,14 +368,7 @@ export function ReportApprovalsView() {
                   <TableRow
                     hover
                     onClick={() => router.push(paths.admin.reportApprovalsDetail('appraisal'))}
-                    sx={{
-                      cursor: 'pointer',
-                      '& td': {
-                        borderColor: '#EEF0F5',
-                        py: 1.375,
-                        px: 2,
-                      },
-                    }}
+                    sx={adminTableBodyRowSx({ clickable: true })}
                   >
                     <TableCell>
                       <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>
@@ -401,7 +377,7 @@ export function ReportApprovalsView() {
                       <Typography sx={{ fontSize: 12, color: '#8891A6' }}>App No. {appNo}</Typography>
                     </TableCell>
                     <TableCell>
-                      <Chip label="Appraisal Report" size="small" sx={{ fontSize: 11.5, fontWeight: 700, bgcolor: '#FDF2E9', color: '#B15E1F' }} />
+                      <AdminTypePill label="Appraisal Report" tone="warning" />
                     </TableCell>
                     <TableCell>
                       <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={appraisalDetails}>
@@ -428,14 +404,7 @@ export function ReportApprovalsView() {
                   <TableRow
                     hover
                     onClick={() => router.push(paths.admin.reportApprovalsDetail('credit-scoring'))}
-                    sx={{
-                      cursor: 'pointer',
-                      '& td': {
-                        borderColor: '#EEF0F5',
-                        py: 1.375,
-                        px: 2,
-                      },
-                    }}
+                    sx={adminTableBodyRowSx({ clickable: true })}
                   >
                     <TableCell>
                       <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>
@@ -444,7 +413,7 @@ export function ReportApprovalsView() {
                       <Typography sx={{ fontSize: 12, color: '#8891A6' }}>App No. {appNo}</Typography>
                     </TableCell>
                     <TableCell>
-                      <Chip label="Credit Scoring" size="small" sx={{ fontSize: 11.5, fontWeight: 700, bgcolor: '#E7F8F0', color: '#0C8A4F' }} />
+                      <AdminTypePill label="Credit Scoring" tone="success" />
                     </TableCell>
                     <TableCell>
                       <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={creditScoringDetails}>
@@ -471,9 +440,7 @@ export function ReportApprovalsView() {
                     </TableCell>
                   </TableRow>
                 </TableBody>
-              </Table>
-            </TableContainer>
-          </Box>
+              </AdminTableCard>
         )}
       </Stack>
     </Container>

@@ -34,6 +34,7 @@ import {
   outlinedNavyButtonSx,
   iconButtonBorderedSx,
   type SemanticTone,
+  adminTableHeadRowSx,
 } from 'src/components/admin-ui';
 import { CollapsibleSection, CollapsibleSectionBadge } from 'src/components/collapsible-section';
 
@@ -419,19 +420,7 @@ export function DesignSystemView() {
               <Table size="small">
                 <TableHead>
                   <TableRow
-                    sx={{
-                      '& th': {
-                        bgcolor: '#FBFBFD',
-                        borderBottom: '1px solid #E1E4ED',
-                        fontSize: 11,
-                        fontWeight: 700,
-                        color: '#8891A6',
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.05em',
-                        py: 1.5,
-                        px: 2,
-                      },
-                    }}
+                    sx={adminTableHeadRowSx}
                   >
                     <TableCell>Container</TableCell>
                     <TableCell>Width</TableCell>
@@ -695,19 +684,7 @@ export function DesignSystemView() {
               <Table size="small">
                 <TableHead>
                   <TableRow
-                    sx={{
-                      '& th': {
-                        bgcolor: '#FBFBFD',
-                        borderBottom: '1px solid #E1E4ED',
-                        fontSize: 11,
-                        fontWeight: 700,
-                        color: '#8891A6',
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.05em',
-                        py: 1.5,
-                        px: 2,
-                      },
-                    }}
+                    sx={adminTableHeadRowSx}
                   >
                     <TableCell>Institution</TableCell>
                     <TableCell>Facility</TableCell>
@@ -956,19 +933,7 @@ export function DesignSystemView() {
               <Table size="small" sx={{ minWidth: 760 }}>
                 <TableHead>
                   <TableRow
-                    sx={{
-                      '& th': {
-                        bgcolor: '#FBFBFD',
-                        borderBottom: '1px solid #E1E4ED',
-                        fontSize: 11,
-                        fontWeight: 700,
-                        color: '#8891A6',
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.05em',
-                        py: 1.5,
-                        px: 2,
-                      },
-                    }}
+                    sx={adminTableHeadRowSx}
                   >
                     <TableCell>Component</TableCell>
                     <TableCell>Source</TableCell>

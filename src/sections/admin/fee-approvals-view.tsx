@@ -32,6 +32,10 @@ import {
   type SemanticTone,
   adminTypographySx,
   adminPageSx,
+  adminTableHeadRowSx,
+  adminTableBodyRowSx,
+  AdminTableCard,
+  AdminTypePill,
 } from 'src/components/admin-ui';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 import { getAppraisalNumber } from 'src/utils/get-appraisal-number';
@@ -231,24 +235,10 @@ export function FeeApprovalsView() {
             </Button>
           </Box>
         ) : (
-          <Box sx={{ ...adminCardSx, p: 0, overflow: 'hidden' }}>
-            <TableContainer>
-              <Table sx={{ tableLayout: 'fixed' }}>
+          <AdminTableCard>
                 <TableHead>
                   <TableRow
-                    sx={{
-                      '& th': {
-                        bgcolor: '#FBFBFD',
-                        borderBottom: '1px solid #E1E4ED',
-                        fontSize: 11,
-                        fontWeight: 700,
-                        color: '#8891A6',
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.05em',
-                        py: 1.5,
-                        px: 2,
-                      },
-                    }}
+                    sx={adminTableHeadRowSx}
                   >
                     <TableCell sx={{ width: '19%' }}>Applicant</TableCell>
                     <TableCell sx={{ width: '12%' }}>Type</TableCell>
@@ -263,14 +253,7 @@ export function FeeApprovalsView() {
                   <TableRow
                     hover
                     onClick={() => router.push(paths.admin.feeApprovalsDetail('ci-fee'))}
-                    sx={{
-                      cursor: 'pointer',
-                      '& td': {
-                        borderColor: '#EEF0F5',
-                        py: 1.375,
-                        px: 2,
-                      },
-                    }}
+                    sx={adminTableBodyRowSx({ clickable: true })}
                   >
                     <TableCell>
                       <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>
@@ -279,7 +262,7 @@ export function FeeApprovalsView() {
                       <Typography sx={{ fontSize: 12, color: '#8891A6' }}>App No. {appNo}</Typography>
                     </TableCell>
                     <TableCell>
-                      <Chip label="CI Fee" size="small" sx={{ fontSize: 11.5, fontWeight: 700, bgcolor: '#EEF1FE', color: '#3448B0' }} />
+                      <AdminTypePill label="CI Fee" tone="info" />
                     </TableCell>
                     <TableCell>
                       <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={ciFeeAmountDescription}>
@@ -314,14 +297,7 @@ export function FeeApprovalsView() {
                         key={bundle.id}
                         hover
                         onClick={() => router.push(paths.admin.feeApprovalsDetail('appraisal-fee', bundle.id))}
-                        sx={{
-                          cursor: 'pointer',
-                          '& td': {
-                            borderColor: '#EEF0F5',
-                            py: 1.375,
-                            px: 2,
-                          },
-                        }}
+                        sx={adminTableBodyRowSx({ clickable: true })}
                       >
                         <TableCell>
                           <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>
@@ -330,7 +306,7 @@ export function FeeApprovalsView() {
                           <Typography sx={{ fontSize: 12, color: '#8891A6' }}>App No. {appNo}</Typography>
                         </TableCell>
                         <TableCell>
-                          <Chip label="Appraisal Fee" size="small" sx={{ fontSize: 11.5, fontWeight: 700, bgcolor: '#FDF2E9', color: '#B15E1F' }} />
+                          <AdminTypePill label="Appraisal Fee" tone="warning" />
                         </TableCell>
                         <TableCell>
                           <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={appraisalDetails}>
@@ -359,9 +335,7 @@ export function FeeApprovalsView() {
                     );
                   })}
                 </TableBody>
-              </Table>
-            </TableContainer>
-          </Box>
+              </AdminTableCard>
         )}
       </Stack>
     </Container>

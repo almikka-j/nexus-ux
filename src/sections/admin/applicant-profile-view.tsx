@@ -33,6 +33,8 @@ import {
   adminTypographySx,
   adminPageSx,
   ADMIN_CARD_STACK_SPACING,
+  getAdminAvatarPalette,
+  adminTableHeadRowSx,
 } from 'src/components/admin-ui';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 
@@ -107,22 +109,6 @@ function buildPastLoans(email: string): PastLoan[] {
   }).sort((a, b) => a.closedYearsAgo - b.closedYearsAgo);
 }
 
-// Same deterministic per-borrower avatar color as application-list-view.tsx's
-// getAvatarPalette — kept as a local copy (small, unrelated files) rather
-// than shared, matching this codebase's convention elsewhere.
-const AVATAR_PALETTES = [
-  { bg: '#EEF1FE', text: '#3448B0' },
-  { bg: '#E7F8F0', text: '#0C8A4F' },
-  { bg: '#FEF0D6', text: '#B36A05' },
-  { bg: '#FDE2DF', text: '#B32C22' },
-  { bg: '#F3E8FD', text: '#7C3AED' },
-  { bg: '#E0F7FA', text: '#0E7490' },
-];
-
-function getAvatarPalette(email: string) {
-  return AVATAR_PALETTES[hashSeed(email) % AVATAR_PALETTES.length];
-}
-
 const SAMPLE_CHIP = (
   <Chip
     size="small"
@@ -161,7 +147,7 @@ function LoanHistoryTable({ rows }: { rows: LoanHistoryRow[] }) {
     <TableContainer sx={{ border: '1px solid #EEF0F5', borderRadius: '12px', overflow: 'hidden' }}>
       <Table size="small">
         <TableHead>
-          <TableRow sx={{ '& th': { bgcolor: '#FBFBFD', borderColor: '#EEF0F5', fontSize: 11, fontWeight: 700, color: '#8891A6', textTransform: 'uppercase', letterSpacing: '0.05em' } }}>
+          <TableRow sx={adminTableHeadRowSx}>
             <TableCell>Loan No.</TableCell>
             <TableCell>Type &amp; Purpose</TableCell>
             <TableCell align="right">Amount</TableCell>
@@ -259,7 +245,7 @@ export function ApplicantProfileView({ email }: ApplicantProfileViewProps) {
   ];
   const enteredSteps = isLive ? PIPELINE_STEP_ORDER.filter((step) => review.stepTimestamps[step]) : [];
   const currentStep = isLive ? (enteredSteps[enteredSteps.length - 1] ?? 'creditChecking') : sampleEntry!.step;
-  const avatarPalette = getAvatarPalette(signUpData.email);
+  const avatarPalette = getAdminAvatarPalette(signUpData.email);
 
   // Loan History: this borrower's current (in-progress) loan plus any
   // fabricated past loans (see buildPastLoans) — a real per-loan record,

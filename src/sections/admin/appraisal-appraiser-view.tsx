@@ -39,6 +39,9 @@ import {
   outlinedNavyButtonSx,
   type SemanticTone,
   adminPageSx,
+  adminTableHeadRowSx,
+  adminTableBodyRowSx,
+  AdminTableCard,
 } from 'src/components/admin-ui';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 import { getAppraisalNumber } from 'src/utils/get-appraisal-number';
@@ -459,24 +462,10 @@ export function AppraisalAppraiserView() {
 
         <Stack spacing={2}>
           {hasActiveAssignments ? (
-            <Box sx={{ ...adminCardSx, p: 0, overflow: 'hidden' }}>
-              <TableContainer>
-                <Table sx={{ tableLayout: 'fixed' }}>
+            <AdminTableCard>
                   <TableHead>
                     <TableRow
-                      sx={{
-                        '& th': {
-                          bgcolor: '#FBFBFD',
-                          borderBottom: '1px solid #E1E4ED',
-                          fontSize: 11,
-                          fontWeight: 700,
-                          color: '#8891A6',
-                          textTransform: 'uppercase',
-                          letterSpacing: '0.05em',
-                          py: 1.5,
-                          px: 2,
-                        },
-                      }}
+                      sx={adminTableHeadRowSx}
                     >
                       <TableCell sx={{ width: '13%' }}>Appraisal No.</TableCell>
                       <TableCell sx={{ width: '13%' }}>Collateral Type</TableCell>
@@ -518,14 +507,7 @@ export function AppraisalAppraiserView() {
                           key={bundle.id}
                           hover
                           onClick={() => router.push(paths.admin.appraisalAppraiserBundle(bundle.id))}
-                          sx={{
-                            cursor: 'pointer',
-                            '& td': {
-                              borderColor: '#EEF0F5',
-                              py: 1.375,
-                              px: 2,
-                            },
-                          }}
+                          sx={adminTableBodyRowSx({ clickable: true })}
                         >
                           <TableCell>
                             <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>
@@ -601,9 +583,7 @@ export function AppraisalAppraiserView() {
                       );
                     })}
                   </TableBody>
-                </Table>
-              </TableContainer>
-            </Box>
+                </AdminTableCard>
           ) : (
             <Box sx={{ ...adminCardSx, p: { xs: 3, md: 4 }, textAlign: 'center' }}>
               <Typography sx={{ fontSize: 13.5, color: '#8891A6' }}>

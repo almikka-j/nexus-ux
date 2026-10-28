@@ -18,6 +18,8 @@ import type {
   PgfcExposureRecord,
 } from 'src/auth/admin-context';
 
+import { adminTableHeadRowSx } from 'src/components/admin-ui';
+
 // ----------------------------------------------------------------------
 // One read-only results table per bureau report file, matching the
 // "PGFC – Integrated Initial Credit Checking Results" PDF template's exact
@@ -83,13 +85,10 @@ function BureauTable<Row extends { id: string }>({
         <TableHead>
           <TableRow
             sx={{
+              // Dense fit-to-width variant of the global header (docs/225 §6).
               '& th': {
-                bgcolor: '#FBFBFD',
-                borderBottom: '1px solid #E1E4ED',
+                ...adminTableHeadRowSx['& th'],
                 fontSize: 10.5,
-                fontWeight: 700,
-                color: '#8891A6',
-                textTransform: 'uppercase',
                 letterSpacing: '0.03em',
                 lineHeight: 1.3,
                 py: 1.25,

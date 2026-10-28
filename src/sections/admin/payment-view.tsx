@@ -22,7 +22,14 @@ import { useRegistration } from 'src/auth/registration-context';
 import { fCurrency } from 'src/utils/format-number';
 
 import { Iconify } from 'src/components/iconify';
-import { adminCardSx, StatusBadge, adminPageSx } from 'src/components/admin-ui';
+import {
+  adminCardSx,
+  StatusBadge,
+  adminPageSx,
+  adminTableHeadRowSx,
+  adminTableBodyRowSx,
+  AdminTableCard,
+} from 'src/components/admin-ui';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import type { PaymentDetails } from 'src/auth/admin-context';
@@ -137,24 +144,10 @@ export function PaymentView() {
 
         <Stack spacing={2}>
           {rows.length > 0 ? (
-            <Box sx={{ ...adminCardSx, p: 0, overflow: 'hidden' }}>
-              <TableContainer>
-                <Table sx={{ tableLayout: 'fixed' }}>
+            <AdminTableCard>
                   <TableHead>
                     <TableRow
-                      sx={{
-                        '& th': {
-                          bgcolor: '#FBFBFD',
-                          borderBottom: '1px solid #E1E4ED',
-                          fontSize: 11,
-                          fontWeight: 700,
-                          color: '#8891A6',
-                          textTransform: 'uppercase',
-                          letterSpacing: '0.05em',
-                          py: 1.5,
-                          px: 2,
-                        },
-                      }}
+                      sx={adminTableHeadRowSx}
                     >
                       <TableCell sx={{ width: '16%' }}>Type</TableCell>
                       <TableCell sx={{ width: '24%' }}>Applicant</TableCell>
@@ -176,14 +169,7 @@ export function PaymentView() {
                               : paths.admin.paymentDetail('ci-fee')
                           )
                         }
-                        sx={{
-                          cursor: 'pointer',
-                          '& td': {
-                            borderColor: '#EEF0F5',
-                            py: 1.375,
-                            px: 2,
-                          },
-                        }}
+                        sx={adminTableBodyRowSx({ clickable: true })}
                       >
                         <TableCell>
                           <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>
@@ -215,9 +201,7 @@ export function PaymentView() {
                       </TableRow>
                     ))}
                   </TableBody>
-                </Table>
-              </TableContainer>
-            </Box>
+                </AdminTableCard>
           ) : (
             <Box sx={{ ...adminCardSx, p: { xs: 3, md: 4 }, textAlign: 'center' }}>
               <Typography sx={{ fontSize: 13.5, color: '#8891A6' }}>

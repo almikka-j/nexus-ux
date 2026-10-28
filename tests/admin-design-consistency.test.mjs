@@ -157,3 +157,20 @@ test('Account Solicitation uses the global table primitives', () => {
   assert.doesNotMatch(source, /bgcolor: '#FBFBFD'/);
   assert.doesNotMatch(source, /function getAvatarPalette/);
 });
+
+test('no admin file hand-rolls the table header or avatar palette', async () => {
+  const { readdirSync, statSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const root = fileURLToPath(new URL('../src/sections/admin/', import.meta.url));
+  const walk = (dir) =>
+    readdirSync(dir).flatMap((name) => {
+      const path = join(dir, name);
+      return statSync(path).isDirectory() ? walk(path) : path.endsWith('.tsx') ? [path] : [];
+    });
+  const offenders = walk(root).filter((path) => {
+    const source = readFileSync(path, 'utf8');
+    return /'& th': \{\s*bgcolor: '#FBFBFD'/.test(source) || /function getAvatarPalette/.test(source);
+  });
+  assert.deepEqual(offenders.map((path) => path.slice(root.length)), []);
+});

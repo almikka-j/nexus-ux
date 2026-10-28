@@ -31,7 +31,13 @@ import { useAdmin, APPRAISER_ROSTER, getBundleUploadedAt, getBundleCollateralTyp
 import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
 
 import { Iconify } from 'src/components/iconify';
-import { adminCardSx, outlinedNavyButtonSx, TONE_COLORS, adminTypographySx } from 'src/components/admin-ui';
+import {
+  adminCardSx,
+  outlinedNavyButtonSx,
+  TONE_COLORS,
+  adminTypographySx,
+  adminTableHeadRowSx,
+} from 'src/components/admin-ui';
 
 import { APPRAISAL_DOC_META } from '../requirement-checklist-docs';
 import { ReadOnlyRequirementDocRow } from '../credit-investigation/credit-investigation-doc-row';
@@ -545,15 +551,7 @@ export function AppraisalTctTable({ applicantName }: { applicantName: string }) 
             <TableRow
               sx={{
                 '& th': {
-                  bgcolor: '#FBFBFD',
-                  borderBottom: '1px solid #E1E4ED',
-                  fontSize: 11,
-                  fontWeight: 700,
-                  color: '#8891A6',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                  py: 1.5,
-                  px: 2,
+                  ...adminTableHeadRowSx['& th'],
                   '&:first-of-type': { borderTopLeftRadius: '11px' },
                   '&:last-of-type': { borderTopRightRadius: '11px' },
                 },
