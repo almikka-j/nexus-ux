@@ -28,6 +28,7 @@ import {
   adminCardSx,
   adminPageSx,
   adminTypographySx,
+  ADMIN_CARD_HEADING_GAP,
   ADMIN_CARD_STACK_SPACING,
   outlinedNavyButtonSx,
 } from 'src/components/admin-ui';
@@ -478,12 +479,30 @@ export function InitialCreditCheckingView() {
         <BureauReportsCard />
 
         <Box sx={adminCardSx}>
-          <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2} sx={{ mb: 0.5 }}>
-            <Stack direction="row" alignItems="center" spacing={1}>
-              <Iconify icon="solar:notes-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
-              <Typography sx={adminTypographySx.cardTitle}>
-                Officer notes
-              </Typography>
+          <Stack
+            direction={{ xs: 'column', sm: 'row' }}
+            alignItems={{ xs: 'stretch', sm: 'flex-start' }}
+            justifyContent="space-between"
+            spacing={2}
+            sx={{ mb: 2 }}
+          >
+            <Stack direction="row" alignItems="flex-start" spacing={1}>
+              <Iconify
+                icon="solar:notes-bold-duotone"
+                width={18}
+                sx={{ color: '#8891A6', mt: 0.25 }}
+              />
+              <Box>
+                <Typography sx={adminTypographySx.cardTitle}>
+                  Officer notes
+                </Typography>
+                <Typography
+                  sx={{ ...adminTypographySx.cardSubtitle, mt: ADMIN_CARD_HEADING_GAP }}
+                >
+                  Add observations about this application. These notes carry forward to Call Report
+                  and Reconsideration as read-only context.
+                </Typography>
+              </Box>
             </Stack>
             <Button
               size="small"
@@ -495,10 +514,6 @@ export function InitialCreditCheckingView() {
               View all officer notes
             </Button>
           </Stack>
-          <Typography sx={{ ...adminTypographySx.cardSubtitle, mb: 2 }}>
-            Add observations about this application. These notes carry forward to Call Report
-            and Reconsideration as read-only context.
-          </Typography>
           <TextField
             fullWidth
             size="small"
@@ -562,7 +577,9 @@ export function InitialCreditCheckingView() {
         />
 
         <Box sx={adminCardSx}>
-          <Typography sx={{ ...adminTypographySx.cardTitle, mb: 0.5 }}>
+          <Typography
+            sx={{ ...adminTypographySx.cardTitle, mb: ADMIN_CARD_HEADING_GAP }}
+          >
             Approved?
           </Typography>
           <Typography sx={{ ...adminTypographySx.cardSubtitle, mb: 2 }}>

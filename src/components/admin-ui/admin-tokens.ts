@@ -24,6 +24,7 @@ export const adminPageSx = {
 } as const;
 
 export const ADMIN_CARD_STACK_SPACING = 2;
+export const ADMIN_CARD_HEADING_GAP = 0.5;
 
 // Standard white card container shared by every top-level section box
 // across the admin app (Document Checklist, CI Fee, AI Summary, etc.).

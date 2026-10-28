@@ -12,6 +12,7 @@ import { CollapsibleSection } from 'src/components/collapsible-section';
 
 import { AI_CONTROL_STATEMENT, type AiReviewRiskDisplay } from './ai-review-tokens';
 import { AiRecommendationSummary } from './ai-recommendation-summary';
+import { ADMIN_CARD_HEADING_GAP } from './admin-tokens';
 import type { InitialCreditCheckingResult } from '../../sections/admin/initial-credit-checking-risk';
 
 // ----------------------------------------------------------------------
@@ -130,7 +131,7 @@ export function AiReviewCard({
         title={title}
         subtitle={subtitle}
         titleFontWeight={compact ? 800 : undefined}
-        subtitleSx={compact ? { fontSize: 12 } : undefined}
+        subtitleSx={compact ? { fontSize: 12, mt: ADMIN_CARD_HEADING_GAP } : undefined}
         bodySx={compact ? { pt: 1.5 } : undefined}
         {...collapsibleProps}
       >

@@ -16,6 +16,7 @@ const layoutTokens = {
   adminCardSx: { marker: 'compact-card' },
   adminPageSx: { marker: 'compact-page' },
   ADMIN_CARD_STACK_SPACING: 2,
+  ADMIN_CARD_HEADING_GAP: 0.5,
   adminTypographySx: {
     cardTitle: { marker: 'card-title' },
     cardSubtitle: { marker: 'card-subtitle' },
@@ -31,6 +32,13 @@ function findAll(node, predicate) {
   if (Array.isArray(node)) return node.flatMap((child) => findAll(child, predicate));
   if (!node || typeof node !== 'object') return [];
   return [...(predicate(node) ? [node] : []), ...findAll(node.props?.children, predicate)];
+}
+
+function textContent(node) {
+  if (Array.isArray(node)) return node.map(textContent).join('');
+  if (node == null || typeof node === 'boolean') return '';
+  if (typeof node !== 'object') return String(node);
+  return textContent(node.props?.children);
 }
 
 function renderInitialCreditChecking() {
@@ -169,6 +177,15 @@ test('Initial Credit Checking applies compact hierarchy to its local cards', () 
   )[0];
   assert.equal(officerNotes.props.sx.marker, 'card-title');
   assert.equal(decision.props.sx.marker, 'card-title');
+  assert.equal(decision.props.sx.mb, 0.5);
+
+  const officerSubtitle = findAll(
+    tree,
+    (node) =>
+      node.type === 'Typography' &&
+      textContent(node).startsWith('Add observations about this application.')
+  )[0];
+  assert.equal(officerSubtitle.props.sx.mt, 0.5);
 });
 
 test('AiReviewCard accepts a scoped shell override without changing its default consumers', () => {
@@ -178,6 +195,7 @@ test('AiReviewCard accepts a scoped shell override without changing its default 
     'src/components/collapsible-section': { CollapsibleSection: 'CollapsibleSection' },
     './ai-review-tokens': { AI_CONTROL_STATEMENT: '', AI_REVIEW_RISK_STYLES: {} },
     './ai-recommendation-summary': { AiRecommendationSummary: 'AiRecommendationSummary' },
+    './admin-tokens': { ADMIN_CARD_HEADING_GAP: 0.5 },
   };
   const exports = {};
   runInNewContext(transpile('../src/components/admin-ui/ai-review-card.tsx'), {
@@ -201,6 +219,7 @@ test('AiReviewCard accepts a scoped shell override without changing its default 
   assert.equal(tree.props.children.props.bodySx.pt, 1.5);
   assert.equal(tree.props.children.props.titleFontWeight, 800);
   assert.equal(tree.props.children.props.subtitleSx.fontSize, 12);
+  assert.equal(tree.props.children.props.subtitleSx.mt, 0.5);
   assert.equal(content.props.spacing, 1.5);
   assert.equal(content.props.children[0].props.compact, true);
 });
@@ -268,6 +287,7 @@ test('Bureau Reports renders all six bureau headers with compact row padding', (
         cardTitle: { fontSize: 16, fontWeight: 700 },
         denseSubtitle: {},
       },
+      ADMIN_CARD_HEADING_GAP: 0.5,
       outlinedNavyButtonSx: {},
       iconButtonBorderedSx: {},
     },
@@ -313,6 +333,7 @@ test('Bureau Reports renders all six bureau headers with compact row padding', (
   )[0];
   assert.equal(bureauReportsTitle.props.sx.fontSize, 16);
   assert.equal(bureauReportsTitle.props.sx.fontWeight, 800);
+  assert.equal(bureauReportsTitle.props.sx.mb, 0.5);
 
   for (const title of ['CIBI', 'LOANDEX', 'CIC', 'CMAP', 'NFIS / BAP', 'PGFC Existing Exposure']) {
     const rowTitle = findAll(

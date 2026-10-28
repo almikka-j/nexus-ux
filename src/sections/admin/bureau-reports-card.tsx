@@ -26,6 +26,7 @@ import {
   TONE_COLORS,
   adminCardSx,
   adminTypographySx,
+  ADMIN_CARD_HEADING_GAP,
   outlinedNavyButtonSx,
   iconButtonBorderedSx,
 } from 'src/components/admin-ui';
@@ -865,7 +866,13 @@ function CibiRow() {
 export function BureauReportsCard() {
   return (
     <Box sx={adminCardSx}>
-      <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800, mb: 0.5 }}>
+      <Typography
+        sx={{
+          ...adminTypographySx.cardTitle,
+          fontWeight: 800,
+          mb: ADMIN_CARD_HEADING_GAP,
+        }}
+      >
         Bureau Reports
       </Typography>
       <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>
