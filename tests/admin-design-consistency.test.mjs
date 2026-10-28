@@ -252,3 +252,27 @@ test('Application details card name links to the applicant profile', () => {
   assert.match(source, /paths\.admin\.applicantProfile\(encodeURIComponent\(signUpData\.email\)\)/);
   assert.match(source, /component=\{RouterLink\}/);
 });
+
+// "CI Fee" reads as "Credit Investigation Fee" everywhere a user sees it;
+// identifiers (ciFee*, CiFeeCard, 'ci-fee') and comments keep "CI".
+test('no user-visible "CI Fee" copy remains', async () => {
+  const { readdirSync, statSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const root = fileURLToPath(new URL('../src/', import.meta.url));
+  const walk = (dir) =>
+    readdirSync(dir).flatMap((name) => {
+      const path = join(dir, name);
+      return statSync(path).isDirectory() ? walk(path) : /\.tsx?$/.test(path) ? [path] : [];
+    });
+  const offenders = walk(root).filter((path) => {
+    const code = readFileSync(path, 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .split('\n')
+      .filter((line) => !/^\s*(\/\/|\{\s*\/\*)/.test(line))
+      .map((line) => line.replace(/\s\/\/.*$/, ''))
+      .join('\n');
+    return /\bCI Fee\b/.test(code);
+  });
+  assert.deepEqual(offenders.map((path) => path.slice(root.length)), []);
+});

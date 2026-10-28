@@ -310,7 +310,7 @@ export function PaymentDetailView({ kind, bundleId }: { kind: PaymentKind; bundl
               '& > div:not(:last-of-type)': { borderRight: { xs: 'none', sm: '1px solid #EEF0F5' } },
             }}
           >
-            <FactChip label="Type" value={kind === 'ci-fee' ? 'CI Fee' : 'Appraisal Fee'} />
+            <FactChip label="Type" value={kind === 'ci-fee' ? 'Credit Investigation Fee' : 'Appraisal Fee'} />
             <FactChip label="Amount" value={fCurrency(amount)} />
             <FactChip label="Requested By" value={requestedBy ?? undefined} />
             <FactChip label="Requested On" value={requestedAt ? new Date(requestedAt).toLocaleDateString() : undefined} />
@@ -370,7 +370,7 @@ export function PaymentDetailView({ kind, bundleId }: { kind: PaymentKind; bundl
           <Divider sx={{ my: 1.5, borderColor: '#EEF0F5' }} />
           <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ px: 0.5, py: 0.75 }}>
             <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#5A6273' }}>
-              Total {kind === 'ci-fee' ? 'CI Fee' : 'Appraisal Fee'}
+              Total {kind === 'ci-fee' ? 'Credit Investigation Fee' : 'Appraisal Fee'}
             </Typography>
             <Typography sx={{ fontSize: 18, fontWeight: 800, color: '#1C2A6E' }}>{fCurrency(amount)}</Typography>
           </Stack>

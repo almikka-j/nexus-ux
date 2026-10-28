@@ -13,6 +13,12 @@
 > currency field follows §8, and its approve/decline confirms follow §6
 > `ConfirmDialog`).
 
+> **Copy change (2026-10-28):** every user-visible "CI Fee" label now
+> reads **"Credit Investigation Fee"** (card title, buttons, dialogs, the
+> Fee Approvals and Payment type pills, page actions). Code identifiers
+> (`ciFee*`, `CiFeeCard`, the `ci-fee` route kind) and this doc's
+> shorthand are unchanged.
+
 ## What this is
 
 `CiFeeCard` (`src/sections/admin/credit-investigation/ci-fee-card.tsx`)

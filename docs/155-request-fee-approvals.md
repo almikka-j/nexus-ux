@@ -27,6 +27,12 @@
 > them for the CI Fee / Appraisal Fee detail-page behavior this doc only
 > summarizes.
 
+> **Copy change (2026-10-28):** every user-visible "CI Fee" label now
+> reads **"Credit Investigation Fee"** (card title, buttons, dialogs, the
+> Fee Approvals and Payment type pills, page actions). Code identifiers
+> (`ciFee*`, `CiFeeCard`, the `ci-fee` route kind) and this doc's
+> shorthand are unchanged.
+
 ## What this is
 
 **One merged list page**, `/admin/fee-approvals`

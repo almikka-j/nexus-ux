@@ -16,6 +16,12 @@
 > screen's `StatusBadge` / `FactChip` header and its `ConfirmDialog`
 > approve/decline follow §10 / §6).
 
+> **Copy change (2026-10-28):** every user-visible "CI Fee" label now
+> reads **"Credit Investigation Fee"** (card title, buttons, dialogs, the
+> Fee Approvals and Payment type pills, page actions). Code identifiers
+> (`ciFee*`, `CiFeeCard`, the `ci-fee` route kind) and this doc's
+> shorthand are unchanged.
+
 ## What this is
 
 **CI Fee Approval's detail page** (`ci-fee-approval-bundle-view.tsx`,

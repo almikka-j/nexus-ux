@@ -259,7 +259,7 @@ export function FeeApprovalsView() {
                       <Typography sx={{ fontSize: 12, color: '#8891A6' }}>App No. {appNo}</Typography>
                     </TableCell>
                     <TableCell>
-                      <AdminTypePill label="CI Fee" tone="info" />
+                      <AdminTypePill label="Credit Investigation Fee" tone="info" />
                     </TableCell>
                     <TableCell>
                       <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={ciFeeAmountDescription}>

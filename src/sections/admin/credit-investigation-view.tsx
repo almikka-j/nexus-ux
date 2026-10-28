@@ -350,7 +350,7 @@ export function CreditInvestigationView() {
           ? [
               {
                 key: 'simulate-ci-fee-approval',
-                label: 'Simulate: Another Officer Approves CI Fee',
+                label: 'Simulate: Another Officer Approves Credit Investigation Fee',
                 icon: 'solar:user-check-bold-duotone',
                 color: '#0C8A4F',
                 onClick: () =>
@@ -358,7 +358,7 @@ export function CreditInvestigationView() {
               },
               {
                 key: 'simulate-ci-fee-decline',
-                label: 'Simulate: Another Officer Declines CI Fee',
+                label: 'Simulate: Another Officer Declines Credit Investigation Fee',
                 icon: 'solar:user-cross-bold-duotone',
                 color: '#B32C22',
                 onClick: () => setDeclineCiFeeOpen(true),
@@ -694,7 +694,7 @@ export function CreditInvestigationView() {
             <Box sx={{ ...adminCardSx, bgcolor: '#F9FAFC', border: '1px dashed #E1E4ED', boxShadow: 'none', textAlign: 'center' }}>
               <Iconify icon="solar:lock-keyhole-bold-duotone" width={26} sx={{ color: '#C7CCDA', mb: 1 }} />
               <Typography sx={{ fontSize: 13, color: '#8891A6' }}>
-                Resolve the CI Fee above — approve the request or mark it as not applicable — to unlock the CI Report.
+                Resolve the Credit Investigation Fee above — approve the request or mark it as not applicable — to unlock the CI Report.
               </Typography>
             </Box>
             {decisionCard}
@@ -733,14 +733,14 @@ export function CreditInvestigationView() {
       <ConfirmDialog
         open={declineCiFeeOpen}
         onClose={closeDeclineCiFee}
-        title="Reason for declining CI Fee"
+        title="Reason for declining Credit Investigation Fee"
         content={
           <TextField
             autoFocus
             fullWidth
             multiline
             minRows={3}
-            placeholder="Explain why this CI Fee request is being declined…"
+            placeholder="Explain why this Credit Investigation Fee request is being declined…"
             value={declineCiFeeReason}
             onChange={(event) => setDeclineCiFeeReason(event.target.value)}
             sx={{ mt: 1, '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}

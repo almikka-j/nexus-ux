@@ -240,7 +240,7 @@ export function CiFeeApprovalBundleView() {
             }}
           >
             <FactChip label="Description" value={ciFeeAmountDescription} />
-            <FactChip label="CI Fee Amount" value={fCurrency(ciFeeAmount)} />
+            <FactChip label="Credit Investigation Fee Amount" value={fCurrency(ciFeeAmount)} />
           </Stack>
 
           {/* Same row shape as Appraisal Fee approval's "View Appraisal
@@ -260,7 +260,7 @@ export function CiFeeApprovalBundleView() {
 
         <Box sx={{ ...adminCardSx }}>
           <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 2.5 }}>
-            CI Fee Details
+            Credit Investigation Fee Details
           </Typography>
 
           <Stack
@@ -293,7 +293,7 @@ export function CiFeeApprovalBundleView() {
           <Divider sx={{ my: 1.5, borderColor: '#EEF0F5' }} />
           <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ px: 0.5, py: 0.75 }}>
             <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#5A6273' }}>
-              Total CI Fee
+              Total Credit Investigation Fee
             </Typography>
             <Typography sx={{ fontSize: 18, fontWeight: 800, color: '#1C2A6E' }}>
               {fCurrency(ciFeeAmount)}
@@ -312,7 +312,7 @@ export function CiFeeApprovalBundleView() {
                   startIcon={<Iconify icon="solar:check-circle-bold" width={18} />}
                   sx={{ bgcolor: '#1C2A6E', borderRadius: '10px', px: 2.5, '&:hover': { bgcolor: '#14205A' } }}
                 >
-                  Approve CI Fee
+                  Approve Credit Investigation Fee
                 </Button>
                 <Button
                   onClick={() => setDeclineOpen(true)}
@@ -320,7 +320,7 @@ export function CiFeeApprovalBundleView() {
                   startIcon={<Iconify icon="solar:close-circle-bold" width={18} />}
                   sx={{ color: '#B32C22', borderColor: '#F3C4BE', borderRadius: '10px', px: 2.5, '&:hover': { borderColor: '#B32C22', bgcolor: 'rgba(179,44,34,0.04)' } }}
                 >
-                  Decline CI Fee
+                  Decline Credit Investigation Fee
                 </Button>
               </Stack>
             </Stack>
@@ -338,11 +338,11 @@ export function CiFeeApprovalBundleView() {
               <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#14172A' }}>
                 {ciFeeStatus === 'approved'
                   ? justApproved
-                    ? `Approved the CI Fee for ${applicantName}.`
-                    : `You already approved the CI Fee for ${applicantName}.`
+                    ? `Approved the Credit Investigation Fee for ${applicantName}.`
+                    : `You already approved the Credit Investigation Fee for ${applicantName}.`
                   : ciFeeStatus === 'not-applicable'
-                    ? `This application doesn't require a CI Fee.`
-                    : `No CI Fee has been requested for ${applicantName} yet.`}
+                    ? `This application doesn't require a Credit Investigation Fee.`
+                    : `No Credit Investigation Fee has been requested for ${applicantName} yet.`}
               </Typography>
             </Stack>
           )}
@@ -354,7 +354,7 @@ export function CiFeeApprovalBundleView() {
       <ConfirmDialog
         open={confirmOpen}
         onClose={() => setConfirmOpen(false)}
-        title="Approve CI Fee?"
+        title="Approve Credit Investigation Fee?"
         content={
           <>
             Approving unlocks the CI Report for <strong>{applicantName}</strong>
@@ -379,7 +379,7 @@ export function CiFeeApprovalBundleView() {
             fullWidth
             multiline
             minRows={3}
-            placeholder="Explain why this CI Fee request is being declined…"
+            placeholder="Explain why this Credit Investigation Fee request is being declined…"
             value={declineReason}
             onChange={(event) => setDeclineReason(event.target.value)}
             sx={{ mt: 1, '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}

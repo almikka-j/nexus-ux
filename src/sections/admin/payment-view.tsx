@@ -132,7 +132,7 @@ export function PaymentView() {
               Payment
             </Typography>
             <Typography sx={{ fontSize: 14, color: '#667085', mt: 0.5 }}>
-              Every approved CI Fee and Appraisal Fee request, in one place, ready to be paid.
+              Every approved Credit Investigation Fee and Appraisal Fee request, in one place, ready to be paid.
             </Typography>
           </Box>
           <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#3448B0', textTransform: 'uppercase', letterSpacing: '0.06em', flexShrink: 0 }}>
@@ -171,7 +171,7 @@ export function PaymentView() {
                       >
                         <TableCell>
                           <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>
-                            {row.kind === 'ci-fee' ? 'CI Fee' : 'Appraisal Fee'}
+                            {row.kind === 'ci-fee' ? 'Credit Investigation Fee' : 'Appraisal Fee'}
                           </Typography>
                         </TableCell>
                         <TableCell>

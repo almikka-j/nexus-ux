@@ -14,6 +14,12 @@
 > `ReportFileDropzone` is a §6 "pending component extraction" pattern; the
 > table follows the §6 recipe).
 
+> **Copy change (2026-10-28):** every user-visible "CI Fee" label now
+> reads **"Credit Investigation Fee"** (card title, buttons, dialogs, the
+> Fee Approvals and Payment type pills, page actions). Code identifiers
+> (`ciFee*`, `CiFeeCard`, the `ci-fee` route kind) and this doc's
+> shorthand are unchanged.
+
 ## What this is
 
 A dedicated admin nav page, nav label **"Payment Verification"**

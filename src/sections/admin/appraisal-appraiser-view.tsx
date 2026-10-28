@@ -290,7 +290,7 @@ export function AppraisalAppraiserView() {
       () => [
         {
           key: 'simulate-request-ci-fee',
-          label: 'Simulate: Request CI Fee',
+          label: 'Simulate: Request Credit Investigation Fee',
           icon: 'solar:wallet-money-bold-duotone',
           color: '#1C2A6E',
           onClick: () =>

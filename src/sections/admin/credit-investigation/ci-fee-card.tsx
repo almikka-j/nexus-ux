@@ -158,7 +158,7 @@ export function CiFeeCard() {
         <Box>
           <Stack direction="row" alignItems="center" spacing={1}>
             <Typography sx={adminTypographySx.cardTitle}>
-              CI Fee
+              Credit Investigation Fee
             </Typography>
             <StatusBadge tone={badgeCopy.tone} label={badgeCopy.label} />
           </Stack>
@@ -184,7 +184,7 @@ export function CiFeeCard() {
               : { borderRadius: '10px', px: 2, whiteSpace: 'nowrap', flexShrink: 0 }
           }
         >
-          {feeEditable ? 'Request CI Fee' : 'View CI Fee'}
+          {feeEditable ? 'Request Credit Investigation Fee' : 'View Credit Investigation Fee'}
         </Button>
       </Stack>
 
@@ -199,7 +199,7 @@ export function CiFeeCard() {
           <Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={2}>
             <Box>
               <Typography sx={adminTypographySx.cardTitle}>
-                CI Fee
+                Credit Investigation Fee
               </Typography>
               <Typography sx={adminTypographySx.denseSubtitle}>
                 {feeEditable

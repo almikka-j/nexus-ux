@@ -271,7 +271,7 @@ test('the CI Report locks until the CI Fee is resolved', () => {
   assert.equal(findAll(locked, (node) => node.type === 'CiReportCard').length, 0);
   const notice = findAll(
     locked,
-    (node) => node.type === 'Typography' && textContent(node).startsWith('Resolve the CI Fee above')
+    (node) => node.type === 'Typography' && textContent(node).startsWith('Resolve the Credit Investigation Fee above')
   )[0];
   assert.equal(notice.props.sx.fontSize, 13);
 
@@ -368,15 +368,15 @@ function renderCiFeeCard(ciFeeStatus) {
 
 test('CI Fee card uses the compact heading hierarchy', () => {
   const tree = renderCiFeeCard('approved');
-  assertCompactHeading(tree, 'CI Fee', '₱2500 requested');
+  assertCompactHeading(tree, 'Credit Investigation Fee', '₱2500 requested');
   const dialogTitle = findAll(
     findAll(tree, (node) => node.type === 'DialogTitle')[0],
-    (node) => node.type === 'Typography' && textContent(node) === 'CI Fee'
+    (node) => node.type === 'Typography' && textContent(node) === 'Credit Investigation Fee'
   )[0];
   assert.equal(dialogTitle.props.sx.fontSize, 16);
   assert.equal(dialogTitle.props.sx.fontWeight, 800);
-  assert.ok(findButton(tree, 'View CI Fee'));
-  assert.ok(findButton(renderCiFeeCard('not-requested'), 'Request CI Fee'));
+  assert.ok(findButton(tree, 'View Credit Investigation Fee'));
+  assert.ok(findButton(renderCiFeeCard('not-requested'), 'Request Credit Investigation Fee'));
 });
 
 function loadCiReportCard(reportType = '') {
