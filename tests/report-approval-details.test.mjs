@@ -53,3 +53,13 @@ test('every report approval detail page uses the same header card', () => {
     assert.match(view, /Back to Report Approvals/, file);
   }
 });
+
+test('the appraisal report sits inside its approval card without a nested card', () => {
+  const approver = read('appraisal-approver-bundle-view.tsx');
+  assert.match(approver, /<AppraisalReportView bundleId=\{bundle\.id\} tctNumbers=\{bundleTctNumbers\} embedded \/>/);
+  const view = read('appraisal/appraisal-report-view.tsx');
+  assert.match(view, /embedded = false/);
+  // Every kind's outer shell switches off when embedded.
+  assert.equal((view.match(/<Box sx=\{embedded \? undefined : adminCardSx\}>/g) ?? []).length, 4);
+  assert.doesNotMatch(view, /<Box sx=\{adminCardSx\}>/);
+});

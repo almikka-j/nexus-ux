@@ -221,7 +221,7 @@ export function AppraisalApproverBundleView() {
                 Review the full appraisal report below before deciding.
               </Typography>
               {getBundleUploadedAt(bundle) ? (
-                <AppraisalReportView bundleId={bundle.id} tctNumbers={bundleTctNumbers} />
+                <AppraisalReportView bundleId={bundle.id} tctNumbers={bundleTctNumbers} embedded />
               ) : (
                 <AdminNotice tone="info">
                   Report not submitted yet. The appraiser ({bundle.appraiserName || 'unassigned'}) still needs to

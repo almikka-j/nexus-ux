@@ -35,6 +35,11 @@
 >     reviewed-and-noted message.
 >   - A previous decline reason appears as an error notice.
 > - **Empty state:** `AdminTableEmptyState`.
+> - **No nested card:** each bundle's card renders `AppraisalReportView`
+>   with `embedded`, which drops that component's own `adminCardSx` shell
+>   (and the external upload's own "Appraisal Report" title). This avoids
+>   a card inside a card with doubled padding and borders. The Officer's
+>   Appraisal page still uses the default, carded view.
 
 ## What this is
 

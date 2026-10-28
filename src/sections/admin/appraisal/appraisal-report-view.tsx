@@ -775,7 +775,17 @@ export function MachineriesReportSummary({ bundle, tctNumbers }: { bundle: Appra
   );
 }
 
-export function AppraisalReportView({ bundleId, tctNumbers }: { bundleId: string; tctNumbers: string[] }) {
+// `embedded` drops the outer card (and the external upload's own title):
+// the Report Approvals page renders this inside its own titled card.
+export function AppraisalReportView({
+  bundleId,
+  tctNumbers,
+  embedded = false,
+}: {
+  bundleId: string;
+  tctNumbers: string[];
+  embedded?: boolean;
+}) {
   const { review } = useAdmin();
   const bundle = review.appraisal.reportBundles.find((entry) => entry.id === bundleId);
 
@@ -804,10 +814,12 @@ export function AppraisalReportView({ bundleId, tctNumbers }: { bundleId: string
     // fileName/fileUrl fields; see getBundleUploadedAt/clearAllAppraisalBundleReports).
     const externalReport = bundle.realEstateReport;
     return (
-      <Box sx={adminCardSx}>
-        <Typography sx={adminTypographySx.cardTitle}>
-          Appraisal Report
-        </Typography>
+      <Box sx={embedded ? undefined : adminCardSx}>
+        {!embedded && (
+          <Typography sx={adminTypographySx.cardTitle}>
+            Appraisal Report
+          </Typography>
+        )}
         <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>
           Covers {tctNumbers.join(', ')}. Submitted by {appraiserName ?? 'the assigned appraiser'} on{' '}
           {new Date(uploadedAt).toLocaleString()}.
@@ -854,14 +866,14 @@ export function AppraisalReportView({ bundleId, tctNumbers }: { bundleId: string
 
   if (realCollateralType === 'chattel') {
     return (
-      <Box sx={adminCardSx}>
+      <Box sx={embedded ? undefined : adminCardSx}>
         <ChattelReportSummary bundle={bundle} tctNumbers={tctNumbers} />
       </Box>
     );
   }
   if (realCollateralType === 'machineries') {
     return (
-      <Box sx={adminCardSx}>
+      <Box sx={embedded ? undefined : adminCardSx}>
         <MachineriesReportSummary bundle={bundle} tctNumbers={tctNumbers} />
       </Box>
     );
@@ -871,7 +883,7 @@ export function AppraisalReportView({ bundleId, tctNumbers }: { bundleId: string
   const propertyCount = titleGroups.length;
 
   return (
-    <Box sx={adminCardSx}>
+    <Box sx={embedded ? undefined : adminCardSx}>
       {/* Lead-in summary — Appraised Value + amount in words, owner,
           location, property count and per-property photo chips. Appraised
           Value / Amount in Words / Registered Owner / Location of Property
