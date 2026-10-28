@@ -578,11 +578,15 @@ export function InitialCreditCheckingView() {
 
         <Box sx={adminCardSx}>
           <Typography
-            sx={{ ...adminTypographySx.cardTitle, mb: ADMIN_CARD_HEADING_GAP }}
+            sx={{
+              ...adminTypographySx.cardTitle,
+              fontWeight: 800,
+              mb: ADMIN_CARD_HEADING_GAP,
+            }}
           >
             Approved?
           </Typography>
-          <Typography sx={{ ...adminTypographySx.cardSubtitle, mb: 2 }}>
+          <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>
             Based on the AI review above, decide whether this application proceeds. Bureau
             reports are supporting evidence, not required to make a decision.
           </Typography>

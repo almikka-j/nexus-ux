@@ -18,9 +18,9 @@ const layoutTokens = {
   ADMIN_CARD_STACK_SPACING: 2,
   ADMIN_CARD_HEADING_GAP: 0.5,
   adminTypographySx: {
-    cardTitle: { marker: 'card-title' },
+    cardTitle: { marker: 'card-title', fontSize: 16, fontWeight: 700 },
     cardSubtitle: { marker: 'card-subtitle' },
-    denseSubtitle: { marker: 'dense-subtitle' },
+    denseSubtitle: { marker: 'dense-subtitle', fontSize: 12 },
     fieldLabel: { marker: 'field-label' },
     body: { marker: 'body' },
     meta: { marker: 'meta' },
@@ -177,7 +177,18 @@ test('Initial Credit Checking applies compact hierarchy to its local cards', () 
   )[0];
   assert.equal(officerNotes.props.sx.marker, 'card-title');
   assert.equal(decision.props.sx.marker, 'card-title');
+  assert.equal(decision.props.sx.fontSize, 16);
+  assert.equal(decision.props.sx.fontWeight, 800);
   assert.equal(decision.props.sx.mb, 0.5);
+
+  const decisionSubtitle = findAll(
+    tree,
+    (node) =>
+      node.type === 'Typography' &&
+      textContent(node).startsWith('Based on the AI review above')
+  )[0];
+  assert.equal(decisionSubtitle.props.sx.marker, 'dense-subtitle');
+  assert.equal(decisionSubtitle.props.sx.fontSize, 12);
 
   const officerSubtitle = findAll(
     tree,
