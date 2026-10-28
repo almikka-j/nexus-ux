@@ -585,6 +585,7 @@ export function FinancialStatementModal({ open, onClose }: FinancialStatementMod
     updateBalanceSheetLine,
     removeBalanceSheetLine,
     setFinancialStatementDetails,
+    resetFinancialReportApproval,
   } = useAdmin();
   // Collapsed by default for every period — the officer expands whichever
   // they want to work on; nothing needs a separate screen to reach it.
@@ -611,6 +612,8 @@ export function FinancialStatementModal({ open, onClose }: FinancialStatementMod
 
   const handleSaveRecord = () => {
     setFinancialStatementDetails(submitFinancialStatementDetails(details, new Date().toISOString()));
+    // Edited figures need a fresh approval (Report Approvals).
+    resetFinancialReportApproval('financial-statement');
     handleClose();
   };
 

@@ -46,6 +46,7 @@ import {
   computeNetIncome,
   computeDebtServiceRatio,
 } from './cash-flow-statement';
+import { FinancialReportApprovalStatus, FinancialReportSubmitButton } from './financial-report-approval-line';
 
 // ----------------------------------------------------------------------
 // Financial Evaluation's Cash Flow Statement — an editable Combined/
@@ -345,8 +346,14 @@ function ValueRow({
 
 export function CashFlowStatementModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { signUpData, application } = useRegistration();
-  const { review, setCashFlowStatement, addCashFlowOtherLoan, removeCashFlowOtherLoan, updateCashFlowOtherLoan } =
-    useAdmin();
+  const {
+    review,
+    setCashFlowStatement,
+    addCashFlowOtherLoan,
+    removeCashFlowOtherLoan,
+    updateCashFlowOtherLoan,
+    resetFinancialReportApproval,
+  } = useAdmin();
   const cashFlow = review.cashFlowStatement;
 
   const applicantName = signUpData ? `${signUpData.firstName} ${signUpData.lastName}` : '';
@@ -716,7 +723,11 @@ export function CashFlowStatementModal({ open, onClose }: { open: boolean; onClo
 
       <DialogActions sx={{ p: 2.5, gap: 1 }}>
         <Button
-          onClick={() => patch({ savedAt: new Date().toISOString() })}
+          onClick={() => {
+            patch({ savedAt: new Date().toISOString() });
+            // Edited figures need a fresh approval (Report Approvals).
+            resetFinancialReportApproval('cash-flow');
+          }}
           variant="outlined"
           startIcon={<Iconify icon="solar:diskette-bold" width={18} />}
           sx={{
@@ -1225,10 +1236,13 @@ export function CashFlowStatementCard() {
           }}
         >
           <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} spacing={1}>
-            <Typography sx={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 700, color: '#14172A' }}>
-              Cash Flow Statement
-            </Typography>
-            <Stack direction="row" spacing={1} alignItems="center">
+            <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>
+                Cash Flow Statement
+              </Typography>
+              <FinancialReportApprovalStatus part="cash-flow" />
+            </Box>
+            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
               <Button
                 onClick={() => setMode('manage')}
                 variant="outlined"
@@ -1247,6 +1261,7 @@ export function CashFlowStatementCard() {
               >
                 View report
               </Button>
+              <FinancialReportSubmitButton part="cash-flow" />
             </Stack>
           </Stack>
         </Box>

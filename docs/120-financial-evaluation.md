@@ -743,11 +743,39 @@ gate on:
   `paths.admin.reconsideration(id)` — same destination every other
   disapprove path in this pipeline uses.
 
-Neither button is blocked by the Document Checklist, the AI review, the
-Financial Summary sub-tools, the Bank Statement card, or the Cash Flow
-Statement — those are all supporting evidence, **informational only**, and
-never gate the decision. The only condition is a typed reason for
-Disapprove.
+**Financial report approval gate (2026-10-28; supersedes the earlier
+"informational only" rule).** Financial Statement, Financial Highlights and
+Cash Flow Statement are each approved separately in Request → Report
+Approvals.
+
+- **Endorse to Credit Scoring** is enabled only when **at least one of the
+  three is filled in and every filled-in one is Approved**.
+- Unfilled reports never block.
+- The rule is `getFinancialEndorsementGate()` in
+  `src/sections/admin/financial-report-approvals.ts`.
+- The decision card (`AdminDecisionCard`) shows an `AdminNotice` explaining
+  any block. It is a warning when none is filled ("A financial report is
+  required") and info while some are awaiting approval (it names them).
+
+**Each report row** (the Financial Statement and Financial Highlights rows
+in Financial Summary, and the Cash Flow Statement card's row):
+
+- **Status line** (`FinancialReportApprovalStatus`): a `StatusBadge`
+  (Not Submitted / For Approval / Approved / Declined) plus a meta line —
+  submitted date, "Approved by …", the decline reason, or "Not filled in.
+  Optional."
+- **Submit for Approval** (`FinancialReportSubmitButton`): shown only for a
+  filled-in report that is Not Submitted or Declined.
+- **Re-approval:** **Save Record** in each report's Manage modal resets
+  that report to Not Submitted, so edited figures need a fresh approval.
+  Edits are live, so the reset happens on Save Record.
+- **Sample data:** Fill and Remove Sample Data reset every approval.
+- **Bank Loans** is supporting input and is not approved.
+
+Document Checklist, the AI review, Bank Statement, and Bank Loans remain
+informational. Disapprove still needs only a typed reason.
+> ⚠️ This changes the credit approval workflow. Confirm it reflects
+> approved HHC/PGFC credit policy before presenting it as policy.
 
 ## Fabricated Claims — Real vs. Simulated
 

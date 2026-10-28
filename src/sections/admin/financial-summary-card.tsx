@@ -17,6 +17,9 @@ import { FinancialStatementModal } from './financial-statement-modal';
 import { FinancialStatementReport } from './financial-statement-report';
 import { FinancialHighlightsModal } from './financial-highlights-modal';
 import { FinancialHighlightsReport } from './financial-highlights-report';
+import { FinancialReportApprovalStatus, FinancialReportSubmitButton } from './financial-report-approval-line';
+
+import type { FinancialReportPart } from './financial-report-approvals';
 
 // ----------------------------------------------------------------------
 // Financial Evaluation's Financial Summary card — the workspace for the
@@ -31,9 +34,11 @@ type ToolKey = 'financialStatement' | 'bankLoans' | 'financialHighlights';
 type ActiveTool = ToolKey | null;
 type ActiveMode = 'manage' | 'view';
 
-const ITEMS: { key: ToolKey; label: string; description: string }[] = [
+// Bank Loans is supporting input, not an approvable report (no `part`).
+const ITEMS: { key: ToolKey; label: string; description: string; part?: FinancialReportPart }[] = [
   {
     key: 'financialStatement',
+    part: 'financial-statement',
     label: 'Financial Statement',
     description: 'Income statement, balance sheet & ratios per period (2023 – Projected).',
   },
@@ -44,6 +49,7 @@ const ITEMS: { key: ToolKey; label: string; description: string }[] = [
   },
   {
     key: 'financialHighlights',
+    part: 'financial-highlights',
     label: 'Financial Highlights',
     description: 'Key metrics table — gross sales, net income, ratios, DSCR, rating.',
   },
@@ -95,8 +101,9 @@ export function FinancialSummaryCard() {
                   <Typography sx={{ fontSize: 11.5, color: '#A0A7B5', mt: 0.25 }}>
                     {item.description}
                   </Typography>
+                  {item.part && <FinancialReportApprovalStatus part={item.part} />}
                 </Box>
-                <Stack direction="row" spacing={1} alignItems="center">
+                <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
                   <Button
                     onClick={() => openTool(item.key, 'manage')}
                     variant="outlined"
@@ -115,6 +122,7 @@ export function FinancialSummaryCard() {
                   >
                     View
                   </Button>
+                  {item.part && <FinancialReportSubmitButton part={item.part} />}
                 </Stack>
               </Stack>
             </Box>

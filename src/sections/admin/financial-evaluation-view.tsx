@@ -9,7 +9,6 @@ import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
 import Container from '@mui/material/Container';
-import Typography from '@mui/material/Typography';
 
 import { paths } from 'src/routes/paths';
 
@@ -24,9 +23,10 @@ import {
   AiReviewCard,
   adminPageSx,
   adminCardSx,
-  adminTypographySx,
   AI_REVIEW_RISK_STYLES,
   ADMIN_CARD_STACK_SPACING,
+  AdminDecisionCard,
+  AdminNotice,
 } from 'src/components/admin-ui';
 import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
 
@@ -38,6 +38,7 @@ import { CashFlowStatementCard } from './cash-flow-statement-card';
 import { ReadOnlyRequirementDocRow } from './credit-investigation/credit-investigation-doc-row';
 import { buildCreditInvestigationSummary } from './credit-investigation-risk';
 import { FINANCIAL_EVALUATION_DOC_META } from './financial-evaluation-docs';
+import { getFinancialEndorsementGate, FINANCIAL_REPORT_PART_LABEL } from './financial-report-approvals';
 
 // ----------------------------------------------------------------------
 // Financial Evaluation's own detail page — a read-only mirror of its 10
@@ -124,6 +125,10 @@ export function FinancialEvaluationView() {
   );
   const riskStyle = AI_REVIEW_RISK_STYLES[level];
 
+  // Endorsement needs ≥1 financial report filled in and every filled report
+  // approved in Report Approvals (financial-report-approvals.ts).
+  const endorsementGate = getFinancialEndorsementGate(review);
+
   if (!signUpData) return null;
 
   const handleProceed = () => {
@@ -207,32 +212,31 @@ export function FinancialEvaluationView() {
 
         <BankStatementCard />
 
-        <Box sx={adminCardSx}>
-          <Typography sx={adminTypographySx.cardTitle}>
-            Proceed application?
-          </Typography>
-          <Typography sx={adminTypographySx.denseSubtitle}>
-            Decide whether to endorse this application to Credit Scoring or disapprove it.
-          </Typography>
-          <Stack direction="row" spacing={1.5} flexWrap="wrap" rowGap={1.5} sx={{ mt: 2 }}>
-            <Button
-              onClick={handleProceed}
-              variant="contained"
-              startIcon={<Iconify icon="solar:check-circle-bold" width={18} />}
-              sx={{ bgcolor: '#12B76A', borderRadius: '10px', px: 2.5, '&:hover': { bgcolor: '#0C8A4F' } }}
-            >
-              Endorse to Credit Scoring
-            </Button>
-            <Button
-              onClick={() => setDisapproveOpen(true)}
-              variant="outlined"
-              startIcon={<Iconify icon="solar:close-circle-bold" width={18} />}
-              sx={{ color: '#5A6273', borderColor: '#C7CCDA', borderRadius: '10px', px: 2.5, '&:hover': { color: '#1C2A6E', borderColor: '#1C2A6E', bgcolor: '#F5F7FF' } }}
-            >
-              Disapprove
-            </Button>
-          </Stack>
-        </Box>
+        <AdminDecisionCard
+          title="Proceed application?"
+          subtitle="Decide whether to endorse this application to Credit Scoring or disapprove it."
+          notice={
+            endorsementGate.reason === 'none-filled' ? (
+              <AdminNotice tone="warning" title="A financial report is required">
+                Fill in at least one of Financial Statement, Financial Highlights, or Cash Flow
+                Statement, then submit it for approval.
+              </AdminNotice>
+            ) : endorsementGate.reason === 'awaiting-approval' ? (
+              <AdminNotice tone="info" title="Approval needed before endorsement">
+                Waiting on approval for:{' '}
+                {endorsementGate.blockingParts.map((part) => FINANCIAL_REPORT_PART_LABEL[part]).join(', ')}.
+                Each filled-in financial report must be approved in Report Approvals before
+                endorsement.
+              </AdminNotice>
+            ) : undefined
+          }
+          primary={{
+            label: 'Endorse to Credit Scoring',
+            onClick: handleProceed,
+            disabled: !endorsementGate.canEndorse,
+          }}
+          secondary={{ label: 'Disapprove', onClick: () => setDisapproveOpen(true) }}
+        />
       </Stack>
 
       <ConfirmDialog

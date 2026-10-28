@@ -44,7 +44,7 @@ const labelCellSx = { ...cellSx, fontWeight: 700, color: '#14172A', textAlign: '
 const numCellSx = { ...cellSx, textAlign: 'right' as const, color: '#3B4256' };
 
 export function FinancialHighlightsModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { review, setFinancialHighlightsRemarks } = useAdmin();
+  const { review, setFinancialHighlightsRemarks, resetFinancialReportApproval } = useAdmin();
   const { financialStatement, financialHighlights } = review;
 
   const money = (n: number) => fCurrency(n) || '₱0.00';
@@ -141,7 +141,11 @@ export function FinancialHighlightsModal({ open, onClose }: { open: boolean; onC
 
       <DialogActions sx={{ p: 2.5 }}>
         <Button
-          onClick={onClose}
+          onClick={() => {
+            // Edited figures need a fresh approval (Report Approvals).
+            resetFinancialReportApproval('financial-highlights');
+            onClose();
+          }}
           variant="contained"
           sx={{
             bgcolor: '#1C2A6E',

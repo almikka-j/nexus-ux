@@ -29,6 +29,7 @@ function loadModule(relativePath, modules) {
 
 const creditInvestigationDocs = loadModule('../src/sections/admin/credit-investigation-docs.ts', {});
 const financialEvaluationDocs = loadModule('../src/sections/admin/financial-evaluation-docs.ts', {});
+const financialReportApprovals = loadModule('../src/sections/admin/financial-report-approvals.ts', {});
 
 const layoutTokens = {
   adminCardSx: { marker: 'compact-card' },
@@ -75,6 +76,9 @@ const review = {
     { id: 'bs-1', depositoryBank: 'BDO', accountName: 'Maria Santos', accountNumber: '1234', deposits: [], dailyBalances: [] },
   ],
   cashFlowStatement: { savedAt: null, decision: 'pending' },
+  financialStatement: { 2024: { grossSales: '', equity: [] } },
+  financialHighlights: { 2024: { rating: '' } },
+  financialReportApprovals: financialReportApprovals.createInitialFinancialReportApprovals(),
 };
 
 const adminContext = {
@@ -82,6 +86,8 @@ const adminContext = {
     review,
     hydrated: true,
     setCashFlowStatement: () => {},
+    submitFinancialReportForApproval: () => {},
+    resetFinancialReportApproval: () => {},
     fillFinancialEvaluationSample: () => {},
     clearFinancialEvaluationSample: () => {},
     addBankStatement: () => {},
@@ -109,8 +115,14 @@ function renderView() {
     'src/components/iconify': { Iconify: 'Iconify' },
     'src/components/custom-dialog': { ConfirmDialog: 'ConfirmDialog', confirmDialogActionToneSx: { destructive: {} } },
     'src/components/collapsible-section': collapsible,
-    'src/components/admin-ui': { AiReviewCard: 'AiReviewCard', ...layoutTokens },
+    'src/components/admin-ui': {
+      AiReviewCard: 'AiReviewCard',
+      AdminDecisionCard: 'AdminDecisionCard',
+      AdminNotice: 'AdminNotice',
+      ...layoutTokens,
+    },
     'src/layouts/admin/page-actions-context': { useRegisterPageActions: () => {} },
+    './financial-report-approvals': financialReportApprovals,
     './application-review-header': { ApplicationReviewHeader: 'ApplicationReviewHeader' },
     './bank-statement-card': { BankStatementCard: 'BankStatementCard' },
     './financial-summary-card': { FinancialSummaryCard: 'FinancialSummaryCard' },
@@ -138,6 +150,10 @@ function renderFinancialSummaryCard() {
     './financial-statement-report': { FinancialStatementReport: 'FinancialStatementReport' },
     './financial-highlights-modal': { FinancialHighlightsModal: 'FinancialHighlightsModal' },
     './financial-highlights-report': { FinancialHighlightsReport: 'FinancialHighlightsReport' },
+    './financial-report-approval-line': {
+      FinancialReportApprovalStatus: 'FinancialReportApprovalStatus',
+      FinancialReportSubmitButton: 'FinancialReportSubmitButton',
+    },
   });
   return FinancialSummaryCard();
 }
@@ -154,6 +170,10 @@ function renderCashFlowCard() {
     'src/components/admin-ui': { StatusBadge: 'StatusBadge', ...layoutTokens },
     'src/components/collapsible-section': collapsible,
     './cash-flow-statement': new Proxy({}, { get: () => () => 0 }),
+    './financial-report-approval-line': {
+      FinancialReportApprovalStatus: 'FinancialReportApprovalStatus',
+      FinancialReportSubmitButton: 'FinancialReportSubmitButton',
+    },
   });
   return CashFlowStatementCard();
 }
@@ -238,27 +258,19 @@ test('AI Review renders in compact density with the shared card shell', () => {
   assert.equal(aiReview.props.summary, 'Summary.');
 });
 
-test('decision card uses the compact heading and keeps both actions', () => {
+test('decision card blocks endorsement until a financial report is filled and approved', () => {
   const tree = renderView();
-  const title = findText(tree, 'Proceed application?');
-  assert.equal(title.props.sx.marker, 'card-title');
-  assert.equal(title.props.sx.fontWeight, 800);
-  assert.equal(title.props.sx.mb ?? 0, 0);
-  const subtitle = findAll(
-    tree,
-    (node) => node.type === 'Typography' && textContent(node).startsWith('Decide whether to endorse')
-  )[0];
-  assert.equal(subtitle.props.sx.marker, 'dense-subtitle');
-  assert.equal(subtitle.props.sx.mt ?? 0, 0);
-  const actions = findAll(
-    tree,
-    (node) => node.type === 'Stack' && !!findButton(node, 'Endorse to Credit Scoring') && !!findButton(node, 'Disapprove') && findAll(node, (child) => child.type === 'Button').length === 2
-  ).at(-1); // innermost match: the action row, not the page stack around it
-  assert.equal(actions.props.sx.mt, 2);
+  const decision = findAll(tree, (node) => node.type === 'AdminDecisionCard')[0];
+  assert.equal(decision.props.title, 'Proceed application?');
+  assert.equal(decision.props.primary.label, 'Endorse to Credit Scoring');
+  assert.equal(decision.props.primary.disabled, true);
+  assert.equal(decision.props.secondary.label, 'Disapprove');
+  assert.equal(decision.props.notice.type, 'AdminNotice');
+  assert.equal(decision.props.notice.props.tone, 'warning');
+  assert.match(textContent(decision.props.notice.props.children), /Fill in at least one of Financial Statement/);
 
   const dialog = findAll(tree, (node) => node.type === 'ConfirmDialog')[0];
   assert.equal(dialog.props.content.props.sx['& .MuiOutlinedInput-root'].fontSize, 13);
-  assert.equal(findButton(dialog.props.action, 'Confirm').props.disabled, true);
 });
 
 test('Financial Summary card uses the compact section and row rhythm', () => {
@@ -305,4 +317,15 @@ test('Bank Statement card uses the compact section and row rhythm', () => {
   const row = findAll(section, (node) => node.type === 'Box' && typeof node.props.onClick === 'function' && node.props.sx?.cursor === 'pointer')[0];
   assert.equal(row.props.sx.px, 1.5);
   assert.equal(row.props.sx.py, 1.25);
+});
+
+test('financial report rows carry their approval status and submit button; Bank Loans does not', () => {
+  const summary = [renderFinancialSummaryCard().props.children].flat().find((node) => node?.type === 'CollapsibleSection');
+  const statuses = findAll(summary, (node) => node.type === 'FinancialReportApprovalStatus').map((node) => node.props.part);
+  const submits = findAll(summary, (node) => node.type === 'FinancialReportSubmitButton').map((node) => node.props.part);
+  assert.deepEqual(statuses, ['financial-statement', 'financial-highlights']);
+  assert.deepEqual(submits, ['financial-statement', 'financial-highlights']);
+  const cashFlow = [renderCashFlowCard().props.children].flat().find((node) => node?.type === 'CollapsibleSection');
+  assert.equal(findAll(cashFlow, (node) => node.type === 'FinancialReportApprovalStatus')[0].props.part, 'cash-flow');
+  assert.equal(findAll(cashFlow, (node) => node.type === 'FinancialReportSubmitButton')[0].props.part, 'cash-flow');
 });
