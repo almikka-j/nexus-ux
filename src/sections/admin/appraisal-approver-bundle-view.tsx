@@ -114,7 +114,7 @@ const HEAD_APPROVAL_STATUS_COPY: Record<'pending' | 'approved' | 'declined', { l
 
 export function AppraisalApproverBundleView() {
   // Open filled in and waiting on a decision (sample data).
-  useReportApprovalSamples();
+  useReportApprovalSamples('appraisal');
 
   const { signUpData, application } = useRegistration();
   const { review, setAppraisal, clearAllAppraisalBundleReports } = useAdmin();

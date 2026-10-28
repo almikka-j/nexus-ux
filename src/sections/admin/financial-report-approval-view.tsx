@@ -65,7 +65,7 @@ function formatDate(iso: string | null) {
 
 export function FinancialReportApprovalView() {
   // Open filled in and waiting on a decision (sample data).
-  useReportApprovalSamples();
+  useReportApprovalSamples('financial-report');
 
   const searchParams = useSearchParams();
   const { review, approveFinancialReport, declineFinancialReport } = useAdmin();

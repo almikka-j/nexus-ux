@@ -9,14 +9,19 @@
 //
 // It never overrides a real decision: a declined call report, a declined
 // appraisal fee, or an approved/declined financial report is left alone.
+// It never approves an appraisal fee or records its payment either — those
+// are the officer's own clicks on Fee Approvals and Payment. A bundle's
+// sample report is only filled once its fee is approved and paid (or no
+// fee is needed).
+//
+// `scope` limits a page to its own process: an approval detail page fills
+// in only its own request; the Report Approvals list fills in all of them.
 
 export type ReportApprovalSampleStep =
   | 'load-application'
   | 'submit-call-report'
   | 'create-appraisal-bundles'
   | 'submit-appraisal-fee'
-  | 'approve-appraisal-fee'
-  | 'receive-appraisal-payment'
   | 'submit-appraisal-report'
   | 'fill-credit-scoring'
   | 'submit-credit-scoring'
@@ -40,35 +45,45 @@ export type ReportApprovalSampleInput = {
   financial: { anyFilled: boolean; unsubmittedFilledParts: string[] };
 };
 
-export function nextReportApprovalSampleStep(input: ReportApprovalSampleInput): ReportApprovalSampleStep | null {
-  if (!input.hasApplication) return 'load-application';
+export type ReportApprovalSampleScope = 'all' | 'call-report' | 'appraisal' | 'credit-scoring' | 'financial-report';
 
-  if (input.callReport.status === 'not-submitted' && !input.callReport.declined) return 'submit-call-report';
+export function nextReportApprovalSampleStep(
+  input: ReportApprovalSampleInput,
+  scope: ReportApprovalSampleScope = 'all'
+): ReportApprovalSampleStep | null {
+  if (!input.hasApplication) return 'load-application';
+  const includes = (kind: Exclude<ReportApprovalSampleScope, 'all'>) => scope === 'all' || scope === kind;
+
+  if (includes('call-report') && input.callReport.status === 'not-submitted' && !input.callReport.declined) {
+    return 'submit-call-report';
+  }
 
   const { appraisal } = input;
-  if (appraisal.bundleCount === 0) {
-    if (appraisal.hasEligibleGroups) return 'create-appraisal-bundles';
-  } else {
-    const needsFee = appraisal.bundles.filter((bundle) => bundle.feeNeeded === 'yes');
-    if (needsFee.some((bundle) => bundle.feeStatus === 'not-submitted')) return 'submit-appraisal-fee';
-    if (needsFee.some((bundle) => bundle.feeStatus === 'pending-approval')) return 'approve-appraisal-fee';
-    // A declined fee is a real decision — its bundle stays as it is.
-    const reportable = appraisal.bundles.filter(
-      (bundle) => !bundle.reportSubmitted && (bundle.feeNeeded !== 'yes' || bundle.feeStatus === 'approved')
-    );
-    if (reportable.length > 0) {
-      const waitsOnPayment = reportable.some((bundle) => bundle.feeNeeded === 'yes');
-      if (waitsOnPayment && !appraisal.paymentReceived) return 'receive-appraisal-payment';
-      return 'submit-appraisal-report';
+  if (includes('appraisal')) {
+    if (appraisal.bundleCount === 0) {
+      if (appraisal.hasEligibleGroups) return 'create-appraisal-bundles';
+    } else {
+      if (appraisal.bundles.some((bundle) => bundle.feeNeeded === 'yes' && bundle.feeStatus === 'not-submitted')) {
+        return 'submit-appraisal-fee';
+      }
+      // Fee approval and payment stay manual; a declined fee stays declined.
+      const reportable = appraisal.bundles.some(
+        (bundle) =>
+          !bundle.reportSubmitted &&
+          (bundle.feeNeeded !== 'yes' || (bundle.feeStatus === 'approved' && appraisal.paymentReceived))
+      );
+      if (reportable) return 'submit-appraisal-report';
     }
   }
 
-  if (input.creditScoring.status === 'not-submitted') {
+  if (includes('credit-scoring') && input.creditScoring.status === 'not-submitted') {
     return input.creditScoring.filled ? 'submit-credit-scoring' : 'fill-credit-scoring';
   }
 
-  if (!input.financial.anyFilled) return 'fill-financial-reports';
-  if (input.financial.unsubmittedFilledParts.length > 0) return 'submit-financial-report';
+  if (includes('financial-report')) {
+    if (!input.financial.anyFilled) return 'fill-financial-reports';
+    if (input.financial.unsubmittedFilledParts.length > 0) return 'submit-financial-report';
+  }
 
   return null;
 }

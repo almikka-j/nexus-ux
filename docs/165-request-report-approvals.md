@@ -119,9 +119,15 @@ Credit Scoring, Financial Report).
 
 **How it runs:**
 - It applies one step per render.
-- The pure `nextReportApprovalSampleStep()`
+- The pure `nextReportApprovalSampleStep(input, scope)`
   (`report-approval-sample-steps.ts`, unit-tested) picks the step.
-- It stops once everything is actionable.
+- It stops once its scope is actionable.
+
+**Scope (per process):**
+- The Report Approvals list fills in every request (`'all'`).
+- Each approval detail page passes its own scope and fills in **only its
+  own process**: `'call-report'`, `'appraisal'`, `'credit-scoring'`, or
+  `'financial-report'`.
 
 **The steps, in order:**
 1. Load the sample application if there is none.
@@ -129,16 +135,24 @@ Credit Scoring, Financial Report).
    (`pending-approval`, with no approver).
 3. Appraisal:
    1. Create one bundle per collateral kind from the docs-complete groups.
-   2. Submit each fee.
-   3. Approve each pending fee.
-   4. Mark the client-advisory payment received.
-   5. Fill and submit each bundle's sample report.
+   2. Submit each fee **for approval**.
+   3. Fill and submit a bundle's sample report **only once its fee is
+      approved and the payment is marked received** (or no fee is
+      needed).
 4. Fill the Credit Scoring sample, then submit its snapshot.
 5. Fill the Financial Evaluation sample, then submit each filled report
    for approval.
 
+**Always manual:**
+- **Approving or declining an appraisal fee:** Fee Approvals, or the
+  Appraiser page's "Simulate…" page actions.
+- **Marking the payment received:** Payment.
+
+The sample never does these, so each process can be walked through by
+hand.
+
 **Never overridden** (real decisions):
-- a declined call report (`decisionReason` set)
+- a declined call report
 - a declined appraisal fee
 - approved or declined financial reports
 

@@ -22,26 +22,26 @@ import {
   buildSampleMachineriesReport,
 } from './appraisal/sample-appraisal-report';
 
-import type { ReportApprovalSampleInput } from './report-approval-sample-steps';
+import type { ReportApprovalSampleInput, ReportApprovalSampleScope } from './report-approval-sample-steps';
 
 // ----------------------------------------------------------------------
 // Report Approvals sample data: every approval request (Call Report,
 // Appraisal Report, Credit Scoring, the three Financial Reports) opens
 // filled in and waiting on a decision, so Approve / Decline are there to
-// try. Used by the Report Approvals list and every approval detail page.
+// try. The Report Approvals list fills in every request ('all'); each
+// approval detail page passes its own scope and fills in only its process.
+// Appraisal fee approval and payment are never automated.
 // One step per render (see report-approval-sample-steps.ts); real
 // decisions — declines — are never overridden.
 // ----------------------------------------------------------------------
 
-export function useReportApprovalSamples() {
+export function useReportApprovalSamples(scope: ReportApprovalSampleScope = 'all') {
   const { signUpData, application, hydrated, loadSample } = useRegistration();
   const {
     review,
     setCallReport,
-    setAppraisal,
     createAppraisalReportBundle,
     submitAppraisalBundleFeeForApproval,
-    approveAppraisalBundleFee,
     setAppraisalBundleReport,
     setAppraisalBundleChattelReport,
     setAppraisalBundleMachineriesReport,
@@ -94,7 +94,7 @@ export function useReportApprovalSamples() {
       unsubmittedFilledParts,
     },
   };
-  const step = hydrated ? nextReportApprovalSampleStep(input) : null;
+  const step = hydrated ? nextReportApprovalSampleStep(input, scope) : null;
   // Re-run whenever the step or the state behind it changes — the same
   // step can repeat (one bundle / one report part at a time).
   const stepKey = step ? `${step}:${JSON.stringify(input)}` : null;
@@ -152,21 +152,11 @@ export function useReportApprovalSamples() {
         if (bundle) submitAppraisalBundleFeeForApproval(bundle.id);
         break;
       }
-      case 'approve-appraisal-fee': {
-        const bundle = reportBundles.find((item) => item.feeNeeded === 'yes' && item.feeApprovalStatus === 'pending-approval');
-        if (bundle) approveAppraisalBundleFee(bundle.id);
-        break;
-      }
-      case 'receive-appraisal-payment':
-        setAppraisal({
-          clientNotifiedAt: review.appraisal.clientNotifiedAt ?? now,
-          sentToOdooAt: review.appraisal.sentToOdooAt ?? now,
-          paymentReceivedAt: now,
-        });
-        break;
       case 'submit-appraisal-report': {
         const bundle = reportBundles.find(
-          (item) => !getBundleUploadedAt(item) && (item.feeNeeded !== 'yes' || item.feeApprovalStatus === 'approved')
+          (item) =>
+            !getBundleUploadedAt(item) &&
+            (item.feeNeeded !== 'yes' || (item.feeApprovalStatus === 'approved' && !!review.appraisal.paymentReceivedAt))
         );
         if (!bundle) break;
         const tctNumbers = appraisalGroups

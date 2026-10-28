@@ -19,7 +19,7 @@ import { useReportApprovalSamples } from '../report-approval-samples';
 
 export function CreditScoringApprovalDetailView() {
   // Open filled in and waiting on a decision (sample data).
-  useReportApprovalSamples();
+  useReportApprovalSamples('credit-scoring');
 
   const { review } = useAdmin();
   const { signUpData } = useRegistration();

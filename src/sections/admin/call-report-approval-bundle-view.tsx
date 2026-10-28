@@ -76,7 +76,7 @@ function optionLabel(options: { value: string; label: string }[], value: string)
 
 export function CallReportApprovalBundleView() {
   // Open filled in and waiting on a decision (sample data).
-  useReportApprovalSamples();
+  useReportApprovalSamples('call-report');
 
   const router = useRouter();
   const { signUpData, application } = useRegistration();
