@@ -3,7 +3,8 @@
 > **Maintenance rule:** update this file whenever `requirement-checklist-view.tsx`
 > or its supporting files (`requirement-doc-row.tsx`, `requirement-checklist-docs.ts`,
 > `credit-investigation-docs.ts`, `financial-evaluation-docs.ts`,
-> `requirement-checklist-risk.ts`) change — new/removed documents, changed
+> `requirement-checklist-risk.ts`, `requirement-checklist-section-nav.tsx`,
+> `request-documents-drawer.tsx`) change — new/removed documents, changed
 > categories, changed gating, changed decision behavior. Companion to
 > `docs/230-project-overview.md` (system-wide),
 > `docs/070-account-solicitation-initial-credit-checking.md` (the sibling
@@ -46,69 +47,97 @@ Full Application, Initial Credit Checking Result, View Call Report, and View
 All Officer Notes actions. The Requirement Checklist summary follows it in
 normal page flow; there is no duplicate sticky mini-summary.
 
-The not-yet-eligible/completion-state screens' `Container` runs
-`maxWidth="lg"` (widened from `"md"`) so `ApplicationDetailsCard`'s header
-(full name, email/mobile beneath, and the Officer pill + App No. pill
-grouped on the right) has room to breathe without wrapping awkwardly.
+**Compact Credit Scoring shell (2026-10-28).** The active checklist and the
+endorsed success state both render inside `Container maxWidth="lg"` with the
+shared `adminPageSx` page padding — the same shell as Credit Scoring, Initial
+Credit Checking, and Call Report. The earlier full-width `Box` (`px: { xs: 2,
+md: 5 }`) is gone. Hierarchy:
 
-**The active checklist is full-width, not a centered `Container`.** It uses a
-plain `Box` with `px: { xs: 2, md: 5 }` (matching `AdminHeader`'s own
-horizontal padding in `src/layouts/admin/header.tsx`) instead of
-`Container maxWidth="..."`, so the page body's left/right margins line up
-exactly with the top nav bar's edges rather than being independently
-centered at some fixed pixel width. This was needed because the two-column
-layout's 240px sticky sidebar ate enough of a constrained `Container`'s width
-that `ApplicationDetailsCard`'s `FactChip` values (e.g. Date filed) still
-crowded onto a second line even with the `whiteSpace: 'nowrap'` + ellipsis
-treatment (see `docs/230-project-overview.md`'s Application Details card description)
-— going full-width (rather than picking a wider fixed `maxWidth`) is what
-finally gives the sidebar+card row enough room while staying visually
-consistent with the nav bar above it.
+```
+Container (adminPageSx)
+├── ApplicationReviewHeader (hideApplicationCard)
+└── Stack spacing={ADMIN_CARD_STACK_SPACING}        // 16px
+    ├── ApplicationDetailsCard                      // full width, above the split
+    └── Stack direction { xs: column, md: row } spacing={2.5}
+        ├── nav column: 220px, sticky top 92 (md+); above content on xs
+        └── content Stack spacing={ADMIN_CARD_STACK_SPACING}
+            ├── #requirement-overview
+            ├── #requirement-credit-investigation
+            ├── #requirement-appraisal
+            ├── #requirement-financial-evaluation
+            ├── #requirement-ai-review
+            └── #requirement-decision
+```
+
+Every anchor carries `scrollMarginTop: 96` so a jump lands below the fixed
+admin header. Application Details sits above the nav/content split (not
+inside the content column), so its fact chips get the full `lg` width.
+
+**Card hierarchy.** Every top-level card uses the shared admin roles: titles
+are `adminTypographySx.cardTitle` at weight 800 (16px), supporting lines are
+`adminTypographySx.denseSubtitle` (12px `#8891A6`) with no added gap between
+title and subtitle (`ADMIN_CARD_HEADING_GAP`). The three document cards pass
+`titleFontWeight={800}` and `bodySx={{ pt: 2 }}` to `CollapsibleSection`; AI
+Review renders `AiReviewCard` with `sx={adminCardSx}` and
+`density="compact"` under the title "AI Review, Summary & Recommendation";
+the Decision card leaves 16px between its subtitle and the Endorse / Sales
+Reject actions. Document rows use 8px gaps, subgroups and Appraisal property
+cards 16px, and property cards 16px padding. Add Collateral controls and the
+Sales Reject dialog fields are 40px single-line controls with 13px text
+(multiline remarks keep their natural height).
+
+None of this changed workflow behavior: document upload/view/remove,
+reviewed flags, remarks, sample-data actions, auto-fill, Appraisal groups and
+Not Applicable, outreach history, AI risk calculation, the Endorse gate,
+Sales Reject routing, and the success state are unchanged.
+`tests/requirement-checklist-density.test.mjs` guards both the layout values
+and those behaviors.
 
 ## Sticky section nav
 
-The page renders as a two-column layout on `md`+ screens (`src/sections/admin/requirement-checklist-section-nav.tsx`,
-mounted from `requirement-checklist-view.tsx`) — a narrow (`240px`) sticky
-sidebar (`position: sticky, top: 92` — 68px top nav bar + 24px margin,
-`zIndex: theme.zIndex.appBar - 1` so it never renders under the sticky top
-nav) lists the three cards (Credit Investigation / Appraisal / Financial
-Evaluation) so an officer can see and jump to whichever section still needs
-attention without scrolling past the others — the same problem `rowRefs`'s
-"jump to next outstanding item" solves at the row level, solved here at the
-card level. Clicking an item expands that card if collapsed and
-smooth-scrolls it into view via a second ref map (`sectionRefs`, separate
-from `rowRefs`). On mobile (`xs`), the sidebar stacks above the content
-column instead of beside it and is not sticky (`order: -1` moves it above
-`ApplicationDetailsCard` in the DOM/flex order). The container widened from
-`maxWidth="md"` to `"lg"`, then to `"xl"`, to make room for the sidebar
-without squeezing the content column — `"lg"` alone still wrapped
-`ApplicationDetailsCard`'s "Gross monthly income" `FactChip` label onto two
-lines once the 240px sidebar ate into the remaining width. A `useIsStuck`
-scroll listener flags once the page has
-scrolled past the nav's sticky offset, swapping the card's resting shadow
-for a stronger "lifted" one — so it visually separates from the page only
-once it's genuinely pinned under the top nav, not from initial load.
+`RequirementChecklistSectionNav` (`requirement-checklist-section-nav.tsx`)
+lists **six** entries in page order — Overview, Credit Investigation,
+Appraisal, Financial Evaluation, AI Review, Decision — keyed by the same
+`requirement-*` anchor ids used by `sectionRefs` and `useActiveSection`. On
+`md`+ it is a 220px column, `position: sticky, top: 92` (68px top nav + 24px
+margin, `zIndex: theme.zIndex.appBar - 1`); on `xs` it renders full-width
+above the content (`order: -1`) and is not sticky.
 
-Redesigned as a compact list rather than a card of standalone rows: the
-overall `received/total` percentage and its thin progress bar moved into the
-card **header** (next to the "Sections" label) instead of a separate footer
-strip, and each row dropped the earlier 34px conic-gradient `ProgressRing`
-in favor of a small tone-colored status dot plus a left accent rail that
-lights up navy on the active row — lighter per-row weight so the list scans
-quickly across many sections, while the header still gives one coherent
-progress summary at a glance. The per-section `icon` field on
-`ChecklistSectionNavItem` is still populated by the caller but no longer
-rendered by this component.
+Each `ChecklistSectionNavItem` carries a discriminated `status`:
+
+| Entry | Status |
+|---|---|
+| Overview | label: required-documents percentage; `success` when all required are received, else `info` |
+| Credit Investigation / Financial Evaluation | count: received (not `missing`) / total |
+| Appraisal | count across all property groups; `0/0` (shown as **N/A**) when Not Applicable |
+| AI Review | label: `AI_REVIEW_RISK_STYLES[level].label` (Ready / Almost ready / Not ready), tone `success` / `warning` / `error` |
+| Decision | label: **Ready** (`success`) when `allRequiredReceived`, else **Blocked** (`warning`) |
+
+Only `count` entries feed the header's overall percentage and progress bar;
+label entries never do, and a zero total adds nothing to the denominator, so
+the percentage can't become `NaN`. When no count entry has a total, the
+header hides the percentage entirely.
+
+Clicking an entry calls `handleJumpToSection(key)`: for the three document
+cards it first expands the card if collapsed, then on the next animation
+frame smooth-scrolls the registered anchor into view (all six entries
+scroll; only the document cards change collapse state). A `useIsStuck`
+scroll listener swaps the nav's resting shadow for a "lifted" one once the
+page has scrolled past its sticky offset.
+
+The list itself is compact: the overall percentage and a thin progress bar
+sit in the header next to the "Sections" label; each row shows a
+tone-coloured status dot, a 13px label, and its status text, with a navy
+left accent rail on the active row. The `icon` field is populated by the
+caller but not rendered.
 
 **Active-section highlighting** (`useActiveSection`, exported from the same
-file): an `IntersectionObserver` watches all three `sectionRefs` entries and
-tracks whichever one is nearest the top of the viewport (using a
-`rootMargin` biased toward the top ~30% of the screen, to switch a beat
-before a section's heading actually reaches the very top), driving a
-highlighted background/navy label/dark chevron on that row — the nav reflects
-"where you are" during an ordinary scroll, not only right after a jump-click.
+file): an `IntersectionObserver` watches all six `sectionRefs` entries and
+tracks whichever one is nearest the top of the viewport (`rootMargin:
+'-96px 0px -70% 0px'`), so the nav reflects "where you are" during an
+ordinary scroll, not only after a jump-click.
 `requirement-checklist-view.tsx` computes `activeSectionKey` once via this
-hook and passes it into `RequirementChecklistSectionNav`'s `activeKey` prop.
+hook and passes it into the nav's `activeKey` prop.
 
 ## Layout: three document cards
 
@@ -433,7 +462,10 @@ summary directly below the title, personalized with the applicant's full name
 (`The {document label} for {applicant} was reviewed. {aiNote}`) · filename/upload attribution · optional
 one-line remarks preview · explained status chip · Accepted chip · View file ·
 three-dot actions. There is no separate AI panel, and missing rows remain clean
-until a file is uploaded.
+until a file is uploaded. Density matches Credit Scoring's rows: the row shell
+uses `px: 1.5, py: 1.25` (12px / 10px), the document label is 13px/700, the AI
+copy 12px, and upload metadata/remarks 11.5px; the remarks dialog field is 13px
+with a 10px radius.
 `meta` accepts either `RequirementDocMeta` (Credit Investigation/Financial
 Evaluation) or the leaner `AppraisalDocMeta` (Appraisal groups) — the
 component only reads `required`/`label`/`freshStatus`/`freshNote`, fields
@@ -560,7 +592,9 @@ applicant requesting outstanding documents. This is the second messaging-style
 drawer in the admin app; unlike `HaiChatDrawer` (a single global instance
 mounted in `AdminHeader`, one AI conversation), this one is local to
 `RequirementChecklistView` and keyed to the current application's
-`review.requirementChecklist.outreachMessages`.
+`review.requirementChecklist.outreachMessages`. Its header uses the compact
+admin roles (16px/800 title, 12px applicant line); message bubbles and the
+composer use 13px text, and the send button is 40px.
 
 - **Still-outstanding banner**: the drawer's top section always shows every
   currently-missing document's label (same `missingDocLabels` computation the
