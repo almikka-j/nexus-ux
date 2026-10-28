@@ -361,6 +361,15 @@ diff was reviewed before commit.
 | Flip `adminTypographySx.cardTitle` to weight 800 | Then remove the per-file `fontWeight: 800` overrides. Do this only after the Design System page is checked. |
 | Manual browser pass | Desktop and ~360px mobile on the batch pages |
 
+### 13.4 Global table and Applicant Profile (2026-10-28)
+
+Implemented from `docs/superpowers/plans/2026-10-28-profile-application-history-and-global-tables.md`:
+
+- **Global table primitives:** `src/components/admin-ui/admin-table.tsx`, extracted from Account Solicitation.
+- **Tables migrated** onto the primitives: Account Solicitation, Fee Approvals, Payment, Report Approvals, Appraiser, Collateral, Bureau, and the Design System demo.
+- **Applicant Profile:** "Loan history" became **Application history**, with expandable loan releases. Its identity card follows the new "Identity card header" pattern.
+- **Design-system gaps G1–G8** from the plan are now documented in `docs/225-admin-design-system.md`.
+
 ## 14. Recipe: migrating a page
 
 1. **Test first.**

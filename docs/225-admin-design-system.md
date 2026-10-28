@@ -534,6 +534,27 @@ MUI default breakpoints, **not overridden**: `xs 0` / `sm 600` / `md 900`
   keeps `size="small"`, a per-column `<colgroup>` and hover tooltips. Its
   header and row styling still come from these primitives.
 
+### Identity card header (pattern)
+
+The header of a card that is about a *person*: the Applicant Profile's
+User details card and `ApplicationDetailsCard`'s collapsible header. Added
+2026-10-28 *(G7)*.
+
+- **Layout:** `direction={{ xs: 'column', md: 'row' }}`, `spacing={2}`.
+  Content is the 52px leading visual, then the name block (`flex: 1`), then
+  right-side badges, then an optional 32px collapse chevron.
+- **Leading visual:** `AdminAvatar size={52}` for a person (profile);
+  `ApplicationDetailsCard` keeps its 52px clipboard icon tile.
+- **Name:** `adminTypographySx.cardTitle` (16/800).
+- **Contact line:** `adminTypographySx.denseSubtitle`, with email and
+  `+63 mobile` on one line, separated by `·`.
+- **Badges:** `StatusBadge`. Use `tone="neutral" label="Sample"` for
+  sample data, and `STEP_TONE[step]` "Currently at {step}" for the current
+  pipeline step.
+- **Body:** a `Divider`, then report sections (`PersonalIdDetailsSection`,
+  `UploadedDocumentsSection`) at `spacing={2}`, inside a `Collapse` when
+  the card is collapsible. The header itself never collapses.
+
 ### FactChip / FactChipRow (recipe, not a component)
 
 - A horizontal strip of label-over-value cells for a card/modal's

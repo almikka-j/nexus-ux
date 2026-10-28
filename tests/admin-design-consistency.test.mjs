@@ -184,3 +184,13 @@ test('Applicant Profile shows Application History with expandable loan releases'
   assert.match(source, /No loan releases yet/);
   assert.doesNotMatch(source, /Loan history|LoanHistoryTable|buildPastLoans/);
 });
+
+test('Applicant Profile identity card uses the card design', () => {
+  const source = read('sections/admin/applicant-profile-view.tsx');
+  assert.match(source, /<AdminAvatar[^>]*size=\{52\}/);
+  assert.match(source, /StatusBadge tone="neutral" label="Sample"/);
+  assert.match(source, /label=\{`Currently at \$\{STEP_LABELS\[currentStep\]\}`\}/);
+  assert.doesNotMatch(source, /fontSize: 19, fontWeight: 800/);
+  assert.doesNotMatch(source, /const SAMPLE_CHIP/);
+  assert.doesNotMatch(source, /getAdminAvatarPalette/);
+});

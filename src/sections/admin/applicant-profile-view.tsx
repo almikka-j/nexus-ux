@@ -3,7 +3,6 @@
 import { useState } from 'react';
 
 import Box from '@mui/material/Box';
-import Chip from '@mui/material/Chip';
 import Link from '@mui/material/Link';
 import Alert from '@mui/material/Alert';
 import Stack from '@mui/material/Stack';
@@ -30,12 +29,13 @@ import {
   adminTypographySx,
   adminPageSx,
   ADMIN_CARD_STACK_SPACING,
-  getAdminAvatarPalette,
   adminTableHeadRowSx,
   StatusBadge,
   AdminTableCard,
   adminTableBodyRowSx,
   AdminTableExpandableRow,
+  AdminAvatar,
+  STEP_TONE,
 } from 'src/components/admin-ui';
 
 import { SAMPLE_APPLICATIONS } from './sample-applications';
@@ -68,21 +68,6 @@ const STEP_LABELS: Record<ReviewStep, string> = {
   financialEvaluation: 'Financial Evaluation',
   creditScoring: 'Credit Scoring',
 };
-
-const SAMPLE_CHIP = (
-  <Chip
-    size="small"
-    label="Sample"
-    sx={{
-      height: 18,
-      fontSize: 10,
-      fontWeight: 700,
-      bgcolor: '#F5F6FA',
-      color: '#8891A6',
-      '& .MuiChip-label': { px: 0.75 },
-    }}
-  />
-);
 
 function formatDate(iso: string | null) {
   return iso
@@ -242,7 +227,6 @@ export function ApplicantProfileView({ email }: ApplicantProfileViewProps) {
   ];
   const enteredSteps = isLive ? PIPELINE_STEP_ORDER.filter((step) => review.stepTimestamps[step]) : [];
   const currentStep = isLive ? (enteredSteps[enteredSteps.length - 1] ?? 'creditChecking') : sampleEntry!.step;
-  const avatarPalette = getAdminAvatarPalette(signUpData.email);
 
   // Application History: the current (real) application plus fabricated
   // past applications and their loan releases — see application-history.ts.
@@ -289,51 +273,29 @@ export function ApplicantProfileView({ email }: ApplicantProfileViewProps) {
       <Stack spacing={ADMIN_CARD_STACK_SPACING}>
         <Box sx={adminCardSx}>
           <Stack
-            direction={{ xs: 'column', sm: 'row' }}
-            alignItems={{ xs: 'flex-start', sm: 'center' }}
-            spacing={2.25}
-            sx={{ mb: 3 }}
+            direction={{ xs: 'column', md: 'row' }}
+            alignItems={{ xs: 'flex-start', md: 'center' }}
+            spacing={2}
+            sx={{ mb: personalInfo ? 2 : 0 }}
           >
-            <Box
-              sx={{
-                width: 60,
-                height: 60,
-                flexShrink: 0,
-                borderRadius: '50%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                bgcolor: avatarPalette.bg,
-                color: avatarPalette.text,
-                fontSize: 22,
-                fontWeight: 800,
-              }}
-            >
-              {signUpData.firstName?.[0]?.toUpperCase() ?? '?'}
-            </Box>
+            <AdminAvatar seed={signUpData.email} name={signUpData.firstName} size={52} />
 
-            <Stack spacing={0.5} sx={{ minWidth: 0, flex: 1 }}>
+            <Box sx={{ minWidth: 0, flex: 1 }}>
               <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" rowGap={0.5}>
-                <Typography sx={{ fontSize: 19, fontWeight: 800, color: '#14172A' }}>
+                <Typography sx={adminTypographySx.cardTitle}>
                   {signUpData.firstName}
                   {signUpData.middleName ? ` ${signUpData.middleName}` : ''} {signUpData.lastName}
                   {signUpData.extensionName ? ` ${signUpData.extensionName}` : ''}
                 </Typography>
-                {!isLive && SAMPLE_CHIP}
+                {!isLive && <StatusBadge tone="neutral" label="Sample" />}
               </Stack>
-              <Stack direction="row" spacing={1.5} flexWrap="wrap" rowGap={0.5}>
-                <Stack direction="row" spacing={0.6} alignItems="center">
-                  <Iconify icon="solar:letter-bold" width={14} sx={{ color: '#8891A6' }} />
-                  <Typography sx={{ fontSize: 13, color: '#5A6273' }}>{signUpData.email}</Typography>
-                </Stack>
-                {signUpData.mobile && (
-                  <Stack direction="row" spacing={0.6} alignItems="center">
-                    <Iconify icon="solar:phone-bold" width={14} sx={{ color: '#8891A6' }} />
-                    <Typography sx={{ fontSize: 13, color: '#5A6273' }}>+63 {signUpData.mobile}</Typography>
-                  </Stack>
-                )}
-              </Stack>
-            </Stack>
+              <Typography sx={{ ...adminTypographySx.denseSubtitle, wordBreak: 'break-word' }}>
+                {signUpData.email}
+                {signUpData.mobile ? ` · +63 ${signUpData.mobile}` : ''}
+              </Typography>
+            </Box>
+
+            <StatusBadge tone={STEP_TONE[currentStep]} label={`Currently at ${STEP_LABELS[currentStep]}`} />
 
             {personalInfo && (
               <ButtonBase

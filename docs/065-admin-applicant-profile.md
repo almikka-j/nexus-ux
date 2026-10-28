@@ -79,14 +79,17 @@ ahead of Loan History so the page reads person-first, loans-second.
 
 ### User details card
 
-- **Header**: circular avatar (first initial, deterministic per-email color
-  via a local `getAvatarPalette` — same hash technique/palette as
-  `application-list-view.tsx`'s own `getAvatarPalette`, kept as a separate
-  local copy rather than shared, matching this codebase's convention
-  elsewhere), full name (prefix/middle/extension composed in), a "Sample"
-  chip when `!isLive`, and two contact lines (email, mobile as
-  `+63 {mobile}`) — no `DetailField` duplicates these; the header is the only
-  place they render.
+- **Header** follows the global identity-card header pattern
+  (`docs/225-admin-design-system.md`, "Identity card header"; changed
+  2026-10-28):
+  - `AdminAvatar size={52}` (initial on the shared per-email palette).
+  - Full name in `cardTitle` (16/800), with the prefix, middle name and
+    extension composed in.
+  - A `StatusBadge` "Sample" (neutral) when `!isLive`.
+  - One `denseSubtitle` contact line: email · `+63 {mobile}`.
+  - A "Currently at {step}" `StatusBadge` toned by `STEP_TONE`.
+  - The collapse chevron.
+  - Nothing else duplicates the contact details.
 - **Personal & ID information** and **Uploaded documents** (only when
   `application.personalInfo` exists) use the **same report layout as the Full
   Application report**. Both render the shared `PersonalIdDetailsSection` /
@@ -115,11 +118,10 @@ avatar/name/contact header itself never collapses — that's the card's
 identity, not detail to hide. The chevron only renders when
 `personalInfo` exists (nothing to collapse otherwise). This is a local,
 purpose-built toggle rather than the shared `CollapsibleSection`
-(`src/components/collapsible-section/`) — an **intentional deviation from
-the standard card-header pattern, recorded in
-`docs/225-admin-design-system.md` §13 (Known Exceptions)**: that
-component's header is a plain string title, so it can't host the
-avatar/name/contact block this card's header actually is.
+(`src/components/collapsible-section/`), because that component's header is
+a plain string title and can't host the avatar/name/contact block. This is
+now the documented "Identity card header" pattern in
+`docs/225-admin-design-system.md`, not an exception.
 
 ## Application History
 
