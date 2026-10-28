@@ -178,7 +178,7 @@ export function ApplicationReviewHeader({
                 <Iconify icon="solar:clipboard-list-bold-duotone" width={27} sx={{ color: '#3448B0' }} />
               </Box>
               <Box sx={{ minWidth: 0 }}>
-                <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+                <Typography sx={adminTypographySx.cardTitle}>
                   {signUpData.prefix ? `${signUpData.prefix} ` : ''}
                   {signUpData.firstName}{' '}
                   {signUpData.middleName ? `${signUpData.middleName} ` : ''}

@@ -18,7 +18,7 @@ const layoutTokens = {
   ADMIN_CARD_STACK_SPACING: 2,
   ADMIN_CARD_HEADING_GAP: 0,
   adminTypographySx: {
-    cardTitle: { marker: 'card-title', fontSize: 16, fontWeight: 700 },
+    cardTitle: { marker: 'card-title', fontSize: 16, fontWeight: 800 },
     cardSubtitle: { marker: 'card-subtitle' },
     denseSubtitle: { marker: 'dense-subtitle', fontSize: 12 },
     fieldLabel: { marker: 'field-label' },
@@ -333,7 +333,7 @@ test('Bureau Reports renders all six bureau headers with compact row padding', (
       TONE_COLORS: { error: { bg: '#fff' } },
       adminCardSx: {},
       adminTypographySx: {
-        cardTitle: { fontSize: 16, fontWeight: 700 },
+        cardTitle: { fontSize: 16, fontWeight: 800 },
         denseSubtitle: {},
       },
       ADMIN_CARD_HEADING_GAP: 0,

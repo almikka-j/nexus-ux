@@ -664,7 +664,7 @@ export function AppraisalAppraiserBundleView({ bundleId }: { bundleId: string })
       <Container maxWidth="lg" sx={adminPageSx}>
         <Box sx={{ ...adminCardSx, p: { xs: 4, md: 6 }, textAlign: 'center' }}>
           <Iconify icon="solar:document-text-bold-duotone" width={48} sx={{ color: '#C7CCDA', mb: 2 }} />
-          <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+          <Typography sx={adminTypographySx.cardTitle}>
             Assignment not found
           </Typography>
           <Typography sx={{ fontSize: 14, color: '#8891A6', mb: 2.5 }}>
@@ -887,7 +887,7 @@ export function AppraisalAppraiserBundleView({ bundleId }: { bundleId: string })
           >
             <Box>
               <Stack direction="row" alignItems="center" spacing={1}>
-                <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+                <Typography sx={adminTypographySx.cardTitle}>
                   Appraisal Fee
                 </Typography>
                 <StatusBadge tone={feeCopy.tone} label={feeCopy.label} />
@@ -952,6 +952,8 @@ export function AppraisalAppraiserBundleView({ bundleId }: { bundleId: string })
           {docsCollapsible ? (
             <CollapsibleSection
               title="Appraisal Documents"
+              titleFontWeight={800}
+              bodySx={{ pt: 2 }}
               expanded={docsExpanded}
               onToggle={() => setDocsExpanded((prev) => !prev)}
               badge={
@@ -966,7 +968,7 @@ export function AppraisalAppraiserBundleView({ bundleId }: { bundleId: string })
           ) : (
             <Stack>
               <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2.5 }}>
-                <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>Appraisal Documents</Typography>
+                <Typography sx={adminTypographySx.cardTitle}>Appraisal Documents</Typography>
                 <CollapsibleSectionBadge
                   received={docsReceivedCount}
                   total={APPRAISAL_DOC_META.length * bundleGroups.length}

@@ -234,7 +234,7 @@ export function CallReportCardHeading({
         {icon ? (
           <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: ADMIN_CARD_HEADING_GAP }}>
             {icon}
-            <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+            <Typography sx={adminTypographySx.cardTitle}>
               {title}
             </Typography>
           </Stack>
@@ -242,7 +242,6 @@ export function CallReportCardHeading({
           <Typography
             sx={{
               ...adminTypographySx.cardTitle,
-              fontWeight: 800,
               mb: ADMIN_CARD_HEADING_GAP,
             }}
           >

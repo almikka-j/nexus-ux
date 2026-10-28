@@ -113,7 +113,7 @@ export function AppraisalView() {
 
         {appraisalNotApplicable ? (
           <Box sx={adminCardSx}>
-            <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+            <Typography sx={adminTypographySx.cardTitle}>
               Pledged Properties
             </Typography>
             <Typography sx={{ fontSize: 13.5, color: '#5A6273' }}>

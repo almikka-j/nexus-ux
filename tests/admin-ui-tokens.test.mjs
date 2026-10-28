@@ -32,6 +32,8 @@ test('shared admin typography tokens define each reusable information role', () 
   assert.equal(adminTypographySx.pageTitle.fontSize, 30);
   assert.equal(adminTypographySx.pageSubtitle.fontSize, 14);
   assert.equal(adminTypographySx.cardTitle.fontSize, 16);
+  // Weight 800 since every page migrated to the Credit Scoring hierarchy.
+  assert.equal(adminTypographySx.cardTitle.fontWeight, 800);
   assert.equal(adminTypographySx.cardSubtitle.fontSize, 13.5);
   assert.equal(adminTypographySx.denseSubtitle.fontSize, 12);
   assert.equal(adminTypographySx.body.fontSize, 13.5);

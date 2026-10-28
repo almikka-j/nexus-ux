@@ -493,7 +493,7 @@ export function InitialCreditCheckingView() {
                 sx={{ color: '#8891A6', mt: 0.25 }}
               />
               <Box>
-                <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+                <Typography sx={adminTypographySx.cardTitle}>
                   Officer Notes
                 </Typography>
                 <Typography sx={{ ...adminTypographySx.denseSubtitle, mt: ADMIN_CARD_HEADING_GAP }}>
@@ -579,7 +579,6 @@ export function InitialCreditCheckingView() {
           <Typography
             sx={{
               ...adminTypographySx.cardTitle,
-              fontWeight: 800,
               mb: ADMIN_CARD_HEADING_GAP,
             }}
           >

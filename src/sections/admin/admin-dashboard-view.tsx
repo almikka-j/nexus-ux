@@ -115,7 +115,7 @@ export function AdminDashboardView() {
         <Box sx={adminCardSx}>
           <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2}>
             <Stack spacing={0.5}>
-              <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+              <Typography sx={adminTypographySx.cardTitle}>
                 Applications awaiting review
               </Typography>
               <Typography sx={adminTypographySx.denseSubtitle}>

@@ -1124,7 +1124,7 @@ export function AppraiserAssignmentCard({
       <Box sx={{ ...adminCardSx, flex: 1, minWidth: 0, width: 1 }}>
       <Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={1}>
         <Box>
-          <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+          <Typography sx={adminTypographySx.cardTitle}>
             Appraisal Report
           </Typography>
           <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>
@@ -2237,7 +2237,7 @@ export function AppraiserAssignmentCard({
         <Dialog open={previewOpen} onClose={() => setPreviewOpen(false)} fullWidth maxWidth="md">
           <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', p: 3, pb: 2 }}>
             <Box>
-              <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>Appraisal Report</Typography>
+              <Typography sx={adminTypographySx.cardTitle}>Appraisal Report</Typography>
               <Stack direction="row" spacing={0.75} flexWrap="wrap" rowGap={0.75} sx={{ mt: 0.75 }}>
                 {tctNumbers.map((tctNumber) => (
                   <Box
@@ -2276,7 +2276,7 @@ export function AppraiserAssignmentCard({
         <Dialog open={chattelPreviewOpen} onClose={() => setChattelPreviewOpen(false)} fullWidth maxWidth="md">
           <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', p: 3, pb: 2 }}>
             <Box>
-              <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>Appraisal Report</Typography>
+              <Typography sx={adminTypographySx.cardTitle}>Appraisal Report</Typography>
               <Stack direction="row" spacing={0.75} flexWrap="wrap" rowGap={0.75} sx={{ mt: 0.75 }}>
                 {tctNumbers.map((tctNumber) => (
                   <Box
@@ -2315,7 +2315,7 @@ export function AppraiserAssignmentCard({
         <Dialog open={machineriesPreviewOpen} onClose={() => setMachineriesPreviewOpen(false)} fullWidth maxWidth="md">
           <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', p: 3, pb: 2 }}>
             <Box>
-              <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>Appraisal Report</Typography>
+              <Typography sx={adminTypographySx.cardTitle}>Appraisal Report</Typography>
               <Stack direction="row" spacing={0.75} flexWrap="wrap" rowGap={0.75} sx={{ mt: 0.75 }}>
                 {tctNumbers.map((tctNumber) => (
                   <Box
@@ -2407,7 +2407,7 @@ export function AppraisalReportSubmitCard({ bundleId }: { bundleId: string }) {
 
   return (
     <Box sx={adminCardSx}>
-      <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+      <Typography sx={adminTypographySx.cardTitle}>
         Submit Appraisal Report
       </Typography>
       <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>

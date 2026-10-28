@@ -579,7 +579,7 @@ export function ApplicantProfileView({ email }: ApplicantProfileViewProps) {
         </Box>
 
         <Box sx={adminCardSx}>
-          <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+          <Typography sx={adminTypographySx.cardTitle}>
             Loan history
           </Typography>
           <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>

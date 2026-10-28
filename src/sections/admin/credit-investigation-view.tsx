@@ -669,7 +669,7 @@ export function CreditInvestigationView() {
         )}
 
         <Box sx={adminCardSx}>
-          <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+          <Typography sx={adminTypographySx.cardTitle}>
             Proceed application?
           </Typography>
           <Typography sx={adminTypographySx.denseSubtitle}>
@@ -755,7 +755,7 @@ export function CreditInvestigationView() {
       <Dialog open={ciReportPreviewOpen} onClose={() => setCiReportPreviewOpen(false)} fullWidth maxWidth="md">
         <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', p: 3, pb: 2 }}>
           <Box>
-            <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>CI Report</Typography>
+            <Typography sx={adminTypographySx.cardTitle}>CI Report</Typography>
             {ciReport.type && (
               <Stack direction="row" spacing={0.75} sx={{ mt: 0.75 }}>
                 <Box

@@ -124,7 +124,7 @@ export function CiFeeApprovalBundleView() {
       <Container maxWidth="md" sx={adminPageSx}>
         <Box sx={{ ...adminCardSx, p: { xs: 4, md: 6 }, textAlign: 'center' }}>
           <Iconify icon="solar:wallet-money-bold-duotone" width={48} sx={{ color: '#C7CCDA', mb: 2 }} />
-          <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+          <Typography sx={adminTypographySx.cardTitle}>
             Request not found
           </Typography>
           <Typography sx={{ fontSize: 14, color: '#8891A6', mb: 2.5 }}>

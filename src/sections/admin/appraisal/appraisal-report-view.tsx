@@ -805,7 +805,7 @@ export function AppraisalReportView({ bundleId, tctNumbers }: { bundleId: string
     const externalReport = bundle.realEstateReport;
     return (
       <Box sx={adminCardSx}>
-        <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+        <Typography sx={adminTypographySx.cardTitle}>
           Appraisal Report
         </Typography>
         <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>

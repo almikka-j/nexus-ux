@@ -38,7 +38,7 @@ export function AppraisalReportResultView({ bundleId }: { bundleId: string }) {
     return (
       <Container maxWidth="lg" sx={adminPageSx}>
         <Box sx={{ ...adminCardSx, p: { xs: 4, md: 6 }, textAlign: 'center' }}>
-          <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+          <Typography sx={adminTypographySx.cardTitle}>
             Assignment not found
           </Typography>
           <Typography sx={{ fontSize: 14, color: '#8891A6' }}>

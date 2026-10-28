@@ -157,7 +157,7 @@ export function CiFeeCard() {
       >
         <Box>
           <Stack direction="row" alignItems="center" spacing={1}>
-            <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+            <Typography sx={adminTypographySx.cardTitle}>
               CI Fee
             </Typography>
             <StatusBadge tone={badgeCopy.tone} label={badgeCopy.label} />
@@ -198,7 +198,7 @@ export function CiFeeCard() {
         <DialogTitle sx={{ p: 3, pb: 2 }}>
           <Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={2}>
             <Box>
-              <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+              <Typography sx={adminTypographySx.cardTitle}>
                 CI Fee
               </Typography>
               <Typography sx={adminTypographySx.denseSubtitle}>

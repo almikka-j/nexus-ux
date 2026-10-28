@@ -911,7 +911,7 @@ export function RequirementChecklistView() {
                     <Iconify icon="solar:checklist-minimalistic-bold-duotone" width={21} sx={{ color: '#1C2A6E' }} />
                   </Box>
                   <Box>
-                    <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+                    <Typography sx={adminTypographySx.cardTitle}>
                       Requirement Checklist
                     </Typography>
                     <Typography sx={adminTypographySx.denseSubtitle}>
@@ -1539,7 +1539,7 @@ export function RequirementChecklistView() {
                 sectionRefs.current.set(SECTION_IDS.decision, el);
               }}
             >
-              <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+              <Typography sx={adminTypographySx.cardTitle}>
                 Ready to endorse?
               </Typography>
               <Typography sx={adminTypographySx.denseSubtitle}>

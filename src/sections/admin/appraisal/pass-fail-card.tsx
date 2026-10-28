@@ -55,7 +55,7 @@ export function PassFailCard({ onFailed }: { onFailed: (reason: string) => void 
 
   return (
     <Box sx={adminCardSx}>
-      <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+      <Typography sx={adminTypographySx.cardTitle}>
         Passed?
       </Typography>
       <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>

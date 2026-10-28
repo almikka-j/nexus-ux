@@ -110,7 +110,7 @@ export function RequestDocumentsDrawer({
               <Iconify icon="solar:letter-bold-duotone" width={20} />
             </Box>
             <Box>
-              <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+              <Typography sx={adminTypographySx.cardTitle}>
                 Request Documents
               </Typography>
               <Typography sx={adminTypographySx.denseSubtitle}>{applicantName}</Typography>

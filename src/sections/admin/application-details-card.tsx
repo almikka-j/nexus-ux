@@ -464,7 +464,7 @@ export function ApplicationDetailsCard({
               />
             </Box>
             <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>{fullName}</Typography>
+              <Typography sx={adminTypographySx.cardTitle}>{fullName}</Typography>
               <Typography sx={{ ...adminTypographySx.denseSubtitle, wordBreak: 'break-word' }}>
                 {signUpData.email}{signUpData.mobile ? ` · +63 ${signUpData.mobile}` : ''}
               </Typography>
@@ -640,7 +640,7 @@ export function ApplicationDetailsCard({
           <Iconify icon="solar:clipboard-list-bold-duotone" width={20} sx={{ color: '#3448B0' }} />
         </Box>
         <Box sx={{ minWidth: 0 }}>
-          <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+          <Typography sx={adminTypographySx.cardTitle}>
             Application details
           </Typography>
           <Typography sx={adminTypographySx.denseSubtitle}>

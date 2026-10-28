@@ -157,7 +157,7 @@ may remain local. The roles in use:
 | Page title | `30` | `800` | `#14172A` | `letterSpacing: -0.02em` — the queue/list pages' `<h1>` |
 | Page subtitle | `14` | `400` | `#667085` | one line under a page title (queue lists, `mt: 0.5`) |
 | Showcase section heading | `20` | `800` | `#14172A` | `letterSpacing: -0.01em` |
-| Card title | `16` | `700` | `#14172A` | — |
+| Card title | `16` | `800` | `#14172A` | Every admin card heading (raised from 700 on 2026-10-28; see doc 226) |
 | Card / section subtitle | `13.5` | `400` | `#8891A6` | — |
 | Dense form subtitle | `12` | `400` | `#8891A6` | Long, space-saving workflow cards such as Credit Scoring |
 | Body text | `13.5` | `400` | `#3B4256` | `line-height: 1.6` |

@@ -208,7 +208,7 @@ export function FinancialEvaluationView() {
         <BankStatementCard />
 
         <Box sx={adminCardSx}>
-          <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+          <Typography sx={adminTypographySx.cardTitle}>
             Proceed application?
           </Typography>
           <Typography sx={adminTypographySx.denseSubtitle}>

@@ -133,7 +133,7 @@ export function ReconsiderationView() {
 
         {review.creditChecking.notes && (
           <Box sx={adminCardSx}>
-            <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+            <Typography sx={adminTypographySx.cardTitle}>
               Notes from initial credit checking
             </Typography>
             <Box sx={{ mt: 2 }}>
@@ -143,7 +143,7 @@ export function ReconsiderationView() {
         )}
 
         <Box sx={adminCardSx}>
-          <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+          <Typography sx={adminTypographySx.cardTitle}>
             Reconsideration notes
           </Typography>
           <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>
@@ -163,7 +163,7 @@ export function ReconsiderationView() {
         </Box>
 
         <Box sx={adminCardSx}>
-          <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+          <Typography sx={adminTypographySx.cardTitle}>
             Approved?
           </Typography>
           <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>

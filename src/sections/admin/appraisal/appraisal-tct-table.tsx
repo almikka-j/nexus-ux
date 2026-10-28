@@ -425,7 +425,7 @@ export function AppraisalTctTable({ applicantName }: { applicantName: string }) 
           )}
           <Box sx={{ minWidth: 0 }}>
             <Stack direction="row" alignItems="center" spacing={1.25} sx={{ mb: 0.5 }}>
-              <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+              <Typography sx={adminTypographySx.cardTitle}>
                 Collateral
               </Typography>
               <Box

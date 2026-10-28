@@ -86,7 +86,7 @@ const TYPE_ROLES: { label: string; spec: string; sx: object }[] = [
   { label: 'Page title', spec: '30 / 800 / #14172A', sx: adminTypographySx.pageTitle },
   { label: 'Showcase section heading', spec: '20 / 800 / #14172A', sx: { fontSize: 20, fontWeight: 800, color: '#14172A', letterSpacing: '-0.01em' } },
   { label: 'Page subtitle', spec: '14 / 400 / #667085', sx: adminTypographySx.pageSubtitle },
-  { label: 'Card title', spec: '16 / 700 / #14172A', sx: adminTypographySx.cardTitle },
+  { label: 'Card title', spec: '16 / 800 / #14172A', sx: adminTypographySx.cardTitle },
   { label: 'Card / section subtitle', spec: '13.5 / 400 / #8891A6', sx: adminTypographySx.cardSubtitle },
   { label: 'Dense form subtitle', spec: '12 / 400 / #8891A6', sx: adminTypographySx.denseSubtitle },
   { label: 'Body text', spec: '13.5 / 400 / #3B4256 / lh 1.6', sx: adminTypographySx.body },
@@ -601,6 +601,9 @@ export function DesignSystemView() {
             <Box sx={adminCardSx}>
               <CollapsibleSection
                 title="Example Card"
+                titleFontWeight={800}
+                subtitleSx={{ fontSize: 12, mt: 0 }}
+                bodySx={{ pt: 2 }}
                 subtitle="This description sits under the title — part of the header, visible even when collapsed."
                 expanded={cardExpanded}
                 onToggle={() => setCardExpanded((prev) => !prev)}

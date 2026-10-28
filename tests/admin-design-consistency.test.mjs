@@ -21,7 +21,7 @@ test('ApplicationDetailsCard uses the compact heading roles', () => {
   const source = read('sections/admin/application-details-card.tsx');
   assertNoMatch(source, OLD_CARD_TITLE, 'application-details-card');
   assertNoMatch(source, /\.\.\.adminCardSx, p: \{ xs: 2\.5, md: 3 \}/, 'application-details-card padding override');
-  assert.match(source, /adminTypographySx\.cardTitle, fontWeight: 800/);
+  assert.match(source, /adminTypographySx\.cardTitle/);
   assert.match(source, /adminTypographySx\.denseSubtitle/);
 });
 
@@ -29,7 +29,7 @@ test('ApplicationReviewHeader uses the compact heading roles', () => {
   const source = read('sections/admin/application-review-header.tsx');
   assertNoMatch(source, OLD_CARD_TITLE, 'application-review-header');
   assertNoMatch(source, /p: \{ xs: 2\.5, md: 3 \}/, 'application-review-header padding');
-  assert.match(source, /adminTypographySx\.cardTitle, fontWeight: 800/);
+  assert.match(source, /adminTypographySx\.cardTitle/);
 });
 
 const MIGRATED_FILES = [

@@ -74,7 +74,7 @@ export function NegativeListView() {
               width={48}
               sx={{ color: '#C7CCDA', mb: 2 }}
             />
-            <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+            <Typography sx={adminTypographySx.cardTitle}>
               No records yet
             </Typography>
             <Typography sx={{ fontSize: 14, color: '#8891A6' }}>

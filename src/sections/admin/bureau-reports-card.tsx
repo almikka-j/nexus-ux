@@ -869,7 +869,6 @@ export function BureauReportsCard() {
       <Typography
         sx={{
           ...adminTypographySx.cardTitle,
-          fontWeight: 800,
           mb: ADMIN_CARD_HEADING_GAP,
         }}
       >

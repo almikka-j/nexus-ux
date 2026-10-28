@@ -26,7 +26,7 @@ function loadCallReportTypes() {
         return {
           adminCardSx: { marker: 'compact-card' },
           adminTypographySx: {
-            cardTitle: { marker: 'card-title', fontSize: 16, fontWeight: 700 },
+            cardTitle: { marker: 'card-title', fontSize: 16, fontWeight: 800 },
             denseSubtitle: { marker: 'dense-subtitle', fontSize: 12 },
           },
           ADMIN_CARD_HEADING_GAP: 0,
@@ -79,7 +79,7 @@ function renderCallReportView() {
     'src/components/admin-ui': {
       adminPageSx: { marker: 'compact-page' },
       adminTypographySx: {
-        cardTitle: { marker: 'card-title', fontSize: 16, fontWeight: 700 },
+        cardTitle: { marker: 'card-title', fontSize: 16, fontWeight: 800 },
         denseSubtitle: { marker: 'dense-subtitle', fontSize: 12 },
       },
       ADMIN_CARD_STACK_SPACING: 2,

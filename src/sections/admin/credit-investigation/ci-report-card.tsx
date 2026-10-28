@@ -676,7 +676,7 @@ export function CiReportCard() {
         <Box>
           <Stack direction="row" alignItems="center" spacing={1}>
             <Iconify icon="solar:document-text-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
-            <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>CI Report</Typography>
+            <Typography sx={adminTypographySx.cardTitle}>CI Report</Typography>
           </Stack>
           <Typography sx={adminTypographySx.denseSubtitle}>
             Upload the site-visit transcript to auto-fill applicable fields, or type directly into any field below.

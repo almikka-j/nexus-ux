@@ -44,7 +44,7 @@ export function HeadApprovalCard() {
 
   return (
     <Box sx={adminCardSx}>
-      <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+      <Typography sx={adminTypographySx.cardTitle}>
         Head Approval
       </Typography>
       <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>

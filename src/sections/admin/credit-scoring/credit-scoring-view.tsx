@@ -146,7 +146,7 @@ export function CreditScoringView() {
 
             {!readOnly && <Box sx={{ ...adminCardSx, p: { xs: 2, md: 2.5 } }}>
               {validationMessage && <Alert severity="warning" sx={{ mb: 1.5 }}>{validationMessage}</Alert>}
-              <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+              <Typography sx={adminTypographySx.cardTitle}>
                 Draft actions
               </Typography>
               <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>

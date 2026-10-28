@@ -854,7 +854,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
               width={48}
               sx={{ color: '#C7CCDA', mb: 2 }}
             />
-            <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+            <Typography sx={adminTypographySx.cardTitle}>
               No applications yet
             </Typography>
             <Typography sx={{ fontSize: 14, color: '#8891A6' }}>

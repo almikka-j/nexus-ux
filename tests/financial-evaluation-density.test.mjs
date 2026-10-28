@@ -36,7 +36,7 @@ const layoutTokens = {
   ADMIN_CARD_STACK_SPACING: 2,
   ADMIN_CARD_HEADING_GAP: 0,
   adminTypographySx: {
-    cardTitle: { marker: 'card-title', fontSize: 16, fontWeight: 700 },
+    cardTitle: { marker: 'card-title', fontSize: 16, fontWeight: 800 },
     denseSubtitle: { marker: 'dense-subtitle', fontSize: 12 },
   },
   outlinedNavyButtonSx: {},

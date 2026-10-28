@@ -52,7 +52,7 @@ export function AssignedAppraiserCard() {
 
   return (
     <Box sx={adminCardSx}>
-      <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+      <Typography sx={adminTypographySx.cardTitle}>
         Assigned Appraiser
       </Typography>
       <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>
