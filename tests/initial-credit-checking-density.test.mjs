@@ -41,7 +41,7 @@ function textContent(node) {
   return textContent(node.props?.children);
 }
 
-function renderInitialCreditChecking() {
+function renderInitialCreditChecking({ splitLayout = false } = {}) {
   const review = {
     creditChecking: {
       bureauFindingStatus: 'pending',
@@ -56,11 +56,16 @@ function renderInitialCreditChecking() {
     nfisBapFiles: [],
     pgfcExposureFiles: [],
   };
+  let stateIndex = 0;
   const modules = {
     react: {
       useRef: (current) => ({ current }),
       useMemo: (factory) => factory(),
-      useState: (initial) => [initial, () => {}],
+      useState: (initial) => {
+        const value = splitLayout && stateIndex === 6 ? true : initial;
+        stateIndex += 1;
+        return [value, () => {}];
+      },
       useEffect: () => {},
     },
     'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
@@ -166,16 +171,19 @@ test('Initial Credit Checking applies compact hierarchy to its local cards', () 
   const tree = renderInitialCreditChecking();
   const aiReview = findAll(tree, (node) => node.type === 'AiReviewCard')[0];
   assert.equal(aiReview.props.sx.marker, 'compact-card');
+  assert.equal(aiReview.props.title, 'AI Review, Summary & Recommendation');
 
   const officerNotes = findAll(
     tree,
-    (node) => node.type === 'Typography' && node.props.children === 'Officer notes'
+    (node) => node.type === 'Typography' && node.props.children === 'Officer Notes'
   )[0];
   const decision = findAll(
     tree,
     (node) => node.type === 'Typography' && node.props.children === 'Approved?'
   )[0];
   assert.equal(officerNotes.props.sx.marker, 'card-title');
+  assert.equal(officerNotes.props.sx.fontSize, 16);
+  assert.equal(officerNotes.props.sx.fontWeight, 800);
   assert.equal(decision.props.sx.marker, 'card-title');
   assert.equal(decision.props.sx.fontSize, 16);
   assert.equal(decision.props.sx.fontWeight, 800);
@@ -196,7 +204,30 @@ test('Initial Credit Checking applies compact hierarchy to its local cards', () 
       node.type === 'Typography' &&
       textContent(node).startsWith('Add observations about this application.')
   )[0];
+  assert.equal(officerSubtitle.props.sx.marker, 'dense-subtitle');
+  assert.equal(officerSubtitle.props.sx.fontSize, 12);
   assert.equal(officerSubtitle.props.sx.mt, 0.5);
+});
+
+test('Initial Credit Checking keeps the compact rhythm in 2-column layout', () => {
+  const tree = renderInitialCreditChecking({ splitLayout: true });
+  assert.equal(tree.props.maxWidth, 'xl');
+
+  const splitStack = findAll(
+    tree,
+    (node) =>
+      node.type === 'Stack' &&
+      typeof node.props.direction === 'object' &&
+      node.props.direction.md === 'row'
+  )[0];
+  assert.equal(splitStack.props.spacing, 2);
+
+  const applicationDetails = findAll(
+    splitStack,
+    (node) => node.type === 'ApplicationDetailsCard'
+  )[0];
+  assert.equal(applicationDetails.props.collapsible, true);
+  assert.equal(applicationDetails.props.officerNotesProcess, 'Initial Credit Checking');
 });
 
 test('AiReviewCard accepts a scoped shell override without changing its default consumers', () => {

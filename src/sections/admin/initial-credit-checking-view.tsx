@@ -493,12 +493,10 @@ export function InitialCreditCheckingView() {
                 sx={{ color: '#8891A6', mt: 0.25 }}
               />
               <Box>
-                <Typography sx={adminTypographySx.cardTitle}>
-                  Officer notes
+                <Typography sx={{ ...adminTypographySx.cardTitle, fontWeight: 800 }}>
+                  Officer Notes
                 </Typography>
-                <Typography
-                  sx={{ ...adminTypographySx.cardSubtitle, mt: ADMIN_CARD_HEADING_GAP }}
-                >
+                <Typography sx={{ ...adminTypographySx.denseSubtitle, mt: ADMIN_CARD_HEADING_GAP }}>
                   Add observations about this application. These notes carry forward to Call Report
                   and Reconsideration as read-only context.
                 </Typography>
@@ -538,6 +536,7 @@ export function InitialCreditCheckingView() {
         </Box>
 
         <AiReviewCard
+          title="AI Review, Summary & Recommendation"
           sx={adminCardSx}
           density="compact"
           expanded={aiReviewExpanded}
