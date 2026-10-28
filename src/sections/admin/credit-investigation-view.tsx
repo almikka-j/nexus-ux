@@ -431,6 +431,68 @@ export function CreditInvestigationView() {
     setDeclineCiFeeReason('');
   };
 
+  // Read-only "Preview Report" footer — same text + outlined-navy button row
+  // as Appraisal's "Preview Appraisal Report" and Initial Credit Checking's
+  // result footer, as its own card directly under the CI Report it previews.
+  // Dialog (not inline expand) since the report is long and multi-section.
+  const previewCard = (
+    <Box sx={adminCardSx}>
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        alignItems={{ xs: 'stretch', sm: 'center' }}
+        justifyContent="space-between"
+        spacing={1.5}
+      >
+        <Stack direction="row" spacing={1} alignItems="center">
+          <Iconify icon="solar:document-text-bold-duotone" width={18} sx={{ color: '#5A6273' }} />
+          <Typography sx={{ fontSize: 13, color: '#5A6273' }}>
+            {ciReport.type
+              ? 'View the full formatted report generated from everything above.'
+              : 'Select a report type in the CI Report above to preview the full formatted report.'}
+          </Typography>
+        </Stack>
+        <Button
+          onClick={() => setCiReportPreviewOpen(true)}
+          disabled={!ciReport.type}
+          variant="outlined"
+          startIcon={<Iconify icon="solar:document-text-bold-duotone" width={18} />}
+          sx={{ ...outlinedNavyButtonSx, px: 2, flexShrink: 0 }}
+        >
+          Preview Report
+        </Button>
+      </Stack>
+    </Box>
+  );
+
+  const decisionCard = (
+    <Box sx={adminCardSx}>
+      <Typography sx={adminTypographySx.cardTitle}>
+        Proceed application?
+      </Typography>
+      <Typography sx={adminTypographySx.denseSubtitle}>
+        Decide whether to proceed or disapprove this application.
+      </Typography>
+      <Stack direction="row" spacing={1.5} flexWrap="wrap" rowGap={1.5} sx={{ mt: 2 }}>
+        <Button
+          onClick={handleProceed}
+          variant="contained"
+          startIcon={<Iconify icon="solar:check-circle-bold" width={18} />}
+          sx={{ bgcolor: '#12B76A', borderRadius: '10px', px: 2.5, '&:hover': { bgcolor: '#0C8A4F' } }}
+        >
+          Proceed
+        </Button>
+        <Button
+          onClick={() => setDisapproveOpen(true)}
+          variant="outlined"
+          startIcon={<Iconify icon="solar:close-circle-bold" width={18} />}
+          sx={{ color: '#5A6273', borderColor: '#C7CCDA', borderRadius: '10px', px: 2.5, '&:hover': { color: '#1C2A6E', borderColor: '#1C2A6E', bgcolor: '#F5F7FF' } }}
+        >
+          Disapprove
+        </Button>
+      </Stack>
+    </Box>
+  );
+
   return (
     <Container maxWidth="lg" sx={adminPageSx}>
       <ApplicationReviewHeader
@@ -624,76 +686,28 @@ export function CreditInvestigationView() {
         <CiFeeCard />
 
         {ciReportUnlocked ? (
-          <>
-            <CiReportCard />
-
-            {/* Read-only "Preview Report" footer — same text + outlined-navy
-                button row as Appraisal's "Preview Appraisal Report" and
-                Initial Credit Checking's result footer, as its own card
-                directly under the CI Report it previews. Dialog (not
-                inline expand) since the report is long and multi-section. */}
-            <Box sx={adminCardSx}>
-              <Stack
-                direction={{ xs: 'column', sm: 'row' }}
-                alignItems={{ xs: 'stretch', sm: 'center' }}
-                justifyContent="space-between"
-                spacing={1.5}
-              >
-                <Stack direction="row" spacing={1} alignItems="center">
-                  <Iconify icon="solar:document-text-bold-duotone" width={18} sx={{ color: '#5A6273' }} />
-                  <Typography sx={{ fontSize: 13, color: '#5A6273' }}>
-                    {ciReport.type
-                      ? 'View the full formatted report generated from everything above.'
-                      : 'Select a report type in the CI Report above to preview the full formatted report.'}
-                  </Typography>
-                </Stack>
-                <Button
-                  onClick={() => setCiReportPreviewOpen(true)}
-                  disabled={!ciReport.type}
-                  variant="outlined"
-                  startIcon={<Iconify icon="solar:document-text-bold-duotone" width={18} />}
-                  sx={{ ...outlinedNavyButtonSx, px: 2, flexShrink: 0 }}
-                >
-                  Preview Report
-                </Button>
-              </Stack>
-            </Box>
-          </>
+          // Preview and the decision sit in the CI Report's content column,
+          // beside its section nav — same as Credit Scoring's Preview and
+          // Draft actions.
+          <CiReportCard
+            footer={
+              <>
+                {previewCard}
+                {decisionCard}
+              </>
+            }
+          />
         ) : (
-          <Box sx={{ ...adminCardSx, bgcolor: '#F9FAFC', border: '1px dashed #E1E4ED', boxShadow: 'none', textAlign: 'center' }}>
-            <Iconify icon="solar:lock-keyhole-bold-duotone" width={26} sx={{ color: '#C7CCDA', mb: 1 }} />
-            <Typography sx={{ fontSize: 13, color: '#8891A6' }}>
-              Resolve the CI Fee above — approve the request or mark it as not applicable — to unlock the CI Report.
-            </Typography>
-          </Box>
+          <>
+            <Box sx={{ ...adminCardSx, bgcolor: '#F9FAFC', border: '1px dashed #E1E4ED', boxShadow: 'none', textAlign: 'center' }}>
+              <Iconify icon="solar:lock-keyhole-bold-duotone" width={26} sx={{ color: '#C7CCDA', mb: 1 }} />
+              <Typography sx={{ fontSize: 13, color: '#8891A6' }}>
+                Resolve the CI Fee above — approve the request or mark it as not applicable — to unlock the CI Report.
+              </Typography>
+            </Box>
+            {decisionCard}
+          </>
         )}
-
-        <Box sx={adminCardSx}>
-          <Typography sx={adminTypographySx.cardTitle}>
-            Proceed application?
-          </Typography>
-          <Typography sx={adminTypographySx.denseSubtitle}>
-            Decide whether to proceed or disapprove this application.
-          </Typography>
-          <Stack direction="row" spacing={1.5} flexWrap="wrap" rowGap={1.5} sx={{ mt: 2 }}>
-            <Button
-              onClick={handleProceed}
-              variant="contained"
-              startIcon={<Iconify icon="solar:check-circle-bold" width={18} />}
-              sx={{ bgcolor: '#12B76A', borderRadius: '10px', px: 2.5, '&:hover': { bgcolor: '#0C8A4F' } }}
-            >
-              Proceed
-            </Button>
-            <Button
-              onClick={() => setDisapproveOpen(true)}
-              variant="outlined"
-              startIcon={<Iconify icon="solar:close-circle-bold" width={18} />}
-              sx={{ color: '#5A6273', borderColor: '#C7CCDA', borderRadius: '10px', px: 2.5, '&:hover': { color: '#1C2A6E', borderColor: '#1C2A6E', bgcolor: '#F5F7FF' } }}
-            >
-              Disapprove
-            </Button>
-          </Stack>
-        </Box>
       </Stack>
 
       <ConfirmDialog

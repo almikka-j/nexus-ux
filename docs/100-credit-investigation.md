@@ -92,6 +92,13 @@ fill, Proceed/Disapprove routing) is unchanged;
    Directly under it (only while unlocked), a small **Preview Report**
    footer card — see "CI Report preview" below.
 7. **Proceed application?** decision card.
+
+   While the CI Report is unlocked, the Preview Report card and this
+   decision card are passed into `CiReportCard`'s `footer` slot. They
+   render in the same content column as the report, beside its section
+   nav (the Credit Scoring layout), instead of spanning the full page
+   width. While locked, the decision card renders full-width under the
+   locked placeholder.
 8. Dialogs mounted outside the stack: Disapprove reason, CI Report
    preview, `RequestDocumentsDrawer`.
 

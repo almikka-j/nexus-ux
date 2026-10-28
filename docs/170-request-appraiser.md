@@ -1040,6 +1040,13 @@ the form itself per explicit direction, since Preview is something the
 appraiser reaches for while still filling the form in, not a step that
 belongs next to the one-time-only Submit action.)
 
+**Layout (2026-10-28):** `AppraisalReportSubmitCard` is passed into
+`AppraiserAssignmentCard`'s `footer` slot. It renders in the same column
+as the form, beside the section nav, instead of spanning the full page
+width, so Preview (inside the form) and Submit (right under it) line up
+at the same width. This matches Credit Scoring's Preview and Draft
+actions.
+
 **`AppraisalReportPreview` now matches the Call Report modal's entire
 design system**, per explicit direction, not just its section-as-card
 shell — every field-level component was replaced, not only the

@@ -25,7 +25,12 @@ import type { CiReport } from 'src/auth/admin-context';
 
 import { Iconify } from 'src/components/iconify';
 import { RichTextField } from 'src/components/rich-text-field';
-import { adminCardSx, adminTypographySx, outlinedNavyButtonSx } from 'src/components/admin-ui';
+import {
+  adminCardSx,
+  adminTypographySx,
+  outlinedNavyButtonSx,
+  ADMIN_CARD_STACK_SPACING,
+} from 'src/components/admin-ui';
 
 import { buildTranscriptAutoFill } from '../credit-investigation-transcript';
 
@@ -513,7 +518,10 @@ function CommercialInfoChips({
   );
 }
 
-export function CiReportCard() {
+// `footer` renders below the report card in the same content column (beside
+// the section nav), so the page's Preview and decision cards line up with
+// the form instead of spanning the full width.
+export function CiReportCard({ footer }: { footer?: React.ReactNode } = {}) {
   const inputRef = useRef<HTMLInputElement>(null);
   const { signUpData, application } = useRegistration();
   const { review, setCiReport } = useAdmin();
@@ -665,7 +673,8 @@ export function CiReportCard() {
           />
         </Box>
       )}
-      <Box sx={{ ...adminCardSx, flex: 1, minWidth: 0, width: 1 }}>
+      <Stack spacing={ADMIN_CARD_STACK_SPACING} sx={{ flex: 1, minWidth: 0, width: 1 }}>
+      <Box sx={adminCardSx}>
       <Stack
         direction={{ xs: 'column', sm: 'row' }}
         justifyContent="space-between"
@@ -829,7 +838,8 @@ export function CiReportCard() {
         </>
       )}
       </Box>
+      {footer}
+      </Stack>
     </Stack>
   );
 }
-

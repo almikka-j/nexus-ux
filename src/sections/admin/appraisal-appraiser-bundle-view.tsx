@@ -981,8 +981,11 @@ export function AppraisalAppraiserBundleView({ bundleId }: { bundleId: string })
 
         {reportUnlocked ? (
           <>
-            <AppraiserAssignmentCard bundleId={bundle.id} tctNumbers={bundleTctNumbers} />
-            <AppraisalReportSubmitCard bundleId={bundle.id} />
+            <AppraiserAssignmentCard
+              bundleId={bundle.id}
+              tctNumbers={bundleTctNumbers}
+              footer={<AppraisalReportSubmitCard bundleId={bundle.id} />}
+            />
           </>
         ) : (
           <Box sx={{ ...adminCardSx, textAlign: 'center' }}>

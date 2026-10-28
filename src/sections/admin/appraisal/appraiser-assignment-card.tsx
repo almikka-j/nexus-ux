@@ -29,7 +29,13 @@ import {
 
 import { Iconify } from 'src/components/iconify';
 import { FileThumbnail } from 'src/components/file-thumbnail';
-import { TONE_COLORS, adminCardSx, outlinedNavyButtonSx, adminTypographySx } from 'src/components/admin-ui';
+import {
+  TONE_COLORS,
+  adminCardSx,
+  outlinedNavyButtonSx,
+  adminTypographySx,
+  ADMIN_CARD_STACK_SPACING,
+} from 'src/components/admin-ui';
 import { CollapsibleSection } from 'src/components/collapsible-section';
 
 import { AppraisalReportPreview } from './appraisal-report-preview';
@@ -931,8 +937,11 @@ function LandTitleFields({
 export function AppraiserAssignmentCard({
   bundleId,
   tctNumbers,
+  footer,
 }: {
   bundleId: string;
+  /** Rendered below the form card in the same column (e.g. the Submit card). */
+  footer?: React.ReactNode;
   tctNumbers: string[];
 }) {
   const {
@@ -1121,7 +1130,8 @@ export function AppraiserAssignmentCard({
           />
         </Box>
       )}
-      <Box sx={{ ...adminCardSx, flex: 1, minWidth: 0, width: 1 }}>
+      <Stack spacing={ADMIN_CARD_STACK_SPACING} sx={{ flex: 1, minWidth: 0, width: 1 }}>
+      <Box sx={adminCardSx}>
       <Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={1}>
         <Box>
           <Typography sx={adminTypographySx.cardTitle}>
@@ -2350,12 +2360,14 @@ export function AppraiserAssignmentCard({
         </Dialog>
       )}
       </Box>
+      {footer}
+      </Stack>
     </Stack>
   );
 }
 
 // ----------------------------------------------------------------------
-// Separate card, rendered right after AppraiserAssignmentCard, holding
+// Separate card, rendered in AppraiserAssignmentCard's `footer` slot, holding
 // only the in-house form's "submit" action — pulled out of the form
 // itself so submitting reads as its own deliberate step, the same way
 // Appraisal Fee's request/submit action lives in its own card rather than

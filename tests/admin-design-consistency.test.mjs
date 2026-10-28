@@ -203,3 +203,18 @@ test('Request menu list pages use the Application pages full-width container', (
     assert.match(source, /<Container disableGutters maxWidth=\{false\} sx=\{\{ \.\.\.adminPageSx, px: \{ xs: 2, md: 5 \} \}\}>/, file);
   }
 });
+
+// Bottom preview/action cards sit in the form's content column (beside the
+// side nav), like Credit Scoring's Preview and Draft actions.
+test('bottom preview and action cards follow the form column', () => {
+  const ciCard = read('sections/admin/credit-investigation/ci-report-card.tsx');
+  const ciView = read('sections/admin/credit-investigation-view.tsx');
+  assert.match(ciCard, /export function CiReportCard\(\{ footer \}/);
+  assert.match(ciCard, /\{footer\}/);
+  assert.match(ciView, /<CiReportCard\s+footer=\{/);
+
+  const appraiserCard = read('sections/admin/appraisal/appraiser-assignment-card.tsx');
+  const bundleView = read('sections/admin/appraisal-appraiser-bundle-view.tsx');
+  assert.match(appraiserCard, /\{footer\}/);
+  assert.match(bundleView, /footer=\{<AppraisalReportSubmitCard bundleId=\{bundle\.id\} \/>\}/);
+});

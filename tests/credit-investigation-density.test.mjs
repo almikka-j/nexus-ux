@@ -161,7 +161,12 @@ function findAll(node, predicate) {
   if (Array.isArray(node)) return node.flatMap((child) => findAll(child, predicate));
   if (!node || typeof node !== 'object') return [];
   if (typeof node.type === 'function') return findAll(node.type(node.props), predicate);
-  return [...(predicate(node) ? [node] : []), ...findAll(node.props?.children, predicate)];
+  // CiReportCard is mocked, so also walk its `footer` slot (Preview + decision).
+  return [
+    ...(predicate(node) ? [node] : []),
+    ...findAll(node.props?.children, predicate),
+    ...findAll(node.props?.footer, predicate),
+  ];
 }
 
 function textContent(node) {
@@ -273,6 +278,11 @@ test('the CI Report locks until the CI Fee is resolved', () => {
 
   const unlocked = renderView({ review: makeReview({ ciFeeStatus: 'not-applicable' }) });
   assert.equal(findAll(unlocked, (node) => node.type === 'CiReportCard').length, 1);
+  // Preview and the decision card live in the CI Report's column (footer).
+  const footer = findAll(unlocked, (node) => node.type === 'CiReportCard')[0].props.footer;
+  assert.ok(findButton(footer, 'Preview Report'));
+  assert.ok(findButton(footer, 'Proceed'));
+  assert.ok(findButton(locked, 'Proceed'), 'decision card still shows while locked');
   assert.equal(findButton(unlocked, 'Preview Report').props.disabled, true);
   const typed = renderView({ review: makeReview({ reportType: 'consumer' }) });
   assert.equal(findButton(typed, 'Preview Report').props.disabled, false);
