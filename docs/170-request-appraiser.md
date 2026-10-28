@@ -1045,7 +1045,9 @@ belongs next to the one-time-only Submit action.)
 as the form, beside the section nav, instead of spanning the full page
 width, so Preview (inside the form) and Submit (right under it) line up
 at the same width. This matches Credit Scoring's Preview and Draft
-actions.
+actions. Every collateral kind's section nav ends with **"Preview &
+Submit"**, which jumps to the form's Preview Appraisal Report row, with
+Submit right below it.
 
 **`AppraisalReportPreview` now matches the Call Report modal's entire
 design system**, per explicit direction, not just its section-as-card

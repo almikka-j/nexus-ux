@@ -218,3 +218,15 @@ test('bottom preview and action cards follow the form column', () => {
   assert.match(appraiserCard, /\{footer\}/);
   assert.match(bundleView, /footer=\{<AppraisalReportSubmitCard bundleId=\{bundle\.id\} \/>\}/);
 });
+
+// The bottom preview/action area has its own "Preview & Submit" side-nav
+// entry, the same label Credit Scoring's nav uses.
+test('CI Report and Appraiser navs end with a Preview & Submit entry', () => {
+  const ciCard = read('sections/admin/credit-investigation/ci-report-card.tsx');
+  assert.match(ciCard, /label: 'Preview & Submit'/);
+  assert.match(ciCard, /sectionRefs\.current\.set\(PREVIEW_SUBMIT_KEY, el\)/);
+  const appraiserCard = read('sections/admin/appraisal/appraiser-assignment-card.tsx');
+  assert.match(appraiserCard, /label: 'Preview & Submit'/);
+  assert.equal((appraiserCard.match(/\.current\.set\(PREVIEW_SUBMIT_KEY, el\)/g) ?? []).length, 3);
+  assert.match(read('sections/admin/credit-scoring/credit-scoring-section-nav.tsx'), /label: 'Preview & Submit'/);
+});

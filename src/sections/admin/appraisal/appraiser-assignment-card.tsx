@@ -934,6 +934,15 @@ function LandTitleFields({
   );
 }
 
+// Last side-nav entry for every collateral kind, pointing at the form's
+// "Preview Appraisal Report" row (with the Submit card right below it) —
+// same label Credit Scoring's nav uses for its own preview/actions area.
+const PREVIEW_SUBMIT_KEY = 'previewSubmit';
+const withPreviewSubmit = (items: { key: string; label: string }[]) => [
+  ...items,
+  { key: PREVIEW_SUBMIT_KEY, label: 'Preview & Submit' },
+];
+
 export function AppraiserAssignmentCard({
   bundleId,
   tctNumbers,
@@ -1005,7 +1014,7 @@ export function AppraiserAssignmentCard({
   const sectionRefs = useRef(new Map<string, HTMLDivElement | null>());
   const activeSectionKey = useAppraisalActiveSection(
     sectionRefs,
-    APPRAISAL_SECTION_NAV_ITEMS.map((item) => item.key),
+    withPreviewSubmit(APPRAISAL_SECTION_NAV_ITEMS).map((item) => item.key),
     `${bundle?.appraiserType ?? ''}:${previewKind}`
   );
   // Chattel's and Machineries' own sidebar-nav state, owned here (not
@@ -1022,12 +1031,12 @@ export function AppraiserAssignmentCard({
   const kindNavRemountKey = `${bundleId}:${bundle?.appraiserType ?? ''}:${previewKind}`;
   const chattelActiveSectionKey = useAppraisalActiveSection(
     chattelSectionRefs,
-    CHATTEL_SECTION_NAV_ITEMS.map((item) => item.key),
+    withPreviewSubmit(CHATTEL_SECTION_NAV_ITEMS).map((item) => item.key),
     kindNavRemountKey
   );
   const machineryActiveSectionKey = useAppraisalActiveSection(
     machinerySectionRefs,
-    MACHINERIES_SECTION_NAV_ITEMS.map((item) => item.key),
+    withPreviewSubmit(MACHINERIES_SECTION_NAV_ITEMS).map((item) => item.key),
     kindNavRemountKey
   );
   const jumpToSectionIn =
@@ -1091,17 +1100,17 @@ export function AppraiserAssignmentCard({
     { items: { key: string; label: string }[]; activeKey: string | null; onJump: (key: string) => void }
   > = {
     'real-estate': {
-      items: APPRAISAL_SECTION_NAV_ITEMS,
+      items: withPreviewSubmit(APPRAISAL_SECTION_NAV_ITEMS),
       activeKey: activeSectionKey,
       onJump: jumpToSectionIn(sectionRefs),
     },
     chattel: {
-      items: CHATTEL_SECTION_NAV_ITEMS,
+      items: withPreviewSubmit(CHATTEL_SECTION_NAV_ITEMS),
       activeKey: chattelActiveSectionKey,
       onJump: jumpToSectionIn(chattelSectionRefs),
     },
     machineries: {
-      items: MACHINERIES_SECTION_NAV_ITEMS,
+      items: withPreviewSubmit(MACHINERIES_SECTION_NAV_ITEMS),
       activeKey: machineryActiveSectionKey,
       onJump: jumpToSectionIn(machinerySectionRefs),
     },
@@ -1202,6 +1211,10 @@ export function AppraiserAssignmentCard({
             alignItems={{ xs: 'stretch', sm: 'center' }}
             justifyContent="space-between"
             spacing={1.5}
+            sx={{ scrollMarginTop: 96 }}
+            ref={(el: HTMLDivElement | null) => {
+              chattelSectionRefs.current.set(PREVIEW_SUBMIT_KEY, el);
+            }}
           >
             <Stack direction="row" spacing={1} alignItems="center">
               <Iconify icon="solar:document-text-bold-duotone" width={18} sx={{ color: '#5A6273' }} />
@@ -1234,6 +1247,10 @@ export function AppraiserAssignmentCard({
             alignItems={{ xs: 'stretch', sm: 'center' }}
             justifyContent="space-between"
             spacing={1.5}
+            sx={{ scrollMarginTop: 96 }}
+            ref={(el: HTMLDivElement | null) => {
+              machinerySectionRefs.current.set(PREVIEW_SUBMIT_KEY, el);
+            }}
           >
             <Stack direction="row" spacing={1} alignItems="center">
               <Iconify icon="solar:document-text-bold-duotone" width={18} sx={{ color: '#5A6273' }} />
@@ -2208,6 +2225,10 @@ export function AppraiserAssignmentCard({
             alignItems={{ xs: 'stretch', sm: 'center' }}
             justifyContent="space-between"
             spacing={1.5}
+            sx={{ scrollMarginTop: 96 }}
+            ref={(el: HTMLDivElement | null) => {
+              sectionRefs.current.set(PREVIEW_SUBMIT_KEY, el);
+            }}
           >
             <Stack direction="row" spacing={1} alignItems="center">
               <Iconify icon="solar:document-text-bold-duotone" width={18} sx={{ color: '#5A6273' }} />

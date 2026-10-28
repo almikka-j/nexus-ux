@@ -98,7 +98,9 @@ fill, Proceed/Disapprove routing) is unchanged;
    render in the same content column as the report, beside its section
    nav (the Credit Scoring layout), instead of spanning the full page
    width. While locked, the decision card renders full-width under the
-   locked placeholder.
+   locked placeholder. The CI Report's section nav gains a last entry,
+   **"Preview & Submit"** (the same label Credit Scoring uses), which jumps
+   to that footer.
 8. Dialogs mounted outside the stack: Disapprove reason, CI Report
    preview, `RequestDocumentsDrawer`.
 

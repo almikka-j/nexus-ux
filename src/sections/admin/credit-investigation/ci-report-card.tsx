@@ -518,6 +518,11 @@ function CommercialInfoChips({
   );
 }
 
+// Last side-nav entry, pointing at the footer (Preview Report + decision) —
+// same label Credit Scoring's nav uses for its own preview/actions area.
+const PREVIEW_SUBMIT_KEY = 'previewSubmit';
+const PREVIEW_SUBMIT_NAV_ITEM = { key: PREVIEW_SUBMIT_KEY, label: 'Preview & Submit' } as const;
+
 // `footer` renders below the report card in the same content column (beside
 // the section nav), so the page's Preview and decision cards line up with
 // the form instead of spanning the full width.
@@ -540,15 +545,21 @@ export function CiReportCard({ footer }: { footer?: React.ReactNode } = {}) {
     additionalDocuments: true,
   });
   const commercialSectionRefs = useRef(new Map<string, HTMLDivElement | null>());
+  const commercialNavItems: { key: CommercialSectionKey | typeof PREVIEW_SUBMIT_KEY; label: string }[] = footer
+    ? [...COMMERCIAL_SECTION_NAV_ITEMS, PREVIEW_SUBMIT_NAV_ITEM]
+    : COMMERCIAL_SECTION_NAV_ITEMS;
+  const consumerNavItems: { key: ConsumerSectionKey | typeof PREVIEW_SUBMIT_KEY; label: string }[] = footer
+    ? [...CONSUMER_SECTION_NAV_ITEMS, PREVIEW_SUBMIT_NAV_ITEM]
+    : CONSUMER_SECTION_NAV_ITEMS;
   const commercialActiveKey = useCiActiveSection(
     commercialSectionRefs,
-    COMMERCIAL_SECTION_NAV_ITEMS.map((item) => item.key),
+    commercialNavItems.map((item) => item.key),
     report.type
   );
   const handleToggleCommercialSection = (key: CommercialSectionKey) =>
     setCommercialExpanded((prev) => ({ ...prev, [key]: !prev[key] }));
-  const handleJumpToCommercialSection = (key: CommercialSectionKey) => {
-    setCommercialExpanded((prev) => ({ ...prev, [key]: true }));
+  const handleJumpToCommercialSection = (key: CommercialSectionKey | typeof PREVIEW_SUBMIT_KEY) => {
+    if (key !== PREVIEW_SUBMIT_KEY) setCommercialExpanded((prev) => ({ ...prev, [key]: true }));
     requestAnimationFrame(() => {
       commercialSectionRefs.current.get(key)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
@@ -557,10 +568,10 @@ export function CiReportCard({ footer }: { footer?: React.ReactNode } = {}) {
   const consumerSectionRefs = useRef(new Map<string, HTMLDivElement | null>());
   const consumerActiveKey = useCiActiveSection(
     consumerSectionRefs,
-    CONSUMER_SECTION_NAV_ITEMS.map((item) => item.key),
+    consumerNavItems.map((item) => item.key),
     report.type
   );
-  const handleJumpToConsumerSection = (key: ConsumerSectionKey) => {
+  const handleJumpToConsumerSection = (key: ConsumerSectionKey | typeof PREVIEW_SUBMIT_KEY) => {
     requestAnimationFrame(() => {
       consumerSectionRefs.current.get(key)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
@@ -650,7 +661,7 @@ export function CiReportCard({ footer }: { footer?: React.ReactNode } = {}) {
           }}
         >
           <CiSectionNav
-            items={COMMERCIAL_SECTION_NAV_ITEMS}
+            items={commercialNavItems}
             activeKey={commercialActiveKey}
             onJump={handleJumpToCommercialSection}
           />
@@ -667,7 +678,7 @@ export function CiReportCard({ footer }: { footer?: React.ReactNode } = {}) {
           }}
         >
           <CiSectionNav
-            items={CONSUMER_SECTION_NAV_ITEMS}
+            items={consumerNavItems}
             activeKey={consumerActiveKey}
             onJump={handleJumpToConsumerSection}
           />
@@ -838,7 +849,19 @@ export function CiReportCard({ footer }: { footer?: React.ReactNode } = {}) {
         </>
       )}
       </Box>
-      {footer}
+      {footer && (
+        <Stack
+          spacing={ADMIN_CARD_STACK_SPACING}
+          sx={{ scrollMarginTop: 96 }}
+          ref={(el: HTMLDivElement | null) => {
+            [commercialSectionRefs, consumerSectionRefs].forEach((sectionRefs) => {
+              sectionRefs.current.set(PREVIEW_SUBMIT_KEY, el);
+            });
+          }}
+        >
+          {footer}
+        </Stack>
+      )}
       </Stack>
     </Stack>
   );
