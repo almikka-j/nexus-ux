@@ -4,16 +4,20 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
 import Snackbar from '@mui/material/Snackbar';
 import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
 
 import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 import { Iconify } from 'src/components/iconify';
-import { adminCardSx, outlinedNavyButtonSx, adminPageSx, adminTypographySx } from 'src/components/admin-ui';
+import {
+  adminPageSx,
+  AdminPreviewCard,
+  AdminDecisionCard,
+  AdminNotice,
+  ADMIN_CARD_STACK_SPACING,
+} from 'src/components/admin-ui';
 import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
 
 import { ApplicationReviewHeader } from '../application-review-header';
@@ -137,27 +141,27 @@ export function CreditScoringView() {
             <RiskOverlayCard answers={draft.overlays} disabled={readOnly} onChange={setCreditScoringOverlay} />
             <FinalClassificationCard assessment={computed.finalAssessment} computed={computed} disabled={readOnly} onChange={setCreditScoringFinalAssessment} />
 
-            <Box id="credit-scoring-preview" sx={{ ...adminCardSx, p: { xs: 2, md: 2.5 } }}>
-              <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} justifyContent="space-between" gap={1.5}>
-                <Box><Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>Credit Scoring Preview</Typography><Typography sx={{ fontSize: 12, color: '#8891A6' }}>Review the complete read-only scorecard before sending it for approval.</Typography></Box>
-                <Button variant="outlined" onClick={() => setPreviewOpen(true)} startIcon={<Iconify icon="solar:eye-bold-duotone" />} sx={outlinedNavyButtonSx}>Preview Credit Scoring</Button>
-              </Stack>
-            </Box>
-
-            {!readOnly && <Box sx={{ ...adminCardSx, p: { xs: 2, md: 2.5 } }}>
-              {validationMessage && <Alert severity="warning" sx={{ mb: 1.5 }}>{validationMessage}</Alert>}
-              <Typography sx={adminTypographySx.cardTitle}>
-                Draft actions
-              </Typography>
-              <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>
-                Edits persist automatically in this prototype. Save All confirms the current draft.
-              </Typography>
-              <Stack direction="row" spacing={1.5} flexWrap="wrap" rowGap={1.5}>
-                <Button variant="contained" onClick={handleSubmit} startIcon={<Iconify icon="solar:check-circle-bold" width={18} />} sx={{ bgcolor: '#12B76A', borderRadius: '10px', px: 2.5, '&:hover': { bgcolor: '#0C8A4F' } }}>Set for Approval</Button>
-                <Button variant="outlined" onClick={handleReload} sx={{ ...outlinedNavyButtonSx, px: 2.5 }}>Reload from Source</Button>
-                <Button variant="outlined" onClick={() => setSavedOpen(true)} sx={{ ...outlinedNavyButtonSx, px: 2.5 }}>Save All</Button>
-              </Stack>
-            </Box>}
+            {/* Preview & Submit: the formatted report preview and the draft
+                actions, together under one side-nav entry. */}
+            <Stack id="credit-scoring-preview" spacing={ADMIN_CARD_STACK_SPACING} sx={{ scrollMarginTop: 96 }}>
+              <AdminPreviewCard
+                text="View the full formatted report generated from everything above."
+                buttonLabel="Preview Credit Scoring"
+                onClick={() => setPreviewOpen(true)}
+              />
+              {!readOnly && (
+                <AdminDecisionCard
+                  title="Draft actions"
+                  subtitle="Edits persist automatically in this prototype. Save All confirms the current draft."
+                  notice={validationMessage ? <AdminNotice tone="warning">{validationMessage}</AdminNotice> : undefined}
+                  primary={{ label: 'Set for Approval', onClick: handleSubmit }}
+                  more={[
+                    { label: 'Reload from Source', onClick: handleReload },
+                    { label: 'Save All', onClick: () => setSavedOpen(true) },
+                  ]}
+                />
+              )}
+            </Stack>
           </Stack>
         </Stack>
       </Stack>

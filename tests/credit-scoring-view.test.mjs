@@ -30,7 +30,7 @@ test('screening and overlay cards render their complete definition tables', () =
   assert.match(hardStop, /RED_FLAG_DEFINITIONS\.map/);
   assert.match(hardStop, /No/);
   assert.match(hardStop, /Pending/);
-  assert.match(hardStop, /HARD STOP/);
+  assert.match(hardStop, /Hard Stop/);
   assert.match(overlay, /OVERLAY_DEFINITIONS\.map/);
   assert.match(overlay, /Mitigants \/ evidence/);
 });
@@ -68,15 +68,10 @@ test('page renders CreditScoringView and pending state is read-only', () => {
 
 test('draft action card follows the shared workflow action hierarchy', () => {
   const view = read(`${base}credit-scoring-view.tsx`);
-  const titleIndex = view.indexOf('Draft actions');
-  const actions = view.slice(view.lastIndexOf('{!readOnly', titleIndex), view.indexOf('</Box>}', titleIndex));
-  assert.match(actions, /adminTypographySx\.cardTitle/);
-  assert.match(actions, /adminTypographySx\.denseSubtitle/);
-  assert.match(actions, /direction="row" spacing=\{1\.5\} flexWrap="wrap" rowGap=\{1\.5\}/);
-  assert.match(actions, /bgcolor: '#12B76A'/);
-  assert.match(actions, /'&:hover': \{ bgcolor: '#0C8A4F' \}/);
-  assert.ok(actions.indexOf('onClick={handleSubmit}') < actions.indexOf('onClick={handleReload}'));
-  assert.ok(actions.indexOf('onClick={handleReload}') < actions.indexOf('onClick={() => setSavedOpen(true)}'));
+  const card = view.slice(view.indexOf('<AdminDecisionCard'), view.indexOf('/>', view.indexOf('more={[')));
+  // Set for Approval is the green primary; Reload then Save All follow as outlined actions.
+  assert.match(card, /primary=\{\{ label: 'Set for Approval', onClick: handleSubmit \}\}/);
+  assert.ok(card.indexOf('handleReload') < card.indexOf('setSavedOpen(true)'));
 });
 
 test('scorecard uses a CI-style side section navigator and unnumbered card headers', () => {
@@ -100,4 +95,25 @@ test('scorecard uses a CI-style side section navigator and unnumbered card heade
     const source = read(`${base}${file}`);
     assert.doesNotMatch(source, />[1-5]<\/Box>/);
   }
+});
+
+test('preview card matches the shared preview layout and draft actions use the decision card', () => {
+  const view = read(`${base}credit-scoring-view.tsx`);
+  assert.match(view, /<AdminPreviewCard/);
+  assert.match(view, /text="View the full formatted report generated from everything above\."/);
+  assert.match(view, /buttonLabel="Preview Credit Scoring"/);
+  assert.match(view, /<AdminDecisionCard\s+title="Draft actions"/);
+  assert.match(view, /id="credit-scoring-preview"/);
+});
+
+test('status pills stay pill-sized with short title-case labels', () => {
+  const hardStop = read(`${base}hard-stop-screening-card.tsx`);
+  assert.match(hardStop, /'Hold \/ Verify'/);
+  assert.doesNotMatch(hardStop, /HOLD \/ VERIFY|'HARD STOP'|'CLEAR'/);
+  assert.match(hardStop, /<Box sx=\{\{ flexShrink: 0 \}\}>\s*<StatusBadge/);
+  const finalCard = read(`${base}final-classification-card.tsx`);
+  assert.match(finalCard, /label=\{computed\.creditRecommendation\}/);
+  assert.match(finalCard, /Approval lane: \{computed\.approvalLane\}/);
+  assert.match(finalCard, /<Box sx=\{\{ flexShrink: 0 \}\}>\s*<StatusBadge/);
+  assert.doesNotMatch(read(`${base}credit-scoring-report.tsx`), /HOLD \/ VERIFY|'HARD STOP'/);
 });

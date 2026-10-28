@@ -136,3 +136,16 @@ test('APPROVAL_STATUS_COPY maps all four statuses', () => {
     declined: { label: 'Declined', tone: 'error' },
   });
 });
+
+test('AdminDecisionCard renders extra outlined navy actions after the primary pair', () => {
+  const { AdminDecisionCard } = loadCards();
+  const tree = AdminDecisionCard({
+    title: 'Draft actions',
+    subtitle: 'Save or submit.',
+    primary: { label: 'Set for Approval', onClick: () => {} },
+    more: [{ label: 'Reload from Source', onClick: () => {} }, { label: 'Save All', onClick: () => {} }],
+  });
+  const labels = buttons(tree).map(textOf);
+  assert.deepEqual(labels, ['Set for Approval', 'Reload from Source', 'Save All']);
+  assert.equal(buttons(tree)[1].props.sx.marker, 'outlined-navy');
+});

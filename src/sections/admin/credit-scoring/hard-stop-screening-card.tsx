@@ -21,12 +21,14 @@ type Props = {
 export function HardStopScreeningCard({ answers, disabled, onChange }: Props) {
   const hasYes = answers.some((answer) => answer.result === 'yes');
   const hasPending = answers.some((answer) => answer.result === 'pending');
-  const label = hasYes ? 'HARD STOP' : hasPending ? 'HOLD / VERIFY' : 'CLEAR';
+  const label = hasYes ? 'Hard Stop' : hasPending ? 'Hold / Verify' : 'Clear';
   return (
     <Box id="credit-hard-stop" sx={{ ...adminCardSx, p: 0, overflow: 'hidden' }}>
-      <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" gap={1.5} sx={{ p: { xs: 2, md: 2.5 } }}>
+      <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} gap={1.5} sx={{ p: { xs: 2, md: 2.5 } }}>
         <Box><Typography sx={{ fontSize: 16, fontWeight: 800 }}>Mandatory Red Flag / Hard-Stop Screening</Typography><Typography sx={{ fontSize: 12, color: '#8891A6' }}>Resolve every mandatory check before submission.</Typography></Box>
-        <StatusBadge tone={hasYes ? 'error' : hasPending ? 'warning' : 'success'} label={label} />
+        <Box sx={{ flexShrink: 0 }}>
+          <StatusBadge tone={hasYes ? 'error' : hasPending ? 'warning' : 'success'} label={label} />
+        </Box>
       </Stack>
       {RED_FLAG_DEFINITIONS.map((definition, index) => {
         const answer = answers.find((item) => item.id === definition.id)!;

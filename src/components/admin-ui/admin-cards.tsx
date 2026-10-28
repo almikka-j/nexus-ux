@@ -119,6 +119,7 @@ export function AdminDecisionCard({
   subtitle,
   primary,
   secondary,
+  more,
   resolved,
   notice,
 }: {
@@ -126,6 +127,8 @@ export function AdminDecisionCard({
   subtitle: ReactNode;
   primary?: AdminDecisionAction;
   secondary?: AdminDecisionAction;
+  /** Extra outlined-navy actions after the primary pair (e.g. Reload, Save All). */
+  more?: AdminDecisionAction[];
   resolved?: { tone: SemanticTone; message: ReactNode; icon?: string };
   notice?: ReactNode;
 }) {
@@ -147,10 +150,22 @@ export function AdminDecisionCard({
           <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#14172A' }}>{resolved.message}</Typography>
         </Stack>
       ) : (
-        (primary || secondary) && (
+        (primary || secondary || more?.length) && (
           <Stack direction="row" spacing={1.5} flexWrap="wrap" rowGap={1.5} sx={{ mt: 2 }}>
             {primary && <DecisionButton action={primary} variant="contained" />}
             {secondary && <DecisionButton action={secondary} variant="outlined" />}
+            {more?.map((action) => (
+              <Button
+                key={action.label}
+                onClick={action.onClick}
+                disabled={action.disabled}
+                variant="outlined"
+                startIcon={action.icon ? <Iconify icon={action.icon} width={18} /> : undefined}
+                sx={{ ...outlinedNavyButtonSx, px: 2.5 }}
+              >
+                {action.label}
+              </Button>
+            ))}
           </Stack>
         )
       )}

@@ -40,9 +40,16 @@ export function FinalClassificationCard({ assessment, computed, disabled, onChan
   };
   return (
     <Box id="credit-final-classification" sx={{ ...adminCardSx, p: { xs: 2, md: 2.5 } }}>
-      <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" gap={1.5}>
-        <Box><Typography sx={{ fontSize: 16, fontWeight: 800 }}>Residual Risk & Final Classification</Typography><Typography sx={{ fontSize: 12, color: '#8891A6' }}>Suggested automatically; authorized fields remain editable.</Typography></Box>
-        <StatusBadge tone={computed.creditRecommendation === 'Decline' ? 'error' : 'info'} label={computed.approvalLane} />
+      <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} gap={1.5}>
+        <Box>
+          <Typography sx={{ fontSize: 16, fontWeight: 800 }}>Residual Risk & Final Classification</Typography>
+          <Typography sx={{ fontSize: 12, color: '#8891A6' }}>Suggested automatically; authorized fields remain editable.</Typography>
+          {/* The lane is a sentence, so it reads as text; the pill carries the short recommendation. */}
+          <Typography sx={{ fontSize: 12, color: '#5A6273', mt: 0.5 }}>Approval lane: {computed.approvalLane}</Typography>
+        </Box>
+        <Box sx={{ flexShrink: 0 }}>
+          <StatusBadge tone={computed.creditRecommendation === 'Decline' ? 'error' : 'info'} label={computed.creditRecommendation} />
+        </Box>
       </Stack>
 
       <Box sx={{ mt: 2, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 1.5 }}>

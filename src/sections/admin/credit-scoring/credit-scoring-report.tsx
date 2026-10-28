@@ -85,7 +85,7 @@ function rowsOfTwo<T>(items: T[]) {
 export function CreditScoringReport({ report }: Props) {
   const { draft, computed } = report;
   const submittedAt = 'submittedAt' in report ? report.submittedAt : null;
-  const redFlagStatus = computed.hardStop ? 'HARD STOP' : draft.redFlags.some((item) => item.result === 'pending') ? 'HOLD / VERIFY' : 'CLEAR';
+  const redFlagStatus = computed.hardStop ? 'Hard Stop' : draft.redFlags.some((item) => item.result === 'pending') ? 'Hold / Verify' : 'Clear';
   const profilePairs = PROFILE_FIELDS.map(([key, label]) => [label, <ChangedValue key={key} current={draft.profile[key]} original={draft.profileOriginal[key]} />] as [string, React.ReactNode]);
 
   return (
@@ -102,7 +102,7 @@ export function CreditScoringReport({ report }: Props) {
         <FieldTable>{rowsOfTwo(profilePairs).map((pairs, index) => <FieldTableRow key={index} pairs={pairs} />)}</FieldTable>
       </Section>
 
-      <Section title="Mandatory Red Flag / Hard-Stop Screening" status={<StatusBadge tone={computed.hardStop ? 'error' : redFlagStatus === 'CLEAR' ? 'success' : 'warning'} label={redFlagStatus} />}>
+      <Section title="Mandatory Red Flag / Hard-Stop Screening" status={<StatusBadge tone={computed.hardStop ? 'error' : redFlagStatus === 'Clear' ? 'success' : 'warning'} label={redFlagStatus} />}>
         <FieldTable>
           {RED_FLAG_DEFINITIONS.map((definition, index) => {
             const answer = draft.redFlags.find((item) => item.id === definition.id)!;
