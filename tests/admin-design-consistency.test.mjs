@@ -244,3 +244,11 @@ test('CI Fee approval header card has a View CI Report button', () => {
   assert.match(ciView, /<CiReportPreviewDialog/);
   assert.doesNotMatch(ciView, /<CiReportPreview\s/);
 });
+
+// The applicant's name on every process page's Application details card
+// links to their profile, like the name in the Account Solicitation table.
+test('Application details card name links to the applicant profile', () => {
+  const source = read('sections/admin/application-details-card.tsx');
+  assert.match(source, /paths\.admin\.applicantProfile\(encodeURIComponent\(signUpData\.email\)\)/);
+  assert.match(source, /component=\{RouterLink\}/);
+});

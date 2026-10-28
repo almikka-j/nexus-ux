@@ -12,6 +12,7 @@ import MenuItem from '@mui/material/MenuItem';
 import Typography from '@mui/material/Typography';
 
 import { paths } from 'src/routes/paths';
+import { RouterLink } from 'src/routes/components';
 
 import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
@@ -491,7 +492,19 @@ export function ApplicationDetailsCard({
               />
             </Box>
             <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography sx={adminTypographySx.cardTitle}>{fullName}</Typography>
+              {/* Links to the Applicant Profile, like the name in the
+                  Account Solicitation table. */}
+              <Typography
+                component={RouterLink}
+                href={paths.admin.applicantProfile(encodeURIComponent(signUpData.email))}
+                sx={{
+                  ...adminTypographySx.cardTitle,
+                  textDecoration: 'none',
+                  '&:hover': { color: '#1C2A6E', textDecoration: 'underline' },
+                }}
+              >
+                {fullName}
+              </Typography>
               <Typography sx={{ ...adminTypographySx.denseSubtitle, wordBreak: 'break-word' }}>
                 {signUpData.email}{signUpData.mobile ? ` · +63 ${signUpData.mobile}` : ''}
               </Typography>
