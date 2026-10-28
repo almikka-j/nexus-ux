@@ -115,14 +115,16 @@ const textOf = (node) =>
 const byType = (tree, type) => findAll(tree, (node) => node.type === type);
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
-test('the dialog is wide with a sticky header holding applicant facts and Submit for Approval', () => {
+test('the sticky header holds Submit for Approval; applicant facts sit in the body', () => {
   const { tree } = render();
   assert.equal(tree.type, 'Dialog');
   assert.equal(tree.props.maxWidth, 'xl');
   const title = byType(tree, 'DialogTitle')[0];
   assert.equal(title.props.sx.position, 'sticky');
-  assert.deepEqual(byType(title, 'AdminFactChip').map((chip) => chip.props.label), ['Applicant', 'Amount Applied']);
+  assert.equal(byType(title, 'AdminFactChip').length, 0);
   assert.ok(byType(title, 'Button').some((button) => textOf(button).includes('Submit for Approval')));
+  const body = byType(tree, 'DialogContent')[0];
+  assert.deepEqual(byType(body, 'AdminFactChip').map((chip) => chip.props.label), ['Applicant', 'Amount Applied']);
 });
 
 test('the income statement grid lists inputs and computed rows in reference order', () => {

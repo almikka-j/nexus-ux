@@ -157,13 +157,13 @@ lines are dropped.
 
 **Form** (`financial-statement-modal.tsx`, rebuilt 2026-10-28 on the
 reference screen) — `<Dialog maxWidth="xl" scroll="paper">`:
-- **Sticky header** — "Financial Statement", `AdminFactChip`s
-  **Applicant** and **Amount Applied**, and the **Submit for Approval**
+- **Sticky header** — "Financial Statement" and the **Submit for Approval**
   button (→ "For Approval" / "Approved"; disabled until a figure is
   entered or while pending/approved). Submit requires **Product Line**
   (focuses the field with an error otherwise), stamps `submittedAt` and
   calls `submitFinancialReportForApproval('financial-statement')`.
-- **Statement Details** — Product Line (required) and AMD.
+- **Statement Details** — `AdminFactChip`s **Applicant** and **Amount
+  Applied**, then Product Line (required) and AMD.
 - **Income Statement** — `AdminDataGrid`, one column per period ("12
   Mos." sub-label), 7 input rows interleaved with 6 computed rows in
   statement order, ending on EBITDA (total).

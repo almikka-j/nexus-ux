@@ -587,8 +587,8 @@ these instead of re-typing the pattern.
   on the Financial Statement form.
 - **Sticky modal header** *(G17, pattern, 2026-10-28)*: a long form
   dialog (`scroll="paper"`) keeps its `DialogTitle` sticky (`position:
-  sticky`, white, bottom border `#EEF0F5`) holding the title, the
-  applicant fact chips and the primary action, so Submit stays in reach.
+  sticky`, white, bottom border `#EEF0F5`) holding the title and the
+  primary action, so Submit stays in reach.
   First used by the Financial Statement form.
 
 ### Data-entry grid (`admin-data-grid.tsx`, G15)

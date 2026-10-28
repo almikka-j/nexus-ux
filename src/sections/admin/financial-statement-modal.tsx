@@ -60,8 +60,8 @@ import type { FinancialRatios, IncomeStatementTotals } from './financial-summary
 // ----------------------------------------------------------------------
 // Financial Statement form (Financial Summary → Financial Statement →
 // Manage), rebuilt 2026-10-28 on the reference layout:
-//   sticky header (Applicant · Amount Applied · Submit for Approval)
-//   → Statement Details → Income Statement grid → fixed-row Balance Sheet
+//   sticky header (Submit for Approval) → Statement Details (Applicant ·
+//   Amount Applied, Product Line, AMD) → Income Statement grid → fixed-row Balance Sheet
 //   grid with totals and Tally → Financial Ratios with growth → Computed
 //   Report → Remarks → Prepared By / Noted By.
 // Figures save on blur; editing a statement that is For Approval or
@@ -278,12 +278,6 @@ export function FinancialStatementModal({ open, onClose }: FinancialStatementMod
               Income statement, balance sheet and ratios for every period.
             </Typography>
           </Box>
-          <Box sx={{ minWidth: { md: 360 } }}>
-            <AdminFactChipRow>
-              <AdminFactChip label="Applicant" value={applicantName} />
-              <AdminFactChip label="Amount Applied" value={amountApplied == null ? '—' : money(amountApplied)} />
-            </AdminFactChipRow>
-          </Box>
           <Stack direction="row" spacing={1} alignItems="center">
             <Tooltip title={!filled ? 'Enter at least one figure first' : ''}>
               <span>
@@ -320,7 +314,11 @@ export function FinancialStatementModal({ open, onClose }: FinancialStatementMod
       <DialogContent sx={{ p: { xs: 2, md: 2.5 } }}>
         <Stack spacing={ADMIN_CARD_STACK_SPACING} sx={{ pt: { xs: 2, md: 2.5 } }}>
           <SectionCard title="Statement Details">
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
+            <AdminFactChipRow>
+              <AdminFactChip label="Applicant" value={applicantName} />
+              <AdminFactChip label="Amount Applied" value={amountApplied == null ? '—' : money(amountApplied)} />
+            </AdminFactChipRow>
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mt: 2 }}>
               <TextField
                 inputRef={productLineRef}
                 label="Product Line"
