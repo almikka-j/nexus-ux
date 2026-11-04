@@ -98,11 +98,12 @@ export function CreditScoringView() {
   }, [hydrated, signUpData]);
 
   const sampleFilled = Object.values(draft.criteria).some((entry) => entry.value !== null) || draft.redFlags.some((flag) => flag.result !== 'pending');
-  useRegisterPageActions(useMemo(() => readOnly ? [] : [{
+  // Always in floating settings; Remove also clears a submitted scorecard.
+  useRegisterPageActions(useMemo(() => [{
     key: 'credit-scoring-sample',
-    label: sampleFilled ? 'Remove Sample Data' : 'Fill with Sample Data',
+    label: sampleFilled || readOnly ? 'Remove Sample Data' : 'Fill with Sample Data',
     icon: 'solar:magic-stick-3-bold-duotone',
-    onClick: sampleFilled ? clearCreditScoringSample : fillCreditScoringSample,
+    onClick: sampleFilled || readOnly ? clearCreditScoringSample : fillCreditScoringSample,
   }], [clearCreditScoringSample, fillCreditScoringSample, readOnly, sampleFilled]));
 
   if (!signUpData) return null;

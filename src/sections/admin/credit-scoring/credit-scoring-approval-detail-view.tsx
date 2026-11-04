@@ -29,7 +29,6 @@ import {
 import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import { CreditScoringReport } from './credit-scoring-report';
-import { useReportApprovalSamples } from '../report-approval-samples';
 
 // Report Approvals detail for a submitted Credit Scoring scorecard — the same
 // layout as the other approval pages: the shared header card, the submitted
@@ -46,9 +45,6 @@ function formatDate(iso: string | null) {
 }
 
 export function CreditScoringApprovalDetailView() {
-  // Open filled in and waiting on a decision (sample data).
-  useReportApprovalSamples('credit-scoring');
-
   const { review, approveCreditScoring, declineCreditScoring } = useAdmin();
   const { signUpData, application } = useRegistration();
   const [declineOpen, setDeclineOpen] = useState(false);

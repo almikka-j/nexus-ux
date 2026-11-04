@@ -130,8 +130,9 @@ earlier rules seeded fields only and left submitting, fee approval and
 payment to real clicks.
 
 `useReportApprovalSamples()` (`report-approval-samples.ts`) runs on this
-list **and on every approval detail page** (Call Report, Appraisal,
-Credit Scoring, Financial Report).
+list **and on the Call Report, Appraisal and Financial Report approval
+detail pages**. The Credit Scoring approval page does not run it
+(2026-11-04).
 
 **How it runs:**
 - It applies one step per render.
@@ -142,8 +143,7 @@ Credit Scoring, Financial Report).
 **Scope (per process):**
 - The Report Approvals list fills in every request (`'all'`).
 - Each approval detail page passes its own scope and fills in **only its
-  own process**: `'call-report'`, `'appraisal'`, `'credit-scoring'`, or
-  `'financial-report'`.
+  own process**: `'call-report'`, `'appraisal'`, or `'financial-report'`.
 
 **The steps, in order:**
 1. Load the sample application if there is none.
@@ -155,14 +155,20 @@ Credit Scoring, Financial Report).
    3. Fill and submit a bundle's sample report **only once its fee is
       approved and the payment is marked received** (or no fee is
       needed).
-4. Fill the Credit Scoring sample, then submit its snapshot.
-5. Fill the Financial Evaluation sample, then submit each filled report
+4. Fill the Financial Evaluation sample, then submit each filled report
    for approval.
 
 **Always manual:**
 - **Approving or declining an appraisal fee:** Fee Approvals, or the
   Appraiser page's "Simulate…" page actions.
 - **Marking the payment received:** Payment.
+- **Credit Scoring (2026-11-04):** the sample never fills or submits the
+  scorecard. The officer uses the Credit Scoring page's floating-settings
+  **Fill with Sample Data**, then **Set for Approval**. That action is
+  always there: it reads **Remove Sample Data** once the scorecard is
+  filled or submitted, and resets the scorecard (a submitted or decided
+  one included). Until then the Credit Scoring row is Not Submitted and
+  its detail page shows "Request not found".
 
 The sample never does these, so each process can be walked through by
 hand.

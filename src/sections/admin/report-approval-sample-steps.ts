@@ -23,8 +23,6 @@ export type ReportApprovalSampleStep =
   | 'create-appraisal-bundles'
   | 'submit-appraisal-fee'
   | 'submit-appraisal-report'
-  | 'fill-credit-scoring'
-  | 'submit-credit-scoring'
   | 'fill-financial-reports'
   | 'submit-financial-report';
 
@@ -41,11 +39,10 @@ export type ReportApprovalSampleInput = {
     }[];
     paymentReceived: boolean;
   };
-  creditScoring: { status: 'not-submitted' | 'pending-approval' | 'approved' | 'declined'; filled: boolean };
   financial: { anyFilled: boolean; unsubmittedFilledParts: string[] };
 };
 
-export type ReportApprovalSampleScope = 'all' | 'call-report' | 'appraisal' | 'credit-scoring' | 'financial-report';
+export type ReportApprovalSampleScope = 'all' | 'call-report' | 'appraisal' | 'financial-report';
 
 export function nextReportApprovalSampleStep(
   input: ReportApprovalSampleInput,
@@ -74,10 +71,6 @@ export function nextReportApprovalSampleStep(
       );
       if (reportable) return 'submit-appraisal-report';
     }
-  }
-
-  if (includes('credit-scoring') && input.creditScoring.status === 'not-submitted') {
-    return input.creditScoring.filled ? 'submit-credit-scoring' : 'fill-credit-scoring';
   }
 
   if (includes('financial-report')) {

@@ -14,7 +14,6 @@ import { SAMPLE_APPLICATION } from './sample-application';
 import { APPRAISAL_DOC_META } from './requirement-checklist-docs';
 import { buildSampleCallReportFields } from './call-report/sample-call-report';
 import { nextReportApprovalSampleStep } from './report-approval-sample-steps';
-import { calculateCreditScoring, buildCreditScoringSnapshot } from './credit-scoring/credit-scoring-calculations';
 import { FINANCIAL_REPORT_PARTS, isFinancialReportPartFilled } from './financial-report-approvals';
 import {
   buildSampleChattelReport,
@@ -26,11 +25,13 @@ import type { ReportApprovalSampleInput, ReportApprovalSampleScope } from './rep
 
 // ----------------------------------------------------------------------
 // Report Approvals sample data: every approval request (Call Report,
-// Appraisal Report, Credit Scoring, the three Financial Reports) opens
+// Appraisal Report, the three Financial Reports) opens
 // filled in and waiting on a decision, so Approve / Decline are there to
 // try. The Report Approvals list fills in every request ('all'); each
 // approval detail page passes its own scope and fills in only its process.
-// Appraisal fee approval and payment are never automated.
+// Appraisal fee approval and payment are never automated, and Credit
+// Scoring is never filled or submitted here — the officer does that on its
+// own page (floating "Fill with Sample Data", then Set for Approval).
 // One step per render (see report-approval-sample-steps.ts); real
 // decisions — declines — are never overridden.
 // ----------------------------------------------------------------------
@@ -45,8 +46,6 @@ export function useReportApprovalSamples(scope: ReportApprovalSampleScope = 'all
     setAppraisalBundleReport,
     setAppraisalBundleChattelReport,
     setAppraisalBundleMachineriesReport,
-    fillCreditScoringSample,
-    submitCreditScoringForApproval,
     fillFinancialEvaluationSample,
     submitFinancialReportForApproval,
   } = useAdmin();
@@ -54,7 +53,6 @@ export function useReportApprovalSamples(scope: ReportApprovalSampleScope = 'all
   const hasApplication = !!signUpData && !!application.personalInfo;
   const { appraisalGroups } = review.requirementChecklist;
   const { reportBundles } = review.appraisal;
-  const draft = review.creditScoring;
 
   const eligibleGroups = appraisalGroups.filter(
     (group) =>
@@ -81,13 +79,6 @@ export function useReportApprovalSamples(scope: ReportApprovalSampleScope = 'all
         reportSubmitted: !!getBundleUploadedAt(bundle),
       })),
       paymentReceived: !!review.appraisal.paymentReceivedAt,
-    },
-    creditScoring: {
-      status: draft.approvalStatus,
-      filled:
-        !!draft.profile.product &&
-        !draft.redFlags.some((flag) => flag.result === 'pending') &&
-        draft.finalAssessment.attested,
     },
     financial: {
       anyFilled: FINANCIAL_REPORT_PARTS.some((part) => isFinancialReportPartFilled(part.key, review)),
@@ -172,12 +163,6 @@ export function useReportApprovalSamples(scope: ReportApprovalSampleScope = 'all
         }
         break;
       }
-      case 'fill-credit-scoring':
-        fillCreditScoringSample();
-        break;
-      case 'submit-credit-scoring':
-        submitCreditScoringForApproval(buildCreditScoringSnapshot(draft, calculateCreditScoring(draft), now));
-        break;
       case 'fill-financial-reports':
         fillFinancialEvaluationSample();
         break;

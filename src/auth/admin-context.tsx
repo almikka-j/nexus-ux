@@ -4629,11 +4629,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             },
           };
         }),
+      // Resets the whole scorecard, a submitted or decided one included.
       clearCreditScoringSample: () =>
-        setState((prev) => {
-          if (isCreditScoringLocked(prev.review.creditScoring)) return prev;
-          return { ...prev, review: { ...prev.review, creditScoring: createInitialCreditScoring() } };
-        }),
+        setState((prev) => ({ ...prev, review: { ...prev.review, creditScoring: createInitialCreditScoring() } })),
       submitCreditScoringForApproval: (snapshot) =>
         setState((prev) => ({
           ...prev,

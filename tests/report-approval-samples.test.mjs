@@ -25,7 +25,6 @@ function ready() {
       bundles: [{ feeNeeded: 'yes', feeStatus: 'approved', reportSubmitted: true }],
       paymentReceived: true,
     },
-    creditScoring: { status: 'pending-approval', filled: true },
     financial: { anyFilled: true, unsubmittedFilledParts: [] },
   };
 }
@@ -45,8 +44,6 @@ test('steps run in order until every request is actionable', () => {
   assert.equal(next(appraisal({ bundles: [{ feeNeeded: 'yes', feeStatus: 'approved', reportSubmitted: false }] })), 'submit-appraisal-report');
   assert.equal(next(appraisal({ bundles: [{ feeNeeded: 'no', feeStatus: 'not-submitted', reportSubmitted: false }] })), 'submit-appraisal-report');
 
-  assert.equal(next({ ...ready(), creditScoring: { status: 'not-submitted', filled: false } }), 'fill-credit-scoring');
-  assert.equal(next({ ...ready(), creditScoring: { status: 'not-submitted', filled: true } }), 'submit-credit-scoring');
   assert.equal(next({ ...ready(), financial: { anyFilled: false, unsubmittedFilledParts: [] } }), 'fill-financial-reports');
   assert.equal(next({ ...ready(), financial: { anyFilled: true, unsubmittedFilledParts: ['cash-flow'] } }), 'submit-financial-report');
 });
@@ -71,7 +68,6 @@ test('every report approval page seeds its sample data', () => {
     'call-report-approval-bundle-view.tsx',
     'appraisal-approver-bundle-view.tsx',
     'financial-report-approval-view.tsx',
-    'credit-scoring/credit-scoring-approval-detail-view.tsx',
   ]) {
     assert.match(read(file), /useReportApprovalSamples\((?:'[a-z-]+')?\);/, file);
   }
@@ -97,12 +93,28 @@ test('each approval page fills in only its own process', () => {
   const everythingOpen = {
     ...ready(),
     callReport: { status: 'not-submitted', declined: false },
-    creditScoring: { status: 'not-submitted', filled: false },
     financial: { anyFilled: false, unsubmittedFilledParts: [] },
   };
   assert.equal(next(everythingOpen, 'call-report'), 'submit-call-report');
-  assert.equal(next(everythingOpen, 'credit-scoring'), 'fill-credit-scoring');
   assert.equal(next(everythingOpen, 'financial-report'), 'fill-financial-reports');
   assert.equal(next(everythingOpen, 'appraisal'), null);
   assert.equal(next({ ...everythingOpen, hasApplication: false }, 'appraisal'), 'load-application');
+});
+
+// Credit Scoring is filled in and submitted by the officer only — its own
+// page's floating "Fill with Sample Data", then Set for Approval.
+test('samples never fill or submit Credit Scoring', () => {
+  const read = (path) => readFileSync(new URL(`../src/sections/admin/${path}`, import.meta.url), 'utf8');
+  assert.doesNotMatch(read('report-approval-sample-steps.ts'), /credit-scoring|creditScoring/);
+  assert.doesNotMatch(read('report-approval-samples.ts'), /CreditScoring|creditScoring/);
+  assert.doesNotMatch(read('credit-scoring/credit-scoring-approval-detail-view.tsx'), /useReportApprovalSamples/);
+});
+
+test('the Credit Scoring page always offers its sample action in floating settings', () => {
+  const view = readFileSync(new URL('../src/sections/admin/credit-scoring/credit-scoring-view.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(view, /readOnly \? \[\] :/);
+  assert.match(view, /sampleFilled \|\| readOnly \? 'Remove Sample Data' : 'Fill with Sample Data'/);
+  const context = readFileSync(new URL('../src/auth/admin-context.tsx', import.meta.url), 'utf8');
+  // Remove Sample Data also clears a submitted scorecard.
+  assert.match(context, /clearCreditScoringSample: \(\) =>\s*setState\(\(prev\) => \(\{ \.\.\.prev, review: \{ \.\.\.prev\.review, creditScoring: createInitialCreditScoring\(\) \} \}\)\)/);
 });
