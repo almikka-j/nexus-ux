@@ -37,9 +37,10 @@ Scoring):
    parts are **fill-in fields right inside each section** (form-field
    pattern, `credit-approval-fields.tsx`; auto-saved). Once decided they
    read back as table values.
-4. **Decision** (`AdminDecisionCard`): Approved · Approved with Conditions ·
-   Returned / Deferred · Declined + remarks → **Save Decision**; decided →
-   message + **Reopen**.
+4. **Submit for Review** (`AdminDecisionCard`): needs Account Officer
+   Justification, Risk Classification and Required Approval Authority.
+   Submitting freezes the report and locks the page ("awaiting the decision
+   in Report Approvals"). The decision is **not** made on this page.
 
 Fill-in fields: DOSRI and Loan Cycle (under the header table); Credit
 Strengths, RAC, Product & Credit Policy, Regulatory / AML-KYC, Policy
@@ -74,19 +75,48 @@ formats them and shows `—` for anything missing.
 - **Credit Scoring:** only the submitted scorecard — risk-based pricing (preferred interest rate), appraised collateral value, aggregate exposure + LTV, residual risk, key conditions / mitigants, score summary.
 - **Status rows:** Initial Checking decision + bureau result; Call Report approval; CI decision + recommendation; Appraisal head approval; financial report approvals; Credit Scoring approval.
 
+## Review and decision (Report Approvals)
+
+Changed 2026-11-05 ("for review muna yung decisions"): the decision moved
+from this page to **Request → Report Approvals**.
+
+- **List row:** type pill "Credit Approval"; Details `{loan amount} · {term}`
+  from the submitted report; Submitted On; status from
+  `CREDIT_APPROVAL_STATUS_COPY` — Not Submitted · For Review · Approved ·
+  Approved with Conditions · Returned / Deferred · Declined.
+- **Detail:** `paths.admin.reportApprovalsDetail('credit-approval')`
+  (`CreditApprovalApprovalDetailView`, `Container md`): back link,
+  `AdminApprovalHeaderCard` (Loan Amount, Risk Classification, Approval
+  Authority, Requested By, Submitted On), the submitted report (read-only)
+  in a "Credit Approval Report" card, then **Your Decision** — the four
+  decisions as a segmented control + remarks → **Save Decision**
+  (simulated approver "Jaime Reyes"). "Request not found" until submitted.
+- **Returned / Declined** reopen the report on the Credit Approval page
+  with the remarks shown; **Resubmit for Review** clears the old decision.
+  **Approved / Approved with Conditions** stay locked.
+- Not part of Report Approvals' auto sample data (the lesson from Credit
+  Scoring's auto-submit bug).
+
 ## State
 
-`review.creditApproval: CreditApprovalDraft` holds only the officer inputs
-and the decision (`decision`, `decisionRemarks`, `decidedAt`, `decidedBy`).
-Context: `setCreditApproval`, `decideCreditApproval(decision, remarks, by)`,
-`reopenCreditApproval`, `fillCreditApprovalSample`, `clearCreditApprovalSample`.
+`review.creditApproval: CreditApprovalDraft` holds the officer inputs,
+`submittedAt` + `submittedSnapshot` (source + report frozen at submit) and
+the decision (`decision`, `decisionRemarks`, `decidedAt`, `decidedBy`).
+Status (`creditApprovalStatus`): `not-submitted` → `for-review` → one of the
+four decisions. Context: `setCreditApproval`, `submitCreditApproval(snapshot)`,
+`decideCreditApproval(decision, remarks, by)`, `fillCreditApprovalSample`,
+`clearCreditApprovalSample`.
 
-- Approved can be saved without remarks; every other decision needs remarks.
-- A decided report is **locked** (`isCreditApprovalLocked`) and shows `decidedSnapshot` — the source + report frozen at Save Decision — so later upstream edits don't change a decided record. **Reopen** clears the decision and the snapshot only.
-- Section II statuses: Complete / Declined (rejected or declined step, red) / In Progress / Not Started.
-- A **declined** Credit Scoring scorecard never feeds the report (only For Approval or Approved scorecards do); its row reads Declined.
-- Floating settings: **Fill with Sample Data** (officer inputs only, never a decision) / **Remove Sample Data** (resets the whole report; on a decided report it asks for confirmation first).
-- The decider is the simulated approver "Jaime Reyes" (no real logins).
+- Locked (`isCreditApprovalLocked`) while For Review or approved; the page
+  then shows the frozen snapshot, so later upstream edits don't change what
+  was reviewed.
+- Only a For Review report can be decided; Approved may be saved without
+  remarks, every other decision needs remarks.
+- Section II statuses: Complete / Declined (red) / In Progress / Not Started.
+  A declined Credit Scoring scorecard never feeds the report.
+- Floating settings: **Fill with Sample Data** (officer inputs only, never
+  submits or decides; ignored while locked) / **Remove Sample Data** (resets
+  the whole report; asks first once submitted).
 - Nothing downstream (loan release) is gated on this decision yet.
 
 ## Pending from the business (not built)

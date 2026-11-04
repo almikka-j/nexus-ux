@@ -108,7 +108,7 @@ export const paths = {
     reportApprovals: '/admin/report-approvals',
     // `part` picks the financial report (financial-report kind only).
     reportApprovalsDetail: (
-      kind: 'call-report' | 'appraisal' | 'credit-scoring' | 'financial-report',
+      kind: 'call-report' | 'appraisal' | 'credit-scoring' | 'credit-approval' | 'financial-report',
       part?: string
     ) => `/admin/report-approvals/${kind}${part ? `?part=${part}` : ''}`,
     // A single unified queue of every approved CI Fee / Appraisal Fee

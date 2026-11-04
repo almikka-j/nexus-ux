@@ -50,33 +50,44 @@ test('blank draft and hydration of old storage', () => {
   const blank = plain(state.createInitialCreditApproval());
   assert.equal(blank.decision, '');
   assert.equal(blank.decidedAt, null);
+  assert.deepEqual([blank.submittedAt, blank.submittedSnapshot], [null, null]);
   assert.equal(blank.racCompliance, '');
   assert.deepEqual(plain(state.hydrateCreditApproval(undefined)), blank);
   assert.deepEqual(plain(state.hydrateCreditApproval({ loanCycle: '2' })), { ...blank, loanCycle: '2' });
 });
 
-test('a decision other than Approved needs remarks; deciding locks; reopen clears only the decision', () => {
+test('submit for review freezes the report and locks it; only a review can decide', () => {
+  const snapshot = { source: { applicationNo: 'PGF-1' }, report: { risks: 'Capacity' } };
   const draft = { ...state.createInitialCreditApproval(), aoJustification: 'Strong cash flow' };
-  assert.equal(state.decideCreditApprovalDraft(draft, 'declined', '  ', 'Jaime Reyes', '2026-11-05T00:00:00Z'), draft);
-  assert.equal(state.decideCreditApprovalDraft(draft, '', '', 'Jaime Reyes', '2026-11-05T00:00:00Z'), draft);
-  const approved = state.decideCreditApprovalDraft(draft, 'approved', '', 'Jaime Reyes', '2026-11-05T00:00:00Z');
-  assert.deepEqual([approved.decision, approved.decidedBy, approved.decidedAt], ['approved', 'Jaime Reyes', '2026-11-05T00:00:00Z']);
-  assert.equal(state.isCreditApprovalLocked(approved), true);
-  assert.equal(state.isCreditApprovalLocked(draft), false);
-  const returned = state.decideCreditApprovalDraft(draft, 'returned', ' Need updated ITR ', 'Jaime Reyes', 'x');
-  assert.equal(returned.decisionRemarks, 'Need updated ITR');
-  const reopened = state.reopenCreditApprovalDraft(returned);
-  assert.deepEqual([reopened.decision, reopened.decisionRemarks, reopened.decidedAt, reopened.decidedBy], ['', '', null, null]);
-  assert.equal(reopened.aoJustification, 'Strong cash flow');
+  assert.equal(state.creditApprovalStatus(draft), 'not-submitted');
+  assert.equal(state.decideCreditApprovalDraft(draft, 'approved', '', 'Jaime Reyes', 't'), draft);
+  const submitted = state.submitCreditApprovalDraft(draft, snapshot, '2026-11-05T00:00:00Z');
+  assert.deepEqual([submitted.submittedAt, plain(submitted.submittedSnapshot)], ['2026-11-05T00:00:00Z', snapshot]);
+  assert.equal(state.creditApprovalStatus(submitted), 'for-review');
+  assert.equal(state.isCreditApprovalLocked(submitted), true);
+  assert.equal(state.submitCreditApprovalDraft(submitted, snapshot, 'later'), submitted);
 });
 
-test('sample data fills the officer inputs but never decides or overwrites a decision', () => {
+test('a decision other than Approved needs remarks; Returned and Declined reopen for revision', () => {
+  const submitted = state.submitCreditApprovalDraft(state.createInitialCreditApproval(), { source: {}, report: {} }, 's');
+  assert.equal(state.decideCreditApprovalDraft(submitted, 'declined', '  ', 'Jaime Reyes', 't'), submitted);
+  assert.equal(state.decideCreditApprovalDraft(submitted, '', '', 'Jaime Reyes', 't'), submitted);
+  const approved = state.decideCreditApprovalDraft(submitted, 'approved', '', 'Jaime Reyes', '2026-11-05T00:00:00Z');
+  assert.deepEqual([approved.decision, approved.decidedBy, approved.decidedAt], ['approved', 'Jaime Reyes', '2026-11-05T00:00:00Z']);
+  assert.equal(state.creditApprovalStatus(approved), 'approved');
+  assert.equal(state.isCreditApprovalLocked(approved), true);
+  assert.equal(state.decideCreditApprovalDraft(approved, 'declined', 'late', 'x', 't'), approved);
+  const returned = state.decideCreditApprovalDraft(submitted, 'returned', ' Need updated ITR ', 'Jaime Reyes', 't');
+  assert.equal(returned.decisionRemarks, 'Need updated ITR');
+  assert.equal(state.isCreditApprovalLocked(returned), false);
+  const resubmitted = state.submitCreditApprovalDraft(returned, { source: {}, report: {} }, 's2');
+  assert.deepEqual([resubmitted.decision, resubmitted.decisionRemarks, resubmitted.decidedBy, resubmitted.submittedAt], ['', '', null, 's2']);
+});
+
+test('sample data fills the officer inputs but never submits or decides', () => {
   const filled = sample.buildSampleCreditApproval(state.createInitialCreditApproval());
-  assert.equal(filled.decision, '');
+  assert.deepEqual([filled.decision, filled.submittedAt], ['', null]);
   assert.ok(filled.aoJustification && filled.racCompliance && filled.riskClassification && filled.approvalAuthority);
-  const decided = state.decideCreditApprovalDraft(state.createInitialCreditApproval(), 'approved', '', 'Jaime Reyes', 't');
-  const refilled = sample.buildSampleCreditApproval(decided);
-  assert.deepEqual([refilled.decision, refilled.decidedBy], ['approved', 'Jaime Reyes']);
 });
 
 test('report builder shows — for every missing upstream value without throwing', () => {
@@ -122,12 +133,4 @@ test('report builder prefers the scorecard, then the call report, then the appli
   const noScore = plain(report.buildCreditApprovalReport({ ...source, creditScoring: null, proposedAmount: null }));
   assert.deepEqual(noScore.recommendation, { loanAmount: '₱500,000.00', interestRate: '1.5% monthly', term: '24 months' });
   assert.equal(noScore.mitigants, 'Assign receivables');
-});
-
-test('deciding freezes the report figures; reopen releases them', () => {
-  const snapshot = { source: { applicationNo: 'PGF-1' }, report: { risks: 'Capacity' } };
-  assert.equal(state.createInitialCreditApproval().decidedSnapshot, null);
-  const decided = state.decideCreditApprovalDraft(state.createInitialCreditApproval(), 'approved', '', 'Jaime Reyes', 't', snapshot);
-  assert.deepEqual(plain(decided.decidedSnapshot), snapshot);
-  assert.equal(state.reopenCreditApprovalDraft(decided).decidedSnapshot, null);
 });

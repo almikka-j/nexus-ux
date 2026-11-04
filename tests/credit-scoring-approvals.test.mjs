@@ -11,7 +11,7 @@ const exists = (path) => existsSync(new URL(`../${path}`, import.meta.url));
 test('Credit Scoring approval is a Report Approvals kind, not its own menu entry', () => {
   const paths = read('src/routes/paths.ts');
   const nav = read('src/layouts/admin/config-nav-admin.tsx');
-  assert.match(paths, /kind: 'call-report' \| 'appraisal' \| 'credit-scoring' \| 'financial-report'/);
+  assert.match(paths, /kind: 'call-report' \| 'appraisal' \| 'credit-scoring' \| 'credit-approval' \| 'financial-report'/);
   assert.doesNotMatch(paths, /creditScoringApprovals|creditScoringApprovalDetail/);
   assert.doesNotMatch(nav, /Credit Scoring Approvals/);
   assert.equal(exists('src/app/admin/credit-scoring-approvals'), false);

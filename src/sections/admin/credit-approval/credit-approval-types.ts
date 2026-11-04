@@ -28,9 +28,13 @@ export type CreditApprovalDraft = {
   decisionRemarks: string;
   decidedAt: string | null;
   decidedBy: string | null;
-  // The report as it stood when decided — shown while locked.
-  decidedSnapshot: CreditApprovalSnapshot | null;
+  // Submit for Review stamps the time and freezes the report as it stood;
+  // Report Approvals decides on that snapshot.
+  submittedAt: string | null;
+  submittedSnapshot: CreditApprovalSnapshot | null;
 };
+
+export type CreditApprovalStatus = 'not-submitted' | 'for-review' | Exclude<CreditApprovalDecision, ''>;
 
 export type CreditApprovalStepKey =
   | 'initialChecking'

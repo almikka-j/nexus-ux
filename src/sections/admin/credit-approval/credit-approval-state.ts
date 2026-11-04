@@ -1,4 +1,9 @@
-import type { CreditApprovalDraft, CreditApprovalDecision, CreditApprovalSnapshot } from './credit-approval-types';
+import type {
+  CreditApprovalDraft,
+  CreditApprovalStatus,
+  CreditApprovalDecision,
+  CreditApprovalSnapshot,
+} from './credit-approval-types';
 
 export function createInitialCreditApproval(): CreditApprovalDraft {
   return {
@@ -20,7 +25,8 @@ export function createInitialCreditApproval(): CreditApprovalDraft {
     decisionRemarks: '',
     decidedAt: null,
     decidedBy: null,
-    decidedSnapshot: null,
+    submittedAt: null,
+    submittedSnapshot: null,
   };
 }
 
@@ -28,24 +34,45 @@ export function hydrateCreditApproval(value: Partial<CreditApprovalDraft> | null
   return { ...createInitialCreditApproval(), ...(value ?? {}) };
 }
 
-export function isCreditApprovalLocked(draft: CreditApprovalDraft) {
-  return draft.decision !== '';
+export function creditApprovalStatus(draft: CreditApprovalDraft): CreditApprovalStatus {
+  if (draft.decision) return draft.decision;
+  return draft.submittedAt ? 'for-review' : 'not-submitted';
 }
 
-/** Only Approved may be saved without remarks. Invalid input returns the draft unchanged. */
+/** Locked while For Review or approved; Returned / Declined reopen for revision. */
+export function isCreditApprovalLocked(draft: CreditApprovalDraft) {
+  const status = creditApprovalStatus(draft);
+  return status !== 'not-submitted' && status !== 'returned' && status !== 'declined';
+}
+
+/** Submit (or resubmit) for review; clears any earlier decision. */
+export function submitCreditApprovalDraft(
+  draft: CreditApprovalDraft,
+  snapshot: CreditApprovalSnapshot,
+  submittedAt: string
+): CreditApprovalDraft {
+  if (isCreditApprovalLocked(draft)) return draft;
+  return {
+    ...draft,
+    submittedAt,
+    submittedSnapshot: snapshot,
+    decision: '',
+    decisionRemarks: '',
+    decidedAt: null,
+    decidedBy: null,
+  };
+}
+
+/** Only a report For Review can be decided; only Approved may skip remarks. */
 export function decideCreditApprovalDraft(
   draft: CreditApprovalDraft,
   decision: CreditApprovalDecision,
   remarks: string,
   decidedBy: string,
-  decidedAt: string,
-  snapshot: CreditApprovalSnapshot
+  decidedAt: string
 ): CreditApprovalDraft {
   const trimmed = remarks.trim();
+  if (creditApprovalStatus(draft) !== 'for-review') return draft;
   if (!decision || (decision !== 'approved' && !trimmed)) return draft;
-  return { ...draft, decision, decisionRemarks: trimmed, decidedBy, decidedAt, decidedSnapshot: snapshot };
-}
-
-export function reopenCreditApprovalDraft(draft: CreditApprovalDraft): CreditApprovalDraft {
-  return { ...draft, decision: '', decisionRemarks: '', decidedAt: null, decidedBy: null, decidedSnapshot: null };
+  return { ...draft, decision, decisionRemarks: trimmed, decidedBy, decidedAt };
 }

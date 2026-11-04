@@ -20,7 +20,7 @@ test('Report Approvals lists one Financial Report row per part', () => {
   assert.match(list, /<AdminTypePill label="Financial Report" tone="info" \/>/);
   assert.match(list, /reportApprovalsDetail\('financial-report', part\.key\)/);
   const paths = read('src/routes/paths.ts');
-  assert.match(paths, /'call-report' \| 'appraisal' \| 'credit-scoring' \| 'financial-report'/);
+  assert.match(paths, /'call-report' \| 'appraisal' \| 'credit-scoring' \| 'credit-approval' \| 'financial-report'/);
   const kindPage = read('src/app/admin/report-approvals/[kind]/page.tsx');
   assert.match(kindPage, /params\.kind === 'financial-report'/);
   assert.match(kindPage, /<FinancialReportApprovalView \/>/);

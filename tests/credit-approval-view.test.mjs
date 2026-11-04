@@ -11,7 +11,7 @@ const BLANK_DRAFT = {
   dosri: '', loanCycle: '', creditStrengths: '', racCompliance: '', productPolicyCompliance: '', regulatoryCompliance: '',
   policyDeviationReference: '', riskClassification: '', classificationBasis: '', creditConditions: '', legalDocuments: '',
   otherPreReleaseConditions: '', aoJustification: '', approvalAuthority: '', decision: '', decisionRemarks: '',
-  decidedAt: null, decidedBy: null,
+  decidedAt: null, decidedBy: null, submittedAt: null, submittedSnapshot: null,
 };
 
 const REPORT = {
@@ -34,7 +34,15 @@ const OPTIONS = {
   AUTHORITY_OPTIONS: [{ value: 'smt', label: 'SMT Approval' }, { value: 'crecom', label: 'CRECOM Approval' }, { value: 'execom', label: 'EXECOM Approval' }],
   DECISION_OPTIONS: [{ value: 'approved', label: 'Approved' }, { value: 'returned', label: 'Returned / Deferred' }, { value: 'declined', label: 'Declined' }],
   optionLabel: (options, value) => options.find((option) => option.value === value)?.label ?? '—',
+  CREDIT_APPROVAL_STATUS_COPY: {
+    'not-submitted': { label: 'Not Submitted', tone: 'neutral' },
+    'for-review': { label: 'For Review', tone: 'warning' },
+    approved: { label: 'Approved', tone: 'success' },
+    returned: { label: 'Returned / Deferred', tone: 'warning' },
+    declined: { label: 'Declined', tone: 'error' },
+  },
 };
+const statusOf = (draft) => draft.decision || (draft.submittedAt ? 'for-review' : 'not-submitted');
 
 function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true } = {}) {
   const calls = [];
@@ -44,14 +52,14 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true } =
   const modules = {
     react: { useState: (initial) => [queue.length ? queue.shift() : initial, record('setState')], useMemo: (fn) => fn() },
     'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
-    'src/routes/paths': { paths: { admin: Object.fromEntries(['creditChecking', 'callReport', 'creditInvestigation', 'appraisal', 'financialEvaluation', 'creditScoring'].map((key) => [key, (id) => `/${key}/${id}`])) } },
+    'src/routes/paths': { paths: { admin: { reportApprovals: '/ra', ...Object.fromEntries(['creditChecking', 'callReport', 'creditInvestigation', 'appraisal', 'financialEvaluation', 'creditScoring'].map((key) => [key, (id) => `/${key}/${id}`])) } } },
     'src/routes/components': { RouterLink: 'RouterLink' },
     'src/auth/admin-context': {
       useAdmin: () => ({
         review: { creditApproval: draft },
         setCreditApproval: record('set'),
+        submitCreditApproval: record('submit'),
         decideCreditApproval: record('decide'),
-        reopenCreditApproval: record('reopen'),
         fillCreditApprovalSample: record('fill'),
         clearCreditApprovalSample: record('clear'),
       }),
@@ -63,7 +71,8 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true } =
     'src/components/admin-ui': {
       FieldTable: 'FieldTable', StatusBadge: 'StatusBadge', AdminSignOff: 'AdminSignOff', FieldTableRow: 'FieldTableRow',
       AdminDecisionCard: 'AdminDecisionCard', AdminSegmentedControl: 'AdminSegmentedControl',
-      AdminNumberedSectionHeader: 'AdminNumberedSectionHeader', TONE_COLORS: { success: { text: '#0C8A4F' } },
+      AdminNumberedSectionHeader: 'AdminNumberedSectionHeader', AdminNotice: 'AdminNotice',
+      AdminApprovalHeaderCard: 'AdminApprovalHeaderCard', AdminTableEmptyState: 'AdminTableEmptyState',
       adminPageSx: {}, adminCardSx: {}, ADMIN_CARD_STACK_SPACING: 2, outlinedNavyButtonSx: { marker: 'outlined' },
       adminTypographySx: { cardTitle: { marker: 'card-title' }, denseSubtitle: {}, meta: {} },
     },
@@ -72,7 +81,10 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true } =
     '../application-details-card': { ApplicationDetailsCard: 'ApplicationDetailsCard' },
     './credit-approval-fields': { TextInput: 'TextInput', ChoiceInput: 'ChoiceInput', twoColumnSx: {} },
     './credit-approval-options': OPTIONS,
-    './credit-approval-state': { isCreditApprovalLocked: (value) => value.decision !== '' },
+    './credit-approval-state': {
+      creditApprovalStatus: statusOf,
+      isCreditApprovalLocked: (value) => !['not-submitted', 'returned', 'declined'].includes(statusOf(value)),
+    },
     './credit-approval-report': { buildCreditApprovalReport: () => REPORT },
     './credit-approval-source': { collectCreditApprovalSource: () => SOURCE },
     './credit-approval-report-content': { CreditApprovalReportContent: 'CreditApprovalReportContent' },
@@ -109,47 +121,92 @@ function renderView(options) {
   return { tree: exports.CreditApprovalView(), calls, actions };
 }
 
-test('page follows the process-page layout: details card, report card to fill in place, then Decision', () => {
+const SUBMITTED = { ...BLANK_DRAFT, aoJustification: 'x', riskClassification: 'standard', approvalAuthority: 'smt', submittedAt: '2026-11-05T00:00:00Z', submittedSnapshot: { source: { ...SOURCE, applicationNo: 'FROZEN' }, report: { ...REPORT, risks: 'Frozen risks' } } };
+
+test('page follows the process-page layout: details card, report card to fill in place, then Submit for Review', () => {
   const { tree } = renderView();
   assert.equal(byType(tree, 'ApplicationReviewHeader')[0].props.reviewStep, 'creditApproval');
   const stack = byType(tree, 'Stack')[0];
   const order = stack.props.children.filter(Boolean).map((child) => (typeof child.type === 'string' ? child.type : 'other'));
   assert.deepEqual(plain(order), ['ApplicationDetailsCard', 'Box', 'AdminDecisionCard']);
-  assert.equal(byType(tree, 'ApplicationDetailsCard')[0].props.officerNotesProcess, 'Credit Approval');
-  const titles = findAll(tree, (node) => node.type === 'Typography' && node.props.sx?.marker === 'card-title').map(textOf);
-  assert.deepEqual(plain(titles), ['Credit Approval Report']);
   const content = byType(tree, 'CreditApprovalReportContent')[0];
-  assert.equal(content.props.report.risks, '—');
-  assert.equal(content.props.assignedOfficer, 'Ramon Cruz');
   assert.equal(content.props.editable, true);
-  assert.equal(byType(tree, 'Button').length, 0);
+  assert.equal(content.props.report.risks, '—');
   assert.ok(!textOf(tree).includes('NEXUS INTEGRATED'));
+  const card = byType(tree, 'AdminDecisionCard')[0];
+  assert.equal(card.props.title, 'Submit for Review');
+  assert.equal(card.props.secondary, undefined);
 });
 
-test('Save Decision needs remarks for anything but Approved', () => {
-  const declined = byType(renderView({ states: ['declined', ''] }).tree, 'AdminDecisionCard')[0];
-  assert.equal(declined.props.primary.disabled, true);
-  const approved = byType(renderView({ states: ['approved', ''] }).tree, 'AdminDecisionCard')[0];
-  assert.equal(approved.props.primary.disabled, false);
-  const { tree, calls } = renderView({ states: ['returned', 'Need ITR'] });
-  byType(tree, 'AdminDecisionCard')[0].props.primary.onClick();
-  assert.deepEqual(plain(calls)[0], ['decide', 'returned', 'Need ITR', 'Jaime Reyes', { source: SOURCE, report: REPORT }]);
-});
-
-test('a decided report turns the fields read-only and offers Reopen', () => {
-  const draft = { ...BLANK_DRAFT, decision: 'declined', decisionRemarks: 'Weak DSCR', decidedBy: 'Jaime Reyes', decidedAt: '2026-11-05T00:00:00Z' };
+test('Submit for Review waits for the required fields, then sends the live report', () => {
+  const blocked = byType(renderView().tree, 'AdminDecisionCard')[0];
+  assert.equal(blocked.props.primary.disabled, true);
+  assert.ok(blocked.props.notice);
+  const draft = { ...BLANK_DRAFT, aoJustification: 'Strong', riskClassification: 'standard', approvalAuthority: 'crecom' };
   const { tree, calls } = renderView({ draft });
-  assert.equal(byType(tree, 'CreditApprovalReportContent')[0].props.editable, false);
+  const card = byType(tree, 'AdminDecisionCard')[0];
+  assert.equal(card.props.primary.disabled, false);
+  assert.equal(card.props.primary.label, 'Submit for Review');
+  card.props.primary.onClick();
+  assert.deepEqual(plain(calls), [['submit', { source: SOURCE, report: REPORT }]]);
+});
+
+test('For Review locks the report on its frozen submission with no decision on this page', () => {
+  const { tree } = renderView({ draft: SUBMITTED });
+  const content = byType(tree, 'CreditApprovalReportContent')[0];
+  assert.equal(content.props.editable, false);
+  assert.equal(content.props.source.applicationNo, 'FROZEN');
   const card = byType(tree, 'AdminDecisionCard')[0];
   assert.equal(card.props.primary, undefined);
-  assert.equal(card.props.resolved.message, 'Declined: Weak DSCR');
-  card.props.resolved.action.onClick();
-  assert.deepEqual(plain(calls), [['reopen']]);
+  assert.match(card.props.resolved.message, /awaiting the decision in Report Approvals/);
+  assert.equal(byType(tree, 'AdminSegmentedControl').length, 0);
 });
 
-test('floating settings toggles sample data', () => {
+test('a returned report reopens with the reason and offers Resubmit', () => {
+  const draft = { ...SUBMITTED, decision: 'returned', decisionRemarks: 'Need ITR', decidedBy: 'Jaime Reyes', decidedAt: 't' };
+  const { tree } = renderView({ draft });
+  assert.equal(byType(tree, 'CreditApprovalReportContent')[0].props.editable, true);
+  assert.ok(textOf(byType(tree, 'AdminNotice')[0]).includes('Need ITR'));
+  assert.equal(byType(tree, 'AdminDecisionCard')[0].props.primary.label, 'Resubmit for Review');
+});
+
+test('floating settings toggles sample data; removing a submitted report asks first', () => {
   assert.equal(renderView().actions[0].label, 'Fill with Sample Data');
   assert.equal(renderView({ draft: { ...BLANK_DRAFT, aoJustification: 'x' } }).actions[0].label, 'Remove Sample Data');
+  const kept = load('credit-approval-view.tsx', { draft: SUBMITTED, confirm: () => false });
+  kept.exports.CreditApprovalView();
+  kept.actions[0].onClick();
+  assert.deepEqual(plain(kept.calls), []);
+  const removed = load('credit-approval-view.tsx', { draft: SUBMITTED, confirm: () => true });
+  removed.exports.CreditApprovalView();
+  removed.actions[0].onClick();
+  assert.deepEqual(plain(removed.calls), [['clear']]);
+});
+
+function renderDetail(options) {
+  const { exports, calls } = load('credit-approval-approval-detail-view.tsx', options);
+  return { tree: exports.CreditApprovalApprovalDetailView(), calls };
+}
+
+test('Report Approvals detail: header card, the submitted report in a card, then the four decisions', () => {
+  const { tree } = renderDetail({ draft: SUBMITTED });
+  const header = byType(tree, 'AdminApprovalHeaderCard')[0];
+  assert.equal(header.props.status.label, 'For Review');
+  const content = byType(tree, 'CreditApprovalReportContent')[0];
+  assert.deepEqual([content.props.editable, content.props.source.applicationNo], [false, 'FROZEN']);
+  assert.deepEqual(plain(byType(byType(tree, 'AdminDecisionCard')[0].props.notice, 'AdminSegmentedControl')[0].props.options.map((o) => o.label)), ['Approved', 'Returned / Deferred', 'Declined']);
+  assert.equal(byType(renderDetail().tree, 'AdminTableEmptyState').length, 1);
+});
+
+test('Report Approvals detail: remarks are required except for Approved', () => {
+  assert.equal(byType(renderDetail({ draft: SUBMITTED, states: ['declined', ''] }).tree, 'AdminDecisionCard')[0].props.primary.disabled, true);
+  assert.equal(byType(renderDetail({ draft: SUBMITTED, states: ['approved', ''] }).tree, 'AdminDecisionCard')[0].props.primary.disabled, false);
+  const { tree, calls } = renderDetail({ draft: SUBMITTED, states: ['returned', 'Need ITR'] });
+  byType(tree, 'AdminDecisionCard')[0].props.primary.onClick();
+  assert.deepEqual(plain(calls)[0], ['decide', 'returned', 'Need ITR', 'Jaime Reyes']);
+  const decided = renderDetail({ draft: { ...SUBMITTED, decision: 'approved', decidedBy: 'Jaime Reyes', decidedAt: 't' } }).tree;
+  const card = byType(decided, 'AdminDecisionCard')[0];
+  assert.deepEqual([card.props.primary, card.props.resolved.tone], [undefined, 'success']);
 });
 
 test('the open report has fill-in fields in place that save as you type', () => {
@@ -174,7 +231,7 @@ test('the open report has fill-in fields in place that save as you type', () => 
 
 test('a decided report reads every entered value back, with no fields', () => {
   const { exports } = load('credit-approval-report-content.tsx');
-  const draft = { ...BLANK_DRAFT, loanCycle: '2', dosri: 'no', racCompliance: 'deviation', approvalAuthority: 'crecom', decision: 'approved' };
+  const draft = { ...BLANK_DRAFT, loanCycle: '2', dosri: 'no', racCompliance: 'deviation', approvalAuthority: 'crecom', decision: 'approved', submittedAt: 's' };
   const tree = exports.CreditApprovalReportContent({
     source: SOURCE, report: REPORT, draft, applicantId: 'maria', assignedOfficer: null, editable: false, onChange: () => {},
   });
@@ -186,24 +243,4 @@ test('a decided report reads every entered value back, with no fields', () => {
   assert.equal(pairs['Required Approval Authority'], 'CRECOM Approval');
   assert.equal(pairs.Decision, 'Approved');
   assert.equal(pairs['Credit Strengths'], '—');
-});
-
-test('a decided report renders its frozen snapshot, not live figures', () => {
-  const frozen = { source: { ...SOURCE, applicationNo: 'FROZEN' }, report: { ...REPORT, risks: 'Frozen risks' } };
-  const draft = { ...BLANK_DRAFT, decision: 'approved', decidedBy: 'Jaime Reyes', decidedAt: 't', decidedSnapshot: frozen };
-  const content = byType(renderView({ draft }).tree, 'CreditApprovalReportContent')[0];
-  assert.equal(content.props.source.applicationNo, 'FROZEN');
-  assert.equal(content.props.report.risks, 'Frozen risks');
-});
-
-test('Remove Sample Data on a decided report asks first', () => {
-  const draft = { ...BLANK_DRAFT, decision: 'approved', decidedBy: 'Jaime Reyes', decidedAt: 't' };
-  const declined = load('credit-approval-view.tsx', { draft, confirm: () => false });
-  declined.exports.CreditApprovalView();
-  declined.actions[0].onClick();
-  assert.deepEqual(plain(declined.calls), []);
-  const accepted = load('credit-approval-view.tsx', { draft, confirm: () => true });
-  accepted.exports.CreditApprovalView();
-  accepted.actions[0].onClick();
-  assert.deepEqual(plain(accepted.calls), [['clear']]);
 });

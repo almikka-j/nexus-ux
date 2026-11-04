@@ -52,7 +52,7 @@ import {
   hydrateCreditApproval,
   isCreditApprovalLocked,
   decideCreditApprovalDraft,
-  reopenCreditApprovalDraft,
+  submitCreditApprovalDraft,
 } from 'src/sections/admin/credit-approval/credit-approval-state';
 import { buildSampleCreditApproval } from 'src/sections/admin/credit-approval/sample-credit-approval';
 import type {
@@ -2156,15 +2156,11 @@ type AdminContextValue = AdminState & {
   // Report Approvals decision on the submitted scorecard.
   approveCreditScoring: (approverName: string) => void;
   declineCreditScoring: (reason: string) => void;
-  // Credit Approval — inputs lock once a decision is saved; Reopen clears it.
+  // Credit Approval — the officer submits for review (inputs lock); the
+  // decision is made in Report Approvals. Returned / Declined reopen it.
   setCreditApproval: (data: Partial<CreditApprovalDraft>) => void;
-  decideCreditApproval: (
-    decision: CreditApprovalDecision,
-    remarks: string,
-    decidedBy: string,
-    snapshot: CreditApprovalSnapshot
-  ) => void;
-  reopenCreditApproval: () => void;
+  submitCreditApproval: (snapshot: CreditApprovalSnapshot) => void;
+  decideCreditApproval: (decision: CreditApprovalDecision, remarks: string, decidedBy: string) => void;
   fillCreditApprovalSample: () => void;
   clearCreditApprovalSample: () => void;
   createAppraisalReportBundle: (
@@ -4691,7 +4687,15 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             ? prev
             : { ...prev, review: { ...prev.review, creditApproval: { ...prev.review.creditApproval, ...data } } }
         ),
-      decideCreditApproval: (decision, remarks, decidedBy, snapshot) =>
+      submitCreditApproval: (snapshot) =>
+        setState((prev) => ({
+          ...prev,
+          review: {
+            ...prev.review,
+            creditApproval: submitCreditApprovalDraft(prev.review.creditApproval, snapshot, new Date().toISOString()),
+          },
+        })),
+      decideCreditApproval: (decision, remarks, decidedBy) =>
         setState((prev) => ({
           ...prev,
           review: {
@@ -4701,22 +4705,17 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
               decision,
               remarks,
               decidedBy,
-              new Date().toISOString(),
-              snapshot
+              new Date().toISOString()
             ),
           },
         })),
-      reopenCreditApproval: () =>
-        setState((prev) => ({
-          ...prev,
-          review: { ...prev.review, creditApproval: reopenCreditApprovalDraft(prev.review.creditApproval) },
-        })),
       fillCreditApprovalSample: () =>
-        setState((prev) => ({
-          ...prev,
-          review: { ...prev.review, creditApproval: buildSampleCreditApproval(prev.review.creditApproval) },
-        })),
-      // Resets the whole report, a decided one included.
+        setState((prev) =>
+          isCreditApprovalLocked(prev.review.creditApproval)
+            ? prev
+            : { ...prev, review: { ...prev.review, creditApproval: buildSampleCreditApproval(prev.review.creditApproval) } }
+        ),
+      // Resets the whole report, a submitted or decided one included.
       clearCreditApprovalSample: () =>
         setState((prev) => ({ ...prev, review: { ...prev.review, creditApproval: createInitialCreditApproval() } })),
       createAppraisalReportBundle: (tctGroupIds, appraiserType, appraiserName, targetCompletionDate, fee) =>

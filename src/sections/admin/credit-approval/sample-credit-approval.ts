@@ -1,7 +1,7 @@
 import type { CreditApprovalDraft } from './credit-approval-types';
 
-// Officer inputs for a quick demo. The decision is left as it is — sample
-// data never decides (or un-decides) a report.
+// Officer inputs for a quick demo. Sample data never submits or decides a
+// report (the context only fills an unlocked one).
 export function buildSampleCreditApproval(prev: CreditApprovalDraft): CreditApprovalDraft {
   return {
     ...prev,

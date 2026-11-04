@@ -555,8 +555,6 @@ these instead of re-typing the pattern.
     `secondary` is outlined: `neutral` or `destructive`.
   - `resolved` replaces the actions with a toned icon and message once a
     decision exists.
-    It may carry one follow-up `action` (outlined navy, right-aligned) —
-    Credit Approval's **Reopen**.
   - Approval detail pages title it "Your Decision".
 - **`AdminFactChip` / `AdminFactChipRow`** *(G11)*: the FactChip recipe
   below as components. Approval detail header cards use them.
@@ -1023,8 +1021,7 @@ any of these change:
 ## 16. Change History
 
 - **2026-11-05** — added `AdminNumberedSectionHeader` (G21), the report
-  pill section header, first used by Credit Approval. Also: `AdminDecisionCard`'s
-  `resolved` takes one follow-up `action` (an outlined-navy button, e.g. Reopen).
+  pill section header, first used by Credit Approval.
 
 - **2026-11-04** — added `AdminEntryCard` / `AdminAddEntryButton` (G20),
   the repeatable-entry pattern, first used by the Bank Loans form.

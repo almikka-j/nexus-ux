@@ -1,70 +1,56 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import Box from '@mui/material/Box';
-import Alert from '@mui/material/Alert';
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
 import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
 
 import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
-import { Iconify } from 'src/components/iconify';
 import {
+  AdminNotice,
   adminPageSx,
   adminCardSx,
   adminTypographySx,
   AdminDecisionCard,
-  AdminSegmentedControl,
   ADMIN_CARD_STACK_SPACING,
 } from 'src/components/admin-ui';
 import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
 
 import { ApplicationReviewHeader } from '../application-review-header';
 import { ApplicationDetailsCard } from '../application-details-card';
-import { DECISION_OPTIONS } from './credit-approval-options';
-import { isCreditApprovalLocked } from './credit-approval-state';
 import { buildCreditApprovalReport } from './credit-approval-report';
 import { collectCreditApprovalSource } from './credit-approval-source';
+import { CREDIT_APPROVAL_STATUS_COPY } from './credit-approval-options';
 import { CreditApprovalReportContent } from './credit-approval-report-content';
-
-import type { CreditApprovalDecision } from './credit-approval-types';
+import { creditApprovalStatus, isCreditApprovalLocked } from './credit-approval-state';
 
 // Credit Approval process page (docs/175-credit-approval.md): the same
 // layout as the other process pages — Application Details, the NEXUS
 // Integrated Credit Approval Report in a card (officer parts filled in
-// place), then the decision.
+// place), then Submit for Review. The decision is made in Report Approvals.
 
-// Same fixed simulated approver the approval pages use — no real logins.
-const APPROVER_NAME = 'Jaime Reyes';
-
-const fieldSx = { '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13, bgcolor: 'common.white' } };
+function formatDate(iso: string | null) {
+  return iso ? new Date(iso).toLocaleString() : '—';
+}
 
 export function CreditApprovalView() {
   const { signUpData, application } = useRegistration();
-  const {
-    review,
-    setCreditApproval,
-    decideCreditApproval,
-    reopenCreditApproval,
-    fillCreditApprovalSample,
-    clearCreditApprovalSample,
-  } = useAdmin();
-  const [decision, setDecision] = useState<CreditApprovalDecision>('');
-  const [remarks, setRemarks] = useState('');
+  const { review, setCreditApproval, submitCreditApproval, fillCreditApprovalSample, clearCreditApprovalSample } =
+    useAdmin();
   const draft = review.creditApproval;
+  const status = creditApprovalStatus(draft);
   const locked = isCreditApprovalLocked(draft);
   const sampleFilled = draft.aoJustification !== '';
 
-  // Removing a decided report erases the decision too, so it asks first.
+  // Removing a submitted report also withdraws it from review, so it asks first.
   const removeSample = () => {
-    if (locked && !window.confirm('Remove the sample data? This also erases the saved decision.')) return;
+    if (draft.submittedAt && !window.confirm('Remove the sample data? This also withdraws the submitted report.')) return;
     clearCreditApprovalSample();
   };
 
-  // Always in floating settings; Remove also clears a decided report.
   useRegisterPageActions(
     useMemo(
       () => [
@@ -76,34 +62,50 @@ export function CreditApprovalView() {
         },
       ],
       // eslint-disable-next-line react-hooks/exhaustive-deps
-      [clearCreditApprovalSample, fillCreditApprovalSample, locked, sampleFilled]
+      [clearCreditApprovalSample, fillCreditApprovalSample, locked, sampleFilled, draft.submittedAt]
     )
   );
 
   if (!signUpData) return null;
 
-  // Live while open; frozen at the moment of decision once decided.
+  // Live while open; the frozen submission once submitted.
   const liveSource = collectCreditApprovalSource(signUpData, application, review);
   const live = { source: liveSource, report: buildCreditApprovalReport(liveSource) };
-  const { source, report } = locked && draft.decidedSnapshot ? draft.decidedSnapshot : live;
-  const decisionLabel = DECISION_OPTIONS.find((option) => option.value === draft.decision)?.label;
-  const needsRemarks = decision !== '' && decision !== 'approved';
+  const { source, report } = locked && draft.submittedSnapshot ? draft.submittedSnapshot : live;
 
-  const saveDecision = () => {
-    decideCreditApproval(decision, remarks, APPROVER_NAME, live);
-    setDecision('');
-    setRemarks('');
-  };
+  const missing = [
+    !draft.aoJustification.trim() && 'Account Officer Justification',
+    !draft.riskClassification && 'Risk Classification',
+    !draft.approvalAuthority && 'Required Approval Authority',
+  ].filter(Boolean);
+  const revising = status === 'returned' || status === 'declined';
+
+  let resolved: { tone: 'info' | 'success'; message: string; icon?: string } | undefined;
+  if (status === 'for-review') {
+    resolved = {
+      tone: 'info',
+      icon: 'solar:hourglass-bold-duotone',
+      message: `Submitted for review on ${formatDate(draft.submittedAt)} — awaiting the decision in Report Approvals.`,
+    };
+  } else if (status === 'approved' || status === 'approved-with-conditions') {
+    resolved = {
+      tone: 'success',
+      message: `${CREDIT_APPROVAL_STATUS_COPY[status].label} by ${draft.decidedBy ?? '—'} on ${formatDate(draft.decidedAt)}${draft.decisionRemarks ? `: ${draft.decisionRemarks}` : ''}.`,
+    };
+  }
 
   return (
     <Container maxWidth="lg" sx={adminPageSx}>
-      <ApplicationReviewHeader step={decisionLabel ?? 'Credit Approval'} reviewStep="creditApproval" hideApplicationCard />
+      <ApplicationReviewHeader
+        step={status === 'not-submitted' ? 'Credit Approval' : CREDIT_APPROVAL_STATUS_COPY[status].label}
+        reviewStep="creditApproval"
+        hideApplicationCard
+      />
       <Stack spacing={ADMIN_CARD_STACK_SPACING}>
-        {locked && (
-          <Alert severity="info" icon={<Iconify icon="solar:lock-keyhole-bold-duotone" />}>
-            {decisionLabel} by {draft.decidedBy} on {draft.decidedAt ? new Date(draft.decidedAt).toLocaleString() : '—'}.
-            The report is locked — use Reopen under Decision to make changes.
-          </Alert>
+        {revising && (
+          <AdminNotice tone={status === 'declined' ? 'error' : 'warning'} title={CREDIT_APPROVAL_STATUS_COPY[status].label}>
+            {draft.decisionRemarks} — revise the report and submit it for review again.
+          </AdminNotice>
         )}
 
         <ApplicationDetailsCard collapsible officerNotesProcess="Credit Approval" />
@@ -111,8 +113,9 @@ export function CreditApprovalView() {
         <Box sx={adminCardSx}>
           <Typography sx={adminTypographySx.cardTitle}>Credit Approval Report</Typography>
           <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2.5 }}>
-            Filled in from the application, the Call Report and the evaluation steps. Complete the fields below —
-            changes save as you type.
+            {locked
+              ? 'The report as submitted for review.'
+              : 'Filled in from the application, the Call Report and the evaluation steps. Complete the fields below — changes save as you type.'}
           </Typography>
           <CreditApprovalReportContent
             source={source}
@@ -126,49 +129,29 @@ export function CreditApprovalView() {
         </Box>
 
         <AdminDecisionCard
-          title="Decision"
-          subtitle="Approved may be saved as is; every other decision needs remarks."
+          title="Submit for Review"
+          subtitle="The report is reviewed and decided in Request → Report Approvals."
           notice={
-            locked ? undefined : (
-              <Stack spacing={2}>
-                <Box sx={{ overflowX: 'auto' }}>
-                  <AdminSegmentedControl value={decision} options={DECISION_OPTIONS} onChange={setDecision} />
-                </Box>
-                <TextField
-                  fullWidth
-                  size="small"
-                  multiline
-                  minRows={3}
-                  value={remarks}
-                  placeholder={needsRemarks ? 'Remarks (required)' : 'Remarks'}
-                  onChange={(event) => setRemarks(event.target.value)}
-                  inputProps={{ 'aria-label': 'Remarks' }}
-                  sx={fieldSx}
-                />
-              </Stack>
-            )
+            !locked && missing.length > 0 ? (
+              <AdminNotice tone="warning" title="Complete before submitting">
+                {missing.join(', ')}
+              </AdminNotice>
+            ) : undefined
           }
           primary={
             locked
               ? undefined
               : {
-                  label: 'Save Decision',
-                  onClick: saveDecision,
-                  disabled: !decision || (needsRemarks && !remarks.trim()),
+                  label: revising ? 'Resubmit for Review' : 'Submit for Review',
+                  tone: 'primary',
+                  icon: 'solar:upload-bold',
+                  onClick: () => submitCreditApproval(live),
+                  disabled: missing.length > 0,
                 }
           }
-          resolved={
-            locked
-              ? {
-                  tone: draft.decision === 'declined' ? 'error' : draft.decision === 'returned' ? 'warning' : 'success',
-                  message: `${decisionLabel}${draft.decisionRemarks ? `: ${draft.decisionRemarks}` : ''}`,
-                  action: { label: 'Reopen', icon: 'solar:restart-bold', onClick: reopenCreditApproval },
-                }
-              : undefined
-          }
+          resolved={resolved}
         />
       </Stack>
-
     </Container>
   );
 }

@@ -313,7 +313,7 @@ export function CreditApprovalReportContent({
             />
             <FieldTableRow
               pairs={[
-                ['Decision', optionLabel(DECISION_OPTIONS, draft.decision)],
+                ['Decision', draft.decision ? optionLabel(DECISION_OPTIONS, draft.decision) : draft.submittedAt ? 'For Review' : '—'],
                 ['Remarks', text(draft.decisionRemarks)],
               ]}
             />

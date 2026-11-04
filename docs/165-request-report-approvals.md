@@ -44,6 +44,16 @@ navigates to `paths.admin.reportApprovalsDetail('appraisal')`
 now point at `paths.admin.reportApprovals` instead of their own former
 list route.
 
+## Credit Approval row (added 2026-11-05)
+
+A fourth row type: the Credit Approval report the officer submits for
+review from Application → Credit Approval. Status: Not Submitted · For
+Review · Approved · Approved with Conditions · Returned / Deferred ·
+Declined. Detail: `paths.admin.reportApprovalsDetail('credit-approval')` —
+header card, the submitted report in a card, Your Decision (four decisions
++ remarks). Returned / Declined reopen it for revision. Full details in
+`docs/175-credit-approval.md`.
+
 ## Credit Scoring row (added 2026-10-28)
 
 The separate "Credit Scoring Approvals" list page and nav entry

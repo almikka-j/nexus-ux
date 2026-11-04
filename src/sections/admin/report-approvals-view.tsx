@@ -37,6 +37,8 @@ import { getAppraisalNumber } from 'src/utils/get-appraisal-number';
 
 import { useReportApprovalSamples } from './report-approval-samples';
 import { FINANCIAL_REPORT_PARTS } from './financial-report-approvals';
+import { creditApprovalStatus } from './credit-approval/credit-approval-state';
+import { CREDIT_APPROVAL_STATUS_COPY } from './credit-approval/credit-approval-options';
 
 import type { CallReportApprovalStatus, HeadApprovalStatus } from 'src/auth/admin-context';
 
@@ -101,6 +103,12 @@ export function ReportApprovalsView() {
   const appraisalRowStatusCopy = APPRAISAL_ROW_STATUS_COPY[reportSubmitted ? headApprovalStatus : 'not-submitted'];
   // Credit Scoring shares the four approval stages (Not Submitted → Approved / Declined).
   const creditScoringRowStatusCopy = APPROVAL_STATUS_COPY[creditScoringApprovalStatus];
+  // Credit Approval reports submitted for review (credit-approval-view.tsx).
+  const creditApproval = review.creditApproval;
+  const creditApprovalRowStatusCopy = CREDIT_APPROVAL_STATUS_COPY[creditApprovalStatus(creditApproval)];
+  const creditApprovalDetails = creditApproval.submittedSnapshot
+    ? `${creditApproval.submittedSnapshot.report.recommendation.loanAmount} · ${creditApproval.submittedSnapshot.report.recommendation.term}`
+    : '—';
   const creditScoringDetails = submittedSnapshot
     ? `Score ${submittedSnapshot.computed.totalScore.toFixed(2)} · ${submittedSnapshot.computed.finalAssessment.finalClassification.selected}`
     : '—';
@@ -267,6 +275,44 @@ export function ReportApprovalsView() {
                     </TableCell>
                     <TableCell>
                       <StatusBadge tone={creditScoringRowStatusCopy.tone} label={creditScoringRowStatusCopy.label} />
+                    </TableCell>
+                    <TableCell>
+                      <IconButton size="small" sx={{ color: '#8891A6' }}>
+                        <Iconify icon="eva:arrow-ios-forward-fill" width={18} />
+                      </IconButton>
+                    </TableCell>
+                  </TableRow>
+                  <TableRow
+                    hover
+                    onClick={() => router.push(paths.admin.reportApprovalsDetail('credit-approval'))}
+                    sx={adminTableBodyRowSx({ clickable: true })}
+                  >
+                    <TableCell>
+                      <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>
+                        {applicantName}
+                      </Typography>
+                      <Typography sx={{ fontSize: 12, color: '#8891A6' }}>App No. {appNo}</Typography>
+                    </TableCell>
+                    <TableCell>
+                      <AdminTypePill label="Credit Approval" tone="success" />
+                    </TableCell>
+                    <TableCell>
+                      <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={creditApprovalDetails}>
+                        {creditApprovalDetails}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={requestedByDisplay}>
+                        {requestedByDisplay}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      <Typography sx={{ fontSize: 13.5, color: '#5A6273' }}>
+                        {creditApproval.submittedAt ? new Date(creditApproval.submittedAt).toLocaleDateString() : '—'}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge tone={creditApprovalRowStatusCopy.tone} label={creditApprovalRowStatusCopy.label} />
                     </TableCell>
                     <TableCell>
                       <IconButton size="small" sx={{ color: '#8891A6' }}>
