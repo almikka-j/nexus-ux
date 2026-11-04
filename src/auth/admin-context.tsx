@@ -1948,7 +1948,8 @@ export type ReviewStep =
   | 'creditInvestigation'
   | 'appraisal'
   | 'financialEvaluation'
-  | 'creditScoring';
+  | 'creditScoring'
+  | 'creditApproval';
 
 export type StepTimestamps = Partial<Record<ReviewStep, string>>;
 

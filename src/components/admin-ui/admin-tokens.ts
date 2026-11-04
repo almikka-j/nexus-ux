@@ -127,4 +127,5 @@ export const STEP_TONE: Record<ReviewStep, SemanticTone> = {
   appraisal: 'info',
   financialEvaluation: 'info',
   creditScoring: 'info',
+  creditApproval: 'success',
 };

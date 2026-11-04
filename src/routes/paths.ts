@@ -137,6 +137,7 @@ export const paths = {
     appraisal: (id: string) => `/admin/applications/${id}/appraisal`,
     financialEvaluation: (id: string) => `/admin/applications/${id}/financial-evaluation`,
     creditScoring: (id: string) => `/admin/applications/${id}/credit-scoring`,
+    creditApproval: (id: string) => `/admin/applications/${id}/credit-approval`,
     fullApplication: (id: string) => `/admin/applications/${id}/full-application`,
   },
 };

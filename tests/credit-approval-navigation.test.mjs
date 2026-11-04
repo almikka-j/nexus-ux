@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+
+test('creditApproval is a canonical ReviewStep with list label, route, and tone', () => {
+  const context = read('src/auth/admin-context.tsx');
+  const list = read('src/sections/admin/application-list-view.tsx');
+  const tokens = read('src/components/admin-ui/admin-tokens.ts');
+  const profile = read('src/sections/admin/applicant-profile-view.tsx');
+  assert.match(context, /export type ReviewStep =[\s\S]*\| 'creditScoring'[\s\n]*\| 'creditApproval';/);
+  assert.match(list, /const STEP_ORDER[\s\S]*'creditScoring',[\s\n]*'creditApproval'/);
+  assert.match(list, /creditApproval: 'Credit Approval'/);
+  assert.match(list, /creditApproval: paths\.admin\.creditApproval/);
+  assert.match(profile, /creditApproval: 'Credit Approval'/);
+  assert.match(tokens, /creditApproval:\s*'\w+'/);
+});
+
+test('Application menu places Credit Approval immediately after Credit Scoring', () => {
+  const nav = read('src/layouts/admin/config-nav-admin.tsx');
+  assert.match(
+    nav,
+    /title: 'Credit Scoring'[\s\S]*?\},\s*\{\s*title: 'Credit Approval',\s*step: 'creditApproval',\s*path: paths\.admin\.applicationsByStep\('creditApproval'\)/
+  );
+  assert.match(nav, /\|credit-approval\)\$/);
+  assert.match(nav, /'credit-approval': 'creditApproval'/);
+});
+
+test('the per-application route renders the Credit Approval view', () => {
+  const paths = read('src/routes/paths.ts');
+  const page = read('src/app/admin/applications/[id]/credit-approval/page.tsx');
+  assert.match(paths, /creditApproval: \(id: string\) => `\/admin\/applications\/\$\{id\}\/credit-approval`/);
+  assert.match(page, /title: 'Credit Approval \| HHC LMS Admin'/);
+  assert.match(page, /<CreditApprovalView \/>/);
+});
