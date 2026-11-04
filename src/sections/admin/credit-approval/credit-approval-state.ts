@@ -27,6 +27,7 @@ export function createInitialCreditApproval(): CreditApprovalDraft {
     decidedBy: null,
     submittedAt: null,
     submittedSnapshot: null,
+    sampleProfile: '',
   };
 }
 
@@ -45,15 +46,20 @@ export function isCreditApprovalLocked(draft: CreditApprovalDraft) {
   return status !== 'not-submitted' && status !== 'returned' && status !== 'declined';
 }
 
-/** Submit (or resubmit) for review; clears any earlier decision. */
+/**
+ * Submit (or resubmit) for review with the officer's justification (needed
+ * when proceeding despite negative findings); clears any earlier decision.
+ */
 export function submitCreditApprovalDraft(
   draft: CreditApprovalDraft,
   snapshot: CreditApprovalSnapshot,
-  submittedAt: string
+  submittedAt: string,
+  justification: string
 ): CreditApprovalDraft {
   if (isCreditApprovalLocked(draft)) return draft;
   return {
     ...draft,
+    aoJustification: justification.trim(),
     submittedAt,
     submittedSnapshot: snapshot,
     decision: '',

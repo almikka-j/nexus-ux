@@ -37,7 +37,8 @@ import type {
 
 // The NEXUS Integrated Credit Approval Report in the PDF's order: header,
 // sections I–VII and the sign-off. While the report is open the officer's
-// parts are filled in place; once decided they read back as values.
+// parts of I–V are filled in place (VI and VII only appear in the read-only
+// report); once submitted everything reads back as values.
 
 const STEP_STATUS: Record<CreditApprovalStepStatus, { tone: 'success' | 'error' | 'info' | 'neutral'; label: string }> = {
   complete: { tone: 'success', label: 'Complete' },
@@ -282,56 +283,49 @@ export function CreditApprovalReportContent({
         </FieldTable>
       </Section>
 
-      <Section index="VI" title="Account Officer Recommendation">
-        {editable ? (
-          <TextInput
-            label="Account Officer Justification"
-            value={draft.aoJustification}
-            multiline
-            onChange={(aoJustification) => onChange({ aoJustification })}
-          />
-        ) : (
+      {/* VI and VII belong to the submitted report, not the form: VI appears
+          once the officer has justified proceeding (Submit for Review). */}
+      {!editable && draft.aoJustification && (
+        <Section index="VI" title="Account Officer Recommendation">
           <FieldTable>
-            <FieldTableRow pairs={[['Account Officer Justification', text(draft.aoJustification)]]} />
+            {report.negativeFindings.length > 0 && (
+              <FieldTableRow pairs={[['Negative Findings', report.negativeFindings.join(' · ')]]} />
+            )}
+            <FieldTableRow pairs={[['Account Officer Justification', draft.aoJustification]]} />
           </FieldTable>
-        )}
-      </Section>
+        </Section>
+      )}
 
-      <Section index="VII" title="Final Credit Approval Facility">
-        {editable ? (
-          <ChoiceInput
-            label="Required Approval Authority"
-            value={draft.approvalAuthority}
-            options={AUTHORITY_OPTIONS}
-            hint="Selected manually until the approval matrix is set (system-determined later)."
-            onChange={(approvalAuthority) => onChange({ approvalAuthority })}
-          />
-        ) : (
+      {!editable && (
+        <Section index="VII" title="Final Credit Approval Facility">
           <FieldTable>
             <FieldTableRow
               pairs={[['Required Approval Authority', optionLabel(AUTHORITY_OPTIONS, draft.approvalAuthority)]]}
             />
             <FieldTableRow
               pairs={[
-                ['Decision', draft.decision ? optionLabel(DECISION_OPTIONS, draft.decision) : draft.submittedAt ? 'For Review' : '—'],
+                [
+                  'Decision',
+                  draft.decision ? optionLabel(DECISION_OPTIONS, draft.decision) : draft.submittedAt ? 'For Review' : '—',
+                ],
                 ['Remarks', text(draft.decisionRemarks)],
               ]}
             />
           </FieldTable>
-        )}
-        <AdminSignOff
-          entries={[
-            {
-              label: 'Recommended by',
-              name: assignedOfficer ?? 'Account Officer',
-              meta: 'Account Officer',
-              pending: !assignedOfficer,
-            },
-            { label: 'Reviewed by', name: 'AMD Head', meta: 'AMD Head', pending: true },
-            { label: 'Endorsed by', name: draft.decidedBy ?? 'Credit Head', meta: 'Credit Head', pending: !draft.decidedBy },
-          ]}
-        />
-      </Section>
+          <AdminSignOff
+            entries={[
+              {
+                label: 'Recommended by',
+                name: assignedOfficer ?? 'Account Officer',
+                meta: 'Account Officer',
+                pending: !assignedOfficer,
+              },
+              { label: 'Reviewed by', name: 'AMD Head', meta: 'AMD Head', pending: true },
+              { label: 'Endorsed by', name: draft.decidedBy ?? 'Credit Head', meta: 'Credit Head', pending: !draft.decidedBy },
+            ]}
+          />
+        </Section>
+      )}
     </Stack>
   );
 }

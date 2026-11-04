@@ -4,16 +4,19 @@ import { useMemo, useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
+import Button from '@mui/material/Button';
+import TextField from '@mui/material/TextField';
 import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
 
 import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
+import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
 import {
   AdminNotice,
-  AdminPreviewCard,
   adminPageSx,
   adminCardSx,
+  AdminPreviewCard,
   adminTypographySx,
   AdminDecisionCard,
   ADMIN_CARD_STACK_SPACING,
@@ -22,17 +25,22 @@ import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
 
 import { ApplicationReviewHeader } from '../application-review-header';
 import { ApplicationDetailsCard } from '../application-details-card';
+import { ChoiceInput } from './credit-approval-fields';
 import { buildCreditApprovalReport } from './credit-approval-report';
-import { collectCreditApprovalSource } from './credit-approval-source';
-import { CREDIT_APPROVAL_STATUS_COPY } from './credit-approval-options';
+import { resolveCreditApprovalSource } from './credit-approval-source';
 import { CreditApprovalReportContent } from './credit-approval-report-content';
 import { CreditApprovalPreviewDialog } from './credit-approval-preview-dialog';
 import { creditApprovalStatus, isCreditApprovalLocked } from './credit-approval-state';
+import { AUTHORITY_OPTIONS, CREDIT_APPROVAL_STATUS_COPY } from './credit-approval-options';
 
 // Credit Approval process page (docs/175-credit-approval.md): the same
 // layout as the other process pages — Application Details, the NEXUS
-// Integrated Credit Approval Report in a card (officer parts filled in
-// place), then Submit for Review. The decision is made in Report Approvals.
+// Integrated Credit Approval Report in a card (officer parts of I–V filled
+// in place), Preview, then Submit for Review. Proceeding despite negative
+// findings asks for the officer's justification, which becomes section VI
+// of the report. The decision is made in Report Approvals.
+
+const fieldSx = { '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13, bgcolor: 'common.white' } };
 
 function formatDate(iso: string | null) {
   return iso ? new Date(iso).toLocaleString() : '—';
@@ -43,10 +51,12 @@ export function CreditApprovalView() {
   const { review, setCreditApproval, submitCreditApproval, fillCreditApprovalSample, clearCreditApprovalSample } =
     useAdmin();
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [justifyOpen, setJustifyOpen] = useState(false);
+  const [justification, setJustification] = useState('');
   const draft = review.creditApproval;
   const status = creditApprovalStatus(draft);
   const locked = isCreditApprovalLocked(draft);
-  const sampleFilled = draft.aoJustification !== '';
+  const sampleFilled = draft.sampleProfile !== '';
 
   // Removing a submitted report also withdraws it from review, so it asks first.
   const removeSample = () => {
@@ -56,14 +66,25 @@ export function CreditApprovalView() {
 
   useRegisterPageActions(
     useMemo(
-      () => [
-        {
-          key: 'credit-approval-sample',
-          label: sampleFilled || locked ? 'Remove Sample Data' : 'Fill with Sample Data',
-          icon: 'solar:magic-stick-3-bold-duotone',
-          onClick: sampleFilled || locked ? removeSample : fillCreditApprovalSample,
-        },
-      ],
+      () =>
+        sampleFilled || locked
+          ? [{ key: 'credit-approval-sample', label: 'Remove Sample Data', icon: 'solar:trash-bin-trash-bold', onClick: removeSample }]
+          : [
+              {
+                key: 'credit-approval-sample-positive',
+                label: 'Fill Sample — Positive Application',
+                icon: 'solar:check-circle-bold',
+                color: '#0C8A4F',
+                onClick: () => fillCreditApprovalSample('positive'),
+              },
+              {
+                key: 'credit-approval-sample-negative',
+                label: 'Fill Sample — Negative Application',
+                icon: 'solar:danger-triangle-bold',
+                color: '#B32C22',
+                onClick: () => fillCreditApprovalSample('negative'),
+              },
+            ],
       // eslint-disable-next-line react-hooks/exhaustive-deps
       [clearCreditApprovalSample, fillCreditApprovalSample, locked, sampleFilled, draft.submittedAt]
     )
@@ -72,16 +93,31 @@ export function CreditApprovalView() {
   if (!signUpData) return null;
 
   // Live while open; the frozen submission once submitted.
-  const liveSource = collectCreditApprovalSource(signUpData, application, review);
+  const liveSource = resolveCreditApprovalSource(signUpData, application, review);
   const live = { source: liveSource, report: buildCreditApprovalReport(liveSource) };
   const { source, report } = locked && draft.submittedSnapshot ? draft.submittedSnapshot : live;
+  const { negativeFindings } = live.report;
 
   const missing = [
-    !draft.aoJustification.trim() && 'Account Officer Justification',
     !draft.riskClassification && 'Risk Classification',
     !draft.approvalAuthority && 'Required Approval Authority',
   ].filter(Boolean);
   const revising = status === 'returned' || status === 'declined';
+
+  const handleSubmit = () => {
+    if (negativeFindings.length === 0) {
+      submitCreditApproval(live, '');
+      return;
+    }
+    setJustification(draft.aoJustification);
+    setJustifyOpen(true);
+  };
+  const closeJustify = () => setJustifyOpen(false);
+  const confirmJustified = () => {
+    if (!justification.trim()) return;
+    submitCreditApproval(live, justification);
+    closeJustify();
+  };
 
   let resolved: { tone: 'info' | 'success'; message: string; icon?: string } | undefined;
   if (status === 'for-review') {
@@ -141,11 +177,27 @@ export function CreditApprovalView() {
           title="Submit for Review"
           subtitle="The report is reviewed and decided in Request → Report Approvals."
           notice={
-            !locked && missing.length > 0 ? (
-              <AdminNotice tone="warning" title="Complete before submitting">
-                {missing.join(', ')}
-              </AdminNotice>
-            ) : undefined
+            locked ? undefined : (
+              <Stack spacing={2}>
+                <ChoiceInput
+                  label="Required Approval Authority"
+                  value={draft.approvalAuthority}
+                  options={AUTHORITY_OPTIONS}
+                  hint="Selected manually until the approval matrix is set (system-determined later)."
+                  onChange={(approvalAuthority) => setCreditApproval({ approvalAuthority })}
+                />
+                {negativeFindings.length > 0 && (
+                  <AdminNotice tone="error" title="Negative findings — a justification is required to proceed">
+                    {negativeFindings.join(' · ')}
+                  </AdminNotice>
+                )}
+                {missing.length > 0 && (
+                  <AdminNotice tone="warning" title="Complete before submitting">
+                    {missing.join(', ')}
+                  </AdminNotice>
+                )}
+              </Stack>
+            )
           }
           primary={
             locked
@@ -154,7 +206,7 @@ export function CreditApprovalView() {
                   label: revising ? 'Resubmit for Review' : 'Submit for Review',
                   tone: 'primary',
                   icon: 'solar:upload-bold',
-                  onClick: () => submitCreditApproval(live),
+                  onClick: handleSubmit,
                   disabled: missing.length > 0,
                 }
           }
@@ -163,6 +215,40 @@ export function CreditApprovalView() {
       </Stack>
 
       <CreditApprovalPreviewDialog open={previewOpen} onClose={() => setPreviewOpen(false)} />
+
+      <ConfirmDialog
+        open={justifyOpen}
+        onClose={closeJustify}
+        title="Justify proceeding with this application"
+        content={
+          <Stack spacing={1.5} sx={{ mt: 1 }}>
+            <AdminNotice tone="error" title="Negative findings">
+              {negativeFindings.join(' · ')}
+            </AdminNotice>
+            <TextField
+              autoFocus
+              fullWidth
+              multiline
+              minRows={4}
+              placeholder="Explain why the application should still proceed for review…"
+              value={justification}
+              onChange={(event) => setJustification(event.target.value)}
+              inputProps={{ 'aria-label': 'Account Officer Justification' }}
+              sx={fieldSx}
+            />
+          </Stack>
+        }
+        action={
+          <Button
+            variant="contained"
+            disabled={!justification.trim()}
+            onClick={confirmJustified}
+            sx={confirmDialogActionToneSx.default}
+          >
+            Submit for Review
+          </Button>
+        }
+      />
     </Container>
   );
 }

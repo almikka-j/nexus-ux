@@ -13,6 +13,8 @@ import {
   PAYMENT_HISTORY_DESCRIPTOR_OPTIONS,
 } from '../call-report/call-report-types';
 
+import { buildSampleCreditApprovalSource } from './sample-credit-approval';
+
 import type { CreditApprovalSource, CreditApprovalStepStatus } from './credit-approval-types';
 
 // Collects the plain values the Credit Approval report shows from the
@@ -151,9 +153,29 @@ export function collectCreditApprovalSource(
       },
     },
     dscr,
-    creditScoring: scoringSnapshot,
+    scoring: scoring
+      ? {
+          riskBasedPricing: scoring.finalAssessment.riskBasedPricing,
+          appraisedValue: typeof appraisedValue === 'number' ? appraisedValue : null,
+          aggregateExposure: scoring.aggregateExposure,
+          ltv: scoring.actualLtv,
+          residualRisk: scoring.finalAssessment.residualRisk.selected,
+          mitigants: scoring.finalAssessment.keyConditionsMitigants,
+        }
+      : null,
     paymentHistory: labelOf(PAYMENT_HISTORY_DESCRIPTOR_OPTIONS, callReport.amlPaymentHistory),
     riskDrivers: callReport.primaryRiskDrivers.map((driver) => labelOf(RISK_DRIVER_OPTIONS, driver)).filter(Boolean),
     keyCondition: callReport.reasonKeyCondition,
   };
+}
+
+/** The source the report shows: the floating-settings sample when one is filled, the live data otherwise. */
+export function resolveCreditApprovalSource(
+  signUpData: SignUpData,
+  application: ApplicationData,
+  review: ApplicationReview
+): CreditApprovalSource {
+  const live = collectCreditApprovalSource(signUpData, application, review);
+  const profile = review.creditApproval.sampleProfile;
+  return profile ? buildSampleCreditApprovalSource(profile, live) : live;
 }

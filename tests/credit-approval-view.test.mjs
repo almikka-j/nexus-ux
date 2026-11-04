@@ -11,7 +11,7 @@ const BLANK_DRAFT = {
   dosri: '', loanCycle: '', creditStrengths: '', racCompliance: '', productPolicyCompliance: '', regulatoryCompliance: '',
   policyDeviationReference: '', riskClassification: '', classificationBasis: '', creditConditions: '', legalDocuments: '',
   otherPreReleaseConditions: '', aoJustification: '', approvalAuthority: '', decision: '', decisionRemarks: '',
-  decidedAt: null, decidedBy: null, submittedAt: null, submittedSnapshot: null,
+  decidedAt: null, decidedBy: null, submittedAt: null, submittedSnapshot: null, sampleProfile: '',
 };
 
 const REPORT = {
@@ -21,6 +21,7 @@ const REPORT = {
   recommendation: { loanAmount: '—', interestRate: '—', term: '—' },
   risks: '—',
   mitigants: '—',
+  negativeFindings: [],
 };
 const SOURCE = {
   applicationNo: 'PGF-1', date: 'Nov 5, 2026', loanProduct: '', subLoanFacility: '', facilityType: '', accountName: 'Maria Santos',
@@ -44,7 +45,7 @@ const OPTIONS = {
 };
 const statusOf = (draft) => draft.decision || (draft.submittedAt ? 'for-review' : 'not-submitted');
 
-function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true } = {}) {
+function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true, report = REPORT } = {}) {
   const calls = [];
   const record = (name) => (...args) => calls.push([name, ...args]);
   const queue = [...states];
@@ -86,8 +87,9 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true } =
       creditApprovalStatus: statusOf,
       isCreditApprovalLocked: (value) => !['not-submitted', 'returned', 'declined'].includes(statusOf(value)),
     },
-    './credit-approval-report': { buildCreditApprovalReport: () => REPORT },
-    './credit-approval-source': { collectCreditApprovalSource: () => SOURCE },
+    './credit-approval-report': { buildCreditApprovalReport: () => report },
+    './credit-approval-source': { resolveCreditApprovalSource: () => SOURCE },
+    'src/components/custom-dialog': { ConfirmDialog: 'ConfirmDialog', confirmDialogActionToneSx: { default: {} } },
     './credit-approval-report-content': { CreditApprovalReportContent: 'CreditApprovalReportContent' },
     './credit-approval-preview-dialog': { CreditApprovalPreviewDialog: 'CreditApprovalPreviewDialog' },
   };
@@ -146,13 +148,32 @@ test('Submit for Review waits for the required fields, then sends the live repor
   const blocked = byType(renderView().tree, 'AdminDecisionCard')[0];
   assert.equal(blocked.props.primary.disabled, true);
   assert.ok(blocked.props.notice);
-  const draft = { ...BLANK_DRAFT, aoJustification: 'Strong', riskClassification: 'standard', approvalAuthority: 'crecom' };
+  const draft = { ...BLANK_DRAFT, riskClassification: 'standard', approvalAuthority: 'crecom' };
   const { tree, calls } = renderView({ draft });
   const card = byType(tree, 'AdminDecisionCard')[0];
   assert.equal(card.props.primary.disabled, false);
   assert.equal(card.props.primary.label, 'Submit for Review');
+  const authority = byType(card.props.notice, 'ChoiceInput')[0];
+  assert.equal(authority.props.label, 'Required Approval Authority');
   card.props.primary.onClick();
-  assert.deepEqual(plain(calls), [['submit', { source: SOURCE, report: REPORT }]]);
+  assert.deepEqual(plain(calls), [['submit', { source: SOURCE, report: REPORT }, '']]);
+});
+
+test('negative findings need a justification on Submit for Review', () => {
+  const report = { ...REPORT, negativeFindings: ['DSCR 0.86x is below 1.00x'] };
+  const draft = { ...BLANK_DRAFT, riskClassification: 'high-endorsable', approvalAuthority: 'crecom' };
+  const first = renderView({ draft, report });
+  const card = byType(first.tree, 'AdminDecisionCard')[0];
+  assert.ok(textOf(byType(card.props.notice, 'AdminNotice')[0]).includes('DSCR 0.86x'));
+  card.props.primary.onClick();
+  assert.deepEqual(plain(first.calls), [['setState', ''], ['setState', true]]);
+  const open = renderView({ draft, report, states: [false, true, ''] });
+  const dialog = byType(open.tree, 'ConfirmDialog')[0];
+  assert.equal(dialog.props.open, true);
+  assert.equal(dialog.props.action.props.disabled, true);
+  const justified = renderView({ draft, report, states: [false, true, 'Collateral covers twice the exposure'] });
+  byType(justified.tree, 'ConfirmDialog')[0].props.action.props.onClick();
+  assert.deepEqual(plain(justified.calls)[0], ['submit', { source: SOURCE, report }, 'Collateral covers twice the exposure']);
 });
 
 test('For Review locks the report on its frozen submission with no decision on this page', () => {
@@ -174,9 +195,12 @@ test('a returned report reopens with the reason and offers Resubmit', () => {
   assert.equal(byType(tree, 'AdminDecisionCard')[0].props.primary.label, 'Resubmit for Review');
 });
 
-test('floating settings toggles sample data; removing a submitted report asks first', () => {
-  assert.equal(renderView().actions[0].label, 'Fill with Sample Data');
-  assert.equal(renderView({ draft: { ...BLANK_DRAFT, aoJustification: 'x' } }).actions[0].label, 'Remove Sample Data');
+test('floating settings fills a positive or negative sample; removing a submitted report asks first', () => {
+  const fresh = renderView();
+  assert.deepEqual(plain(fresh.actions.map((action) => action.label)), ['Fill Sample — Positive Application', 'Fill Sample — Negative Application']);
+  fresh.actions[1].onClick();
+  assert.deepEqual(plain(fresh.calls), [['fill', 'negative']]);
+  assert.equal(renderView({ draft: { ...BLANK_DRAFT, sampleProfile: 'positive' } }).actions[0].label, 'Remove Sample Data');
   const kept = load('credit-approval-view.tsx', { draft: SUBMITTED, confirm: () => false });
   kept.exports.CreditApprovalView();
   kept.actions[0].onClick();
@@ -220,11 +244,13 @@ test('the open report has fill-in fields in place that save as you type', () => 
     source: SOURCE, report: REPORT, draft: BLANK_DRAFT, applicantId: 'maria', assignedOfficer: null,
     editable: true, onChange: (data) => changes.push(data),
   });
-  assert.deepEqual(byType(tree, 'AdminNumberedSectionHeader').map((h) => h.props.index), ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII']);
+  assert.deepEqual(byType(tree, 'AdminNumberedSectionHeader').map((h) => h.props.index), ['I', 'II', 'III', 'IV', 'V']);
   const inputs = [...byType(tree, 'TextInput'), ...byType(tree, 'ChoiceInput')].map((input) => input.props.label);
-  for (const label of ['DOSRI', 'Loan Cycle', 'Credit Strengths', 'Risk Acceptance Criteria (RAC)', 'Risk Classification', 'Credit Conditions', 'Account Officer Justification', 'Required Approval Authority']) {
+  for (const label of ['DOSRI', 'Loan Cycle', 'Credit Strengths', 'Risk Acceptance Criteria (RAC)', 'Risk Classification', 'Credit Conditions']) {
     assert.ok(inputs.includes(label), label);
   }
+  assert.ok(!inputs.includes('Account Officer Justification'));
+  assert.ok(!inputs.includes('Required Approval Authority'));
   byType(tree, 'TextInput').find((input) => input.props.label === 'Loan Cycle').props.onChange('3');
   byType(tree, 'ChoiceInput').find((input) => input.props.label === 'Risk Acceptance Criteria (RAC)').props.onChange('deviation');
   assert.deepEqual(plain(changes), [{ loanCycle: '3' }, { racCompliance: 'deviation' }]);
@@ -247,6 +273,20 @@ test('a decided report reads every entered value back, with no fields', () => {
   assert.equal(pairs['Required Approval Authority'], 'CRECOM Approval');
   assert.equal(pairs.Decision, 'Approved');
   assert.equal(pairs['Credit Strengths'], '—');
+  assert.deepEqual(byType(tree, 'AdminNumberedSectionHeader').map((h) => h.props.index), ['I', 'II', 'III', 'IV', 'V', 'VII']);
+});
+
+test('VI Account Officer Recommendation appears in the report once a justification exists', () => {
+  const { exports } = load('credit-approval-report-content.tsx');
+  const draft = { ...BLANK_DRAFT, aoJustification: 'Collateral covers twice the exposure', submittedAt: 's' };
+  const tree = exports.CreditApprovalReportContent({
+    source: SOURCE, report: { ...REPORT, negativeFindings: ['DSCR 0.86x is below 1.00x'] }, draft,
+    applicantId: 'maria', assignedOfficer: null, editable: false, onChange: () => {},
+  });
+  assert.deepEqual(byType(tree, 'AdminNumberedSectionHeader').map((h) => h.props.index), ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII']);
+  const pairs = Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs.filter(([, v]) => typeof v === 'string')));
+  assert.equal(pairs['Negative Findings'], 'DSCR 0.86x is below 1.00x');
+  assert.equal(pairs['Account Officer Justification'], 'Collateral covers twice the exposure');
 });
 
 test('Preview Credit Approval opens the preview dialog', () => {

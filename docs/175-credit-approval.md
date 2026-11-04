@@ -45,11 +45,25 @@ Scoring):
    Submitting freezes the report and locks the page ("awaiting the decision
    in Report Approvals"). The decision is **not** made on this page.
 
-Fill-in fields: DOSRI and Loan Cycle (under the header table); Credit
-Strengths, RAC, Product & Credit Policy, Regulatory / AML-KYC, Policy
-Deviation Reference, Risk Classification + basis (IV); Credit Conditions,
-Legal Documents, Other Pre-Release Conditions (V); Account Officer
-Justification (VI); Required Approval Authority (VII).
+Fill-in fields (I–V only): DOSRI and Loan Cycle (under the header table);
+Credit Strengths, RAC, Product & Credit Policy, Regulatory / AML-KYC,
+Policy Deviation Reference, Risk Classification + basis (IV); Credit
+Conditions, Legal Documents, Other Pre-Release Conditions (V). Sections
+**VI and VII are not on the form** — they only appear in the read-only
+report (preview, report page, Report Approvals):
+
+- **VI. Account Officer Recommendation** appears once the officer has
+  justified proceeding: Negative Findings + Account Officer Justification.
+- **VII. Final Credit Approval Facility**: Required Approval Authority,
+  Decision + Remarks, sign-off.
+
+**Submit for Review** holds Required Approval Authority (SMT / CRECOM /
+EXECOM). When the report has **negative findings** (a declined step, DSCR
+below 1.00x, delayed payment history, Elevated / High overall risk, or a
+PEP — `report.negativeFindings`) they are listed in the card, and Submit
+opens a dialog that requires the officer's justification; it is saved with
+the submission (`submitCreditApprovalDraft(..., justification)`). A clean
+report submits straight away with no justification.
 
 (History, 2026-11-05: the first build put inputs in loose cards; the
 second used a Manage modal and a "NEXUS Integrated Credit Approval Report"
@@ -128,9 +142,16 @@ four decisions. Context: `setCreditApproval`, `submitCreditApproval(snapshot)`,
   remarks, every other decision needs remarks.
 - Section II statuses: Complete / Declined (red) / In Progress / Not Started.
   A declined Credit Scoring scorecard never feeds the report.
-- Floating settings: **Fill with Sample Data** (officer inputs only, never
-  submits or decides; ignored while locked) / **Remove Sample Data** (resets
-  the whole report; asks first once submitted).
+- Floating settings: **Fill Sample — Positive Application** (green) /
+  **Fill Sample — Negative Application** (red) set `sampleProfile`: the
+  officer inputs are filled and `resolveCreditApprovalSource` swaps the
+  upstream figures for a complete sample (`buildSampleCreditApprovalSource`
+  — the applicant's own name, App No. and contact are kept). Positive: every
+  step Complete, DSCR 1.85x, Low risk, no negative findings. Negative:
+  declined Initial Checking and CI, DSCR 0.86x, major payment delays, High
+  risk. Samples never submit or decide (ignored while locked) and leave the
+  justification for Submit. **Remove Sample Data** resets the whole report
+  (asks first once submitted).
 - Nothing downstream (loan release) is gated on this decision yet.
 
 ## Pending from the business (not built)
