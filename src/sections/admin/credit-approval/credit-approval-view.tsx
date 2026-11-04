@@ -5,7 +5,6 @@ import { useMemo, useState } from 'react';
 import Box from '@mui/material/Box';
 import Alert from '@mui/material/Alert';
 import Stack from '@mui/material/Stack';
-import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
 import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
@@ -18,7 +17,6 @@ import {
   adminCardSx,
   adminTypographySx,
   AdminDecisionCard,
-  outlinedNavyButtonSx,
   AdminSegmentedControl,
   ADMIN_CARD_STACK_SPACING,
 } from 'src/components/admin-ui';
@@ -26,7 +24,6 @@ import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
 
 import { ApplicationReviewHeader } from '../application-review-header';
 import { ApplicationDetailsCard } from '../application-details-card';
-import { CreditApprovalModal } from './credit-approval-modal';
 import { DECISION_OPTIONS } from './credit-approval-options';
 import { isCreditApprovalLocked } from './credit-approval-state';
 import { buildCreditApprovalReport } from './credit-approval-report';
@@ -37,8 +34,8 @@ import type { CreditApprovalDecision } from './credit-approval-types';
 
 // Credit Approval process page (docs/175-credit-approval.md): the same
 // layout as the other process pages — Application Details, the NEXUS
-// Integrated Credit Approval Report in a card (officer parts via Manage),
-// then the decision.
+// Integrated Credit Approval Report in a card (officer parts filled in
+// place), then the decision.
 
 // Same fixed simulated approver the approval pages use — no real logins.
 const APPROVER_NAME = 'Jaime Reyes';
@@ -47,9 +44,14 @@ const fieldSx = { '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 
 
 export function CreditApprovalView() {
   const { signUpData, application } = useRegistration();
-  const { review, decideCreditApproval, reopenCreditApproval, fillCreditApprovalSample, clearCreditApprovalSample } =
-    useAdmin();
-  const [manageOpen, setManageOpen] = useState(false);
+  const {
+    review,
+    setCreditApproval,
+    decideCreditApproval,
+    reopenCreditApproval,
+    fillCreditApprovalSample,
+    clearCreditApprovalSample,
+  } = useAdmin();
   const [decision, setDecision] = useState<CreditApprovalDecision>('');
   const [remarks, setRemarks] = useState('');
   const draft = review.creditApproval;
@@ -107,31 +109,19 @@ export function CreditApprovalView() {
         <ApplicationDetailsCard collapsible officerNotesProcess="Credit Approval" />
 
         <Box sx={adminCardSx}>
-          <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} spacing={1.5} sx={{ mb: 2.5 }}>
-            <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography sx={adminTypographySx.cardTitle}>Credit Approval Report</Typography>
-              <Typography sx={adminTypographySx.denseSubtitle}>
-                Auto-populated from the application, the Call Report and the evaluation steps. Use Manage for the
-                officer&apos;s parts.
-              </Typography>
-            </Box>
-            <Button
-              onClick={() => setManageOpen(true)}
-              disabled={locked}
-              variant="outlined"
-              size="small"
-              startIcon={<Iconify icon="solar:pen-bold" width={15} />}
-              sx={{ ...outlinedNavyButtonSx, px: 1.5, alignSelf: { xs: 'flex-start', sm: 'center' } }}
-            >
-              Manage
-            </Button>
-          </Stack>
+          <Typography sx={adminTypographySx.cardTitle}>Credit Approval Report</Typography>
+          <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2.5 }}>
+            Filled in from the application, the Call Report and the evaluation steps. Complete the fields below —
+            changes save as you type.
+          </Typography>
           <CreditApprovalReportContent
             source={source}
             report={report}
             draft={draft}
             applicantId={encodeURIComponent(signUpData.email)}
             assignedOfficer={application.assignedOfficer}
+            editable={!locked}
+            onChange={setCreditApproval}
           />
         </Box>
 
@@ -179,7 +169,6 @@ export function CreditApprovalView() {
         />
       </Stack>
 
-      <CreditApprovalModal open={manageOpen} onClose={() => setManageOpen(false)} />
     </Container>
   );
 }

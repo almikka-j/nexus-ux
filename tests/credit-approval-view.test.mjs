@@ -70,7 +70,7 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true } =
     'src/layouts/admin/page-actions-context': { useRegisterPageActions: (list) => actions.push(...list) },
     '../application-review-header': { ApplicationReviewHeader: 'ApplicationReviewHeader' },
     '../application-details-card': { ApplicationDetailsCard: 'ApplicationDetailsCard' },
-    './credit-approval-modal': { CreditApprovalModal: 'CreditApprovalModal' },
+    './credit-approval-fields': { TextInput: 'TextInput', ChoiceInput: 'ChoiceInput', twoColumnSx: {} },
     './credit-approval-options': OPTIONS,
     './credit-approval-state': { isCreditApprovalLocked: (value) => value.decision !== '' },
     './credit-approval-report': { buildCreditApprovalReport: () => REPORT },
@@ -109,7 +109,7 @@ function renderView(options) {
   return { tree: exports.CreditApprovalView(), calls, actions };
 }
 
-test('page follows the process-page layout: details card, report card with Manage, then Decision', () => {
+test('page follows the process-page layout: details card, report card to fill in place, then Decision', () => {
   const { tree } = renderView();
   assert.equal(byType(tree, 'ApplicationReviewHeader')[0].props.reviewStep, 'creditApproval');
   const stack = byType(tree, 'Stack')[0];
@@ -121,25 +121,25 @@ test('page follows the process-page layout: details card, report card with Manag
   const content = byType(tree, 'CreditApprovalReportContent')[0];
   assert.equal(content.props.report.risks, '—');
   assert.equal(content.props.assignedOfficer, 'Ramon Cruz');
-  const manage = byType(tree, 'Button').find((button) => textOf(button) === 'Manage');
-  manage.props.onClick();
-  assert.equal(byType(tree, 'CreditApprovalModal').length, 1);
+  assert.equal(content.props.editable, true);
+  assert.equal(byType(tree, 'Button').length, 0);
+  assert.ok(!textOf(tree).includes('NEXUS INTEGRATED'));
 });
 
 test('Save Decision needs remarks for anything but Approved', () => {
-  const declined = byType(renderView({ states: [false, 'declined', ''] }).tree, 'AdminDecisionCard')[0];
+  const declined = byType(renderView({ states: ['declined', ''] }).tree, 'AdminDecisionCard')[0];
   assert.equal(declined.props.primary.disabled, true);
-  const approved = byType(renderView({ states: [false, 'approved', ''] }).tree, 'AdminDecisionCard')[0];
+  const approved = byType(renderView({ states: ['approved', ''] }).tree, 'AdminDecisionCard')[0];
   assert.equal(approved.props.primary.disabled, false);
-  const { tree, calls } = renderView({ states: [false, 'returned', 'Need ITR'] });
+  const { tree, calls } = renderView({ states: ['returned', 'Need ITR'] });
   byType(tree, 'AdminDecisionCard')[0].props.primary.onClick();
   assert.deepEqual(plain(calls)[0], ['decide', 'returned', 'Need ITR', 'Jaime Reyes', { source: SOURCE, report: REPORT }]);
 });
 
-test('a decided report disables Manage and offers Reopen', () => {
+test('a decided report turns the fields read-only and offers Reopen', () => {
   const draft = { ...BLANK_DRAFT, decision: 'declined', decisionRemarks: 'Weak DSCR', decidedBy: 'Jaime Reyes', decidedAt: '2026-11-05T00:00:00Z' };
   const { tree, calls } = renderView({ draft });
-  assert.equal(byType(tree, 'Button').find((button) => textOf(button) === 'Manage').props.disabled, true);
+  assert.equal(byType(tree, 'CreditApprovalReportContent')[0].props.editable, false);
   const card = byType(tree, 'AdminDecisionCard')[0];
   assert.equal(card.props.primary, undefined);
   assert.equal(card.props.resolved.message, 'Declined: Weak DSCR');
@@ -152,32 +152,40 @@ test('floating settings toggles sample data', () => {
   assert.equal(renderView({ draft: { ...BLANK_DRAFT, aoJustification: 'x' } }).actions[0].label, 'Remove Sample Data');
 });
 
-test('the report shows the PDF header and sections I–VII with entered values', () => {
+test('the open report has fill-in fields in place that save as you type', () => {
   const { exports } = load('credit-approval-report-content.tsx');
-  const draft = { ...BLANK_DRAFT, loanCycle: '2', dosri: 'no', racCompliance: 'deviation', approvalAuthority: 'crecom' };
-  const tree = exports.CreditApprovalReportContent({ source: SOURCE, report: REPORT, draft, applicantId: 'maria', assignedOfficer: null });
-  assert.ok(textOf(tree).includes('NEXUS INTEGRATED CREDIT APPROVAL REPORT'));
+  const changes = [];
+  const tree = exports.CreditApprovalReportContent({
+    source: SOURCE, report: REPORT, draft: BLANK_DRAFT, applicantId: 'maria', assignedOfficer: null,
+    editable: true, onChange: (data) => changes.push(data),
+  });
   assert.deepEqual(byType(tree, 'AdminNumberedSectionHeader').map((h) => h.props.index), ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII']);
+  const inputs = [...byType(tree, 'TextInput'), ...byType(tree, 'ChoiceInput')].map((input) => input.props.label);
+  for (const label of ['DOSRI', 'Loan Cycle', 'Credit Strengths', 'Risk Acceptance Criteria (RAC)', 'Risk Classification', 'Credit Conditions', 'Account Officer Justification', 'Required Approval Authority']) {
+    assert.ok(inputs.includes(label), label);
+  }
+  byType(tree, 'TextInput').find((input) => input.props.label === 'Loan Cycle').props.onChange('3');
+  byType(tree, 'ChoiceInput').find((input) => input.props.label === 'Risk Acceptance Criteria (RAC)').props.onChange('deviation');
+  assert.deepEqual(plain(changes), [{ loanCycle: '3' }, { racCompliance: 'deviation' }]);
+  const pairs = Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs.filter(([, v]) => typeof v === 'string')));
+  assert.equal(pairs['Mode of Payments'], 'Post Dated Check');
+  assert.equal(pairs['Credit Strengths'], undefined);
+});
+
+test('a decided report reads every entered value back, with no fields', () => {
+  const { exports } = load('credit-approval-report-content.tsx');
+  const draft = { ...BLANK_DRAFT, loanCycle: '2', dosri: 'no', racCompliance: 'deviation', approvalAuthority: 'crecom', decision: 'approved' };
+  const tree = exports.CreditApprovalReportContent({
+    source: SOURCE, report: REPORT, draft, applicantId: 'maria', assignedOfficer: null, editable: false, onChange: () => {},
+  });
+  assert.equal(byType(tree, 'TextInput').length + byType(tree, 'ChoiceInput').length, 0);
   const pairs = Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs.filter(([, v]) => typeof v === 'string')));
   assert.equal(pairs['Loan Cycle'], '2');
   assert.equal(pairs.DOSRI, 'No');
   assert.equal(pairs['Risk Acceptance Criteria (RAC)'], 'Deviation');
   assert.equal(pairs['Required Approval Authority'], 'CRECOM Approval');
+  assert.equal(pairs.Decision, 'Approved');
   assert.equal(pairs['Credit Strengths'], '—');
-  assert.equal(pairs['Mode of Payments'], 'Post Dated Check');
-  assert.equal(pairs.Decision, 'Pending');
-});
-
-test('Manage form saves each answer as you type and closes with Save and close', () => {
-  const { exports, calls } = load('credit-approval-modal.tsx');
-  let closed = 0;
-  const tree = exports.CreditApprovalModal({ open: true, onClose: () => { closed += 1; } });
-  assert.equal(byType(tree, 'DialogTitle')[0].props.sx.position, 'sticky');
-  byType(tree, 'TextField').find((input) => input.props.inputProps['aria-label'] === 'Loan Cycle').props.onChange({ target: { value: '3' } });
-  byType(tree, 'AdminSegmentedControl')[1].props.onChange('deviation');
-  assert.deepEqual(plain(calls), [['set', { loanCycle: '3' }], ['set', { racCompliance: 'deviation' }]]);
-  byType(tree, 'Button').find((button) => textOf(button) === 'Save and close').props.onClick();
-  assert.equal(closed, 1);
 });
 
 test('a decided report renders its frozen snapshot, not live figures', () => {

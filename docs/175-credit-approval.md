@@ -26,24 +26,30 @@ section.
 ## Page layout
 
 Same shape as the other process pages (Financial Evaluation, Credit
-Scoring) — revised 2026-11-05 after the first version put every input
-inline:
+Scoring):
 
 1. `ApplicationReviewHeader` (step label = the decision once made).
 2. `ApplicationDetailsCard` (collapsible, officer notes "Credit Approval").
-3. **Credit Approval Report** card (`adminCardSx`) with a **Manage**
-   button — the report itself, read-only, in the PDF's order
-   (`CreditApprovalReportContent`). Sections use
-   `AdminNumberedSectionHeader` (G21) and `FieldTable` / `FieldTableRow`.
+3. **Credit Approval Report** card (`adminCardSx`) — the report itself in
+   the PDF's order (`CreditApprovalReportContent`), no separate document
+   title. Sections use `AdminNumberedSectionHeader` (G21) and
+   `FieldTable` / `FieldTableRow`. While the report is open, the officer's
+   parts are **fill-in fields right inside each section** (form-field
+   pattern, `credit-approval-fields.tsx`; auto-saved). Once decided they
+   read back as table values.
 4. **Decision** (`AdminDecisionCard`): Approved · Approved with Conditions ·
    Returned / Deferred · Declined + remarks → **Save Decision**; decided →
    message + **Reopen**.
 
-**Manage** opens `CreditApprovalModal` — the Bank Loans modal shell
-(sticky header, "Auto-saved" footer, Save and close) with cards for
-Account Details (DOSRI, Loan Cycle), Credit Risk & Policy Review, Other
-Terms & Conditions, and AO Recommendation + Required Approval Authority.
-Manage is disabled while the report is decided.
+Fill-in fields: DOSRI and Loan Cycle (under the header table); Credit
+Strengths, RAC, Product & Credit Policy, Regulatory / AML-KYC, Policy
+Deviation Reference, Risk Classification + basis (IV); Credit Conditions,
+Legal Documents, Other Pre-Release Conditions (V); Account Officer
+Justification (VI); Required Approval Authority (VII).
+
+(History, 2026-11-05: the first build put inputs in loose cards; the
+second used a Manage modal and a "NEXUS Integrated Credit Approval Report"
+title block — both replaced by the in-place fields above.)
 
 | Report part | Content |
 |---|---|
