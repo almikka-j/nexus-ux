@@ -132,7 +132,8 @@ export function AdminDecisionCard({
   secondary?: AdminDecisionAction;
   /** Extra outlined-navy actions after the primary pair (e.g. Reload, Save All). */
   more?: AdminDecisionAction[];
-  resolved?: { tone: SemanticTone; message: ReactNode; icon?: string };
+  /** Decided state; `action` is one optional follow-up (e.g. Reopen). */
+  resolved?: { tone: SemanticTone; message: ReactNode; icon?: string; action?: AdminDecisionAction };
   notice?: ReactNode;
 }) {
   return (
@@ -150,7 +151,20 @@ export function AdminDecisionCard({
             width={20}
             sx={{ color: TONE_COLORS[resolved.tone].text, flexShrink: 0 }}
           />
-          <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#14172A' }}>{resolved.message}</Typography>
+          <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#14172A', flex: 1, minWidth: 0 }}>
+            {resolved.message}
+          </Typography>
+          {resolved.action && (
+            <Button
+              onClick={resolved.action.onClick}
+              disabled={resolved.action.disabled}
+              variant="outlined"
+              startIcon={resolved.action.icon ? <Iconify icon={resolved.action.icon} width={18} /> : undefined}
+              sx={{ ...outlinedNavyButtonSx, px: 2.5, flexShrink: 0 }}
+            >
+              {resolved.action.label}
+            </Button>
+          )}
         </Stack>
       ) : (
         (primary || secondary || more?.length) && (
@@ -377,16 +391,19 @@ export function AdminSegmentedControl<T extends string>({
   value,
   options,
   onChange,
+  disabled,
 }: {
   value: T;
   options: { value: T; label: string; count?: number }[];
   onChange: (value: T) => void;
+  disabled?: boolean;
 }) {
   return (
     <ToggleButtonGroup
       exclusive
       size="small"
       value={value}
+      disabled={disabled}
       onChange={(_event, next: T | null) => {
         if (next) onChange(next);
       }}

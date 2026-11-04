@@ -244,3 +244,24 @@ test('AdminNumberedSectionHeader is the pill report section header with an optio
   assert.equal(tree.props.sx.bgcolor, '#EEF1FE');
   assert.equal(textOf(AdminNumberedSectionHeader({ title: 'Header' })), 'Header');
 });
+
+test('AdminSegmentedControl can be disabled', () => {
+  const { AdminSegmentedControl } = loadCards();
+  const options = [{ value: 'a', label: 'A' }];
+  assert.equal(AdminSegmentedControl({ value: 'a', options, onChange: () => {}, disabled: true }).props.disabled, true);
+  assert.equal(AdminSegmentedControl({ value: 'a', options, onChange: () => {} }).props.disabled, undefined);
+});
+
+test('AdminDecisionCard resolved state can carry one follow-up action', () => {
+  const { AdminDecisionCard } = loadCards();
+  let reopened = 0;
+  const tree = AdminDecisionCard({
+    title: 'Decision',
+    subtitle: 'x',
+    resolved: { tone: 'success', message: 'Approved', action: { label: 'Reopen', onClick: () => { reopened += 1; } } },
+  });
+  const button = findAll(tree, (node) => node.type === 'Button' && textOf(node) === 'Reopen')[0];
+  assert.equal(button.props.sx.marker, 'outlined-navy');
+  button.props.onClick();
+  assert.equal(reopened, 1);
+});
