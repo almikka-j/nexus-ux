@@ -647,6 +647,10 @@ queue, not chained off Appraisal's Passed/Failed outcome above)
   └─ Disapprove → /admin/applications/[id]/reconsideration
 ```
 
+Application → Credit Approval (`?step=creditApproval`) →
+`/admin/applications/[id]/credit-approval` — the NEXUS Integrated Credit
+Approval Report, decided on the page itself (see `docs/175-credit-approval.md`).
+
 **The Application List is no longer its own page.** `/admin/applications` (bare)
 doesn't exist — the list now lives at `/admin/credit-checking`, since Initial Credit
 Checking is step 1 and every application starts there. `paths.admin.applications`
@@ -1775,3 +1779,4 @@ stale silently.
 | Sample admin application data (read-only x4)  | `src/sections/admin/sample-applications.ts` |
 | Theme colors / fonts                         | `src/theme/core/colors.json`, `src/theme/core/typography.ts` |
 | Sidebar nav items (borrower / admin)         | `src/layouts/borrower/config-nav-borrower.tsx`, `src/layouts/admin/config-nav-admin.tsx` |
+| Credit Approval report (sections I–VII)      | `src/sections/admin/credit-approval/` (`docs/175-credit-approval.md`) |

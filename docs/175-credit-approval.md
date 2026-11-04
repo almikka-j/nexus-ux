@@ -1,0 +1,73 @@
+# Credit Approval (Application → Credit Approval)
+
+> **Maintenance rule:** update this file whenever anything under
+> `src/sections/admin/credit-approval/` or the `creditApproval` review step
+> changes. Companion to `docs/080-account-solicitation-call-report.md` (the
+> Call Report — our KYC report — supplies the KYC fields),
+> `docs/superpowers/specs/2026-10-27-credit-scoring-design.md` (the submitted
+> scorecard supplies score, risk, LTV and pricing), and
+> `docs/225-admin-design-system.md` (G21 and the shared cards used here).
+> Plan: `docs/superpowers/plans/2026-11-05-credit-approval.md`.
+
+## What this is
+
+The **NEXUS Integrated Credit Approval Report** (source: the user-supplied
+"NEXUS CREDIT APPROVAL REPORTS Vr 1" PDF), the last step in the Application
+section.
+
+- **Nav:** Application → **Credit Approval**, after Credit Scoring.
+- **List:** the shared `ApplicationListView` at
+  `paths.admin.applicationsByStep('creditApproval')`. The live application is
+  always the top row; like the other later steps there are no sample rows.
+- **Page:** `paths.admin.creditApproval(id)` →
+  `/admin/applications/[id]/credit-approval` (`CreditApprovalView`,
+  `Container lg`, `ApplicationReviewHeader` with `reviewStep="creditApproval"`).
+
+## Page layout
+
+All cards use `adminCardSx`; sections use `AdminNumberedSectionHeader`
+(G21) and `FieldTable` / `FieldTableRow` (the report standard).
+
+| Card | Content |
+|---|---|
+| Report header | Fact chips: Application No., Loan Product, Sub-Loan Facility, Facility Type, Date. Table: Account Name, Contact No., Address, Nature of Work, PEP, Loan Cycle. Inputs: DOSRI (Yes/No), Loan Cycle |
+| I. Credit Facility Summary | Loan Purpose, Loan Type, Final Recommended Amount, Interest Rate, Loan Term, Mode of Payments (`Post Dated Check`, fixed) |
+| II. Consolidated Credit Assessment | One row per step (Initial Checking → Credit Scoring): status badge (Complete / In Progress / Not Started), summary, **Open** link to that step's page, and what the step covers |
+| III. Key Credit Indicators | DSCR, Appraised Collateral Value, Total Secured Exposure / LTV, Payment History, Overall Credit Risk — each with its policy note |
+| IV. Credit Risk & Policy Review | Loan Amount / Interest Rate / Term chips; Risks + Mitigants (auto); Credit Strengths; RAC, Product & Credit Policy, Regulatory / AML-KYC (Compliant · Deviation · Pending Verification); Policy Deviation Reference; Risk Classification (Standard · Elevated · High Risk – Endorsable · Unacceptable) + basis |
+| V. Other Terms & Conditions | Credit Conditions, Legal Documents, Other Pre-Release Conditions; notice that per-product standards are pending from Credit Policy |
+| VI. Account Officer Recommendation | Justification |
+| VII. Final Credit Approval Facility | Required Approval Authority (SMT / CRECOM / EXECOM, manual); sign-off: Recommended by (assigned officer) · Reviewed by (AMD Head) · Endorsed by (Credit Head = the decider) |
+| Decision | `AdminDecisionCard`: Approved · Approved with Conditions · Returned / Deferred · Declined + remarks → **Save Decision** |
+
+## Where the values come from
+
+`collectCreditApprovalSource()` (`credit-approval-source.ts`) gathers plain
+values; the pure `buildCreditApprovalReport()` (`credit-approval-report.ts`)
+formats them and shows `—` for anything missing.
+
+- **Application:** name, contact, address, loan type, requested amount, term, purpose / employment fallback.
+- **Call Report (KYC):** PEP (`amlIsPep`), sub-loan facility (`loanFacilityChangedTo`), facility type (`proposedFacilityProduct`), purpose, repayment source, proposed amount / rate / term, payment history (`amlPaymentHistory`), risk drivers, key condition.
+- **Financial Evaluation:** DSCR (`computeDscr(...).asOf.pct100`) and how many of the 3 financial reports are approved.
+- **Credit Scoring:** only the submitted scorecard — risk-based pricing (preferred interest rate), appraised collateral value, aggregate exposure + LTV, residual risk, key conditions / mitigants, score summary.
+- **Status rows:** Initial Checking decision + bureau result; Call Report approval; CI decision + recommendation; Appraisal head approval; financial report approvals; Credit Scoring approval.
+
+## State
+
+`review.creditApproval: CreditApprovalDraft` holds only the officer inputs
+and the decision (`decision`, `decisionRemarks`, `decidedAt`, `decidedBy`).
+Context: `setCreditApproval`, `decideCreditApproval(decision, remarks, by)`,
+`reopenCreditApproval`, `fillCreditApprovalSample`, `clearCreditApprovalSample`.
+
+- Approved can be saved without remarks; every other decision needs remarks.
+- A decided report is **locked** (`isCreditApprovalLocked`); **Reopen** clears the decision only.
+- Floating settings: **Fill with Sample Data** (officer inputs only, never a decision) / **Remove Sample Data** (resets the whole report, a decided one included).
+- The decider is the simulated approver "Jaime Reyes" (no real logins).
+- Nothing downstream (loan release) is gated on this decision yet.
+
+## Pending from the business (not built)
+
+- The official approval matrix that would make Required Approval Authority system-determined.
+- "Standards requirements for each Loan Product".
+- Mapping of the PDF's Loan Product / Sub-Loan Facility / Facility Type lists to the system's facility types (the page shows the system's existing values).
+- DOSRI and Loan Cycle have no upstream source and are entered here.
