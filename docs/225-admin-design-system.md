@@ -598,10 +598,10 @@ these instead of re-typing the pattern.
   ("Bank Loan / PGFC Loan Balance"). Not used on a screen since the Bank
   Loans form dropped its tabs (2026-11-04); the CI Report type toggle and
   Risk Overlay still style their own and are the candidates to adopt it.
-- **`AdminFormGroupLabel({ index, title, hint? })`** *(G19, 2026-10-28)*:
-  a numbered circle (info tint), an uppercase 11.5/800 title and a muted
-  "— hint", above one group of form fields or read-only values (Bank
-  Loans: 1 Loan, 2 Terms, 3 Balances, 4 Payments).
+- **`AdminFormGroupLabel({ index?, title, hint? })`** *(G19, 2026-10-28)*:
+  an optional numbered circle (info tint), an uppercase 11.5/800 title and
+  a muted "— hint", above one group of form fields or read-only values.
+  Bank Loans uses it without numbers (Loan, Terms, Balances, Payments).
 
 - **`AdminEntryCard({ label, title?, onRemove?, children })`** and
   **`AdminAddEntryButton({ label, onClick })`** *(G20, 2026-11-04)*: the

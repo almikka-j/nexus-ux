@@ -231,3 +231,8 @@ test('AdminAddEntryButton is the outlined add button under a list of entries', (
   assert.equal(tree.props.sx.marker, 'outlined-navy');
   assert.equal(tree.props.sx.alignSelf, 'flex-start');
 });
+
+test('AdminFormGroupLabel without an index shows no number', () => {
+  const { AdminFormGroupLabel } = loadCards();
+  assert.equal(textOf(AdminFormGroupLabel({ title: 'Loan', hint: 'who & what' })), 'Loan— who & what');
+});

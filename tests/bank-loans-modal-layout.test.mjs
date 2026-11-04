@@ -148,9 +148,10 @@ test('each section ends with its Add button; Remove deletes that entry', () => {
   assert.deepEqual(plain(calls), [['add', 'pgfc'], ['remove', 'pgfc', 'p1']]);
 });
 
-test('every entry shows four numbered groups as inputs that save as you type', () => {
+test('every entry shows four unnumbered groups as inputs that save as you type', () => {
   const { tree, calls } = render();
   const first = byType(tree, 'AdminEntryCard')[0];
+  assert.ok(byType(tree, 'AdminFormGroupLabel').every((label) => label.props.index === undefined));
   assert.deepEqual(byType(first, 'AdminFormGroupLabel').map((label) => [label.props.title, label.props.hint]), [
     ['Loan', 'who & what'],
     ['Terms', 'cost & conditions'],

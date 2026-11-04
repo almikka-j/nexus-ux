@@ -429,26 +429,28 @@ export function AdminSegmentedControl<T extends string>({
   );
 }
 
-/** "① LOAN — who & what": the numbered label above one group of form fields (G19). */
-export function AdminFormGroupLabel({ index, title, hint }: { index: number; title: string; hint?: string }) {
+/** "① LOAN — who & what": the label above one group of form fields; the number is optional (G19). */
+export function AdminFormGroupLabel({ index, title, hint }: { index?: number; title: string; hint?: string }) {
   return (
     <Stack direction="row" alignItems="center" spacing={1}>
-      <Box
-        sx={{
-          width: 20,
-          height: 20,
-          flexShrink: 0,
-          borderRadius: '50%',
-          display: 'grid',
-          placeItems: 'center',
-          fontSize: 11,
-          fontWeight: 800,
-          color: TONE_COLORS.info.text,
-          bgcolor: TONE_COLORS.info.bg,
-        }}
-      >
-        {index}
-      </Box>
+      {index !== undefined && (
+        <Box
+          sx={{
+            width: 20,
+            height: 20,
+            flexShrink: 0,
+            borderRadius: '50%',
+            display: 'grid',
+            placeItems: 'center',
+            fontSize: 11,
+            fontWeight: 800,
+            color: TONE_COLORS.info.text,
+            bgcolor: TONE_COLORS.info.bg,
+          }}
+        >
+          {index}
+        </Box>
+      )}
       <Typography
         sx={{ fontSize: 11.5, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#3B4256' }}
       >

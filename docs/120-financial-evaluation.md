@@ -286,7 +286,8 @@ with a sticky title (G17) and, in the body:
   list — the same repeatable-entry pattern as Negative Credit Report
   entries. Each entry card has a "Bank Loan N" / "PGFC Loan N" badge,
   "Institution — Facility" once filled, and **Remove**; its fields are
-  always editable in four numbered groups (`AdminFormGroupLabel`):
+  always editable in four groups (`AdminFormGroupLabel`, unnumbered
+  since 2026-11-04):
   1. **Loan** — Bank / Financial Institution, Facility, Date Granted, Expiry
   2. **Terms** — Term (months), Interest Rate (%), Security, Payment Handling
   3. **Balances** — Approved Amount, Prev. Year Amount, Outstanding,

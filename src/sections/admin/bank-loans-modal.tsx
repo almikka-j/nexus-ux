@@ -209,14 +209,14 @@ function LoanEntry({
       onRemove={onRemove}
     >
       <Stack spacing={2}>
-        {LOAN_GROUPS.map((group, groupIndex) => (
+        {LOAN_GROUPS.map((group) => (
           <Stack key={group.title} spacing={1.25}>
-            <AdminFormGroupLabel index={groupIndex + 1} title={group.title} hint={group.hint} />
+            <AdminFormGroupLabel title={group.title} hint={group.hint} />
             <Box sx={gridSx(group.fields.length > 4 ? 3 : 4)}>{group.fields.map(input)}</Box>
           </Stack>
         ))}
         <Stack spacing={1.25}>
-          <AdminFormGroupLabel index={4} title="Payments" hint="principal + interest pairs" />
+          <AdminFormGroupLabel title="Payments" hint="principal + interest pairs" />
           <Box sx={gridSx(3)}>
             {PAYMENT_PAIRS.map((pair) => (
               <Box key={pair.label} sx={insetSx}>
@@ -362,7 +362,7 @@ export function BankLoansModal({ open, onClose }: { open: boolean; onClose: () =
           <SectionCard title="PGFC Proposed Loan" subtitle="Feeds the DSCR projection.">
             <Stack spacing={2}>
               <Stack spacing={1.25}>
-                <AdminFormGroupLabel index={1} title="Loan" />
+                <AdminFormGroupLabel title="Loan" />
                 <Box sx={gridSx(2)}>
                   <InputField
                     label="Projection Amount"
@@ -379,7 +379,7 @@ export function BankLoansModal({ open, onClose }: { open: boolean; onClose: () =
                 </Box>
               </Stack>
               <Stack spacing={1.25}>
-                <AdminFormGroupLabel index={2} title="Payments" />
+                <AdminFormGroupLabel title="Payments" />
                 <Box sx={insetSx}>
                   <Typography sx={{ ...adminTypographySx.tableHeader, mb: 1 }}>Projected (Dec)</Typography>
                   <Box sx={pairGridSx}>
