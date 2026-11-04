@@ -1,0 +1,83 @@
+import type { CreditScoringReportSnapshot } from '../credit-scoring/credit-scoring-types';
+
+// NEXUS Integrated Credit Approval Report (docs/175-credit-approval.md).
+// The draft holds only what the officer/approver enters; every
+// auto-populated value is derived live from the earlier steps.
+
+export type ComplianceStatus = '' | 'compliant' | 'deviation' | 'pending-verification';
+export type RiskClassification = '' | 'standard' | 'elevated' | 'high-endorsable' | 'unacceptable';
+export type ApprovalAuthority = '' | 'smt' | 'crecom' | 'execom';
+export type CreditApprovalDecision = '' | 'approved' | 'approved-with-conditions' | 'returned' | 'declined';
+
+export type CreditApprovalDraft = {
+  dosri: '' | 'yes' | 'no';
+  loanCycle: string;
+  creditStrengths: string;
+  racCompliance: ComplianceStatus;
+  productPolicyCompliance: ComplianceStatus;
+  regulatoryCompliance: ComplianceStatus;
+  policyDeviationReference: string;
+  riskClassification: RiskClassification;
+  classificationBasis: string;
+  creditConditions: string;
+  legalDocuments: string;
+  otherPreReleaseConditions: string;
+  aoJustification: string;
+  approvalAuthority: ApprovalAuthority;
+  decision: CreditApprovalDecision;
+  decisionRemarks: string;
+  decidedAt: string | null;
+  decidedBy: string | null;
+};
+
+export type CreditApprovalStepKey =
+  | 'initialChecking'
+  | 'callReport'
+  | 'creditInvestigation'
+  | 'appraisal'
+  | 'financialEvaluation'
+  | 'creditScoring';
+
+export type CreditApprovalStepStatus = 'complete' | 'in-progress' | 'not-started';
+
+// Plain values the view collects from the application and earlier steps.
+export type CreditApprovalSource = {
+  applicationNo: string;
+  date: string;
+  accountName: string;
+  address: string;
+  contactNo: string;
+  natureOfWork: string;
+  loanProduct: string;
+  subLoanFacility: string;
+  facilityType: string;
+  pep: string;
+  loanType: string;
+  loanPurpose: string;
+  repaymentSource: string;
+  requestedAmount: number | null;
+  proposedAmount: number | null;
+  interestRate: string;
+  loanTermMonths: number | null;
+  steps: Record<CreditApprovalStepKey, { status: CreditApprovalStepStatus; summary: string }>;
+  dscr: number | null;
+  creditScoring: CreditScoringReportSnapshot | null;
+  paymentHistory: string;
+  riskDrivers: string[];
+  keyCondition: string;
+};
+
+export type CreditApprovalReport = {
+  facilitySummary: [string, string][];
+  assessment: {
+    key: CreditApprovalStepKey;
+    source: string;
+    covers: string;
+    status: CreditApprovalStepStatus;
+    summary: string;
+  }[];
+  indicators: { label: string; result: string; policy: string }[];
+  recommendation: { loanAmount: string; interestRate: string; term: string };
+  risks: string;
+  mitigants: string;
+};

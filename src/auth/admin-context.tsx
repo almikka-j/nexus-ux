@@ -47,6 +47,18 @@ import type {
   CreditScoringRedFlagAnswer,
   CreditScoringReportSnapshot,
 } from 'src/sections/admin/credit-scoring/credit-scoring-types';
+import {
+  createInitialCreditApproval,
+  hydrateCreditApproval,
+  isCreditApprovalLocked,
+  decideCreditApprovalDraft,
+  reopenCreditApprovalDraft,
+} from 'src/sections/admin/credit-approval/credit-approval-state';
+import { buildSampleCreditApproval } from 'src/sections/admin/credit-approval/sample-credit-approval';
+import type {
+  CreditApprovalDraft,
+  CreditApprovalDecision,
+} from 'src/sections/admin/credit-approval/credit-approval-types';
 
 // ----------------------------------------------------------------------
 
@@ -1983,6 +1995,8 @@ export type ApplicationReview = {
   financialHighlightsRemarks: string; // Tiptap HTML
   additionalFinancialFiles: AdditionalFinancialFile[];
   creditScoring: CreditScoringDraft;
+  // Officer inputs + final decision of the Credit Approval report.
+  creditApproval: CreditApprovalDraft;
   // Per-report approvals for Financial Statement / Financial Highlights /
   // Cash Flow Statement (Request → Report Approvals) — see
   // src/sections/admin/financial-report-approvals.ts.
@@ -2141,6 +2155,12 @@ type AdminContextValue = AdminState & {
   // Report Approvals decision on the submitted scorecard.
   approveCreditScoring: (approverName: string) => void;
   declineCreditScoring: (reason: string) => void;
+  // Credit Approval — inputs lock once a decision is saved; Reopen clears it.
+  setCreditApproval: (data: Partial<CreditApprovalDraft>) => void;
+  decideCreditApproval: (decision: CreditApprovalDecision, remarks: string, decidedBy: string) => void;
+  reopenCreditApproval: () => void;
+  fillCreditApprovalSample: () => void;
+  clearCreditApprovalSample: () => void;
   createAppraisalReportBundle: (
     tctGroupIds: string[],
     appraiserType: AppraiserType,
@@ -3546,6 +3566,7 @@ function createInitialReview(): ApplicationReview {
     financialHighlightsRemarks: '',
     additionalFinancialFiles: [],
     creditScoring: createInitialCreditScoring(),
+    creditApproval: createInitialCreditApproval(),
     financialReportApprovals: createInitialFinancialReportApprovals(),
     stepTimestamps: {},
   };
@@ -3831,6 +3852,7 @@ function readStoredState(): AdminState {
             }))
           : [],
         creditScoring: hydrateCreditScoring(storedReview.creditScoring),
+        creditApproval: hydrateCreditApproval(storedReview.creditApproval),
         financialReportApprovals: hydrateFinancialReportApprovals(
           (storedReview as { financialReportApprovals?: unknown }).financialReportApprovals
         ),
@@ -4657,6 +4679,39 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             creditScoring: declineCreditScoringDraft(prev.review.creditScoring, reason, new Date().toISOString()),
           },
         })),
+      setCreditApproval: (data) =>
+        setState((prev) =>
+          isCreditApprovalLocked(prev.review.creditApproval)
+            ? prev
+            : { ...prev, review: { ...prev.review, creditApproval: { ...prev.review.creditApproval, ...data } } }
+        ),
+      decideCreditApproval: (decision, remarks, decidedBy) =>
+        setState((prev) => ({
+          ...prev,
+          review: {
+            ...prev.review,
+            creditApproval: decideCreditApprovalDraft(
+              prev.review.creditApproval,
+              decision,
+              remarks,
+              decidedBy,
+              new Date().toISOString()
+            ),
+          },
+        })),
+      reopenCreditApproval: () =>
+        setState((prev) => ({
+          ...prev,
+          review: { ...prev.review, creditApproval: reopenCreditApprovalDraft(prev.review.creditApproval) },
+        })),
+      fillCreditApprovalSample: () =>
+        setState((prev) => ({
+          ...prev,
+          review: { ...prev.review, creditApproval: buildSampleCreditApproval(prev.review.creditApproval) },
+        })),
+      // Resets the whole report, a decided one included.
+      clearCreditApprovalSample: () =>
+        setState((prev) => ({ ...prev, review: { ...prev.review, creditApproval: createInitialCreditApproval() } })),
       createAppraisalReportBundle: (tctGroupIds, appraiserType, appraiserName, targetCompletionDate, fee) =>
         setState((prev) => {
           const bundle = createAppraisalReportBundle(
