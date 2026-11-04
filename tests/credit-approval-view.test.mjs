@@ -36,7 +36,7 @@ const OPTIONS = {
   optionLabel: (options, value) => options.find((option) => option.value === value)?.label ?? '—',
 };
 
-function load(file, { draft = BLANK_DRAFT, states = [] } = {}) {
+function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true } = {}) {
   const calls = [];
   const record = (name) => (...args) => calls.push([name, ...args]);
   const queue = [...states];
@@ -83,6 +83,7 @@ function load(file, { draft = BLANK_DRAFT, states = [] } = {}) {
     ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText,
     {
       exports,
+      window: { confirm },
       require(name) {
         if (name.startsWith('@mui/material/')) return { default: name.split('/').at(-1) };
         assert.ok(name in modules, `Unexpected import: ${name}`);
@@ -132,7 +133,7 @@ test('Save Decision needs remarks for anything but Approved', () => {
   assert.equal(approved.props.primary.disabled, false);
   const { tree, calls } = renderView({ states: [false, 'returned', 'Need ITR'] });
   byType(tree, 'AdminDecisionCard')[0].props.primary.onClick();
-  assert.deepEqual(plain(calls)[0], ['decide', 'returned', 'Need ITR', 'Jaime Reyes']);
+  assert.deepEqual(plain(calls)[0], ['decide', 'returned', 'Need ITR', 'Jaime Reyes', { source: SOURCE, report: REPORT }]);
 });
 
 test('a decided report disables Manage and offers Reopen', () => {
@@ -177,4 +178,24 @@ test('Manage form saves each answer as you type and closes with Save and close',
   assert.deepEqual(plain(calls), [['set', { loanCycle: '3' }], ['set', { racCompliance: 'deviation' }]]);
   byType(tree, 'Button').find((button) => textOf(button) === 'Save and close').props.onClick();
   assert.equal(closed, 1);
+});
+
+test('a decided report renders its frozen snapshot, not live figures', () => {
+  const frozen = { source: { ...SOURCE, applicationNo: 'FROZEN' }, report: { ...REPORT, risks: 'Frozen risks' } };
+  const draft = { ...BLANK_DRAFT, decision: 'approved', decidedBy: 'Jaime Reyes', decidedAt: 't', decidedSnapshot: frozen };
+  const content = byType(renderView({ draft }).tree, 'CreditApprovalReportContent')[0];
+  assert.equal(content.props.source.applicationNo, 'FROZEN');
+  assert.equal(content.props.report.risks, 'Frozen risks');
+});
+
+test('Remove Sample Data on a decided report asks first', () => {
+  const draft = { ...BLANK_DRAFT, decision: 'approved', decidedBy: 'Jaime Reyes', decidedAt: 't' };
+  const declined = load('credit-approval-view.tsx', { draft, confirm: () => false });
+  declined.exports.CreditApprovalView();
+  declined.actions[0].onClick();
+  assert.deepEqual(plain(declined.calls), []);
+  const accepted = load('credit-approval-view.tsx', { draft, confirm: () => true });
+  accepted.exports.CreditApprovalView();
+  accepted.actions[0].onClick();
+  assert.deepEqual(plain(accepted.calls), [['clear']]);
 });

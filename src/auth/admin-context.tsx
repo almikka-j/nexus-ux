@@ -58,6 +58,7 @@ import { buildSampleCreditApproval } from 'src/sections/admin/credit-approval/sa
 import type {
   CreditApprovalDraft,
   CreditApprovalDecision,
+  CreditApprovalSnapshot,
 } from 'src/sections/admin/credit-approval/credit-approval-types';
 
 // ----------------------------------------------------------------------
@@ -2157,7 +2158,12 @@ type AdminContextValue = AdminState & {
   declineCreditScoring: (reason: string) => void;
   // Credit Approval — inputs lock once a decision is saved; Reopen clears it.
   setCreditApproval: (data: Partial<CreditApprovalDraft>) => void;
-  decideCreditApproval: (decision: CreditApprovalDecision, remarks: string, decidedBy: string) => void;
+  decideCreditApproval: (
+    decision: CreditApprovalDecision,
+    remarks: string,
+    decidedBy: string,
+    snapshot: CreditApprovalSnapshot
+  ) => void;
   reopenCreditApproval: () => void;
   fillCreditApprovalSample: () => void;
   clearCreditApprovalSample: () => void;
@@ -4685,7 +4691,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             ? prev
             : { ...prev, review: { ...prev.review, creditApproval: { ...prev.review.creditApproval, ...data } } }
         ),
-      decideCreditApproval: (decision, remarks, decidedBy) =>
+      decideCreditApproval: (decision, remarks, decidedBy, snapshot) =>
         setState((prev) => ({
           ...prev,
           review: {
@@ -4695,7 +4701,8 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
               decision,
               remarks,
               decidedBy,
-              new Date().toISOString()
+              new Date().toISOString(),
+              snapshot
             ),
           },
         })),

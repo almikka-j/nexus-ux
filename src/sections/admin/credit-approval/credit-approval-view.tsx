@@ -56,6 +56,12 @@ export function CreditApprovalView() {
   const locked = isCreditApprovalLocked(draft);
   const sampleFilled = draft.aoJustification !== '';
 
+  // Removing a decided report erases the decision too, so it asks first.
+  const removeSample = () => {
+    if (locked && !window.confirm('Remove the sample data? This also erases the saved decision.')) return;
+    clearCreditApprovalSample();
+  };
+
   // Always in floating settings; Remove also clears a decided report.
   useRegisterPageActions(
     useMemo(
@@ -64,22 +70,25 @@ export function CreditApprovalView() {
           key: 'credit-approval-sample',
           label: sampleFilled || locked ? 'Remove Sample Data' : 'Fill with Sample Data',
           icon: 'solar:magic-stick-3-bold-duotone',
-          onClick: sampleFilled || locked ? clearCreditApprovalSample : fillCreditApprovalSample,
+          onClick: sampleFilled || locked ? removeSample : fillCreditApprovalSample,
         },
       ],
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       [clearCreditApprovalSample, fillCreditApprovalSample, locked, sampleFilled]
     )
   );
 
   if (!signUpData) return null;
 
-  const source = collectCreditApprovalSource(signUpData, application, review);
-  const report = buildCreditApprovalReport(source);
+  // Live while open; frozen at the moment of decision once decided.
+  const liveSource = collectCreditApprovalSource(signUpData, application, review);
+  const live = { source: liveSource, report: buildCreditApprovalReport(liveSource) };
+  const { source, report } = locked && draft.decidedSnapshot ? draft.decidedSnapshot : live;
   const decisionLabel = DECISION_OPTIONS.find((option) => option.value === draft.decision)?.label;
   const needsRemarks = decision !== '' && decision !== 'approved';
 
   const saveDecision = () => {
-    decideCreditApproval(decision, remarks, APPROVER_NAME);
+    decideCreditApproval(decision, remarks, APPROVER_NAME, live);
     setDecision('');
     setRemarks('');
   };

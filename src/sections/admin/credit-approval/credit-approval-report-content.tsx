@@ -37,8 +37,9 @@ import type {
 // The NEXUS Integrated Credit Approval Report as a read-only document, in
 // the PDF's order: header, then sections I–VII and the sign-off.
 
-const STEP_STATUS: Record<CreditApprovalStepStatus, { tone: 'success' | 'info' | 'neutral'; label: string }> = {
+const STEP_STATUS: Record<CreditApprovalStepStatus, { tone: 'success' | 'error' | 'info' | 'neutral'; label: string }> = {
   complete: { tone: 'success', label: 'Complete' },
+  declined: { tone: 'error', label: 'Declined' },
   'in-progress': { tone: 'info', label: 'In Progress' },
   'not-started': { tone: 'neutral', label: 'Not Started' },
 };

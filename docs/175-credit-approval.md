@@ -63,7 +63,7 @@ values; the pure `buildCreditApprovalReport()` (`credit-approval-report.ts`)
 formats them and shows `—` for anything missing.
 
 - **Application:** name, contact, address, loan type, requested amount, term, purpose / employment fallback.
-- **Call Report (KYC):** PEP (`amlIsPep`), sub-loan facility (`loanFacilityChangedTo`), facility type (`proposedFacilityProduct`), purpose, repayment source, proposed amount / rate / term, payment history (`amlPaymentHistory`), risk drivers, key condition.
+- **Call Report (KYC):** PEP (`amlIsPep`), sub-loan facility (`loanFacilityChangedTo`), facility type (`proposedFacilityProduct`, shown by its option label), purpose, repayment source, proposed amount / rate / term, payment history (`amlPaymentHistory`), risk drivers, key condition.
 - **Financial Evaluation:** DSCR (`computeDscr(...).asOf.pct100`) and how many of the 3 financial reports are approved.
 - **Credit Scoring:** only the submitted scorecard — risk-based pricing (preferred interest rate), appraised collateral value, aggregate exposure + LTV, residual risk, key conditions / mitigants, score summary.
 - **Status rows:** Initial Checking decision + bureau result; Call Report approval; CI decision + recommendation; Appraisal head approval; financial report approvals; Credit Scoring approval.
@@ -76,8 +76,10 @@ Context: `setCreditApproval`, `decideCreditApproval(decision, remarks, by)`,
 `reopenCreditApproval`, `fillCreditApprovalSample`, `clearCreditApprovalSample`.
 
 - Approved can be saved without remarks; every other decision needs remarks.
-- A decided report is **locked** (`isCreditApprovalLocked`); **Reopen** clears the decision only.
-- Floating settings: **Fill with Sample Data** (officer inputs only, never a decision) / **Remove Sample Data** (resets the whole report, a decided one included).
+- A decided report is **locked** (`isCreditApprovalLocked`) and shows `decidedSnapshot` — the source + report frozen at Save Decision — so later upstream edits don't change a decided record. **Reopen** clears the decision and the snapshot only.
+- Section II statuses: Complete / Declined (rejected or declined step, red) / In Progress / Not Started.
+- A **declined** Credit Scoring scorecard never feeds the report (only For Approval or Approved scorecards do); its row reads Declined.
+- Floating settings: **Fill with Sample Data** (officer inputs only, never a decision) / **Remove Sample Data** (resets the whole report; on a decided report it asks for confirmation first).
 - The decider is the simulated approver "Jaime Reyes" (no real logins).
 - Nothing downstream (loan release) is gated on this decision yet.
 

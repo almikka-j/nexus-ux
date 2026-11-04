@@ -1,4 +1,4 @@
-import type { CreditApprovalDecision, CreditApprovalDraft } from './credit-approval-types';
+import type { CreditApprovalDraft, CreditApprovalDecision, CreditApprovalSnapshot } from './credit-approval-types';
 
 export function createInitialCreditApproval(): CreditApprovalDraft {
   return {
@@ -20,6 +20,7 @@ export function createInitialCreditApproval(): CreditApprovalDraft {
     decisionRemarks: '',
     decidedAt: null,
     decidedBy: null,
+    decidedSnapshot: null,
   };
 }
 
@@ -37,13 +38,14 @@ export function decideCreditApprovalDraft(
   decision: CreditApprovalDecision,
   remarks: string,
   decidedBy: string,
-  decidedAt: string
+  decidedAt: string,
+  snapshot: CreditApprovalSnapshot
 ): CreditApprovalDraft {
   const trimmed = remarks.trim();
   if (!decision || (decision !== 'approved' && !trimmed)) return draft;
-  return { ...draft, decision, decisionRemarks: trimmed, decidedBy, decidedAt };
+  return { ...draft, decision, decisionRemarks: trimmed, decidedBy, decidedAt, decidedSnapshot: snapshot };
 }
 
 export function reopenCreditApprovalDraft(draft: CreditApprovalDraft): CreditApprovalDraft {
-  return { ...draft, decision: '', decisionRemarks: '', decidedAt: null, decidedBy: null };
+  return { ...draft, decision: '', decisionRemarks: '', decidedAt: null, decidedBy: null, decidedSnapshot: null };
 }

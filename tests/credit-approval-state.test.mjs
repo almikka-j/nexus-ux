@@ -123,3 +123,11 @@ test('report builder prefers the scorecard, then the call report, then the appli
   assert.deepEqual(noScore.recommendation, { loanAmount: '₱500,000.00', interestRate: '1.5% monthly', term: '24 months' });
   assert.equal(noScore.mitigants, 'Assign receivables');
 });
+
+test('deciding freezes the report figures; reopen releases them', () => {
+  const snapshot = { source: { applicationNo: 'PGF-1' }, report: { risks: 'Capacity' } };
+  assert.equal(state.createInitialCreditApproval().decidedSnapshot, null);
+  const decided = state.decideCreditApprovalDraft(state.createInitialCreditApproval(), 'approved', '', 'Jaime Reyes', 't', snapshot);
+  assert.deepEqual(plain(decided.decidedSnapshot), snapshot);
+  assert.equal(state.reopenCreditApprovalDraft(decided).decidedSnapshot, null);
+});

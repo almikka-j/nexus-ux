@@ -28,6 +28,8 @@ export type CreditApprovalDraft = {
   decisionRemarks: string;
   decidedAt: string | null;
   decidedBy: string | null;
+  // The report as it stood when decided — shown while locked.
+  decidedSnapshot: CreditApprovalSnapshot | null;
 };
 
 export type CreditApprovalStepKey =
@@ -38,7 +40,7 @@ export type CreditApprovalStepKey =
   | 'financialEvaluation'
   | 'creditScoring';
 
-export type CreditApprovalStepStatus = 'complete' | 'in-progress' | 'not-started';
+export type CreditApprovalStepStatus = 'complete' | 'declined' | 'in-progress' | 'not-started';
 
 // Plain values the view collects from the application and earlier steps.
 export type CreditApprovalSource = {
@@ -81,3 +83,5 @@ export type CreditApprovalReport = {
   risks: string;
   mitigants: string;
 };
+
+export type CreditApprovalSnapshot = { source: CreditApprovalSource; report: CreditApprovalReport };

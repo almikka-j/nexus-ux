@@ -38,11 +38,15 @@ export function collectCreditApprovalSource(
   const { callReport, creditChecking, creditInvestigation, appraisal, creditScoring } = review;
   const info = application.financialInfo;
   const personal = application.personalInfo;
-  const scoringSnapshot = creditScoring.approvalStatus === 'not-submitted' ? null : creditScoring.submittedSnapshot;
+  // A declined scorecard's figures never reach the report.
+  const scoringSnapshot =
+    creditScoring.approvalStatus === 'pending-approval' || creditScoring.approvalStatus === 'approved'
+      ? creditScoring.submittedSnapshot
+      : null;
 
   const decisionLabel = { pending: '', approved: 'Approved', rejected: 'Not approved' } as const;
-  const doneOr = (done: boolean, started: boolean): CreditApprovalStepStatus =>
-    done ? 'complete' : started ? 'in-progress' : 'not-started';
+  const doneOr = (done: boolean, started: boolean, declined = false): CreditApprovalStepStatus =>
+    declined ? 'declined' : done ? 'complete' : started ? 'in-progress' : 'not-started';
 
   const reportStatuses = Object.values(review.financialReportApprovals).map((approval) => approval.status);
   const approvedReports = reportStatuses.filter((status) => status === 'approved').length;
@@ -59,7 +63,7 @@ export function collectCreditApprovalSource(
     natureOfWork: join(info?.employmentStatus, info?.businessType),
     loanProduct: application.loanType === 'business' ? 'Business Loan' : application.loanType === 'personal' ? 'Personal Loan' : '',
     subLoanFacility: labelOf(LOAN_FACILITY_OPTIONS, callReport.loanFacilityChangedTo),
-    facilityType: callReport.proposedFacilityProduct,
+    facilityType: labelOf(LOAN_FACILITY_OPTIONS, callReport.proposedFacilityProduct),
     pep: labelOf(YES_NO_VERIFY_OPTIONS, callReport.amlIsPep),
     loanType: application.loanType === 'business' ? 'Business' : application.loanType === 'personal' ? 'Personal' : '',
     loanPurpose: labelOf(LOAN_PURPOSE_OPTIONS, callReport.loanPurposeChangedTo) || info?.loanPurpose || '',
@@ -73,7 +77,11 @@ export function collectCreditApprovalSource(
     loanTermMonths: amount(callReport.proposedLoanTermMonths) ?? amount(info?.loanTermMonths),
     steps: {
       initialChecking: {
-        status: doneOr(creditChecking.decision !== 'pending', creditChecking.bureauFindingStatus !== 'pending'),
+        status: doneOr(
+          creditChecking.decision !== 'pending',
+          creditChecking.bureauFindingStatus !== 'pending',
+          creditChecking.decision === 'rejected'
+        ),
         summary: join(
           decisionLabel[creditChecking.decision],
           creditChecking.bureauFindingStatus !== 'pending' &&
@@ -92,7 +100,11 @@ export function collectCreditApprovalSource(
         ),
       },
       creditInvestigation: {
-        status: doneOr(creditInvestigation.decision !== 'pending', !!creditInvestigation.report.recommendation),
+        status: doneOr(
+          creditInvestigation.decision !== 'pending',
+          !!creditInvestigation.report.recommendation,
+          creditInvestigation.decision === 'rejected'
+        ),
         summary: join(
           decisionLabel[creditInvestigation.decision],
           creditInvestigation.report.recommendation &&
@@ -100,7 +112,11 @@ export function collectCreditApprovalSource(
         ),
       },
       appraisal: {
-        status: doneOr(appraisal.headApprovalStatus !== 'pending', appraisal.reportBundles.length > 0),
+        status: doneOr(
+          appraisal.headApprovalStatus !== 'pending',
+          appraisal.reportBundles.length > 0,
+          appraisal.headApprovalStatus === 'declined'
+        ),
         summary: join(
           appraisal.headApprovalStatus === 'approved' && 'Head approved',
           appraisal.headApprovalStatus === 'declined' && 'Head declined',
@@ -118,8 +134,14 @@ export function collectCreditApprovalSource(
         ),
       },
       creditScoring: {
-        status: doneOr(creditScoring.approvalStatus === 'approved', creditScoring.approvalStatus !== 'not-submitted'),
-        summary: scoring
+        status: doneOr(
+          creditScoring.approvalStatus === 'approved',
+          creditScoring.approvalStatus !== 'not-submitted',
+          creditScoring.approvalStatus === 'declined'
+        ),
+        summary: creditScoring.approvalStatus === 'declined'
+          ? 'Declined in Report Approvals — scorecard under revision'
+          : scoring
           ? join(
               `Score ${scoring.totalScore.toFixed(2)}`,
               scoring.preliminaryGrade,
