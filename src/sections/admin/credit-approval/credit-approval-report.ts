@@ -26,13 +26,13 @@ function peso(value: number | null | undefined) {
 const text = (value: string | null | undefined) => (value && value.trim() ? value : EMPTY);
 
 export function buildCreditApprovalReport(source: CreditApprovalSource): CreditApprovalReport {
-  const { scoring } = source;
+  const scoring = source.creditScoring?.computed ?? null;
   const loanAmount = peso(source.proposedAmount ?? source.requestedAmount);
-  const pricing = scoring?.riskBasedPricing;
+  const pricing = scoring?.finalAssessment.riskBasedPricing;
   const interestRate = pricing != null ? `${pricing}% p.a.` : text(source.interestRate);
   const term = source.loanTermMonths ? `${source.loanTermMonths} months` : EMPTY;
-  const ltv = scoring?.ltv;
-  const residualRisk = scoring?.residualRisk ?? '';
+  const appraised = source.creditScoring?.draft.criteria['appraised-collateral-value']?.value;
+  const ltv = scoring?.actualLtv;
 
   return {
     facilitySummary: [
@@ -56,7 +56,7 @@ export function buildCreditApprovalReport(source: CreditApprovalSource): CreditA
       },
       {
         label: 'Appraised Collateral Value',
-        result: peso(scoring?.appraisedValue),
+        result: typeof appraised === 'number' ? peso(appraised) : EMPTY,
         policy: 'Collateral value basis and security coverage (Appraisal Reports)',
       },
       {
@@ -73,21 +73,12 @@ export function buildCreditApprovalReport(source: CreditApprovalSource): CreditA
       },
       {
         label: 'Overall Credit Risk',
-        result: text(residualRisk),
+        result: text(scoring?.finalAssessment.residualRisk.selected),
         policy: 'Low / Moderate / Elevated / High (Credit Scoring)',
       },
     ],
     recommendation: { loanAmount, interestRate, term },
     risks: source.riskDrivers.length ? source.riskDrivers.join(', ') : EMPTY,
-    mitigants: text(scoring?.mitigants || source.keyCondition),
-    negativeFindings: [
-      ...ASSESSMENT_ROWS.filter((row) => source.steps[row.key].status === 'declined').map(
-        (row) => `${row.source.replace(/^\d+\.\s*/, '')}: ${text(source.steps[row.key].summary)}`
-      ),
-      ...(source.dscr != null && source.dscr < 1 ? [`DSCR ${source.dscr.toFixed(2)}x is below 1.00x`] : []),
-      ...(/delay/i.test(source.paymentHistory) ? [`Payment history: ${source.paymentHistory}`] : []),
-      ...(['Elevated', 'High'].includes(residualRisk) ? [`Overall credit risk: ${residualRisk}`] : []),
-      ...(source.pep === 'Yes' ? ['Politically exposed person (PEP)'] : []),
-    ],
+    mitigants: text(scoring?.finalAssessment.keyConditionsMitigants || source.keyCondition),
   };
 }

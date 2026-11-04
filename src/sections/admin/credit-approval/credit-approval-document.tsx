@@ -5,7 +5,7 @@ import { useRegistration } from 'src/auth/registration-context';
 
 import { isCreditApprovalLocked } from './credit-approval-state';
 import { buildCreditApprovalReport } from './credit-approval-report';
-import { resolveCreditApprovalSource } from './credit-approval-source';
+import { collectCreditApprovalSource } from './credit-approval-source';
 import { CreditApprovalReportContent } from './credit-approval-report-content';
 
 // The read-only Credit Approval report shared by the preview dialog and the
@@ -18,7 +18,7 @@ export function CreditApprovalDocument() {
 
   const draft = review.creditApproval;
   const snapshot = isCreditApprovalLocked(draft) ? draft.submittedSnapshot : null;
-  const source = snapshot?.source ?? resolveCreditApprovalSource(signUpData, application, review);
+  const source = snapshot?.source ?? collectCreditApprovalSource(signUpData, application, review);
   const report = snapshot?.report ?? buildCreditApprovalReport(source);
 
   return (

@@ -48,7 +48,7 @@ test('facility type shows the option label, not its code', () => {
 test('a declined scorecard does not feed the report and its step reads Declined', () => {
   const snapshot = { draft: { criteria: {} }, computed: { totalScore: 70, preliminaryGrade: 'Moderate', finalAssessment: { creditRecommendation: { selected: 'Approve' } } } };
   const source = collect(review({ creditScoring: { approvalStatus: 'declined', submittedSnapshot: snapshot } }));
-  assert.equal(source.scoring, null);
+  assert.equal(source.creditScoring, null);
   assert.equal(source.steps.creditScoring.status, 'declined');
   assert.match(source.steps.creditScoring.summary, /Declined/);
 });

@@ -1,3 +1,5 @@
+import type { CreditScoringReportSnapshot } from '../credit-scoring/credit-scoring-types';
+
 // NEXUS Integrated Credit Approval Report (docs/175-credit-approval.md).
 // The draft holds only what the officer/approver enters; every
 // auto-populated value is derived live from the earlier steps.
@@ -30,12 +32,7 @@ export type CreditApprovalDraft = {
   // Report Approvals decides on that snapshot.
   submittedAt: string | null;
   submittedSnapshot: CreditApprovalSnapshot | null;
-  // Floating-settings demo data: replaces the upstream figures with a
-  // positive or negative sample application.
-  sampleProfile: '' | CreditApprovalSampleProfile;
 };
-
-export type CreditApprovalSampleProfile = 'positive' | 'negative';
 
 export type CreditApprovalStatus = 'not-submitted' | 'for-review' | Exclude<CreditApprovalDecision, ''>;
 
@@ -70,20 +67,10 @@ export type CreditApprovalSource = {
   loanTermMonths: number | null;
   steps: Record<CreditApprovalStepKey, { status: CreditApprovalStepStatus; summary: string }>;
   dscr: number | null;
-  // From a Credit Scoring scorecard that is For Approval or Approved.
-  scoring: CreditApprovalScoring | null;
+  creditScoring: CreditScoringReportSnapshot | null;
   paymentHistory: string;
   riskDrivers: string[];
   keyCondition: string;
-};
-
-export type CreditApprovalScoring = {
-  riskBasedPricing: number | null;
-  appraisedValue: number | null;
-  aggregateExposure: number;
-  ltv: number | null;
-  residualRisk: string;
-  mitigants: string;
 };
 
 export type CreditApprovalReport = {
@@ -99,8 +86,6 @@ export type CreditApprovalReport = {
   recommendation: { loanAmount: string; interestRate: string; term: string };
   risks: string;
   mitigants: string;
-  // Anything adverse — proceeding with any of these needs a justification.
-  negativeFindings: string[];
 };
 
 export type CreditApprovalSnapshot = { source: CreditApprovalSource; report: CreditApprovalReport };

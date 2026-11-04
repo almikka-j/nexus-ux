@@ -59,7 +59,6 @@ import type {
   CreditApprovalDraft,
   CreditApprovalDecision,
   CreditApprovalSnapshot,
-  CreditApprovalSampleProfile,
 } from 'src/sections/admin/credit-approval/credit-approval-types';
 
 // ----------------------------------------------------------------------
@@ -2160,9 +2159,9 @@ type AdminContextValue = AdminState & {
   // Credit Approval — the officer submits for review (inputs lock); the
   // decision is made in Report Approvals. Returned / Declined reopen it.
   setCreditApproval: (data: Partial<CreditApprovalDraft>) => void;
-  submitCreditApproval: (snapshot: CreditApprovalSnapshot, justification: string) => void;
+  submitCreditApproval: (snapshot: CreditApprovalSnapshot) => void;
   decideCreditApproval: (decision: CreditApprovalDecision, remarks: string, decidedBy: string) => void;
-  fillCreditApprovalSample: (profile: CreditApprovalSampleProfile) => void;
+  fillCreditApprovalSample: () => void;
   clearCreditApprovalSample: () => void;
   createAppraisalReportBundle: (
     tctGroupIds: string[],
@@ -4688,17 +4687,12 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             ? prev
             : { ...prev, review: { ...prev.review, creditApproval: { ...prev.review.creditApproval, ...data } } }
         ),
-      submitCreditApproval: (snapshot, justification) =>
+      submitCreditApproval: (snapshot) =>
         setState((prev) => ({
           ...prev,
           review: {
             ...prev.review,
-            creditApproval: submitCreditApprovalDraft(
-              prev.review.creditApproval,
-              snapshot,
-              new Date().toISOString(),
-              justification
-            ),
+            creditApproval: submitCreditApprovalDraft(prev.review.creditApproval, snapshot, new Date().toISOString()),
           },
         })),
       decideCreditApproval: (decision, remarks, decidedBy) =>
@@ -4715,17 +4709,11 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             ),
           },
         })),
-      fillCreditApprovalSample: (profile) =>
+      fillCreditApprovalSample: () =>
         setState((prev) =>
           isCreditApprovalLocked(prev.review.creditApproval)
             ? prev
-            : {
-                ...prev,
-                review: {
-                  ...prev.review,
-                  creditApproval: buildSampleCreditApproval(prev.review.creditApproval, profile),
-                },
-              }
+            : { ...prev, review: { ...prev.review, creditApproval: buildSampleCreditApproval(prev.review.creditApproval) } }
         ),
       // Resets the whole report, a submitted or decided one included.
       clearCreditApprovalSample: () =>
