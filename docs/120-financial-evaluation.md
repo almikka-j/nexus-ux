@@ -275,34 +275,35 @@ Setters: `addBankLoanRow(kind, data?)` (`data` pre-fills the new row) /
 (`kind: 'bank' | 'pgfc'`) and `setPgfcProposedLoan(data)`.
 
 **Form** (`bank-loans-modal.tsx`, rebuilt 2026-10-28 on the reference
-screen) — `<Dialog maxWidth="xl" scroll="paper">` with a sticky title
-(G17) and, in the body:
+screen, revised 2026-11-04) — `<Dialog maxWidth="xl" scroll="paper">`
+with a sticky title (G17) and, in the body:
 - **Fact chips** — Applicant, Amount Applied, Existing Loan Balance (Σ
   outstanding, bank + PGFC) and DSCR (100%, as of date).
-- **Loans** card — an `AdminSegmentedControl` filter **All / Bank Loans /
-  PGFC Loan Balance** with counts, an **Add loan** button, and an
-  Outstanding / Projection / Approved chip strip for the filtered loans.
-  Each loan is a read-only card: a BANK / PGFC pill, "Institution —
+- **Bank Loans** and **PGFC Loan Balance** — two cards (no filter tabs),
+  each with its loan count, an outlined **Add Bank Loan** / **Add PGFC
+  Loan** header button, and an Outstanding / Projection / Approved chip
+  strip. Each loan is a card: a BANK / PGFC pill, "Institution —
   Facility" (fallback "Bank Loan" / "PGFC Loan"), the outstanding amount,
-  **Edit** and **Remove**, then its values in four numbered groups
-  (`AdminFormGroupLabel` + `AdminFactChipRow`):
+  **Edit** and **Remove**, then four numbered groups (`AdminFormGroupLabel`):
   1. **Loan** — Bank / Financial Institution, Facility, Date Granted, Expiry
   2. **Terms** — Term (months), Interest Rate (%), Security, Payment Handling
   3. **Balances** — Approved Amount, Prev. Year Amount, Outstanding,
      Balance As Of, Projection Amount, Principal Paid
   4. **Payments** — principal + interest pairs for Amortization / Mo.,
      Payment As Of Date, Projected (Dec)
-- **Add loan / Edit** open a navy-bordered editor with the same four
-  groups as inputs. A new loan picks **Bank Loan / PGFC Loan Balance**
-  (defaults to the active filter) and both kinds show every field. The
-  draft is local: **Add loan** (or **Save**) writes it via
-  `addBankLoanRow` / `updateBankLoanRow`, **Cancel** discards it, and
-  saving is disabled while every field is blank. One editor at a time.
+- **Adding and editing** follow the system's card pattern: Add appends a
+  blank loan (`addBankLoanRow(kind, { id })`) whose card opens in edit
+  mode (navy border, groups as inputs); **Edit** opens a saved card the
+  same way and **Done** returns it to read-only (`AdminFactChipRow`s).
+  Every field saves as you type (`updateBankLoanRow`). One card edits at
+  a time. Both kinds show every field.
 - **PGFC Proposed Loan** — Projection Amount, Interest Rate (%), and
-  Projected (Dec) principal / interest; saved as you type. The stored
+  Projected (Dec) principal / interest (full width); saved as you type. The stored
   `principalPaymentAsOfDate` / `interestPaymentAsOfDate` are no longer
   shown (the reference form has no such fields; nothing reads them).
 - **Bank Loan Report** — `BankLoanReportContent`, inline.
+- **Footer** — "Auto-saved — changes save as you type." and **Save and
+  close** (closes the dialog; there is nothing left to save).
 
 **Report** (`bank-loan-report.tsx`) — `BankLoanReportContent` (inline in
 the form) and `BankLoanReport` (the same content in the Financial Summary
@@ -802,6 +803,13 @@ it directly rather than filtering `REQUIREMENT_DOC_META` by tab.
   become exact.
 
 ## History
+
+### 2026-11-04
+
+- Bank Loans form revised: filter tabs removed (Bank Loans and PGFC Loan
+  Balance are separate cards), Add appends a loan card in edit mode that
+  saves as you type, PGFC Proposed payments span the full width, and an
+  auto-save footer with Save and close.
 
 ### 2026-10-28
 

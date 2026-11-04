@@ -2111,8 +2111,9 @@ type AdminContextValue = AdminState & {
   /** One fixed Balance Sheet row's value for a period ('' clears it). */
   setBalanceSheetValue: (period: FinancialPeriod, key: BalanceSheetRowKey, value: string) => void;
   setFinancialStatementDetails: (data: Partial<FinancialStatementDetails>) => void;
-  // `data` pre-fills the new row (the Bank Loans form's "Add loan" draft).
-  addBankLoanRow: (kind: BankLoanKind, data?: Partial<Omit<BankLoanRow, 'id'>>) => void;
+  // `data` pre-fills the new row; passing `id` lets the caller open the
+  // new loan card straight in edit mode (Bank Loans form).
+  addBankLoanRow: (kind: BankLoanKind, data?: Partial<BankLoanRow>) => void;
   updateBankLoanRow: (kind: BankLoanKind, id: string, data: Partial<Omit<BankLoanRow, 'id'>>) => void;
   removeBankLoanRow: (kind: BankLoanKind, id: string) => void;
   setPgfcProposedLoan: (data: Partial<PgfcProposedLoan>) => void;

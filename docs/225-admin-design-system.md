@@ -595,8 +595,9 @@ these instead of re-typing the pattern.
   2026-10-28)*: the navy `ToggleButtonGroup` (12.5/700, selected
   `#1C2A6E`) as one component. Options may carry a `count` badge, so it
   serves both filter tabs ("All 3 · Bank Loans 2") and kind toggles
-  ("Bank Loan / PGFC Loan Balance"). First used by the Bank Loans form.
-  The CI Report type toggle and Risk Overlay still style their own.
+  ("Bank Loan / PGFC Loan Balance"). Not used on a screen since the Bank
+  Loans form dropped its tabs (2026-11-04); the CI Report type toggle and
+  Risk Overlay still style their own and are the candidates to adopt it.
 - **`AdminFormGroupLabel({ index, title, hint? })`** *(G19, 2026-10-28)*:
   a numbered circle (info tint), an uppercase 11.5/800 title and a muted
   "— hint", above one group of form fields or read-only values (Bank
