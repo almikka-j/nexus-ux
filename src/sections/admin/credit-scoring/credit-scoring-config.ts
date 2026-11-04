@@ -149,5 +149,8 @@ export function createBlankCreditScoringDraft(): CreditScoringDraft {
     approvalStatus: 'not-submitted',
     submittedAt: null,
     submittedSnapshot: null,
+    decidedAt: null,
+    decidedBy: null,
+    declineReason: null,
   };
 }

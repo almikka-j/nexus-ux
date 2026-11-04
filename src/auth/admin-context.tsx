@@ -33,6 +33,9 @@ import {
   patchCreditScoringProfile,
   patchCreditScoringRedFlag,
   submitCreditScoringDraft,
+  isCreditScoringLocked,
+  approveCreditScoringDraft,
+  declineCreditScoringDraft,
 } from 'src/sections/admin/credit-scoring/credit-scoring-state';
 import type {
   CreditScoringCriterionEntry,
@@ -2134,6 +2137,9 @@ type AdminContextValue = AdminState & {
   fillCreditScoringSample: () => void;
   clearCreditScoringSample: () => void;
   submitCreditScoringForApproval: (snapshot: CreditScoringReportSnapshot) => void;
+  // Report Approvals decision on the submitted scorecard.
+  approveCreditScoring: (approverName: string) => void;
+  declineCreditScoring: (reason: string) => void;
   createAppraisalReportBundle: (
     tctGroupIds: string[],
     appraiserType: AppraiserType,
@@ -4609,12 +4615,12 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         })),
       reloadCreditScoringFromSource: (draft) =>
         setState((prev) => {
-          if (prev.review.creditScoring.approvalStatus !== 'not-submitted') return prev;
+          if (isCreditScoringLocked(prev.review.creditScoring)) return prev;
           return { ...prev, review: { ...prev.review, creditScoring: hydrateCreditScoring(draft) } };
         }),
       fillCreditScoringSample: () =>
         setState((prev) => {
-          if (prev.review.creditScoring.approvalStatus !== 'not-submitted') return prev;
+          if (isCreditScoringLocked(prev.review.creditScoring)) return prev;
           return {
             ...prev,
             review: {
@@ -4625,7 +4631,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         }),
       clearCreditScoringSample: () =>
         setState((prev) => {
-          if (prev.review.creditScoring.approvalStatus !== 'not-submitted') return prev;
+          if (isCreditScoringLocked(prev.review.creditScoring)) return prev;
           return { ...prev, review: { ...prev.review, creditScoring: createInitialCreditScoring() } };
         }),
       submitCreditScoringForApproval: (snapshot) =>
@@ -4634,6 +4640,22 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           review: {
             ...prev.review,
             creditScoring: submitCreditScoringDraft(prev.review.creditScoring, snapshot),
+          },
+        })),
+      approveCreditScoring: (approverName) =>
+        setState((prev) => ({
+          ...prev,
+          review: {
+            ...prev.review,
+            creditScoring: approveCreditScoringDraft(prev.review.creditScoring, approverName, new Date().toISOString()),
+          },
+        })),
+      declineCreditScoring: (reason) =>
+        setState((prev) => ({
+          ...prev,
+          review: {
+            ...prev.review,
+            creditScoring: declineCreditScoringDraft(prev.review.creditScoring, reason, new Date().toISOString()),
           },
         })),
       createAppraisalReportBundle: (tctGroupIds, appraiserType, appraiserName, targetCompletionDate, fee) =>

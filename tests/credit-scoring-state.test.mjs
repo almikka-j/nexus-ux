@@ -183,3 +183,26 @@ test('pending drafts are locked and submission stores a detached snapshot', () =
   draft.profile.requestedAmount = 1;
   assert.notEqual(submitted.submittedSnapshot.draft.profile.requestedAmount, 1);
 });
+
+test('a pending scorecard can be approved or declined; a declined one reopens for revision', () => {
+  const draft = sample.buildSampleCreditScoring(state.createInitialCreditScoring());
+  assert.deepEqual([draft.decidedAt, draft.decidedBy, draft.declineReason], [null, null, null]);
+  const computed = calculations.calculateCreditScoring(draft);
+  const snapshot = calculations.buildCreditScoringSnapshot(draft, computed, '2026-10-27T09:00:00.000Z');
+  const pending = state.submitCreditScoringDraft(draft, snapshot);
+
+  // Nothing to decide before submission.
+  assert.equal(state.approveCreditScoringDraft(draft, 'Jaime Reyes', '2026-11-04T01:00:00.000Z'), draft);
+
+  const approved = state.approveCreditScoringDraft(pending, 'Jaime Reyes', '2026-11-04T01:00:00.000Z');
+  assert.deepEqual([approved.approvalStatus, approved.decidedBy, approved.decidedAt], ['approved', 'Jaime Reyes', '2026-11-04T01:00:00.000Z']);
+  assert.equal(state.patchCreditScoringProfile(approved, { requestedAmount: 1 }).profile.requestedAmount, approved.profile.requestedAmount);
+
+  const declined = state.declineCreditScoringDraft(pending, 'Collateral not verified', '2026-11-04T02:00:00.000Z');
+  assert.deepEqual([declined.approvalStatus, declined.declineReason], ['declined', 'Collateral not verified']);
+  assert.equal(declined.submittedSnapshot.computed.totalScore, pending.submittedSnapshot.computed.totalScore);
+  assert.equal(state.patchCreditScoringProfile(declined, { requestedAmount: 1 }).profile.requestedAmount, 1);
+
+  const resubmitted = state.submitCreditScoringDraft(declined, snapshot);
+  assert.deepEqual([resubmitted.approvalStatus, resubmitted.decidedAt, resubmitted.decidedBy, resubmitted.declineReason], ['pending-approval', null, null, null]);
+});

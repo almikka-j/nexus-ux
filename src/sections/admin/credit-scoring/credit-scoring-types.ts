@@ -131,7 +131,8 @@ export type CreditScoringFinalAssessment = {
   attested: boolean;
 };
 
-export type CreditScoringApprovalStatus = 'not-submitted' | 'pending-approval';
+// Same four stages as every Report Approvals request (APPROVAL_STATUS_COPY).
+export type CreditScoringApprovalStatus = 'not-submitted' | 'pending-approval' | 'approved' | 'declined';
 
 export type CreditScoringDraft = {
   profile: CreditScoringProfile;
@@ -143,6 +144,10 @@ export type CreditScoringDraft = {
   approvalStatus: CreditScoringApprovalStatus;
   submittedAt: string | null;
   submittedSnapshot: CreditScoringReportSnapshot | null;
+  // The approver's decision in Report Approvals (null until decided).
+  decidedAt: string | null;
+  decidedBy: string | null;
+  declineReason: string | null;
 };
 
 export type CreditCriterionStatus = 'clear' | 'missing' | 'hold' | 'na' | 'input-only';

@@ -51,16 +51,32 @@ The separate "Credit Scoring Approvals" list page and nav entry
 removed and merged into this page as a third row type.
 
 - **Always listed** for the live application (see "Every approval type is
-  always listed" below). Status: **Not Submitted** until "Set for Approval" on
-  the scorecard, then **For Approval**.
+  always listed" below). Status (`APPROVAL_STATUS_COPY`, since 2026-11-04):
+  **Not Submitted** until "Set for Approval" on the scorecard, then **For
+  Approval**, then **Approved** / **Declined**.
 - **Columns:** Type pill "Credit Scoring"; Details
   `Score {total} · {final classification}` (or "—" before submission);
   Submitted On = the snapshot's `submittedAt` (or "—").
 - **Detail:** `paths.admin.reportApprovalsDetail('credit-scoring')`
-  (`/admin/report-approvals/credit-scoring`) renders the unchanged
-  `CreditScoringApprovalDetailView` (read-only `CreditScoringReport` of the
-  snapshot, no Approve/Decline yet). Its back links now point to
-  `paths.admin.reportApprovals`.
+  (`/admin/report-approvals/credit-scoring`) renders
+  `CreditScoringApprovalDetailView`. Since 2026-11-04 it has the same
+  layout as the other approval pages:
+  - `AdminApprovalHeaderCard` (status from `APPROVAL_STATUS_COPY`; Total
+    Score, Final Classification, Recommendation, Requested By, Submitted On);
+  - the submitted snapshot (`CreditScoringReport`) inside a titled
+    **Credit Scoring Report** card;
+  - **Your Decision** (`AdminDecisionCard`): **Approve** (simulated
+    approver "Jaime Reyes") or **Decline** with a required reason.
+  - "Request not found" shows only while nothing has been submitted.
+- **Decision state** (`creditScoring` draft): `approvalStatus` is
+  `not-submitted | pending-approval | approved | declined`, plus
+  `decidedAt` / `decidedBy` / `declineReason`. Context:
+  `approveCreditScoring(approverName)` / `declineCreditScoring(reason)`
+  (pure `approveCreditScoringDraft` / `declineCreditScoringDraft`). The
+  scorecard is locked while For Approval or Approved
+  (`isCreditScoringLocked`); a **declined** scorecard reopens on the Credit
+  Scoring page with the reason shown, and resubmitting clears the decision.
+  Nothing downstream is gated on this approval yet.
 - `paths.admin.creditScoringApprovals` / `creditScoringApprovalDetail` were
   removed from `paths.ts`.
 
@@ -75,7 +91,7 @@ always visible" convention as `application-list-view.tsx` and Fee Approvals.
 |---|---|
 | Call Report | `CALL_REPORT_ROW_STATUS_COPY`: Not Submitted → For Approval → Approved |
 | Appraisal Report | `APPRAISAL_ROW_STATUS_COPY`: **Not Submitted** until every pledged property's report is submitted (`reportSubmitted`), then `headApprovalStatus`: For Approval → Approved / Declined |
-| Credit Scoring | `CREDIT_SCORING_ROW_STATUS_COPY`: Not Submitted → For Approval |
+| Credit Scoring | `APPROVAL_STATUS_COPY`: Not Submitted → For Approval → Approved / Declined |
 | Financial Report × 3 (Financial Statement, Financial Highlights, Cash Flow Statement) | `APPROVAL_STATUS_COPY`: Not Submitted → For Approval → Approved / Declined. One row per part, Type pill **"Financial Report"**, Details = the part. Opens `reportApprovalsDetail('financial-report', part)`. See `docs/205-request-financial-report-approval.md`. |
 
 **Superseded:** earlier versions only rendered the Appraisal row once every

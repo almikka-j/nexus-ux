@@ -20,7 +20,7 @@ test('Credit Scoring approval is a Report Approvals kind, not its own menu entry
 
 test('Report Approvals lists a Credit Scoring row that opens its detail', () => {
   const list = read('src/sections/admin/report-approvals-view.tsx');
-  assert.match(list, /CREDIT_SCORING_ROW_STATUS_COPY\[creditScoringApprovalStatus\]/);
+  assert.match(list, /APPROVAL_STATUS_COPY\[creditScoringApprovalStatus\]/);
   assert.match(list, /submittedSnapshot/);
   assert.match(list, /label="Credit Scoring"/);
   assert.match(list, /reportApprovalsDetail\('credit-scoring'\)/);
@@ -29,13 +29,16 @@ test('Report Approvals lists a Credit Scoring row that opens its detail', () => 
   assert.match(kindPage, /<CreditScoringApprovalDetailView \/>/);
 });
 
-test('approval detail renders only the submitted snapshot and links back to Report Approvals', () => {
+test('approval detail matches the other approval pages: report card, then Your Decision', () => {
   const detail = read('src/sections/admin/credit-scoring/credit-scoring-approval-detail-view.tsx');
   assert.match(detail, /submittedSnapshot/);
-  assert.match(detail, /<CreditScoringReport/);
   assert.match(detail, /Request not found/);
   assert.match(detail, /paths\.admin\.reportApprovals\b/);
-  assert.doesNotMatch(detail, />Approve<|>Decline</);
+  assert.match(detail, /<Box sx=\{adminCardSx\}>[\s\S]*Credit Scoring Report[\s\S]*<CreditScoringReport report=\{submittedSnapshot\} \/>[\s\S]*<\/Box>/);
+  assert.match(detail, /<AdminDecisionCard[\s\S]*title="Your Decision"/);
+  assert.match(detail, /approveCreditScoring\(APPROVER_NAME\)/);
+  assert.match(detail, /declineCreditScoring\(/);
+  assert.match(detail, /status=\{statusCopy\}/);
 });
 
 test('the Appraisal - Request status page is removed', () => {
@@ -52,6 +55,5 @@ test('Report Approvals always lists all three approval types with a status', () 
   const list = read('src/sections/admin/report-approvals-view.tsx');
   assert.doesNotMatch(list, /\{showAppraisalRow &&|\{showCreditScoringRow &&/);
   assert.match(list, /APPRAISAL_ROW_STATUS_COPY/);
-  assert.match(list, /CREDIT_SCORING_ROW_STATUS_COPY/);
   for (const label of ['Not Submitted', 'For Approval', 'Approved', 'Declined']) assert.match(list, new RegExp(`label: '${label}'`));
 });

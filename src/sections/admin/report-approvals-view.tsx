@@ -39,7 +39,6 @@ import { useReportApprovalSamples } from './report-approval-samples';
 import { FINANCIAL_REPORT_PARTS } from './financial-report-approvals';
 
 import type { CallReportApprovalStatus, HeadApprovalStatus } from 'src/auth/admin-context';
-import type { CreditScoringApprovalStatus } from './credit-scoring/credit-scoring-types';
 
 // ----------------------------------------------------------------------
 // Merged "Report Approvals" list — replaces the two former separate list
@@ -74,11 +73,6 @@ const APPRAISAL_ROW_STATUS_COPY: Record<'not-submitted' | HeadApprovalStatus, { 
   declined: { label: 'Declined', tone: 'error' },
 };
 
-const CREDIT_SCORING_ROW_STATUS_COPY: Record<CreditScoringApprovalStatus, { label: string; tone: SemanticTone }> = {
-  'not-submitted': { label: 'Not Submitted', tone: 'neutral' },
-  'pending-approval': { label: 'For Approval', tone: 'warning' },
-};
-
 export function ReportApprovalsView() {
   const router = useRouter();
   const { signUpData, application } = useRegistration();
@@ -105,7 +99,8 @@ export function ReportApprovalsView() {
   const reportSubmitted =
     appraisalNotApplicable || (allGroupsAssigned && reportBundles.length > 0 && allBundlesSubmitted);
   const appraisalRowStatusCopy = APPRAISAL_ROW_STATUS_COPY[reportSubmitted ? headApprovalStatus : 'not-submitted'];
-  const creditScoringRowStatusCopy = CREDIT_SCORING_ROW_STATUS_COPY[creditScoringApprovalStatus];
+  // Credit Scoring shares the four approval stages (Not Submitted → Approved / Declined).
+  const creditScoringRowStatusCopy = APPROVAL_STATUS_COPY[creditScoringApprovalStatus];
   const creditScoringDetails = submittedSnapshot
     ? `Score ${submittedSnapshot.computed.totalScore.toFixed(2)} · ${submittedSnapshot.computed.finalAssessment.finalClassification.selected}`
     : '—';

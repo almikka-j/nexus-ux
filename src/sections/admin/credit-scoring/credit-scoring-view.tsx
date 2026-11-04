@@ -23,6 +23,7 @@ import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
 import { ApplicationReviewHeader } from '../application-review-header';
 import { ApplicationDetailsCard } from '../application-details-card';
 import { calculateCreditScoring, buildCreditScoringSnapshot } from './credit-scoring-calculations';
+import { isCreditScoringLocked } from './credit-scoring-state';
 import { buildCreditScoringPrefill } from './credit-scoring-prefill';
 import { ApplicationProfileCard } from './application-profile-card';
 import { HardStopScreeningCard } from './hard-stop-screening-card';
@@ -54,7 +55,7 @@ export function CreditScoringView() {
   const didSeed = useRef(false);
   const draft = review.creditScoring;
   const computed = useMemo(() => calculateCreditScoring(draft), [draft]);
-  const readOnly = draft.approvalStatus === 'pending-approval';
+  const readOnly = isCreditScoringLocked(draft);
 
   const buildSourceDraft = () => buildCreditScoringPrefill({
     borrowerName: signUpData ? `${signUpData.firstName} ${signUpData.lastName}` : '',
@@ -123,12 +124,14 @@ export function CreditScoringView() {
   return (
     <Container maxWidth="lg" sx={adminPageSx}>
       <ApplicationReviewHeader
-        step={readOnly ? 'Submitted for approval' : 'Credit Scoring'}
+        step={draft.approvalStatus === 'approved' ? 'Approved' : readOnly ? 'Submitted for approval' : 'Credit Scoring'}
         reviewStep="creditScoring"
         hideApplicationCard
       />
       <Stack spacing={2}>
-        {readOnly && <Alert severity="info" icon={<Iconify icon="solar:lock-keyhole-bold-duotone" />}>Submitted for approval{draft.submittedAt ? ` on ${new Date(draft.submittedAt).toLocaleString()}` : ''}. The submitted scorecard is locked.</Alert>}
+        {draft.approvalStatus === 'pending-approval' && <Alert severity="info" icon={<Iconify icon="solar:lock-keyhole-bold-duotone" />}>Submitted for approval{draft.submittedAt ? ` on ${new Date(draft.submittedAt).toLocaleString()}` : ''}. The submitted scorecard is locked.</Alert>}
+        {draft.approvalStatus === 'approved' && <Alert severity="success" icon={<Iconify icon="solar:check-circle-bold" />}>Approved{draft.decidedBy ? ` by ${draft.decidedBy}` : ''}{draft.decidedAt ? ` on ${new Date(draft.decidedAt).toLocaleString()}` : ''}. The scorecard is locked.</Alert>}
+        {draft.approvalStatus === 'declined' && <Alert severity="error" icon={<Iconify icon="solar:danger-triangle-bold" />}>Declined: {draft.declineReason || 'no reason given'}. Revise the scorecard and set it for approval again.</Alert>}
         <ApplicationDetailsCard collapsible showCreditCheckingResultAction showCallReportAction />
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5} alignItems="flex-start">
           <Box sx={{ width: { xs: 1, md: 220 }, flexShrink: 0, position: { md: 'sticky' }, top: { md: 92 }, order: { xs: -1, md: 0 } }}>

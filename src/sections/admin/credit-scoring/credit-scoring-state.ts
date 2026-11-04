@@ -60,8 +60,13 @@ export function hydrateCreditScoring(value: PartialDraft | null | undefined): Cr
   } as CreditScoringDraft;
 }
 
+/** Locked while For Approval or Approved; a declined scorecard reopens so the officer can revise and resubmit. */
+export function isCreditScoringLocked(draft: CreditScoringDraft) {
+  return draft.approvalStatus === 'pending-approval' || draft.approvalStatus === 'approved';
+}
+
 function editable(draft: CreditScoringDraft) {
-  return draft.approvalStatus === 'not-submitted';
+  return !isCreditScoringLocked(draft);
 }
 
 export function patchCreditScoringProfile(
@@ -119,5 +124,27 @@ export function submitCreditScoringDraft(
     approvalStatus: 'pending-approval',
     submittedAt: snapshot.submittedAt,
     submittedSnapshot: detached,
+    decidedAt: null,
+    decidedBy: null,
+    declineReason: null,
   };
+}
+
+export function approveCreditScoringDraft(
+  draft: CreditScoringDraft,
+  approverName: string,
+  decidedAt: string
+): CreditScoringDraft {
+  if (draft.approvalStatus !== 'pending-approval') return draft;
+  return { ...draft, approvalStatus: 'approved', decidedAt, decidedBy: approverName, declineReason: null };
+}
+
+/** Keeps the submitted snapshot so the decline can still be reviewed. */
+export function declineCreditScoringDraft(
+  draft: CreditScoringDraft,
+  reason: string,
+  decidedAt: string
+): CreditScoringDraft {
+  if (draft.approvalStatus !== 'pending-approval') return draft;
+  return { ...draft, approvalStatus: 'declined', decidedAt, decidedBy: null, declineReason: reason };
 }

@@ -41,7 +41,7 @@ export type ReportApprovalSampleInput = {
     }[];
     paymentReceived: boolean;
   };
-  creditScoring: { status: 'not-submitted' | 'pending-approval'; filled: boolean };
+  creditScoring: { status: 'not-submitted' | 'pending-approval' | 'approved' | 'declined'; filled: boolean };
   financial: { anyFilled: boolean; unsubmittedFilledParts: string[] };
 };
 
