@@ -612,6 +612,13 @@ these instead of re-typing the pattern.
   the list, left-aligned — not in the card header. First used by the Bank
   Loans form; Negative Credit Report entries and the Chattel market survey
   follow the same pattern with their own copies.
+- **`AdminNumberedSectionHeader({ index?, title })`** *(G21, 2026-11-05)*:
+  the pill section header of read-only reports — a `#EEF1FE` bar (radius
+  10) with an uppercase 12.5/800 navy (`#1C2A6E`) label, prefixed
+  "`{index}. `" when an index (e.g. a roman numeral) is given. First used
+  by Credit Approval. The Call Report, Credit Checking, CI and Appraisal
+  report previews still keep identical file-local `NumberedSectionHeader`
+  copies — candidates to adopt it.
 
 ### Data-entry grid (`admin-data-grid.tsx`, G15)
 
@@ -1011,6 +1018,9 @@ any of these change:
   `docs/230-project-overview.md` (Theming)
 
 ## 16. Change History
+
+- **2026-11-05** — added `AdminNumberedSectionHeader` (G21), the report
+  pill section header, first used by Credit Approval.
 
 - **2026-11-04** — added `AdminEntryCard` / `AdminAddEntryButton` (G20),
   the repeatable-entry pattern, first used by the Bank Loans form.

@@ -236,3 +236,11 @@ test('AdminFormGroupLabel without an index shows no number', () => {
   const { AdminFormGroupLabel } = loadCards();
   assert.equal(textOf(AdminFormGroupLabel({ title: 'Loan', hint: 'who & what' })), 'Loan— who & what');
 });
+
+test('AdminNumberedSectionHeader is the pill report section header with an optional numeral', () => {
+  const { AdminNumberedSectionHeader } = loadCards();
+  const tree = AdminNumberedSectionHeader({ index: 'I', title: 'Credit Facility Summary' });
+  assert.equal(textOf(tree), 'I. Credit Facility Summary');
+  assert.equal(tree.props.sx.bgcolor, '#EEF1FE');
+  assert.equal(textOf(AdminNumberedSectionHeader({ title: 'Header' })), 'Header');
+});
