@@ -37,7 +37,10 @@ Scoring):
    parts are **fill-in fields right inside each section** (form-field
    pattern, `credit-approval-fields.tsx`; auto-saved). Once decided they
    read back as table values.
-4. **Submit for Review** (`AdminDecisionCard`): needs Account Officer
+4. **Preview Credit Approval** (`AdminPreviewCard`) → `CreditApprovalPreviewDialog`
+   (Call Report preview shell, `md`): the read-only report, with an
+   open-in-new-tab button to the report page.
+5. **Submit for Review** (`AdminDecisionCard`): needs Account Officer
    Justification, Risk Classification and Required Approval Authority.
    Submitting freezes the report and locks the page ("awaiting the decision
    in Report Approvals"). The decision is **not** made on this page.
@@ -74,6 +77,17 @@ formats them and shows `—` for anything missing.
 - **Financial Evaluation:** DSCR (`computeDscr(...).asOf.pct100`) and how many of the 3 financial reports are approved.
 - **Credit Scoring:** only the submitted scorecard — risk-based pricing (preferred interest rate), appraised collateral value, aggregate exposure + LTV, residual risk, key conditions / mitigants, score summary.
 - **Status rows:** Initial Checking decision + bureau result; Call Report approval; CI decision + recommendation; Appraisal head approval; financial report approvals; Credit Scoring approval.
+
+## Report page and preview
+
+- **Report page:** `paths.admin.creditApprovalResult(id)` →
+  `/admin/applications/[id]/credit-approval/result`
+  (`CreditApprovalResultView`): `ResultPageHeader` "Credit Approval Report"
+  (meta: status + submitted date, or "Live preview — not yet submitted")
+  over the report in a card — the same shape as the Call Report result.
+  Opened in a new tab from the preview dialog.
+- Both use `CreditApprovalDocument`: the frozen submission while locked
+  (For Review / approved), the live report otherwise; always read-only.
 
 ## Review and decision (Report Approvals)
 

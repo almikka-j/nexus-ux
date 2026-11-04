@@ -34,3 +34,17 @@ test('the per-application route renders the Credit Approval view', () => {
   assert.match(page, /title: 'Credit Approval \| HHC LMS Admin'/);
   assert.match(page, /<CreditApprovalView \/>/);
 });
+
+test('the report has its own result page, opened from the preview', () => {
+  const paths = read('src/routes/paths.ts');
+  const page = read('src/app/admin/applications/[id]/credit-approval/result/page.tsx');
+  const view = read('src/sections/admin/credit-approval/credit-approval-result-view.tsx');
+  const dialog = read('src/sections/admin/credit-approval/credit-approval-preview-dialog.tsx');
+  assert.match(paths, /creditApprovalResult: \(id: string\) => `\/admin\/applications\/\$\{id\}\/credit-approval\/result`/);
+  assert.match(page, /title: 'Credit Approval Report \| HHC LMS Admin'/);
+  assert.match(page, /<CreditApprovalResultView \/>/);
+  assert.match(view, /<ResultPageHeader title="Credit Approval Report"/);
+  assert.match(view, /<CreditApprovalDocument \/>/);
+  assert.match(dialog, /window\.open\(\s*paths\.admin\.creditApprovalResult\(/);
+  assert.match(dialog, /<CreditApprovalDocument \/>/);
+});

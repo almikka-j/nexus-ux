@@ -73,6 +73,7 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true } =
       AdminDecisionCard: 'AdminDecisionCard', AdminSegmentedControl: 'AdminSegmentedControl',
       AdminNumberedSectionHeader: 'AdminNumberedSectionHeader', AdminNotice: 'AdminNotice',
       AdminApprovalHeaderCard: 'AdminApprovalHeaderCard', AdminTableEmptyState: 'AdminTableEmptyState',
+      AdminPreviewCard: 'AdminPreviewCard',
       adminPageSx: {}, adminCardSx: {}, ADMIN_CARD_STACK_SPACING: 2, outlinedNavyButtonSx: { marker: 'outlined' },
       adminTypographySx: { cardTitle: { marker: 'card-title' }, denseSubtitle: {}, meta: {} },
     },
@@ -88,6 +89,7 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true } =
     './credit-approval-report': { buildCreditApprovalReport: () => REPORT },
     './credit-approval-source': { collectCreditApprovalSource: () => SOURCE },
     './credit-approval-report-content': { CreditApprovalReportContent: 'CreditApprovalReportContent' },
+    './credit-approval-preview-dialog': { CreditApprovalPreviewDialog: 'CreditApprovalPreviewDialog' },
   };
   const source = readFileSync(new URL(`../src/sections/admin/credit-approval/${file}`, import.meta.url), 'utf8');
   const exports = {};
@@ -128,7 +130,9 @@ test('page follows the process-page layout: details card, report card to fill in
   assert.equal(byType(tree, 'ApplicationReviewHeader')[0].props.reviewStep, 'creditApproval');
   const stack = byType(tree, 'Stack')[0];
   const order = stack.props.children.filter(Boolean).map((child) => (typeof child.type === 'string' ? child.type : 'other'));
-  assert.deepEqual(plain(order), ['ApplicationDetailsCard', 'Box', 'AdminDecisionCard']);
+  assert.deepEqual(plain(order), ['ApplicationDetailsCard', 'Box', 'AdminPreviewCard', 'AdminDecisionCard']);
+  assert.equal(byType(tree, 'AdminPreviewCard')[0].props.buttonLabel, 'Preview Credit Approval');
+  assert.equal(byType(tree, 'CreditApprovalPreviewDialog')[0].props.open, false);
   const content = byType(tree, 'CreditApprovalReportContent')[0];
   assert.equal(content.props.editable, true);
   assert.equal(content.props.report.risks, '—');
@@ -243,4 +247,20 @@ test('a decided report reads every entered value back, with no fields', () => {
   assert.equal(pairs['Required Approval Authority'], 'CRECOM Approval');
   assert.equal(pairs.Decision, 'Approved');
   assert.equal(pairs['Credit Strengths'], '—');
+});
+
+test('Preview Credit Approval opens the preview dialog', () => {
+  const { tree, calls } = renderView();
+  byType(tree, 'AdminPreviewCard')[0].props.onClick();
+  assert.deepEqual(plain(calls), [['setState', true]]);
+  assert.equal(byType(renderView({ states: [true] }).tree, 'CreditApprovalPreviewDialog')[0].props.open, true);
+});
+
+test('the report document shows the frozen submission once locked, the live report while open', () => {
+  const { exports } = load('credit-approval-document.tsx', { draft: SUBMITTED });
+  const locked = byType(exports.CreditApprovalDocument(), 'CreditApprovalReportContent')[0];
+  assert.deepEqual([locked.props.editable, locked.props.source.applicationNo], [false, 'FROZEN']);
+  const open = load('credit-approval-document.tsx').exports.CreditApprovalDocument();
+  const live = byType(open, 'CreditApprovalReportContent')[0];
+  assert.deepEqual([live.props.editable, live.props.source.applicationNo], [false, 'PGF-1']);
 });

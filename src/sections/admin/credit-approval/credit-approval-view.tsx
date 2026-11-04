@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
@@ -11,6 +11,7 @@ import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 import {
   AdminNotice,
+  AdminPreviewCard,
   adminPageSx,
   adminCardSx,
   adminTypographySx,
@@ -25,6 +26,7 @@ import { buildCreditApprovalReport } from './credit-approval-report';
 import { collectCreditApprovalSource } from './credit-approval-source';
 import { CREDIT_APPROVAL_STATUS_COPY } from './credit-approval-options';
 import { CreditApprovalReportContent } from './credit-approval-report-content';
+import { CreditApprovalPreviewDialog } from './credit-approval-preview-dialog';
 import { creditApprovalStatus, isCreditApprovalLocked } from './credit-approval-state';
 
 // Credit Approval process page (docs/175-credit-approval.md): the same
@@ -40,6 +42,7 @@ export function CreditApprovalView() {
   const { signUpData, application } = useRegistration();
   const { review, setCreditApproval, submitCreditApproval, fillCreditApprovalSample, clearCreditApprovalSample } =
     useAdmin();
+  const [previewOpen, setPreviewOpen] = useState(false);
   const draft = review.creditApproval;
   const status = creditApprovalStatus(draft);
   const locked = isCreditApprovalLocked(draft);
@@ -128,6 +131,12 @@ export function CreditApprovalView() {
           />
         </Box>
 
+        <AdminPreviewCard
+          text="View the full formatted Credit Approval report generated from everything above."
+          buttonLabel="Preview Credit Approval"
+          onClick={() => setPreviewOpen(true)}
+        />
+
         <AdminDecisionCard
           title="Submit for Review"
           subtitle="The report is reviewed and decided in Request → Report Approvals."
@@ -152,6 +161,8 @@ export function CreditApprovalView() {
           resolved={resolved}
         />
       </Stack>
+
+      <CreditApprovalPreviewDialog open={previewOpen} onClose={() => setPreviewOpen(false)} />
     </Container>
   );
 }
