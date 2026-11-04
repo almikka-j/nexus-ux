@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { NumericFormat } from 'react-number-format';
 
 import Box from '@mui/material/Box';
@@ -26,32 +25,33 @@ import {
   TONE_COLORS,
   adminCardSx,
   AdminFactChip,
-  AdminTypePill,
+  AdminEntryCard,
   AdminFactChipRow,
   adminTypographySx,
   AdminFormGroupLabel,
-  outlinedNavyButtonSx,
+  AdminAddEntryButton,
   ADMIN_CARD_STACK_SPACING,
 } from 'src/components/admin-ui';
 
 import { BankLoanReportContent } from './bank-loan-report';
-import { fRatio, parseNum, computeDscr, computeBankLoanTotals } from './financial-summary-calcs';
+import { fRatio, computeDscr, computeBankLoanTotals } from './financial-summary-calcs';
 
 // ----------------------------------------------------------------------
 // Bank Loans form (Financial Summary → Bank Loans → Manage), rebuilt
 // 2026-10-28 on the reference layout and revised 2026-11-04: applicant
-// facts → Bank Loans card → PGFC Loan Balance card (one card per loan in
+// facts → Bank Loans card → PGFC Loan Balance card (one entry per loan in
 // four numbered groups) → PGFC Proposed Loan → the Bank Loan Report inline.
-// "Add Bank Loan" / "Add PGFC Loan" appends a loan card already in edit
-// mode; every field saves as you type, and the footer's Save and close
-// just closes. See docs/120-financial-evaluation.md.
+// Loans are always-editable entry cards (AdminEntryCard) with the
+// "Add Bank Loan" / "Add PGFC Loan" button below the list, like the
+// system's other repeatable entries; every field saves as you type, and
+// the footer's Save and close just closes. See docs/120-financial-evaluation.md.
 // ----------------------------------------------------------------------
 
 type LoanValues = Omit<BankLoanRow, 'id'>;
 
-const KIND_COPY: Record<BankLoanKind, { title: string; add: string; pill: string; fallback: string }> = {
-  bank: { title: 'Bank Loans', add: 'Add Bank Loan', pill: 'BANK', fallback: 'Bank Loan' },
-  pgfc: { title: 'PGFC Loan Balance', add: 'Add PGFC Loan', pill: 'PGFC', fallback: 'PGFC Loan' },
+const KIND_COPY: Record<BankLoanKind, { title: string; add: string; fallback: string }> = {
+  bank: { title: 'Bank Loans', add: 'Add Bank Loan', fallback: 'Bank Loan' },
+  pgfc: { title: 'PGFC Loan Balance', add: 'Add PGFC Loan', fallback: 'PGFC Loan' },
 };
 
 type FieldSpec = { key: keyof LoanValues; label: string; type: 'text' | 'date' | 'money' | 'percent' };
@@ -99,16 +99,6 @@ const PAYMENT_PAIRS: { label: string; principal: keyof LoanValues; interest: key
 ];
 
 const money = (value: number) => fCurrency(value) || '₱0';
-
-function displayValue(raw: string, type: FieldSpec['type']) {
-  if (!raw) return '—';
-  if (type === 'money') return money(parseNum(raw));
-  return type === 'percent' ? `${raw}%` : raw;
-}
-
-function loanTitle(row: LoanValues, kind: BankLoanKind) {
-  return [row.institution, row.facility].filter(Boolean).join(' — ') || KIND_COPY[kind].fallback;
-}
 
 const fieldSx = {
   '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13, bgcolor: 'common.white' },
@@ -188,107 +178,59 @@ function InputField({
   );
 }
 
-/** One loan as a card: read-only groups, or the same groups as inputs while editing. */
-function LoanCard({
+/** One loan — an always-editable entry card in the four numbered groups. */
+function LoanEntry({
+  index,
   row,
   kind,
-  editing,
-  onEdit,
-  onDone,
   onChange,
   onRemove,
 }: {
+  index: number;
   row: BankLoanRow;
   kind: BankLoanKind;
-  editing: boolean;
-  onEdit: () => void;
-  onDone: () => void;
   onChange: (data: Partial<LoanValues>) => void;
   onRemove: () => void;
 }) {
-  const field = (spec: FieldSpec) =>
-    editing ? (
-      <InputField
-        key={spec.key}
-        label={spec.label}
-        type={spec.type}
-        value={row[spec.key]}
-        onChange={(value) => onChange({ [spec.key]: value })}
-      />
-    ) : (
-      <AdminFactChip key={spec.key} label={spec.label} value={displayValue(row[spec.key], spec.type)} />
-    );
+  const input = (spec: FieldSpec) => (
+    <InputField
+      key={spec.key}
+      label={spec.label}
+      type={spec.type}
+      value={row[spec.key]}
+      onChange={(value) => onChange({ [spec.key]: value })}
+    />
+  );
 
   return (
-    <Box
-      sx={{
-        borderRadius: '14px',
-        border: editing ? '1.5px solid #1C2A6E' : '1px solid #EEF0F5',
-        overflow: 'hidden',
-        bgcolor: 'common.white',
-      }}
+    <AdminEntryCard
+      label={`${KIND_COPY[kind].fallback} ${index + 1}`}
+      title={[row.institution, row.facility].filter(Boolean).join(' — ')}
+      onRemove={onRemove}
     >
-      <Stack
-        direction="row"
-        alignItems="center"
-        spacing={1.25}
-        sx={{ px: 2, py: 1.25, bgcolor: '#FAFBFD', borderBottom: '1px solid #EEF0F5' }}
-      >
-        <AdminTypePill label={KIND_COPY[kind].pill} tone={kind === 'bank' ? 'info' : 'warning'} />
-        <Typography sx={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: 800, color: '#14172A' }} noWrap>
-          {loanTitle(row, kind)}
-        </Typography>
-        <Typography sx={{ fontSize: 12.5, color: '#8891A6', whiteSpace: 'nowrap' }}>
-          <Box component="span" sx={{ fontWeight: 800, color: '#14172A' }}>
-            {money(parseNum(row.amountOutstanding))}
-          </Box>{' '}
-          outstanding
-        </Typography>
-        <Button size="small" variant="outlined" onClick={editing ? onDone : onEdit} sx={outlinedNavyButtonSx}>
-          {editing ? 'Done' : 'Edit'}
-        </Button>
-        <Button size="small" variant="outlined" color="error" onClick={onRemove} sx={{ borderRadius: '10px', fontWeight: 700 }}>
-          Remove
-        </Button>
-      </Stack>
-
-      <Stack spacing={editing ? 2 : 1.75} sx={{ p: 2 }}>
-        {LOAN_GROUPS.map((group, index) => (
-          <Stack key={group.title} spacing={editing ? 1.25 : 1}>
-            <AdminFormGroupLabel index={index + 1} title={group.title} hint={editing ? group.hint : undefined} />
-            {editing ? (
-              <Box sx={gridSx(group.fields.length > 4 ? 3 : 4)}>{group.fields.map(field)}</Box>
-            ) : (
-              <AdminFactChipRow>{group.fields.map(field)}</AdminFactChipRow>
-            )}
+      <Stack spacing={2}>
+        {LOAN_GROUPS.map((group, groupIndex) => (
+          <Stack key={group.title} spacing={1.25}>
+            <AdminFormGroupLabel index={groupIndex + 1} title={group.title} hint={group.hint} />
+            <Box sx={gridSx(group.fields.length > 4 ? 3 : 4)}>{group.fields.map(input)}</Box>
           </Stack>
         ))}
-        <Stack spacing={editing ? 1.25 : 1}>
-          <AdminFormGroupLabel index={4} title="Payments" hint={editing ? 'principal + interest pairs' : undefined} />
+        <Stack spacing={1.25}>
+          <AdminFormGroupLabel index={4} title="Payments" hint="principal + interest pairs" />
           <Box sx={gridSx(3)}>
-            {PAYMENT_PAIRS.map((pair) =>
-              editing ? (
-                <Box key={pair.label} sx={insetSx}>
-                  <Typography sx={{ ...adminTypographySx.tableHeader, mb: 1 }}>{pair.label}</Typography>
-                  <Box sx={pairGridSx}>
-                    {field({ key: pair.principal, label: 'Principal', type: 'money' })}
-                    {field({ key: pair.interest, label: 'Interest', type: 'money' })}
-                  </Box>
+            {PAYMENT_PAIRS.map((pair) => (
+              <Box key={pair.label} sx={insetSx}>
+                <Typography sx={{ ...adminTypographySx.tableHeader, mb: 1 }}>{pair.label}</Typography>
+                <Box sx={pairGridSx}>
+                  {input({ key: pair.principal, label: 'Principal', type: 'money' })}
+                  {input({ key: pair.interest, label: 'Interest', type: 'money' })}
                 </Box>
-              ) : (
-                <Stack key={pair.label} spacing={0.75}>
-                  <Typography sx={adminTypographySx.tableHeader}>{pair.label}</Typography>
-                  <AdminFactChipRow>
-                    {field({ key: pair.principal, label: 'Principal', type: 'money' })}
-                    {field({ key: pair.interest, label: 'Interest', type: 'money' })}
-                  </AdminFactChipRow>
-                </Stack>
-              )
-            )}
+              </Box>
+            ))}
           </Box>
         </Stack>
       </Stack>
-    </Box>
+    </AdminEntryCard>
   );
 }
 
@@ -320,7 +262,6 @@ function SectionCard({
 export function BankLoansModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { review, addBankLoanRow, updateBankLoanRow, removeBankLoanRow, setPgfcProposedLoan } = useAdmin();
   const { signUpData, application } = useRegistration();
-  const [editingId, setEditingId] = useState<string | null>(null);
 
   const { bankLoans } = review;
   const { proposed } = bankLoans;
@@ -328,11 +269,6 @@ export function BankLoansModal({ open, onClose }: { open: boolean; onClose: () =
   const amountApplied = application.financialInfo?.desiredLoanAmount;
   const dscr = computeDscr(bankLoans, review.financialHighlights, review.financialStatement);
   const existingBalance = computeBankLoanTotals([...bankLoans.bankRows, ...bankLoans.pgfcRows]).amountOutstanding;
-
-  const handleClose = () => {
-    setEditingId(null);
-    onClose();
-  };
 
   const loanSection = (kind: BankLoanKind) => {
     const rows = kind === 'bank' ? bankLoans.bankRows : bankLoans.pgfcRows;
@@ -342,20 +278,6 @@ export function BankLoansModal({ open, onClose }: { open: boolean; onClose: () =
       <SectionCard
         title={copy.title}
         subtitle={`${rows.length} ${rows.length === 1 ? 'loan' : 'loans'}`}
-        action={
-          <Button
-            variant="outlined"
-            onClick={() => {
-              const id = crypto.randomUUID();
-              addBankLoanRow(kind, { id });
-              setEditingId(id);
-            }}
-            startIcon={<Iconify icon="mingcute:add-line" width={16} />}
-            sx={outlinedNavyButtonSx}
-          >
-            {copy.add}
-          </Button>
-        }
       >
         <Stack spacing={1.5}>
           <AdminFactChipRow>
@@ -363,14 +285,12 @@ export function BankLoansModal({ open, onClose }: { open: boolean; onClose: () =
             <AdminFactChip label="Projection" value={money(totals.projectionAmount)} />
             <AdminFactChip label="Approved" value={money(totals.approvedAmount)} />
           </AdminFactChipRow>
-          {rows.map((row) => (
-            <LoanCard
+          {rows.map((row, index) => (
+            <LoanEntry
               key={row.id}
+              index={index}
               row={row}
               kind={kind}
-              editing={editingId === row.id}
-              onEdit={() => setEditingId(row.id)}
-              onDone={() => setEditingId(null)}
               onChange={(data) => updateBankLoanRow(kind, row.id, data)}
               onRemove={() => removeBankLoanRow(kind, row.id)}
             />
@@ -389,6 +309,7 @@ export function BankLoansModal({ open, onClose }: { open: boolean; onClose: () =
               No {copy.title.toLowerCase()} recorded yet.
             </Box>
           )}
+          <AdminAddEntryButton label={copy.add} onClick={() => addBankLoanRow(kind)} />
         </Stack>
       </SectionCard>
     );
@@ -397,7 +318,7 @@ export function BankLoansModal({ open, onClose }: { open: boolean; onClose: () =
   return (
     <Dialog
       open={open}
-      onClose={handleClose}
+      onClose={onClose}
       fullWidth
       maxWidth="xl"
       scroll="paper"
@@ -420,7 +341,7 @@ export function BankLoansModal({ open, onClose }: { open: boolean; onClose: () =
               Existing bank and PGFC loans, the proposed PGFC loan, and the DSCR they produce.
             </Typography>
           </Box>
-          <IconButton onClick={handleClose} aria-label="Close Bank Loans">
+          <IconButton onClick={onClose} aria-label="Close Bank Loans">
             <Iconify icon="mingcute:close-line" width={22} />
           </IconButton>
         </Stack>
@@ -493,7 +414,7 @@ export function BankLoansModal({ open, onClose }: { open: boolean; onClose: () =
           <Iconify icon="solar:check-circle-bold" width={16} />
           <Typography sx={{ fontSize: 12.5, fontWeight: 600 }}>Auto-saved — changes save as you type.</Typography>
         </Stack>
-        <Button onClick={handleClose} variant="contained" sx={navyButtonSx}>
+        <Button onClick={onClose} variant="contained" sx={navyButtonSx}>
           Save and close
         </Button>
       </DialogActions>

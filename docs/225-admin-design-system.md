@@ -603,6 +603,16 @@ these instead of re-typing the pattern.
   "— hint", above one group of form fields or read-only values (Bank
   Loans: 1 Loan, 2 Terms, 3 Balances, 4 Payments).
 
+- **`AdminEntryCard({ label, title?, onRemove?, children })`** and
+  **`AdminAddEntryButton({ label, onClick })`** *(G20, 2026-11-04)*: the
+  repeatable-entry pattern. An entry is a `#FAFBFD` card (`1px #EEF0F5`,
+  radius 12) headed by an info `StatusBadge` ("Bank Loan 1"), an optional
+  title and a red **Remove** text button; its fields stay editable. The
+  outlined-navy "+ Add …" button (`solar:add-circle-bold`) sits **below**
+  the list, left-aligned — not in the card header. First used by the Bank
+  Loans form; Negative Credit Report entries and the Chattel market survey
+  follow the same pattern with their own copies.
+
 ### Data-entry grid (`admin-data-grid.tsx`, G15)
 
 A spreadsheet-style table for figures entered per period, added
@@ -996,6 +1006,9 @@ any of these change:
   `docs/230-project-overview.md` (Theming)
 
 ## 16. Change History
+
+- **2026-11-04** — added `AdminEntryCard` / `AdminAddEntryButton` (G20),
+  the repeatable-entry pattern, first used by the Bank Loans form.
 
 - **2026-10-28 (Bank Loans)** — added `AdminSegmentedControl` (G18) and
   `AdminFormGroupLabel` (G19), first used by the rebuilt Bank Loans form.

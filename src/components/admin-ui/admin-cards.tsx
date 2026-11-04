@@ -458,3 +458,53 @@ export function AdminFormGroupLabel({ index, title, hint }: { index: number; tit
     </Stack>
   );
 }
+
+/** One repeatable entry in a form list — badge, optional title, Remove (G20). */
+export function AdminEntryCard({
+  label,
+  title,
+  onRemove,
+  children,
+}: {
+  label: string;
+  title?: ReactNode;
+  onRemove?: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Box sx={{ p: 2, borderRadius: '12px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
+      <Stack direction="row" alignItems="center" spacing={1.25} sx={{ mb: 1.5 }}>
+        <StatusBadge tone="info" label={label} />
+        <Typography sx={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: 700, color: '#14172A' }} noWrap>
+          {title}
+        </Typography>
+        {onRemove && (
+          <Button
+            onClick={onRemove}
+            size="small"
+            startIcon={<Iconify icon="solar:trash-bin-trash-bold" width={15} />}
+            sx={{ color: TONE_COLORS.error.text, '&:hover': { bgcolor: TONE_COLORS.error.bg } }}
+          >
+            Remove
+          </Button>
+        )}
+      </Stack>
+      {children}
+    </Box>
+  );
+}
+
+/** "+ Add …" under a list of AdminEntryCards (G20). */
+export function AdminAddEntryButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <Button
+      onClick={onClick}
+      variant="outlined"
+      size="small"
+      startIcon={<Iconify icon="solar:add-circle-bold" width={16} />}
+      sx={{ ...outlinedNavyButtonSx, alignSelf: 'flex-start' }}
+    >
+      {label}
+    </Button>
+  );
+}

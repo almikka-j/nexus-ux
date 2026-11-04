@@ -211,3 +211,23 @@ test('AdminFormGroupLabel numbers a form group with an optional hint', () => {
   assert.ok(text.includes('who & what'));
   assert.ok(!textOf(AdminFormGroupLabel({ index: 2, title: 'Terms' })).includes('—'));
 });
+
+test('AdminEntryCard heads a repeatable entry with its badge, title and Remove', () => {
+  const { AdminEntryCard } = loadCards();
+  let removed = 0;
+  const tree = AdminEntryCard({ label: 'Bank Loan 1', title: 'BDO — Term Loan', onRemove: () => { removed += 1; }, children: 'fields' });
+  assert.equal(findAll(tree, (node) => node.type === 'StatusBadge')[0].props.label, 'Bank Loan 1');
+  assert.ok(textOf(tree).includes('BDO — Term Loan'));
+  assert.ok(textOf(tree).includes('fields'));
+  findAll(tree, (node) => node.type === 'Button' && textOf(node).includes('Remove'))[0].props.onClick();
+  assert.equal(removed, 1);
+});
+
+test('AdminAddEntryButton is the outlined add button under a list of entries', () => {
+  const { AdminAddEntryButton } = loadCards();
+  const tree = AdminAddEntryButton({ label: 'Add Bank Loan', onClick: () => {} });
+  assert.equal(tree.type, 'Button');
+  assert.equal(textOf(tree), 'Add Bank Loan');
+  assert.equal(tree.props.sx.marker, 'outlined-navy');
+  assert.equal(tree.props.sx.alignSelf, 'flex-start');
+});

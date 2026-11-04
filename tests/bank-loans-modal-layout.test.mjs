@@ -63,7 +63,8 @@ function render({ states = [], onClose = () => {} } = {}) {
       ADMIN_CARD_STACK_SPACING: 2,
       AdminFactChip: 'AdminFactChip',
       AdminFactChipRow: 'AdminFactChipRow',
-      AdminTypePill: 'AdminTypePill',
+      AdminEntryCard: 'AdminEntryCard',
+      AdminAddEntryButton: 'AdminAddEntryButton',
       AdminFormGroupLabel: 'AdminFormGroupLabel',
     },
     './financial-summary-calcs': {
@@ -123,43 +124,43 @@ test('wide dialog, sticky title, applicant facts in the body', () => {
   ]);
 });
 
-test('bank loans and PGFC loan balance are separate cards, no filter tabs', () => {
+test('bank loans and PGFC loan balance are separate cards of entry cards, no filter tabs', () => {
   const { tree } = render();
   assert.equal(byType(tree, 'AdminSegmentedControl').length, 0);
   const titles = findAll(tree, (node) => node.type === 'Typography' && node.props.sx?.marker === 'card-title').map(textOf);
   assert.deepEqual(titles, ['Bank Loans', 'Bank Loans', 'PGFC Loan Balance', 'PGFC Proposed Loan', 'Bank Loan Report']);
-  assert.deepEqual(byType(tree, 'AdminTypePill').map((pill) => pill.props.label), ['BANK', 'BANK', 'PGFC']);
-  assert.equal(findAll(tree, (node) => node.type === 'Typography' && textOf(node) === 'BDO — Term Loan').length, 1);
-  const outstanding = byType(tree, 'AdminFactChip').filter((chip) => chip.props.label === 'Outstanding');
-  // Each section's total, then each of its loans.
-  assert.deepEqual(outstanding.map((chip) => chip.props.value), ['₱1000', '₱600', '₱400', '₱100', '₱100']);
-});
-
-test('Add appends a loan card in edit mode; Edit, Done and Remove act on that card', () => {
-  const { tree, calls } = render();
-  buttonNamed(tree, 'Add PGFC Loan').props.onClick();
-  byType(tree, 'Button').filter((button) => textOf(button).trim() === 'Edit')[0].props.onClick();
-  byType(tree, 'Button').filter((button) => textOf(button).trim() === 'Remove')[2].props.onClick();
-  assert.deepEqual(plain(calls), [
-    ['add', 'pgfc', { id: 'new-id' }],
-    ['setState', 'new-id'],
-    ['setState', 'b1'],
-    ['remove', 'pgfc', 'p1'],
+  const entries = byType(tree, 'AdminEntryCard');
+  assert.deepEqual(entries.map((entry) => [entry.props.label, entry.props.title]), [
+    ['Bank Loan 1', 'BDO — Term Loan'],
+    ['Bank Loan 2', ''],
+    ['PGFC Loan 1', ''],
   ]);
+  const outstanding = byType(tree, 'AdminFactChip').filter((chip) => chip.props.label === 'Outstanding');
+  assert.deepEqual(outstanding.map((chip) => chip.props.value), ['₱1000', '₱100']);
 });
 
-test('the editing card shows four numbered groups as inputs that save as you type', () => {
-  const { tree, calls } = render({ states: ['b1'] });
-  assert.deepEqual(byType(tree, 'AdminFormGroupLabel').slice(0, 4).map((label) => [label.props.title, label.props.hint]), [
+test('each section ends with its Add button; Remove deletes that entry', () => {
+  const { tree, calls } = render();
+  const adds = byType(tree, 'AdminAddEntryButton');
+  assert.deepEqual(adds.map((button) => button.props.label), ['Add Bank Loan', 'Add PGFC Loan']);
+  adds[1].props.onClick();
+  byType(tree, 'AdminEntryCard')[2].props.onRemove();
+  assert.deepEqual(plain(calls), [['add', 'pgfc'], ['remove', 'pgfc', 'p1']]);
+});
+
+test('every entry shows four numbered groups as inputs that save as you type', () => {
+  const { tree, calls } = render();
+  const first = byType(tree, 'AdminEntryCard')[0];
+  assert.deepEqual(byType(first, 'AdminFormGroupLabel').map((label) => [label.props.title, label.props.hint]), [
     ['Loan', 'who & what'],
     ['Terms', 'cost & conditions'],
     ['Balances', 'approved · outstanding · projection'],
     ['Payments', 'principal + interest pairs'],
   ]);
-  const institution = byType(tree, 'TextField').find((input) => input.props.inputProps?.['aria-label'] === 'Bank / Financial Institution');
+  const institution = byType(first, 'TextField').find((input) => input.props.inputProps?.['aria-label'] === 'Bank / Financial Institution');
+  assert.equal(institution.props.value, 'BDO');
   institution.props.onChange({ target: { value: 'BPI' } });
-  buttonNamed(tree, 'Done').props.onClick();
-  assert.deepEqual(plain(calls), [['update', 'bank', 'b1', { institution: 'BPI' }], ['setState', null]]);
+  assert.deepEqual(plain(calls), [['update', 'bank', 'b1', { institution: 'BPI' }]]);
 });
 
 test('footer shows auto-save and Save and close closes the dialog', () => {
@@ -173,7 +174,8 @@ test('footer shows auto-save and Save and close closes the dialog', () => {
 
 test('PGFC proposed payments span the full width and the report renders inline', () => {
   const { tree, calls } = render();
-  const proposed = byType(tree, 'NumericFormat').find((input) => input.props.inputProps?.['aria-label'] === 'Projection Amount');
+  // The last Projection Amount is the PGFC Proposed Loan's (each loan has one too).
+  const proposed = byType(tree, 'NumericFormat').filter((input) => input.props.inputProps?.['aria-label'] === 'Projection Amount').at(-1);
   proposed.props.onValueChange({ value: '5000' });
   assert.deepEqual(plain(calls).at(-1), ['proposed', { projectionAmount: '5000' }]);
   const projected = findAll(tree, (node) => node.type === 'Box' && textOf(node).startsWith('Projected (Dec)'))[0];

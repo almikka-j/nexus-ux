@@ -280,23 +280,21 @@ with a sticky title (G17) and, in the body:
 - **Fact chips** — Applicant, Amount Applied, Existing Loan Balance (Σ
   outstanding, bank + PGFC) and DSCR (100%, as of date).
 - **Bank Loans** and **PGFC Loan Balance** — two cards (no filter tabs),
-  each with its loan count, an outlined **Add Bank Loan** / **Add PGFC
-  Loan** header button, and an Outstanding / Projection / Approved chip
-  strip. Each loan is a card: a BANK / PGFC pill, "Institution —
-  Facility" (fallback "Bank Loan" / "PGFC Loan"), the outstanding amount,
-  **Edit** and **Remove**, then four numbered groups (`AdminFormGroupLabel`):
+  each with its loan count and an Outstanding / Projection / Approved
+  chip strip, then one **`AdminEntryCard`** per loan and the **Add Bank
+  Loan** / **Add PGFC Loan** button (`AdminAddEntryButton`) below the
+  list — the same repeatable-entry pattern as Negative Credit Report
+  entries. Each entry card has a "Bank Loan N" / "PGFC Loan N" badge,
+  "Institution — Facility" once filled, and **Remove**; its fields are
+  always editable in four numbered groups (`AdminFormGroupLabel`):
   1. **Loan** — Bank / Financial Institution, Facility, Date Granted, Expiry
   2. **Terms** — Term (months), Interest Rate (%), Security, Payment Handling
   3. **Balances** — Approved Amount, Prev. Year Amount, Outstanding,
      Balance As Of, Projection Amount, Principal Paid
   4. **Payments** — principal + interest pairs for Amortization / Mo.,
      Payment As Of Date, Projected (Dec)
-- **Adding and editing** follow the system's card pattern: Add appends a
-  blank loan (`addBankLoanRow(kind, { id })`) whose card opens in edit
-  mode (navy border, groups as inputs); **Edit** opens a saved card the
-  same way and **Done** returns it to read-only (`AdminFactChipRow`s).
-  Every field saves as you type (`updateBankLoanRow`). One card edits at
-  a time. Both kinds show every field.
+  Add appends a blank loan (`addBankLoanRow(kind)`); every field saves
+  as you type (`updateBankLoanRow`). Both kinds show every field.
 - **PGFC Proposed Loan** — Projection Amount, Interest Rate (%), and
   Projected (Dec) principal / interest (full width); saved as you type. The stored
   `principalPaymentAsOfDate` / `interestPaymentAsOfDate` are no longer
@@ -807,8 +805,8 @@ it directly rather than filtering `REQUIREMENT_DOC_META` by tab.
 ### 2026-11-04
 
 - Bank Loans form revised: filter tabs removed (Bank Loans and PGFC Loan
-  Balance are separate cards), Add appends a loan card in edit mode that
-  saves as you type, PGFC Proposed payments span the full width, and an
+  Balance are separate cards), loans are always-editable entry cards
+  with the Add button below the list (system entry pattern), PGFC Proposed payments span the full width, and an
   auto-save footer with Save and close.
 
 ### 2026-10-28
