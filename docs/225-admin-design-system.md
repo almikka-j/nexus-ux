@@ -197,7 +197,7 @@ MUI default breakpoints, **not overridden**: `xs 0` / `sm 600` / `md 900`
 | Container | maxWidth | Where |
 | --- | --- | --- |
 | Standard review page + list/queue page | `"lg"` (1200) | the nav-bar-aligned width — every multi-card pipeline review page (Initial Credit Checking, Call Report, Requirement Checklist, Credit Investigation, Appraisal, Financial Evaluation), every queue list page, the dashboard, Negative List, the design-system showcase |
-| Focused single-column detail / form page | `"md"` (900) | a screen that is one narrow column — no wide table, no side-by-side cards: **Applicant Profile**, **Reconsideration** (form + terminal screen), **Payment detail** (`/admin/payment/[kind]`), and **every `/current` bundle-detail / approval-detail view** (CI Fee, Call Report, Appraisal Fee, Appraisal Report). See §13 for Call Report, which is a pipeline step and now uses `lg`. |
+| Focused single-column detail / form page | `"md"` (900) | a screen that is one narrow column — no wide table, no side-by-side cards: **Applicant Profile**, **Reconsideration** (form + terminal screen), **Payment detail** (`/admin/payment/[kind]`), and **every `/current` bundle-detail / approval-detail view** (CI Fee, Call Report, Appraisal Fee, Appraisal Report, Credit Scoring). See §13 for Call Report, which is a pipeline step and now uses `lg`, and for the Financial Report approval, which uses `xl`. |
 | Two-column split page | `"xl"` (1536) | Initial Credit Checking's optional split-layout only |
 | Full-bleed listing | `maxWidth={false}`, `px: { xs: 2, md: 5 }` | Application List table page |
 
@@ -941,6 +941,11 @@ from the **real** shared token/component (label anything showcase-only):
 | Primary button | The navy `bgcolor/radius/px/hover` block is hand-repeated (no `primaryNavyButtonSx` token). | Only `outlinedNavyButtonSx` was tokenised. | `admin-tokens.ts` + call sites | Temporary — candidate token. |
 | Cash Flow Statement card | Header-only `CollapsibleSection` (no body, no chevron). | The whole card is just a labelled Manage/View row. | `cash-flow-statement-card.tsx` | Permanent, intentional (a supported mode). |
 | AI review card — content varies by screen | All four screens share one `AiReviewCard` shell, but: **Initial Credit Checking** renders the **rich** variant (Overall Assessment + typed findings + Recommended Action + Review Basis + Required Verification) and merges a "View Initial Credit Checking Result" `footer` row; the other three render the **compact** variant (summary + recommendation only). **Initial Credit Checking** uses the **5-level `SCREENING_RISK_STYLES`** scale; the other three use the **3-level `AI_REVIEW_RISK_STYLES`** readiness scale. **Credit Investigation**'s card starts **collapsed once CI Fee is approved** (`expanded={ciFeeStatus !== 'approved'}`); the others start expanded. | Each screen computes different data and has a different workflow — the visual pattern is standardized, the content is not forced identical. | `components/admin-ui/ai-review-card.tsx` + the four view files | Permanent, intentional. |
+
+- **Financial Report approval** (`/admin/report-approvals/financial-report`)
+  uses `maxWidth="xl"`, not `md` (2026-11-04): its reports are
+  multi-period grids (five periods plus growth columns) that need the same
+  width as the Financial Statement Manage modal.
 
 ## 14. Simulated and Showcase-Only Behavior
 

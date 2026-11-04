@@ -78,7 +78,7 @@ export function FinancialReportApprovalView() {
 
   if (!signUpData) {
     return (
-      <Container maxWidth="md" sx={adminPageSx}>
+      <Container maxWidth="xl" sx={adminPageSx}>
         <AdminTableEmptyState
           icon="solar:document-text-bold-duotone"
           title="Request not found"
@@ -114,7 +114,7 @@ export function FinancialReportApprovalView() {
   }
 
   return (
-    <Container maxWidth="md" sx={adminPageSx}>
+    <Container maxWidth="xl" sx={adminPageSx}>
       <Stack spacing={ADMIN_CARD_STACK_SPACING}>
         <Box>
           <Button

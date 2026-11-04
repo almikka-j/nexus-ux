@@ -51,6 +51,10 @@ holds `status`, `submittedAt`, `decidedAt`, `decidedBy`, and
 `FinancialReportApprovalView`. An unknown `part` falls back to Financial
 Statement.
 
+The page is `Container maxWidth="xl"` (widened from `md` on 2026-11-04) so
+the multi-period reports show without squeezing; every other approval
+detail page stays `md`.
+
 1. **Back to Report Approvals.**
 2. **Header card:**
    - applicant name (`cardTitle`) and "App No. · email" (`denseSubtitle`)

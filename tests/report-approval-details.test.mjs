@@ -49,7 +49,8 @@ test('every report approval detail page uses the same header card', () => {
   ]) {
     const view = read(file);
     assert.match(view, /<AdminApprovalHeaderCard/, file);
-    assert.match(view, /maxWidth="md"/, file);
+    // The financial report approval is wide so its multi-period report fits.
+    assert.match(view, file === 'financial-report-approval-view.tsx' ? /maxWidth="xl"/ : /maxWidth="md"/, file);
     assert.match(view, /Back to Report Approvals/, file);
   }
 });
