@@ -391,19 +391,16 @@ export function AdminSegmentedControl<T extends string>({
   value,
   options,
   onChange,
-  disabled,
 }: {
   value: T;
   options: { value: T; label: string; count?: number }[];
   onChange: (value: T) => void;
-  disabled?: boolean;
 }) {
   return (
     <ToggleButtonGroup
       exclusive
       size="small"
       value={value}
-      disabled={disabled}
       onChange={(_event, next: T | null) => {
         if (next) onChange(next);
       }}

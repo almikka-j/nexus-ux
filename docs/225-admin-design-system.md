@@ -593,14 +593,13 @@ these instead of re-typing the pattern.
   primary action, so Submit stays in reach.
   First used by the Financial Statement form.
 
-- **`AdminSegmentedControl({ value, options, onChange, disabled? })`** *(G18,
+- **`AdminSegmentedControl({ value, options, onChange })`** *(G18,
   2026-10-28)*: the navy `ToggleButtonGroup` (12.5/700, selected
   `#1C2A6E`) as one component. Options may carry a `count` badge, so it
   serves both filter tabs ("All 3 · Bank Loans 2") and kind toggles
   ("Bank Loan / PGFC Loan Balance"). Credit Approval (2026-11-05) uses it
   for every single-choice input (DOSRI, compliance, risk classification,
-  approval authority, decision); `disabled` greys it out once the report is
-  locked. The CI Report type toggle and Risk Overlay still style their own
+  approval authority, decision). The CI Report type toggle and Risk Overlay still style their own
   and are the candidates to adopt it.
 - **`AdminFormGroupLabel({ index?, title, hint? })`** *(G19, 2026-10-28)*:
   an optional numbered circle (info tint), an uppercase 11.5/800 title and
@@ -1024,9 +1023,8 @@ any of these change:
 ## 16. Change History
 
 - **2026-11-05** — added `AdminNumberedSectionHeader` (G21), the report
-  pill section header, first used by Credit Approval. Also: `AdminSegmentedControl`
-  takes `disabled`, and `AdminDecisionCard`'s `resolved` takes one follow-up
-  `action` (an outlined-navy button, e.g. Reopen).
+  pill section header, first used by Credit Approval. Also: `AdminDecisionCard`'s
+  `resolved` takes one follow-up `action` (an outlined-navy button, e.g. Reopen).
 
 - **2026-11-04** — added `AdminEntryCard` / `AdminAddEntryButton` (G20),
   the repeatable-entry pattern, first used by the Bank Loans form.

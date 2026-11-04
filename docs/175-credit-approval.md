@@ -25,20 +25,36 @@ section.
 
 ## Page layout
 
-All cards use `adminCardSx`; sections use `AdminNumberedSectionHeader`
-(G21) and `FieldTable` / `FieldTableRow` (the report standard).
+Same shape as the other process pages (Financial Evaluation, Credit
+Scoring) — revised 2026-11-05 after the first version put every input
+inline:
 
-| Card | Content |
+1. `ApplicationReviewHeader` (step label = the decision once made).
+2. `ApplicationDetailsCard` (collapsible, officer notes "Credit Approval").
+3. **Credit Approval Report** card (`adminCardSx`) with a **Manage**
+   button — the report itself, read-only, in the PDF's order
+   (`CreditApprovalReportContent`). Sections use
+   `AdminNumberedSectionHeader` (G21) and `FieldTable` / `FieldTableRow`.
+4. **Decision** (`AdminDecisionCard`): Approved · Approved with Conditions ·
+   Returned / Deferred · Declined + remarks → **Save Decision**; decided →
+   message + **Reopen**.
+
+**Manage** opens `CreditApprovalModal` — the Bank Loans modal shell
+(sticky header, "Auto-saved" footer, Save and close) with cards for
+Account Details (DOSRI, Loan Cycle), Credit Risk & Policy Review, Other
+Terms & Conditions, and AO Recommendation + Required Approval Authority.
+Manage is disabled while the report is decided.
+
+| Report part | Content |
 |---|---|
-| Report header | Fact chips: Application No., Loan Product, Sub-Loan Facility, Facility Type, Date. Table: Account Name, Contact No., Address, Nature of Work, PEP, Loan Cycle. Inputs: DOSRI (Yes/No), Loan Cycle |
+| Header | Application No., Date, Loan Product, Sub-Loan Facility, Facility Type, Loan Cycle, Account Name, Contact No., Address, Nature of Work, DOSRI, PEP |
 | I. Credit Facility Summary | Loan Purpose, Loan Type, Final Recommended Amount, Interest Rate, Loan Term, Mode of Payments (`Post Dated Check`, fixed) |
-| II. Consolidated Credit Assessment | One row per step (Initial Checking → Credit Scoring): status badge (Complete / In Progress / Not Started), summary, **Open** link to that step's page, and what the step covers |
+| II. Consolidated Credit Assessment | One row per step (Initial Checking → Credit Scoring): status badge (Complete / In Progress / Not Started), summary, **Open** link, what the step covers |
 | III. Key Credit Indicators | DSCR, Appraised Collateral Value, Total Secured Exposure / LTV, Payment History, Overall Credit Risk — each with its policy note |
-| IV. Credit Risk & Policy Review | Loan Amount / Interest Rate / Term chips; Risks + Mitigants (auto); Credit Strengths; RAC, Product & Credit Policy, Regulatory / AML-KYC (Compliant · Deviation · Pending Verification); Policy Deviation Reference; Risk Classification (Standard · Elevated · High Risk – Endorsable · Unacceptable) + basis |
-| V. Other Terms & Conditions | Credit Conditions, Legal Documents, Other Pre-Release Conditions; notice that per-product standards are pending from Credit Policy |
+| IV. Credit Risk & Policy Review | Recommendation (amount, rate, term), Credit Strengths, Risks / Mitigants, RAC, Product & Credit Policy, Regulatory / AML-KYC, Policy Deviation Reference, Risk Classification + basis |
+| V. Other Terms & Conditions | Credit Conditions, Legal Documents, Other Pre-Release Conditions, Product Standards (pending from Credit Policy) |
 | VI. Account Officer Recommendation | Justification |
-| VII. Final Credit Approval Facility | Required Approval Authority (SMT / CRECOM / EXECOM, manual); sign-off: Recommended by (assigned officer) · Reviewed by (AMD Head) · Endorsed by (Credit Head = the decider) |
-| Decision | `AdminDecisionCard`: Approved · Approved with Conditions · Returned / Deferred · Declined + remarks → **Save Decision** |
+| VII. Final Credit Approval Facility | Required Approval Authority, Decision + remarks, sign-off: Recommended by (assigned officer) · Reviewed by (AMD Head) · Endorsed by (Credit Head = the decider) |
 
 ## Where the values come from
 
