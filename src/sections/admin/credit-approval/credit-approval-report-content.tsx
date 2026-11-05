@@ -214,16 +214,23 @@ export function CreditApprovalReportContent({
       </Section>
 
       <Section anchors={anchors} index="IV" title="Credit Risk & Policy Review">
-        {/* One table in the sheet's shape; two-cell rows span Result + Mitigants. */}
+        {/* Credit Recommendation together with the Credit Strengths… */}
+        <FieldTable>
+          <FieldTableRow
+            pairs={[
+              ['Loan Amount', report.recommendation.loanAmount],
+              ['Interest Rate', report.recommendation.interestRate],
+              ['Term', report.recommendation.term],
+            ]}
+          />
+          <FieldTableRow pairs={[['Credit Strengths', text(report.creditStrengths ?? '')]]} />
+        </FieldTable>
+        {/* …then Risk and Mitigants and the policy review in the sheet's
+            shape; two-cell rows span Result + Mitigants. */}
         <FieldColumnTable
           columns={['Particulars', 'Result', 'Mitigants / Assessment']}
           template="minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 1.3fr)"
           rows={[
-            [
-              'Credit Recommendation',
-              `Loan Amount ${report.recommendation.loanAmount} · Interest Rate ${report.recommendation.interestRate} · Term ${report.recommendation.term}`,
-            ],
-            ['Credit Strengths', text(report.creditStrengths ?? '')],
             ['Risks & Mitigants', report.risks, report.mitigants],
             ...POLICY_ROWS.map(({ label, key, note }) => [
               label,

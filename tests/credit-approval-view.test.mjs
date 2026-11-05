@@ -282,7 +282,7 @@ test('a decided report reads every entered value back, with no fields', () => {
   assert.equal(pairs['Credit Conditions'], 'REM on Lot 12');
   assert.equal(byType(tree, 'AdminChecklist').length, 0);
   assert.equal(pairs.DOSRI, 'No');
-  assert.equal(byType(tree, 'FieldColumnTable').find((t) => t.props.columns[0] === 'Particulars').props.rows[3][1], 'Deviation');
+  assert.equal(byType(tree, 'FieldColumnTable').find((t) => t.props.columns[0] === 'Particulars').props.rows[1][1], 'Deviation');
   assert.equal(pairs['Required Approval Authority'], 'CRECOM Approval');
   assert.equal(pairs.Decision, 'Approved');
 });
@@ -330,7 +330,7 @@ test('III. Key Credit Indicators has Indicator, Result and Policy / Assessment c
   assert.equal(textOf(table.props.rows[0][2]), 'Cash flow');
 });
 
-test('IV is one table in the sheet\'s shape: Particulars | Result | Mitigants / Assessment', () => {
+test('IV: recommendation + strengths, then Risk and Mitigants and the policy review table', () => {
   const { exports } = load('credit-approval-report-content.tsx');
   const changes = [];
   const draft = { ...BLANK_DRAFT, racCompliance: 'compliant', riskClassification: 'standard' };
@@ -343,14 +343,19 @@ test('IV is one table in the sheet\'s shape: Particulars | Result | Mitigants / 
   assert.deepEqual(plain(table.props.columns), ['Particulars', 'Result', 'Mitigants / Assessment']);
   const rows = table.props.rows;
   assert.deepEqual(plain(rows.map((row) => row[0])), [
-    'Credit Recommendation', 'Credit Strengths', 'Risks & Mitigants', 'Risk Acceptance Criteria (RAC)', 'Product and Credit Policy',
+    'Risks & Mitigants', 'Risk Acceptance Criteria (RAC)', 'Product and Credit Policy',
     'Regulatory / AML-KYC', 'Policy Deviation Reference', 'Risk Classification', 'Basis for Classification / Deviations',
   ]);
   // Two-cell rows stretch the value over Result + Mitigants.
-  assert.deepEqual(plain(rows.map((row) => row.length)), [2, 2, 3, 3, 3, 3, 3, 2, 2]);
-  assert.equal(textOf(rows[0][1]), 'Loan Amount — · Interest Rate — · Term —');
-  assert.deepEqual(plain([rows[1][1], rows[2][1], rows[2][2], rows[8][1]]), ['Clean credit bureau findings', 'Capacity, Collateral', '—', 'Residual risk Low']);
-  const [, , , rac, product, regulatory, deviation, classification] = rows;
+  assert.deepEqual(plain(rows.map((row) => row.length)), [3, 3, 3, 3, 3, 2, 2]);
+  assert.deepEqual(plain([rows[0][1], rows[0][2], rows[6][1]]), ['Capacity, Collateral', '—', 'Residual risk Low']);
+  // Above it, the Credit Recommendation and Credit Strengths together.
+  const recommendation = byType(open, 'FieldTableRow').filter((row) => ['Loan Amount', 'Credit Strengths'].includes(row.props.pairs[0][0]));
+  assert.deepEqual(plain(recommendation.map((row) => row.props.pairs)), [
+    [['Loan Amount', '—'], ['Interest Rate', '—'], ['Term', '—']],
+    [['Credit Strengths', 'Clean credit bureau findings']],
+  ]);
+  const [, rac, product, regulatory, deviation, classification] = rows;
   assert.deepEqual([rac[1].type, rac[1].props.value], ['AdminChoiceTabs', 'compliant']);
   rac[1].props.onChange('deviation');
   assert.deepEqual([classification[1].type, classification[1].props.value], ['AdminChoiceTabs', 'standard']);
@@ -364,7 +369,7 @@ test('IV is one table in the sheet\'s shape: Particulars | Result | Mitigants / 
     source: SOURCE, report: REPORT, draft: { ...draft, submittedAt: 's' }, applicantId: 'maria', assignedOfficer: null, editable: false, onChange: () => {},
   });
   const doneRows = byType(done, 'FieldColumnTable').find((t) => t.props.columns[0] === 'Particulars').props.rows;
-  assert.deepEqual(plain(doneRows.slice(3)), [
+  assert.deepEqual(plain(doneRows.slice(1)), [
     ['Risk Acceptance Criteria (RAC)', 'Compliant', 'Policy / RAC exception: None'],
     ['Product and Credit Policy', '—', 'Approve — no risk overlays'],
     ['Regulatory / AML-KYC', '—', 'PEP: No (Call Report AML / KYC)'],

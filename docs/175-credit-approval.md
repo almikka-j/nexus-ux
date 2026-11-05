@@ -69,14 +69,15 @@ Justification (all one line via `AdminFieldRow`, G24).
 
 - **III. Key Credit Indicators** is a column table (`FieldColumnTable`,
   G26): Indicator | Result | Policy / Assessment.
-- **IV. Credit Risk & Policy Review** is **one** column table in the
-  sheet's shape — **Particulars | Result | Mitigants / Assessment**:
-  Credit Recommendation (Loan Amount · Interest Rate · Term), Credit
-  Strengths, Risks & Mitigants, RAC, Product and Credit Policy,
-  Regulatory / AML-KYC, Policy Deviation Reference, Risk Classification,
-  Basis for Classification / Deviations. Two-cell rows span Result +
-  Mitigants. RAC / Product / Regulatory and Risk Classification pick with
-  `AdminChoiceTabs` in the Result cell; everything else is auto.
+- **IV. Credit Risk & Policy Review**: first the Credit Recommendation
+  together with the strengths (a `FieldTable`: Loan Amount · Interest Rate
+  · Term on one row, Credit Strengths below), then one column table in the
+  sheet's shape — **Particulars | Result | Mitigants / Assessment**: Risks &
+  Mitigants, RAC, Product and Credit Policy, Regulatory / AML-KYC, Policy
+  Deviation Reference, Risk Classification, Basis for Classification /
+  Deviations. Two-cell rows span Result + Mitigants. RAC / Product /
+  Regulatory and Risk Classification pick with `AdminChoiceTabs` in the
+  Result cell; everything else is auto.
 - **Section headers** show the title only — no roman numerals (the
   numerals stay only as the internal anchor keys).
 - **Auto values** (`buildCreditApprovalReport`, frozen with the
