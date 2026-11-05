@@ -43,3 +43,13 @@ test('FieldColumnTable: shaded header row of column titles, then one row per ent
   assert.equal(textOf(rows[1]), 'DSCR1.46xRegular accounts');
   assert.equal(rows[1].props.sx.gridTemplateColumns.sm, 'repeat(3, minmax(0, 1fr))');
 });
+
+test('FieldColumnTable: a short row stretches its last cell over the remaining columns', () => {
+  const { FieldColumnTable } = load();
+  const tree = FieldColumnTable({ columns: ['A', 'B', 'C'], rows: [['Label', 'Wide value'], ['x', 'y', 'z']] });
+  const rows = findAll(tree, (node) => node.props?.['data-row'] !== undefined);
+  const cells = (row) => row.props.children;
+  assert.deepEqual(JSON.parse(JSON.stringify(cells(rows[1])[1].props.sx.gridColumn)), { sm: 'span 2' });
+  assert.equal(cells(rows[1])[0].props.sx.gridColumn, undefined);
+  assert.equal(cells(rows[2])[2].props.sx.gridColumn, undefined);
+});

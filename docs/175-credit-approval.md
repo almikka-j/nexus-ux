@@ -61,20 +61,23 @@ Required Approval Authority (VII).
 
 **Auto-populated parts are values, never fields.** Fields are only what
 the officer chooses or writes: DOSRI and Required Approval Authority and
-Risk Classification (`AdminChoiceRow`, G22 — label left, Call Report-style
-tab buttons right), Loan Cycle (dropdown: New / Renewal / Restructured),
+(`AdminChoiceRow`, G22 — label left, Call Report-style tab buttons right;
+Risk Classification uses the same tabs inside the IV table), Loan Cycle (dropdown: New / Renewal / Restructured),
 the Legal Documents checklist, Other Pre-Release Conditions and the AO
 Justification (all one line via `AdminFieldRow`, G24).
 
 - **III. Key Credit Indicators** is a column table (`FieldColumnTable`,
   G26): Indicator | Result | Policy / Assessment.
-- **IV. Credit Risk & Policy Review**, in the sheet's two-column shape:
-  Credit Recommendation; **Risks | Mitigants** (column table); Credit
-  Strengths (auto); a **Policy Review | Result | Mitigants / Assessment**
-  table — RAC, Product and Credit Policy and Regulatory / AML-KYC pick their
-  status with `AdminChoiceTabs` in the Result cell, Policy Deviation
-  Reference shows the cited deviation, and the third column is
-  auto-populated; then Risk Classification (choice row) and Basis (auto).
+- **IV. Credit Risk & Policy Review** is **one** column table in the
+  sheet's shape — **Particulars | Result | Mitigants / Assessment**:
+  Credit Recommendation (Loan Amount · Interest Rate · Term), Credit
+  Strengths, Risks & Mitigants, RAC, Product and Credit Policy,
+  Regulatory / AML-KYC, Policy Deviation Reference, Risk Classification,
+  Basis for Classification / Deviations. Two-cell rows span Result +
+  Mitigants. RAC / Product / Regulatory and Risk Classification pick with
+  `AdminChoiceTabs` in the Result cell; everything else is auto.
+- **Section headers** show the title only — no roman numerals (the
+  numerals stay only as the internal anchor keys).
 - **Auto values** (`buildCreditApprovalReport`, frozen with the
   submission): Credit Strengths = clean bureau, completed CI, DSCR ≥ 1.00x,
   appraised collateral, score + grade; Policy Deviation Reference = the

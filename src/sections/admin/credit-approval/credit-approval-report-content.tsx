@@ -109,7 +109,7 @@ function Section({
 }) {
   return (
     <Stack spacing={1.25} id={anchors ? anchorId(index.toLowerCase()) : undefined} sx={{ scrollMarginTop: 96 }}>
-      <AdminNumberedSectionHeader index={index} title={title} />
+      <AdminNumberedSectionHeader title={title} />
       {children}
     </Stack>
   );
@@ -214,55 +214,49 @@ export function CreditApprovalReportContent({
       </Section>
 
       <Section anchors={anchors} index="IV" title="Credit Risk & Policy Review">
-        <FieldTable>
-          <FieldTableRow
-            pairs={[
-              ['Credit Recommendation — Loan Amount', report.recommendation.loanAmount],
-              ['Interest Rate · Term', `${report.recommendation.interestRate} · ${report.recommendation.term}`],
-            ]}
-          />
-        </FieldTable>
-        <FieldColumnTable columns={['Risks', 'Mitigants']} rows={[[report.risks, report.mitigants]]} />
-        <FieldTable>
-          <FieldTableRow pairs={[['Credit Strengths', text(report.creditStrengths ?? '')]]} />
-        </FieldTable>
+        {/* One table in the sheet's shape; two-cell rows span Result + Mitigants. */}
         <FieldColumnTable
-          columns={['Policy Review', 'Result', 'Mitigants / Assessment']}
-          template="minmax(0, 0.9fr) minmax(0, 1.25fr) minmax(0, 1.35fr)"
-          rows={POLICY_ROWS.map(({ label, key, note }) => [
-            label,
-            key === 'policyDeviationReference' ? (
-              text(report.policyDeviationReference ?? '')
-            ) : editable ? (
-              <AdminChoiceTabs
-                key={note}
-                value={draft[key]}
-                options={COMPLIANCE_OPTIONS}
-                onChange={(value) => onChange({ [key]: value })}
-              />
-            ) : (
-              optionLabel(COMPLIANCE_OPTIONS, draft[key])
-            ),
-            text(report.complianceNotes?.[note] ?? ''),
-          ])}
+          columns={['Particulars', 'Result', 'Mitigants / Assessment']}
+          template="minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 1.3fr)"
+          rows={[
+            [
+              'Credit Recommendation',
+              `Loan Amount ${report.recommendation.loanAmount} · Interest Rate ${report.recommendation.interestRate} · Term ${report.recommendation.term}`,
+            ],
+            ['Credit Strengths', text(report.creditStrengths ?? '')],
+            ['Risks & Mitigants', report.risks, report.mitigants],
+            ...POLICY_ROWS.map(({ label, key, note }) => [
+              label,
+              key === 'policyDeviationReference' ? (
+                text(report.policyDeviationReference ?? '')
+              ) : editable ? (
+                <AdminChoiceTabs
+                  key={note}
+                  value={draft[key]}
+                  options={COMPLIANCE_OPTIONS}
+                  onChange={(value) => onChange({ [key]: value })}
+                />
+              ) : (
+                optionLabel(COMPLIANCE_OPTIONS, draft[key])
+              ),
+              text(report.complianceNotes?.[note] ?? ''),
+            ]),
+            [
+              'Risk Classification',
+              editable ? (
+                <AdminChoiceTabs
+                  key="risk"
+                  value={draft.riskClassification}
+                  options={RISK_OPTIONS}
+                  onChange={(riskClassification) => onChange({ riskClassification })}
+                />
+              ) : (
+                optionLabel(RISK_OPTIONS, draft.riskClassification)
+              ),
+            ],
+            ['Basis for Classification / Deviations', text(report.classificationBasis ?? '')],
+          ]}
         />
-        {editable ? (
-          <Box>
-            <AdminChoiceRow
-              label="Risk Classification"
-              value={draft.riskClassification}
-              options={RISK_OPTIONS}
-              onChange={(riskClassification) => onChange({ riskClassification })}
-            />
-          </Box>
-        ) : (
-          <FieldTable>
-            <FieldTableRow pairs={[['Risk Classification', optionLabel(RISK_OPTIONS, draft.riskClassification)]]} />
-          </FieldTable>
-        )}
-        <FieldTable>
-          <FieldTableRow pairs={[['Basis for Classification / Deviations', text(report.classificationBasis ?? '')]]} />
-        </FieldTable>
       </Section>
 
       <Section anchors={anchors} index="V" title="Other Terms & Conditions">

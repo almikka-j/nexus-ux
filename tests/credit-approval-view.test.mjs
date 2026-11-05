@@ -236,24 +236,22 @@ test('the open report has fill-in fields in place that save as you type', () => 
     source: SOURCE, report: REPORT, draft: BLANK_DRAFT, applicantId: 'maria', assignedOfficer: null,
     editable: true, onChange: (data) => changes.push(data),
   });
-  assert.deepEqual(byType(tree, 'AdminNumberedSectionHeader').map((h) => h.props.index), ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII']);
+  // Section headers in the sheet's order, without roman numerals.
+  const headers = byType(tree, 'AdminNumberedSectionHeader');
+  assert.ok(headers.every((h) => h.props.index === undefined));
+  assert.deepEqual(plain(headers.map((h) => h.props.title)), [
+    'Credit Facility Summary', 'Consolidated Credit Assessment', 'Key Credit Indicators', 'Credit Risk & Policy Review',
+    'Other Terms & Conditions', 'Account Officer Recommendation', 'Final Credit Approval Facility',
+  ]);
   const inputs = byType(tree, 'TextInput').map((input) => input.props.label);
   const cycle = byType(tree, 'SelectInput')[0];
   assert.deepEqual([cycle.props.label, plain(cycle.props.options.map((o) => o.label))], ['Loan Cycle', ['New', 'Renewal', 'Restructured']]);
   assert.deepEqual(plain(inputs), ['Other Pre-Release Conditions', 'Account Officer Justification']);
-  // Auto-populated parts are values, never fields.
-  const autoPairs = Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs));
-  assert.equal(autoPairs['Credit Strengths'], 'Clean credit bureau findings');
-  assert.equal(autoPairs['Basis for Classification / Deviations'], 'Residual risk Low');
   // Legal Documents: label and checklist on one row.
   assert.equal(byType(tree, 'AdminFieldRow').find((row) => row.props.label === 'Legal Documents') !== undefined, true);
-  // No duplicate group title above the Risk Classification row.
-  assert.ok(!byType(tree, 'AdminFormGroupLabel').some((label) => label.props.title === 'Risk Classification'));
-  // Choices are Call Report-style radio rows (label left, radios right).
+  // Choices outside the IV table are Call Report-style choice rows.
   const radios = byType(tree, 'AdminChoiceRow').map((row) => row.props.label);
-  assert.deepEqual(plain(radios), [
-    'DOSRI', 'Risk Classification', 'Required Approval Authority',
-  ]);
+  assert.deepEqual(plain(radios), ['DOSRI', 'Required Approval Authority']);
   // Credit Conditions is auto-populated, not a field; Legal Documents is a checklist.
   assert.ok(!byType(tree, 'TextInput').some((input) => input.props.label === 'Credit Conditions'));
   assert.equal(Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs))['Credit Conditions'], 'REM on Lot 12');
@@ -261,8 +259,8 @@ test('the open report has fill-in fields in place that save as you type', () => 
   assert.deepEqual(plain(checklist.props.selected), []);
   checklist.props.onChange(['promissory-note']);
   cycle.props.onChange('renewal');
-  byType(tree, 'AdminChoiceRow').find((row) => row.props.label === 'Risk Classification').props.onChange('standard');
-  assert.deepEqual(plain(changes), [{ legalDocuments: ['promissory-note'] }, { loanCycle: 'renewal' }, { riskClassification: 'standard' }]);
+  byType(tree, 'AdminChoiceRow').find((row) => row.props.label === 'DOSRI').props.onChange('no');
+  assert.deepEqual(plain(changes), [{ legalDocuments: ['promissory-note'] }, { loanCycle: 'renewal' }, { dosri: 'no' }]);
   const pairs = Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs.filter(([, v]) => typeof v === 'string')));
   assert.equal(pairs['Mode of Payments'], 'Post Dated Check');
 });
@@ -280,10 +278,9 @@ test('a decided report reads every entered value back, with no fields', () => {
   assert.equal(pairs['Credit Conditions'], 'REM on Lot 12');
   assert.equal(byType(tree, 'AdminChecklist').length, 0);
   assert.equal(pairs.DOSRI, 'No');
-  assert.equal(byType(tree, 'FieldColumnTable').find((t) => t.props.columns[0] === 'Policy Review').props.rows[0][1], 'Deviation');
+  assert.equal(byType(tree, 'FieldColumnTable').find((t) => t.props.columns[0] === 'Particulars').props.rows[3][1], 'Deviation');
   assert.equal(pairs['Required Approval Authority'], 'CRECOM Approval');
   assert.equal(pairs.Decision, 'Approved');
-  assert.equal(pairs['Credit Strengths'], 'Clean credit bureau findings');
 });
 
 test('Preview Credit Approval opens the preview dialog', () => {
@@ -329,35 +326,50 @@ test('III. Key Credit Indicators has Indicator, Result and Policy / Assessment c
   assert.equal(textOf(table.props.rows[0][2]), 'Cash flow');
 });
 
-test('IV policy rows: the status beside the auto-populated mitigants / assessment (values, not fields)', () => {
+test('IV is one table in the sheet\'s shape: Particulars | Result | Mitigants / Assessment', () => {
   const { exports } = load('credit-approval-report-content.tsx');
   const changes = [];
-  const draft = { ...BLANK_DRAFT, racCompliance: 'compliant' };
+  const draft = { ...BLANK_DRAFT, racCompliance: 'compliant', riskClassification: 'standard' };
   const open = exports.CreditApprovalReportContent({
     source: SOURCE, report: REPORT, draft, applicantId: 'maria', assignedOfficer: null, editable: true, onChange: (data) => changes.push(data),
   });
-  const risks = columnTable(open, 'Risks');
-  assert.deepEqual(plain([risks.props.columns, risks.props.rows]), [['Risks', 'Mitigants'], [['Capacity, Collateral', '—']]]);
-  const table = columnTable(open, 'Policy Review');
-  assert.deepEqual(plain(table.props.columns), ['Policy Review', 'Result', 'Mitigants / Assessment']);
-  const [rac, product, regulatory, deviation] = table.props.rows;
+  const ivTables = byType(open, 'FieldColumnTable').filter((t) => t.props.columns[0] === 'Particulars');
+  assert.equal(ivTables.length, 1);
+  const table = ivTables[0];
+  assert.deepEqual(plain(table.props.columns), ['Particulars', 'Result', 'Mitigants / Assessment']);
+  const rows = table.props.rows;
+  assert.deepEqual(plain(rows.map((row) => row[0])), [
+    'Credit Recommendation', 'Credit Strengths', 'Risks & Mitigants', 'Risk Acceptance Criteria (RAC)', 'Product and Credit Policy',
+    'Regulatory / AML-KYC', 'Policy Deviation Reference', 'Risk Classification', 'Basis for Classification / Deviations',
+  ]);
+  // Two-cell rows stretch the value over Result + Mitigants.
+  assert.deepEqual(plain(rows.map((row) => row.length)), [2, 2, 3, 3, 3, 3, 3, 2, 2]);
+  assert.equal(textOf(rows[0][1]), 'Loan Amount — · Interest Rate — · Term —');
+  assert.deepEqual(plain([rows[1][1], rows[2][1], rows[2][2], rows[8][1]]), ['Clean credit bureau findings', 'Capacity, Collateral', '—', 'Residual risk Low']);
+  const [, , , rac, product, regulatory, deviation, classification] = rows;
   assert.deepEqual([rac[1].type, rac[1].props.value], ['AdminChoiceTabs', 'compliant']);
   rac[1].props.onChange('deviation');
-  assert.deepEqual(plain(changes), [{ racCompliance: 'deviation' }]);
+  assert.deepEqual([classification[1].type, classification[1].props.value], ['AdminChoiceTabs', 'standard']);
+  classification[1].props.onChange('elevated');
+  assert.deepEqual(plain(changes), [{ racCompliance: 'deviation' }, { riskClassification: 'elevated' }]);
   assert.deepEqual(plain([rac[2], product[2], regulatory[2], deviation[1], deviation[2]]), [
     'Policy / RAC exception: None', 'Approve — no risk overlays', 'PEP: No (Call Report AML / KYC)', 'None', 'No deviation cited',
   ]);
-  assert.ok(!byType(open, 'AdminChoiceRow').some((row) => row.props.label === 'Risk Acceptance Criteria (RAC)'));
+  assert.equal(byType(open, 'AdminChoiceRow').filter((row) => ['Risk Classification', 'Risk Acceptance Criteria (RAC)'].includes(row.props.label)).length, 0);
   const done = exports.CreditApprovalReportContent({
     source: SOURCE, report: REPORT, draft: { ...draft, submittedAt: 's' }, applicantId: 'maria', assignedOfficer: null, editable: false, onChange: () => {},
   });
-  assert.deepEqual(plain(columnTable(done, 'Policy Review').props.rows), [
+  const doneRows = byType(done, 'FieldColumnTable').find((t) => t.props.columns[0] === 'Particulars').props.rows;
+  assert.deepEqual(plain(doneRows.slice(3)), [
     ['Risk Acceptance Criteria (RAC)', 'Compliant', 'Policy / RAC exception: None'],
     ['Product and Credit Policy', '—', 'Approve — no risk overlays'],
     ['Regulatory / AML-KYC', '—', 'PEP: No (Call Report AML / KYC)'],
     ['Policy Deviation Reference', 'None', 'No deviation cited'],
+    ['Risk Classification', 'Standard Risk'],
+    ['Basis for Classification / Deviations', 'Residual risk Low'],
   ]);
 });
+
 
 
 test('the sign-off and the approval-matrix note show on the report only, not on the form', () => {

@@ -640,7 +640,8 @@ these instead of re-typing the pattern.
   `FieldTable`, a `#F5F6FA` header row of 12.5/700 grey titles (hidden on
   xs), then hairline-ruled rows; the first column is the row label
   (`#FAFBFD`, 13/600), the rest 13/700 values; `template` sets the sm+ grid
-  columns (equal by default). First used by Credit Approval (Key Credit
+  columns (equal by default); a row with fewer cells than columns
+  stretches its last cell over the remaining columns. First used by Credit Approval (Key Credit
   Indicators; Risks | Mitigants; Policy Review).
 - **`AdminFieldRow({ label, children })`** *(G24, 2026-11-05)*: any form
   field on one line — 13/700 `#14172A` label (35% on sm+, top-aligned with

@@ -147,7 +147,8 @@ export function FieldTable({ children }: { children: React.ReactNode }) {
 // A report table with column titles (G26) — for rows that compare several
 // values side by side (e.g. Indicator · Result · Policy). Same frame and
 // colours as FieldTable: a shaded header row, then hairline-ruled rows. The
-// first column reads as the row label; on xs each row stacks.
+// first column reads as the row label; a row with fewer cells stretches its
+// last cell over the rest; on xs each row stacks.
 export function FieldColumnTable({
   columns,
   rows,
@@ -179,7 +180,18 @@ export function FieldColumnTable({
           sx={{ display: 'grid', gridTemplateColumns, '&:not(:last-of-type)': { borderBottom: '1px solid #EEF0F5' } }}
         >
           {row.map((cell, cellIndex) => (
-            <Box key={columns[cellIndex]} sx={{ ...cellSx, bgcolor: cellIndex === 0 ? '#FAFBFD' : 'transparent' }}>
+            <Box
+              key={columns[cellIndex]}
+              sx={{
+                ...cellSx,
+                bgcolor: cellIndex === 0 ? '#FAFBFD' : 'transparent',
+                // A short row's last cell takes the remaining columns.
+                gridColumn:
+                  cellIndex === row.length - 1 && row.length < columns.length
+                    ? { sm: `span ${columns.length - row.length + 1}` }
+                    : undefined,
+              }}
+            >
               <Typography
                 component="div"
                 sx={{
