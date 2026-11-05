@@ -69,6 +69,7 @@ export function collectCreditApprovalSource(
 
   return {
     applicationNo: getLoanNumber(signUpData.email),
+    appraisalReportId: appraisal.reportBundles[0]?.id ?? null,
     date: new Date().toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }),
     accountName,
     address: personal ? [personal.address, personal.barangay, personal.city, personal.province].filter(Boolean).join(', ') : '',

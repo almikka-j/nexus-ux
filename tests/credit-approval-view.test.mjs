@@ -16,7 +16,10 @@ const BLANK_DRAFT = {
 
 const REPORT = {
   facilitySummary: [['Loan Purpose', '—'], ['Mode of Payments', 'Post Dated Check']],
-  assessment: [{ key: 'callReport', source: '2. Call Report Validation', covers: 'Identity', status: 'not-started', summary: '—' }],
+  assessment: [
+    { key: 'callReport', source: '2. Call Report Validation', covers: 'Identity', status: 'in-progress', summary: 'For approval' },
+    { key: 'appraisal', source: '4. Appraisal Reports', covers: 'Collateral', status: 'complete', summary: 'Head approved' },
+  ],
   indicators: [{ label: 'DSCR', result: '—', policy: 'Cash flow' }],
   recommendation: { loanAmount: '—', interestRate: '—', term: '—' },
   risks: 'Capacity, Collateral',
@@ -29,7 +32,7 @@ const REPORT = {
   complianceNotes: { rac: 'Policy / RAC exception: None', productPolicy: 'Approve — no risk overlays', regulatory: 'PEP: No (Call Report AML / KYC)', deviation: 'No deviation cited' },
 };
 const SOURCE = {
-  applicationNo: 'PGF-1', date: 'Nov 5, 2026', loanProduct: '', subLoanFacility: '', facilityType: '', accountName: 'Maria Santos',
+  applicationNo: 'PGF-1', appraisalReportId: 'bundle-1', date: 'Nov 5, 2026', loanProduct: '', subLoanFacility: '', facilityType: '', accountName: 'Maria Santos',
   contactNo: '', address: '', natureOfWork: '', pep: 'No',
 };
 
@@ -52,7 +55,7 @@ const OPTIONS = {
 };
 const statusOf = (draft) => draft.decision || (draft.submittedAt ? 'for-review' : 'not-submitted');
 
-function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true } = {}) {
+function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true, open = () => {} } = {}) {
   const calls = [];
   const record = (name) => (...args) => calls.push([name, ...args]);
   const queue = [...states];
@@ -60,7 +63,7 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true } =
   const modules = {
     react: { useState: (initial) => [queue.length ? queue.shift() : initial, record('setState')], useMemo: (fn) => fn() },
     'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
-    'src/routes/paths': { paths: { admin: { reportApprovals: '/ra', ...Object.fromEntries(['creditChecking', 'callReport', 'creditInvestigation', 'appraisal', 'financialEvaluation', 'creditScoring'].map((key) => [key, (id) => `/${key}/${id}`])) } } },
+    'src/routes/paths': { paths: { admin: { reportApprovals: '/ra', ...Object.fromEntries(['creditChecking', 'callReport', 'creditInvestigation', 'appraisal', 'financialEvaluation', 'creditScoring', 'creditCheckingResult', 'callReportResult', 'creditInvestigationResult', 'appraisalReportResult', 'financialEvaluationResult', 'creditScoringResult'].map((key) => [key, (id) => `/${key}/${id}`])) } } },
     'src/routes/components': { RouterLink: 'RouterLink' },
     'src/auth/admin-context': {
       useAdmin: () => ({
@@ -109,7 +112,7 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true } =
     ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText,
     {
       exports,
-      window: { confirm },
+      window: { confirm, open },
       require(name) {
         if (name.startsWith('@mui/material/')) return { default: name.split('/').at(-1) };
         assert.ok(name in modules, `Unexpected import: ${name}`);
@@ -425,4 +428,23 @@ test('VII shows the approval authority beside its Financial Evaluation / Credit 
   const decisionRow = byType(returned, 'FieldColumnTable').find((t) => t.props.columns[2] === 'Financial Evaluation / Credit Review').props.rows[1];
   assert.deepEqual(plain(decisionRow), ['Decision', 'Returned / Deferred', 'Need ITR']);
   assert.equal(byType(returned, 'FieldTableRow').filter((row) => row.props.pairs[0][0] === 'Decision').length, 0);
+});
+
+test('II. Consolidated Credit Assessment: no step statuses, a View button per step to its report page', () => {
+  const opened = [];
+  const { exports } = load('credit-approval-report-content.tsx', { open: (...args) => opened.push(args) });
+  const tree = exports.CreditApprovalReportContent({
+    source: SOURCE, report: REPORT, draft: BLANK_DRAFT, applicantId: 'maria', assignedOfficer: null, editable: true, onChange: () => {},
+  });
+  assert.equal(byType(tree, 'StatusBadge').length, 0);
+  const table = byType(tree, 'FieldColumnTable').find((t) => t.props.columns[0] === 'Source / Indicator');
+  assert.deepEqual(plain(table.props.columns), ['Source / Indicator', 'Summary', 'Report']);
+  assert.deepEqual(plain(table.props.rows.map((row) => row[1])), ['For approval', 'Head approved']);
+  const buttons = table.props.rows.map((row) => row[2]);
+  assert.deepEqual(buttons.map((button) => [button.type, textOf(button)]), [['Button', 'View'], ['Button', 'View']]);
+  buttons.forEach((button) => button.props.onClick());
+  assert.deepEqual(plain(opened), [
+    ['/callReportResult/maria', '_blank', 'noopener,noreferrer'],
+    ['/appraisalReportResult/bundle-1', '_blank', 'noopener,noreferrer'],
+  ]);
 });

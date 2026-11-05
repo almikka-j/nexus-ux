@@ -48,3 +48,20 @@ test('the report has its own result page, opened from the preview', () => {
   assert.match(dialog, /window\.open\(\s*paths\.admin\.creditApprovalResult\(/);
   assert.match(dialog, /<CreditApprovalDocument \/>/);
 });
+
+test('CI, Financial Evaluation and Credit Scoring each have a report page for the assessment View buttons', () => {
+  const paths = read('src/routes/paths.ts');
+  for (const [key, slug, title, view, file, body] of [
+    ['creditInvestigationResult', 'credit-investigation', 'CI Report', 'CreditInvestigationResultView', 'src/sections/admin/credit-investigation/ci-report-result-view.tsx', /<CiReportPreview/],
+    ['financialEvaluationResult', 'financial-evaluation', 'Financial Evaluation Report', 'FinancialEvaluationResultView', 'src/sections/admin/financial-evaluation-result-view.tsx', /<FinancialStatementReportContent \/>[\s\S]*<FinancialHighlightsReportContent \/>[\s\S]*<CashFlowStatementReportContent \/>/],
+    ['creditScoringResult', 'credit-scoring', 'Credit Scoring Report', 'CreditScoringResultView', 'src/sections/admin/credit-scoring/credit-scoring-result-view.tsx', /<CreditScoringReport report=/],
+  ]) {
+    assert.match(paths, new RegExp(`${key}: \\(id: string\\) => \`/admin/applications/\\$\\{id\\}/${slug}/result\``), key);
+    const page = read(`src/app/admin/applications/[id]/${slug}/result/page.tsx`);
+    assert.match(page, new RegExp(`title: '${title} \\| HHC LMS Admin'`));
+    assert.match(page, new RegExp(`<${view} />`));
+    const source = read(file);
+    assert.match(source, new RegExp(`<ResultPageHeader title="${title}"`));
+    assert.match(source, body);
+  }
+});

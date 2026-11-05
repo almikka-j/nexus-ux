@@ -58,6 +58,8 @@ export type CreditApprovalStepStatus = 'complete' | 'declined' | 'in-progress' |
 // Plain values the view collects from the application and earlier steps.
 export type CreditApprovalSource = {
   applicationNo: string;
+  // The first appraisal report (bundle) — the assessment's Appraisal View opens it.
+  appraisalReportId: string | null;
   date: string;
   accountName: string;
   address: string;
