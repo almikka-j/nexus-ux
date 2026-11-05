@@ -3,35 +3,104 @@
 import { useRef, useEffect } from 'react';
 
 import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
+import Radio from '@mui/material/Radio';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
+import RadioGroup from '@mui/material/RadioGroup';
 import Typography from '@mui/material/Typography';
 import InputAdornment from '@mui/material/InputAdornment';
+import FormControlLabel from '@mui/material/FormControlLabel';
 
 import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
+import { AdminLabeledField } from 'src/components/admin-ui';
 
+import { computeLoanPackage } from './call-report-loan-calcs';
 import {
   cardSx,
   fieldSx,
-  RadioRow,
   CallReportCardHeading,
   LOAN_FACILITY_OPTIONS,
-  PROPOSAL_INTEREST_RATE_BASIS_OPTIONS,
+  REQUIRED_DOC_SET_OPTIONS,
   PROPOSAL_COMPUTATION_TYPE_OPTIONS,
+  PROPOSAL_INTEREST_RATE_BASIS_OPTIONS,
 } from './call-report-types';
 
+import type { Option } from './call-report-types';
+
 // ----------------------------------------------------------------------
-// PDF section 6 (the PDF's own section number): Proposed Loan Package.
-// Original Requested Amount is the applicant's own stated amount from the
-// application (defaulted once from application.financialInfo.desiredLoanAmount)
-// — shown as a plain read-only callout, not a TextField, since this card is
-// the officer's proposal and this value isn't something to edit here (a
-// disabled TextField still looked like an editable field at a glance).
-// Proposed Facility / Product reuses the same LOAN_FACILITY_OPTIONS list as
-// Application Validation's "Loan Facility" field, rather than free text.
+// PDF section 6 (the PDF's own section number): Proposed Loan Package,
+// laid out like the staging app — labels above the fields
+// (AdminLabeledField, G28), two columns:
+//   Proposed Facility / Product · Set Required Doc
+//   Original Requested Amount · Proposed Loan Amount
+//   Interest Rate · Proposed Loan Term
+//   Interest Rate Basis, Computation Type (radios)
+//   Estimated Monthly Amortization · Maturity Value (computed)
+// Original Requested Amount defaults once from the applicant's own
+// application.financialInfo.desiredLoanAmount. The amortization and the
+// maturity value are computed (call-report-loan-calcs.ts); the amortization
+// is also saved on the call report for the report view.
 // ----------------------------------------------------------------------
+
+const gridSx = { display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } };
+
+function SelectField({
+  value,
+  placeholder,
+  options,
+  onChange,
+}: {
+  value: string;
+  placeholder: string;
+  options: Option<string>[];
+  onChange: (value: string) => void;
+}) {
+  return (
+    <TextField
+      select
+      fullWidth
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      SelectProps={{ displayEmpty: true }}
+      sx={fieldSx}
+    >
+      <MenuItem value="" disabled>
+        {placeholder}
+      </MenuItem>
+      {options.map((option) => (
+        <MenuItem key={option.value} value={option.value}>
+          {option.label}
+        </MenuItem>
+      ))}
+    </TextField>
+  );
+}
+
+function RadioOptions({
+  value,
+  options,
+  onChange,
+}: {
+  value: string;
+  options: Option<string>[];
+  onChange: (value: string) => void;
+}) {
+  return (
+    <RadioGroup row value={value} onChange={(event) => onChange(event.target.value)}>
+      {options.map((option) => (
+        <FormControlLabel
+          key={option.value}
+          value={option.value}
+          control={<Radio size="small" />}
+          label={<Typography sx={{ fontSize: 13 }}>{option.label}</Typography>}
+        />
+      ))}
+    </RadioGroup>
+  );
+}
+
+const peso = { startAdornment: <InputAdornment position="start">₱</InputAdornment> };
 
 export function ProposedLoanPackageCard() {
   const { review, setCallReport } = useAdmin();
@@ -53,6 +122,23 @@ export function ProposedLoanPackageCard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [application.financialInfo?.desiredLoanAmount]);
 
+  const figures = computeLoanPackage({
+    amount: callReport.proposedLoanAmount,
+    rate: callReport.proposalInterestRate,
+    basis: callReport.proposalInterestRateBasis,
+    months: callReport.proposedLoanTermMonths,
+    type: callReport.proposalComputationType,
+  });
+  const amortization = figures ? figures.amortization.toFixed(2) : '';
+
+  // Keep the saved amortization in step with the computed one.
+  useEffect(() => {
+    if (amortization && amortization !== callReport.estimatedMonthlyAmortization) {
+      setCallReport({ estimatedMonthlyAmortization: amortization });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [amortization]);
+
   return (
     <Box sx={cardSx}>
       <CallReportCardHeading
@@ -60,101 +146,100 @@ export function ProposedLoanPackageCard() {
         subtitle="The preliminary package the officer is proposing based on this call."
       />
 
-      <Stack spacing={2}>
-        <Box sx={{ px: 1.75, py: 1.25, borderRadius: '10px', bgcolor: '#F9FAFC', border: '1px solid #EEF0F5' }}>
-          <Typography sx={{ fontSize: 11.5, color: '#8891A6', mb: 0.3 }}>
-            Original Requested Amount — from the applicant&apos;s own submission
-          </Typography>
-          <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }}>
-            {callReport.originalRequestedAmount ? `₱${Number(callReport.originalRequestedAmount).toLocaleString()}` : '—'}
-          </Typography>
-        </Box>
+      <Box sx={gridSx}>
+        <AdminLabeledField label="Proposed Facility / Product">
+          <SelectField
+            value={callReport.proposedFacilityProduct}
+            placeholder="Select facility / product"
+            options={LOAN_FACILITY_OPTIONS}
+            onChange={(value) => setCallReport({ proposedFacilityProduct: value })}
+          />
+        </AdminLabeledField>
+        <AdminLabeledField label="Set Required Doc">
+          <SelectField
+            value={callReport.requiredDocSet}
+            placeholder="Select required doc"
+            options={REQUIRED_DOC_SET_OPTIONS}
+            onChange={(value) => setCallReport({ requiredDocSet: value as typeof callReport.requiredDocSet })}
+          />
+        </AdminLabeledField>
 
-        <TextField
-          select
-          fullWidth
-          label="Proposed Facility / Product"
-          value={callReport.proposedFacilityProduct}
-          onChange={(event) => setCallReport({ proposedFacilityProduct: event.target.value })}
-          InputLabelProps={{ shrink: true }}
-          SelectProps={{ displayEmpty: true }}
-          sx={fieldSx}
-        >
-          <MenuItem value="" disabled>
-            Select a facility / product
-          </MenuItem>
-          {LOAN_FACILITY_OPTIONS.map((option) => (
-            <MenuItem key={option.value} value={option.value}>
-              {option.label}
-            </MenuItem>
-          ))}
-        </TextField>
-
-        <Stack direction="row" spacing={2} alignItems="center">
+        <AdminLabeledField label="Original Requested Amount">
           <TextField
             fullWidth
-            label="Interest Rate"
+            value={callReport.originalRequestedAmount}
+            onChange={(event) => setCallReport({ originalRequestedAmount: event.target.value })}
+            InputProps={peso}
+            sx={fieldSx}
+          />
+        </AdminLabeledField>
+        <AdminLabeledField label="Proposed Loan Amount">
+          <TextField
+            fullWidth
+            value={callReport.proposedLoanAmount}
+            onChange={(event) => setCallReport({ proposedLoanAmount: event.target.value })}
+            InputProps={peso}
+            sx={fieldSx}
+          />
+        </AdminLabeledField>
+
+        <AdminLabeledField label="Interest Rate">
+          <TextField
+            fullWidth
             value={callReport.proposalInterestRate}
             onChange={(event) => setCallReport({ proposalInterestRate: event.target.value })}
             InputProps={{ endAdornment: <InputAdornment position="end">%</InputAdornment> }}
-            sx={{ ...fieldSx, flex: 1, minWidth: 0 }}
+            sx={fieldSx}
           />
-          <Box sx={{ flex: 1, minWidth: 0, '& .MuiFormControl-root': { width: 1 } }}>
-            <RadioRow
-              label="Interest Rate Basis"
-              value={callReport.proposalInterestRateBasis}
-              options={PROPOSAL_INTEREST_RATE_BASIS_OPTIONS}
-              onChange={(value) => setCallReport({ proposalInterestRateBasis: value })}
-            />
-          </Box>
-        </Stack>
-
-        <Box>
-          <RadioRow
-            label="Computation Type"
-            value={callReport.proposalComputationType}
-            options={PROPOSAL_COMPUTATION_TYPE_OPTIONS}
-            onChange={(value) => setCallReport({ proposalComputationType: value })}
-          />
-          {callReport.proposalComputationType === 'other' && (
-            <TextField
-              fullWidth
-              label="Other"
-              value={callReport.proposalComputationTypeOther}
-              onChange={(event) => setCallReport({ proposalComputationTypeOther: event.target.value })}
-              sx={{ ...fieldSx, mt: 1.5 }}
-            />
-          )}
-        </Box>
-
-        <TextField
-          fullWidth
-          label="Proposed Loan Amount"
-          value={callReport.proposedLoanAmount}
-          onChange={(event) => setCallReport({ proposedLoanAmount: event.target.value })}
-          InputProps={{ startAdornment: <InputAdornment position="start">₱</InputAdornment> }}
-          sx={fieldSx}
-        />
-
-        <Stack direction="row" spacing={2} flexWrap="nowrap">
+        </AdminLabeledField>
+        <AdminLabeledField label="Proposed Loan Term">
           <TextField
             fullWidth
-            label="Proposed Loan Term"
             value={callReport.proposedLoanTermMonths}
             onChange={(event) => setCallReport({ proposedLoanTermMonths: event.target.value })}
             InputProps={{ endAdornment: <InputAdornment position="end">months</InputAdornment> }}
-            sx={{ ...fieldSx, flex: 1, minWidth: 0 }}
+            sx={fieldSx}
           />
+        </AdminLabeledField>
+
+        <Box sx={{ gridColumn: '1 / -1' }}>
+          <AdminLabeledField label="Interest Rate Basis">
+            <RadioOptions
+              value={callReport.proposalInterestRateBasis}
+              options={PROPOSAL_INTEREST_RATE_BASIS_OPTIONS}
+              onChange={(value) => setCallReport({ proposalInterestRateBasis: value as typeof callReport.proposalInterestRateBasis })}
+            />
+          </AdminLabeledField>
+        </Box>
+        <Box sx={{ gridColumn: '1 / -1' }}>
+          <AdminLabeledField label="Computation Type">
+            <RadioOptions
+              value={callReport.proposalComputationType}
+              options={PROPOSAL_COMPUTATION_TYPE_OPTIONS}
+              onChange={(value) => setCallReport({ proposalComputationType: value as typeof callReport.proposalComputationType })}
+            />
+          </AdminLabeledField>
+        </Box>
+
+        <AdminLabeledField label="Estimated Monthly Amortization">
           <TextField
             fullWidth
-            label="Estimated Monthly Amortization"
-            value={callReport.estimatedMonthlyAmortization}
-            onChange={(event) => setCallReport({ estimatedMonthlyAmortization: event.target.value })}
-            InputProps={{ startAdornment: <InputAdornment position="start">₱</InputAdornment> }}
-            sx={{ ...fieldSx, flex: 1, minWidth: 0 }}
+            value={amortization || callReport.estimatedMonthlyAmortization}
+            placeholder="Computed from the amount, rate, term and computation type"
+            InputProps={{ ...peso, readOnly: true }}
+            sx={fieldSx}
           />
-        </Stack>
-      </Stack>
+        </AdminLabeledField>
+        <AdminLabeledField label="Maturity Value">
+          <TextField
+            fullWidth
+            value={figures ? figures.maturity.toFixed(2) : ''}
+            placeholder="Computed"
+            InputProps={{ ...peso, readOnly: true }}
+            sx={fieldSx}
+          />
+        </AdminLabeledField>
+      </Box>
     </Box>
   );
 }

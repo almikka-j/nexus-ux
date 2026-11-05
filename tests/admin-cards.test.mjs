@@ -34,6 +34,7 @@ function loadCards() {
           adminTypographySx: {
             cardTitle: { marker: 'card-title' },
             denseSubtitle: { marker: 'dense-subtitle' },
+            fieldLabel: { marker: 'field-label' },
           },
         };
       }
@@ -326,4 +327,12 @@ test('formatSignOffDate reads "Nov 5, 2026 · 09:05 AM"; AdminReportSignOff is t
   const tree = AdminReportSignOff({ entries });
   // Function components expand here: the header renders "Sign-off", the sign-off its entry.
   assert.equal(textOf(findAll(tree, (node) => node.type === 'Typography')), 'Sign-offPrepared byRamon CruzCredit Officer');
+});
+
+test('AdminLabeledField is the normal form field: label above, then the field', () => {
+  const { AdminLabeledField } = loadCards();
+  const tree = AdminLabeledField({ label: 'Proposed Loan Amount', children: 'FIELD' });
+  assert.equal(textOf(tree), 'Proposed Loan AmountFIELD');
+  const label = findAll(tree, (node) => node.type === 'Typography')[0];
+  assert.equal(label.props.sx.marker, 'field-label');
 });

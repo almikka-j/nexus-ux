@@ -197,6 +197,7 @@ export function CallReportView() {
       proposalInterestRate: '',
       proposalInterestRateBasis: '',
       proposedFacilityProduct: '',
+      requiredDocSet: '',
       proposalComputationType: '',
       proposalComputationTypeOther: '',
       proposedLoanAmount: '',

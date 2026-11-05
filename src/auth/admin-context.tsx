@@ -408,7 +408,19 @@ export type LoanTermItem =
   | 'pre-termination-prepayment-policy';
 
 export type ProposalInterestRateBasis = 'monthly' | 'annual';
-export type ProposalComputationType = 'diminishing-balance' | 'add-on' | 'other';
+// 'other' is kept only for older call reports; it is no longer offered.
+export type ProposalComputationType = 'discounted' | 'balloon' | 'diminishing-balance' | 'add-on' | 'other';
+export type RequiredDocSet =
+  | 'mpl-locally-employed'
+  | 'mpl-self-employed'
+  | 'mpl-ofw'
+  | 'mpl-seafarer'
+  | 'sme-sole-proprietor'
+  | 'sme-partnership'
+  | 'sme-corporation'
+  | 'sme-cooperative'
+  | 'sangla-titulo'
+  | 'club-share';
 
 export type AoPreliminaryRiskLevel = 'low' | 'moderate' | 'high' | 'unable-to-determine';
 export type RiskDriverItem = 'character' | 'capacity' | 'collateral' | 'kyc' | 'documentation' | 'information-consistency';
@@ -774,6 +786,8 @@ export type CallReport = {
   proposalInterestRate: string;
   proposalInterestRateBasis: ProposalInterestRateBasis | '';
   proposedFacilityProduct: string;
+  // The required-documents set for this loan (Set Required Doc).
+  requiredDocSet: RequiredDocSet | '';
   proposalComputationType: ProposalComputationType | '';
   proposalComputationTypeOther: string;
   proposedLoanAmount: string;
@@ -3509,6 +3523,7 @@ function createInitialReview(): ApplicationReview {
       proposalInterestRate: '',
       proposalInterestRateBasis: '',
       proposedFacilityProduct: '',
+      requiredDocSet: '',
       proposalComputationType: '',
       proposalComputationTypeOther: '',
       proposedLoanAmount: '',

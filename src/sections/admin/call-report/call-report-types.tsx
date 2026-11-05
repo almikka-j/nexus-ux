@@ -30,6 +30,7 @@ import type {
   LoanTermItem,
   ProposalInterestRateBasis,
   ProposalComputationType,
+  RequiredDocSet,
   AoPreliminaryRiskLevel,
   RiskDriverItem,
   CallDispositionType,
@@ -167,9 +168,24 @@ export const PROPOSAL_INTEREST_RATE_BASIS_OPTIONS: Option<ProposalInterestRateBa
 ];
 
 export const PROPOSAL_COMPUTATION_TYPE_OPTIONS: Option<ProposalComputationType>[] = [
+  { value: 'discounted', label: 'Discounted' },
+  { value: 'balloon', label: 'Balloon' },
   { value: 'diminishing-balance', label: 'Diminishing Balance' },
   { value: 'add-on', label: 'Add-on' },
-  { value: 'other', label: 'Other' },
+];
+
+// Set Required Doc — the document set the loan is processed under.
+export const REQUIRED_DOC_SET_OPTIONS: Option<RequiredDocSet>[] = [
+  { value: 'mpl-locally-employed', label: 'MPL - Locally Employed' },
+  { value: 'mpl-self-employed', label: 'MPL - Self-Employed' },
+  { value: 'mpl-ofw', label: 'MPL - Foreign Worker (OFW)' },
+  { value: 'mpl-seafarer', label: 'MPL - Foreign Worker (Seafarer)' },
+  { value: 'sme-sole-proprietor', label: 'SME - Sole/Single Proprietor' },
+  { value: 'sme-partnership', label: 'SME - Partnership' },
+  { value: 'sme-corporation', label: 'SME - Corporation' },
+  { value: 'sme-cooperative', label: 'SME - Cooperative' },
+  { value: 'sangla-titulo', label: 'Sangla Titulo' },
+  { value: 'club-share', label: 'Club Share' },
 ];
 
 export const AO_PRELIMINARY_RISK_LEVEL_OPTIONS: Option<AoPreliminaryRiskLevel>[] = [

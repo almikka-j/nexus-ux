@@ -636,6 +636,11 @@ these instead of re-typing the pattern.
   otherwise (no greyed-out MUI checkboxes; e.g. Credit Approval's Decision); `row` lays the
   boxes on one wrapping line instead of the two-column grid. First used by
   Credit Approval's Legal Documents.
+- **`AdminLabeledField({ label, children })`** *(G28, 2026-11-05)*: the
+  normal form field — the label above (`adminTypographySx.fieldLabel`,
+  12.5/600 `#3B4256`, `mb: 0.75`), then the field (an unlabeled
+  `TextField` / select / radios). Matches the staging app's forms; first
+  used by the Call Report's Proposed Loan Package and Credit Approval.
 - **`AdminReportSignOff({ entries })` + `formatSignOffDate(iso)`** *(G27,
   2026-11-05)*: every report closes with a sign-off — an
   `AdminNumberedSectionHeader` "Sign-off" over `AdminSignOff`, each entry
@@ -1071,6 +1076,9 @@ any of these change:
   `docs/230-project-overview.md` (Theming)
 
 ## 16. Change History
+
+- **2026-11-05** — added `AdminLabeledField` (G28), the label-above form
+  field, matching the staging app.
 
 - **2026-11-05** — added `AdminReportSignOff` + `formatSignOffDate` (G27):
   every report (Initial Credit Checking, Call Report, CI, Appraisal, the

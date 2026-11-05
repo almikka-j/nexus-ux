@@ -30,10 +30,12 @@ import {
   LOAN_TERM_ITEM_OPTIONS,
   PROPOSAL_INTEREST_RATE_BASIS_OPTIONS,
   PROPOSAL_COMPUTATION_TYPE_OPTIONS,
+  REQUIRED_DOC_SET_OPTIONS,
   RISK_DRIVER_OPTIONS,
   CALL_DISPOSITION_OPTIONS,
   AO_PRELIMINARY_RISK_LEVEL_OPTIONS,
 } from './call-report-types';
+import { computeLoanPackage } from './call-report-loan-calcs';
 import { buildCallSummary, buildCallReportAiExceptions } from './call-report-summary';
 import {
   buildCallReportAiRecommendation,
@@ -120,6 +122,13 @@ export function CallReportResultContent({ hideHeader }: { hideHeader?: boolean }
   // Approved By / Approval Date only appear once the report is actually
   // approved — never a placeholder approver while it's still pending.
   const isApproved = callReport.callReportApprovalStatus === 'approved';
+  const loanPackage = computeLoanPackage({
+    amount: callReport.proposedLoanAmount,
+    rate: callReport.proposalInterestRate,
+    basis: callReport.proposalInterestRateBasis,
+    months: callReport.proposedLoanTermMonths,
+    type: callReport.proposalComputationType,
+  });
   const approvedByLabel = callReport.callReportApprovedBy || '—';
   const approvedAtLabel = isApproved
     ? callReport.callReportApprovedAt
@@ -392,6 +401,12 @@ export function CallReportResultContent({ hideHeader }: { hideHeader?: boolean }
                     'Proposed Loan Term',
                     callReport.proposedLoanTermMonths ? `${callReport.proposedLoanTermMonths} months` : '—',
                   ],
+                ]}
+              />
+              <FieldTableRow
+                pairs={[
+                  ['Set Required Doc', labelFor(REQUIRED_DOC_SET_OPTIONS, callReport.requiredDocSet) || '—'],
+                  ['Maturity Value', loanPackage ? formatCurrency(loanPackage.maturity.toFixed(2)) : '—'],
                 ]}
               />
             </FieldTable>

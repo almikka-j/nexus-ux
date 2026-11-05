@@ -1,5 +1,6 @@
 import { buildCallSummary, buildCallReportAiExceptions } from './call-report-summary';
 import { buildCallReportAiRecommendation, buildCallReportVariance } from './call-report-risk';
+import { computeLoanPackage } from './call-report-loan-calcs';
 
 import type { CallReport, CallReportComakerChange, ExistingLoanRow } from 'src/auth/admin-context';
 
@@ -139,10 +140,19 @@ export function buildSampleCallReportFields(params: {
     proposalInterestRate: '1.5',
     proposalInterestRateBasis: 'monthly',
     proposedFacilityProduct: 'clean-loan',
+    requiredDocSet: 'mpl-locally-employed',
     proposalComputationType: 'diminishing-balance',
     proposalComputationTypeOther: '',
     proposedLoanAmount: String(loanAmount),
-    estimatedMonthlyAmortization: loanTerm ? String(Math.round(loanAmount / loanTerm)) : '',
+    // Same figure the Proposed Loan Package computes (1.5% monthly, diminishing).
+    estimatedMonthlyAmortization:
+      computeLoanPackage({
+        amount: String(loanAmount),
+        rate: '1.5',
+        basis: 'monthly',
+        months: String(loanTerm),
+        type: 'diminishing-balance',
+      })?.amortization.toFixed(2) ?? '',
     proposedLoanTermMonths: String(loanTerm),
     otherRequest: '',
     preliminaryRiskLevel: 'low',

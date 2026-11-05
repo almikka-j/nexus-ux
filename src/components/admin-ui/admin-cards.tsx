@@ -548,6 +548,16 @@ export function AdminChoiceRow<T extends string>({
   );
 }
 
+/** The normal form field: the label above (fieldLabel), then the field (G28). */
+export function AdminLabeledField({ label, children }: { label: ReactNode; children: ReactNode }) {
+  return (
+    <Box sx={{ minWidth: 0 }}>
+      <Typography sx={{ ...adminTypographySx.fieldLabel, mb: 0.75 }}>{label}</Typography>
+      {children}
+    </Box>
+  );
+}
+
 /** A form field on one line — label left (35%), the field right, divider below; stacks on xs (G24). */
 export function AdminFieldRow({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
