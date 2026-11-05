@@ -313,7 +313,7 @@ test('the open report has fill-in fields in place that save as you type', () => 
   const headRows = byType(tree, 'FieldTableRow').slice(0, 4).map((row) => row.props.pairs.map(([label]) => label));
   assert.deepEqual(plain(headRows), [
     ['Application No.', 'Date'], ['Account Name / Business Name', 'Contact No.'],
-    ['Address / Business Address', 'Nature of Work / Industry'], ['Sub-Loan Facility'],
+    ['Sub-Loan Facility', 'Nature of Work / Industry'], ['Address / Business Address'],
   ]);
   // The committee record is on the report only.
   assert.equal(byType(tree, 'FieldColumnTable').some((t) => t.props.columns[0] === 'Committee'), false);
@@ -337,7 +337,11 @@ test('a decided report reads every entered value back, with no fields', () => {
   // No Legal Documents checklist (the read-only Decision checkboxes live in the VII table's rows).
   assert.equal(byType(tree, 'AdminChecklist').length, 0);
   assert.equal(pairs.DOSRI, 'No');
-  // The report keeps every detail, PEP included.
+  // The report keeps every detail, the address on its own last line.
+  assert.deepEqual(plain(byType(tree, 'FieldTableRow').slice(0, 6).map((row) => row.props.pairs.map(([label]) => label))), [
+    ['Application No.', 'Date'], ['Facility', 'Sub-Loan Facility'], ['Account Name / Business Name', 'Contact No.'],
+    ['Nature of Work / Industry', 'Loan Cycle'], ['DOSRI', 'Politically Exposed Person (PEP)'], ['Address / Business Address'],
+  ]);
   assert.equal(pairs['Politically Exposed Person (PEP)'], 'No');
   assert.equal(byType(tree, 'FieldColumnTable').find((t) => t.props.columns[2] === 'Mitigants / Assessment').props.rows[1][1], 'Deviation');
   const vii = byType(tree, 'FieldColumnTable').find((t) => t.props.columns[2] === 'Financial Evaluation / Credit Review');

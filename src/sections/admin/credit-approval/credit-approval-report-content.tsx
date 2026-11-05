@@ -159,29 +159,35 @@ export function CreditApprovalReportContent({
   return (
     <Stack spacing={2.5}>
       <Stack spacing={1.25} id={anchors ? anchorId('header') : undefined} sx={{ scrollMarginTop: 96 }}>
-        {/* On the form, details that have their own field below are left out. */}
+        {/* On the form, details that have their own field below are left out;
+            the address takes the last line on its own. */}
         <FieldTable>
           <FieldTableRow pairs={[['Application No.', source.applicationNo], ['Date', text(source.date)]]} />
           {!editable && (
             <FieldTableRow pairs={[['Facility', text(facility)], ['Sub-Loan Facility', text(source.subLoanFacility)]]} />
           )}
           <FieldTableRow pairs={[['Account Name / Business Name', text(source.accountName)], ['Contact No.', text(source.contactNo)]]} />
-          <FieldTableRow pairs={[['Address / Business Address', text(source.address)], ['Nature of Work / Industry', text(source.natureOfWork)]]} />
           {editable ? (
-            <FieldTableRow pairs={[['Sub-Loan Facility', text(source.subLoanFacility)]]} />
+            <FieldTableRow
+              pairs={[['Sub-Loan Facility', text(source.subLoanFacility)], ['Nature of Work / Industry', text(source.natureOfWork)]]}
+            />
           ) : (
             <>
               <FieldTableRow
                 pairs={[
+                  ['Nature of Work / Industry', text(source.natureOfWork)],
                   ['Loan Cycle', optionLabel(LOAN_CYCLE_OPTIONS, draft.loanCycle)],
-                  ['DOSRI', optionLabel(DOSRI_OPTIONS, draft.dosri)],
                 ]}
               />
               <FieldTableRow
-                pairs={[['Politically Exposed Person (PEP)', pep ? optionLabel(DOSRI_OPTIONS, pep) : text(source.pep)]]}
+                pairs={[
+                  ['DOSRI', optionLabel(DOSRI_OPTIONS, draft.dosri)],
+                  ['Politically Exposed Person (PEP)', pep ? optionLabel(DOSRI_OPTIONS, pep) : text(source.pep)],
+                ]}
               />
             </>
           )}
+          <FieldTableRow pairs={[['Address / Business Address', text(source.address)]]} />
         </FieldTable>
         {editable && (
           <Stack spacing={1}>
