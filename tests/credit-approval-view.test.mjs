@@ -94,6 +94,7 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true } =
       isCreditApprovalLocked: (value) => !['not-submitted', 'returned', 'declined'].includes(statusOf(value)),
     },
     './credit-approval-report': { buildCreditApprovalReport: () => REPORT },
+    './sample-credit-approval': { withSampleValues: (on, live) => (on ? { ...live, source: { ...live.source, accountName: 'Sample Name' } } : live) },
     './credit-approval-source': { collectCreditApprovalSource: () => SOURCE },
     './credit-approval-report-content': {
       CreditApprovalReportContent: 'CreditApprovalReportContent',
@@ -380,4 +381,14 @@ test('the sign-off and the approval-matrix note show on the report only, not on 
   assert.ok(!textOf(form).includes('Selected manually'));
   const report = exports.CreditApprovalReportContent({ ...props, editable: false });
   assert.deepEqual(plain(byType(report, 'AdminSignOff')[0].props.entries.map((entry) => entry.label)), ['Recommended by', 'Reviewed by', 'Endorsed by']);
+});
+
+test('with sample data on, the page and the report document show the sample-filled report', () => {
+  const draft = { ...BLANK_DRAFT, sampleData: true };
+  const { tree } = renderView({ draft });
+  assert.equal(byType(tree, 'CreditApprovalReportContent')[0].props.source.accountName, 'Sample Name');
+  assert.equal(renderView().tree && byType(renderView().tree, 'CreditApprovalReportContent')[0].props.source.accountName, 'Maria Santos');
+  assert.equal(renderView({ draft }).actions[0].label, 'Remove Sample Data');
+  const { exports } = load('credit-approval-document.tsx', { draft });
+  assert.equal(exports.CreditApprovalDocument().props.source.accountName, 'Sample Name');
 });

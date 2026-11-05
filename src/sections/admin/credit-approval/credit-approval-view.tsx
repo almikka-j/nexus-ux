@@ -25,6 +25,7 @@ import { ApplicationReviewHeader } from '../application-review-header';
 import { ApplicationDetailsCard } from '../application-details-card';
 import { buildCreditApprovalReport } from './credit-approval-report';
 import { collectCreditApprovalSource } from './credit-approval-source';
+import { withSampleValues } from './sample-credit-approval';
 import { CREDIT_APPROVAL_STATUS_COPY } from './credit-approval-options';
 import { CREDIT_APPROVAL_SECTIONS, CreditApprovalReportContent } from './credit-approval-report-content';
 import { CreditApprovalPreviewDialog } from './credit-approval-preview-dialog';
@@ -48,7 +49,7 @@ export function CreditApprovalView() {
   const draft = review.creditApproval;
   const status = creditApprovalStatus(draft);
   const locked = isCreditApprovalLocked(draft);
-  const sampleFilled = draft.aoJustification !== '';
+  const sampleFilled = draft.sampleData || draft.aoJustification !== '';
 
   // Removing a submitted report also withdraws it from review, so it asks first.
   const removeSample = () => {
@@ -75,7 +76,7 @@ export function CreditApprovalView() {
 
   // Live while open; the frozen submission once submitted.
   const liveSource = collectCreditApprovalSource(signUpData, application, review);
-  const live = { source: liveSource, report: buildCreditApprovalReport(liveSource) };
+  const live = withSampleValues(draft.sampleData, { source: liveSource, report: buildCreditApprovalReport(liveSource) });
   const { source, report } = locked && draft.submittedSnapshot ? draft.submittedSnapshot : live;
 
   const missing = [

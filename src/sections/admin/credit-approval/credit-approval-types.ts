@@ -31,6 +31,8 @@ export type CreditApprovalDraft = {
   otherPreReleaseConditions: string;
   aoJustification: string;
   approvalAuthority: ApprovalAuthority;
+  // Fill with Sample Data also previews every blank auto value (UI demo).
+  sampleData: boolean;
   decision: CreditApprovalDecision;
   decisionRemarks: string;
   decidedAt: string | null;

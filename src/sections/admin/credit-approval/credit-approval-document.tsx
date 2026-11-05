@@ -5,6 +5,7 @@ import { useRegistration } from 'src/auth/registration-context';
 
 import { isCreditApprovalLocked } from './credit-approval-state';
 import { buildCreditApprovalReport } from './credit-approval-report';
+import { withSampleValues } from './sample-credit-approval';
 import { collectCreditApprovalSource } from './credit-approval-source';
 import { CreditApprovalReportContent } from './credit-approval-report-content';
 
@@ -18,8 +19,9 @@ export function CreditApprovalDocument() {
 
   const draft = review.creditApproval;
   const snapshot = isCreditApprovalLocked(draft) ? draft.submittedSnapshot : null;
-  const source = snapshot?.source ?? collectCreditApprovalSource(signUpData, application, review);
-  const report = snapshot?.report ?? buildCreditApprovalReport(source);
+  const liveSource = collectCreditApprovalSource(signUpData, application, review);
+  const { source, report } =
+    snapshot ?? withSampleValues(draft.sampleData, { source: liveSource, report: buildCreditApprovalReport(liveSource) });
 
   return (
     <CreditApprovalReportContent

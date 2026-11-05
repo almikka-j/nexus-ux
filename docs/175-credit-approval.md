@@ -87,7 +87,15 @@ Justification (all one line via `AdminFieldRow`, G24).
   scorecard's recommendation (+ risk overlays), Regulatory: "PEP: … (Call
   Report AML / KYC)", Deviation: "Cited deviation: …" / "No deviation
   cited". Each shows "—" until its source step has data (most need the
-  submitted Credit Scoring), so Fill with Sample Data does not fill them.
+  submitted Credit Scoring).
+- **Sample preview:** Fill with Sample Data sets `draft.sampleData`, and
+  `withSampleValues()` (`sample-credit-approval.ts`) then fills **every
+  blank** header / report value — facility summary, the six assessment
+  rows (shown Complete), indicators, recommendation, risks / mitigants,
+  strengths, deviation, basis, mitigants / assessment, credit conditions —
+  with sample copy so the whole UI can be seen. Real values from the steps
+  always win; Remove Sample Data turns it off. A report submitted while
+  sample data is on freezes those sample values (demo only).
 
 **Credit Conditions** (V) is auto-populated, not a field: the NEXUS sheet
 sources it from "Financial Evaluation – Conditions", which does not exist

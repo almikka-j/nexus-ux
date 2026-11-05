@@ -17,6 +17,7 @@ export function createInitialCreditApproval(): CreditApprovalDraft {
     otherPreReleaseConditions: '',
     aoJustification: '',
     approvalAuthority: '',
+    sampleData: false,
     decision: '',
     decisionRemarks: '',
     decidedAt: null,

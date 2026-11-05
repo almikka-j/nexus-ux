@@ -161,3 +161,28 @@ test('report builder prefers the scorecard, then the call report, then the appli
   assert.deepEqual(noScore.recommendation, { loanAmount: '₱500,000.00', interestRate: '1.5% monthly', term: '24 months' });
   assert.equal(noScore.mitigants, 'Assign receivables');
 });
+
+test('sample data marks the draft so every blank auto value shows a sample, real values kept', () => {
+  const filled = sample.buildSampleCreditApproval(state.createInitialCreditApproval());
+  assert.equal(filled.sampleData, true);
+  const blank = { source: blankSource(), report: report.buildCreditApprovalReport(blankSource()) };
+  const shown = plain(sample.withSampleValues(true, blank));
+  // Nothing in the header or report is left blank.
+  for (const key of ['date', 'accountName', 'address', 'contactNo', 'natureOfWork', 'loanProduct', 'subLoanFacility', 'facilityType', 'pep']) {
+    assert.ok(shown.source[key], key);
+  }
+  const values = [
+    ...shown.report.facilitySummary.map(([, value]) => value),
+    ...shown.report.assessment.map((row) => row.summary),
+    ...shown.report.indicators.map((row) => row.result),
+    ...Object.values(shown.report.recommendation),
+    shown.report.risks, shown.report.mitigants, shown.report.creditConditions, shown.report.creditStrengths,
+    shown.report.policyDeviationReference, shown.report.classificationBasis, ...Object.values(shown.report.complianceNotes),
+  ];
+  assert.ok(values.every((value) => value && value !== '—'), JSON.stringify(values));
+  assert.ok(shown.report.assessment.every((row) => row.status === 'complete'));
+  // Real values win; off means untouched.
+  const real = { ...blank, source: { ...blank.source, accountName: 'Maria Santos' } };
+  assert.equal(sample.withSampleValues(true, real).source.accountName, 'Maria Santos');
+  assert.equal(sample.withSampleValues(false, blank), blank);
+});
