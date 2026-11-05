@@ -14,7 +14,6 @@ import {
   outlinedNavyButtonSx,
   AdminSignOff,
   formatSignOffDate,
-  AdminChoiceRow,
   AdminChoiceTabs,
   AdminChecklist,
   FieldTableRow,
