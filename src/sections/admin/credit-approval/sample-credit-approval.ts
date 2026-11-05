@@ -11,7 +11,7 @@ export function buildSampleCreditApproval(prev: CreditApprovalDraft): CreditAppr
     racCompliance: 'compliant',
     productPolicyCompliance: 'compliant',
     regulatoryCompliance: 'compliant',
-    policyDeviationReference: '',
+    policyDeviationReference: 'None — the proposal is within RAC and product policy limits.',
     riskClassification: 'standard',
     classificationBasis: 'Score and DSCR within product thresholds; no hard stops or material overlays.',
     legalDocuments: ['promissory-note', 'disclosure-statement', 'real-estate-mortgage', 'spousal-consent'],

@@ -93,6 +93,7 @@ test('sample data fills the officer inputs but never submits or decides', () => 
   const filled = sample.buildSampleCreditApproval(state.createInitialCreditApproval());
   assert.deepEqual([filled.decision, filled.submittedAt], ['', null]);
   assert.ok(filled.aoJustification && filled.racCompliance && filled.riskClassification && filled.approvalAuthority);
+  assert.equal(filled.policyDeviationReference, 'None — the proposal is within RAC and product policy limits.');
 });
 
 test('report builder shows — for every missing upstream value without throwing', () => {
