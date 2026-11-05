@@ -1,9 +1,4 @@
-import type {
-  CreditApprovalReport,
-  CreditApprovalSource,
-  CreditApprovalStepKey,
-  CreditApprovalAutoValue,
-} from './credit-approval-types';
+import type { CreditApprovalReport, CreditApprovalSource, CreditApprovalStepKey } from './credit-approval-types';
 
 const EMPTY = '—';
 
@@ -30,25 +25,6 @@ function peso(value: number | null | undefined) {
 
 const text = (value: string | null | undefined) => (value && value.trim() ? value : EMPTY);
 
-const auto = (value: string | null | undefined): CreditApprovalAutoValue => ({ value: text(value) });
-// Default shown until the system has a source for it (red asterisk).
-const notInSystem = (value: string): CreditApprovalAutoValue => ({ value, notInSystem: true });
-
-const RISK_CLASSIFICATION = {
-  Acceptable: 'Standard Risk',
-  'Acceptable with Conditions': 'Elevated Risk',
-  'High-Risk Endorsable': 'High Risk – Endorsable',
-  Unacceptable: 'Unacceptable Risk',
-} as const;
-
-const RAC_COMPLIANCE = {
-  '': EMPTY,
-  None: 'Compliant',
-  'Administrative / Curable': 'Pending Verification',
-  'Bounded RAC Exception': 'Deviation',
-  'Material Policy Deviation': 'Deviation',
-} as const;
-
 export function buildCreditApprovalReport(source: CreditApprovalSource): CreditApprovalReport {
   const scoring = source.creditScoring?.computed ?? null;
   const loanAmount = peso(source.proposedAmount ?? source.requestedAmount);
@@ -57,17 +33,6 @@ export function buildCreditApprovalReport(source: CreditApprovalSource): CreditA
   const term = source.loanTermMonths ? `${source.loanTermMonths} months` : EMPTY;
   const appraised = source.creditScoring?.draft.criteria['appraised-collateral-value']?.value;
   const ltv = scoring?.actualLtv;
-  const racException = scoring?.finalAssessment.policyRacException ?? '';
-  const conditions = scoring?.finalAssessment.keyConditionsMitigants || source.keyCondition;
-  const hasCollateral = typeof appraised === 'number' || source.steps.appraisal.status !== 'not-started';
-
-  const strengths = [
-    source.steps.initialChecking.summary.includes('Bureau: Clean') && 'Clean credit bureau findings',
-    source.steps.creditInvestigation.status === 'complete' && 'Credit investigation completed',
-    source.dscr != null && source.dscr >= 1 && `DSCR of ${source.dscr.toFixed(2)}x covers debt service`,
-    source.steps.appraisal.status === 'complete' && typeof appraised === 'number' && `Collateral appraised at ${peso(appraised)}`,
-    scoring && `Credit score ${scoring.totalScore.toFixed(2)} (${scoring.preliminaryGrade})`,
-  ].filter(Boolean);
 
   return {
     facilitySummary: [
@@ -114,38 +79,6 @@ export function buildCreditApprovalReport(source: CreditApprovalSource): CreditA
     ],
     recommendation: { loanAmount, interestRate, term },
     risks: source.riskDrivers.length ? source.riskDrivers.join(', ') : EMPTY,
-    mitigants: text(conditions),
-    dosri: notInSystem('No'),
-    loanCycle: notInSystem('1'),
-    creditStrengths: auto(strengths.join('; ')),
-    racCompliance: auto(RAC_COMPLIANCE[racException]),
-    productPolicyCompliance: notInSystem(
-      scoring ? (scoring.hardStop ? 'Deviation' : RAC_COMPLIANCE[racException]) : 'Pending Verification'
-    ),
-    regulatoryCompliance: auto(
-      source.pep === 'No' && source.steps.callReport.status === 'complete'
-        ? 'Compliant'
-        : source.pep || source.steps.callReport.status !== 'not-started'
-        ? 'Pending Verification'
-        : ''
-    ),
-    policyDeviationReference: auto(scoring ? (racException && racException !== 'None' ? racException : 'None') : ''),
-    riskClassification: auto(scoring && RISK_CLASSIFICATION[scoring.finalAssessment.finalClassification.selected]),
-    classificationBasis: auto(
-      [
-        source.riskDrivers.length > 0 && `Risk drivers: ${source.riskDrivers.join(', ')}`,
-        scoring && `Residual risk ${scoring.finalAssessment.residualRisk.selected}`,
-        scoring && `Recommendation: ${scoring.finalAssessment.creditRecommendation.selected}`,
-        racException && racException !== 'None' && `Policy exception: ${racException}`,
-      ]
-        .filter(Boolean)
-        .join(' · ')
-    ),
-    creditConditions: auto(conditions),
-    legalDocuments: notInSystem(
-      ['Promissory Note', 'Disclosure Statement', hasCollateral && 'Real Estate Mortgage'].filter(Boolean).join(', ')
-    ),
-    productStandards: notInSystem('Pending from Credit Policy'),
-    approvalAuthority: scoring ? notInSystem(scoring.approvalLane) : notInSystem('Pending approval matrix'),
+    mitigants: text(scoring?.finalAssessment.keyConditionsMitigants || source.keyCondition),
   };
 }

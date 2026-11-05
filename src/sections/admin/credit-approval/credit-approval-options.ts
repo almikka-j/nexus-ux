@@ -1,8 +1,39 @@
 import type { SemanticTone } from 'src/components/admin-ui';
 
-import type { CreditApprovalStatus, CreditApprovalDecision } from './credit-approval-types';
+import type {
+  ComplianceStatus,
+  CreditApprovalStatus,
+  ApprovalAuthority,
+  RiskClassification,
+  CreditApprovalDraft,
+  CreditApprovalDecision,
+} from './credit-approval-types';
 
-// Decision copy shared by the report and Report Approvals.
+// Option copy shared by the report (selected value) and the Manage form.
+
+export const DOSRI_OPTIONS: { value: CreditApprovalDraft['dosri']; label: string }[] = [
+  { value: 'yes', label: 'Yes' },
+  { value: 'no', label: 'No' },
+];
+
+export const COMPLIANCE_OPTIONS: { value: ComplianceStatus; label: string }[] = [
+  { value: 'compliant', label: 'Compliant' },
+  { value: 'deviation', label: 'Deviation' },
+  { value: 'pending-verification', label: 'Pending Verification' },
+];
+
+export const RISK_OPTIONS: { value: RiskClassification; label: string }[] = [
+  { value: 'standard', label: 'Standard Risk' },
+  { value: 'elevated', label: 'Elevated Risk' },
+  { value: 'high-endorsable', label: 'High Risk – Endorsable' },
+  { value: 'unacceptable', label: 'Unacceptable Risk' },
+];
+
+export const AUTHORITY_OPTIONS: { value: ApprovalAuthority; label: string }[] = [
+  { value: 'smt', label: 'SMT Approval' },
+  { value: 'crecom', label: 'CRECOM Approval' },
+  { value: 'execom', label: 'EXECOM Approval' },
+];
 
 export const DECISION_OPTIONS: { value: CreditApprovalDecision; label: string }[] = [
   { value: 'approved', label: 'Approved' },

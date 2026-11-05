@@ -7,8 +7,20 @@ import type {
 
 export function createInitialCreditApproval(): CreditApprovalDraft {
   return {
+    dosri: '',
+    loanCycle: '',
+    creditStrengths: '',
+    racCompliance: '',
+    productPolicyCompliance: '',
+    regulatoryCompliance: '',
+    policyDeviationReference: '',
+    riskClassification: '',
+    classificationBasis: '',
+    creditConditions: '',
+    legalDocuments: '',
     otherPreReleaseConditions: '',
     aoJustification: '',
+    approvalAuthority: '',
     decision: '',
     decisionRemarks: '',
     decidedAt: null,
@@ -19,21 +31,7 @@ export function createInitialCreditApproval(): CreditApprovalDraft {
 }
 
 export function hydrateCreditApproval(value: Partial<CreditApprovalDraft> | null | undefined): CreditApprovalDraft {
-  const initial = createInitialCreditApproval();
-  const stored = value ?? {};
-  // A submission saved before the report became fully auto-populated has no
-  // auto values to show, so it starts over as not submitted.
-  if (stored.submittedSnapshot && !stored.submittedSnapshot.report?.approvalAuthority) {
-    return {
-      ...initial,
-      otherPreReleaseConditions: stored.otherPreReleaseConditions ?? '',
-      aoJustification: stored.aoJustification ?? '',
-    };
-  }
-  return {
-    ...initial,
-    ...Object.fromEntries(Object.entries(stored).filter(([key]) => key in initial)),
-  } as CreditApprovalDraft;
+  return { ...createInitialCreditApproval(), ...(value ?? {}) };
 }
 
 export function creditApprovalStatus(draft: CreditApprovalDraft): CreditApprovalStatus {

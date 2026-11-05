@@ -1,14 +1,29 @@
 import type { CreditScoringReportSnapshot } from '../credit-scoring/credit-scoring-types';
 
 // NEXUS Integrated Credit Approval Report (docs/175-credit-approval.md).
-// The draft holds only the two AO free-text parts and the review state;
-// every other value is derived live from the earlier steps.
+// The draft holds only what the officer/approver enters; every
+// auto-populated value is derived live from the earlier steps.
 
+export type ComplianceStatus = '' | 'compliant' | 'deviation' | 'pending-verification';
+export type RiskClassification = '' | 'standard' | 'elevated' | 'high-endorsable' | 'unacceptable';
+export type ApprovalAuthority = '' | 'smt' | 'crecom' | 'execom';
 export type CreditApprovalDecision = '' | 'approved' | 'approved-with-conditions' | 'returned' | 'declined';
 
 export type CreditApprovalDraft = {
+  dosri: '' | 'yes' | 'no';
+  loanCycle: string;
+  creditStrengths: string;
+  racCompliance: ComplianceStatus;
+  productPolicyCompliance: ComplianceStatus;
+  regulatoryCompliance: ComplianceStatus;
+  policyDeviationReference: string;
+  riskClassification: RiskClassification;
+  classificationBasis: string;
+  creditConditions: string;
+  legalDocuments: string;
   otherPreReleaseConditions: string;
   aoJustification: string;
+  approvalAuthority: ApprovalAuthority;
   decision: CreditApprovalDecision;
   decisionRemarks: string;
   decidedAt: string | null;
@@ -58,10 +73,6 @@ export type CreditApprovalSource = {
   keyCondition: string;
 };
 
-// An auto-populated value; `notInSystem` marks a default shown until the
-// system has a source for it (red asterisk on the report).
-export type CreditApprovalAutoValue = { value: string; notInSystem?: boolean };
-
 export type CreditApprovalReport = {
   facilitySummary: [string, string][];
   assessment: {
@@ -75,19 +86,6 @@ export type CreditApprovalReport = {
   recommendation: { loanAmount: string; interestRate: string; term: string };
   risks: string;
   mitigants: string;
-  dosri: CreditApprovalAutoValue;
-  loanCycle: CreditApprovalAutoValue;
-  creditStrengths: CreditApprovalAutoValue;
-  racCompliance: CreditApprovalAutoValue;
-  productPolicyCompliance: CreditApprovalAutoValue;
-  regulatoryCompliance: CreditApprovalAutoValue;
-  policyDeviationReference: CreditApprovalAutoValue;
-  riskClassification: CreditApprovalAutoValue;
-  classificationBasis: CreditApprovalAutoValue;
-  creditConditions: CreditApprovalAutoValue;
-  legalDocuments: CreditApprovalAutoValue;
-  productStandards: CreditApprovalAutoValue;
-  approvalAuthority: CreditApprovalAutoValue;
 };
 
 export type CreditApprovalSnapshot = { source: CreditApprovalSource; report: CreditApprovalReport };

@@ -29,7 +29,10 @@ import {
 import { creditApprovalStatus } from './credit-approval-state';
 import { CreditApprovalReportContent } from './credit-approval-report-content';
 import {
+  RISK_OPTIONS,
+  optionLabel,
   DECISION_OPTIONS,
+  AUTHORITY_OPTIONS,
   CREDIT_APPROVAL_STATUS_COPY,
 } from './credit-approval-options';
 
@@ -120,8 +123,8 @@ export function CreditApprovalApprovalDetailView() {
           status={statusCopy}
           chips={[
             { label: 'Loan Amount', value: snapshot.report.recommendation.loanAmount },
-            { label: 'Risk Classification', value: snapshot.report.riskClassification.value },
-            { label: 'Approval Authority', value: snapshot.report.approvalAuthority.value },
+            { label: 'Risk Classification', value: optionLabel(RISK_OPTIONS, draft.riskClassification) },
+            { label: 'Approval Authority', value: optionLabel(AUTHORITY_OPTIONS, draft.approvalAuthority) },
             { label: 'Requested By', value: application.assignedOfficer ?? '—' },
             { label: 'Submitted On', value: formatDate(draft.submittedAt) },
           ]}

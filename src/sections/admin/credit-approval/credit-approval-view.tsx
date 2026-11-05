@@ -46,7 +46,7 @@ export function CreditApprovalView() {
   const draft = review.creditApproval;
   const status = creditApprovalStatus(draft);
   const locked = isCreditApprovalLocked(draft);
-  const sampleFilled = draft.aoJustification !== '' || draft.otherPreReleaseConditions !== '';
+  const sampleFilled = draft.aoJustification !== '';
 
   // Removing a submitted report also withdraws it from review, so it asks first.
   const removeSample = () => {
@@ -77,8 +77,9 @@ export function CreditApprovalView() {
   const { source, report } = locked && draft.submittedSnapshot ? draft.submittedSnapshot : live;
 
   const missing = [
-    !draft.otherPreReleaseConditions.trim() && 'Other Pre-Release Conditions',
     !draft.aoJustification.trim() && 'Account Officer Justification',
+    !draft.riskClassification && 'Risk Classification',
+    !draft.approvalAuthority && 'Required Approval Authority',
   ].filter(Boolean);
   const revising = status === 'returned' || status === 'declined';
 
@@ -117,7 +118,7 @@ export function CreditApprovalView() {
           <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2.5 }}>
             {locked
               ? 'The report as submitted for review.'
-              : 'Auto-populated from the application, the Call Report and the evaluation steps. Only the AO free-text parts are entered here — changes save as you type.'}
+              : 'Filled in from the application, the Call Report and the evaluation steps. Complete the fields below — changes save as you type.'}
           </Typography>
           <CreditApprovalReportContent
             source={source}

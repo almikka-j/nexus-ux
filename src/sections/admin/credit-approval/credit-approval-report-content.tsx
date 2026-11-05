@@ -14,16 +14,21 @@ import {
   StatusBadge,
   AdminSignOff,
   FieldTableRow,
-  TONE_COLORS,
   AdminNumberedSectionHeader,
 } from 'src/components/admin-ui';
 
-import { TextInput } from './credit-approval-fields';
-import { optionLabel, DECISION_OPTIONS } from './credit-approval-options';
+import { TextInput, ChoiceInput, twoColumnSx } from './credit-approval-fields';
+import {
+  RISK_OPTIONS,
+  DOSRI_OPTIONS,
+  optionLabel,
+  AUTHORITY_OPTIONS,
+  DECISION_OPTIONS,
+  COMPLIANCE_OPTIONS,
+} from './credit-approval-options';
 
 import type {
   CreditApprovalDraft,
-  CreditApprovalAutoValue,
   CreditApprovalReport,
   CreditApprovalSource,
   CreditApprovalStepKey,
@@ -31,9 +36,8 @@ import type {
 } from './credit-approval-types';
 
 // The NEXUS Integrated Credit Approval Report in the PDF's order: header,
-// sections I–VII and the sign-off. Everything is auto-populated; only the
-// two AO free-text parts (Other Pre-Release Conditions, Justification) are
-// filled in while the report is open.
+// sections I–VII and the sign-off. While the report is open the officer's
+// parts are filled in place; once decided they read back as values.
 
 const STEP_STATUS: Record<CreditApprovalStepStatus, { tone: 'success' | 'error' | 'info' | 'neutral'; label: string }> = {
   complete: { tone: 'success', label: 'Complete' },
@@ -58,20 +62,6 @@ function SupportingText({ children }: { children: ReactNode }) {
     <Box component="span" sx={{ display: 'block', mt: 0.25, fontSize: 12, fontWeight: 500, color: '#8891A6' }}>
       {children}
     </Box>
-  );
-}
-
-// Red asterisk = not yet in the system; the default is shown until it is.
-function Auto({ value }: { value: CreditApprovalAutoValue }) {
-  return (
-    <>
-      {value.value}
-      {value.notInSystem && (
-        <Box component="span" title="Not yet in the system" sx={{ ml: 0.25, fontWeight: 800, color: TONE_COLORS.error.solid }}>
-          *
-        </Box>
-      )}
-    </>
   );
 }
 
@@ -103,26 +93,23 @@ export function CreditApprovalReportContent({
 }) {
   return (
     <Stack spacing={2.5}>
-      <Stack spacing={1}>
+      <Stack spacing={1.25}>
         <FieldTable>
           <FieldTableRow pairs={[['Application No.', source.applicationNo], ['Date', text(source.date)]]} />
           <FieldTableRow pairs={[['Loan Product', text(source.loanProduct)], ['Sub-Loan Facility', text(source.subLoanFacility)]]} />
           <FieldTableRow pairs={[['Facility Type', text(source.facilityType)], ['Politically Exposed Person (PEP)', text(source.pep)]]} />
           <FieldTableRow pairs={[['Account Name / Business Name', text(source.accountName)], ['Contact No.', text(source.contactNo)]]} />
           <FieldTableRow pairs={[['Address / Business Address', text(source.address)], ['Nature of Work / Industry', text(source.natureOfWork)]]} />
-          <FieldTableRow
-            pairs={[
-              ['DOSRI', <Auto key="dosri" value={report.dosri} />],
-              ['Loan Cycle', <Auto key="cycle" value={report.loanCycle} />],
-            ]}
-          />
+          {!editable && (
+            <FieldTableRow pairs={[['DOSRI', optionLabel(DOSRI_OPTIONS, draft.dosri)], ['Loan Cycle', text(draft.loanCycle)]]} />
+          )}
         </FieldTable>
-        <Typography sx={{ fontSize: 12, fontWeight: 500, color: '#8891A6' }}>
-          <Box component="span" sx={{ fontWeight: 800, color: TONE_COLORS.error.solid }}>
-            *
-          </Box>{' '}
-          Not yet in the system — a default is shown until its source is built.
-        </Typography>
+        {editable && (
+          <Box sx={twoColumnSx}>
+            <ChoiceInput label="DOSRI" value={draft.dosri} options={DOSRI_OPTIONS} onChange={(dosri) => onChange({ dosri })} />
+            <TextInput label="Loan Cycle" value={draft.loanCycle} placeholder="e.g. 1" onChange={(loanCycle) => onChange({ loanCycle })} />
+          </Box>
+        )}
       </Stack>
 
       <Section index="I" title="Credit Facility Summary">
@@ -192,42 +179,107 @@ export function CreditApprovalReportContent({
             ]}
           />
           <FieldTableRow pairs={[['Risks', report.risks], ['Mitigants', report.mitigants]]} />
-          <FieldTableRow pairs={[['Credit Strengths', <Auto key="strengths" value={report.creditStrengths} />]]} />
-          <FieldTableRow pairs={[['Risk Acceptance Criteria (RAC)', <Auto key="rac" value={report.racCompliance} />]]} />
-          <FieldTableRow
-            pairs={[['Product and Credit Policy', <Auto key="policy" value={report.productPolicyCompliance} />]]}
-          />
-          <FieldTableRow pairs={[['Regulatory / AML-KYC', <Auto key="aml" value={report.regulatoryCompliance} />]]} />
-          <FieldTableRow
-            pairs={[['Policy Deviation Reference', <Auto key="deviation" value={report.policyDeviationReference} />]]}
-          />
-          <FieldTableRow
-            pairs={[
-              ['Risk Classification', <Auto key="risk" value={report.riskClassification} />],
-              ['Basis for Classification / Deviations', <Auto key="basis" value={report.classificationBasis} />],
-            ]}
-          />
-        </FieldTable>
-      </Section>
-
-      <Section index="V" title="Other Terms & Conditions">
-        <FieldTable>
-          <FieldTableRow pairs={[['Credit Conditions', <Auto key="conditions" value={report.creditConditions} />]]} />
-          <FieldTableRow pairs={[['Legal Documents', <Auto key="legal" value={report.legalDocuments} />]]} />
-          <FieldTableRow pairs={[['Product Standards', <Auto key="standards" value={report.productStandards} />]]} />
           {!editable && (
-            <FieldTableRow pairs={[['Other Pre-Release Conditions', text(draft.otherPreReleaseConditions)]]} />
+            <>
+              <FieldTableRow pairs={[['Credit Strengths', text(draft.creditStrengths)]]} />
+              <FieldTableRow pairs={[['Risk Acceptance Criteria (RAC)', optionLabel(COMPLIANCE_OPTIONS, draft.racCompliance)]]} />
+              <FieldTableRow pairs={[['Product and Credit Policy', optionLabel(COMPLIANCE_OPTIONS, draft.productPolicyCompliance)]]} />
+              <FieldTableRow pairs={[['Regulatory / AML-KYC', optionLabel(COMPLIANCE_OPTIONS, draft.regulatoryCompliance)]]} />
+              <FieldTableRow pairs={[['Policy Deviation Reference', text(draft.policyDeviationReference)]]} />
+              <FieldTableRow
+                pairs={[
+                  ['Risk Classification', optionLabel(RISK_OPTIONS, draft.riskClassification)],
+                  ['Basis for Classification / Deviations', text(draft.classificationBasis)],
+                ]}
+              />
+            </>
           )}
         </FieldTable>
         {editable && (
-          <TextInput
-            label="Other Pre-Release Conditions"
-            value={draft.otherPreReleaseConditions}
-            multiline
-            placeholder="Entered by the authorized AO"
-            onChange={(otherPreReleaseConditions) => onChange({ otherPreReleaseConditions })}
-          />
+          <Stack spacing={2}>
+            <TextInput
+              label="Credit Strengths"
+              value={draft.creditStrengths}
+              multiline
+              onChange={(creditStrengths) => onChange({ creditStrengths })}
+            />
+            <Box sx={twoColumnSx}>
+              <ChoiceInput
+                label="Risk Acceptance Criteria (RAC)"
+                value={draft.racCompliance}
+                options={COMPLIANCE_OPTIONS}
+                onChange={(racCompliance) => onChange({ racCompliance })}
+              />
+              <ChoiceInput
+                label="Product and Credit Policy"
+                value={draft.productPolicyCompliance}
+                options={COMPLIANCE_OPTIONS}
+                onChange={(productPolicyCompliance) => onChange({ productPolicyCompliance })}
+              />
+              <ChoiceInput
+                label="Regulatory / AML-KYC"
+                value={draft.regulatoryCompliance}
+                options={COMPLIANCE_OPTIONS}
+                onChange={(regulatoryCompliance) => onChange({ regulatoryCompliance })}
+              />
+              <TextInput
+                label="Policy Deviation Reference"
+                value={draft.policyDeviationReference}
+                placeholder="Cite the deviation, if any"
+                onChange={(policyDeviationReference) => onChange({ policyDeviationReference })}
+              />
+            </Box>
+            <ChoiceInput
+              label="Risk Classification"
+              value={draft.riskClassification}
+              options={RISK_OPTIONS}
+              onChange={(riskClassification) => onChange({ riskClassification })}
+            />
+            <TextInput
+              label="Basis for Classification / Deviations"
+              value={draft.classificationBasis}
+              multiline
+              placeholder="Risk drivers, policy references and the Credit Analyst's assessment"
+              onChange={(classificationBasis) => onChange({ classificationBasis })}
+            />
+          </Stack>
         )}
+      </Section>
+
+      <Section index="V" title="Other Terms & Conditions">
+        {editable ? (
+          <Stack spacing={2}>
+            <Box sx={twoColumnSx}>
+              <TextInput
+                label="Credit Conditions"
+                value={draft.creditConditions}
+                multiline
+                onChange={(creditConditions) => onChange({ creditConditions })}
+              />
+              <TextInput
+                label="Legal Documents"
+                value={draft.legalDocuments}
+                multiline
+                onChange={(legalDocuments) => onChange({ legalDocuments })}
+              />
+            </Box>
+            <TextInput
+              label="Other Pre-Release Conditions"
+              value={draft.otherPreReleaseConditions}
+              multiline
+              onChange={(otherPreReleaseConditions) => onChange({ otherPreReleaseConditions })}
+            />
+          </Stack>
+        ) : (
+          <FieldTable>
+            <FieldTableRow pairs={[['Credit Conditions', text(draft.creditConditions)]]} />
+            <FieldTableRow pairs={[['Legal Documents', text(draft.legalDocuments)]]} />
+            <FieldTableRow pairs={[['Other Pre-Release Conditions', text(draft.otherPreReleaseConditions)]]} />
+          </FieldTable>
+        )}
+        <FieldTable>
+          <FieldTableRow pairs={[['Product Standards', 'Pending from Credit Policy']]} />
+        </FieldTable>
       </Section>
 
       <Section index="VI" title="Account Officer Recommendation">
@@ -236,7 +288,6 @@ export function CreditApprovalReportContent({
             label="Account Officer Justification"
             value={draft.aoJustification}
             multiline
-            placeholder="Entered by the authorized AO"
             onChange={(aoJustification) => onChange({ aoJustification })}
           />
         ) : (
@@ -247,17 +298,27 @@ export function CreditApprovalReportContent({
       </Section>
 
       <Section index="VII" title="Final Credit Approval Facility">
-        <FieldTable>
-          <FieldTableRow
-            pairs={[['Required Approval Authority', <Auto key="authority" value={report.approvalAuthority} />]]}
+        {editable ? (
+          <ChoiceInput
+            label="Required Approval Authority"
+            value={draft.approvalAuthority}
+            options={AUTHORITY_OPTIONS}
+            hint="Selected manually until the approval matrix is set (system-determined later)."
+            onChange={(approvalAuthority) => onChange({ approvalAuthority })}
           />
-          <FieldTableRow
-            pairs={[
-              ['Decision', draft.decision ? optionLabel(DECISION_OPTIONS, draft.decision) : draft.submittedAt ? 'For Review' : '—'],
-              ['Remarks', text(draft.decisionRemarks)],
-            ]}
-          />
-        </FieldTable>
+        ) : (
+          <FieldTable>
+            <FieldTableRow
+              pairs={[['Required Approval Authority', optionLabel(AUTHORITY_OPTIONS, draft.approvalAuthority)]]}
+            />
+            <FieldTableRow
+              pairs={[
+                ['Decision', draft.decision ? optionLabel(DECISION_OPTIONS, draft.decision) : draft.submittedAt ? 'For Review' : '—'],
+                ['Remarks', text(draft.decisionRemarks)],
+              ]}
+            />
+          </FieldTable>
+        )}
         <AdminSignOff
           entries={[
             {
