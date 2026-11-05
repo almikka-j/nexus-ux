@@ -9,7 +9,7 @@ const plain = (value) => JSON.parse(JSON.stringify(value));
 
 const BLANK_DRAFT = {
   dosri: '', loanCycle: '', creditStrengths: '', racCompliance: '', productPolicyCompliance: '', regulatoryCompliance: '',
-  policyDeviationReference: '', riskClassification: '', classificationBasis: '', creditConditions: '', legalDocuments: '',
+  policyDeviationReference: '', riskClassification: '', classificationBasis: '', legalDocuments: [],
   otherPreReleaseConditions: '', aoJustification: '', approvalAuthority: '', decision: '', decisionRemarks: '',
   decidedAt: null, decidedBy: null, submittedAt: null, submittedSnapshot: null,
 };
@@ -21,6 +21,7 @@ const REPORT = {
   recommendation: { loanAmount: '—', interestRate: '—', term: '—' },
   risks: '—',
   mitigants: '—',
+  creditConditions: 'REM on Lot 12',
 };
 const SOURCE = {
   applicationNo: 'PGF-1', date: 'Nov 5, 2026', loanProduct: '', subLoanFacility: '', facilityType: '', accountName: 'Maria Santos',
@@ -32,6 +33,7 @@ const OPTIONS = {
   COMPLIANCE_OPTIONS: [{ value: 'compliant', label: 'Compliant' }, { value: 'deviation', label: 'Deviation' }],
   RISK_OPTIONS: [{ value: 'standard', label: 'Standard Risk' }],
   AUTHORITY_OPTIONS: [{ value: 'smt', label: 'SMT Approval' }, { value: 'crecom', label: 'CRECOM Approval' }, { value: 'execom', label: 'EXECOM Approval' }],
+  LEGAL_DOCUMENT_OPTIONS: [{ value: 'promissory-note', label: 'Promissory Note' }, { value: 'real-estate-mortgage', label: 'Real Estate Mortgage' }],
   LOAN_CYCLE_OPTIONS: [{ value: 'new', label: 'New' }, { value: 'renewal', label: 'Renewal' }, { value: 'restructured', label: 'Restructured' }],
   DECISION_OPTIONS: [{ value: 'approved', label: 'Approved' }, { value: 'returned', label: 'Returned / Deferred' }, { value: 'declined', label: 'Declined' }],
   optionLabel: (options, value) => options.find((option) => option.value === value)?.label ?? '—',
@@ -71,7 +73,7 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true } =
     'src/components/iconify': { Iconify: 'Iconify' },
     'src/components/admin-ui': {
       FieldTable: 'FieldTable', StatusBadge: 'StatusBadge', AdminSignOff: 'AdminSignOff', FieldTableRow: 'FieldTableRow',
-      AdminDecisionCard: 'AdminDecisionCard', AdminSegmentedControl: 'AdminSegmentedControl', AdminChoiceRow: 'AdminChoiceRow', AdminFormGroupLabel: 'AdminFormGroupLabel',
+      AdminDecisionCard: 'AdminDecisionCard', AdminSegmentedControl: 'AdminSegmentedControl', AdminChoiceRow: 'AdminChoiceRow', AdminChecklist: 'AdminChecklist', AdminFormGroupLabel: 'AdminFormGroupLabel',
       AdminNumberedSectionHeader: 'AdminNumberedSectionHeader', AdminNotice: 'AdminNotice',
       AdminApprovalHeaderCard: 'AdminApprovalHeaderCard', AdminTableEmptyState: 'AdminTableEmptyState',
       AdminPreviewCard: 'AdminPreviewCard',
@@ -81,7 +83,7 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true } =
     'src/layouts/admin/page-actions-context': { useRegisterPageActions: (list) => actions.push(...list) },
     '../application-review-header': { ApplicationReviewHeader: 'ApplicationReviewHeader' },
     '../application-details-card': { ApplicationDetailsCard: 'ApplicationDetailsCard' },
-    './credit-approval-fields': { TextInput: 'TextInput', SelectInput: 'SelectInput', twoColumnSx: {} },
+    './credit-approval-fields': { TextInput: 'TextInput', SelectInput: 'SelectInput', FieldLabel: 'FieldLabel' },
     './credit-approval-options': OPTIONS,
     './credit-approval-state': {
       creditApprovalStatus: statusOf,
@@ -225,7 +227,7 @@ test('the open report has fill-in fields in place that save as you type', () => 
   const inputs = byType(tree, 'TextInput').map((input) => input.props.label);
   const cycle = byType(tree, 'SelectInput')[0];
   assert.deepEqual([cycle.props.label, plain(cycle.props.options.map((o) => o.label))], ['Loan Cycle', ['New', 'Renewal', 'Restructured']]);
-  for (const label of ['Credit Strengths', 'Policy Deviation Reference', 'Credit Conditions', 'Account Officer Justification']) {
+  for (const label of ['Credit Strengths', 'Policy Deviation Reference', 'Account Officer Justification']) {
     assert.ok(inputs.includes(label), label);
   }
   // Choices are Call Report-style radio rows (label left, radios right).
@@ -233,9 +235,15 @@ test('the open report has fill-in fields in place that save as you type', () => 
   assert.deepEqual(plain(radios), [
     'DOSRI', 'Risk Acceptance Criteria (RAC)', 'Product and Credit Policy', 'Regulatory / AML-KYC', 'Risk Classification', 'Required Approval Authority',
   ]);
+  // Credit Conditions is auto-populated, not a field; Legal Documents is a checklist.
+  assert.ok(!byType(tree, 'TextInput').some((input) => input.props.label === 'Credit Conditions'));
+  assert.equal(Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs))['Credit Conditions'], 'REM on Lot 12');
+  const checklist = byType(tree, 'AdminChecklist')[0];
+  assert.deepEqual(plain(checklist.props.selected), []);
+  checklist.props.onChange(['promissory-note']);
   cycle.props.onChange('renewal');
   byType(tree, 'AdminChoiceRow').find((row) => row.props.label === 'Risk Acceptance Criteria (RAC)').props.onChange('deviation');
-  assert.deepEqual(plain(changes), [{ loanCycle: 'renewal' }, { racCompliance: 'deviation' }]);
+  assert.deepEqual(plain(changes), [{ legalDocuments: ['promissory-note'] }, { loanCycle: 'renewal' }, { racCompliance: 'deviation' }]);
   const pairs = Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs.filter(([, v]) => typeof v === 'string')));
   assert.equal(pairs['Mode of Payments'], 'Post Dated Check');
   assert.equal(pairs['Credit Strengths'], undefined);
@@ -243,13 +251,16 @@ test('the open report has fill-in fields in place that save as you type', () => 
 
 test('a decided report reads every entered value back, with no fields', () => {
   const { exports } = load('credit-approval-report-content.tsx');
-  const draft = { ...BLANK_DRAFT, loanCycle: 'renewal', dosri: 'no', racCompliance: 'deviation', approvalAuthority: 'crecom', decision: 'approved', submittedAt: 's' };
+  const draft = { ...BLANK_DRAFT, legalDocuments: ['promissory-note', 'real-estate-mortgage'], loanCycle: 'renewal', dosri: 'no', racCompliance: 'deviation', approvalAuthority: 'crecom', decision: 'approved', submittedAt: 's' };
   const tree = exports.CreditApprovalReportContent({
     source: SOURCE, report: REPORT, draft, applicantId: 'maria', assignedOfficer: null, editable: false, onChange: () => {},
   });
   assert.equal(byType(tree, 'TextInput').length + byType(tree, 'SelectInput').length + byType(tree, 'AdminChoiceRow').length, 0);
   const pairs = Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs.filter(([, v]) => typeof v === 'string')));
   assert.equal(pairs['Loan Cycle'], 'Renewal');
+  assert.equal(pairs['Legal Documents'], 'Promissory Note, Real Estate Mortgage');
+  assert.equal(pairs['Credit Conditions'], 'REM on Lot 12');
+  assert.equal(byType(tree, 'AdminChecklist').length, 0);
   assert.equal(pairs.DOSRI, 'No');
   assert.equal(pairs['Risk Acceptance Criteria (RAC)'], 'Deviation');
   assert.equal(pairs['Required Approval Authority'], 'CRECOM Approval');

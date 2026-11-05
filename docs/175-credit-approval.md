@@ -47,8 +47,8 @@ Scoring):
 
 Fill-in fields: DOSRI and Loan Cycle (under the header table); Credit
 Strengths, RAC, Product & Credit Policy, Regulatory / AML-KYC, Policy
-Deviation Reference, Risk Classification + basis (IV); Credit Conditions,
-Legal Documents, Other Pre-Release Conditions (V); Account Officer
+Deviation Reference, Risk Classification + basis (IV); Legal Documents
+(checklist, `AdminChecklist` G23), Other Pre-Release Conditions (V); Account Officer
 Justification (VI); Required Approval Authority (VII).
 
 Choices (DOSRI; RAC, Product & Credit Policy, Regulatory / AML-KYC under a
@@ -58,6 +58,16 @@ label left and the options as one line of tab buttons on the right, divider
 below, same as the Call Report's Application Validation rows. Loan Cycle is
 a dropdown (New / Renewal / Restructured). Text answers use the label-above
 text field.
+
+**Credit Conditions** (V) is auto-populated, not a field: the NEXUS sheet
+sources it from "Financial Evaluation – Conditions", which does not exist
+yet, so the submitted scorecard's Key Conditions / Mitigants (else the Call
+Report's key condition) stand in. **Legal Documents** is a checklist of a
+standard set (Promissory Note, Disclosure Statement, Real Estate Mortgage,
+Chattel Mortgage, Deed of Assignment, Continuing Suretyship Agreement,
+Spousal Consent, Board Resolution / Secretary's Certificate) until Credit
+Policy issues the per-product list; the report shows the ticked ones.
+Old free-text Loan Cycle / Legal Documents values clear on load.
 
 (History, 2026-11-05: the first build put inputs in loose cards; the
 second used a Manage modal and a "NEXUS Integrated Credit Approval Report"
@@ -150,6 +160,7 @@ four decisions. Context: `setCreditApproval`, `submitCreditApproval(snapshot)`,
 ## Pending from the business (not built)
 
 - The official approval matrix that would make Required Approval Authority system-determined.
-- "Standards requirements for each Loan Product".
+- "Standards requirements for each Loan Product" and the per-product legal-document checklist.
+- A Conditions field in Financial Evaluation (the NEXUS source for Credit Conditions).
 - Mapping of the PDF's Loan Product / Sub-Loan Facility / Facility Type lists to the system's facility types (the page shows the system's existing values).
 - DOSRI and Loan Cycle have no upstream source and are entered here.

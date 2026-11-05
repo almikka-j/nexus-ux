@@ -2,6 +2,7 @@ import type { SemanticTone } from 'src/components/admin-ui';
 
 import type {
   LoanCycle,
+  LegalDocument,
   ComplianceStatus,
   CreditApprovalStatus,
   ApprovalAuthority,
@@ -21,6 +22,18 @@ export const LOAN_CYCLE_OPTIONS: { value: LoanCycle; label: string }[] = [
   { value: 'new', label: 'New' },
   { value: 'renewal', label: 'Renewal' },
   { value: 'restructured', label: 'Restructured' },
+];
+
+// Standard set until Credit Policy issues the per-product checklist.
+export const LEGAL_DOCUMENT_OPTIONS: { value: LegalDocument; label: string }[] = [
+  { value: 'promissory-note', label: 'Promissory Note' },
+  { value: 'disclosure-statement', label: 'Disclosure Statement' },
+  { value: 'real-estate-mortgage', label: 'Real Estate Mortgage' },
+  { value: 'chattel-mortgage', label: 'Chattel Mortgage' },
+  { value: 'deed-of-assignment', label: 'Deed of Assignment' },
+  { value: 'continuing-suretyship', label: 'Continuing Suretyship Agreement' },
+  { value: 'spousal-consent', label: 'Spousal Consent' },
+  { value: 'board-resolution', label: "Board Resolution / Secretary's Certificate" },
 ];
 
 export const COMPLIANCE_OPTIONS: { value: ComplianceStatus; label: string }[] = [

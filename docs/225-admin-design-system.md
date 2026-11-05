@@ -628,6 +628,10 @@ these instead of re-typing the pattern.
   Application Validation `ValidationRow` / `StatusControl`; first used by
   Credit Approval. The Call Report still keeps its file-local copy —
   candidate to adopt it.
+- **`AdminChecklist({ options, selected, onChange })`** *(G23, 2026-11-05)*:
+  small checkboxes with 13px labels in a two-column grid (one column on
+  xs); `onChange` gets the ticked values in option order. First used by
+  Credit Approval's Legal Documents.
 
 ### Data-entry grid (`admin-data-grid.tsx`, G15)
 
@@ -1027,6 +1031,9 @@ any of these change:
   `docs/230-project-overview.md` (Theming)
 
 ## 16. Change History
+
+- **2026-11-05** — added `AdminChecklist` (G23), the checkbox checklist,
+  first used by Credit Approval's Legal Documents.
 
 - **2026-11-05** — added `AdminChoiceRow` (G22), the Call Report-style
   label + tab-buttons row, first used by Credit Approval's choices.

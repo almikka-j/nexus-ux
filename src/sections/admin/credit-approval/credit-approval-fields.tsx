@@ -12,9 +12,7 @@ import Typography from '@mui/material/Typography';
 
 const fieldSx = { '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13, bgcolor: 'common.white' } };
 
-export const twoColumnSx = { display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } };
-
-function FieldLabel({ children }: { children: ReactNode }) {
+export function FieldLabel({ children }: { children: ReactNode }) {
   return <Typography sx={{ fontSize: 12.5, fontWeight: 600, color: '#3B4256', mb: 0.75 }}>{children}</Typography>;
 }
 

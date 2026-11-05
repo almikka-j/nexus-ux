@@ -80,5 +80,8 @@ export function buildCreditApprovalReport(source: CreditApprovalSource): CreditA
     recommendation: { loanAmount, interestRate, term },
     risks: source.riskDrivers.length ? source.riskDrivers.join(', ') : EMPTY,
     mitigants: text(scoring?.finalAssessment.keyConditionsMitigants || source.keyCondition),
+    // Financial Evaluation has no conditions field yet; the scorecard's key
+    // conditions (else the Call Report's) stand in.
+    creditConditions: text(scoring?.finalAssessment.keyConditionsMitigants || source.keyCondition),
   };
 }

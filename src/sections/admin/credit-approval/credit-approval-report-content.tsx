@@ -14,17 +14,19 @@ import {
   StatusBadge,
   AdminSignOff,
   AdminChoiceRow,
+  AdminChecklist,
   FieldTableRow,
   adminTypographySx,
   AdminFormGroupLabel,
   AdminNumberedSectionHeader,
 } from 'src/components/admin-ui';
 
-import { TextInput, SelectInput, twoColumnSx } from './credit-approval-fields';
+import { TextInput, FieldLabel, SelectInput } from './credit-approval-fields';
 import {
   RISK_OPTIONS,
   DOSRI_OPTIONS,
   LOAN_CYCLE_OPTIONS,
+  LEGAL_DOCUMENT_OPTIONS,
   optionLabel,
   AUTHORITY_OPTIONS,
   DECISION_OPTIONS,
@@ -267,19 +269,33 @@ export function CreditApprovalReportContent({
       </Section>
 
       <Section index="V" title="Other Terms & Conditions">
-        {editable ? (
-          <Stack spacing={2}>
-            <Box sx={twoColumnSx}>
-              <TextInput
-                label="Credit Conditions"
-                value={draft.creditConditions}
-                multiline
-                onChange={(creditConditions) => onChange({ creditConditions })}
+        <FieldTable>
+          <FieldTableRow pairs={[['Credit Conditions', text(report.creditConditions ?? '')]]} />
+          {!editable && (
+            <>
+              <FieldTableRow
+                pairs={[
+                  [
+                    'Legal Documents',
+                    text(
+                      LEGAL_DOCUMENT_OPTIONS.filter((option) => draft.legalDocuments.includes(option.value))
+                        .map((option) => option.label)
+                        .join(', ')
+                    ),
+                  ],
+                ]}
               />
-              <TextInput
-                label="Legal Documents"
-                value={draft.legalDocuments}
-                multiline
+              <FieldTableRow pairs={[['Other Pre-Release Conditions', text(draft.otherPreReleaseConditions)]]} />
+            </>
+          )}
+        </FieldTable>
+        {editable && (
+          <Stack spacing={2}>
+            <Box>
+              <FieldLabel>Legal Documents</FieldLabel>
+              <AdminChecklist
+                options={LEGAL_DOCUMENT_OPTIONS}
+                selected={draft.legalDocuments}
                 onChange={(legalDocuments) => onChange({ legalDocuments })}
               />
             </Box>
@@ -290,12 +306,6 @@ export function CreditApprovalReportContent({
               onChange={(otherPreReleaseConditions) => onChange({ otherPreReleaseConditions })}
             />
           </Stack>
-        ) : (
-          <FieldTable>
-            <FieldTableRow pairs={[['Credit Conditions', text(draft.creditConditions)]]} />
-            <FieldTableRow pairs={[['Legal Documents', text(draft.legalDocuments)]]} />
-            <FieldTableRow pairs={[['Other Pre-Release Conditions', text(draft.otherPreReleaseConditions)]]} />
-          </FieldTable>
         )}
         <FieldTable>
           <FieldTableRow pairs={[['Product Standards', 'Pending from Credit Policy']]} />

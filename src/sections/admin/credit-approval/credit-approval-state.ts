@@ -16,8 +16,7 @@ export function createInitialCreditApproval(): CreditApprovalDraft {
     policyDeviationReference: '',
     riskClassification: '',
     classificationBasis: '',
-    creditConditions: '',
-    legalDocuments: '',
+    legalDocuments: [],
     otherPreReleaseConditions: '',
     aoJustification: '',
     approvalAuthority: '',
@@ -33,9 +32,17 @@ export function createInitialCreditApproval(): CreditApprovalDraft {
 const LOAN_CYCLES = ['new', 'renewal', 'restructured'];
 
 export function hydrateCreditApproval(value: Partial<CreditApprovalDraft> | null | undefined): CreditApprovalDraft {
-  const draft = { ...createInitialCreditApproval(), ...(value ?? {}) };
-  // Loan Cycle used to be free text ("1", "2"); only the dropdown's values carry over.
-  return LOAN_CYCLES.includes(draft.loanCycle) ? draft : { ...draft, loanCycle: '' };
+  const { creditConditions: _retired, ...stored } = (value ?? {}) as Partial<CreditApprovalDraft> & {
+    creditConditions?: unknown;
+  };
+  const draft = { ...createInitialCreditApproval(), ...stored };
+  return {
+    ...draft,
+    // Loan Cycle and Legal Documents used to be free text; only the
+    // dropdown's / checklist's values carry over.
+    loanCycle: LOAN_CYCLES.includes(draft.loanCycle) ? draft.loanCycle : '',
+    legalDocuments: Array.isArray(draft.legalDocuments) ? draft.legalDocuments : [],
+  };
 }
 
 export function creditApprovalStatus(draft: CreditApprovalDraft): CreditApprovalStatus {

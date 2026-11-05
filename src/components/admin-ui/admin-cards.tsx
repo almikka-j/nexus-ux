@@ -5,8 +5,10 @@ import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
+import Checkbox from '@mui/material/Checkbox';
 import Typography from '@mui/material/Typography';
 import ButtonGroup from '@mui/material/ButtonGroup';
+import FormControlLabel from '@mui/material/FormControlLabel';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 
@@ -508,6 +510,33 @@ export function AdminChoiceRow<T extends string>({
           ))}
         </ButtonGroup>
       </Stack>
+    </Box>
+  );
+}
+
+/** A checklist — small checkboxes in two columns (one on xs); returns the ticked values in option order (G23). */
+export function AdminChecklist<T extends string>({
+  options,
+  selected,
+  onChange,
+}: {
+  options: { value: T; label: string }[];
+  selected: T[];
+  onChange: (selected: T[]) => void;
+}) {
+  const toggle = (value: T) => {
+    const next = selected.includes(value) ? selected.filter((item) => item !== value) : [...selected, value];
+    onChange(options.map((option) => option.value).filter((item) => next.includes(item)));
+  };
+  return (
+    <Box sx={{ display: 'grid', columnGap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } }}>
+      {options.map((option) => (
+        <FormControlLabel
+          key={option.value}
+          control={<Checkbox size="small" checked={selected.includes(option.value)} onChange={() => toggle(option.value)} />}
+          label={<Typography sx={{ fontSize: 13 }}>{option.label}</Typography>}
+        />
+      ))}
     </Box>
   );
 }

@@ -56,6 +56,9 @@ test('blank draft and hydration of old storage', () => {
   assert.deepEqual(plain(state.hydrateCreditApproval({ loanCycle: 'renewal' })), { ...blank, loanCycle: 'renewal' });
   // The old free-text loan cycle ("2") is not an option, so it clears.
   assert.deepEqual(plain(state.hydrateCreditApproval({ loanCycle: '2' })), blank);
+  // Legal Documents used to be free text; the checklist starts empty.
+  assert.deepEqual(plain(state.hydrateCreditApproval({ legalDocuments: 'Promissory Note' })).legalDocuments, []);
+  assert.equal('creditConditions' in blank, false);
 });
 
 test('submit for review freezes the report and locks it; only a review can decide', () => {
@@ -105,7 +108,7 @@ test('report builder shows — for every missing upstream value without throwing
   assert.deepEqual(built.indicators.map((row) => row.label), ['DSCR', 'Appraised Collateral Value', 'Total Secured Exposure / LTV', 'Payment History', 'Overall Credit Risk']);
   assert.ok(built.indicators.every((row) => row.result === '—'));
   assert.deepEqual(built.recommendation, { loanAmount: '—', interestRate: '—', term: '—' });
-  assert.deepEqual([built.risks, built.mitigants], ['—', '—']);
+  assert.deepEqual([built.risks, built.mitigants, built.creditConditions], ['—', '—', '—']);
 });
 
 test('report builder prefers the scorecard, then the call report, then the application', () => {
@@ -132,6 +135,7 @@ test('report builder prefers the scorecard, then the call report, then the appli
   assert.deepEqual(built.recommendation, { loanAmount: '₱450,000.00', interestRate: '18% p.a.', term: '24 months' });
   assert.equal(built.risks, 'Capacity, Collateral');
   assert.equal(built.mitigants, 'REM on Lot 12');
+  assert.equal(built.creditConditions, 'REM on Lot 12');
   const noScore = plain(report.buildCreditApprovalReport({ ...source, creditScoring: null, proposedAmount: null }));
   assert.deepEqual(noScore.recommendation, { loanAmount: '₱500,000.00', interestRate: '1.5% monthly', term: '24 months' });
   assert.equal(noScore.mitigants, 'Assign receivables');

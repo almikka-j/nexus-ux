@@ -7,6 +7,15 @@ import type { CreditScoringReportSnapshot } from '../credit-scoring/credit-scori
 export type ComplianceStatus = '' | 'compliant' | 'deviation' | 'pending-verification';
 export type RiskClassification = '' | 'standard' | 'elevated' | 'high-endorsable' | 'unacceptable';
 export type ApprovalAuthority = '' | 'smt' | 'crecom' | 'execom';
+export type LegalDocument =
+  | 'promissory-note'
+  | 'disclosure-statement'
+  | 'real-estate-mortgage'
+  | 'chattel-mortgage'
+  | 'deed-of-assignment'
+  | 'continuing-suretyship'
+  | 'spousal-consent'
+  | 'board-resolution';
 export type LoanCycle = '' | 'new' | 'renewal' | 'restructured';
 export type CreditApprovalDecision = '' | 'approved' | 'approved-with-conditions' | 'returned' | 'declined';
 
@@ -20,8 +29,7 @@ export type CreditApprovalDraft = {
   policyDeviationReference: string;
   riskClassification: RiskClassification;
   classificationBasis: string;
-  creditConditions: string;
-  legalDocuments: string;
+  legalDocuments: LegalDocument[];
   otherPreReleaseConditions: string;
   aoJustification: string;
   approvalAuthority: ApprovalAuthority;
@@ -87,6 +95,7 @@ export type CreditApprovalReport = {
   recommendation: { loanAmount: string; interestRate: string; term: string };
   risks: string;
   mitigants: string;
+  creditConditions: string;
 };
 
 export type CreditApprovalSnapshot = { source: CreditApprovalSource; report: CreditApprovalReport };

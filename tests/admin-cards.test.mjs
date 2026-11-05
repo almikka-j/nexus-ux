@@ -259,3 +259,15 @@ test('AdminChoiceRow is the Call Report validation row: label left, one line of 
   assert.deepEqual(changes, ['deviation']);
   assert.ok(textOf(tree).includes('Risk Acceptance Criteria (RAC)'));
 });
+
+test('AdminChecklist ticks and unticks items from a two-column checkbox list', () => {
+  const { AdminChecklist } = loadCards();
+  const changes = [];
+  const options = [{ value: 'pn', label: 'Promissory Note' }, { value: 'rem', label: 'Real Estate Mortgage' }];
+  const tree = AdminChecklist({ options, selected: ['pn'], onChange: (v) => changes.push(v) });
+  const boxes = findAll(tree, (node) => node.type === 'FormControlLabel');
+  assert.deepEqual(boxes.map((b) => b.props.control.props.checked), [true, false]);
+  boxes[1].props.control.props.onChange();
+  boxes[0].props.control.props.onChange();
+  assert.deepEqual(changes, [['pn', 'rem'], []]);
+});
