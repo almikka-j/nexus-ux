@@ -33,27 +33,31 @@ Scoring):
 3. **Credit Approval Report** card (`adminCardSx`) — the report itself in
    the PDF's order (`CreditApprovalReportContent`), no separate document
    title. Sections use `AdminNumberedSectionHeader` (G21) and
-   `FieldTable` / `FieldTableRow`. While the report is open, the officer's
-   parts are **fill-in fields right inside each section** (form-field
-   pattern, `credit-approval-fields.tsx`; auto-saved). Once decided they
-   read back as table values.
+   `FieldTable` / `FieldTableRow`. **Everything is auto-populated**; the only
+   fields are the two the NEXUS sheet marks "[Free Text - Entered by
+   authorized AO]": **Other Pre-Release Conditions** (V) and **Account
+   Officer Justification** (VI) (`credit-approval-fields.tsx`, auto-saved).
+   Once submitted they read back as table values.
 4. **Preview Credit Approval** (`AdminPreviewCard`) → `CreditApprovalPreviewDialog`
    (Call Report preview shell, `md`): the read-only report, with an
    open-in-new-tab button to the report page.
-5. **Submit for Review** (`AdminDecisionCard`): needs Account Officer
-   Justification, Risk Classification and Required Approval Authority.
-   Submitting freezes the report and locks the page ("awaiting the decision
-   in Report Approvals"). The decision is **not** made on this page.
+5. **Submit for Review** (`AdminDecisionCard`): needs the two AO free-text
+   parts. Submitting freezes the report and locks the page ("awaiting the
+   decision in Report Approvals"). The decision is **not** made on this page.
 
-Fill-in fields: DOSRI and Loan Cycle (under the header table); Credit
-Strengths, RAC, Product & Credit Policy, Regulatory / AML-KYC, Policy
-Deviation Reference, Risk Classification + basis (IV); Credit Conditions,
-Legal Documents, Other Pre-Release Conditions (V); Account Officer
-Justification (VI); Required Approval Authority (VII).
+**Red asterisk (*)** = not yet in the system: the report shows a default
+until a source exists, with a legend under the header table. Flagged:
+DOSRI (`No`), Loan Cycle (`1`), Product & Credit Policy (follows the RAC
+result; `Deviation` on a scorecard hard stop), Legal Documents (Promissory
+Note, Disclosure Statement, + Real Estate Mortgage when there is an
+appraisal), Product Standards (`Pending from Credit Policy`), Required
+Approval Authority (the scorecard's approval lane, else `Pending approval
+matrix`).
 
 (History, 2026-11-05: the first build put inputs in loose cards; the
 second used a Manage modal and a "NEXUS Integrated Credit Approval Report"
-title block — both replaced by the in-place fields above.)
+title block; the third had every officer part as a fill-in field — all
+replaced by the auto-populated report above.)
 
 | Report part | Content |
 |---|---|
@@ -75,7 +79,8 @@ formats them and shows `—` for anything missing.
 - **Application:** name, contact, address, loan type, requested amount, term, purpose / employment fallback.
 - **Call Report (KYC):** PEP (`amlIsPep`), sub-loan facility (`loanFacilityChangedTo`), facility type (`proposedFacilityProduct`, shown by its option label), purpose, repayment source, proposed amount / rate / term, payment history (`amlPaymentHistory`), risk drivers, key condition.
 - **Financial Evaluation:** DSCR (`computeDscr(...).asOf.pct100`) and how many of the 3 financial reports are approved.
-- **Credit Scoring:** only the submitted scorecard — risk-based pricing (preferred interest rate), appraised collateral value, aggregate exposure + LTV, residual risk, key conditions / mitigants, score summary.
+- **Credit Scoring:** only the submitted scorecard — risk-based pricing (preferred interest rate), appraised collateral value, aggregate exposure + LTV, residual risk, key conditions / mitigants (also Credit Conditions), score summary.
+- **Derived in IV:** Credit Strengths (clean bureau, completed CI, DSCR ≥ 1.00x, appraised collateral, score + grade); RAC from the scorecard's Policy / RAC Exception (None → Compliant, Administrative / Curable → Pending Verification, Bounded / Material → Deviation) and that exception as the Policy Deviation Reference; Regulatory / AML-KYC from the Call Report (PEP No + approved → Compliant, otherwise Pending Verification); Risk Classification from the scorecard's final classification (Acceptable → Standard, with Conditions → Elevated, High-Risk Endorsable → High Risk – Endorsable, Unacceptable → Unacceptable); basis = risk drivers, residual risk, recommendation, exception.
 - **Status rows:** Initial Checking decision + bureau result; Call Report approval; CI decision + recommendation; Appraisal head approval; financial report approvals; Credit Scoring approval.
 
 ## Report page and preview
@@ -101,7 +106,7 @@ from this page to **Request → Report Approvals**.
 - **Detail:** `paths.admin.reportApprovalsDetail('credit-approval')`
   (`CreditApprovalApprovalDetailView`, `Container md`): back link,
   `AdminApprovalHeaderCard` (Loan Amount, Risk Classification, Approval
-  Authority, Requested By, Submitted On), the submitted report (read-only)
+  Authority — both from the frozen report — Requested By, Submitted On), the submitted report (read-only)
   in a "Credit Approval Report" card, then **Your Decision** — the four
   decisions as a segmented control + remarks → **Save Decision**
   (simulated approver "Jaime Reyes"). "Request not found" until submitted.
@@ -113,7 +118,7 @@ from this page to **Request → Report Approvals**.
 
 ## State
 
-`review.creditApproval: CreditApprovalDraft` holds the officer inputs,
+`review.creditApproval: CreditApprovalDraft` holds the two AO free-text parts,
 `submittedAt` + `submittedSnapshot` (source + report frozen at submit) and
 the decision (`decision`, `decisionRemarks`, `decidedAt`, `decidedBy`).
 Status (`creditApprovalStatus`): `not-submitted` → `for-review` → one of the
@@ -128,7 +133,9 @@ four decisions. Context: `setCreditApproval`, `submitCreditApproval(snapshot)`,
   remarks, every other decision needs remarks.
 - Section II statuses: Complete / Declined (red) / In Progress / Not Started.
   A declined Credit Scoring scorecard never feeds the report.
-- Floating settings: **Fill with Sample Data** (officer inputs only, never
+- Old storage: hydration drops the retired officer fields; a submission
+  frozen before the auto values existed starts over as Not Submitted.
+- Floating settings: **Fill with Sample Data** (the two AO parts only, never
   submits or decides; ignored while locked) / **Remove Sample Data** (resets
   the whole report; asks first once submitted).
 - Nothing downstream (loan release) is gated on this decision yet.
@@ -138,4 +145,4 @@ four decisions. Context: `setCreditApproval`, `submitCreditApproval(snapshot)`,
 - The official approval matrix that would make Required Approval Authority system-determined.
 - "Standards requirements for each Loan Product".
 - Mapping of the PDF's Loan Product / Sub-Loan Facility / Facility Type lists to the system's facility types (the page shows the system's existing values).
-- DOSRI and Loan Cycle have no upstream source and are entered here.
+- Sources for every red-asterisk value (DOSRI, Loan Cycle, product policy check, legal-document checklist, product standards, approval matrix).

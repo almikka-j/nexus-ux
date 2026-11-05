@@ -8,9 +8,7 @@ const jsx = (type, props) => ({ type, props: props ?? {} });
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
 const BLANK_DRAFT = {
-  dosri: '', loanCycle: '', creditStrengths: '', racCompliance: '', productPolicyCompliance: '', regulatoryCompliance: '',
-  policyDeviationReference: '', riskClassification: '', classificationBasis: '', creditConditions: '', legalDocuments: '',
-  otherPreReleaseConditions: '', aoJustification: '', approvalAuthority: '', decision: '', decisionRemarks: '',
+  otherPreReleaseConditions: '', aoJustification: '', decision: '', decisionRemarks: '',
   decidedAt: null, decidedBy: null, submittedAt: null, submittedSnapshot: null,
 };
 
@@ -21,6 +19,19 @@ const REPORT = {
   recommendation: { loanAmount: '—', interestRate: '—', term: '—' },
   risks: '—',
   mitigants: '—',
+  dosri: { value: 'No', notInSystem: true },
+  loanCycle: { value: '1', notInSystem: true },
+  creditStrengths: { value: 'Clean credit bureau findings' },
+  racCompliance: { value: 'Compliant' },
+  productPolicyCompliance: { value: 'Compliant', notInSystem: true },
+  regulatoryCompliance: { value: 'Compliant' },
+  policyDeviationReference: { value: 'None' },
+  riskClassification: { value: 'Standard Risk' },
+  classificationBasis: { value: 'Residual risk Low' },
+  creditConditions: { value: 'REM on Lot 12' },
+  legalDocuments: { value: 'Promissory Note, Disclosure Statement', notInSystem: true },
+  productStandards: { value: 'Pending from Credit Policy', notInSystem: true },
+  approvalAuthority: { value: 'CRECOM endorsement', notInSystem: true },
 };
 const SOURCE = {
   applicationNo: 'PGF-1', date: 'Nov 5, 2026', loanProduct: '', subLoanFacility: '', facilityType: '', accountName: 'Maria Santos',
@@ -28,10 +39,6 @@ const SOURCE = {
 };
 
 const OPTIONS = {
-  DOSRI_OPTIONS: [{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }],
-  COMPLIANCE_OPTIONS: [{ value: 'compliant', label: 'Compliant' }, { value: 'deviation', label: 'Deviation' }],
-  RISK_OPTIONS: [{ value: 'standard', label: 'Standard Risk' }],
-  AUTHORITY_OPTIONS: [{ value: 'smt', label: 'SMT Approval' }, { value: 'crecom', label: 'CRECOM Approval' }, { value: 'execom', label: 'EXECOM Approval' }],
   DECISION_OPTIONS: [{ value: 'approved', label: 'Approved' }, { value: 'returned', label: 'Returned / Deferred' }, { value: 'declined', label: 'Declined' }],
   optionLabel: (options, value) => options.find((option) => option.value === value)?.label ?? '—',
   CREDIT_APPROVAL_STATUS_COPY: {
@@ -69,7 +76,7 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true } =
     },
     'src/components/iconify': { Iconify: 'Iconify' },
     'src/components/admin-ui': {
-      FieldTable: 'FieldTable', StatusBadge: 'StatusBadge', AdminSignOff: 'AdminSignOff', FieldTableRow: 'FieldTableRow',
+      FieldTable: 'FieldTable', TONE_COLORS: { error: { solid: '#F04438' } }, StatusBadge: 'StatusBadge', AdminSignOff: 'AdminSignOff', FieldTableRow: 'FieldTableRow',
       AdminDecisionCard: 'AdminDecisionCard', AdminSegmentedControl: 'AdminSegmentedControl',
       AdminNumberedSectionHeader: 'AdminNumberedSectionHeader', AdminNotice: 'AdminNotice',
       AdminApprovalHeaderCard: 'AdminApprovalHeaderCard', AdminTableEmptyState: 'AdminTableEmptyState',
@@ -123,7 +130,7 @@ function renderView(options) {
   return { tree: exports.CreditApprovalView(), calls, actions };
 }
 
-const SUBMITTED = { ...BLANK_DRAFT, aoJustification: 'x', riskClassification: 'standard', approvalAuthority: 'smt', submittedAt: '2026-11-05T00:00:00Z', submittedSnapshot: { source: { ...SOURCE, applicationNo: 'FROZEN' }, report: { ...REPORT, risks: 'Frozen risks' } } };
+const SUBMITTED = { ...BLANK_DRAFT, aoJustification: 'x', otherPreReleaseConditions: 'y', submittedAt: '2026-11-05T00:00:00Z', submittedSnapshot: { source: { ...SOURCE, applicationNo: 'FROZEN' }, report: { ...REPORT, risks: 'Frozen risks' } } };
 
 test('page follows the process-page layout: details card, report card to fill in place, then Submit for Review', () => {
   const { tree } = renderView();
@@ -146,7 +153,9 @@ test('Submit for Review waits for the required fields, then sends the live repor
   const blocked = byType(renderView().tree, 'AdminDecisionCard')[0];
   assert.equal(blocked.props.primary.disabled, true);
   assert.ok(blocked.props.notice);
-  const draft = { ...BLANK_DRAFT, aoJustification: 'Strong', riskClassification: 'standard', approvalAuthority: 'crecom' };
+  const onlyOne = byType(renderView({ draft: { ...BLANK_DRAFT, aoJustification: 'Strong' } }).tree, 'AdminDecisionCard')[0];
+  assert.equal(onlyOne.props.primary.disabled, true);
+  const draft = { ...BLANK_DRAFT, aoJustification: 'Strong', otherPreReleaseConditions: 'Title annotation' };
   const { tree, calls } = renderView({ draft });
   const card = byType(tree, 'AdminDecisionCard')[0];
   assert.equal(card.props.primary.disabled, false);
@@ -213,7 +222,9 @@ test('Report Approvals detail: remarks are required except for Approved', () => 
   assert.deepEqual([card.props.primary, card.props.resolved.tone], [undefined, 'success']);
 });
 
-test('the open report has fill-in fields in place that save as you type', () => {
+const pairsOf = (tree) => Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs));
+
+test('the open report is auto-populated; only the two AO free-text parts are fields', () => {
   const { exports } = load('credit-approval-report-content.tsx');
   const changes = [];
   const tree = exports.CreditApprovalReportContent({
@@ -221,32 +232,43 @@ test('the open report has fill-in fields in place that save as you type', () => 
     editable: true, onChange: (data) => changes.push(data),
   });
   assert.deepEqual(byType(tree, 'AdminNumberedSectionHeader').map((h) => h.props.index), ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII']);
-  const inputs = [...byType(tree, 'TextInput'), ...byType(tree, 'ChoiceInput')].map((input) => input.props.label);
-  for (const label of ['DOSRI', 'Loan Cycle', 'Credit Strengths', 'Risk Acceptance Criteria (RAC)', 'Risk Classification', 'Credit Conditions', 'Account Officer Justification', 'Required Approval Authority']) {
-    assert.ok(inputs.includes(label), label);
-  }
-  byType(tree, 'TextInput').find((input) => input.props.label === 'Loan Cycle').props.onChange('3');
-  byType(tree, 'ChoiceInput').find((input) => input.props.label === 'Risk Acceptance Criteria (RAC)').props.onChange('deviation');
-  assert.deepEqual(plain(changes), [{ loanCycle: '3' }, { racCompliance: 'deviation' }]);
-  const pairs = Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs.filter(([, v]) => typeof v === 'string')));
+  const inputs = byType(tree, 'TextInput');
+  assert.deepEqual(plain(inputs.map((input) => input.props.label)), ['Other Pre-Release Conditions', 'Account Officer Justification']);
+  assert.equal(byType(tree, 'ChoiceInput').length, 0);
+  inputs[0].props.onChange('Title annotation');
+  inputs[1].props.onChange('Strong');
+  assert.deepEqual(plain(changes), [{ otherPreReleaseConditions: 'Title annotation' }, { aoJustification: 'Strong' }]);
+  const pairs = pairsOf(tree);
   assert.equal(pairs['Mode of Payments'], 'Post Dated Check');
-  assert.equal(pairs['Credit Strengths'], undefined);
+  for (const [label, key] of [['DOSRI', 'dosri'], ['Loan Cycle', 'loanCycle'], ['Credit Strengths', 'creditStrengths'], ['Risk Classification', 'riskClassification'], ['Legal Documents', 'legalDocuments'], ['Required Approval Authority', 'approvalAuthority']]) {
+    assert.equal(pairs[label].props.value, REPORT[key], label);
+  }
+  // Red asterisk only on values not yet in the system, plus the legend.
+  const rendered = (node) => textOf(node.type(node.props));
+  assert.ok(rendered(pairs.DOSRI).includes('*'));
+  assert.ok(!rendered(pairs['Risk Classification']).includes('*'));
+  assert.ok(textOf(tree).includes('Not yet in the system'));
 });
 
-test('a decided report reads every entered value back, with no fields', () => {
+test('a decided report reads the AO text back, with no fields', () => {
   const { exports } = load('credit-approval-report-content.tsx');
-  const draft = { ...BLANK_DRAFT, loanCycle: '2', dosri: 'no', racCompliance: 'deviation', approvalAuthority: 'crecom', decision: 'approved', submittedAt: 's' };
+  const draft = { ...BLANK_DRAFT, aoJustification: 'Strong', otherPreReleaseConditions: 'Title annotation', decision: 'approved', submittedAt: 's' };
   const tree = exports.CreditApprovalReportContent({
     source: SOURCE, report: REPORT, draft, applicantId: 'maria', assignedOfficer: null, editable: false, onChange: () => {},
   });
-  assert.equal(byType(tree, 'TextInput').length + byType(tree, 'ChoiceInput').length, 0);
-  const pairs = Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs.filter(([, v]) => typeof v === 'string')));
-  assert.equal(pairs['Loan Cycle'], '2');
-  assert.equal(pairs.DOSRI, 'No');
-  assert.equal(pairs['Risk Acceptance Criteria (RAC)'], 'Deviation');
-  assert.equal(pairs['Required Approval Authority'], 'CRECOM Approval');
+  assert.equal(byType(tree, 'TextInput').length, 0);
+  const pairs = pairsOf(tree);
+  assert.equal(pairs['Account Officer Justification'], 'Strong');
+  assert.equal(pairs['Other Pre-Release Conditions'], 'Title annotation');
   assert.equal(pairs.Decision, 'Approved');
-  assert.equal(pairs['Credit Strengths'], '—');
+  assert.equal(pairs['Required Approval Authority'].props.value.value, 'CRECOM endorsement');
+});
+
+test('Report Approvals header shows the auto risk classification and approval authority', () => {
+  const { exports } = load('credit-approval-approval-detail-view.tsx', { draft: SUBMITTED });
+  const header = byType(exports.CreditApprovalApprovalDetailView(), 'AdminApprovalHeaderCard')[0];
+  const facts = Object.fromEntries(header.props.chips.map((fact) => [fact.label, fact.value]));
+  assert.deepEqual([facts['Risk Classification'], facts['Approval Authority']], ['Standard Risk', 'CRECOM endorsement']);
 });
 
 test('Preview Credit Approval opens the preview dialog', () => {

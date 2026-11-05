@@ -51,9 +51,14 @@ test('blank draft and hydration of old storage', () => {
   assert.equal(blank.decision, '');
   assert.equal(blank.decidedAt, null);
   assert.deepEqual([blank.submittedAt, blank.submittedSnapshot], [null, null]);
-  assert.equal(blank.racCompliance, '');
+  assert.deepEqual([blank.otherPreReleaseConditions, blank.aoJustification], ['', '']);
+  assert.equal('racCompliance' in blank, false);
   assert.deepEqual(plain(state.hydrateCreditApproval(undefined)), blank);
-  assert.deepEqual(plain(state.hydrateCreditApproval({ loanCycle: '2' })), { ...blank, loanCycle: '2' });
+  // Officer fields from the old fill-in version are dropped.
+  assert.deepEqual(plain(state.hydrateCreditApproval({ loanCycle: '2', aoJustification: 'x' })), { ...blank, aoJustification: 'x' });
+  // A submission frozen before the auto values existed starts over.
+  const old = { aoJustification: 'x', submittedAt: 's', decision: 'approved', submittedSnapshot: { source: {}, report: { risks: 'r' } } };
+  assert.deepEqual(plain(state.hydrateCreditApproval(old)), { ...blank, aoJustification: 'x' });
 });
 
 test('submit for review freezes the report and locks it; only a review can decide', () => {
@@ -84,10 +89,12 @@ test('a decision other than Approved needs remarks; Returned and Declined reopen
   assert.deepEqual([resubmitted.decision, resubmitted.decisionRemarks, resubmitted.decidedBy, resubmitted.submittedAt], ['', '', null, 's2']);
 });
 
-test('sample data fills the officer inputs but never submits or decides', () => {
-  const filled = sample.buildSampleCreditApproval(state.createInitialCreditApproval());
+test('sample data fills the two AO free-text parts but never submits or decides', () => {
+  const blank = state.createInitialCreditApproval();
+  const filled = sample.buildSampleCreditApproval(blank);
   assert.deepEqual([filled.decision, filled.submittedAt], ['', null]);
-  assert.ok(filled.aoJustification && filled.racCompliance && filled.riskClassification && filled.approvalAuthority);
+  assert.ok(filled.aoJustification && filled.otherPreReleaseConditions);
+  assert.deepEqual(Object.keys(filled).sort(), Object.keys(blank).sort());
 });
 
 test('report builder shows — for every missing upstream value without throwing', () => {
@@ -104,6 +111,15 @@ test('report builder shows — for every missing upstream value without throwing
   assert.ok(built.indicators.every((row) => row.result === '—'));
   assert.deepEqual(built.recommendation, { loanAmount: '—', interestRate: '—', term: '—' });
   assert.deepEqual([built.risks, built.mitigants], ['—', '—']);
+  // Not in the system yet: a default with the red-asterisk flag.
+  assert.deepEqual(built.dosri, { value: 'No', notInSystem: true });
+  assert.deepEqual(built.loanCycle, { value: '1', notInSystem: true });
+  assert.deepEqual(built.approvalAuthority, { value: 'Pending approval matrix', notInSystem: true });
+  assert.deepEqual(built.productStandards, { value: 'Pending from Credit Policy', notInSystem: true });
+  assert.deepEqual(built.legalDocuments, { value: 'Promissory Note, Disclosure Statement', notInSystem: true });
+  for (const key of ['creditStrengths', 'racCompliance', 'regulatoryCompliance', 'policyDeviationReference', 'riskClassification', 'classificationBasis', 'creditConditions']) {
+    assert.deepEqual(built[key], { value: '—' }, key);
+  }
 });
 
 test('report builder prefers the scorecard, then the call report, then the application', () => {
@@ -115,9 +131,12 @@ test('report builder prefers the scorecard, then the call report, then the appli
     creditScoring: {
       draft: { criteria: { 'appraised-collateral-value': { value: 1200000 } } },
       computed: {
-        aggregateExposure: 600000, actualLtv: 50,
+        aggregateExposure: 600000, actualLtv: 50, totalScore: 82.5, preliminaryGrade: 'Low', hardStop: false,
+        approvalLane: 'CRECOM endorsement',
         finalAssessment: {
           residualRisk: { selected: 'Moderate' }, riskBasedPricing: 18, keyConditionsMitigants: 'REM on Lot 12',
+          finalClassification: { selected: 'Acceptable with Conditions' },
+          creditRecommendation: { selected: 'Approve with Conditions' }, policyRacException: 'None',
         },
       },
     },
@@ -130,6 +149,17 @@ test('report builder prefers the scorecard, then the call report, then the appli
   assert.deepEqual(built.recommendation, { loanAmount: '₱450,000.00', interestRate: '18% p.a.', term: '24 months' });
   assert.equal(built.risks, 'Capacity, Collateral');
   assert.equal(built.mitigants, 'REM on Lot 12');
+  assert.equal(built.creditStrengths.value, 'DSCR of 1.46x covers debt service; Credit score 82.50 (Low)');
+  assert.deepEqual(built.racCompliance, { value: 'Compliant' });
+  assert.deepEqual(built.productPolicyCompliance, { value: 'Compliant', notInSystem: true });
+  assert.deepEqual(built.policyDeviationReference, { value: 'None' });
+  assert.deepEqual(built.riskClassification, { value: 'Elevated Risk' });
+  assert.equal(built.classificationBasis.value, 'Risk drivers: Capacity, Collateral · Residual risk Moderate · Recommendation: Approve with Conditions');
+  assert.deepEqual(built.creditConditions, { value: 'REM on Lot 12' });
+  assert.deepEqual(built.approvalAuthority, { value: 'CRECOM endorsement', notInSystem: true });
+  const deviation = { ...source.creditScoring, computed: { ...source.creditScoring.computed, finalAssessment: { ...source.creditScoring.computed.finalAssessment, policyRacException: 'Material Policy Deviation' } } };
+  const deviated = plain(report.buildCreditApprovalReport({ ...source, creditScoring: deviation }));
+  assert.deepEqual([deviated.racCompliance.value, deviated.policyDeviationReference.value], ['Deviation', 'Material Policy Deviation']);
   const noScore = plain(report.buildCreditApprovalReport({ ...source, creditScoring: null, proposedAmount: null }));
   assert.deepEqual(noScore.recommendation, { loanAmount: '₱500,000.00', interestRate: '1.5% monthly', term: '24 months' });
   assert.equal(noScore.mitigants, 'Assign receivables');
