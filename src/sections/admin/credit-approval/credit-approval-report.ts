@@ -96,6 +96,17 @@ export function buildCreditApprovalReport(source: CreditApprovalSource): CreditA
     // applicable) and the basis for the classification.
     creditStrengths: text(strengths.join('; ')),
     policyDeviationReference: scoring ? exception || 'None' : EMPTY,
+    // The mitigants column beside the IV policy rows ('' when not available).
+    complianceNotes: {
+      rac: scoring ? `Policy / RAC exception: ${racException || 'None'}${scoring.hardStop ? '; hard stop triggered' : ''}` : '',
+      productPolicy: scoring
+        ? `${scoring.finalAssessment.creditRecommendation.selected}${
+            scoring.overlayCount ? ` — ${scoring.overlayCount} risk overlay${scoring.overlayCount > 1 ? 's' : ''}` : ''
+          }`
+        : '',
+      regulatory: source.pep ? `PEP: ${source.pep} (Call Report AML / KYC)` : '',
+      deviation: exception ? `Cited deviation: ${exception}` : scoring ? 'No deviation cited' : '',
+    },
     classificationBasis: text(
       [
         source.riskDrivers.length > 0 && `Risk drivers: ${source.riskDrivers.join(', ')}`,

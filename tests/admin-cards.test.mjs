@@ -281,3 +281,17 @@ test('AdminFieldRow puts the label and its field on one line, divider below', ()
   assert.ok(textOf(tree).includes('Credit Strengths'));
   assert.ok(textOf(tree).includes('FIELD'));
 });
+
+test('AdminChoiceTabs is the tab-button group on its own (AdminChoiceRow uses it)', () => {
+  const { AdminChoiceTabs, AdminChoiceRow } = loadCards();
+  const changes = [];
+  const options = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }];
+  const tabs = AdminChoiceTabs({ value: 'b', options, onChange: (v) => changes.push(v) });
+  assert.equal(tabs.type, 'ButtonGroup');
+  const buttons = findAll(tabs, (node) => node.type === 'Button');
+  assert.deepEqual(buttons.map((b) => b.props.variant), ['outlined', 'contained']);
+  buttons[0].props.onClick();
+  assert.deepEqual(changes, ['a']);
+  const row = AdminChoiceRow({ label: 'X', value: 'a', options, onChange: () => {} });
+  assert.equal(findAll(row, (node) => node.type === 'ButtonGroup').length, 1);
+});

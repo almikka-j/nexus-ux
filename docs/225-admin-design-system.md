@@ -632,6 +632,16 @@ these instead of re-typing the pattern.
   small checkboxes with 13px labels in a two-column grid (one column on
   xs); `onChange` gets the ticked values in option order. First used by
   Credit Approval's Legal Documents.
+- **`AdminChoiceTabs({ value, options, onChange })`** *(G22, 2026-11-05)*:
+  the tab buttons of `AdminChoiceRow` on their own, for a table cell (e.g.
+  Credit Approval's Policy Review table).
+- **`FieldColumnTable({ columns, rows, template? })`** *(G26, 2026-11-05,
+  `report-field.tsx`)*: a report table with column titles — same frame as
+  `FieldTable`, a `#F5F6FA` header row of 12.5/700 grey titles (hidden on
+  xs), then hairline-ruled rows; the first column is the row label
+  (`#FAFBFD`, 13/600), the rest 13/700 values; `template` sets the sm+ grid
+  columns (equal by default). First used by Credit Approval (Key Credit
+  Indicators; Risks | Mitigants; Policy Review).
 - **`AdminFieldRow({ label, children })`** *(G24, 2026-11-05)*: any form
   field on one line — 13/700 `#14172A` label (35% on sm+, top-aligned with
   the input) left, the field right, `1px #EEF0F5` divider below; stacks on
@@ -1044,6 +1054,10 @@ any of these change:
   `docs/230-project-overview.md` (Theming)
 
 ## 16. Change History
+
+- **2026-11-05** — added `FieldColumnTable` (G26) and split
+  `AdminChoiceTabs` out of `AdminChoiceRow` (G22), for Credit Approval's
+  column tables.
 
 - **2026-11-05** — added `AdminFieldRow` (G24, one-line label + field) and
   `AdminSectionNav` (G25, the sticky Sections nav), first used by Credit

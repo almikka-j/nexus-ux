@@ -17,18 +17,16 @@ export type LegalDocument =
   | 'spousal-consent'
   | 'board-resolution';
 export type LoanCycle = '' | 'new' | 'renewal' | 'restructured';
+export type CreditApprovalComplianceNotes = { rac: string; productPolicy: string; regulatory: string; deviation: string };
 export type CreditApprovalDecision = '' | 'approved' | 'approved-with-conditions' | 'returned' | 'declined';
 
 export type CreditApprovalDraft = {
   dosri: '' | 'yes' | 'no';
   loanCycle: LoanCycle;
-  creditStrengths: string;
   racCompliance: ComplianceStatus;
   productPolicyCompliance: ComplianceStatus;
   regulatoryCompliance: ComplianceStatus;
-  policyDeviationReference: string;
   riskClassification: RiskClassification;
-  classificationBasis: string;
   legalDocuments: LegalDocument[];
   otherPreReleaseConditions: string;
   aoJustification: string;
@@ -96,10 +94,11 @@ export type CreditApprovalReport = {
   risks: string;
   mitigants: string;
   creditConditions: string;
-  // Auto-display defaults for the IV fields until the officer edits them.
+  // Auto-display parts of IV (shown as values, never fields).
   creditStrengths: string;
   policyDeviationReference: string;
   classificationBasis: string;
+  complianceNotes: CreditApprovalComplianceNotes;
 };
 
 export type CreditApprovalSnapshot = { source: CreditApprovalSource; report: CreditApprovalReport };

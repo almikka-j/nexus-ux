@@ -477,6 +477,36 @@ export function AdminNumberedSectionHeader({ index, title }: { index?: string; t
   );
 }
 
+/** The Call Report validation-style tab buttons for a single choice (G22). */
+export function AdminChoiceTabs<T extends string>({
+  value,
+  options,
+  onChange,
+}: {
+  value: T | '';
+  options: { value: T; label: string }[];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <ButtonGroup size="small" sx={{ flexShrink: 0, maxWidth: '100%', overflowX: 'auto' }}>
+      {options.map((option) => (
+        <Button
+          key={option.value}
+          onClick={() => onChange(option.value)}
+          variant={value === option.value ? 'contained' : 'outlined'}
+          sx={
+            value === option.value
+              ? { bgcolor: '#1C2A6E', borderColor: '#1C2A6E', whiteSpace: 'nowrap', '&:hover': { bgcolor: '#14205A' } }
+              : { color: '#5A6273', borderColor: '#D2D6E0', whiteSpace: 'nowrap' }
+          }
+        >
+          {option.label}
+        </Button>
+      ))}
+    </ButtonGroup>
+  );
+}
+
 /** A labelled single choice as one form row — label left, tab buttons right, divider below (G22). */
 export function AdminChoiceRow<T extends string>({
   label,
@@ -493,22 +523,7 @@ export function AdminChoiceRow<T extends string>({
     <Box sx={{ py: 1.5, borderBottom: '1px solid #EEF0F5' }}>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ xs: 'flex-start', sm: 'center' }}>
         <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A', flex: 1, minWidth: 0 }}>{label}</Typography>
-        <ButtonGroup size="small" sx={{ flexShrink: 0, maxWidth: '100%', overflowX: 'auto' }}>
-          {options.map((option) => (
-            <Button
-              key={option.value}
-              onClick={() => onChange(option.value)}
-              variant={value === option.value ? 'contained' : 'outlined'}
-              sx={
-                value === option.value
-                  ? { bgcolor: '#1C2A6E', borderColor: '#1C2A6E', whiteSpace: 'nowrap', '&:hover': { bgcolor: '#14205A' } }
-                  : { color: '#5A6273', borderColor: '#D2D6E0', whiteSpace: 'nowrap' }
-              }
-            >
-              {option.label}
-            </Button>
-          ))}
-        </ButtonGroup>
+        <AdminChoiceTabs value={value} options={options} onChange={onChange} />
       </Stack>
     </Box>
   );

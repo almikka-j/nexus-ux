@@ -59,6 +59,10 @@ test('blank draft and hydration of old storage', () => {
   // Legal Documents used to be free text; the checklist starts empty.
   assert.deepEqual(plain(state.hydrateCreditApproval({ legalDocuments: 'Promissory Note' })).legalDocuments, []);
   assert.equal('creditConditions' in blank, false);
+  for (const key of ['creditStrengths', 'policyDeviationReference', 'classificationBasis', 'complianceNotes']) {
+    assert.equal(key in blank, false, key);
+  }
+  assert.equal('creditStrengths' in plain(state.hydrateCreditApproval({ creditStrengths: 'old' })), false);
 });
 
 test('submit for review freezes the report and locks it; only a review can decide', () => {
@@ -93,7 +97,8 @@ test('sample data fills the officer inputs but never submits or decides', () => 
   const filled = sample.buildSampleCreditApproval(state.createInitialCreditApproval());
   assert.deepEqual([filled.decision, filled.submittedAt], ['', null]);
   assert.ok(filled.aoJustification && filled.racCompliance && filled.riskClassification && filled.approvalAuthority);
-  assert.equal(filled.policyDeviationReference, 'None — the proposal is within RAC and product policy limits.');
+  // Sample data only fills fields; auto-populated parts come from the earlier steps.
+  assert.deepEqual(Object.keys(filled).sort(), Object.keys(state.createInitialCreditApproval()).sort());
 });
 
 test('report builder shows — for every missing upstream value without throwing', () => {
@@ -111,6 +116,7 @@ test('report builder shows — for every missing upstream value without throwing
   assert.deepEqual(built.recommendation, { loanAmount: '—', interestRate: '—', term: '—' });
   assert.deepEqual([built.risks, built.mitigants, built.creditConditions], ['—', '—', '—']);
   assert.deepEqual([built.creditStrengths, built.policyDeviationReference, built.classificationBasis], ['—', '—', '—']);
+  assert.deepEqual(built.complianceNotes, { rac: '', productPolicy: '', regulatory: '', deviation: '' });
 });
 
 test('report builder prefers the scorecard, then the call report, then the application', () => {
@@ -137,6 +143,12 @@ test('report builder prefers the scorecard, then the call report, then the appli
   assert.deepEqual(built.indicators.map((row) => row.result), ['1.46x', '₱1,200,000.00', '₱600,000.00 · LTV 50.00%', 'On time', 'Moderate']);
   assert.deepEqual(built.recommendation, { loanAmount: '₱450,000.00', interestRate: '18% p.a.', term: '24 months' });
   assert.equal(built.risks, 'Capacity, Collateral');
+  assert.deepEqual(built.complianceNotes, {
+    rac: 'Policy / RAC exception: Bounded RAC Exception',
+    productPolicy: 'Approve with Conditions',
+    regulatory: '',
+    deviation: 'Cited deviation: Bounded RAC Exception',
+  });
   assert.equal(built.mitigants, 'REM on Lot 12');
   assert.equal(built.creditConditions, 'REM on Lot 12');
   assert.equal(built.creditStrengths, 'DSCR of 1.46x covers debt service; Credit score 82.50 (Low)');

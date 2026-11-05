@@ -9,13 +9,10 @@ export function createInitialCreditApproval(): CreditApprovalDraft {
   return {
     dosri: '',
     loanCycle: '',
-    creditStrengths: '',
     racCompliance: '',
     productPolicyCompliance: '',
     regulatoryCompliance: '',
-    policyDeviationReference: '',
     riskClassification: '',
-    classificationBasis: '',
     legalDocuments: [],
     otherPreReleaseConditions: '',
     aoJustification: '',
@@ -32,10 +29,11 @@ export function createInitialCreditApproval(): CreditApprovalDraft {
 const LOAN_CYCLES = ['new', 'renewal', 'restructured'];
 
 export function hydrateCreditApproval(value: Partial<CreditApprovalDraft> | null | undefined): CreditApprovalDraft {
-  const { creditConditions: _retired, ...stored } = (value ?? {}) as Partial<CreditApprovalDraft> & {
-    creditConditions?: unknown;
-  };
-  const draft = { ...createInitialCreditApproval(), ...stored };
+  const initial = createInitialCreditApproval();
+  // Parts that are now auto-populated (Credit Conditions, Credit Strengths,
+  // …) are dropped from old storage.
+  const stored = Object.fromEntries(Object.entries(value ?? {}).filter(([key]) => key in initial));
+  const draft = { ...initial, ...stored } as CreditApprovalDraft;
   return {
     ...draft,
     // Loan Cycle and Legal Documents used to be free text; only the

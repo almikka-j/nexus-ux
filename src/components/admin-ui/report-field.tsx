@@ -143,3 +143,60 @@ export function FieldTable({ children }: { children: React.ReactNode }) {
     </Box>
   );
 }
+
+// A report table with column titles (G26) — for rows that compare several
+// values side by side (e.g. Indicator · Result · Policy). Same frame and
+// colours as FieldTable: a shaded header row, then hairline-ruled rows. The
+// first column reads as the row label; on xs each row stacks.
+export function FieldColumnTable({
+  columns,
+  rows,
+  template,
+}: {
+  columns: string[];
+  rows: React.ReactNode[][];
+  /** sm+ grid columns; equal widths by default. */
+  template?: string;
+}) {
+  const gridTemplateColumns = { xs: '1fr', sm: template ?? `repeat(${columns.length}, minmax(0, 1fr))` };
+  const cellSx = { px: 1.5, py: 0.75, minWidth: 0, display: 'flex', alignItems: 'center' };
+  return (
+    <FieldTable>
+      <Box
+        data-row="header"
+        sx={{ display: { xs: 'none', sm: 'grid' }, gridTemplateColumns, bgcolor: '#F5F6FA', borderBottom: '1px solid #EEF0F5' }}
+      >
+        {columns.map((column) => (
+          <Box key={column} sx={cellSx}>
+            <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#8891A6' }}>{column}</Typography>
+          </Box>
+        ))}
+      </Box>
+      {rows.map((row, rowIndex) => (
+        <Box
+          key={rowIndex}
+          data-row={rowIndex}
+          sx={{ display: 'grid', gridTemplateColumns, '&:not(:last-of-type)': { borderBottom: '1px solid #EEF0F5' } }}
+        >
+          {row.map((cell, cellIndex) => (
+            <Box key={columns[cellIndex]} sx={{ ...cellSx, bgcolor: cellIndex === 0 ? '#FAFBFD' : 'transparent' }}>
+              <Typography
+                component="div"
+                sx={{
+                  fontSize: 13,
+                  fontWeight: cellIndex === 0 ? 600 : 700,
+                  color: cellIndex === 0 ? '#3B4256' : '#14172A',
+                  minWidth: 0,
+                  width: 1,
+                  wordBreak: 'break-word',
+                }}
+              >
+                {cell}
+              </Typography>
+            </Box>
+          ))}
+        </Box>
+      ))}
+    </FieldTable>
+  );
+}

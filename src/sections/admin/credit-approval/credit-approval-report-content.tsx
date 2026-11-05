@@ -14,8 +14,10 @@ import {
   StatusBadge,
   AdminSignOff,
   AdminChoiceRow,
+  AdminChoiceTabs,
   AdminChecklist,
   FieldTableRow,
+  FieldColumnTable,
   adminTypographySx,
   AdminFieldRow,
   AdminNumberedSectionHeader,
@@ -63,8 +65,14 @@ const STEP_PATH: Record<CreditApprovalStepKey, (id: string) => string> = {
 
 const text = (value: string) => (value.trim() ? value : '—');
 
-// An auto-display field: what the officer typed, else the auto value.
-const orAuto = (typed: string, auto: string | undefined) => (typed.trim() ? typed : auto && auto !== '—' ? auto : '');
+// IV's policy rows: the status (or the cited reference) beside the auto mitigants / assessment.
+const POLICY_ROWS = [
+  { label: 'Risk Acceptance Criteria (RAC)', key: 'racCompliance', note: 'rac' },
+  { label: 'Product and Credit Policy', key: 'productPolicyCompliance', note: 'productPolicy' },
+  { label: 'Regulatory / AML-KYC', key: 'regulatoryCompliance', note: 'regulatory' },
+  { label: 'Policy Deviation Reference', key: 'policyDeviationReference', note: 'deviation' },
+] as const;
+
 
 function SupportingText({ children }: { children: ReactNode }) {
   return (
@@ -192,23 +200,17 @@ export function CreditApprovalReportContent({
       </Section>
 
       <Section anchors={anchors} index="III" title="Key Credit Indicators">
-        <FieldTable>
-          {report.indicators.map((row) => (
-            <FieldTableRow
-              key={row.label}
-              labelWidth={{ sm: '30%' }}
-              pairs={[
-                [
-                  row.label,
-                  <Box key={row.label} component="span" sx={{ display: 'block' }}>
-                    {row.result}
-                    <SupportingText>{row.policy}</SupportingText>
-                  </Box>,
-                ],
-              ]}
-            />
-          ))}
-        </FieldTable>
+        <FieldColumnTable
+          columns={['Indicator', 'Result', 'Policy / Assessment']}
+          template="minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.6fr)"
+          rows={report.indicators.map((row) => [
+            row.label,
+            row.result,
+            <Box key={row.label} component="span" sx={{ fontWeight: 500, color: '#5A6273' }}>
+              {row.policy}
+            </Box>,
+          ])}
+        />
       </Section>
 
       <Section anchors={anchors} index="IV" title="Credit Risk & Policy Review">
@@ -219,72 +221,48 @@ export function CreditApprovalReportContent({
               ['Interest Rate · Term', `${report.recommendation.interestRate} · ${report.recommendation.term}`],
             ]}
           />
-          <FieldTableRow pairs={[['Risks', report.risks], ['Mitigants', report.mitigants]]} />
-          {!editable && (
-            <>
-              <FieldTableRow pairs={[['Credit Strengths', text(orAuto(draft.creditStrengths, report.creditStrengths))]]} />
-              <FieldTableRow pairs={[['Risk Acceptance Criteria (RAC)', optionLabel(COMPLIANCE_OPTIONS, draft.racCompliance)]]} />
-              <FieldTableRow pairs={[['Product and Credit Policy', optionLabel(COMPLIANCE_OPTIONS, draft.productPolicyCompliance)]]} />
-              <FieldTableRow pairs={[['Regulatory / AML-KYC', optionLabel(COMPLIANCE_OPTIONS, draft.regulatoryCompliance)]]} />
-              <FieldTableRow
-                pairs={[['Policy Deviation Reference', text(orAuto(draft.policyDeviationReference, report.policyDeviationReference))]]}
-              />
-              <FieldTableRow pairs={[['Risk Classification', optionLabel(RISK_OPTIONS, draft.riskClassification)]]} />
-              <FieldTableRow
-                pairs={[
-                  ['Basis for Classification / Deviations', text(orAuto(draft.classificationBasis, report.classificationBasis))],
-                ]}
-              />
-            </>
-          )}
         </FieldTable>
-        {editable && (
+        <FieldColumnTable columns={['Risks', 'Mitigants']} rows={[[report.risks, report.mitigants]]} />
+        <FieldTable>
+          <FieldTableRow pairs={[['Credit Strengths', text(report.creditStrengths ?? '')]]} />
+        </FieldTable>
+        <FieldColumnTable
+          columns={['Policy Review', 'Result', 'Mitigants / Assessment']}
+          template="minmax(0, 0.9fr) minmax(0, 1.25fr) minmax(0, 1.35fr)"
+          rows={POLICY_ROWS.map(({ label, key, note }) => [
+            label,
+            key === 'policyDeviationReference' ? (
+              text(report.policyDeviationReference ?? '')
+            ) : editable ? (
+              <AdminChoiceTabs
+                key={note}
+                value={draft[key]}
+                options={COMPLIANCE_OPTIONS}
+                onChange={(value) => onChange({ [key]: value })}
+              />
+            ) : (
+              optionLabel(COMPLIANCE_OPTIONS, draft[key])
+            ),
+            text(report.complianceNotes?.[note] ?? ''),
+          ])}
+        />
+        {editable ? (
           <Box>
-            <TextInput
-              label="Credit Strengths"
-              value={orAuto(draft.creditStrengths, report.creditStrengths)}
-              multiline
-              onChange={(creditStrengths) => onChange({ creditStrengths })}
-            />
-            <AdminChoiceRow
-              label="Risk Acceptance Criteria (RAC)"
-              value={draft.racCompliance}
-              options={COMPLIANCE_OPTIONS}
-              onChange={(racCompliance) => onChange({ racCompliance })}
-            />
-            <AdminChoiceRow
-              label="Product and Credit Policy"
-              value={draft.productPolicyCompliance}
-              options={COMPLIANCE_OPTIONS}
-              onChange={(productPolicyCompliance) => onChange({ productPolicyCompliance })}
-            />
-            <AdminChoiceRow
-              label="Regulatory / AML-KYC"
-              value={draft.regulatoryCompliance}
-              options={COMPLIANCE_OPTIONS}
-              onChange={(regulatoryCompliance) => onChange({ regulatoryCompliance })}
-            />
-            <TextInput
-              label="Policy Deviation Reference"
-              value={orAuto(draft.policyDeviationReference, report.policyDeviationReference)}
-              placeholder="If applicable — cite the deviation"
-              onChange={(policyDeviationReference) => onChange({ policyDeviationReference })}
-            />
             <AdminChoiceRow
               label="Risk Classification"
               value={draft.riskClassification}
               options={RISK_OPTIONS}
               onChange={(riskClassification) => onChange({ riskClassification })}
             />
-            <TextInput
-              label="Basis for Classification / Deviations"
-              value={orAuto(draft.classificationBasis, report.classificationBasis)}
-              multiline
-              placeholder="Risk drivers, policy references and the Credit Analyst's assessment"
-              onChange={(classificationBasis) => onChange({ classificationBasis })}
-            />
           </Box>
+        ) : (
+          <FieldTable>
+            <FieldTableRow pairs={[['Risk Classification', optionLabel(RISK_OPTIONS, draft.riskClassification)]]} />
+          </FieldTable>
         )}
+        <FieldTable>
+          <FieldTableRow pairs={[['Basis for Classification / Deviations', text(report.classificationBasis ?? '')]]} />
+        </FieldTable>
       </Section>
 
       <Section anchors={anchors} index="V" title="Other Terms & Conditions">

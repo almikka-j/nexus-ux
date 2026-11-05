@@ -53,29 +53,38 @@ section blocks carry the jump ids (`credit-approval-header`,
    Submitting freezes the report and locks the page ("awaiting the decision
    in Report Approvals"). The decision is **not** made on this page.
 
-Fill-in fields: DOSRI and Loan Cycle (under the header table); Credit
-Strengths, RAC, Product & Credit Policy, Regulatory / AML-KYC, Policy
-Deviation Reference, Risk Classification + basis (IV); Legal Documents
-(checklist, `AdminChecklist` G23), Other Pre-Release Conditions (V); Account Officer
-Justification (VI); Required Approval Authority (VII).
+Fill-in fields: DOSRI and Loan Cycle (under the header table); RAC,
+Product & Credit Policy, Regulatory / AML-KYC status and Risk
+Classification (IV); Legal Documents (checklist, `AdminChecklist` G23),
+Other Pre-Release Conditions (V); Account Officer Justification (VI);
+Required Approval Authority (VII).
 
-Every field is **one line — label left, field right** with a divider
-below. Choices (DOSRI; RAC, Product & Credit Policy, Regulatory / AML-KYC;
-Risk Classification; Required Approval Authority) are `AdminChoiceRow`
-(G22): the options as tab buttons, like the Call Report's Application
-Validation rows. Text fields, the Loan Cycle dropdown (New / Renewal /
-Restructured) and the Legal Documents checklist sit in `AdminFieldRow`
-(G24, label 35% / field). IV runs in the sheet's order: Credit Strengths,
-RAC, Product & Credit Policy, Regulatory, Policy Deviation Reference, Risk
-Classification, Basis — no extra group titles.
+**Auto-populated parts are values, never fields.** Fields are only what
+the officer chooses or writes: DOSRI and Required Approval Authority and
+Risk Classification (`AdminChoiceRow`, G22 — label left, Call Report-style
+tab buttons right), Loan Cycle (dropdown: New / Renewal / Restructured),
+the Legal Documents checklist, Other Pre-Release Conditions and the AO
+Justification (all one line via `AdminFieldRow`, G24).
 
-**Auto-display fields** (Credit Strengths, Policy Deviation Reference,
-Basis for Classification / Deviations) stay editable but start filled with
-the auto value from the report builder: strengths = clean bureau, completed
-CI, DSCR ≥ 1.00x, appraised collateral, score + grade; deviation = the
-scorecard's Policy / RAC Exception (else "None"); basis = risk drivers,
-residual risk, recommendation, exception. What the officer types replaces
-it; clearing the field brings the auto value back.
+- **III. Key Credit Indicators** is a column table (`FieldColumnTable`,
+  G26): Indicator | Result | Policy / Assessment.
+- **IV. Credit Risk & Policy Review**, in the sheet's two-column shape:
+  Credit Recommendation; **Risks | Mitigants** (column table); Credit
+  Strengths (auto); a **Policy Review | Result | Mitigants / Assessment**
+  table — RAC, Product and Credit Policy and Regulatory / AML-KYC pick their
+  status with `AdminChoiceTabs` in the Result cell, Policy Deviation
+  Reference shows the cited deviation, and the third column is
+  auto-populated; then Risk Classification (choice row) and Basis (auto).
+- **Auto values** (`buildCreditApprovalReport`, frozen with the
+  submission): Credit Strengths = clean bureau, completed CI, DSCR ≥ 1.00x,
+  appraised collateral, score + grade; Policy Deviation Reference = the
+  scorecard's Policy / RAC Exception (else "None"); Basis = risk drivers,
+  residual risk, recommendation, exception; Mitigants / Assessment — RAC:
+  "Policy / RAC exception: …" (+ hard stop), Product policy: the
+  scorecard's recommendation (+ risk overlays), Regulatory: "PEP: … (Call
+  Report AML / KYC)", Deviation: "Cited deviation: …" / "No deviation
+  cited". Each shows "—" until its source step has data (most need the
+  submitted Credit Scoring), so Fill with Sample Data does not fill them.
 
 **Credit Conditions** (V) is auto-populated, not a field: the NEXUS sheet
 sources it from "Financial Evaluation – Conditions", which does not exist
