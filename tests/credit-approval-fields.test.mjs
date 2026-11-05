@@ -15,27 +15,34 @@ function load() {
     require(name) {
       if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
       if (name.startsWith('@mui/material/')) return { default: name.split('/').at(-1) };
-      if (name === 'src/components/admin-ui') return { AdminFieldRow: 'AdminFieldRow' };
+      if (name === 'src/components/admin-ui') return { AdminFieldRow: 'AdminFieldRow', AdminLabeledField: 'AdminLabeledField' };
       assert.fail(`Unexpected import: ${name}`);
     },
   });
   return exports;
 }
 
-test('TextInput outlined: the normal form field — MUI label in the outline (like the Call Report), 13px, 40px tall; default stays one line', () => {
+test('TextInput outlined: the normal form field — label above (AdminLabeledField, like staging), 13px, 40px tall; default stays one line', () => {
   const { TextInput } = load();
-  const field = TextInput({ label: 'Loan Purpose', value: 'x', outlined: true, onChange: () => {} });
+  const wrapper = TextInput({ label: 'Loan Purpose', value: 'x', outlined: true, onChange: () => {} });
+  assert.deepEqual([wrapper.type, wrapper.props.label], ['AdminLabeledField', 'Loan Purpose']);
+  const field = wrapper.props.children;
   assert.equal(field.type, 'TextField');
-  assert.equal(field.props.label, 'Loan Purpose');
-  assert.equal(field.props.InputLabelProps.shrink, true);
+  assert.equal(field.props.label, undefined);
   assert.equal(field.props.sx['& .MuiOutlinedInput-root'].fontSize, 13);
   assert.equal(field.props.sx['& .MuiOutlinedInput-root:not(.MuiInputBase-multiline)'].height, 40);
   assert.equal(TextInput({ label: 'X', value: '', onChange: () => {} }).type, 'AdminFieldRow');
 });
 
-test('FacilityField follows the Call Report loan-package fields: ₱ / % / months adornments and a select with a placeholder', () => {
+
+test('FacilityField follows the Call Report loan-package fields (label above): ₱ / % / months adornments and a select with a placeholder', () => {
   const { FacilityField } = load();
-  const field = (props) => FacilityField({ label: 'X', value: '', onChange: () => {}, ...props });
+  // Label above (AdminLabeledField); the field inside has no label of its own.
+  const field = (props) => {
+    const wrapper = FacilityField({ label: 'X', value: '', onChange: () => {}, ...props });
+    assert.deepEqual([wrapper.type, wrapper.props.label], ['AdminLabeledField', 'X']);
+    return wrapper.props.children;
+  };
   const end = (node) => node.props.InputProps?.endAdornment;
   const start = (node) => node.props.InputProps?.startAdornment;
   assert.equal(start(field({ kind: 'currency' })).props.children, '₱');
@@ -47,7 +54,7 @@ test('FacilityField follows the Call Report loan-package fields: ₱ / % / month
   // A placeholder, the options, and the current value kept when it is not an option.
   assert.deepEqual(JSON.parse(JSON.stringify(items)), ['', 'A', 'B', 'C']);
   for (const node of [field({ kind: 'text' }), select]) {
-    assert.equal(node.props.InputLabelProps.shrink, true);
+    assert.equal(node.props.label, undefined);
     assert.equal(node.props.sx['& .MuiOutlinedInput-root:not(.MuiInputBase-multiline)'].height, 40);
   }
 });

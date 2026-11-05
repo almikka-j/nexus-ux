@@ -19,7 +19,7 @@ import {
   FieldTableRow,
   FieldColumnTable,
   adminTypographySx,
-  AdminFieldRow,
+  AdminLabeledField,
   AdminNumberedSectionHeader,
 } from 'src/components/admin-ui';
 
@@ -366,13 +366,13 @@ export function CreditApprovalReportContent({
         </FieldTable>
         {editable && (
           <Stack spacing={2}>
-            <AdminFieldRow label="Legal Documents">
+            <AdminLabeledField label="Legal Documents">
               <AdminChecklist
                 options={LEGAL_DOCUMENT_OPTIONS}
                 selected={draft.legalDocuments}
                 onChange={(legalDocuments) => onChange({ legalDocuments })}
               />
-            </AdminFieldRow>
+            </AdminLabeledField>
             <TextInput
               outlined
               label="Other Pre-Release Conditions"

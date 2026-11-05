@@ -4,11 +4,11 @@ import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import InputAdornment from '@mui/material/InputAdornment';
 
-import { AdminFieldRow } from 'src/components/admin-ui';
+import { AdminFieldRow, AdminLabeledField } from 'src/components/admin-ui';
 
 // The text fields of the Credit Approval report: label and 13px input on
-// one line (AdminFieldRow, G24), or `outlined` — the normal form field used
-// across the Call Report / CI forms (MUI label in the outline, 40px tall).
+// one line (AdminFieldRow, G24), or `outlined` — the normal form field of
+// the staging app (label above via AdminLabeledField, G28; 40px tall).
 // Choices use AdminChoiceRow (G22).
 
 // The Call Report's field look (call-report-types.tsx fieldSx).
@@ -49,17 +49,18 @@ export function TextInput({
   );
   if (outlined) {
     return (
-      <TextField
-        fullWidth
-        label={label}
-        multiline={multiline}
-        minRows={multiline ? 3 : undefined}
-        value={value}
-        placeholder={placeholder}
-        onChange={(event) => onChange(event.target.value)}
-        InputLabelProps={{ shrink: true }}
-        sx={outlinedSx}
-      />
+      <AdminLabeledField label={label}>
+        <TextField
+          fullWidth
+          multiline={multiline}
+          minRows={multiline ? 3 : undefined}
+          value={value}
+          placeholder={placeholder}
+          onChange={(event) => onChange(event.target.value)}
+          inputProps={{ 'aria-label': label }}
+          sx={outlinedSx}
+        />
+      </AdminLabeledField>
     );
   }
   return <AdminFieldRow label={label}>{field}</AdminFieldRow>;
@@ -67,7 +68,7 @@ export function TextInput({
 
 export type FacilityFieldKind = 'select' | 'currency' | 'percent' | 'months' | 'text';
 
-/** A Credit Facility Summary field, like the Call Report's loan package:
+/** A Credit Facility Summary field, like the Call Report's loan package (label above):
  * ₱ / % / months adornments, or a select with a placeholder. */
 export function FacilityField({
   label,
@@ -84,26 +85,27 @@ export function FacilityField({
 }) {
   const common = {
     fullWidth: true,
-    label,
     value,
     onChange: (event: React.ChangeEvent<HTMLInputElement>) => onChange(event.target.value),
-    InputLabelProps: { shrink: true },
+    inputProps: { 'aria-label': label },
     sx: outlinedSx,
   };
   if (kind === 'select') {
     // Keep an auto value that is not one of the options selectable.
     const items = value && !options.includes(value) ? [...options, value] : options;
     return (
-      <TextField {...common} select SelectProps={{ displayEmpty: true }}>
-        <MenuItem value="" disabled>
-          Select {label.toLowerCase()}
-        </MenuItem>
-        {items.map((option) => (
-          <MenuItem key={option} value={option} sx={{ fontSize: 13 }}>
-            {option}
+      <AdminLabeledField label={label}>
+        <TextField {...common} select SelectProps={{ displayEmpty: true }}>
+          <MenuItem value="" disabled>
+            Select {label.toLowerCase()}
           </MenuItem>
-        ))}
-      </TextField>
+          {items.map((option) => (
+            <MenuItem key={option} value={option} sx={{ fontSize: 13 }}>
+              {option}
+            </MenuItem>
+          ))}
+        </TextField>
+      </AdminLabeledField>
     );
   }
   const adornment =
@@ -114,5 +116,9 @@ export function FacilityField({
         : kind === 'months'
           ? { endAdornment: <InputAdornment position="end">months</InputAdornment> }
           : undefined;
-  return <TextField {...common} InputProps={adornment} />;
+  return (
+    <AdminLabeledField label={label}>
+      <TextField {...common} InputProps={adornment} />
+    </AdminLabeledField>
+  );
 }

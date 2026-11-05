@@ -88,7 +88,7 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true, op
     'src/components/iconify': { Iconify: 'Iconify' },
     'src/components/admin-ui': {
       FieldTable: 'FieldTable', formatSignOffDate: (iso) => (iso ? 'DATE' : '—'), StatusBadge: 'StatusBadge', AdminSignOff: 'AdminSignOff', FieldTableRow: 'FieldTableRow', FieldColumnTable: 'FieldColumnTable',
-      AdminDecisionCard: 'AdminDecisionCard', AdminSegmentedControl: 'AdminSegmentedControl', AdminChoiceRow: 'AdminChoiceRow', AdminChecklist: 'AdminChecklist', AdminFieldRow: 'AdminFieldRow', AdminChoiceTabs: 'AdminChoiceTabs', AdminSectionNav: 'AdminSectionNav', AdminFormGroupLabel: 'AdminFormGroupLabel',
+      AdminDecisionCard: 'AdminDecisionCard', AdminSegmentedControl: 'AdminSegmentedControl', AdminChoiceRow: 'AdminChoiceRow', AdminChecklist: 'AdminChecklist', AdminFieldRow: 'AdminFieldRow', AdminLabeledField: 'AdminLabeledField', AdminChoiceTabs: 'AdminChoiceTabs', AdminSectionNav: 'AdminSectionNav', AdminFormGroupLabel: 'AdminFormGroupLabel',
       AdminNumberedSectionHeader: 'AdminNumberedSectionHeader', AdminNotice: 'AdminNotice',
       AdminApprovalHeaderCard: 'AdminApprovalHeaderCard', AdminTableEmptyState: 'AdminTableEmptyState',
       AdminPreviewCard: 'AdminPreviewCard',
@@ -286,8 +286,8 @@ test('the open report has fill-in fields in place that save as you type', () => 
   const grid = byType(tree, 'Box').find((box) => box.props.sx?.display === 'grid' && box.props.sx.gridTemplateColumns?.lg);
   assert.deepEqual(plain(grid.props.sx.gridTemplateColumns), { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' });
   assert.equal(byType(tree, 'FieldColumnTable').some((t) => t.props.columns[1] === 'NEXUS Assessment'), false);
-  // Legal Documents: label and checklist on one row.
-  assert.equal(byType(tree, 'AdminFieldRow').find((row) => row.props.label === 'Legal Documents') !== undefined, true);
+  // Legal Documents: label above the checklist, like the other fields.
+  assert.equal(byType(tree, 'AdminLabeledField').find((row) => row.props.label === 'Legal Documents') !== undefined, true);
   // No choice rows left outside the IV / VII tables.
   assert.equal(byType(tree, 'AdminChoiceRow').length, 0);
   // Credit Conditions is auto-populated, not a field; Legal Documents is a checklist.
