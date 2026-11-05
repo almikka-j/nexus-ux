@@ -13,11 +13,14 @@ import {
   FieldTable,
   StatusBadge,
   AdminSignOff,
+  AdminRadioRow,
   FieldTableRow,
+  adminTypographySx,
+  AdminFormGroupLabel,
   AdminNumberedSectionHeader,
 } from 'src/components/admin-ui';
 
-import { TextInput, ChoiceInput, twoColumnSx } from './credit-approval-fields';
+import { TextInput, twoColumnSx } from './credit-approval-fields';
 import {
   RISK_OPTIONS,
   DOSRI_OPTIONS,
@@ -105,10 +108,12 @@ export function CreditApprovalReportContent({
           )}
         </FieldTable>
         {editable && (
-          <Box sx={twoColumnSx}>
-            <ChoiceInput label="DOSRI" value={draft.dosri} options={DOSRI_OPTIONS} onChange={(dosri) => onChange({ dosri })} />
+          <Stack spacing={2}>
+            <Box>
+              <AdminRadioRow label="DOSRI" value={draft.dosri} options={DOSRI_OPTIONS} onChange={(dosri) => onChange({ dosri })} />
+            </Box>
             <TextInput label="Loan Cycle" value={draft.loanCycle} placeholder="e.g. 1" onChange={(loanCycle) => onChange({ loanCycle })} />
-          </Box>
+          </Stack>
         )}
       </Stack>
 
@@ -196,45 +201,53 @@ export function CreditApprovalReportContent({
           )}
         </FieldTable>
         {editable && (
-          <Stack spacing={2}>
+          <Stack spacing={2.5}>
             <TextInput
               label="Credit Strengths"
               value={draft.creditStrengths}
               multiline
               onChange={(creditStrengths) => onChange({ creditStrengths })}
             />
-            <Box sx={twoColumnSx}>
-              <ChoiceInput
-                label="Risk Acceptance Criteria (RAC)"
-                value={draft.racCompliance}
-                options={COMPLIANCE_OPTIONS}
-                onChange={(racCompliance) => onChange({ racCompliance })}
-              />
-              <ChoiceInput
-                label="Product and Credit Policy"
-                value={draft.productPolicyCompliance}
-                options={COMPLIANCE_OPTIONS}
-                onChange={(productPolicyCompliance) => onChange({ productPolicyCompliance })}
-              />
-              <ChoiceInput
-                label="Regulatory / AML-KYC"
-                value={draft.regulatoryCompliance}
-                options={COMPLIANCE_OPTIONS}
-                onChange={(regulatoryCompliance) => onChange({ regulatoryCompliance })}
-              />
-              <TextInput
-                label="Policy Deviation Reference"
-                value={draft.policyDeviationReference}
-                placeholder="Cite the deviation, if any"
-                onChange={(policyDeviationReference) => onChange({ policyDeviationReference })}
-              />
-            </Box>
-            <ChoiceInput
-              label="Risk Classification"
-              value={draft.riskClassification}
-              options={RISK_OPTIONS}
-              onChange={(riskClassification) => onChange({ riskClassification })}
+            <Stack spacing={0.5}>
+              <AdminFormGroupLabel title="Policy Compliance" />
+              <Box>
+                <AdminRadioRow
+                  label="Risk Acceptance Criteria (RAC)"
+                  value={draft.racCompliance}
+                  options={COMPLIANCE_OPTIONS}
+                  onChange={(racCompliance) => onChange({ racCompliance })}
+                />
+                <AdminRadioRow
+                  label="Product and Credit Policy"
+                  value={draft.productPolicyCompliance}
+                  options={COMPLIANCE_OPTIONS}
+                  onChange={(productPolicyCompliance) => onChange({ productPolicyCompliance })}
+                />
+                <AdminRadioRow
+                  label="Regulatory / AML-KYC"
+                  value={draft.regulatoryCompliance}
+                  options={COMPLIANCE_OPTIONS}
+                  onChange={(regulatoryCompliance) => onChange({ regulatoryCompliance })}
+                />
+              </Box>
+            </Stack>
+            <TextInput
+              label="Policy Deviation Reference"
+              value={draft.policyDeviationReference}
+              placeholder="If applicable — cite the deviation"
+              onChange={(policyDeviationReference) => onChange({ policyDeviationReference })}
             />
+            <Stack spacing={0.5}>
+              <AdminFormGroupLabel title="Risk Classification" />
+              <Box>
+                <AdminRadioRow
+                  label="Risk Classification"
+                  value={draft.riskClassification}
+                  options={RISK_OPTIONS}
+                  onChange={(riskClassification) => onChange({ riskClassification })}
+                />
+              </Box>
+            </Stack>
             <TextInput
               label="Basis for Classification / Deviations"
               value={draft.classificationBasis}
@@ -299,13 +312,17 @@ export function CreditApprovalReportContent({
 
       <Section index="VII" title="Final Credit Approval Facility">
         {editable ? (
-          <ChoiceInput
-            label="Required Approval Authority"
-            value={draft.approvalAuthority}
-            options={AUTHORITY_OPTIONS}
-            hint="Selected manually until the approval matrix is set (system-determined later)."
-            onChange={(approvalAuthority) => onChange({ approvalAuthority })}
-          />
+          <Box>
+            <AdminRadioRow
+              label="Required Approval Authority"
+              value={draft.approvalAuthority}
+              options={AUTHORITY_OPTIONS}
+              onChange={(approvalAuthority) => onChange({ approvalAuthority })}
+            />
+            <Typography sx={{ ...adminTypographySx.meta, mt: 0.75 }}>
+              Selected manually until the approval matrix is set (system-determined later).
+            </Typography>
+          </Box>
         ) : (
           <FieldTable>
             <FieldTableRow

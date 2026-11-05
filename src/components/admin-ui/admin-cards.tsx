@@ -4,8 +4,11 @@ import type { ReactNode } from 'react';
 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
+import Radio from '@mui/material/Radio';
 import Button from '@mui/material/Button';
+import RadioGroup from '@mui/material/RadioGroup';
 import Typography from '@mui/material/Typography';
+import FormControlLabel from '@mui/material/FormControlLabel';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 
@@ -471,6 +474,42 @@ export function AdminNumberedSectionHeader({ index, title }: { index?: string; t
         {index ? `${index}. ${title}` : title}
       </Typography>
     </Stack>
+  );
+}
+
+/** A labelled single choice as a form row — label left, radios right, divider below (G22). */
+export function AdminRadioRow<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: ReactNode;
+  value: T | '';
+  options: { value: T; label: string }[];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <Box sx={{ py: 1.5, borderBottom: '1px solid #EEF0F5' }}>
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ xs: 'flex-start', sm: 'center' }}>
+        <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A', flex: 1, minWidth: 0 }}>{label}</Typography>
+        <RadioGroup
+          row
+          value={value}
+          onChange={(event) => onChange(event.target.value as T)}
+          sx={{ flexShrink: 0, flexWrap: 'wrap', justifyContent: { xs: 'flex-start', sm: 'flex-end' } }}
+        >
+          {options.map((option) => (
+            <FormControlLabel
+              key={option.value}
+              value={option.value}
+              control={<Radio size="small" />}
+              label={<Typography sx={{ fontSize: 13 }}>{option.label}</Typography>}
+            />
+          ))}
+        </RadioGroup>
+      </Stack>
+    </Box>
   );
 }
 

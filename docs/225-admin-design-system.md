@@ -620,6 +620,12 @@ these instead of re-typing the pattern.
   by Credit Approval. The Call Report, Credit Checking, CI and Appraisal
   report previews still keep identical file-local `NumberedSectionHeader`
   copies — candidates to adopt it.
+- **`AdminRadioRow({ label, value, options, onChange })`** *(G22, 2026-11-05)*:
+  a single choice as a form row — 13/700 `#14172A` label on the left, a
+  row of small radios (13px option labels) on the right (stacked on xs),
+  `1px #EEF0F5` divider below. Lifted from the Call Report's AML / KYC
+  `QuestionRow`; first used by Credit Approval. The Call Report still
+  keeps its file-local copy — candidate to adopt it.
 
 ### Data-entry grid (`admin-data-grid.tsx`, G15)
 
@@ -1019,6 +1025,9 @@ any of these change:
   `docs/230-project-overview.md` (Theming)
 
 ## 16. Change History
+
+- **2026-11-05** — added `AdminRadioRow` (G22), the Call Report-style radio
+  row, first used by Credit Approval's choices.
 
 - **2026-11-05** — added `AdminNumberedSectionHeader` (G21), the report
   pill section header, first used by Credit Approval.

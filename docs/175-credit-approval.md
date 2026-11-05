@@ -51,6 +51,12 @@ Deviation Reference, Risk Classification + basis (IV); Credit Conditions,
 Legal Documents, Other Pre-Release Conditions (V); Account Officer
 Justification (VI); Required Approval Authority (VII).
 
+Choices (DOSRI; RAC, Product & Credit Policy, Regulatory / AML-KYC under a
+"Policy Compliance" group label; Risk Classification; Required Approval
+Authority) are **Call Report-style radio rows** — `AdminRadioRow` (G22):
+label left, radios right, divider below, same as the Call Report's AML / KYC
+questions. Text answers use the label-above text field.
+
 (History, 2026-11-05: the first build put inputs in loose cards; the
 second used a Manage modal and a "NEXUS Integrated Credit Approval Report"
 title block — both replaced by the in-place fields above.)

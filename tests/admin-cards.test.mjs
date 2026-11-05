@@ -244,3 +244,18 @@ test('AdminNumberedSectionHeader is the pill report section header with an optio
   assert.equal(tree.props.sx.bgcolor, '#EEF1FE');
   assert.equal(textOf(AdminNumberedSectionHeader({ title: 'Header' })), 'Header');
 });
+
+test('AdminRadioRow is the Call Report question row: label left, radios right, divider below', () => {
+  const { AdminRadioRow } = loadCards();
+  const changes = [];
+  const options = [{ value: 'compliant', label: 'Compliant' }, { value: 'deviation', label: 'Deviation' }];
+  const tree = AdminRadioRow({ label: 'Risk Acceptance Criteria (RAC)', value: 'compliant', options, onChange: (v) => changes.push(v) });
+  assert.equal(tree.props.sx.borderBottom, '1px solid #EEF0F5');
+  const group = findAll(tree, (node) => node.type === 'RadioGroup')[0];
+  assert.equal(group.props.value, 'compliant');
+  assert.equal(group.props.row, true);
+  assert.deepEqual(findAll(group, (node) => node.type === 'FormControlLabel').map((node) => node.props.value), ['compliant', 'deviation']);
+  group.props.onChange({ target: { value: 'deviation' } });
+  assert.deepEqual(changes, ['deviation']);
+  assert.ok(textOf(tree).includes('Risk Acceptance Criteria (RAC)'));
+});

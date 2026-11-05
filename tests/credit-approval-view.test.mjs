@@ -70,7 +70,7 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true } =
     'src/components/iconify': { Iconify: 'Iconify' },
     'src/components/admin-ui': {
       FieldTable: 'FieldTable', StatusBadge: 'StatusBadge', AdminSignOff: 'AdminSignOff', FieldTableRow: 'FieldTableRow',
-      AdminDecisionCard: 'AdminDecisionCard', AdminSegmentedControl: 'AdminSegmentedControl',
+      AdminDecisionCard: 'AdminDecisionCard', AdminSegmentedControl: 'AdminSegmentedControl', AdminRadioRow: 'AdminRadioRow', AdminFormGroupLabel: 'AdminFormGroupLabel',
       AdminNumberedSectionHeader: 'AdminNumberedSectionHeader', AdminNotice: 'AdminNotice',
       AdminApprovalHeaderCard: 'AdminApprovalHeaderCard', AdminTableEmptyState: 'AdminTableEmptyState',
       AdminPreviewCard: 'AdminPreviewCard',
@@ -221,12 +221,17 @@ test('the open report has fill-in fields in place that save as you type', () => 
     editable: true, onChange: (data) => changes.push(data),
   });
   assert.deepEqual(byType(tree, 'AdminNumberedSectionHeader').map((h) => h.props.index), ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII']);
-  const inputs = [...byType(tree, 'TextInput'), ...byType(tree, 'ChoiceInput')].map((input) => input.props.label);
-  for (const label of ['DOSRI', 'Loan Cycle', 'Credit Strengths', 'Risk Acceptance Criteria (RAC)', 'Risk Classification', 'Credit Conditions', 'Account Officer Justification', 'Required Approval Authority']) {
+  const inputs = byType(tree, 'TextInput').map((input) => input.props.label);
+  for (const label of ['Loan Cycle', 'Credit Strengths', 'Policy Deviation Reference', 'Credit Conditions', 'Account Officer Justification']) {
     assert.ok(inputs.includes(label), label);
   }
+  // Choices are Call Report-style radio rows (label left, radios right).
+  const radios = byType(tree, 'AdminRadioRow').map((row) => row.props.label);
+  assert.deepEqual(plain(radios), [
+    'DOSRI', 'Risk Acceptance Criteria (RAC)', 'Product and Credit Policy', 'Regulatory / AML-KYC', 'Risk Classification', 'Required Approval Authority',
+  ]);
   byType(tree, 'TextInput').find((input) => input.props.label === 'Loan Cycle').props.onChange('3');
-  byType(tree, 'ChoiceInput').find((input) => input.props.label === 'Risk Acceptance Criteria (RAC)').props.onChange('deviation');
+  byType(tree, 'AdminRadioRow').find((row) => row.props.label === 'Risk Acceptance Criteria (RAC)').props.onChange('deviation');
   assert.deepEqual(plain(changes), [{ loanCycle: '3' }, { racCompliance: 'deviation' }]);
   const pairs = Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs.filter(([, v]) => typeof v === 'string')));
   assert.equal(pairs['Mode of Payments'], 'Post Dated Check');
@@ -239,7 +244,7 @@ test('a decided report reads every entered value back, with no fields', () => {
   const tree = exports.CreditApprovalReportContent({
     source: SOURCE, report: REPORT, draft, applicantId: 'maria', assignedOfficer: null, editable: false, onChange: () => {},
   });
-  assert.equal(byType(tree, 'TextInput').length + byType(tree, 'ChoiceInput').length, 0);
+  assert.equal(byType(tree, 'TextInput').length + byType(tree, 'AdminRadioRow').length, 0);
   const pairs = Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs.filter(([, v]) => typeof v === 'string')));
   assert.equal(pairs['Loan Cycle'], '2');
   assert.equal(pairs.DOSRI, 'No');

@@ -6,10 +6,8 @@ import Box from '@mui/material/Box';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 
-import { adminTypographySx, AdminSegmentedControl } from 'src/components/admin-ui';
-
-// The fill-in fields of the Credit Approval report (form-field pattern,
-// docs/225 §6): label above, 13px input, segmented control for choices.
+// The text fields of the Credit Approval report (form-field pattern,
+// docs/225 §6): label above, 13px input. Choices use AdminRadioRow (G22).
 
 const fieldSx = { '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13, bgcolor: 'common.white' } };
 
@@ -46,30 +44,6 @@ export function TextInput({
         inputProps={{ 'aria-label': label }}
         sx={fieldSx}
       />
-    </Box>
-  );
-}
-
-export function ChoiceInput<T extends string>({
-  label,
-  value,
-  options,
-  hint,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: { value: T; label: string }[];
-  hint?: string;
-  onChange: (value: T) => void;
-}) {
-  return (
-    <Box>
-      <FieldLabel>{label}</FieldLabel>
-      <Box sx={{ overflowX: 'auto' }}>
-        <AdminSegmentedControl value={value} options={options} onChange={onChange} />
-      </Box>
-      {hint && <Typography sx={{ ...adminTypographySx.meta, mt: 0.75 }}>{hint}</Typography>}
     </Box>
   );
 }
