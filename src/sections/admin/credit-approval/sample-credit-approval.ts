@@ -6,6 +6,7 @@ export function buildSampleCreditApproval(prev: CreditApprovalDraft): CreditAppr
   return {
     ...prev,
     sampleData: true,
+    facilityEdits: { ...prev.facilityEdits, Facility: 'SME Loan' },
     dosri: 'no',
     loanCycle: 'new',
     racCompliance: 'compliant',
@@ -43,7 +44,7 @@ const SAMPLE_SOURCE = {
 
 const SAMPLE_FACILITY: Record<string, string> = {
   'Loan Purpose': 'Additional Working Capital',
-  'Loan Facility': 'Clean Loan',
+  'Loan Facility': 'Business',
   'Interest Type': 'Diminishing Balance',
   'Agent Commission': '1%',
   'Final Recommended Amount': '₱500,000.00',

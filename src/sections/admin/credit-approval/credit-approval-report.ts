@@ -46,7 +46,8 @@ export function buildCreditApprovalReport(source: CreditApprovalSource): CreditA
   return {
     facilitySummary: [
       ['Loan Purpose', text(source.loanPurpose)],
-      ['Loan Facility', text(source.facilityType || source.loanType)],
+      // The loan type (Business / Personal) — the loan product is the separate Facility.
+      ['Loan Facility', text(source.loanType)],
       ['Final Recommended Amount', loanAmount],
       ['Interest Rate', interestRate],
       ['Interest Type', text(source.interestType)],

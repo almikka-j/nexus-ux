@@ -99,6 +99,7 @@ test('sample data fills the officer inputs but never submits or decides', () => 
   const filled = sample.buildSampleCreditApproval(state.createInitialCreditApproval());
   assert.deepEqual([filled.decision, filled.submittedAt], ['', null]);
   assert.ok(filled.aoJustification && filled.racCompliance && filled.riskClassification && filled.approvalAuthority);
+  assert.equal(filled.facilityEdits.Facility, 'SME Loan');
   // Sample data only fills fields; auto-populated parts come from the earlier steps.
   assert.deepEqual(Object.keys(filled).sort(), Object.keys(state.createInitialCreditApproval()).sort());
 });
@@ -140,12 +141,13 @@ test('report builder prefers the scorecard, then the call report, then the appli
     },
   };
   const built = plain(report.buildCreditApprovalReport(source));
+  // Loan Facility is the loan type (Business / Personal); the loan product is the separate Facility.
   assert.deepEqual(built.facilitySummary.map(([, value]) => value).slice(0, 6), [
     'Additional Working Capital', 'Business', '₱450,000.00', '18% p.a.', '—', '24 months',
   ]);
   // Loan Facility prefers the Call Report facility; Interest Type is its computation type.
   const facility = plain(report.buildCreditApprovalReport({ ...source, facilityType: 'Clean Loan', interestType: 'Diminishing Balance' }));
-  assert.deepEqual([facility.facilitySummary[1][1], facility.facilitySummary[4][1]], ['Clean Loan', 'Diminishing Balance']);
+  assert.deepEqual([facility.facilitySummary[1][1], facility.facilitySummary[4][1]], ['Business', 'Diminishing Balance']);
   assert.deepEqual(built.indicators.map((row) => row.result), ['1.46x', '₱1,200,000.00', '₱600,000.00 · LTV 50.00%', 'On time', 'Moderate']);
   assert.deepEqual(built.recommendation, { loanAmount: '₱450,000.00', interestRate: '18% p.a.', term: '24 months' });
   assert.equal(built.risks, 'Capacity, Collateral');

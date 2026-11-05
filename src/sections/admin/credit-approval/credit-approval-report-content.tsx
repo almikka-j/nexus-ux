@@ -151,8 +151,8 @@ export function CreditApprovalReportContent({
 }) {
   // The report as shown: the officer's Credit Facility Summary edits applied.
   const shown = withFacilityEdits(report, draft.facilityEdits);
-  // Facility (a loan product): the officer's pick, else the application's.
-  const facility = draft.facilityEdits.Facility ?? source.loanProduct;
+  // Facility = the loan product the officer picks (not in the application).
+  const facility = draft.facilityEdits.Facility ?? '';
 
   return (
     <Stack spacing={2.5}>

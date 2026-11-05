@@ -2,7 +2,6 @@ import type { SemanticTone } from 'src/components/admin-ui';
 
 import {
   LOAN_PURPOSE_OPTIONS,
-  LOAN_FACILITY_OPTIONS,
   PROPOSAL_COMPUTATION_TYPE_OPTIONS,
 } from '../call-report/call-report-types';
 
@@ -38,7 +37,7 @@ export const FACILITY_FIELDS: Record<
   { kind: 'select' | 'currency' | 'percent' | 'months' | 'text'; options?: string[] }
 > = {
   'Loan Purpose': { kind: 'select', options: LOAN_PURPOSE_OPTIONS.map((option) => option.label) },
-  'Loan Facility': { kind: 'select', options: LOAN_FACILITY_OPTIONS.map((option) => option.label) },
+  'Loan Facility': { kind: 'select', options: ['Business', 'Personal'] },
   'Final Recommended Amount': { kind: 'currency' },
   'Interest Rate': { kind: 'percent' },
   'Interest Type': { kind: 'select', options: PROPOSAL_COMPUTATION_TYPE_OPTIONS.map((option) => option.label) },
