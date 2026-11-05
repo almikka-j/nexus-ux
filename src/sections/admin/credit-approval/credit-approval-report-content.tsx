@@ -332,9 +332,6 @@ export function CreditApprovalReportContent({
               options={AUTHORITY_OPTIONS}
               onChange={(approvalAuthority) => onChange({ approvalAuthority })}
             />
-            <Typography sx={{ ...adminTypographySx.meta, mt: 0.75 }}>
-              Selected manually until the approval matrix is set (system-determined later).
-            </Typography>
           </Box>
         ) : (
           <FieldTable>
@@ -349,18 +346,21 @@ export function CreditApprovalReportContent({
             />
           </FieldTable>
         )}
-        <AdminSignOff
-          entries={[
-            {
-              label: 'Recommended by',
-              name: assignedOfficer ?? 'Account Officer',
-              meta: 'Account Officer',
-              pending: !assignedOfficer,
-            },
-            { label: 'Reviewed by', name: 'AMD Head', meta: 'AMD Head', pending: true },
-            { label: 'Endorsed by', name: draft.decidedBy ?? 'Credit Head', meta: 'Credit Head', pending: !draft.decidedBy },
-          ]}
-        />
+        {/* The sign-off belongs to the report, not the form. */}
+        {!editable && (
+          <AdminSignOff
+            entries={[
+              {
+                label: 'Recommended by',
+                name: assignedOfficer ?? 'Account Officer',
+                meta: 'Account Officer',
+                pending: !assignedOfficer,
+              },
+              { label: 'Reviewed by', name: 'AMD Head', meta: 'AMD Head', pending: true },
+              { label: 'Endorsed by', name: draft.decidedBy ?? 'Credit Head', meta: 'Credit Head', pending: !draft.decidedBy },
+            ]}
+          />
+        )}
       </Section>
     </Stack>
   );

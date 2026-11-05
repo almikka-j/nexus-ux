@@ -109,7 +109,7 @@ title block — both replaced by the in-place fields above.)
 | IV. Credit Risk & Policy Review | Recommendation (amount, rate, term), Credit Strengths, Risks / Mitigants, RAC, Product & Credit Policy, Regulatory / AML-KYC, Policy Deviation Reference, Risk Classification + basis |
 | V. Other Terms & Conditions | Credit Conditions, Legal Documents, Other Pre-Release Conditions, Product Standards (pending from Credit Policy) |
 | VI. Account Officer Recommendation | Justification |
-| VII. Final Credit Approval Facility | Required Approval Authority, Decision + remarks, sign-off: Recommended by (assigned officer) · Reviewed by (AMD Head) · Endorsed by (Credit Head = the decider) |
+| VII. Final Credit Approval Facility | Required Approval Authority (manual pick, no on-form note), Decision + remarks; on the report only (preview, report page, Report Approvals, the locked page) — not on the form — the sign-off: Recommended by (assigned officer) · Reviewed by (AMD Head) · Endorsed by (Credit Head = the decider) |
 
 ## Where the values come from
 

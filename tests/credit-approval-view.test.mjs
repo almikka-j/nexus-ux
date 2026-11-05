@@ -359,3 +359,13 @@ test('IV policy rows: the status beside the auto-populated mitigants / assessmen
   ]);
 });
 
+
+test('the sign-off and the approval-matrix note show on the report only, not on the form', () => {
+  const { exports } = load('credit-approval-report-content.tsx');
+  const props = { source: SOURCE, report: REPORT, draft: BLANK_DRAFT, applicantId: 'maria', assignedOfficer: null, onChange: () => {} };
+  const form = exports.CreditApprovalReportContent({ ...props, editable: true });
+  assert.equal(byType(form, 'AdminSignOff').length, 0);
+  assert.ok(!textOf(form).includes('Selected manually'));
+  const report = exports.CreditApprovalReportContent({ ...props, editable: false });
+  assert.deepEqual(plain(byType(report, 'AdminSignOff')[0].props.entries.map((entry) => entry.label)), ['Recommended by', 'Reviewed by', 'Endorsed by']);
+});
