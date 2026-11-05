@@ -76,7 +76,13 @@ formats them and shows `—` for anything missing.
 - **Call Report (KYC):** PEP (`amlIsPep`), sub-loan facility (`loanFacilityChangedTo`), facility type (`proposedFacilityProduct`, shown by its option label), purpose, repayment source, proposed amount / rate / term, payment history (`amlPaymentHistory`), risk drivers, key condition.
 - **Financial Evaluation:** DSCR (`computeDscr(...).asOf.pct100`) and how many of the 3 financial reports are approved.
 - **Credit Scoring:** only the submitted scorecard — risk-based pricing (preferred interest rate), appraised collateral value, aggregate exposure + LTV, residual risk, key conditions / mitigants, score summary.
-- **Status rows:** Initial Checking decision + bureau result; Call Report approval; CI decision + recommendation; Appraisal head approval; financial report approvals; Credit Scoring approval.
+- **Section II rows** (status + summary of what the step covers; the summary fills from the step's data even before it is approved):
+  - Initial Checking — decision (or "Pending decision"), bureau result with the negative-finding reason, justification.
+  - Call Report — approval, identity (applicant name), purpose, repayment source, PEP, payment history.
+  - Credit Investigation — decision, recommendation, income source (employer / line of business + position), salary, CMAP / NFIS adverse findings.
+  - Appraisal — head approval, number of reports, appraiser(s), appraised value (scorecard, else the reports' total), LTV.
+  - Financial Evaluation — DSCR, financial reports approved.
+  - Credit Scoring — score, grade, recommendation, risk drivers.
 
 ## Report page and preview
 

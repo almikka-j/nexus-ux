@@ -63,3 +63,21 @@ test('rejected or declined steps read Declined, not Complete', () => {
   assert.equal(source.steps.creditInvestigation.status, 'declined');
   assert.equal(source.steps.appraisal.status, 'declined');
 });
+
+test('each assessment row summarises what that step covers, even before approval', () => {
+  const source = collect(review({
+    creditChecking: { decision: 'approved', bureauFindingStatus: 'negative', bureauFindingReason: 'Past due', justificationText: 'Settled' },
+    creditInvestigation: {
+      decision: 'pending',
+      report: { recommendation: 'proceed-with-conditions', employerName: 'ABC Corp', position: 'Manager', salary: '50,000', negativeRecordFinding: 'no-negative-findings-both-cmap-nfis' },
+    },
+    appraisal: { headApprovalStatus: 'pending', reportBundles: [{ appraiserName: 'J. Cruz', realEstateReport: { appraisedValue: '1,200,000' } }] },
+  }));
+  assert.equal(source.steps.initialChecking.summary, 'Approved · Bureau: Negative findings (Past due) · Justification: Settled');
+  assert.equal(source.steps.callReport.summary, 'Identity: Maria Santos');
+  assert.equal(
+    source.steps.creditInvestigation.summary,
+    'Recommendation: proceed with conditions · Income: ABC Corp · Manager · Salary ₱50,000.00 · No adverse findings (CMAP / NFIS)'
+  );
+  assert.equal(source.steps.appraisal.summary, '1 appraisal report · Appraiser: J. Cruz · Appraised value ₱1,200,000.00');
+});

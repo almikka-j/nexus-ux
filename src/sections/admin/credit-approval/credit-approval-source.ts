@@ -53,11 +53,24 @@ export function collectCreditApprovalSource(
   const dscr = computeDscr(review.bankLoans, review.financialHighlights, review.financialStatement).asOf.pct100;
   const appraisedValue = scoringSnapshot?.draft.criteria['appraised-collateral-value']?.value;
   const scoring = scoringSnapshot?.computed;
+  const ci = creditInvestigation.report;
+  const accountName = [signUpData.firstName, signUpData.middleName, signUpData.lastName].filter(Boolean).join(' ');
+  const loanPurpose = labelOf(LOAN_PURPOSE_OPTIONS, callReport.loanPurposeChangedTo) || info?.loanPurpose || '';
+  const repaymentSource =
+    labelOf(REPAYMENT_SOURCE_TYPE_OPTIONS, callReport.primaryRepaymentSourceChangedTo) || info?.employmentStatus || '';
+  const paymentHistory = labelOf(PAYMENT_HISTORY_DESCRIPTOR_OPTIONS, callReport.amlPaymentHistory);
+  const riskDrivers = callReport.primaryRiskDrivers.map((driver) => labelOf(RISK_DRIVER_OPTIONS, driver)).filter(Boolean);
+  // Appraised values as written on each bundle's real estate report.
+  const bundleValues = appraisal.reportBundles
+    .map((bundle) => amount(bundle.realEstateReport?.appraisedValue))
+    .filter((value): value is number => value != null);
+  const bundleTotal = bundleValues.length ? bundleValues.reduce((sum, value) => sum + value, 0) : null;
+  const appraisers = appraisal.reportBundles.map((bundle) => bundle.appraiserName).filter(Boolean);
 
   return {
     applicationNo: getLoanNumber(signUpData.email),
     date: new Date().toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }),
-    accountName: [signUpData.firstName, signUpData.middleName, signUpData.lastName].filter(Boolean).join(' '),
+    accountName,
     address: personal ? [personal.address, personal.barangay, personal.city, personal.province].filter(Boolean).join(', ') : '',
     contactNo: signUpData.mobile,
     natureOfWork: join(info?.employmentStatus, info?.businessType),
@@ -66,9 +79,8 @@ export function collectCreditApprovalSource(
     facilityType: labelOf(LOAN_FACILITY_OPTIONS, callReport.proposedFacilityProduct),
     pep: labelOf(YES_NO_VERIFY_OPTIONS, callReport.amlIsPep),
     loanType: application.loanType === 'business' ? 'Business' : application.loanType === 'personal' ? 'Personal' : '',
-    loanPurpose: labelOf(LOAN_PURPOSE_OPTIONS, callReport.loanPurposeChangedTo) || info?.loanPurpose || '',
-    repaymentSource:
-      labelOf(REPAYMENT_SOURCE_TYPE_OPTIONS, callReport.primaryRepaymentSourceChangedTo) || info?.employmentStatus || '',
+    loanPurpose,
+    repaymentSource,
     requestedAmount: amount(info?.desiredLoanAmount),
     proposedAmount: amount(callReport.proposedLoanAmount),
     interestRate: callReport.proposalInterestRate
@@ -83,9 +95,11 @@ export function collectCreditApprovalSource(
           creditChecking.decision === 'rejected'
         ),
         summary: join(
-          decisionLabel[creditChecking.decision],
-          creditChecking.bureauFindingStatus !== 'pending' &&
-            `Bureau: ${creditChecking.bureauFindingStatus === 'clean' ? 'Clean' : 'Negative findings'}`
+          decisionLabel[creditChecking.decision] || 'Pending decision',
+          creditChecking.bureauFindingStatus === 'clean' && 'Bureau: Clean',
+          creditChecking.bureauFindingStatus === 'negative' &&
+            `Bureau: Negative findings${creditChecking.bureauFindingReason ? ` (${creditChecking.bureauFindingReason})` : ''}`,
+          creditChecking.justificationText && `Justification: ${creditChecking.justificationText}`
         ),
       },
       callReport: {
@@ -94,9 +108,13 @@ export function collectCreditApprovalSource(
           callReport.callReportApprovalStatus === 'pending-approval'
         ),
         summary: join(
+          callReport.callReportApprovalStatus === 'approved' && 'Approved',
           callReport.callReportApprovalStatus === 'pending-approval' && 'For approval',
-          labelOf(LOAN_PURPOSE_OPTIONS, callReport.loanPurposeChangedTo) && `Purpose: ${labelOf(LOAN_PURPOSE_OPTIONS, callReport.loanPurposeChangedTo)}`,
-          labelOf(YES_NO_VERIFY_OPTIONS, callReport.amlIsPep) && `PEP: ${labelOf(YES_NO_VERIFY_OPTIONS, callReport.amlIsPep)}`
+          accountName && `Identity: ${accountName}`,
+          loanPurpose && `Purpose: ${loanPurpose}`,
+          repaymentSource && `Repayment: ${repaymentSource}`,
+          labelOf(YES_NO_VERIFY_OPTIONS, callReport.amlIsPep) && `PEP: ${labelOf(YES_NO_VERIFY_OPTIONS, callReport.amlIsPep)}`,
+          paymentHistory && `Payment history: ${paymentHistory}`
         ),
       },
       creditInvestigation: {
@@ -107,8 +125,12 @@ export function collectCreditApprovalSource(
         ),
         summary: join(
           decisionLabel[creditInvestigation.decision],
-          creditInvestigation.report.recommendation &&
-            `Recommendation: ${creditInvestigation.report.recommendation.replace(/-/g, ' ')}`
+          ci.recommendation && `Recommendation: ${ci.recommendation.replace(/-/g, ' ')}`,
+          (ci.employerName || ci.businessLineOfBusiness) &&
+            `Income: ${join(ci.employerName || ci.businessLineOfBusiness, ci.position)}`,
+          amount(ci.salary) != null && `Salary ${peso(amount(ci.salary)!)}`,
+          ci.negativeRecordFinding === 'no-negative-findings-both-cmap-nfis' && 'No adverse findings (CMAP / NFIS)',
+          ci.negativeRecordFinding === 'negative-findings-found' && 'Adverse findings found'
         ),
       },
       appraisal: {
@@ -120,7 +142,13 @@ export function collectCreditApprovalSource(
         summary: join(
           appraisal.headApprovalStatus === 'approved' && 'Head approved',
           appraisal.headApprovalStatus === 'declined' && 'Head declined',
-          typeof appraisedValue === 'number' && `Appraised value ${peso(appraisedValue)}`
+          appraisal.reportBundles.length > 0 &&
+            `${appraisal.reportBundles.length} appraisal report${appraisal.reportBundles.length > 1 ? 's' : ''}`,
+          appraisers.length > 0 && `Appraiser: ${appraisers.join(', ')}`,
+          typeof appraisedValue === 'number'
+            ? `Appraised value ${peso(appraisedValue)}`
+            : bundleTotal != null && `Appraised value ${peso(bundleTotal)}`,
+          scoring?.actualLtv != null && `LTV ${scoring.actualLtv.toFixed(2)}%`
         ),
       },
       financialEvaluation: {
@@ -145,15 +173,16 @@ export function collectCreditApprovalSource(
           ? join(
               `Score ${scoring.totalScore.toFixed(2)}`,
               scoring.preliminaryGrade,
-              scoring.finalAssessment.creditRecommendation.selected
+              scoring.finalAssessment.creditRecommendation.selected,
+              riskDrivers.length > 0 && `Risk drivers: ${riskDrivers.join(', ')}`
             )
           : '',
       },
     },
     dscr,
     creditScoring: scoringSnapshot,
-    paymentHistory: labelOf(PAYMENT_HISTORY_DESCRIPTOR_OPTIONS, callReport.amlPaymentHistory),
-    riskDrivers: callReport.primaryRiskDrivers.map((driver) => labelOf(RISK_DRIVER_OPTIONS, driver)).filter(Boolean),
+    paymentHistory,
+    riskDrivers,
     keyCondition: callReport.reasonKeyCondition,
   };
 }
