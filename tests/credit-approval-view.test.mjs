@@ -284,14 +284,15 @@ test('a decided report reads every entered value back, with no fields', () => {
   assert.equal(pairs['Loan Cycle'], 'Renewal');
   assert.equal(pairs['Legal Documents'], 'Promissory Note, Real Estate Mortgage');
   assert.equal(pairs['Credit Conditions'], 'REM on Lot 12');
+  // No Legal Documents checklist (the read-only Decision checkboxes live in the VII table's rows).
   assert.equal(byType(tree, 'AdminChecklist').length, 0);
   assert.equal(pairs.DOSRI, 'No');
   assert.equal(byType(tree, 'FieldColumnTable').find((t) => t.props.columns[2] === 'Mitigants / Assessment').props.rows[1][1], 'Deviation');
   const vii = byType(tree, 'FieldColumnTable').find((t) => t.props.columns[2] === 'Financial Evaluation / Credit Review');
-  assert.deepEqual(plain(vii.props.rows), [
-    ['Required Approval Authority', 'CRECOM Approval', 'CRECOM endorsement · Recommendation: Approve · DSCR 1.45x'],
-    ['Decision', 'Approved', '—'],
-  ]);
+  assert.deepEqual(plain(vii.props.rows[0]), ['Required Approval Authority', 'CRECOM Approval', 'CRECOM endorsement · Recommendation: Approve · DSCR 1.45x']);
+  // Decision: the sheet's four checkboxes, the decision ticked (read-only — decided in Report Approvals).
+  const decision = vii.props.rows[1];
+  assert.deepEqual([decision[0], decision[1].type, plain(decision[1].props.selected), decision[1].props.disabled, decision[2]], ['Decision', 'AdminChecklist', ['approved'], true, '—']);
 });
 
 test('Preview Credit Approval opens the preview dialog', () => {
@@ -421,12 +422,14 @@ test('VII shows the approval authority beside its Financial Evaluation / Credit 
   tabs.props.onChange('execom');
   assert.deepEqual(plain(changes), [{ approvalAuthority: 'execom' }]);
   // The Decision shows on the form too, as a value (decided in Report Approvals), remarks beside it.
-  assert.deepEqual(plain(table.props.rows[1]), ['Decision', 'Not yet submitted', '—']);
+  const formDecision = table.props.rows[1];
+  assert.deepEqual([formDecision[0], formDecision[1].type, plain(formDecision[1].props.selected), formDecision[2]], ['Decision', 'AdminChecklist', [], '—']);
+  assert.deepEqual(plain(formDecision[1].props.options.map((o) => o.label)), ['Approved', 'Returned / Deferred', 'Declined']);
   const returned = exports.CreditApprovalReportContent({
     source: SOURCE, report: REPORT, draft: { ...BLANK_DRAFT, decision: 'returned', decisionRemarks: 'Need ITR', submittedAt: 's' }, applicantId: 'maria', assignedOfficer: null, editable: true, onChange: () => {},
   });
   const decisionRow = byType(returned, 'FieldColumnTable').find((t) => t.props.columns[2] === 'Financial Evaluation / Credit Review').props.rows[1];
-  assert.deepEqual(plain(decisionRow), ['Decision', 'Returned / Deferred', 'Need ITR']);
+  assert.deepEqual([plain(decisionRow[1].props.selected), decisionRow[2]], [['returned'], 'Need ITR']);
   assert.equal(byType(returned, 'FieldTableRow').filter((row) => row.props.pairs[0][0] === 'Decision').length, 0);
 });
 

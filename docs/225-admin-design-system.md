@@ -630,7 +630,8 @@ these instead of re-typing the pattern.
   candidate to adopt it.
 - **`AdminChecklist({ options, selected, onChange })`** *(G23, 2026-11-05)*:
   small checkboxes with 13px labels in a two-column grid (one column on
-  xs); `onChange` gets the ticked values in option order. First used by
+  xs); `onChange` gets the ticked values in option order; `disabled` shows
+  the ticks read-only (e.g. Credit Approval's Decision). First used by
   Credit Approval's Legal Documents.
 - **`AdminChoiceTabs({ value, options, onChange })`** *(G22, 2026-11-05)*:
   the tab buttons of `AdminChoiceRow` on their own, for a table cell (e.g.

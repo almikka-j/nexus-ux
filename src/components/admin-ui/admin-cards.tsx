@@ -547,10 +547,13 @@ export function AdminFieldRow({ label, children }: { label: ReactNode; children:
 export function AdminChecklist<T extends string>({
   options,
   selected,
+  disabled,
   onChange,
 }: {
   options: { value: T; label: string }[];
   selected: T[];
+  /** Read-only: shows the ticks, can't be changed. */
+  disabled?: boolean;
   onChange: (selected: T[]) => void;
 }) {
   const toggle = (value: T) => {
@@ -562,7 +565,14 @@ export function AdminChecklist<T extends string>({
       {options.map((option) => (
         <FormControlLabel
           key={option.value}
-          control={<Checkbox size="small" checked={selected.includes(option.value)} onChange={() => toggle(option.value)} />}
+          control={
+            <Checkbox
+              size="small"
+              checked={selected.includes(option.value)}
+              disabled={disabled}
+              onChange={() => toggle(option.value)}
+            />
+          }
           label={<Typography sx={{ fontSize: 13 }}>{option.label}</Typography>}
         />
       ))}

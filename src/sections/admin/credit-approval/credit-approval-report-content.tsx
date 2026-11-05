@@ -335,14 +335,16 @@ export function CreditApprovalReportContent({
               ),
               text(report.authorityBasis ?? ''),
             ],
-            // Decided in Report Approvals, so a value here; remarks beside it.
+            // The sheet's decision checkboxes, read-only: decided in Report Approvals.
             [
               'Decision',
-              draft.decision
-                ? optionLabel(DECISION_OPTIONS, draft.decision)
-                : draft.submittedAt
-                  ? 'For Review'
-                  : 'Not yet submitted',
+              <AdminChecklist
+                key="decision"
+                options={DECISION_OPTIONS.filter((option) => option.value)}
+                selected={draft.decision ? [draft.decision] : []}
+                disabled
+                onChange={() => {}}
+              />,
               text(draft.decisionRemarks),
             ],
           ]}

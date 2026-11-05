@@ -295,3 +295,11 @@ test('AdminChoiceTabs is the tab-button group on its own (AdminChoiceRow uses it
   const row = AdminChoiceRow({ label: 'X', value: 'a', options, onChange: () => {} });
   assert.equal(findAll(row, (node) => node.type === 'ButtonGroup').length, 1);
 });
+
+test('AdminChecklist can show ticks read-only (disabled)', () => {
+  const { AdminChecklist } = loadCards();
+  const options = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }];
+  const tree = AdminChecklist({ options, selected: ['b'], disabled: true, onChange: () => assert.fail('read-only') });
+  const boxes = findAll(tree, (node) => node.type === 'FormControlLabel');
+  assert.deepEqual(boxes.map((b) => [b.props.control.props.checked, b.props.control.props.disabled]), [[false, true], [true, true]]);
+});
