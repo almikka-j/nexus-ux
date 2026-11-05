@@ -206,8 +206,13 @@ test('sample data marks the draft so every blank auto value shows a sample, real
 test('withFacilityEdits: the officer edits to the Credit Facility Summary replace the auto values, and IV follows', () => {
   const built = report.buildCreditApprovalReport({ ...blankSource(), proposedAmount: 450000, loanTermMonths: 24 });
   assert.equal(report.withFacilityEdits(built, {}), built);
-  const edited = plain(report.withFacilityEdits(built, { 'Final Recommended Amount': '₱400,000.00', 'Agent Commission': '₱5,000.00', 'Loan Term': '' }));
+  // Numbers are kept raw and formatted for the report: ₱, %, months.
+  const edited = plain(report.withFacilityEdits(built, { 'Final Recommended Amount': '400000', 'Interest Rate': '16', 'Agent Commission': '1.5', 'Loan Term': '', 'Loan Purpose': 'Working Capital' }));
   const values = Object.fromEntries(edited.facilitySummary);
-  assert.deepEqual([values['Final Recommended Amount'], values['Agent Commission'], values['Loan Term']], ['₱400,000.00', '₱5,000.00', '—']);
-  assert.deepEqual(edited.recommendation, { loanAmount: '₱400,000.00', interestRate: '—', term: '—' });
+  assert.deepEqual(
+    [values['Final Recommended Amount'], values['Interest Rate'], values['Agent Commission'], values['Loan Term'], values['Loan Purpose']],
+    ['₱400,000.00', '16%', '1.5%', '—', 'Working Capital']
+  );
+  assert.deepEqual(edited.recommendation, { loanAmount: '₱400,000.00', interestRate: '16%', term: '—' });
+  assert.equal(Object.fromEntries(plain(report.withFacilityEdits(built, { 'Loan Term': '36' })).facilitySummary)['Loan Term'], '36 months');
 });

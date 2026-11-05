@@ -32,3 +32,22 @@ test('TextInput outlined: the normal form field — MUI label in the outline (li
   assert.equal(field.props.sx['& .MuiOutlinedInput-root:not(.MuiInputBase-multiline)'].height, 40);
   assert.equal(TextInput({ label: 'X', value: '', onChange: () => {} }).type, 'AdminFieldRow');
 });
+
+test('FacilityField follows the Call Report loan-package fields: ₱ / % / months adornments and a select with a placeholder', () => {
+  const { FacilityField } = load();
+  const field = (props) => FacilityField({ label: 'X', value: '', onChange: () => {}, ...props });
+  const end = (node) => node.props.InputProps?.endAdornment;
+  const start = (node) => node.props.InputProps?.startAdornment;
+  assert.equal(start(field({ kind: 'currency' })).props.children, '₱');
+  assert.equal(end(field({ kind: 'percent' })).props.children, '%');
+  assert.equal(end(field({ kind: 'months' })).props.children, 'months');
+  const select = field({ kind: 'select', options: ['A', 'B'], value: 'C' });
+  assert.equal(select.props.select, true);
+  const items = select.props.children.flat().map((item) => item.props.value);
+  // A placeholder, the options, and the current value kept when it is not an option.
+  assert.deepEqual(JSON.parse(JSON.stringify(items)), ['', 'A', 'B', 'C']);
+  for (const node of [field({ kind: 'text' }), select]) {
+    assert.equal(node.props.InputLabelProps.shrink, true);
+    assert.equal(node.props.sx['& .MuiOutlinedInput-root:not(.MuiInputBase-multiline)'].height, 40);
+  }
+});

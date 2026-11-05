@@ -1,5 +1,11 @@
 import type { SemanticTone } from 'src/components/admin-ui';
 
+import {
+  LOAN_PURPOSE_OPTIONS,
+  LOAN_FACILITY_OPTIONS,
+  PROPOSAL_COMPUTATION_TYPE_OPTIONS,
+} from '../call-report/call-report-types';
+
 import type {
   LoanCycle,
   LegalDocument,
@@ -17,6 +23,26 @@ export const DOSRI_OPTIONS: { value: CreditApprovalDraft['dosri']; label: string
   { value: 'yes', label: 'Yes' },
   { value: 'no', label: 'No' },
 ];
+
+// Mode of Payments: the sheet's Post Dated Check plus the usual collection
+// channels, until Credit Policy confirms the list.
+export const MODE_OF_PAYMENT_OPTIONS = ['Post Dated Check', 'Auto-Debit Arrangement', 'Over-the-Counter', 'Salary Deduction'];
+
+// How each Credit Facility Summary particular is entered (like the Call
+// Report's loan package). Selects store the option label.
+export const FACILITY_FIELDS: Record<
+  string,
+  { kind: 'select' | 'currency' | 'percent' | 'months' | 'text'; options?: string[] }
+> = {
+  'Loan Purpose': { kind: 'select', options: LOAN_PURPOSE_OPTIONS.map((option) => option.label) },
+  'Loan Facility': { kind: 'select', options: LOAN_FACILITY_OPTIONS.map((option) => option.label) },
+  'Final Recommended Amount': { kind: 'currency' },
+  'Interest Rate': { kind: 'percent' },
+  'Interest Type': { kind: 'select', options: PROPOSAL_COMPUTATION_TYPE_OPTIONS.map((option) => option.label) },
+  'Loan Term': { kind: 'months' },
+  'Mode of Payments': { kind: 'select', options: MODE_OF_PAYMENT_OPTIONS },
+  'Agent Commission': { kind: 'percent' },
+};
 
 export const LOAN_CYCLE_OPTIONS: { value: LoanCycle; label: string }[] = [
   { value: 'new', label: 'New' },

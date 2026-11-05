@@ -24,11 +24,12 @@ import {
   AdminNumberedSectionHeader,
 } from 'src/components/admin-ui';
 
-import { withFacilityEdits } from './credit-approval-report';
-import { TextInput, SelectInput } from './credit-approval-fields';
+import { facilityNumber, withFacilityEdits } from './credit-approval-report';
+import { TextInput, SelectInput, FacilityField } from './credit-approval-fields';
 import {
   RISK_OPTIONS,
   DOSRI_OPTIONS,
+  FACILITY_FIELDS,
   LOAN_CYCLE_OPTIONS,
   LEGAL_DOCUMENT_OPTIONS,
   optionLabel,
@@ -176,15 +177,21 @@ export function CreditApprovalReportContent({
         {editable ? (
           // Every particular is a field, auto-filled; the officer's edits are kept by label.
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' } }}>
-            {report.facilitySummary.map(([label, auto]) => (
-              <TextInput
-                key={label}
-                outlined
-                label={label}
-                value={label in draft.facilityEdits ? draft.facilityEdits[label] : auto === '—' ? '' : auto}
-                onChange={(value) => onChange({ facilityEdits: { ...draft.facilityEdits, [label]: value } })}
-              />
-            ))}
+            {report.facilitySummary.map(([label, auto]) => {
+              const field = FACILITY_FIELDS[label] ?? { kind: 'text' as const };
+              // Numbers prefill from the auto value ("24 months" → 24); text and selects as shown.
+              const prefill = field.kind === 'select' || field.kind === 'text' ? (auto === '—' ? '' : auto) : facilityNumber(auto);
+              return (
+                <FacilityField
+                  key={label}
+                  label={label}
+                  kind={field.kind}
+                  options={field.options}
+                  value={label in draft.facilityEdits ? draft.facilityEdits[label] : prefill}
+                  onChange={(value) => onChange({ facilityEdits: { ...draft.facilityEdits, [label]: value } })}
+                />
+              );
+            })}
           </Box>
         ) : (
           <FieldColumnTable

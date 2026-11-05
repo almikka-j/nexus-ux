@@ -15,7 +15,7 @@ const BLANK_DRAFT = {
 };
 
 const REPORT = {
-  facilitySummary: [['Loan Purpose', '—'], ['Mode of Payments', 'Post Dated Check']],
+  facilitySummary: [['Loan Purpose', '—'], ['Loan Term', '24 months'], ['Mode of Payments', 'Post Dated Check'], ['Agent Commission', '—']],
   assessment: [
     { key: 'callReport', source: '2. Call Report Validation', covers: 'Identity', status: 'in-progress', summary: 'For approval' },
     { key: 'appraisal', source: '4. Appraisal Reports', covers: 'Collateral', status: 'complete', summary: 'Head approved' },
@@ -41,6 +41,12 @@ const OPTIONS = {
   COMPLIANCE_OPTIONS: [{ value: 'compliant', label: 'Compliant' }, { value: 'deviation', label: 'Deviation' }],
   RISK_OPTIONS: [{ value: 'standard', label: 'Standard Risk' }],
   AUTHORITY_OPTIONS: [{ value: 'smt', label: 'SMT Approval' }, { value: 'crecom', label: 'CRECOM Approval' }, { value: 'execom', label: 'EXECOM Approval' }],
+  FACILITY_FIELDS: {
+    'Loan Purpose': { kind: 'select', options: ['Working Capital'] },
+    'Loan Term': { kind: 'months' },
+    'Mode of Payments': { kind: 'select', options: ['Post Dated Check', 'Auto-Debit Arrangement'] },
+    'Agent Commission': { kind: 'percent' },
+  },
   LEGAL_DOCUMENT_OPTIONS: [{ value: 'promissory-note', label: 'Promissory Note' }, { value: 'real-estate-mortgage', label: 'Real Estate Mortgage' }],
   LOAN_CYCLE_OPTIONS: [{ value: 'new', label: 'New' }, { value: 'renewal', label: 'Renewal' }, { value: 'restructured', label: 'Restructured' }],
   DECISION_OPTIONS: [{ value: 'approved', label: 'Approved' }, { value: 'returned', label: 'Returned / Deferred' }, { value: 'declined', label: 'Declined' }],
@@ -91,7 +97,7 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true, op
     'src/layouts/admin/page-actions-context': { useRegisterPageActions: (list) => actions.push(...list) },
     '../application-review-header': { ApplicationReviewHeader: 'ApplicationReviewHeader' },
     '../application-details-card': { ApplicationDetailsCard: 'ApplicationDetailsCard' },
-    './credit-approval-fields': { TextInput: 'TextInput', SelectInput: 'SelectInput' },
+    './credit-approval-fields': { TextInput: 'TextInput', SelectInput: 'SelectInput', FacilityField: 'FacilityField' },
     './credit-approval-options': OPTIONS,
     './credit-approval-state': {
       creditApprovalStatus: statusOf,
@@ -99,6 +105,7 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true, op
     },
     './credit-approval-report': {
       buildCreditApprovalReport: () => REPORT,
+      facilityNumber: (value) => (value === '—' ? '' : value.replace(/[^0-9.]/g, '')),
       withFacilityEdits: (report, edits) => ({ ...report, facilitySummary: report.facilitySummary.map(([label, value]) => [label, label in (edits ?? {}) ? edits[label] || '—' : value]) }),
     },
     './sample-credit-approval': { withSampleValues: (on, live) => (on ? { ...live, source: { ...live.source, accountName: 'Sample Name' } } : live) },
@@ -257,12 +264,13 @@ test('the open report has fill-in fields in place that save as you type', () => 
   const inputs = byType(tree, 'TextInput').map((input) => input.props.label);
   const cycle = byType(tree, 'SelectInput')[0];
   assert.deepEqual([cycle.props.label, plain(cycle.props.options.map((o) => o.label))], ['Loan Cycle', ['New', 'Renewal', 'Restructured']]);
-  assert.deepEqual(plain(inputs), ['Loan Purpose', 'Mode of Payments', 'Other Pre-Release Conditions', 'Account Officer Justification']);
-  // Credit Facility Summary: every particular is a field, auto-filled ('—' → empty).
-  const facility = (label) => byType(tree, 'TextInput').find((input) => input.props.label === label);
-  assert.deepEqual([facility('Loan Purpose').props.value, facility('Mode of Payments').props.value], ['', 'Post Dated Check']);
-  // The normal form field (MUI label in the outline), two-column grid.
-  assert.deepEqual([facility('Loan Purpose').props.outlined, facility('Mode of Payments').props.outlined], [true, true]);
+  assert.deepEqual(plain(inputs), ['Other Pre-Release Conditions', 'Account Officer Justification']);
+  // Credit Facility Summary: every particular is a typed field (like the Call Report's loan package), auto-filled ('—' → empty).
+  const facility = (label) => byType(tree, 'FacilityField').find((input) => input.props.label === label);
+  assert.deepEqual(plain(['Loan Purpose', 'Mode of Payments', 'Loan Term', 'Agent Commission'].map((label) => [facility(label).props.kind, facility(label).props.value])), [
+    ['select', ''], ['select', 'Post Dated Check'], ['months', '24'], ['percent', ''],
+  ]);
+  assert.deepEqual(plain(facility('Mode of Payments').props.options), ['Post Dated Check', 'Auto-Debit Arrangement']);
   // Compact grid: 4 across on wide screens, 3 on medium.
   const grid = byType(tree, 'Box').find((box) => box.props.sx?.display === 'grid' && box.props.sx.gridTemplateColumns?.lg);
   assert.deepEqual(plain(grid.props.sx.gridTemplateColumns), { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' });
@@ -280,8 +288,8 @@ test('the open report has fill-in fields in place that save as you type', () => 
   checklist.props.onChange(['promissory-note']);
   cycle.props.onChange('renewal');
   byType(tree, 'AdminChoiceRow').find((row) => row.props.label === 'DOSRI').props.onChange('no');
-  facility('Loan Purpose').props.onChange('Working capital');
-  assert.deepEqual(plain(changes), [{ legalDocuments: ['promissory-note'] }, { loanCycle: 'renewal' }, { dosri: 'no' }, { facilityEdits: { 'Loan Purpose': 'Working capital' } }]);
+  facility('Loan Purpose').props.onChange('Working Capital');
+  assert.deepEqual(plain(changes), [{ legalDocuments: ['promissory-note'] }, { loanCycle: 'renewal' }, { dosri: 'no' }, { facilityEdits: { 'Loan Purpose': 'Working Capital' } }]);
   const pairs = Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs.filter(([, v]) => typeof v === 'string')));
   // Header: label–value pairs, two per row (no column table).
   assert.equal(byType(tree, 'FieldColumnTable').some((t) => t.props.columns[0] === 'Application No.'), false);
@@ -306,7 +314,7 @@ test('a decided report reads every entered value back, with no fields', () => {
   assert.equal(pairs['Loan Cycle'], 'Renewal');
   // Section I reads back in the sheet's columns, with the officer's edits.
   const summary = byType(tree, 'FieldColumnTable').find((t) => t.props.columns[1] === 'NEXUS Assessment');
-  assert.deepEqual(plain(summary.props.rows), [['Loan Purpose', 'Working capital'], ['Mode of Payments', 'Post Dated Check']]);
+  assert.deepEqual(plain(summary.props.rows), [['Loan Purpose', 'Working capital'], ['Loan Term', '24 months'], ['Mode of Payments', 'Post Dated Check'], ['Agent Commission', '—']]);
   assert.equal(pairs['Legal Documents'], 'Promissory Note, Real Estate Mortgage');
   assert.equal(pairs['Credit Conditions'], 'REM on Lot 12');
   // No Legal Documents checklist (the read-only Decision checkboxes live in the VII table's rows).

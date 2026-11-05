@@ -132,12 +132,33 @@ export function buildCreditApprovalReport(source: CreditApprovalSource): CreditA
   };
 }
 
+// Numeric particulars are entered raw and formatted for the report.
+const FACILITY_FORMAT: Record<string, (value: number) => string> = {
+  'Final Recommended Amount': (value) => peso(value),
+  'Interest Rate': (value) => `${value}%`,
+  'Loan Term': (value) => `${value} months`,
+  'Agent Commission': (value) => `${value}%`,
+};
+
+/** The number in an entered or auto value ("₱450,000.00" → 450000, "24 months" → 24). */
+export function facilityNumber(value: string) {
+  const number = Number(value.replace(/[^0-9.]/g, ''));
+  return value.trim() && value !== EMPTY && Number.isFinite(number) ? String(number) : '';
+}
+
+function formatFacilityEdit(label: string, value: string) {
+  const format = FACILITY_FORMAT[label];
+  if (!format) return text(value);
+  const number = facilityNumber(value);
+  return number ? format(Number(number)) : EMPTY;
+}
+
 // The officer's edits to the auto-filled Credit Facility Summary replace
 // the auto values (a cleared field reads "—"); the Credit Recommendation in
 // IV follows the edited amount, rate and term.
 export function withFacilityEdits(report: CreditApprovalReport, edits: Record<string, string> | undefined) {
   if (!edits || !Object.keys(edits).length) return report;
-  const value = (label: string, auto: string) => (label in edits ? text(edits[label]) : auto);
+  const value = (label: string, auto: string) => (label in edits ? formatFacilityEdit(label, edits[label]) : auto);
   return {
     ...report,
     facilitySummary: report.facilitySummary.map(([label, auto]) => [label, value(label, auto)] as [string, string]),

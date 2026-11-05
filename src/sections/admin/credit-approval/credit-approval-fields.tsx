@@ -2,6 +2,7 @@
 
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
+import InputAdornment from '@mui/material/InputAdornment';
 
 import { AdminFieldRow } from 'src/components/admin-ui';
 
@@ -100,4 +101,56 @@ export function SelectInput<T extends string>({
       </TextField>
     </AdminFieldRow>
   );
+}
+
+export type FacilityFieldKind = 'select' | 'currency' | 'percent' | 'months' | 'text';
+
+/** A Credit Facility Summary field, like the Call Report's loan package:
+ * ₱ / % / months adornments, or a select with a placeholder. */
+export function FacilityField({
+  label,
+  kind,
+  value,
+  options = [],
+  onChange,
+}: {
+  label: string;
+  kind: FacilityFieldKind;
+  value: string;
+  options?: string[];
+  onChange: (value: string) => void;
+}) {
+  const common = {
+    fullWidth: true,
+    label,
+    value,
+    onChange: (event: React.ChangeEvent<HTMLInputElement>) => onChange(event.target.value),
+    InputLabelProps: { shrink: true },
+    sx: outlinedSx,
+  };
+  if (kind === 'select') {
+    // Keep an auto value that is not one of the options selectable.
+    const items = value && !options.includes(value) ? [...options, value] : options;
+    return (
+      <TextField {...common} select SelectProps={{ displayEmpty: true }}>
+        <MenuItem value="" disabled>
+          Select {label.toLowerCase()}
+        </MenuItem>
+        {items.map((option) => (
+          <MenuItem key={option} value={option} sx={{ fontSize: 13 }}>
+            {option}
+          </MenuItem>
+        ))}
+      </TextField>
+    );
+  }
+  const adornment =
+    kind === 'currency'
+      ? { startAdornment: <InputAdornment position="start">₱</InputAdornment> }
+      : kind === 'percent'
+        ? { endAdornment: <InputAdornment position="end">%</InputAdornment> }
+        : kind === 'months'
+          ? { endAdornment: <InputAdornment position="end">months</InputAdornment> }
+          : undefined;
+  return <TextField {...common} InputProps={adornment} />;
 }
