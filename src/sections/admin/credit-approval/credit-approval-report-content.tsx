@@ -337,7 +337,7 @@ export function CreditApprovalReportContent({
           )}
         </FieldTable>
         {editable && (
-          <Box>
+          <Stack spacing={2}>
             <AdminFieldRow label="Legal Documents">
               <AdminChecklist
                 options={LEGAL_DOCUMENT_OPTIONS}
@@ -346,12 +346,13 @@ export function CreditApprovalReportContent({
               />
             </AdminFieldRow>
             <TextInput
+              outlined
               label="Other Pre-Release Conditions"
               value={draft.otherPreReleaseConditions}
               multiline
               onChange={(otherPreReleaseConditions) => onChange({ otherPreReleaseConditions })}
             />
-          </Box>
+          </Stack>
         )}
         <FieldTable>
           <FieldTableRow pairs={[['Product Standards', 'Pending from Credit Policy']]} />
@@ -361,6 +362,7 @@ export function CreditApprovalReportContent({
       <Section anchors={anchors} index="VI" title="Account Officer Recommendation">
         {editable ? (
           <TextInput
+            outlined
             label="Account Officer Justification"
             value={draft.aoJustification}
             multiline

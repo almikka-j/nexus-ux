@@ -64,8 +64,9 @@ Required Approval Authority (VII).
 the officer chooses or writes: DOSRI and Required Approval Authority and
 (`AdminChoiceRow`, G22 — label left, Call Report-style tab buttons right;
 Risk Classification uses the same tabs inside the IV table), Loan Cycle (dropdown: New / Renewal / Restructured),
-the Legal Documents checklist, Other Pre-Release Conditions and the AO
-Justification (all one line via `AdminFieldRow`, G24).
+the Legal Documents checklist (one line via `AdminFieldRow`, G24), and
+Other Pre-Release Conditions and the AO Justification as the normal
+outlined fields (`TextInput outlined`, multiline).
 
 - **III. Key Credit Indicators** is a column table (`FieldColumnTable`,
   G26): Indicator | Result | Policy / Assessment.

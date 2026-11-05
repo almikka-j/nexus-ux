@@ -274,6 +274,8 @@ test('the open report has fill-in fields in place that save as you type', () => 
   assert.deepEqual([cycle.props.kind, cycle.props.value, plain(cycle.props.options)], ['select', '', ['New', 'Renewal', 'Restructured']]);
   assert.equal(byType(tree, 'SelectInput').length, 0);
   assert.deepEqual(plain(inputs), ['Other Pre-Release Conditions', 'Account Officer Justification']);
+  // The normal form field (MUI label in the outline).
+  assert.deepEqual(byType(tree, 'TextInput').map((input) => [input.props.outlined, input.props.multiline]), [[true, true], [true, true]]);
   // Credit Facility Summary: every particular is a typed field (like the Call Report's loan package), auto-filled ('—' → empty).
   const facility = (label) => byType(tree, 'FacilityField').find((input) => input.props.label === label);
   assert.deepEqual(plain(['Loan Purpose', 'Mode of Payments', 'Loan Term', 'Agent Commission'].map((label) => [facility(label).props.kind, facility(label).props.value])), [
