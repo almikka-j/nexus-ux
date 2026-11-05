@@ -364,7 +364,6 @@ export function CreditApprovalReportContent({
                 onChange={() => {}}
               />,
             ],
-            ['Remarks', text(draft.decisionRemarks)],
           ]}
         />
         {/* The sign-off belongs to the report, not the form. */}

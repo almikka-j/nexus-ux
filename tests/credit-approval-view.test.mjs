@@ -307,7 +307,8 @@ test('a decided report reads every entered value back, with no fields', () => {
   // One line across Result + the third column, remarks on their own row below.
   const decision = vii.props.rows[1];
   assert.deepEqual([decision.length, decision[0], decision[1].type, plain(decision[1].props.selected), decision[1].props.disabled, decision[1].props.row], [2, 'Decision', 'AdminChecklist', ['approved'], true, true]);
-  assert.deepEqual(plain(vii.props.rows[2]), ['Remarks', '—']);
+  // No Remarks row under it (the remarks live in the committee record).
+  assert.equal(vii.props.rows.length, 2);
 });
 
 test('Preview Credit Approval opens the preview dialog', () => {
@@ -445,7 +446,7 @@ test('VII shows the approval authority beside its Financial Evaluation / Credit 
   });
   const decisionRow = byType(returned, 'FieldColumnTable').find((t) => t.props.columns[2] === 'Financial Evaluation / Credit Review').props.rows[1];
   assert.deepEqual(plain(decisionRow[1].props.selected), ['returned']);
-  assert.deepEqual(plain(byType(returned, 'FieldColumnTable').find((t) => t.props.columns[2] === 'Financial Evaluation / Credit Review').props.rows[2]), ['Remarks', 'Need ITR']);
+  assert.equal(byType(returned, 'FieldColumnTable').find((t) => t.props.columns[2] === 'Financial Evaluation / Credit Review').props.rows.length, 2);
   assert.equal(byType(returned, 'FieldTableRow').filter((row) => row.props.pairs[0][0] === 'Decision').length, 0);
 });
 
