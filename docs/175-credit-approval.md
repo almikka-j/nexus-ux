@@ -115,7 +115,7 @@ title block — both replaced by the in-place fields above.)
 
 | Report part | Content |
 |---|---|
-| Header | The sheet's first row as a column table — Application No. \| Loan Product \| Sub-Loan Facility \| Facility Type \| Loan Cycle \| Date — then Account Name, Contact No., Address, Nature of Work, DOSRI, PEP |
+| Header | One `FieldTable` of label–value pairs, two per row: Application No. · Date, Loan Product · Sub-Loan Facility, Facility Type · Loan Cycle, Account Name · Contact No., Address · Nature of Work, DOSRI · PEP (a column-table version of the first row was tried and dropped) |
 | I. Credit Facility Summary | **Particulars \| NEXUS Assessment** table: Loan Purpose, Loan Type, Final Recommended Amount, Interest Rate, Loan Term, Mode of Payments (`Post Dated Check`, fixed) |
 | II. Consolidated Credit Assessment | A **Source / Indicator \| Summary \| Report** table, one row per step (Initial Checking → Credit Scoring): the step + what it covers, its summary, and a **View** button that opens the step's own report page in a new tab — Initial Checking / Call Report result pages, the new CI (`creditInvestigationResult`), Financial Evaluation (`financialEvaluationResult`: Financial Statement, Highlights, Cash Flow) and Credit Scoring (`creditScoringResult`: submitted, else live scorecard) report pages, and the first appraisal report (`appraisalReportResult`; the Appraisal page until one exists). No step status badges — an application only reaches Credit Approval once every step is done. |
 | III. Key Credit Indicators | DSCR, Appraised Collateral Value, Total Secured Exposure / LTV, Payment History, Overall Credit Risk — each with its policy note |

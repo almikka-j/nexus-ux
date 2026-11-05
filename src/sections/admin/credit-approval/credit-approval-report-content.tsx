@@ -141,21 +141,15 @@ export function CreditApprovalReportContent({
   return (
     <Stack spacing={2.5}>
       <Stack spacing={1.25} id={anchors ? anchorId('header') : undefined} sx={{ scrollMarginTop: 96 }}>
-        {/* The sheet's first row, then the account details. */}
-        <FieldColumnTable
-          columns={['Application No.', 'Loan Product', 'Sub-Loan Facility', 'Facility Type', 'Loan Cycle', 'Date']}
-          rows={[
-            [
-              source.applicationNo,
-              text(source.loanProduct),
-              text(source.subLoanFacility),
-              text(source.facilityType),
-              optionLabel(LOAN_CYCLE_OPTIONS, draft.loanCycle),
-              text(source.date),
-            ],
-          ]}
-        />
         <FieldTable>
+          <FieldTableRow pairs={[['Application No.', source.applicationNo], ['Date', text(source.date)]]} />
+          <FieldTableRow pairs={[['Loan Product', text(source.loanProduct)], ['Sub-Loan Facility', text(source.subLoanFacility)]]} />
+          <FieldTableRow
+            pairs={[
+              ['Facility Type', text(source.facilityType)],
+              ['Loan Cycle', optionLabel(LOAN_CYCLE_OPTIONS, draft.loanCycle)],
+            ]}
+          />
           <FieldTableRow pairs={[['Account Name / Business Name', text(source.accountName)], ['Contact No.', text(source.contactNo)]]} />
           <FieldTableRow pairs={[['Address / Business Address', text(source.address)], ['Nature of Work / Industry', text(source.natureOfWork)]]} />
           <FieldTableRow

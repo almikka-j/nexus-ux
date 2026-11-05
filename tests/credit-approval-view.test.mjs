@@ -274,10 +274,14 @@ test('the open report has fill-in fields in place that save as you type', () => 
   const summary = byType(tree, 'FieldColumnTable').find((t) => t.props.columns[1] === 'NEXUS Assessment');
   assert.deepEqual(plain(summary.props.columns), ['Particulars', 'NEXUS Assessment']);
   assert.deepEqual(plain(summary.props.rows.at(-1)), ['Mode of Payments', 'Post Dated Check']);
-  // Header: the sheet's first row as one column table.
-  const head = byType(tree, 'FieldColumnTable').find((t) => t.props.columns[0] === 'Application No.');
-  assert.deepEqual(plain(head.props.columns), ['Application No.', 'Loan Product', 'Sub-Loan Facility', 'Facility Type', 'Loan Cycle', 'Date']);
-  assert.deepEqual(plain(head.props.rows), [['PGF-1', '—', '—', '—', '—', 'Nov 5, 2026']]);
+  // Header: label–value pairs, two per row (no column table).
+  assert.equal(byType(tree, 'FieldColumnTable').some((t) => t.props.columns[0] === 'Application No.'), false);
+  const headRows = byType(tree, 'FieldTableRow').slice(0, 6).map((row) => row.props.pairs.map(([label]) => label));
+  assert.deepEqual(plain(headRows), [
+    ['Application No.', 'Date'], ['Loan Product', 'Sub-Loan Facility'], ['Facility Type', 'Loan Cycle'],
+    ['Account Name / Business Name', 'Contact No.'], ['Address / Business Address', 'Nature of Work / Industry'],
+    ['DOSRI', 'Politically Exposed Person (PEP)'],
+  ]);
   // The committee record is on the report only.
   assert.equal(byType(tree, 'FieldColumnTable').some((t) => t.props.columns[0] === 'Committee'), false);
 });
@@ -290,7 +294,7 @@ test('a decided report reads every entered value back, with no fields', () => {
   });
   assert.equal(byType(tree, 'TextInput').length + byType(tree, 'SelectInput').length + byType(tree, 'AdminChoiceRow').length, 0);
   const pairs = Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs.filter(([, v]) => typeof v === 'string')));
-  assert.equal(byType(tree, 'FieldColumnTable').find((t) => t.props.columns[0] === 'Application No.').props.rows[0][4], 'Renewal');
+  assert.equal(pairs['Loan Cycle'], 'Renewal');
   assert.equal(pairs['Legal Documents'], 'Promissory Note, Real Estate Mortgage');
   assert.equal(pairs['Credit Conditions'], 'REM on Lot 12');
   // No Legal Documents checklist (the read-only Decision checkboxes live in the VII table's rows).
