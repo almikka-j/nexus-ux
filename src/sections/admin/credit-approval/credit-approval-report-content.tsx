@@ -190,28 +190,32 @@ export function CreditApprovalReportContent({
           <FieldTableRow pairs={[['Address / Business Address', text(source.address)]]} />
         </FieldTable>
         {editable && (
-          <Stack spacing={1}>
-            <Box sx={{ display: 'grid', gap: 2, pt: 1, gridTemplateColumns: FIELD_GRID }}>
-              <FacilityField
-                label="Loan Cycle"
-                kind="select"
-                options={LOAN_CYCLE_OPTIONS.map((option) => option.label)}
-                value={draft.loanCycle ? optionLabel(LOAN_CYCLE_OPTIONS, draft.loanCycle) : ''}
-                onChange={(label) =>
-                  onChange({ loanCycle: LOAN_CYCLE_OPTIONS.find((option) => option.label === label)?.value ?? '' })
-                }
-              />
-            </Box>
-            <Box>
-              <AdminChoiceRow label="DOSRI" value={draft.dosri} options={DOSRI_OPTIONS} onChange={(dosri) => onChange({ dosri })} />
-              <AdminChoiceRow
-                label="Politically Exposed Person (PEP)"
-                value={pep}
-                options={DOSRI_OPTIONS}
-                onChange={(value) => onChange({ pep: value })}
-              />
-            </Box>
-          </Stack>
+          // Loan Cycle, DOSRI and PEP: three dropdowns on one line.
+          <Box sx={{ display: 'grid', gap: 2, pt: 1, gridTemplateColumns: FIELD_GRID }}>
+            <FacilityField
+              label="Loan Cycle"
+              kind="select"
+              options={LOAN_CYCLE_OPTIONS.map((option) => option.label)}
+              value={draft.loanCycle ? optionLabel(LOAN_CYCLE_OPTIONS, draft.loanCycle) : ''}
+              onChange={(label) =>
+                onChange({ loanCycle: LOAN_CYCLE_OPTIONS.find((option) => option.label === label)?.value ?? '' })
+              }
+            />
+            <FacilityField
+              label="DOSRI"
+              kind="select"
+              options={DOSRI_OPTIONS.map((option) => option.label)}
+              value={draft.dosri ? optionLabel(DOSRI_OPTIONS, draft.dosri) : ''}
+              onChange={(label) => onChange({ dosri: DOSRI_OPTIONS.find((option) => option.label === label)?.value ?? '' })}
+            />
+            <FacilityField
+              label="Politically Exposed Person (PEP)"
+              kind="select"
+              options={DOSRI_OPTIONS.map((option) => option.label)}
+              value={pep ? optionLabel(DOSRI_OPTIONS, pep) : ''}
+              onChange={(label) => onChange({ pep: DOSRI_OPTIONS.find((option) => option.label === label)?.value ?? '' })}
+            />
+          </Box>
         )}
       </Stack>
 

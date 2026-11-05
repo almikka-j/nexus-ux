@@ -288,9 +288,8 @@ test('the open report has fill-in fields in place that save as you type', () => 
   assert.equal(byType(tree, 'FieldColumnTable').some((t) => t.props.columns[1] === 'NEXUS Assessment'), false);
   // Legal Documents: label and checklist on one row.
   assert.equal(byType(tree, 'AdminFieldRow').find((row) => row.props.label === 'Legal Documents') !== undefined, true);
-  // Choices outside the IV table are Call Report-style choice rows.
-  const radios = byType(tree, 'AdminChoiceRow').map((row) => row.props.label);
-  assert.deepEqual(plain(radios), ['DOSRI', 'Politically Exposed Person (PEP)']);
+  // No choice rows left outside the IV / VII tables.
+  assert.equal(byType(tree, 'AdminChoiceRow').length, 0);
   // Credit Conditions is auto-populated, not a field; Legal Documents is a checklist.
   assert.ok(!byType(tree, 'TextInput').some((input) => input.props.label === 'Credit Conditions'));
   assert.equal(Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs))['Credit Conditions'], 'REM on Lot 12');
@@ -299,11 +298,14 @@ test('the open report has fill-in fields in place that save as you type', () => 
   checklist.props.onChange(['promissory-note']);
   cycle.props.onChange('Renewal');
   product.props.onChange('SME Loan');
-  byType(tree, 'AdminChoiceRow').find((row) => row.props.label === 'DOSRI').props.onChange('no');
-  // PEP: Yes / No like DOSRI, starting from the Call Report's answer.
-  const pep = byType(tree, 'AdminChoiceRow').find((row) => row.props.label === 'Politically Exposed Person (PEP)');
-  assert.deepEqual([pep.props.value, plain(pep.props.options.map((o) => o.label))], ['no', ['Yes', 'No']]);
-  pep.props.onChange('yes');
+  // Loan Cycle, DOSRI and PEP: three dropdowns on one line; PEP starts from the Call Report's answer.
+  const line = byType(tree, 'Box').find((box) => box.props.sx?.display === 'grid' && byType(box, 'FacilityField').some((f) => f.props.label === 'Loan Cycle'));
+  assert.deepEqual(plain(byType(line, 'FacilityField').map((f) => [f.props.label, f.props.kind, f.props.value])), [
+    ['Loan Cycle', 'select', ''], ['DOSRI', 'select', ''], ['Politically Exposed Person (PEP)', 'select', 'No'],
+  ]);
+  assert.deepEqual(plain(header('DOSRI').props.options), ['Yes', 'No']);
+  header('DOSRI').props.onChange('No');
+  header('Politically Exposed Person (PEP)').props.onChange('Yes');
   facility('Loan Purpose').props.onChange('Working Capital');
   assert.deepEqual(plain(changes), [{ legalDocuments: ['promissory-note'] }, { loanCycle: 'renewal' }, { facilityEdits: { Facility: 'SME Loan' } }, { dosri: 'no' }, { pep: 'yes' }, { facilityEdits: { 'Loan Purpose': 'Working Capital' } }]);
   const pairs = Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs.filter(([, v]) => typeof v === 'string')));
