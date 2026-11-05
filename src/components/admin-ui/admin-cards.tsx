@@ -514,6 +514,20 @@ export function AdminChoiceRow<T extends string>({
   );
 }
 
+/** A form field on one line — label left (35%), the field right, divider below; stacks on xs (G24). */
+export function AdminFieldRow({ label, children }: { label: ReactNode; children: ReactNode }) {
+  return (
+    <Box sx={{ py: 1.5, borderBottom: '1px solid #EEF0F5' }}>
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={{ xs: 0.75, sm: 2 }} alignItems={{ xs: 'stretch', sm: 'flex-start' }}>
+        <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A', width: { sm: '35%' }, flexShrink: 0, pt: { sm: 1 } }}>
+          {label}
+        </Typography>
+        <Box sx={{ flex: 1, minWidth: 0 }}>{children}</Box>
+      </Stack>
+    </Box>
+  );
+}
+
 /** A checklist — small checkboxes in two columns (one on xs); returns the ticked values in option order (G23). */
 export function AdminChecklist<T extends string>({
   options,

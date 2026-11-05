@@ -26,7 +26,15 @@ section.
 ## Page layout
 
 Same shape as the other process pages (Financial Evaluation, Credit
-Scoring):
+Scoring). Below the Application Details card the page splits like Credit
+Scoring: a sticky **Sections** nav on the left (`AdminSectionNav`, G25 —
+Account Details, Credit Facility Summary, Credit Assessment, Key Credit
+Indicators, Risk & Policy Review, Terms & Conditions, AO Recommendation,
+Final Approval, Preview & Submit; no roman numerals in the nav) and the
+report card + Preview & Submit on the right. The report's header and
+section blocks carry the jump ids (`credit-approval-header`,
+`credit-approval-i` … `-vii`, `credit-approval-submit`) only on this page
+(`anchors` prop), not in the preview / result / Report Approvals copies.
 
 1. `ApplicationReviewHeader` (step label = the decision once made).
 2. `ApplicationDetailsCard` (collapsible, officer notes "Credit Approval").
@@ -51,13 +59,23 @@ Deviation Reference, Risk Classification + basis (IV); Legal Documents
 (checklist, `AdminChecklist` G23), Other Pre-Release Conditions (V); Account Officer
 Justification (VI); Required Approval Authority (VII).
 
-Choices (DOSRI; RAC, Product & Credit Policy, Regulatory / AML-KYC under a
-"Policy Compliance" group label; Risk Classification; Required Approval
-Authority) are **Call Report-style choice rows** — `AdminChoiceRow` (G22):
-label left and the options as one line of tab buttons on the right, divider
-below, same as the Call Report's Application Validation rows. Loan Cycle is
-a dropdown (New / Renewal / Restructured). Text answers use the label-above
-text field.
+Every field is **one line — label left, field right** with a divider
+below. Choices (DOSRI; RAC, Product & Credit Policy, Regulatory / AML-KYC;
+Risk Classification; Required Approval Authority) are `AdminChoiceRow`
+(G22): the options as tab buttons, like the Call Report's Application
+Validation rows. Text fields, the Loan Cycle dropdown (New / Renewal /
+Restructured) and the Legal Documents checklist sit in `AdminFieldRow`
+(G24, label 35% / field). IV runs in the sheet's order: Credit Strengths,
+RAC, Product & Credit Policy, Regulatory, Policy Deviation Reference, Risk
+Classification, Basis — no extra group titles.
+
+**Auto-display fields** (Credit Strengths, Policy Deviation Reference,
+Basis for Classification / Deviations) stay editable but start filled with
+the auto value from the report builder: strengths = clean bureau, completed
+CI, DSCR ≥ 1.00x, appraised collateral, score + grade; deviation = the
+scorecard's Policy / RAC Exception (else "None"); basis = risk drivers,
+residual risk, recommendation, exception. What the officer types replaces
+it; clearing the field brings the auto value back.
 
 **Credit Conditions** (V) is auto-populated, not a field: the NEXUS sheet
 sources it from "Financial Evaluation – Conditions", which does not exist

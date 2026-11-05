@@ -632,6 +632,19 @@ these instead of re-typing the pattern.
   small checkboxes with 13px labels in a two-column grid (one column on
   xs); `onChange` gets the ticked values in option order. First used by
   Credit Approval's Legal Documents.
+- **`AdminFieldRow({ label, children })`** *(G24, 2026-11-05)*: any form
+  field on one line — 13/700 `#14172A` label (35% on sm+, top-aligned with
+  the input) left, the field right, `1px #EEF0F5` divider below; stacks on
+  xs. Pairs with `AdminChoiceRow` so text fields and choices line up.
+  First used by Credit Approval.
+- **`AdminSectionNav({ items })`** *(G25, 2026-11-05,
+  `admin-section-nav.tsx`)*: the sticky "Sections" side nav of long
+  process pages — white 14px-radius card, uppercase "SECTIONS" caption,
+  one jump link per `{ id, label }` (smooth-scrolls to `#id`), the one in
+  view (IntersectionObserver) highlighted with a navy left bar on
+  `#F5F7FF`. Place it in a `md: 220px` sticky column (`top: 92`). First
+  used by Credit Approval; the Call Report, Credit Scoring and Requirement
+  Checklist navs are identical file-local copies — candidates to adopt it.
 
 ### Data-entry grid (`admin-data-grid.tsx`, G15)
 
@@ -1031,6 +1044,10 @@ any of these change:
   `docs/230-project-overview.md` (Theming)
 
 ## 16. Change History
+
+- **2026-11-05** — added `AdminFieldRow` (G24, one-line label + field) and
+  `AdminSectionNav` (G25, the sticky Sections nav), first used by Credit
+  Approval.
 
 - **2026-11-05** — added `AdminChecklist` (G23), the checkbox checklist,
   first used by Credit Approval's Legal Documents.

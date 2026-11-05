@@ -109,6 +109,7 @@ test('report builder shows — for every missing upstream value without throwing
   assert.ok(built.indicators.every((row) => row.result === '—'));
   assert.deepEqual(built.recommendation, { loanAmount: '—', interestRate: '—', term: '—' });
   assert.deepEqual([built.risks, built.mitigants, built.creditConditions], ['—', '—', '—']);
+  assert.deepEqual([built.creditStrengths, built.policyDeviationReference, built.classificationBasis], ['—', '—', '—']);
 });
 
 test('report builder prefers the scorecard, then the call report, then the application', () => {
@@ -120,9 +121,10 @@ test('report builder prefers the scorecard, then the call report, then the appli
     creditScoring: {
       draft: { criteria: { 'appraised-collateral-value': { value: 1200000 } } },
       computed: {
-        aggregateExposure: 600000, actualLtv: 50,
+        aggregateExposure: 600000, actualLtv: 50, totalScore: 82.5, preliminaryGrade: 'Low',
         finalAssessment: {
           residualRisk: { selected: 'Moderate' }, riskBasedPricing: 18, keyConditionsMitigants: 'REM on Lot 12',
+          creditRecommendation: { selected: 'Approve with Conditions' }, policyRacException: 'Bounded RAC Exception',
         },
       },
     },
@@ -136,6 +138,12 @@ test('report builder prefers the scorecard, then the call report, then the appli
   assert.equal(built.risks, 'Capacity, Collateral');
   assert.equal(built.mitigants, 'REM on Lot 12');
   assert.equal(built.creditConditions, 'REM on Lot 12');
+  assert.equal(built.creditStrengths, 'DSCR of 1.46x covers debt service; Credit score 82.50 (Low)');
+  assert.equal(built.policyDeviationReference, 'Bounded RAC Exception');
+  assert.equal(
+    built.classificationBasis,
+    'Risk drivers: Capacity, Collateral · Residual risk Moderate · Recommendation: Approve with Conditions · Policy exception: Bounded RAC Exception'
+  );
   const noScore = plain(report.buildCreditApprovalReport({ ...source, creditScoring: null, proposedAmount: null }));
   assert.deepEqual(noScore.recommendation, { loanAmount: '₱500,000.00', interestRate: '1.5% monthly', term: '24 months' });
   assert.equal(noScore.mitigants, 'Assign receivables');

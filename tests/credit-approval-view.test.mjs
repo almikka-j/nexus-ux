@@ -22,6 +22,9 @@ const REPORT = {
   risks: '—',
   mitigants: '—',
   creditConditions: 'REM on Lot 12',
+  creditStrengths: 'Clean credit bureau findings',
+  policyDeviationReference: 'None',
+  classificationBasis: 'Residual risk Low',
 };
 const SOURCE = {
   applicationNo: 'PGF-1', date: 'Nov 5, 2026', loanProduct: '', subLoanFacility: '', facilityType: '', accountName: 'Maria Santos',
@@ -73,7 +76,7 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true } =
     'src/components/iconify': { Iconify: 'Iconify' },
     'src/components/admin-ui': {
       FieldTable: 'FieldTable', StatusBadge: 'StatusBadge', AdminSignOff: 'AdminSignOff', FieldTableRow: 'FieldTableRow',
-      AdminDecisionCard: 'AdminDecisionCard', AdminSegmentedControl: 'AdminSegmentedControl', AdminChoiceRow: 'AdminChoiceRow', AdminChecklist: 'AdminChecklist', AdminFormGroupLabel: 'AdminFormGroupLabel',
+      AdminDecisionCard: 'AdminDecisionCard', AdminSegmentedControl: 'AdminSegmentedControl', AdminChoiceRow: 'AdminChoiceRow', AdminChecklist: 'AdminChecklist', AdminFieldRow: 'AdminFieldRow', AdminSectionNav: 'AdminSectionNav', AdminFormGroupLabel: 'AdminFormGroupLabel',
       AdminNumberedSectionHeader: 'AdminNumberedSectionHeader', AdminNotice: 'AdminNotice',
       AdminApprovalHeaderCard: 'AdminApprovalHeaderCard', AdminTableEmptyState: 'AdminTableEmptyState',
       AdminPreviewCard: 'AdminPreviewCard',
@@ -91,7 +94,10 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true } =
     },
     './credit-approval-report': { buildCreditApprovalReport: () => REPORT },
     './credit-approval-source': { collectCreditApprovalSource: () => SOURCE },
-    './credit-approval-report-content': { CreditApprovalReportContent: 'CreditApprovalReportContent' },
+    './credit-approval-report-content': {
+      CreditApprovalReportContent: 'CreditApprovalReportContent',
+      CREDIT_APPROVAL_SECTIONS: [{ id: 'credit-approval-header', label: 'Account Details' }, { id: 'credit-approval-vii', label: 'Final Approval' }],
+    },
     './credit-approval-preview-dialog': { CreditApprovalPreviewDialog: 'CreditApprovalPreviewDialog' },
   };
   const source = readFileSync(new URL(`../src/sections/admin/credit-approval/${file}`, import.meta.url), 'utf8');
@@ -133,7 +139,13 @@ test('page follows the process-page layout: details card, report card to fill in
   assert.equal(byType(tree, 'ApplicationReviewHeader')[0].props.reviewStep, 'creditApproval');
   const stack = byType(tree, 'Stack')[0];
   const order = stack.props.children.filter(Boolean).map((child) => (typeof child.type === 'string' ? child.type : 'other'));
-  assert.deepEqual(plain(order), ['ApplicationDetailsCard', 'Box', 'AdminPreviewCard', 'AdminDecisionCard']);
+  assert.deepEqual(plain(order), ['ApplicationDetailsCard', 'Stack']);
+  // Sections nav on the left (the report's sections + Preview & Submit), the report and submit on the right.
+  const nav = byType(tree, 'AdminSectionNav')[0];
+  assert.deepEqual(plain(nav.props.items.map((item) => item.id)), ['credit-approval-header', 'credit-approval-vii', 'credit-approval-submit']);
+  const submit = byType(tree, 'Stack').find((node) => node.props.id === 'credit-approval-submit');
+  assert.deepEqual(plain(submit.props.children.filter(Boolean).map((child) => child.type)), ['AdminPreviewCard', 'AdminDecisionCard']);
+  assert.equal(byType(tree, 'CreditApprovalReportContent')[0].props.anchors, true);
   assert.equal(byType(tree, 'AdminPreviewCard')[0].props.buttonLabel, 'Preview Credit Approval');
   assert.equal(byType(tree, 'CreditApprovalPreviewDialog')[0].props.open, false);
   const content = byType(tree, 'CreditApprovalReportContent')[0];
@@ -227,9 +239,22 @@ test('the open report has fill-in fields in place that save as you type', () => 
   const inputs = byType(tree, 'TextInput').map((input) => input.props.label);
   const cycle = byType(tree, 'SelectInput')[0];
   assert.deepEqual([cycle.props.label, plain(cycle.props.options.map((o) => o.label))], ['Loan Cycle', ['New', 'Renewal', 'Restructured']]);
-  for (const label of ['Credit Strengths', 'Policy Deviation Reference', 'Account Officer Justification']) {
-    assert.ok(inputs.includes(label), label);
-  }
+  assert.deepEqual(plain(inputs), [
+    'Credit Strengths', 'Policy Deviation Reference', 'Basis for Classification / Deviations', 'Other Pre-Release Conditions', 'Account Officer Justification',
+  ]);
+  // Auto-display fields start filled with the auto value; what the officer types wins.
+  const field = (label) => byType(tree, 'TextInput').find((input) => input.props.label === label);
+  assert.equal(field('Credit Strengths').props.value, 'Clean credit bureau findings');
+  assert.equal(field('Policy Deviation Reference').props.value, 'None');
+  assert.equal(field('Basis for Classification / Deviations').props.value, 'Residual risk Low');
+  const typed = exports.CreditApprovalReportContent({
+    source: SOURCE, report: REPORT, draft: { ...BLANK_DRAFT, creditStrengths: 'Long tenure' }, applicantId: 'maria', assignedOfficer: null, editable: true, onChange: () => {},
+  });
+  assert.equal(byType(typed, 'TextInput').find((input) => input.props.label === 'Credit Strengths').props.value, 'Long tenure');
+  // Legal Documents: label and checklist on one row.
+  assert.equal(byType(tree, 'AdminFieldRow').find((row) => row.props.label === 'Legal Documents') !== undefined, true);
+  // No duplicate group title above the Risk Classification row.
+  assert.ok(!byType(tree, 'AdminFormGroupLabel').some((label) => label.props.title === 'Risk Classification'));
   // Choices are Call Report-style radio rows (label left, radios right).
   const radios = byType(tree, 'AdminChoiceRow').map((row) => row.props.label);
   assert.deepEqual(plain(radios), [
@@ -246,7 +271,6 @@ test('the open report has fill-in fields in place that save as you type', () => 
   assert.deepEqual(plain(changes), [{ legalDocuments: ['promissory-note'] }, { loanCycle: 'renewal' }, { racCompliance: 'deviation' }]);
   const pairs = Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs.filter(([, v]) => typeof v === 'string')));
   assert.equal(pairs['Mode of Payments'], 'Post Dated Check');
-  assert.equal(pairs['Credit Strengths'], undefined);
 });
 
 test('a decided report reads every entered value back, with no fields', () => {
@@ -265,7 +289,7 @@ test('a decided report reads every entered value back, with no fields', () => {
   assert.equal(pairs['Risk Acceptance Criteria (RAC)'], 'Deviation');
   assert.equal(pairs['Required Approval Authority'], 'CRECOM Approval');
   assert.equal(pairs.Decision, 'Approved');
-  assert.equal(pairs['Credit Strengths'], '—');
+  assert.equal(pairs['Credit Strengths'], 'Clean credit bureau findings');
 });
 
 test('Preview Credit Approval opens the preview dialog', () => {
@@ -282,4 +306,18 @@ test('the report document shows the frozen submission once locked, the live repo
   const open = load('credit-approval-document.tsx').exports.CreditApprovalDocument();
   const live = byType(open, 'CreditApprovalReportContent')[0];
   assert.deepEqual([live.props.editable, live.props.source.applicationNo], [false, 'PGF-1']);
+});
+
+test('the Sections nav labels have no roman numerals; anchors only on the process page', () => {
+  const source = readFileSync(new URL('../src/sections/admin/credit-approval/credit-approval-report-content.tsx', import.meta.url), 'utf8');
+  const labels = [...source.matchAll(/\{ id: anchorId\('[a-z]+'\), label: '([^']+)' \}/g)].map((m) => m[1]);
+  assert.deepEqual(labels, [
+    'Account Details', 'Credit Facility Summary', 'Credit Assessment', 'Key Credit Indicators', 'Risk & Policy Review',
+    'Terms & Conditions', 'AO Recommendation', 'Final Approval',
+  ]);
+  const { exports } = load('credit-approval-report-content.tsx');
+  const props = { source: SOURCE, report: REPORT, draft: BLANK_DRAFT, applicantId: 'maria', assignedOfficer: null, editable: true, onChange: () => {} };
+  const ids = (tree) => byType(tree, 'Stack').map((node) => node.props.id).filter(Boolean);
+  assert.deepEqual(plain(ids(exports.CreditApprovalReportContent({ ...props, anchors: true }))).slice(0, 2), ['credit-approval-header', 'credit-approval-i']);
+  assert.deepEqual(ids(exports.CreditApprovalReportContent(props)).length, 0);
 });

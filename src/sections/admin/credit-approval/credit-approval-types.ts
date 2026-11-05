@@ -96,6 +96,10 @@ export type CreditApprovalReport = {
   risks: string;
   mitigants: string;
   creditConditions: string;
+  // Auto-display defaults for the IV fields until the officer edits them.
+  creditStrengths: string;
+  policyDeviationReference: string;
+  classificationBasis: string;
 };
 
 export type CreditApprovalSnapshot = { source: CreditApprovalSource; report: CreditApprovalReport };

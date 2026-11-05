@@ -17,11 +17,11 @@ import {
   AdminChecklist,
   FieldTableRow,
   adminTypographySx,
-  AdminFormGroupLabel,
+  AdminFieldRow,
   AdminNumberedSectionHeader,
 } from 'src/components/admin-ui';
 
-import { TextInput, FieldLabel, SelectInput } from './credit-approval-fields';
+import { TextInput, SelectInput } from './credit-approval-fields';
 import {
   RISK_OPTIONS,
   DOSRI_OPTIONS,
@@ -63,6 +63,9 @@ const STEP_PATH: Record<CreditApprovalStepKey, (id: string) => string> = {
 
 const text = (value: string) => (value.trim() ? value : '—');
 
+// An auto-display field: what the officer typed, else the auto value.
+const orAuto = (typed: string, auto: string | undefined) => (typed.trim() ? typed : auto && auto !== '—' ? auto : '');
+
 function SupportingText({ children }: { children: ReactNode }) {
   return (
     <Box component="span" sx={{ display: 'block', mt: 0.25, fontSize: 12, fontWeight: 500, color: '#8891A6' }}>
@@ -71,9 +74,33 @@ function SupportingText({ children }: { children: ReactNode }) {
   );
 }
 
-function Section({ index, title, children }: { index: string; title: string; children: ReactNode }) {
+// Jump targets for the page's Sections nav (only the process page sets them).
+const anchorId = (key: string) => `credit-approval-${key}`;
+
+export const CREDIT_APPROVAL_SECTIONS = [
+  { id: anchorId('header'), label: 'Account Details' },
+  { id: anchorId('i'), label: 'Credit Facility Summary' },
+  { id: anchorId('ii'), label: 'Credit Assessment' },
+  { id: anchorId('iii'), label: 'Key Credit Indicators' },
+  { id: anchorId('iv'), label: 'Risk & Policy Review' },
+  { id: anchorId('v'), label: 'Terms & Conditions' },
+  { id: anchorId('vi'), label: 'AO Recommendation' },
+  { id: anchorId('vii'), label: 'Final Approval' },
+] as const;
+
+function Section({
+  index,
+  title,
+  anchors,
+  children,
+}: {
+  index: string;
+  title: string;
+  anchors?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <Stack spacing={1.25}>
+    <Stack spacing={1.25} id={anchors ? anchorId(index.toLowerCase()) : undefined} sx={{ scrollMarginTop: 96 }}>
       <AdminNumberedSectionHeader index={index} title={title} />
       {children}
     </Stack>
@@ -87,6 +114,7 @@ export function CreditApprovalReportContent({
   applicantId,
   assignedOfficer,
   editable,
+  anchors,
   onChange,
 }: {
   source: CreditApprovalSource;
@@ -95,11 +123,12 @@ export function CreditApprovalReportContent({
   applicantId: string;
   assignedOfficer: string | null;
   editable: boolean;
+  anchors?: boolean;
   onChange: (data: Partial<CreditApprovalDraft>) => void;
 }) {
   return (
     <Stack spacing={2.5}>
-      <Stack spacing={1.25}>
+      <Stack spacing={1.25} id={anchors ? anchorId('header') : undefined} sx={{ scrollMarginTop: 96 }}>
         <FieldTable>
           <FieldTableRow pairs={[['Application No.', source.applicationNo], ['Date', text(source.date)]]} />
           <FieldTableRow pairs={[['Loan Product', text(source.loanProduct)], ['Sub-Loan Facility', text(source.subLoanFacility)]]} />
@@ -111,10 +140,8 @@ export function CreditApprovalReportContent({
           )}
         </FieldTable>
         {editable && (
-          <Stack spacing={2}>
-            <Box>
-              <AdminChoiceRow label="DOSRI" value={draft.dosri} options={DOSRI_OPTIONS} onChange={(dosri) => onChange({ dosri })} />
-            </Box>
+          <Box>
+            <AdminChoiceRow label="DOSRI" value={draft.dosri} options={DOSRI_OPTIONS} onChange={(dosri) => onChange({ dosri })} />
             <SelectInput
               label="Loan Cycle"
               value={draft.loanCycle}
@@ -122,11 +149,11 @@ export function CreditApprovalReportContent({
               placeholder="Select the loan cycle"
               onChange={(loanCycle) => onChange({ loanCycle })}
             />
-          </Stack>
+          </Box>
         )}
       </Stack>
 
-      <Section index="I" title="Credit Facility Summary">
+      <Section anchors={anchors} index="I" title="Credit Facility Summary">
         <FieldTable>
           {report.facilitySummary.map(([label, value]) => (
             <FieldTableRow key={label} labelWidth={{ sm: '40%' }} pairs={[[label, value]]} />
@@ -134,7 +161,7 @@ export function CreditApprovalReportContent({
         </FieldTable>
       </Section>
 
-      <Section index="II" title="Consolidated Credit Assessment">
+      <Section anchors={anchors} index="II" title="Consolidated Credit Assessment">
         <FieldTable>
           {report.assessment.map((row) => (
             <FieldTableRow
@@ -164,7 +191,7 @@ export function CreditApprovalReportContent({
         </FieldTable>
       </Section>
 
-      <Section index="III" title="Key Credit Indicators">
+      <Section anchors={anchors} index="III" title="Key Credit Indicators">
         <FieldTable>
           {report.indicators.map((row) => (
             <FieldTableRow
@@ -184,7 +211,7 @@ export function CreditApprovalReportContent({
         </FieldTable>
       </Section>
 
-      <Section index="IV" title="Credit Risk & Policy Review">
+      <Section anchors={anchors} index="IV" title="Credit Risk & Policy Review">
         <FieldTable>
           <FieldTableRow
             pairs={[
@@ -195,80 +222,72 @@ export function CreditApprovalReportContent({
           <FieldTableRow pairs={[['Risks', report.risks], ['Mitigants', report.mitigants]]} />
           {!editable && (
             <>
-              <FieldTableRow pairs={[['Credit Strengths', text(draft.creditStrengths)]]} />
+              <FieldTableRow pairs={[['Credit Strengths', text(orAuto(draft.creditStrengths, report.creditStrengths))]]} />
               <FieldTableRow pairs={[['Risk Acceptance Criteria (RAC)', optionLabel(COMPLIANCE_OPTIONS, draft.racCompliance)]]} />
               <FieldTableRow pairs={[['Product and Credit Policy', optionLabel(COMPLIANCE_OPTIONS, draft.productPolicyCompliance)]]} />
               <FieldTableRow pairs={[['Regulatory / AML-KYC', optionLabel(COMPLIANCE_OPTIONS, draft.regulatoryCompliance)]]} />
-              <FieldTableRow pairs={[['Policy Deviation Reference', text(draft.policyDeviationReference)]]} />
+              <FieldTableRow
+                pairs={[['Policy Deviation Reference', text(orAuto(draft.policyDeviationReference, report.policyDeviationReference))]]}
+              />
+              <FieldTableRow pairs={[['Risk Classification', optionLabel(RISK_OPTIONS, draft.riskClassification)]]} />
               <FieldTableRow
                 pairs={[
-                  ['Risk Classification', optionLabel(RISK_OPTIONS, draft.riskClassification)],
-                  ['Basis for Classification / Deviations', text(draft.classificationBasis)],
+                  ['Basis for Classification / Deviations', text(orAuto(draft.classificationBasis, report.classificationBasis))],
                 ]}
               />
             </>
           )}
         </FieldTable>
         {editable && (
-          <Stack spacing={2.5}>
+          <Box>
             <TextInput
               label="Credit Strengths"
-              value={draft.creditStrengths}
+              value={orAuto(draft.creditStrengths, report.creditStrengths)}
               multiline
               onChange={(creditStrengths) => onChange({ creditStrengths })}
             />
-            <Stack spacing={0.5}>
-              <AdminFormGroupLabel title="Policy Compliance" />
-              <Box>
-                <AdminChoiceRow
-                  label="Risk Acceptance Criteria (RAC)"
-                  value={draft.racCompliance}
-                  options={COMPLIANCE_OPTIONS}
-                  onChange={(racCompliance) => onChange({ racCompliance })}
-                />
-                <AdminChoiceRow
-                  label="Product and Credit Policy"
-                  value={draft.productPolicyCompliance}
-                  options={COMPLIANCE_OPTIONS}
-                  onChange={(productPolicyCompliance) => onChange({ productPolicyCompliance })}
-                />
-                <AdminChoiceRow
-                  label="Regulatory / AML-KYC"
-                  value={draft.regulatoryCompliance}
-                  options={COMPLIANCE_OPTIONS}
-                  onChange={(regulatoryCompliance) => onChange({ regulatoryCompliance })}
-                />
-              </Box>
-            </Stack>
+            <AdminChoiceRow
+              label="Risk Acceptance Criteria (RAC)"
+              value={draft.racCompliance}
+              options={COMPLIANCE_OPTIONS}
+              onChange={(racCompliance) => onChange({ racCompliance })}
+            />
+            <AdminChoiceRow
+              label="Product and Credit Policy"
+              value={draft.productPolicyCompliance}
+              options={COMPLIANCE_OPTIONS}
+              onChange={(productPolicyCompliance) => onChange({ productPolicyCompliance })}
+            />
+            <AdminChoiceRow
+              label="Regulatory / AML-KYC"
+              value={draft.regulatoryCompliance}
+              options={COMPLIANCE_OPTIONS}
+              onChange={(regulatoryCompliance) => onChange({ regulatoryCompliance })}
+            />
             <TextInput
               label="Policy Deviation Reference"
-              value={draft.policyDeviationReference}
+              value={orAuto(draft.policyDeviationReference, report.policyDeviationReference)}
               placeholder="If applicable — cite the deviation"
               onChange={(policyDeviationReference) => onChange({ policyDeviationReference })}
             />
-            <Stack spacing={0.5}>
-              <AdminFormGroupLabel title="Risk Classification" />
-              <Box>
-                <AdminChoiceRow
-                  label="Risk Classification"
-                  value={draft.riskClassification}
-                  options={RISK_OPTIONS}
-                  onChange={(riskClassification) => onChange({ riskClassification })}
-                />
-              </Box>
-            </Stack>
+            <AdminChoiceRow
+              label="Risk Classification"
+              value={draft.riskClassification}
+              options={RISK_OPTIONS}
+              onChange={(riskClassification) => onChange({ riskClassification })}
+            />
             <TextInput
               label="Basis for Classification / Deviations"
-              value={draft.classificationBasis}
+              value={orAuto(draft.classificationBasis, report.classificationBasis)}
               multiline
               placeholder="Risk drivers, policy references and the Credit Analyst's assessment"
               onChange={(classificationBasis) => onChange({ classificationBasis })}
             />
-          </Stack>
+          </Box>
         )}
       </Section>
 
-      <Section index="V" title="Other Terms & Conditions">
+      <Section anchors={anchors} index="V" title="Other Terms & Conditions">
         <FieldTable>
           <FieldTableRow pairs={[['Credit Conditions', text(report.creditConditions ?? '')]]} />
           {!editable && (
@@ -290,29 +309,28 @@ export function CreditApprovalReportContent({
           )}
         </FieldTable>
         {editable && (
-          <Stack spacing={2}>
-            <Box>
-              <FieldLabel>Legal Documents</FieldLabel>
+          <Box>
+            <AdminFieldRow label="Legal Documents">
               <AdminChecklist
                 options={LEGAL_DOCUMENT_OPTIONS}
                 selected={draft.legalDocuments}
                 onChange={(legalDocuments) => onChange({ legalDocuments })}
               />
-            </Box>
+            </AdminFieldRow>
             <TextInput
               label="Other Pre-Release Conditions"
               value={draft.otherPreReleaseConditions}
               multiline
               onChange={(otherPreReleaseConditions) => onChange({ otherPreReleaseConditions })}
             />
-          </Stack>
+          </Box>
         )}
         <FieldTable>
           <FieldTableRow pairs={[['Product Standards', 'Pending from Credit Policy']]} />
         </FieldTable>
       </Section>
 
-      <Section index="VI" title="Account Officer Recommendation">
+      <Section anchors={anchors} index="VI" title="Account Officer Recommendation">
         {editable ? (
           <TextInput
             label="Account Officer Justification"
@@ -327,7 +345,7 @@ export function CreditApprovalReportContent({
         )}
       </Section>
 
-      <Section index="VII" title="Final Credit Approval Facility">
+      <Section anchors={anchors} index="VII" title="Final Credit Approval Facility">
         {editable ? (
           <Box>
             <AdminChoiceRow

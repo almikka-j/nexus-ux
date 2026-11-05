@@ -1,20 +1,14 @@
 'use client';
 
-import type { ReactNode } from 'react';
-
-import Box from '@mui/material/Box';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
 
-// The text fields of the Credit Approval report (form-field pattern,
-// docs/225 §6): label above, 13px input. Choices use AdminChoiceRow (G22).
+import { AdminFieldRow } from 'src/components/admin-ui';
+
+// The text fields of the Credit Approval report: label and 13px input on
+// one line (AdminFieldRow, G24). Choices use AdminChoiceRow (G22).
 
 const fieldSx = { '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13, bgcolor: 'common.white' } };
-
-export function FieldLabel({ children }: { children: ReactNode }) {
-  return <Typography sx={{ fontSize: 12.5, fontWeight: 600, color: '#3B4256', mb: 0.75 }}>{children}</Typography>;
-}
 
 export function TextInput({
   label,
@@ -30,8 +24,7 @@ export function TextInput({
   onChange: (value: string) => void;
 }) {
   return (
-    <Box>
-      <FieldLabel>{label}</FieldLabel>
+    <AdminFieldRow label={label}>
       <TextField
         fullWidth
         size="small"
@@ -43,7 +36,7 @@ export function TextInput({
         inputProps={{ 'aria-label': label }}
         sx={fieldSx}
       />
-    </Box>
+    </AdminFieldRow>
   );
 }
 
@@ -61,8 +54,7 @@ export function SelectInput<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <Box>
-      <FieldLabel>{label}</FieldLabel>
+    <AdminFieldRow label={label}>
       <TextField
         select
         fullWidth
@@ -82,6 +74,6 @@ export function SelectInput<T extends string>({
           </MenuItem>
         ))}
       </TextField>
-    </Box>
+    </AdminFieldRow>
   );
 }

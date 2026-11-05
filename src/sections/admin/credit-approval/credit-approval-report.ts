@@ -33,6 +33,15 @@ export function buildCreditApprovalReport(source: CreditApprovalSource): CreditA
   const term = source.loanTermMonths ? `${source.loanTermMonths} months` : EMPTY;
   const appraised = source.creditScoring?.draft.criteria['appraised-collateral-value']?.value;
   const ltv = scoring?.actualLtv;
+  const racException = scoring?.finalAssessment.policyRacException ?? '';
+  const exception = racException && racException !== 'None' ? racException : '';
+  const strengths = [
+    source.steps.initialChecking.summary.includes('Bureau: Clean') && 'Clean credit bureau findings',
+    source.steps.creditInvestigation.status === 'complete' && 'Credit investigation completed',
+    source.dscr != null && source.dscr >= 1 && `DSCR of ${source.dscr.toFixed(2)}x covers debt service`,
+    source.steps.appraisal.status === 'complete' && typeof appraised === 'number' && `Collateral appraised at ${peso(appraised)}`,
+    scoring && `Credit score ${scoring.totalScore.toFixed(2)} (${scoring.preliminaryGrade})`,
+  ].filter(Boolean);
 
   return {
     facilitySummary: [
@@ -83,5 +92,19 @@ export function buildCreditApprovalReport(source: CreditApprovalSource): CreditA
     // Financial Evaluation has no conditions field yet; the scorecard's key
     // conditions (else the Call Report's) stand in.
     creditConditions: text(scoring?.finalAssessment.keyConditionsMitigants || source.keyCondition),
+    // Auto-display parts of IV: verified strengths, the cited deviation (if
+    // applicable) and the basis for the classification.
+    creditStrengths: text(strengths.join('; ')),
+    policyDeviationReference: scoring ? exception || 'None' : EMPTY,
+    classificationBasis: text(
+      [
+        source.riskDrivers.length > 0 && `Risk drivers: ${source.riskDrivers.join(', ')}`,
+        scoring && `Residual risk ${scoring.finalAssessment.residualRisk.selected}`,
+        scoring && `Recommendation: ${scoring.finalAssessment.creditRecommendation.selected}`,
+        exception && `Policy exception: ${exception}`,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    ),
   };
 }

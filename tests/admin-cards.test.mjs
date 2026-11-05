@@ -271,3 +271,13 @@ test('AdminChecklist ticks and unticks items from a two-column checkbox list', (
   boxes[0].props.control.props.onChange();
   assert.deepEqual(changes, [['pn', 'rem'], []]);
 });
+
+test('AdminFieldRow puts the label and its field on one line, divider below', () => {
+  const { AdminFieldRow } = loadCards();
+  const tree = AdminFieldRow({ label: 'Credit Strengths', children: 'FIELD' });
+  assert.equal(tree.props.sx.borderBottom, '1px solid #EEF0F5');
+  const stack = findAll(tree, (node) => node.type === 'Stack')[0];
+  assert.deepEqual(JSON.parse(JSON.stringify(stack.props.direction)), { xs: 'column', sm: 'row' });
+  assert.ok(textOf(tree).includes('Credit Strengths'));
+  assert.ok(textOf(tree).includes('FIELD'));
+});
