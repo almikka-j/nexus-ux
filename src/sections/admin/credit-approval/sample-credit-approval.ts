@@ -90,8 +90,14 @@ export function withSampleValues(on: boolean, live: CreditApprovalSnapshot): Cre
         interestRate: or(report.recommendation.interestRate, '18% p.a.'),
         term: or(report.recommendation.term, '24 months'),
       },
-      risks: or(report.risks, 'Capacity, Collateral'),
-      mitigants: or(report.mitigants, 'Real estate mortgage on titled property; post-dated checks for the full term.'),
+      risks: or(
+        report.risks,
+        'Capacity — seasonal dips in monthly sales; Collateral — a single property secures the whole exposure'
+      ),
+      mitigants: or(
+        report.mitigants,
+        'Capacity — post-dated checks for the full term and a 3-month cash buffer in the operating account; Collateral — real estate mortgage at 41.67% LTV, annotated on the title, fire insurance endorsed to PGFC'
+      ),
       creditConditions: or(report.creditConditions, 'Real estate mortgage annotated on the title before release.'),
       creditStrengths: or(
         report.creditStrengths,

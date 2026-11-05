@@ -181,6 +181,14 @@ test('sample data marks the draft so every blank auto value shows a sample, real
   ];
   assert.ok(values.every((value) => value && value !== '—'), JSON.stringify(values));
   assert.ok(shown.report.assessment.every((row) => row.status === 'complete'));
+  assert.equal(
+    shown.report.risks,
+    'Capacity — seasonal dips in monthly sales; Collateral — a single property secures the whole exposure'
+  );
+  assert.equal(
+    shown.report.mitigants,
+    'Capacity — post-dated checks for the full term and a 3-month cash buffer in the operating account; Collateral — real estate mortgage at 41.67% LTV, annotated on the title, fire insurance endorsed to PGFC'
+  );
   // Real values win; off means untouched.
   const real = { ...blank, source: { ...blank.source, accountName: 'Maria Santos' } };
   assert.equal(sample.withSampleValues(true, real).source.accountName, 'Maria Santos');
