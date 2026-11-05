@@ -4,9 +4,15 @@ import Box from '@mui/material/Box';
 import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
 
-import { useAdmin, getBundleCollateralType } from 'src/auth/admin-context';
+import { useAdmin, getBundleUploadedAt, getBundleCollateralType } from 'src/auth/admin-context';
 
-import { adminCardSx, adminTypographySx, adminPageSx } from 'src/components/admin-ui';
+import {
+  adminCardSx,
+  adminPageSx,
+  adminTypographySx,
+  formatSignOffDate,
+  AdminReportSignOff,
+} from 'src/components/admin-ui';
 
 import { ResultPageHeader } from '../result-page-header';
 import { AppraisalReportView } from './appraisal-report-view';
@@ -52,6 +58,20 @@ export function AppraisalReportResultView({ bundleId }: { bundleId: string }) {
   const titleGroups = appraisalGroups.filter((group) => bundle.tctGroupIds.includes(group.id));
   const tctNumbers = titleGroups.map((group) => group.tctNumber);
   const realCollateralType = getBundleCollateralType(bundle, appraisalGroups);
+  const headApproved = review.appraisal.headApprovalStatus === 'approved';
+  const signOff = (
+    <AdminReportSignOff
+      entries={[
+        {
+          label: 'Appraised by',
+          name: bundle.appraiserName ?? '—',
+          meta: `Appraiser · ${formatSignOffDate(getBundleUploadedAt(bundle))}`,
+          pending: !bundle.appraiserName,
+        },
+        { label: 'Reviewed by', name: 'Appraisal Head', meta: 'Appraisal Head', pending: !headApproved },
+      ]}
+    />
+  );
 
   // AppraisalReportPreview (Real Estate) is a bare, card-less body, so it
   // needs this page's own outer card. AppraisalReportView (Chattel/
@@ -72,10 +92,12 @@ export function AppraisalReportResultView({ bundleId }: { bundleId: string }) {
           }}
         >
           <AppraisalReportPreview report={bundle.realEstateReport} titleGroups={titleGroups} />
+          <Box sx={{ mt: 3 }}>{signOff}</Box>
         </Box>
       ) : (
         <Box sx={{ mb: 4 }}>
           <AppraisalReportView bundleId={bundleId} tctNumbers={tctNumbers} />
+          <Box sx={{ ...adminCardSx, mt: 2 }}>{signOff}</Box>
         </Box>
       )}
     </Container>

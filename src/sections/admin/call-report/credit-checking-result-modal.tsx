@@ -28,7 +28,7 @@ import { Iconify } from 'src/components/iconify';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import { AiRecommendationSummary } from 'src/components/admin-ui/ai-recommendation-summary';
-import { FieldTable, FieldTableRow } from 'src/components/admin-ui';
+import { FieldTable, FieldTableRow, formatSignOffDate, AdminReportSignOff } from 'src/components/admin-ui';
 
 import { buildInitialCreditCheckingResult } from '../initial-credit-checking-risk';
 import { deriveBureauFileSummary } from '../bureau-file-summary';
@@ -548,17 +548,16 @@ export function CreditCheckingResultContent({ hideHeader }: { hideHeader?: boole
 
           <Divider sx={{ borderColor: '#EEF0F5' }} />
 
-          <Stack spacing={1.25}>
-            <NumberedSectionHeader>Prepared by</NumberedSectionHeader>
-            <Box sx={{ p: 2, borderRadius: '12px', border: '1px solid #EEF0F5' }}>
-              <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#14172A' }}>
-                {application.assignedOfficer ?? '—'}
-              </Typography>
-              <Typography sx={{ fontSize: 12.5, color: '#8891A6' }}>
-                Credit Officer · {generatedLabel}
-              </Typography>
-            </Box>
-          </Stack>
+          <AdminReportSignOff
+            entries={[
+              {
+                label: 'Prepared by',
+                name: application.assignedOfficer ?? '—',
+                meta: `Credit Officer · ${formatSignOffDate(review.stepTimestamps.creditChecking)}`,
+                pending: !application.assignedOfficer,
+              },
+            ]}
+          />
     </Stack>
   );
 }

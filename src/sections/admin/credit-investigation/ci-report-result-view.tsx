@@ -38,6 +38,7 @@ export function CreditInvestigationResultView() {
           loanType={application.loanType}
           comakers={review.callReport.comakers}
           aiSummary={aiSummary}
+          investigatedBy={{ name: application.assignedOfficer, at: review.stepTimestamps.creditInvestigation ?? null }}
         />
       </Box>
     </Container>

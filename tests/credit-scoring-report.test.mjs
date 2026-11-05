@@ -36,7 +36,7 @@ test('preview dialog and bottom preview card use the live draft and computed res
 test('preview follows the shared report-result visual language', () => {
   const report = read(`${base}credit-scoring-report.tsx`);
   const dialog = read(`${base}credit-scoring-preview-dialog.tsx`);
-  assert.match(report, /FieldTable, FieldTableRow/);
+  assert.match(report, /import \{[^}]*\bFieldTable\b[^}]*\bFieldTableRow\b[^}]*\} from 'src\/components\/admin-ui'/);
   assert.match(report, /function SectionHeader/);
   assert.match(report, /bgcolor: '#EEF1FE'/);
   assert.doesNotMatch(report, /adminCardSx/);

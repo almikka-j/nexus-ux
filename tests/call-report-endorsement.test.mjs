@@ -12,7 +12,7 @@ test('the Endorsed signature box shows on the Call Report report view only, not 
   const report = read('src/sections/admin/call-report/call-report-result-modal.tsx');
   // Same sign-off pattern as the other reports (AdminSignOff), not a green box.
   assert.match(report, /<AdminSignOff/);
-  assert.match(report, /label: 'Endorsed by', name: accountOfficer/);
+  assert.match(report, /label: 'Endorsed by',\s*name: accountOfficer/);
   assert.match(report, /label: 'Approved by'/);
   assert.doesNotMatch(report, /Recorded automatically when this officer opened/);
   assert.doesNotMatch(report, /function SignatureField/);

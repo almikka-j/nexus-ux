@@ -80,7 +80,7 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true, op
     },
     'src/components/iconify': { Iconify: 'Iconify' },
     'src/components/admin-ui': {
-      FieldTable: 'FieldTable', StatusBadge: 'StatusBadge', AdminSignOff: 'AdminSignOff', FieldTableRow: 'FieldTableRow', FieldColumnTable: 'FieldColumnTable',
+      FieldTable: 'FieldTable', formatSignOffDate: (iso) => (iso ? 'DATE' : '—'), StatusBadge: 'StatusBadge', AdminSignOff: 'AdminSignOff', FieldTableRow: 'FieldTableRow', FieldColumnTable: 'FieldColumnTable',
       AdminDecisionCard: 'AdminDecisionCard', AdminSegmentedControl: 'AdminSegmentedControl', AdminChoiceRow: 'AdminChoiceRow', AdminChecklist: 'AdminChecklist', AdminFieldRow: 'AdminFieldRow', AdminChoiceTabs: 'AdminChoiceTabs', AdminSectionNav: 'AdminSectionNav', AdminFormGroupLabel: 'AdminFormGroupLabel',
       AdminNumberedSectionHeader: 'AdminNumberedSectionHeader', AdminNotice: 'AdminNotice',
       AdminApprovalHeaderCard: 'AdminApprovalHeaderCard', AdminTableEmptyState: 'AdminTableEmptyState',

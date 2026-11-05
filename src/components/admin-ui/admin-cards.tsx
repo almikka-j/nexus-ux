@@ -375,6 +375,25 @@ export function AdminSignOff({
   );
 }
 
+/** Sign-off date/time: "Nov 5, 2026 · 09:05 AM" ("—" when not stamped). */
+export function formatSignOffDate(iso: string | null | undefined) {
+  if (!iso) return '—';
+  const date = new Date(iso);
+  const day = date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  const time = date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  return `${day} · ${time}`;
+}
+
+/** Every report's closing sign-off: a "Sign-off" section header over AdminSignOff. */
+export function AdminReportSignOff({ entries }: { entries: Parameters<typeof AdminSignOff>[0]['entries'] }) {
+  return (
+    <Stack spacing={1.25}>
+      <AdminNumberedSectionHeader title="Sign-off" />
+      <AdminSignOff entries={entries} />
+    </Stack>
+  );
+}
+
 /** A navy segmented control — filter tabs with counts, or a kind toggle (G18). */
 export function AdminSegmentedControl<T extends string>({
   value,

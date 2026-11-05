@@ -5,7 +5,13 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
 import { Iconify } from 'src/components/iconify';
-import { SectionLabel, FieldTable, FieldTableRow } from 'src/components/admin-ui';
+import {
+  FieldTable,
+  SectionLabel,
+  FieldTableRow,
+  formatSignOffDate,
+  AdminReportSignOff,
+} from 'src/components/admin-ui';
 import { FileThumbnail } from 'src/components/file-thumbnail';
 
 import { COMMERCIAL_SAMPLE_INFO } from './ci-report-card';
@@ -911,6 +917,7 @@ export function CiReportPreview({
   loanType,
   comakers,
   aiSummary,
+  investigatedBy,
 }: {
   report: CiReport;
   applicantName: string;
@@ -920,6 +927,8 @@ export function CiReportPreview({
   // Pre-computed by the caller with the same buildTranscriptAutoFill()
   // call CiReportCard uses, so this component stays a pure renderer.
   aiSummary: string | null;
+  // The officer who handled the CI and when the step was opened (sign-off).
+  investigatedBy: { name: string | null; at: string | null };
 }) {
   if (!report.type) {
     return <EmptyNote>Select a report type in the CI Report above to preview it.</EmptyNote>;
@@ -941,6 +950,16 @@ export function CiReportPreview({
           isBusinessOwner={isBusinessOwner}
         />
       )}
+      <AdminReportSignOff
+        entries={[
+          {
+            label: 'Investigated by',
+            name: investigatedBy.name ?? '—',
+            meta: `Account Officer · ${formatSignOffDate(investigatedBy.at)}`,
+            pending: !investigatedBy.name,
+          },
+        ]}
+      />
     </Stack>
   );
 }

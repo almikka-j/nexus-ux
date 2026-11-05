@@ -23,7 +23,7 @@ import {
 import { fCurrency } from 'src/utils/format-number';
 
 import { Iconify } from 'src/components/iconify';
-import { adminTypographySx } from 'src/components/admin-ui';
+import { adminTypographySx, formatSignOffDate, AdminReportSignOff } from 'src/components/admin-ui';
 
 import { parseNum, fRatio, fPct, computePctOfSales, deriveHighlightsRow } from './financial-summary-calcs';
 
@@ -146,49 +146,24 @@ export function FinancialHighlightsReport({
         </Box>
       </Box>
 
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mt: 3 }}>
-        <Box sx={{ flex: 1, p: 2, borderRadius: '12px', border: '1px solid #EEF0F5' }}>
-          <Typography
-            sx={{
-              fontSize: 11.5,
-              fontWeight: 700,
-              letterSpacing: '0.06em',
-              textTransform: 'uppercase',
-              color: '#8891A6',
-            }}
-          >
-            Prepared by
-          </Typography>
-          <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#14172A', mt: 1 }}>
-            {application.assignedOfficer ?? '—'}
-          </Typography>
-          <Typography sx={{ fontSize: 12.5, color: '#8891A6' }}>
-            Credit Officer ·{' '}
-            {new Date().toLocaleString('en-PH', {
-              year: 'numeric',
-              month: '2-digit',
-              day: '2-digit',
-              hour: '2-digit',
-              minute: '2-digit',
-            })}
-          </Typography>
-        </Box>
-        <Box sx={{ flex: 1, p: 2, borderRadius: '12px', border: '1px solid #EEF0F5' }}>
-          <Typography
-            sx={{
-              fontSize: 11.5,
-              fontWeight: 700,
-              letterSpacing: '0.06em',
-              textTransform: 'uppercase',
-              color: '#8891A6',
-            }}
-          >
-            Noted by
-          </Typography>
-          <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#14172A', mt: 1 }}>—</Typography>
-          <Typography sx={{ fontSize: 12.5, color: '#8891A6' }}>Pending review</Typography>
-        </Box>
-      </Stack>
+      <Box sx={{ mt: 3 }}>
+        <AdminReportSignOff
+          entries={[
+            {
+              label: 'Prepared by',
+              name: application.assignedOfficer ?? '—',
+              meta: `Credit Officer · ${formatSignOffDate(review.financialReportApprovals['financial-highlights'].submittedAt ?? review.stepTimestamps.financialEvaluation)}`,
+              pending: !application.assignedOfficer,
+            },
+            {
+              label: 'Noted by',
+              name: review.financialReportApprovals['financial-highlights'].decidedBy ?? '—',
+              meta: `Approver · ${formatSignOffDate(review.financialReportApprovals['financial-highlights'].decidedAt)}`,
+              pending: review.financialReportApprovals['financial-highlights'].status !== 'approved',
+            },
+          ]}
+        />
+      </Box>
     </>
   );
 

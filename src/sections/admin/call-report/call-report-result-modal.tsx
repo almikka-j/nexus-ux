@@ -13,7 +13,7 @@ import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
-import { FieldTable, AdminSignOff, FieldTableRow } from 'src/components/admin-ui';
+import { FieldTable, AdminSignOff, FieldTableRow, formatSignOffDate } from 'src/components/admin-ui';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import {
@@ -490,10 +490,20 @@ export function CallReportResultContent({ hideHeader }: { hideHeader?: boolean }
               {/* Same sign-off pattern as the other reports. */}
               <AdminSignOff
                 entries={[
-                  { label: 'Endorsed by', name: accountOfficer, meta: `Account Officer · ${generatedLabel}` },
+                  {
+                    label: 'Endorsed by',
+                    name: accountOfficer,
+                    meta: `Account Officer · ${formatSignOffDate(review.stepTimestamps.callReport)}`,
+                  },
                   // Approved by only once the call report is actually approved.
                   ...(isApproved
-                    ? [{ label: 'Approved by', name: approvedByLabel, meta: `Call Report approver · ${approvedAtLabel}` }]
+                    ? [
+                        {
+                          label: 'Approved by',
+                          name: approvedByLabel,
+                          meta: `Call Report approver · ${formatSignOffDate(callReport.callReportApprovedAt)}`,
+                        },
+                      ]
                     : []),
                 ]}
               />

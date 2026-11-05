@@ -317,3 +317,13 @@ test('AdminChecklist row mode lays the boxes out on one wrapping line', () => {
   const row = AdminChecklist({ options, selected: [], row: true, onChange: () => {} });
   assert.deepEqual(JSON.parse(JSON.stringify(row.props.sx)), { display: 'flex', flexWrap: 'wrap', columnGap: 3 });
 });
+
+test('formatSignOffDate reads "Nov 5, 2026 · 09:05 AM"; AdminReportSignOff is the Sign-off header + AdminSignOff', () => {
+  const { formatSignOffDate, AdminReportSignOff } = loadCards();
+  assert.match(formatSignOffDate('2026-11-05T01:05:00Z'), /^[A-Z][a-z]{2} \d{1,2}, \d{4} · \d{2}:\d{2} (AM|PM)$/);
+  assert.equal(formatSignOffDate(null), '—');
+  const entries = [{ label: 'Prepared by', name: 'Ramon Cruz', meta: 'Credit Officer' }];
+  const tree = AdminReportSignOff({ entries });
+  // Function components expand here: the header renders "Sign-off", the sign-off its entry.
+  assert.equal(textOf(findAll(tree, (node) => node.type === 'Typography')), 'Sign-offPrepared byRamon CruzCredit Officer');
+});

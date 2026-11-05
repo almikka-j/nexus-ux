@@ -13,6 +13,7 @@ import {
   FieldTable,
   outlinedNavyButtonSx,
   AdminSignOff,
+  formatSignOffDate,
   AdminChoiceRow,
   AdminChoiceTabs,
   AdminChecklist,
@@ -379,11 +380,16 @@ export function CreditApprovalReportContent({
               {
                 label: 'Recommended by',
                 name: assignedOfficer ?? 'Account Officer',
-                meta: 'Account Officer',
+                meta: `Account Officer · ${formatSignOffDate(draft.submittedAt)}`,
                 pending: !assignedOfficer,
               },
               { label: 'Reviewed by', name: 'AMD Head', meta: 'AMD Head', pending: true },
-              { label: 'Endorsed by', name: draft.decidedBy ?? 'Credit Head', meta: 'Credit Head', pending: !draft.decidedBy },
+              {
+                label: 'Endorsed by',
+                name: draft.decidedBy ?? 'Credit Head',
+                meta: `Credit Head · ${formatSignOffDate(draft.decidedAt)}`,
+                pending: !draft.decidedBy,
+              },
             ]}
           />
         )}

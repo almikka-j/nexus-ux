@@ -2,7 +2,9 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
-import { FieldTable, FieldTableRow, StatusBadge } from 'src/components/admin-ui';
+import { useAdmin } from 'src/auth/admin-context';
+import { useRegistration } from 'src/auth/registration-context';
+import { FieldTable, StatusBadge, FieldTableRow, formatSignOffDate, AdminReportSignOff } from 'src/components/admin-ui';
 
 import {
   CREDIT_SCORING_CRITERIA,
@@ -85,6 +87,10 @@ function rowsOfTwo<T>(items: T[]) {
 export function CreditScoringReport({ report }: Props) {
   const { draft, computed } = report;
   const submittedAt = 'submittedAt' in report ? report.submittedAt : null;
+  // The approval lives on the live scorecard (the snapshot is frozen at submit).
+  const { review } = useAdmin();
+  const { application } = useRegistration();
+  const approval = review.creditScoring;
   const redFlagStatus = computed.hardStop ? 'Hard Stop' : draft.redFlags.some((item) => item.result === 'pending') ? 'Hold / Verify' : 'Clear';
   const profilePairs = PROFILE_FIELDS.map(([key, label]) => [label, <ChangedValue key={key} current={draft.profile[key]} original={draft.profileOriginal[key]} />] as [string, React.ReactNode]);
 
@@ -163,6 +169,23 @@ export function CreditScoringReport({ report }: Props) {
           <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: computed.finalAssessment.attested ? '#027A48' : '#B54708' }}>{computed.finalAssessment.attested ? 'Attested by credit officer' : 'Attestation incomplete'}</Typography>
         </Box>
       </Section>
+
+      <AdminReportSignOff
+        entries={[
+          {
+            label: 'Prepared by',
+            name: application.assignedOfficer ?? '—',
+            meta: `Account Officer · ${formatSignOffDate(submittedAt)}`,
+            pending: !application.assignedOfficer,
+          },
+          {
+            label: 'Approved by',
+            name: approval.decidedBy ?? '—',
+            meta: `Credit Scoring approver · ${formatSignOffDate(approval.decidedAt)}`,
+            pending: approval.approvalStatus !== 'approved',
+          },
+        ]}
+      />
     </Stack>
   );
 }

@@ -636,6 +636,17 @@ these instead of re-typing the pattern.
   otherwise (no greyed-out MUI checkboxes; e.g. Credit Approval's Decision); `row` lays the
   boxes on one wrapping line instead of the two-column grid. First used by
   Credit Approval's Legal Documents.
+- **`AdminReportSignOff({ entries })` + `formatSignOffDate(iso)`** *(G27,
+  2026-11-05)*: every report closes with a sign-off — an
+  `AdminNumberedSectionHeader` "Sign-off" over `AdminSignOff`, each entry
+  `{ label, name, meta: 'Role · Nov 5, 2026 · 09:05 AM', pending? }`
+  (`formatSignOffDate` gives the date part, "—" when not stamped; pending
+  entries read "Pending review"). Terms follow the report: Initial Credit
+  Checking — Prepared by; Call Report — Endorsed by / Approved by (inside
+  its declaration); CI — Investigated by; Appraisal — Appraised by /
+  Reviewed by; Financial Statement / Highlights / Cash Flow — Prepared by
+  / Noted by; Credit Scoring — Prepared by / Approved by; Credit Approval
+  — Recommended / Reviewed / Endorsed by (inside VII).
 - **`AdminChoiceTabs({ value, options, onChange })`** *(G22, 2026-11-05)*:
   the tab buttons of `AdminChoiceRow` on their own, for a table cell (e.g.
   Credit Approval's Policy Review table).
@@ -1059,6 +1070,12 @@ any of these change:
   `docs/230-project-overview.md` (Theming)
 
 ## 16. Change History
+
+- **2026-11-05** — added `AdminReportSignOff` + `formatSignOffDate` (G27):
+  every report (Initial Credit Checking, Call Report, CI, Appraisal, the
+  three financial reports, Credit Scoring, Credit Approval) now closes with
+  the same sign-off, replacing the hand-built Prepared by / Noted by boxes
+  and the Call Report's green Endorsed box.
 
 - **2026-11-05** — added `FieldColumnTable` (G26) and split
   `AdminChoiceTabs` out of `AdminChoiceRow` (G22), for Credit Approval's

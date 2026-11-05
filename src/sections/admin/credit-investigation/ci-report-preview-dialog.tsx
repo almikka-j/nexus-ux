@@ -90,6 +90,7 @@ export function CiReportPreviewDialog({ open, onClose }: { open: boolean; onClos
           loanType={application.loanType}
           comakers={review.callReport.comakers}
           aiSummary={aiSummary}
+          investigatedBy={{ name: application.assignedOfficer, at: review.stepTimestamps.creditInvestigation ?? null }}
         />
       </DialogContent>
     </Dialog>
