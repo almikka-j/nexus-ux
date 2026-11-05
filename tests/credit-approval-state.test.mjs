@@ -99,6 +99,7 @@ test('sample data fills the officer inputs but never submits or decides', () => 
   const filled = sample.buildSampleCreditApproval(state.createInitialCreditApproval());
   assert.deepEqual([filled.decision, filled.submittedAt], ['', null]);
   assert.ok(filled.aoJustification && filled.racCompliance && filled.riskClassification && filled.approvalAuthority);
+  assert.equal(filled.pep, 'no');
   assert.equal(filled.facilityEdits.Facility, 'SME Loan');
   // Sample data only fills fields; auto-populated parts come from the earlier steps.
   assert.deepEqual(Object.keys(filled).sort(), Object.keys(state.createInitialCreditApproval()).sort());

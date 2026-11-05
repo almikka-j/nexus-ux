@@ -22,6 +22,8 @@ export type CreditApprovalDecision = '' | 'approved' | 'approved-with-conditions
 
 export type CreditApprovalDraft = {
   dosri: '' | 'yes' | 'no';
+  // Empty → the Call Report's AML / KYC answer.
+  pep: '' | 'yes' | 'no';
   loanCycle: LoanCycle;
   racCompliance: ComplianceStatus;
   productPolicyCompliance: ComplianceStatus;

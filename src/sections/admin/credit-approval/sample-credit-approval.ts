@@ -8,6 +8,7 @@ export function buildSampleCreditApproval(prev: CreditApprovalDraft): CreditAppr
     sampleData: true,
     facilityEdits: { ...prev.facilityEdits, Facility: 'SME Loan' },
     dosri: 'no',
+    pep: 'no',
     loanCycle: 'new',
     racCompliance: 'compliant',
     productPolicyCompliance: 'compliant',

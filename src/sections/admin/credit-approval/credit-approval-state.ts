@@ -8,6 +8,7 @@ import type {
 export function createInitialCreditApproval(): CreditApprovalDraft {
   return {
     dosri: '',
+    pep: '',
     loanCycle: '',
     racCompliance: '',
     productPolicyCompliance: '',

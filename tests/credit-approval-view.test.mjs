@@ -8,7 +8,7 @@ const jsx = (type, props) => ({ type, props: props ?? {} });
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
 const BLANK_DRAFT = {
-  dosri: '', loanCycle: '', racCompliance: '', productPolicyCompliance: '', regulatoryCompliance: '',
+  dosri: '', pep: '', loanCycle: '', racCompliance: '', productPolicyCompliance: '', regulatoryCompliance: '',
   riskClassification: '', legalDocuments: [], facilityEdits: {},
   otherPreReleaseConditions: '', aoJustification: '', approvalAuthority: '', decision: '', decisionRemarks: '',
   decidedAt: null, decidedBy: null, submittedAt: null, submittedSnapshot: null,
@@ -290,7 +290,7 @@ test('the open report has fill-in fields in place that save as you type', () => 
   assert.equal(byType(tree, 'AdminFieldRow').find((row) => row.props.label === 'Legal Documents') !== undefined, true);
   // Choices outside the IV table are Call Report-style choice rows.
   const radios = byType(tree, 'AdminChoiceRow').map((row) => row.props.label);
-  assert.deepEqual(plain(radios), ['DOSRI']);
+  assert.deepEqual(plain(radios), ['DOSRI', 'Politically Exposed Person (PEP)']);
   // Credit Conditions is auto-populated, not a field; Legal Documents is a checklist.
   assert.ok(!byType(tree, 'TextInput').some((input) => input.props.label === 'Credit Conditions'));
   assert.equal(Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs))['Credit Conditions'], 'REM on Lot 12');
@@ -300,16 +300,20 @@ test('the open report has fill-in fields in place that save as you type', () => 
   cycle.props.onChange('Renewal');
   product.props.onChange('SME Loan');
   byType(tree, 'AdminChoiceRow').find((row) => row.props.label === 'DOSRI').props.onChange('no');
+  // PEP: Yes / No like DOSRI, starting from the Call Report's answer.
+  const pep = byType(tree, 'AdminChoiceRow').find((row) => row.props.label === 'Politically Exposed Person (PEP)');
+  assert.deepEqual([pep.props.value, plain(pep.props.options.map((o) => o.label))], ['no', ['Yes', 'No']]);
+  pep.props.onChange('yes');
   facility('Loan Purpose').props.onChange('Working Capital');
-  assert.deepEqual(plain(changes), [{ legalDocuments: ['promissory-note'] }, { loanCycle: 'renewal' }, { facilityEdits: { Facility: 'SME Loan' } }, { dosri: 'no' }, { facilityEdits: { 'Loan Purpose': 'Working Capital' } }]);
+  assert.deepEqual(plain(changes), [{ legalDocuments: ['promissory-note'] }, { loanCycle: 'renewal' }, { facilityEdits: { Facility: 'SME Loan' } }, { dosri: 'no' }, { pep: 'yes' }, { facilityEdits: { 'Loan Purpose': 'Working Capital' } }]);
   const pairs = Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs.filter(([, v]) => typeof v === 'string')));
   // Header: label–value pairs, two per row (no column table).
   assert.equal(byType(tree, 'FieldColumnTable').some((t) => t.props.columns[0] === 'Application No.'), false);
-  const headRows = byType(tree, 'FieldTableRow').slice(0, 6).map((row) => row.props.pairs.map(([label]) => label));
+  // On the form the details leave out what has its own field (Facility, Loan Cycle, DOSRI, PEP).
+  const headRows = byType(tree, 'FieldTableRow').slice(0, 4).map((row) => row.props.pairs.map(([label]) => label));
   assert.deepEqual(plain(headRows), [
-    ['Application No.', 'Date'], ['Facility', 'Sub-Loan Facility'],
-    ['Account Name / Business Name', 'Contact No.'], ['Address / Business Address', 'Nature of Work / Industry'],
-    ['Loan Cycle', 'DOSRI'], ['Politically Exposed Person (PEP)'],
+    ['Application No.', 'Date'], ['Account Name / Business Name', 'Contact No.'],
+    ['Address / Business Address', 'Nature of Work / Industry'], ['Sub-Loan Facility'],
   ]);
   // The committee record is on the report only.
   assert.equal(byType(tree, 'FieldColumnTable').some((t) => t.props.columns[0] === 'Committee'), false);
@@ -333,6 +337,8 @@ test('a decided report reads every entered value back, with no fields', () => {
   // No Legal Documents checklist (the read-only Decision checkboxes live in the VII table's rows).
   assert.equal(byType(tree, 'AdminChecklist').length, 0);
   assert.equal(pairs.DOSRI, 'No');
+  // The report keeps every detail, PEP included.
+  assert.equal(pairs['Politically Exposed Person (PEP)'], 'No');
   assert.equal(byType(tree, 'FieldColumnTable').find((t) => t.props.columns[2] === 'Mitigants / Assessment').props.rows[1][1], 'Deviation');
   const vii = byType(tree, 'FieldColumnTable').find((t) => t.props.columns[2] === 'Financial Evaluation / Credit Review');
   assert.deepEqual(plain(vii.props.rows[0]), ['Required Approval Authority', 'CRECOM Approval', 'CRECOM endorsement · Recommendation: Approve · DSCR 1.45x']);

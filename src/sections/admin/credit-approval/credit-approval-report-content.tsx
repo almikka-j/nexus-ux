@@ -153,22 +153,35 @@ export function CreditApprovalReportContent({
   const shown = withFacilityEdits(report, draft.facilityEdits);
   // Facility = the loan product the officer picks (not in the application).
   const facility = draft.facilityEdits.Facility ?? '';
+  // PEP (Yes / No, same options as DOSRI): the officer's answer, else the Call Report's.
+  const pep = draft.pep || (source.pep === 'Yes' ? 'yes' : source.pep === 'No' ? 'no' : '');
 
   return (
     <Stack spacing={2.5}>
       <Stack spacing={1.25} id={anchors ? anchorId('header') : undefined} sx={{ scrollMarginTop: 96 }}>
+        {/* On the form, details that have their own field below are left out. */}
         <FieldTable>
           <FieldTableRow pairs={[['Application No.', source.applicationNo], ['Date', text(source.date)]]} />
-          <FieldTableRow pairs={[['Facility', text(facility)], ['Sub-Loan Facility', text(source.subLoanFacility)]]} />
+          {!editable && (
+            <FieldTableRow pairs={[['Facility', text(facility)], ['Sub-Loan Facility', text(source.subLoanFacility)]]} />
+          )}
           <FieldTableRow pairs={[['Account Name / Business Name', text(source.accountName)], ['Contact No.', text(source.contactNo)]]} />
           <FieldTableRow pairs={[['Address / Business Address', text(source.address)], ['Nature of Work / Industry', text(source.natureOfWork)]]} />
-          <FieldTableRow
-            pairs={[
-              ['Loan Cycle', optionLabel(LOAN_CYCLE_OPTIONS, draft.loanCycle)],
-              ['DOSRI', optionLabel(DOSRI_OPTIONS, draft.dosri)],
-            ]}
-          />
-          <FieldTableRow pairs={[['Politically Exposed Person (PEP)', text(source.pep)]]} />
+          {editable ? (
+            <FieldTableRow pairs={[['Sub-Loan Facility', text(source.subLoanFacility)]]} />
+          ) : (
+            <>
+              <FieldTableRow
+                pairs={[
+                  ['Loan Cycle', optionLabel(LOAN_CYCLE_OPTIONS, draft.loanCycle)],
+                  ['DOSRI', optionLabel(DOSRI_OPTIONS, draft.dosri)],
+                ]}
+              />
+              <FieldTableRow
+                pairs={[['Politically Exposed Person (PEP)', pep ? optionLabel(DOSRI_OPTIONS, pep) : text(source.pep)]]}
+              />
+            </>
+          )}
         </FieldTable>
         {editable && (
           <Stack spacing={1}>
@@ -185,6 +198,12 @@ export function CreditApprovalReportContent({
             </Box>
             <Box>
               <AdminChoiceRow label="DOSRI" value={draft.dosri} options={DOSRI_OPTIONS} onChange={(dosri) => onChange({ dosri })} />
+              <AdminChoiceRow
+                label="Politically Exposed Person (PEP)"
+                value={pep}
+                options={DOSRI_OPTIONS}
+                onChange={(value) => onChange({ pep: value })}
+              />
             </Box>
           </Stack>
         )}
