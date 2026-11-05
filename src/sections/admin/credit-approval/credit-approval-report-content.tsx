@@ -77,6 +77,14 @@ function SupportingText({ children }: { children: ReactNode }) {
   );
 }
 
+// The committees of the sheet's decision record; the one picked as the
+// Required Approval Authority carries the Report Approvals decision.
+const COMMITTEES = [
+  { value: 'smt', label: 'Senior Management Team (SMT)' },
+  { value: 'crecom', label: 'Credit Committee (CRECOM)' },
+  { value: 'execom', label: 'Executive Committee (EXECOM)' },
+] as const;
+
 // Jump targets for the page's Sections nav (only the process page sets them).
 const anchorId = (key: string) => `credit-approval-${key}`;
 
@@ -132,15 +140,29 @@ export function CreditApprovalReportContent({
   return (
     <Stack spacing={2.5}>
       <Stack spacing={1.25} id={anchors ? anchorId('header') : undefined} sx={{ scrollMarginTop: 96 }}>
+        {/* The sheet's first row, then the account details. */}
+        <FieldColumnTable
+          columns={['Application No.', 'Loan Product', 'Sub-Loan Facility', 'Facility Type', 'Loan Cycle', 'Date']}
+          rows={[
+            [
+              source.applicationNo,
+              text(source.loanProduct),
+              text(source.subLoanFacility),
+              text(source.facilityType),
+              optionLabel(LOAN_CYCLE_OPTIONS, draft.loanCycle),
+              text(source.date),
+            ],
+          ]}
+        />
         <FieldTable>
-          <FieldTableRow pairs={[['Application No.', source.applicationNo], ['Date', text(source.date)]]} />
-          <FieldTableRow pairs={[['Loan Product', text(source.loanProduct)], ['Sub-Loan Facility', text(source.subLoanFacility)]]} />
-          <FieldTableRow pairs={[['Facility Type', text(source.facilityType)], ['Politically Exposed Person (PEP)', text(source.pep)]]} />
           <FieldTableRow pairs={[['Account Name / Business Name', text(source.accountName)], ['Contact No.', text(source.contactNo)]]} />
           <FieldTableRow pairs={[['Address / Business Address', text(source.address)], ['Nature of Work / Industry', text(source.natureOfWork)]]} />
-          {!editable && (
-            <FieldTableRow pairs={[['DOSRI', optionLabel(DOSRI_OPTIONS, draft.dosri)], ['Loan Cycle', optionLabel(LOAN_CYCLE_OPTIONS, draft.loanCycle)]]} />
-          )}
+          <FieldTableRow
+            pairs={[
+              ['DOSRI', optionLabel(DOSRI_OPTIONS, draft.dosri)],
+              ['Politically Exposed Person (PEP)', text(source.pep)],
+            ]}
+          />
         </FieldTable>
         {editable && (
           <Box>
@@ -157,11 +179,11 @@ export function CreditApprovalReportContent({
       </Stack>
 
       <Section anchors={anchors} index="I" title="Credit Facility Summary">
-        <FieldTable>
-          {report.facilitySummary.map(([label, value]) => (
-            <FieldTableRow key={label} labelWidth={{ sm: '40%' }} pairs={[[label, value]]} />
-          ))}
-        </FieldTable>
+        <FieldColumnTable
+          columns={['Particulars', 'NEXUS Assessment']}
+          template="minmax(0, 1fr) minmax(0, 1.5fr)"
+          rows={report.facilitySummary.map(([label, value]) => [label, value])}
+        />
       </Section>
 
       <Section anchors={anchors} index="II" title="Consolidated Credit Assessment">
@@ -366,6 +388,29 @@ export function CreditApprovalReportContent({
           />
         )}
       </Section>
+
+      {/* The sheet's Committee / Authority Decision Record — report only. */}
+      {!editable && (
+        <Stack spacing={1.25}>
+          <AdminNumberedSectionHeader title="Committee / Authority Decision Record" />
+          <FieldColumnTable
+            columns={['Committee', 'Name', 'Date Approval', 'Status', 'Remarks']}
+            template="minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr)"
+            rows={COMMITTEES.map(({ value, label }) => {
+              if (value !== draft.approvalAuthority) return [label, '—', '—', '—', '—'];
+              return [
+                label,
+                draft.decidedBy ?? '—',
+                draft.decidedAt
+                  ? new Date(draft.decidedAt).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' })
+                  : '—',
+                draft.decision ? optionLabel(DECISION_OPTIONS, draft.decision) : draft.submittedAt ? 'For Review' : '—',
+                text(draft.decisionRemarks),
+              ];
+            })}
+          />
+        </Stack>
+      )}
     </Stack>
   );
 }

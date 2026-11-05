@@ -270,7 +270,16 @@ test('the open report has fill-in fields in place that save as you type', () => 
   byType(tree, 'AdminChoiceRow').find((row) => row.props.label === 'DOSRI').props.onChange('no');
   assert.deepEqual(plain(changes), [{ legalDocuments: ['promissory-note'] }, { loanCycle: 'renewal' }, { dosri: 'no' }]);
   const pairs = Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs.filter(([, v]) => typeof v === 'string')));
-  assert.equal(pairs['Mode of Payments'], 'Post Dated Check');
+  // Section I in the sheet's columns.
+  const summary = byType(tree, 'FieldColumnTable').find((t) => t.props.columns[1] === 'NEXUS Assessment');
+  assert.deepEqual(plain(summary.props.columns), ['Particulars', 'NEXUS Assessment']);
+  assert.deepEqual(plain(summary.props.rows.at(-1)), ['Mode of Payments', 'Post Dated Check']);
+  // Header: the sheet's first row as one column table.
+  const head = byType(tree, 'FieldColumnTable').find((t) => t.props.columns[0] === 'Application No.');
+  assert.deepEqual(plain(head.props.columns), ['Application No.', 'Loan Product', 'Sub-Loan Facility', 'Facility Type', 'Loan Cycle', 'Date']);
+  assert.deepEqual(plain(head.props.rows), [['PGF-1', '—', '—', '—', '—', 'Nov 5, 2026']]);
+  // The committee record is on the report only.
+  assert.equal(byType(tree, 'FieldColumnTable').some((t) => t.props.columns[0] === 'Committee'), false);
 });
 
 test('a decided report reads every entered value back, with no fields', () => {
@@ -281,7 +290,7 @@ test('a decided report reads every entered value back, with no fields', () => {
   });
   assert.equal(byType(tree, 'TextInput').length + byType(tree, 'SelectInput').length + byType(tree, 'AdminChoiceRow').length, 0);
   const pairs = Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs.filter(([, v]) => typeof v === 'string')));
-  assert.equal(pairs['Loan Cycle'], 'Renewal');
+  assert.equal(byType(tree, 'FieldColumnTable').find((t) => t.props.columns[0] === 'Application No.').props.rows[0][4], 'Renewal');
   assert.equal(pairs['Legal Documents'], 'Promissory Note, Real Estate Mortgage');
   assert.equal(pairs['Credit Conditions'], 'REM on Lot 12');
   // No Legal Documents checklist (the read-only Decision checkboxes live in the VII table's rows).
@@ -453,4 +462,25 @@ test('II. Consolidated Credit Assessment: no step statuses, a View button per st
     ['/callReportResult/maria', '_blank', 'noopener,noreferrer'],
     ['/appraisalReportResult/bundle-1', '_blank', 'noopener,noreferrer'],
   ]);
+});
+
+test('the report ends with the Committee / Authority Decision Record (SMT, CRECOM, EXECOM)', () => {
+  const { exports } = load('credit-approval-report-content.tsx');
+  const draft = { ...BLANK_DRAFT, approvalAuthority: 'crecom', decision: 'returned', decisionRemarks: 'Submit ITR', decidedBy: 'Jaime Reyes', decidedAt: '2026-11-05T01:00:00Z', submittedAt: 's' };
+  const tree = exports.CreditApprovalReportContent({
+    source: SOURCE, report: REPORT, draft, applicantId: 'maria', assignedOfficer: null, editable: false, onChange: () => {},
+  });
+  const record = byType(tree, 'FieldColumnTable').find((t) => t.props.columns[0] === 'Committee');
+  assert.deepEqual(plain(record.props.columns), ['Committee', 'Name', 'Date Approval', 'Status', 'Remarks']);
+  const rows = plain(record.props.rows);
+  assert.deepEqual(rows.map((row) => row[0]), ['Senior Management Team (SMT)', 'Credit Committee (CRECOM)', 'Executive Committee (EXECOM)']);
+  assert.deepEqual(rows[0].slice(1), ['—', '—', '—', '—']);
+  assert.deepEqual([rows[1][1], rows[1][3], rows[1][4]], ['Jaime Reyes', 'Returned / Deferred', 'Submit ITR']);
+  assert.notEqual(rows[1][2], '—');
+  assert.equal(byType(tree, 'AdminNumberedSectionHeader').at(-1).props.title, 'Committee / Authority Decision Record');
+  // For Review: the chosen committee row reads For Review.
+  const pending = exports.CreditApprovalReportContent({
+    source: SOURCE, report: REPORT, draft: { ...BLANK_DRAFT, approvalAuthority: 'smt', submittedAt: 's' }, applicantId: 'maria', assignedOfficer: null, editable: false, onChange: () => {},
+  });
+  assert.deepEqual(plain(byType(pending, 'FieldColumnTable').find((t) => t.props.columns[0] === 'Committee').props.rows[0]).slice(1), ['—', '—', 'For Review', '—']);
 });

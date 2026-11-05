@@ -115,14 +115,28 @@ title block — both replaced by the in-place fields above.)
 
 | Report part | Content |
 |---|---|
-| Header | Application No., Date, Loan Product, Sub-Loan Facility, Facility Type, Loan Cycle, Account Name, Contact No., Address, Nature of Work, DOSRI, PEP |
-| I. Credit Facility Summary | Loan Purpose, Loan Type, Final Recommended Amount, Interest Rate, Loan Term, Mode of Payments (`Post Dated Check`, fixed) |
+| Header | The sheet's first row as a column table — Application No. \| Loan Product \| Sub-Loan Facility \| Facility Type \| Loan Cycle \| Date — then Account Name, Contact No., Address, Nature of Work, DOSRI, PEP |
+| I. Credit Facility Summary | **Particulars \| NEXUS Assessment** table: Loan Purpose, Loan Type, Final Recommended Amount, Interest Rate, Loan Term, Mode of Payments (`Post Dated Check`, fixed) |
 | II. Consolidated Credit Assessment | A **Source / Indicator \| Summary \| Report** table, one row per step (Initial Checking → Credit Scoring): the step + what it covers, its summary, and a **View** button that opens the step's own report page in a new tab — Initial Checking / Call Report result pages, the new CI (`creditInvestigationResult`), Financial Evaluation (`financialEvaluationResult`: Financial Statement, Highlights, Cash Flow) and Credit Scoring (`creditScoringResult`: submitted, else live scorecard) report pages, and the first appraisal report (`appraisalReportResult`; the Appraisal page until one exists). No step status badges — an application only reaches Credit Approval once every step is done. |
 | III. Key Credit Indicators | DSCR, Appraised Collateral Value, Total Secured Exposure / LTV, Payment History, Overall Credit Risk — each with its policy note |
 | IV. Credit Risk & Policy Review | Recommendation (amount, rate, term), Credit Strengths, Risks / Mitigants, RAC, Product & Credit Policy, Regulatory / AML-KYC, Policy Deviation Reference, Risk Classification + basis |
 | V. Other Terms & Conditions | Credit Conditions, Legal Documents, Other Pre-Release Conditions, Product Standards (pending from Credit Policy) |
 | VI. Account Officer Recommendation | Justification |
 | VII. Final Credit Approval Facility | A **Particulars \| Result \| Financial Evaluation / Credit Review** table: Required Approval Authority (manual pick with tabs on the form) beside its auto basis (scorecard approval lane · recommendation · DSCR), and Decision as the sheet's four checkboxes (Approved · Approved with Conditions · Returned / Deferred · Declined — the decision ticked, read-only via `AdminChecklist disabled`, on the form too) on one line across Result + the third column (`AdminChecklist row`), then a Remarks row; on the report only (preview, report page, Report Approvals, the locked page) — not on the form — the sign-off: Recommended by (assigned officer) · Reviewed by (AMD Head) · Endorsed by (Credit Head = the decider) |
+
+**Committee / Authority Decision Record** (report only — preview, report
+page, Report Approvals, the locked page): a Committee \| Name \| Date
+Approval \| Status \| Remarks table with Senior Management Team (SMT),
+Credit Committee (CRECOM) and Executive Committee (EXECOM). The committee
+picked as the Required Approval Authority carries the Report Approvals
+decision (approver, date, status — For Review until decided — and
+remarks); the others show "—". Separate per-committee sign-offs are not
+built (one decision per report today).
+
+**Not built from the sheet (needs Credit Policy):** the "sensitivity
+analysis" on Appraised Collateral Value (needs the haircut / stress
+rules) and a separate internal vs external Payment History (only the Call
+Report's descriptor exists).
 
 ## Where the values come from
 
