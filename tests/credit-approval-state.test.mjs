@@ -117,6 +117,7 @@ test('report builder shows — for every missing upstream value without throwing
   assert.deepEqual([built.risks, built.mitigants, built.creditConditions], ['—', '—', '—']);
   assert.deepEqual([built.creditStrengths, built.policyDeviationReference, built.classificationBasis], ['—', '—', '—']);
   assert.deepEqual(built.complianceNotes, { rac: '', productPolicy: '', regulatory: '', deviation: '' });
+  assert.equal(built.authorityBasis, '—');
 });
 
 test('report builder prefers the scorecard, then the call report, then the application', () => {
@@ -128,7 +129,7 @@ test('report builder prefers the scorecard, then the call report, then the appli
     creditScoring: {
       draft: { criteria: { 'appraised-collateral-value': { value: 1200000 } } },
       computed: {
-        aggregateExposure: 600000, actualLtv: 50, totalScore: 82.5, preliminaryGrade: 'Low',
+        aggregateExposure: 600000, actualLtv: 50, totalScore: 82.5, preliminaryGrade: 'Low', approvalLane: 'CRECOM endorsement',
         finalAssessment: {
           residualRisk: { selected: 'Moderate' }, riskBasedPricing: 18, keyConditionsMitigants: 'REM on Lot 12',
           creditRecommendation: { selected: 'Approve with Conditions' }, policyRacException: 'Bounded RAC Exception',
@@ -143,6 +144,7 @@ test('report builder prefers the scorecard, then the call report, then the appli
   assert.deepEqual(built.indicators.map((row) => row.result), ['1.46x', '₱1,200,000.00', '₱600,000.00 · LTV 50.00%', 'On time', 'Moderate']);
   assert.deepEqual(built.recommendation, { loanAmount: '₱450,000.00', interestRate: '18% p.a.', term: '24 months' });
   assert.equal(built.risks, 'Capacity, Collateral');
+  assert.equal(built.authorityBasis, 'CRECOM endorsement · Recommendation: Approve with Conditions · DSCR 1.46x');
   assert.deepEqual(built.complianceNotes, {
     rac: 'Policy / RAC exception: Bounded RAC Exception',
     productPolicy: 'Approve with Conditions',
@@ -177,7 +179,7 @@ test('sample data marks the draft so every blank auto value shows a sample, real
     ...shown.report.indicators.map((row) => row.result),
     ...Object.values(shown.report.recommendation),
     shown.report.risks, shown.report.mitigants, shown.report.creditConditions, shown.report.creditStrengths,
-    shown.report.policyDeviationReference, shown.report.classificationBasis, ...Object.values(shown.report.complianceNotes),
+    shown.report.policyDeviationReference, shown.report.classificationBasis, shown.report.authorityBasis, ...Object.values(shown.report.complianceNotes),
   ];
   assert.ok(values.every((value) => value && value !== '—'), JSON.stringify(values));
   assert.ok(shown.report.assessment.every((row) => row.status === 'complete'));

@@ -107,6 +107,15 @@ export function buildCreditApprovalReport(source: CreditApprovalSource): CreditA
       regulatory: source.pep ? `PEP: ${source.pep} (Call Report AML / KYC)` : '',
       deviation: exception ? `Cited deviation: ${exception}` : scoring ? 'No deviation cited' : '',
     },
+    authorityBasis: text(
+      [
+        scoring?.approvalLane,
+        scoring && `Recommendation: ${scoring.finalAssessment.creditRecommendation.selected}`,
+        source.dscr != null && `DSCR ${source.dscr.toFixed(2)}x`,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    ),
     classificationBasis: text(
       [
         source.riskDrivers.length > 0 && `Risk drivers: ${source.riskDrivers.join(', ')}`,

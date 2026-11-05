@@ -108,6 +108,7 @@ export function withSampleValues(on: boolean, live: CreditApprovalSnapshot): Cre
         report.classificationBasis,
         'Risk drivers: Capacity, Collateral · Residual risk Low · Recommendation: Approve'
       ),
+      authorityBasis: or(report.authorityBasis, 'Standard credit approval · Recommendation: Approve · DSCR 1.45x'),
       complianceNotes: {
         rac: or(notes.rac, 'Policy / RAC exception: None'),
         productPolicy: or(notes.productPolicy, 'Approve'),

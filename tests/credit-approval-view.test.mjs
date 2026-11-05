@@ -25,6 +25,7 @@ const REPORT = {
   creditStrengths: 'Clean credit bureau findings',
   policyDeviationReference: 'None',
   classificationBasis: 'Residual risk Low',
+  authorityBasis: 'CRECOM endorsement · Recommendation: Approve · DSCR 1.45x',
   complianceNotes: { rac: 'Policy / RAC exception: None', productPolicy: 'Approve — no risk overlays', regulatory: 'PEP: No (Call Report AML / KYC)', deviation: 'No deviation cited' },
 };
 const SOURCE = {
@@ -255,7 +256,7 @@ test('the open report has fill-in fields in place that save as you type', () => 
   assert.equal(byType(tree, 'AdminFieldRow').find((row) => row.props.label === 'Legal Documents') !== undefined, true);
   // Choices outside the IV table are Call Report-style choice rows.
   const radios = byType(tree, 'AdminChoiceRow').map((row) => row.props.label);
-  assert.deepEqual(plain(radios), ['DOSRI', 'Required Approval Authority']);
+  assert.deepEqual(plain(radios), ['DOSRI']);
   // Credit Conditions is auto-populated, not a field; Legal Documents is a checklist.
   assert.ok(!byType(tree, 'TextInput').some((input) => input.props.label === 'Credit Conditions'));
   assert.equal(Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs))['Credit Conditions'], 'REM on Lot 12');
@@ -282,9 +283,12 @@ test('a decided report reads every entered value back, with no fields', () => {
   assert.equal(pairs['Credit Conditions'], 'REM on Lot 12');
   assert.equal(byType(tree, 'AdminChecklist').length, 0);
   assert.equal(pairs.DOSRI, 'No');
-  assert.equal(byType(tree, 'FieldColumnTable').find((t) => t.props.columns[0] === 'Particulars').props.rows[1][1], 'Deviation');
-  assert.equal(pairs['Required Approval Authority'], 'CRECOM Approval');
-  assert.equal(pairs.Decision, 'Approved');
+  assert.equal(byType(tree, 'FieldColumnTable').find((t) => t.props.columns[2] === 'Mitigants / Assessment').props.rows[1][1], 'Deviation');
+  const vii = byType(tree, 'FieldColumnTable').find((t) => t.props.columns[2] === 'Financial Evaluation / Credit Review');
+  assert.deepEqual(plain(vii.props.rows), [
+    ['Required Approval Authority', 'CRECOM Approval', 'CRECOM endorsement · Recommendation: Approve · DSCR 1.45x'],
+    ['Decision', 'Approved', '—'],
+  ]);
 });
 
 test('Preview Credit Approval opens the preview dialog', () => {
@@ -337,7 +341,7 @@ test('IV: recommendation + strengths, then Risk and Mitigants and the policy rev
   const open = exports.CreditApprovalReportContent({
     source: SOURCE, report: REPORT, draft, applicantId: 'maria', assignedOfficer: null, editable: true, onChange: (data) => changes.push(data),
   });
-  const ivTables = byType(open, 'FieldColumnTable').filter((t) => t.props.columns[0] === 'Particulars');
+  const ivTables = byType(open, 'FieldColumnTable').filter((t) => t.props.columns[2] === 'Mitigants / Assessment');
   assert.equal(ivTables.length, 1);
   const table = ivTables[0];
   assert.deepEqual(plain(table.props.columns), ['Particulars', 'Result', 'Mitigants / Assessment']);
@@ -368,7 +372,7 @@ test('IV: recommendation + strengths, then Risk and Mitigants and the policy rev
   const done = exports.CreditApprovalReportContent({
     source: SOURCE, report: REPORT, draft: { ...draft, submittedAt: 's' }, applicantId: 'maria', assignedOfficer: null, editable: false, onChange: () => {},
   });
-  const doneRows = byType(done, 'FieldColumnTable').find((t) => t.props.columns[0] === 'Particulars').props.rows;
+  const doneRows = byType(done, 'FieldColumnTable').find((t) => t.props.columns[2] === 'Mitigants / Assessment').props.rows;
   assert.deepEqual(plain(doneRows.slice(1)), [
     ['Risk Acceptance Criteria (RAC)', 'Compliant', 'Policy / RAC exception: None'],
     ['Product and Credit Policy', '—', 'Approve — no risk overlays'],
@@ -399,4 +403,26 @@ test('with sample data on, the page and the report document show the sample-fill
   assert.equal(renderView({ draft }).actions[0].label, 'Remove Sample Data');
   const { exports } = load('credit-approval-document.tsx', { draft });
   assert.equal(exports.CreditApprovalDocument().props.source.accountName, 'Sample Name');
+});
+
+test('VII shows the approval authority beside its Financial Evaluation / Credit Review basis', () => {
+  const { exports } = load('credit-approval-report-content.tsx');
+  const changes = [];
+  const tree = exports.CreditApprovalReportContent({
+    source: SOURCE, report: REPORT, draft: { ...BLANK_DRAFT, approvalAuthority: 'smt' }, applicantId: 'maria', assignedOfficer: null, editable: true, onChange: (data) => changes.push(data),
+  });
+  const table = byType(tree, 'FieldColumnTable').find((t) => t.props.columns[2] === 'Financial Evaluation / Credit Review');
+  assert.deepEqual(plain(table.props.columns), ['Particulars', 'Result', 'Financial Evaluation / Credit Review']);
+  const [label, tabs, basis] = table.props.rows[0];
+  assert.deepEqual([label, tabs.type, tabs.props.value, basis], ['Required Approval Authority', 'AdminChoiceTabs', 'smt', 'CRECOM endorsement · Recommendation: Approve · DSCR 1.45x']);
+  tabs.props.onChange('execom');
+  assert.deepEqual(plain(changes), [{ approvalAuthority: 'execom' }]);
+  // The Decision shows on the form too, as a value (decided in Report Approvals), remarks beside it.
+  assert.deepEqual(plain(table.props.rows[1]), ['Decision', 'Not yet submitted', '—']);
+  const returned = exports.CreditApprovalReportContent({
+    source: SOURCE, report: REPORT, draft: { ...BLANK_DRAFT, decision: 'returned', decisionRemarks: 'Need ITR', submittedAt: 's' }, applicantId: 'maria', assignedOfficer: null, editable: true, onChange: () => {},
+  });
+  const decisionRow = byType(returned, 'FieldColumnTable').find((t) => t.props.columns[2] === 'Financial Evaluation / Credit Review').props.rows[1];
+  assert.deepEqual(plain(decisionRow), ['Decision', 'Returned / Deferred', 'Need ITR']);
+  assert.equal(byType(returned, 'FieldTableRow').filter((row) => row.props.pairs[0][0] === 'Decision').length, 0);
 });

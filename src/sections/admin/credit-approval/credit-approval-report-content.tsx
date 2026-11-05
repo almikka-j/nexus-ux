@@ -325,28 +325,36 @@ export function CreditApprovalReportContent({
       </Section>
 
       <Section anchors={anchors} index="VII" title="Final Credit Approval Facility">
-        {editable ? (
-          <Box>
-            <AdminChoiceRow
-              label="Required Approval Authority"
-              value={draft.approvalAuthority}
-              options={AUTHORITY_OPTIONS}
-              onChange={(approvalAuthority) => onChange({ approvalAuthority })}
-            />
-          </Box>
-        ) : (
-          <FieldTable>
-            <FieldTableRow
-              pairs={[['Required Approval Authority', optionLabel(AUTHORITY_OPTIONS, draft.approvalAuthority)]]}
-            />
-            <FieldTableRow
-              pairs={[
-                ['Decision', draft.decision ? optionLabel(DECISION_OPTIONS, draft.decision) : draft.submittedAt ? 'For Review' : '—'],
-                ['Remarks', text(draft.decisionRemarks)],
-              ]}
-            />
-          </FieldTable>
-        )}
+        <FieldColumnTable
+          columns={['Particulars', 'Result', 'Financial Evaluation / Credit Review']}
+          template="minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 1.3fr)"
+          rows={[
+            [
+              'Required Approval Authority',
+              editable ? (
+                <AdminChoiceTabs
+                  key="authority"
+                  value={draft.approvalAuthority}
+                  options={AUTHORITY_OPTIONS}
+                  onChange={(approvalAuthority) => onChange({ approvalAuthority })}
+                />
+              ) : (
+                optionLabel(AUTHORITY_OPTIONS, draft.approvalAuthority)
+              ),
+              text(report.authorityBasis ?? ''),
+            ],
+            // Decided in Report Approvals, so a value here; remarks beside it.
+            [
+              'Decision',
+              draft.decision
+                ? optionLabel(DECISION_OPTIONS, draft.decision)
+                : draft.submittedAt
+                  ? 'For Review'
+                  : 'Not yet submitted',
+              text(draft.decisionRemarks),
+            ],
+          ]}
+        />
         {/* The sign-off belongs to the report, not the form. */}
         {!editable && (
           <AdminSignOff

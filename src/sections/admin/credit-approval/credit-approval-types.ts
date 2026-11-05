@@ -101,6 +101,8 @@ export type CreditApprovalReport = {
   policyDeviationReference: string;
   classificationBasis: string;
   complianceNotes: CreditApprovalComplianceNotes;
+  // VII: the Financial Evaluation / Credit Review basis beside the approval authority.
+  authorityBasis: string;
 };
 
 export type CreditApprovalSnapshot = { source: CreditApprovalSource; report: CreditApprovalReport };
