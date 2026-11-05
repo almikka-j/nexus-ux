@@ -139,6 +139,9 @@ const SUBMITTED = { ...BLANK_DRAFT, aoJustification: 'x', riskClassification: 's
 test('page follows the process-page layout: details card, report card to fill in place, then Submit for Review', () => {
   const { tree } = renderView();
   assert.equal(byType(tree, 'ApplicationReviewHeader')[0].props.reviewStep, 'creditApproval');
+  // Full width to the page margins (the Application List pattern): the form sits beside the Sections nav.
+  assert.equal(tree.props.maxWidth, false);
+  assert.deepEqual(plain(tree.props.sx.px), { xs: 2, md: 5 });
   const stack = byType(tree, 'Stack')[0];
   const order = stack.props.children.filter(Boolean).map((child) => (typeof child.type === 'string' ? child.type : 'other'));
   assert.deepEqual(plain(order), ['ApplicationDetailsCard', 'Stack']);

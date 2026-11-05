@@ -21,7 +21,8 @@ section.
   always the top row; like the other later steps there are no sample rows.
 - **Page:** `paths.admin.creditApproval(id)` →
   `/admin/applications/[id]/credit-approval` (`CreditApprovalView`,
-  `Container lg`, `ApplicationReviewHeader` with `reviewStep="creditApproval"`).
+  full width to the page margins — `Container maxWidth={false}` with
+  `px: { xs: 2, md: 5 }`, the Application List pattern — `ApplicationReviewHeader` with `reviewStep="creditApproval"`).
 
 ## Page layout
 

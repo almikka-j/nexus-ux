@@ -101,7 +101,7 @@ export function CreditApprovalView() {
   }
 
   return (
-    <Container maxWidth="lg" sx={adminPageSx}>
+    <Container maxWidth={false} sx={{ ...adminPageSx, px: { xs: 2, md: 5 } }}>
       <ApplicationReviewHeader
         step={status === 'not-submitted' ? 'Credit Approval' : CREDIT_APPROVAL_STATUS_COPY[status].label}
         reviewStep="creditApproval"
