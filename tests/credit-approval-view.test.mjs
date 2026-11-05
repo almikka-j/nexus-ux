@@ -9,7 +9,7 @@ const plain = (value) => JSON.parse(JSON.stringify(value));
 
 const BLANK_DRAFT = {
   dosri: '', loanCycle: '', racCompliance: '', productPolicyCompliance: '', regulatoryCompliance: '',
-  riskClassification: '', legalDocuments: [],
+  riskClassification: '', legalDocuments: [], facilityEdits: {},
   otherPreReleaseConditions: '', aoJustification: '', approvalAuthority: '', decision: '', decisionRemarks: '',
   decidedAt: null, decidedBy: null, submittedAt: null, submittedSnapshot: null,
 };
@@ -97,7 +97,10 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true, op
       creditApprovalStatus: statusOf,
       isCreditApprovalLocked: (value) => !['not-submitted', 'returned', 'declined'].includes(statusOf(value)),
     },
-    './credit-approval-report': { buildCreditApprovalReport: () => REPORT },
+    './credit-approval-report': {
+      buildCreditApprovalReport: () => REPORT,
+      withFacilityEdits: (report, edits) => ({ ...report, facilitySummary: report.facilitySummary.map(([label, value]) => [label, label in (edits ?? {}) ? edits[label] || '—' : value]) }),
+    },
     './sample-credit-approval': { withSampleValues: (on, live) => (on ? { ...live, source: { ...live.source, accountName: 'Sample Name' } } : live) },
     './credit-approval-source': { collectCreditApprovalSource: () => SOURCE },
     './credit-approval-report-content': {
@@ -254,7 +257,11 @@ test('the open report has fill-in fields in place that save as you type', () => 
   const inputs = byType(tree, 'TextInput').map((input) => input.props.label);
   const cycle = byType(tree, 'SelectInput')[0];
   assert.deepEqual([cycle.props.label, plain(cycle.props.options.map((o) => o.label))], ['Loan Cycle', ['New', 'Renewal', 'Restructured']]);
-  assert.deepEqual(plain(inputs), ['Other Pre-Release Conditions', 'Account Officer Justification']);
+  assert.deepEqual(plain(inputs), ['Loan Purpose', 'Mode of Payments', 'Other Pre-Release Conditions', 'Account Officer Justification']);
+  // Credit Facility Summary: every particular is a field, auto-filled ('—' → empty).
+  const facility = (label) => byType(tree, 'TextInput').find((input) => input.props.label === label);
+  assert.deepEqual([facility('Loan Purpose').props.value, facility('Mode of Payments').props.value], ['', 'Post Dated Check']);
+  assert.equal(byType(tree, 'FieldColumnTable').some((t) => t.props.columns[1] === 'NEXUS Assessment'), false);
   // Legal Documents: label and checklist on one row.
   assert.equal(byType(tree, 'AdminFieldRow').find((row) => row.props.label === 'Legal Documents') !== undefined, true);
   // Choices outside the IV table are Call Report-style choice rows.
@@ -268,19 +275,16 @@ test('the open report has fill-in fields in place that save as you type', () => 
   checklist.props.onChange(['promissory-note']);
   cycle.props.onChange('renewal');
   byType(tree, 'AdminChoiceRow').find((row) => row.props.label === 'DOSRI').props.onChange('no');
-  assert.deepEqual(plain(changes), [{ legalDocuments: ['promissory-note'] }, { loanCycle: 'renewal' }, { dosri: 'no' }]);
+  facility('Loan Purpose').props.onChange('Working capital');
+  assert.deepEqual(plain(changes), [{ legalDocuments: ['promissory-note'] }, { loanCycle: 'renewal' }, { dosri: 'no' }, { facilityEdits: { 'Loan Purpose': 'Working capital' } }]);
   const pairs = Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs.filter(([, v]) => typeof v === 'string')));
-  // Section I in the sheet's columns.
-  const summary = byType(tree, 'FieldColumnTable').find((t) => t.props.columns[1] === 'NEXUS Assessment');
-  assert.deepEqual(plain(summary.props.columns), ['Particulars', 'NEXUS Assessment']);
-  assert.deepEqual(plain(summary.props.rows.at(-1)), ['Mode of Payments', 'Post Dated Check']);
   // Header: label–value pairs, two per row (no column table).
   assert.equal(byType(tree, 'FieldColumnTable').some((t) => t.props.columns[0] === 'Application No.'), false);
   const headRows = byType(tree, 'FieldTableRow').slice(0, 6).map((row) => row.props.pairs.map(([label]) => label));
   assert.deepEqual(plain(headRows), [
-    ['Application No.', 'Date'], ['Loan Product', 'Sub-Loan Facility'], ['Facility Type', 'Loan Cycle'],
+    ['Application No.', 'Date'], ['Facility', 'Sub-Loan Facility'],
     ['Account Name / Business Name', 'Contact No.'], ['Address / Business Address', 'Nature of Work / Industry'],
-    ['DOSRI', 'Politically Exposed Person (PEP)'],
+    ['Loan Cycle', 'DOSRI'], ['Politically Exposed Person (PEP)'],
   ]);
   // The committee record is on the report only.
   assert.equal(byType(tree, 'FieldColumnTable').some((t) => t.props.columns[0] === 'Committee'), false);
@@ -288,13 +292,16 @@ test('the open report has fill-in fields in place that save as you type', () => 
 
 test('a decided report reads every entered value back, with no fields', () => {
   const { exports } = load('credit-approval-report-content.tsx');
-  const draft = { ...BLANK_DRAFT, legalDocuments: ['promissory-note', 'real-estate-mortgage'], loanCycle: 'renewal', dosri: 'no', racCompliance: 'deviation', approvalAuthority: 'crecom', decision: 'approved', submittedAt: 's' };
+  const draft = { ...BLANK_DRAFT, facilityEdits: { 'Loan Purpose': 'Working capital' }, legalDocuments: ['promissory-note', 'real-estate-mortgage'], loanCycle: 'renewal', dosri: 'no', racCompliance: 'deviation', approvalAuthority: 'crecom', decision: 'approved', submittedAt: 's' };
   const tree = exports.CreditApprovalReportContent({
     source: SOURCE, report: REPORT, draft, applicantId: 'maria', assignedOfficer: null, editable: false, onChange: () => {},
   });
   assert.equal(byType(tree, 'TextInput').length + byType(tree, 'SelectInput').length + byType(tree, 'AdminChoiceRow').length, 0);
   const pairs = Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs.filter(([, v]) => typeof v === 'string')));
   assert.equal(pairs['Loan Cycle'], 'Renewal');
+  // Section I reads back in the sheet's columns, with the officer's edits.
+  const summary = byType(tree, 'FieldColumnTable').find((t) => t.props.columns[1] === 'NEXUS Assessment');
+  assert.deepEqual(plain(summary.props.rows), [['Loan Purpose', 'Working capital'], ['Mode of Payments', 'Post Dated Check']]);
   assert.equal(pairs['Legal Documents'], 'Promissory Note, Real Estate Mortgage');
   assert.equal(pairs['Credit Conditions'], 'REM on Lot 12');
   // No Legal Documents checklist (the read-only Decision checkboxes live in the VII table's rows).

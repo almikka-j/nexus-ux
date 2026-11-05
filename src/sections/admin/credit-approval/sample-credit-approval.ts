@@ -43,7 +43,9 @@ const SAMPLE_SOURCE = {
 
 const SAMPLE_FACILITY: Record<string, string> = {
   'Loan Purpose': 'Additional Working Capital',
-  'Loan Type': 'Business',
+  'Loan Facility': 'Clean Loan',
+  'Interest Type': 'Diminishing Balance',
+  'Agent Commission': '₱5,000.00',
   'Final Recommended Amount': '₱500,000.00',
   'Interest Rate': '18% p.a.',
   'Loan Term': '24 months',

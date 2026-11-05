@@ -59,6 +59,8 @@ test('blank draft and hydration of old storage', () => {
   // Legal Documents used to be free text; the checklist starts empty.
   assert.deepEqual(plain(state.hydrateCreditApproval({ legalDocuments: 'Promissory Note' })).legalDocuments, []);
   assert.equal('creditConditions' in blank, false);
+  assert.deepEqual(blank.facilityEdits, {});
+  assert.deepEqual(plain(state.hydrateCreditApproval({ facilityEdits: 'x' })).facilityEdits, {});
   for (const key of ['creditStrengths', 'policyDeviationReference', 'classificationBasis', 'complianceNotes']) {
     assert.equal(key in blank, false, key);
   }
@@ -104,9 +106,9 @@ test('sample data fills the officer inputs but never submits or decides', () => 
 test('report builder shows — for every missing upstream value without throwing', () => {
   const built = plain(report.buildCreditApprovalReport(blankSource()));
   assert.deepEqual(built.facilitySummary.map(([label]) => label), [
-    'Loan Purpose', 'Loan Type', 'Final Recommended Amount', 'Interest Rate', 'Loan Term', 'Mode of Payments',
+    'Loan Purpose', 'Loan Facility', 'Final Recommended Amount', 'Interest Rate', 'Interest Type', 'Loan Term', 'Mode of Payments', 'Agent Commission',
   ]);
-  assert.deepEqual(built.facilitySummary.map(([, value]) => value), ['—', '—', '—', '—', '—', 'Post Dated Check']);
+  assert.deepEqual(built.facilitySummary.map(([, value]) => value), ['—', '—', '—', '—', '—', '—', 'Post Dated Check', '—']);
   assert.deepEqual(built.assessment.map((row) => row.source), [
     '1. Initial Checking', '2. Call Report Validation', '3. Credit Investigation', '4. Appraisal Reports', '5. Financial Evaluation', '6. Credit Scoring',
   ]);
@@ -138,9 +140,12 @@ test('report builder prefers the scorecard, then the call report, then the appli
     },
   };
   const built = plain(report.buildCreditApprovalReport(source));
-  assert.deepEqual(built.facilitySummary.map(([, value]) => value).slice(0, 5), [
-    'Additional Working Capital', 'Business', '₱450,000.00', '18% p.a.', '24 months',
+  assert.deepEqual(built.facilitySummary.map(([, value]) => value).slice(0, 6), [
+    'Additional Working Capital', 'Business', '₱450,000.00', '18% p.a.', '—', '24 months',
   ]);
+  // Loan Facility prefers the Call Report facility; Interest Type is its computation type.
+  const facility = plain(report.buildCreditApprovalReport({ ...source, facilityType: 'Clean Loan', interestType: 'Diminishing Balance' }));
+  assert.deepEqual([facility.facilitySummary[1][1], facility.facilitySummary[4][1]], ['Clean Loan', 'Diminishing Balance']);
   assert.deepEqual(built.indicators.map((row) => row.result), ['1.46x', '₱1,200,000.00', '₱600,000.00 · LTV 50.00%', 'On time', 'Moderate']);
   assert.deepEqual(built.recommendation, { loanAmount: '₱450,000.00', interestRate: '18% p.a.', term: '24 months' });
   assert.equal(built.risks, 'Capacity, Collateral');
@@ -183,6 +188,7 @@ test('sample data marks the draft so every blank auto value shows a sample, real
   ];
   assert.ok(values.every((value) => value && value !== '—'), JSON.stringify(values));
   assert.ok(shown.report.assessment.every((row) => row.status === 'complete'));
+  assert.ok(['Loan Facility', 'Interest Type', 'Agent Commission'].every((label) => Object.fromEntries(shown.report.facilitySummary)[label] !== '—'));
   assert.equal(
     shown.report.risks,
     'Capacity — seasonal dips in monthly sales; Collateral — a single property secures the whole exposure'
@@ -195,4 +201,13 @@ test('sample data marks the draft so every blank auto value shows a sample, real
   const real = { ...blank, source: { ...blank.source, accountName: 'Maria Santos' } };
   assert.equal(sample.withSampleValues(true, real).source.accountName, 'Maria Santos');
   assert.equal(sample.withSampleValues(false, blank), blank);
+});
+
+test('withFacilityEdits: the officer edits to the Credit Facility Summary replace the auto values, and IV follows', () => {
+  const built = report.buildCreditApprovalReport({ ...blankSource(), proposedAmount: 450000, loanTermMonths: 24 });
+  assert.equal(report.withFacilityEdits(built, {}), built);
+  const edited = plain(report.withFacilityEdits(built, { 'Final Recommended Amount': '₱400,000.00', 'Agent Commission': '₱5,000.00', 'Loan Term': '' }));
+  const values = Object.fromEntries(edited.facilitySummary);
+  assert.deepEqual([values['Final Recommended Amount'], values['Agent Commission'], values['Loan Term']], ['₱400,000.00', '₱5,000.00', '—']);
+  assert.deepEqual(edited.recommendation, { loanAmount: '₱400,000.00', interestRate: '—', term: '—' });
 });

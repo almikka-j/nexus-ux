@@ -11,6 +11,7 @@ import {
   LOAN_FACILITY_OPTIONS,
   REPAYMENT_SOURCE_TYPE_OPTIONS,
   PAYMENT_HISTORY_DESCRIPTOR_OPTIONS,
+  PROPOSAL_COMPUTATION_TYPE_OPTIONS,
 } from '../call-report/call-report-types';
 
 import type { CreditApprovalSource, CreditApprovalStepStatus } from './credit-approval-types';
@@ -87,6 +88,7 @@ export function collectCreditApprovalSource(
     interestRate: callReport.proposalInterestRate
       ? `${callReport.proposalInterestRate}%${callReport.proposalInterestRateBasis ? ` ${callReport.proposalInterestRateBasis}` : ''}`
       : '',
+    interestType: labelOf(PROPOSAL_COMPUTATION_TYPE_OPTIONS, callReport.proposalComputationType),
     loanTermMonths: amount(callReport.proposedLoanTermMonths) ?? amount(info?.loanTermMonths),
     steps: {
       initialChecking: {

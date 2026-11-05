@@ -12,6 +12,7 @@ function collect(review) {
     '../financial-summary-calcs': { computeDscr: () => ({ asOf: { pct100: null } }) },
     '../call-report/call-report-types': {
       RISK_DRIVER_OPTIONS: [], LOAN_PURPOSE_OPTIONS: [], YES_NO_VERIFY_OPTIONS: [], REPAYMENT_SOURCE_TYPE_OPTIONS: [],
+      PROPOSAL_COMPUTATION_TYPE_OPTIONS: opts(['diminishing-balance', 'Diminishing Balance']),
       PAYMENT_HISTORY_DESCRIPTOR_OPTIONS: [], LOAN_FACILITY_OPTIONS: opts(['clean-loan', 'Clean Loan']),
     },
   };
@@ -27,7 +28,7 @@ function collect(review) {
 function review(overrides = {}) {
   return {
     callReport: {
-      loanFacilityChangedTo: '', proposedFacilityProduct: 'clean-loan', amlIsPep: '', loanPurposeChangedTo: '',
+      loanFacilityChangedTo: '', proposedFacilityProduct: 'clean-loan', proposalComputationType: 'diminishing-balance', amlIsPep: '', loanPurposeChangedTo: '',
       primaryRepaymentSourceChangedTo: '', proposedLoanAmount: '', proposalInterestRate: '', proposalInterestRateBasis: '',
       proposedLoanTermMonths: '', callReportApprovalStatus: 'not-submitted', amlPaymentHistory: '', primaryRiskDrivers: [], reasonKeyCondition: '',
     },
@@ -43,6 +44,7 @@ function review(overrides = {}) {
 
 test('facility type shows the option label, not its code', () => {
   assert.equal(collect(review()).facilityType, 'Clean Loan');
+  assert.equal(collect(review()).interestType, 'Diminishing Balance');
 });
 
 test('a declined scorecard does not feed the report and its step reads Declined', () => {

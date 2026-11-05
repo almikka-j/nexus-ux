@@ -24,6 +24,7 @@ import {
   AdminNumberedSectionHeader,
 } from 'src/components/admin-ui';
 
+import { withFacilityEdits } from './credit-approval-report';
 import { TextInput, SelectInput } from './credit-approval-fields';
 import {
   RISK_OPTIONS,
@@ -138,26 +139,24 @@ export function CreditApprovalReportContent({
   anchors?: boolean;
   onChange: (data: Partial<CreditApprovalDraft>) => void;
 }) {
+  // The report as shown: the officer's Credit Facility Summary edits applied.
+  const shown = withFacilityEdits(report, draft.facilityEdits);
+
   return (
     <Stack spacing={2.5}>
       <Stack spacing={1.25} id={anchors ? anchorId('header') : undefined} sx={{ scrollMarginTop: 96 }}>
         <FieldTable>
           <FieldTableRow pairs={[['Application No.', source.applicationNo], ['Date', text(source.date)]]} />
-          <FieldTableRow pairs={[['Loan Product', text(source.loanProduct)], ['Sub-Loan Facility', text(source.subLoanFacility)]]} />
-          <FieldTableRow
-            pairs={[
-              ['Facility Type', text(source.facilityType)],
-              ['Loan Cycle', optionLabel(LOAN_CYCLE_OPTIONS, draft.loanCycle)],
-            ]}
-          />
+          <FieldTableRow pairs={[['Facility', text(source.loanProduct)], ['Sub-Loan Facility', text(source.subLoanFacility)]]} />
           <FieldTableRow pairs={[['Account Name / Business Name', text(source.accountName)], ['Contact No.', text(source.contactNo)]]} />
           <FieldTableRow pairs={[['Address / Business Address', text(source.address)], ['Nature of Work / Industry', text(source.natureOfWork)]]} />
           <FieldTableRow
             pairs={[
+              ['Loan Cycle', optionLabel(LOAN_CYCLE_OPTIONS, draft.loanCycle)],
               ['DOSRI', optionLabel(DOSRI_OPTIONS, draft.dosri)],
-              ['Politically Exposed Person (PEP)', text(source.pep)],
             ]}
           />
+          <FieldTableRow pairs={[['Politically Exposed Person (PEP)', text(source.pep)]]} />
         </FieldTable>
         {editable && (
           <Box>
@@ -174,11 +173,25 @@ export function CreditApprovalReportContent({
       </Stack>
 
       <Section anchors={anchors} index="I" title="Credit Facility Summary">
-        <FieldColumnTable
-          columns={['Particulars', 'NEXUS Assessment']}
-          template="minmax(0, 1fr) minmax(0, 1.5fr)"
-          rows={report.facilitySummary.map(([label, value]) => [label, value])}
-        />
+        {editable ? (
+          // Every particular is a field, auto-filled; the officer's edits are kept by label.
+          <Box>
+            {report.facilitySummary.map(([label, auto]) => (
+              <TextInput
+                key={label}
+                label={label}
+                value={label in draft.facilityEdits ? draft.facilityEdits[label] : auto === '—' ? '' : auto}
+                onChange={(value) => onChange({ facilityEdits: { ...draft.facilityEdits, [label]: value } })}
+              />
+            ))}
+          </Box>
+        ) : (
+          <FieldColumnTable
+            columns={['Particulars', 'NEXUS Assessment']}
+            template="minmax(0, 1fr) minmax(0, 1.5fr)"
+            rows={shown.facilitySummary.map(([label, value]) => [label, value])}
+          />
+        )}
       </Section>
 
       <Section anchors={anchors} index="II" title="Consolidated Credit Assessment">
@@ -227,9 +240,9 @@ export function CreditApprovalReportContent({
         <FieldTable>
           <FieldTableRow
             pairs={[
-              ['Loan Amount', report.recommendation.loanAmount],
-              ['Interest Rate', report.recommendation.interestRate],
-              ['Term', report.recommendation.term],
+              ['Loan Amount', shown.recommendation.loanAmount],
+              ['Interest Rate', shown.recommendation.interestRate],
+              ['Term', shown.recommendation.term],
             ]}
           />
           <FieldTableRow pairs={[['Credit Strengths', text(report.creditStrengths ?? '')]]} />

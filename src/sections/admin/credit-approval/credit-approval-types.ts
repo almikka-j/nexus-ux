@@ -28,6 +28,8 @@ export type CreditApprovalDraft = {
   regulatoryCompliance: ComplianceStatus;
   riskClassification: RiskClassification;
   legalDocuments: LegalDocument[];
+  // The officer's edits to the auto-filled Credit Facility Summary, by label.
+  facilityEdits: Record<string, string>;
   otherPreReleaseConditions: string;
   aoJustification: string;
   approvalAuthority: ApprovalAuthority;
@@ -75,6 +77,7 @@ export type CreditApprovalSource = {
   requestedAmount: number | null;
   proposedAmount: number | null;
   interestRate: string;
+  interestType: string;
   loanTermMonths: number | null;
   steps: Record<CreditApprovalStepKey, { status: CreditApprovalStepStatus; summary: string }>;
   dscr: number | null;

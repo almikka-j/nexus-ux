@@ -38,6 +38,7 @@ import { getAppraisalNumber } from 'src/utils/get-appraisal-number';
 import { useReportApprovalSamples } from './report-approval-samples';
 import { FINANCIAL_REPORT_PARTS } from './financial-report-approvals';
 import { creditApprovalStatus } from './credit-approval/credit-approval-state';
+import { withFacilityEdits } from './credit-approval/credit-approval-report';
 import { CREDIT_APPROVAL_STATUS_COPY } from './credit-approval/credit-approval-options';
 
 import type { CallReportApprovalStatus, HeadApprovalStatus } from 'src/auth/admin-context';
@@ -107,7 +108,9 @@ export function ReportApprovalsView() {
   const creditApproval = review.creditApproval;
   const creditApprovalRowStatusCopy = CREDIT_APPROVAL_STATUS_COPY[creditApprovalStatus(creditApproval)];
   const creditApprovalDetails = creditApproval.submittedSnapshot
-    ? `${creditApproval.submittedSnapshot.report.recommendation.loanAmount} · ${creditApproval.submittedSnapshot.report.recommendation.term}`
+    ? (({ loanAmount, term }) => `${loanAmount} · ${term}`)(
+        withFacilityEdits(creditApproval.submittedSnapshot.report, creditApproval.facilityEdits).recommendation
+      )
     : '—';
   const creditScoringDetails = submittedSnapshot
     ? `Score ${submittedSnapshot.computed.totalScore.toFixed(2)} · ${submittedSnapshot.computed.finalAssessment.finalClassification.selected}`

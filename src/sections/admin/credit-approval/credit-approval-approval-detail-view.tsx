@@ -26,6 +26,7 @@ import {
   ADMIN_CARD_STACK_SPACING,
 } from 'src/components/admin-ui';
 
+import { withFacilityEdits } from './credit-approval-report';
 import { creditApprovalStatus } from './credit-approval-state';
 import { CreditApprovalReportContent } from './credit-approval-report-content';
 import {
@@ -122,7 +123,7 @@ export function CreditApprovalApprovalDetailView() {
           subtitle={`App No. ${snapshot.source.applicationNo} · ${signUpData.email}`}
           status={statusCopy}
           chips={[
-            { label: 'Loan Amount', value: snapshot.report.recommendation.loanAmount },
+            { label: 'Loan Amount', value: withFacilityEdits(snapshot.report, draft.facilityEdits).recommendation.loanAmount },
             { label: 'Risk Classification', value: optionLabel(RISK_OPTIONS, draft.riskClassification) },
             { label: 'Approval Authority', value: optionLabel(AUTHORITY_OPTIONS, draft.approvalAuthority) },
             { label: 'Requested By', value: application.assignedOfficer ?? '—' },

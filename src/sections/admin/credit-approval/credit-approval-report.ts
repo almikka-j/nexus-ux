@@ -46,11 +46,14 @@ export function buildCreditApprovalReport(source: CreditApprovalSource): CreditA
   return {
     facilitySummary: [
       ['Loan Purpose', text(source.loanPurpose)],
-      ['Loan Type', text(source.loanType)],
+      ['Loan Facility', text(source.facilityType || source.loanType)],
       ['Final Recommended Amount', loanAmount],
       ['Interest Rate', interestRate],
+      ['Interest Type', text(source.interestType)],
       ['Loan Term', term],
       ['Mode of Payments', 'Post Dated Check'],
+      // No source yet — entered by the officer.
+      ['Agent Commission', EMPTY],
     ],
     assessment: ASSESSMENT_ROWS.map((row) => ({
       ...row,
@@ -126,5 +129,22 @@ export function buildCreditApprovalReport(source: CreditApprovalSource): CreditA
         .filter(Boolean)
         .join(' · ')
     ),
+  };
+}
+
+// The officer's edits to the auto-filled Credit Facility Summary replace
+// the auto values (a cleared field reads "—"); the Credit Recommendation in
+// IV follows the edited amount, rate and term.
+export function withFacilityEdits(report: CreditApprovalReport, edits: Record<string, string> | undefined) {
+  if (!edits || !Object.keys(edits).length) return report;
+  const value = (label: string, auto: string) => (label in edits ? text(edits[label]) : auto);
+  return {
+    ...report,
+    facilitySummary: report.facilitySummary.map(([label, auto]) => [label, value(label, auto)] as [string, string]),
+    recommendation: {
+      loanAmount: value('Final Recommended Amount', report.recommendation.loanAmount),
+      interestRate: value('Interest Rate', report.recommendation.interestRate),
+      term: value('Loan Term', report.recommendation.term),
+    },
   };
 }

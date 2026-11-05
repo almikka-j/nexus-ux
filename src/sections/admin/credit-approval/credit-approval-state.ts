@@ -14,6 +14,7 @@ export function createInitialCreditApproval(): CreditApprovalDraft {
     regulatoryCompliance: '',
     riskClassification: '',
     legalDocuments: [],
+    facilityEdits: {},
     otherPreReleaseConditions: '',
     aoJustification: '',
     approvalAuthority: '',
@@ -41,6 +42,10 @@ export function hydrateCreditApproval(value: Partial<CreditApprovalDraft> | null
     // dropdown's / checklist's values carry over.
     loanCycle: LOAN_CYCLES.includes(draft.loanCycle) ? draft.loanCycle : '',
     legalDocuments: Array.isArray(draft.legalDocuments) ? draft.legalDocuments : [],
+    facilityEdits:
+      draft.facilityEdits && typeof draft.facilityEdits === 'object' && !Array.isArray(draft.facilityEdits)
+        ? draft.facilityEdits
+        : {},
   };
 }
 
