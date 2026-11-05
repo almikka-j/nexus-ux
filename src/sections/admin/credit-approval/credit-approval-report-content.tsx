@@ -174,13 +174,6 @@ export function CreditApprovalReportContent({
           <Stack spacing={1}>
             <Box sx={{ display: 'grid', gap: 2, pt: 1, gridTemplateColumns: FIELD_GRID }}>
               <FacilityField
-                label="Facility"
-                kind="select"
-                options={LOAN_PRODUCT_OPTIONS}
-                value={facility}
-                onChange={(value) => onChange({ facilityEdits: { ...draft.facilityEdits, Facility: value } })}
-              />
-              <FacilityField
                 label="Loan Cycle"
                 kind="select"
                 options={LOAN_CYCLE_OPTIONS.map((option) => option.label)}
@@ -201,6 +194,14 @@ export function CreditApprovalReportContent({
         {editable ? (
           // Every particular is a field, auto-filled; the officer's edits are kept by label.
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: FIELD_GRID }}>
+            {/* Facility: the sheet's loan products; shows in the header too. */}
+            <FacilityField
+              label="Facility"
+              kind="select"
+              options={LOAN_PRODUCT_OPTIONS}
+              value={facility}
+              onChange={(value) => onChange({ facilityEdits: { ...draft.facilityEdits, Facility: value } })}
+            />
             {report.facilitySummary.map(([label, auto]) => {
               const field = FACILITY_FIELDS[label] ?? { kind: 'text' as const };
               // Numbers prefill from the auto value ("24 months" → 24); text and selects as shown.

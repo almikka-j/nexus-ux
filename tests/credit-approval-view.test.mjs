@@ -263,10 +263,12 @@ test('the open report has fill-in fields in place that save as you type', () => 
     'Other Terms & Conditions', 'Account Officer Recommendation', 'Final Credit Approval Facility',
   ]);
   const inputs = byType(tree, 'TextInput').map((input) => input.props.label);
-  // Header fields: Facility (the loan products) and Loan Cycle as the normal dropdowns.
+  // Facility (the loan products) is the first Credit Facility Summary field; Loan Cycle stays under the header.
   const header = (label) => byType(tree, 'FacilityField').find((input) => input.props.label === label);
   const product = header('Facility');
   assert.deepEqual([product.props.kind, product.props.value, plain(product.props.options)], ['select', 'Personal Loan', ['SME Loan', 'Housing Loan', 'Group Salary Loan (GSL)', 'Finance Lease']]);
+  const summaryGrid = byType(tree, 'Box').filter((box) => box.props.sx?.display === 'grid').find((box) => byType(box, 'FacilityField').some((f) => f.props.label === 'Loan Purpose'));
+  assert.equal(byType(summaryGrid, 'FacilityField')[0].props.label, 'Facility');
   const cycle = header('Loan Cycle');
   assert.deepEqual([cycle.props.kind, cycle.props.value, plain(cycle.props.options)], ['select', '', ['New', 'Renewal', 'Restructured']]);
   assert.equal(byType(tree, 'SelectInput').length, 0);
