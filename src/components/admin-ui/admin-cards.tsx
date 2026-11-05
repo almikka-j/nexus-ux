@@ -4,11 +4,9 @@ import type { ReactNode } from 'react';
 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
-import Radio from '@mui/material/Radio';
 import Button from '@mui/material/Button';
-import RadioGroup from '@mui/material/RadioGroup';
 import Typography from '@mui/material/Typography';
-import FormControlLabel from '@mui/material/FormControlLabel';
+import ButtonGroup from '@mui/material/ButtonGroup';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 
@@ -477,8 +475,8 @@ export function AdminNumberedSectionHeader({ index, title }: { index?: string; t
   );
 }
 
-/** A labelled single choice as a form row — label left, radios right, divider below (G22). */
-export function AdminRadioRow<T extends string>({
+/** A labelled single choice as one form row — label left, tab buttons right, divider below (G22). */
+export function AdminChoiceRow<T extends string>({
   label,
   value,
   options,
@@ -493,21 +491,22 @@ export function AdminRadioRow<T extends string>({
     <Box sx={{ py: 1.5, borderBottom: '1px solid #EEF0F5' }}>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ xs: 'flex-start', sm: 'center' }}>
         <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A', flex: 1, minWidth: 0 }}>{label}</Typography>
-        <RadioGroup
-          row
-          value={value}
-          onChange={(event) => onChange(event.target.value as T)}
-          sx={{ flexShrink: 0, flexWrap: 'wrap', justifyContent: { xs: 'flex-start', sm: 'flex-end' } }}
-        >
+        <ButtonGroup size="small" sx={{ flexShrink: 0, maxWidth: '100%', overflowX: 'auto' }}>
           {options.map((option) => (
-            <FormControlLabel
+            <Button
               key={option.value}
-              value={option.value}
-              control={<Radio size="small" />}
-              label={<Typography sx={{ fontSize: 13 }}>{option.label}</Typography>}
-            />
+              onClick={() => onChange(option.value)}
+              variant={value === option.value ? 'contained' : 'outlined'}
+              sx={
+                value === option.value
+                  ? { bgcolor: '#1C2A6E', borderColor: '#1C2A6E', whiteSpace: 'nowrap', '&:hover': { bgcolor: '#14205A' } }
+                  : { color: '#5A6273', borderColor: '#D2D6E0', whiteSpace: 'nowrap' }
+              }
+            >
+              {option.label}
+            </Button>
           ))}
-        </RadioGroup>
+        </ButtonGroup>
       </Stack>
     </Box>
   );

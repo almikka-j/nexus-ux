@@ -13,17 +13,18 @@ import {
   FieldTable,
   StatusBadge,
   AdminSignOff,
-  AdminRadioRow,
+  AdminChoiceRow,
   FieldTableRow,
   adminTypographySx,
   AdminFormGroupLabel,
   AdminNumberedSectionHeader,
 } from 'src/components/admin-ui';
 
-import { TextInput, twoColumnSx } from './credit-approval-fields';
+import { TextInput, SelectInput, twoColumnSx } from './credit-approval-fields';
 import {
   RISK_OPTIONS,
   DOSRI_OPTIONS,
+  LOAN_CYCLE_OPTIONS,
   optionLabel,
   AUTHORITY_OPTIONS,
   DECISION_OPTIONS,
@@ -104,15 +105,21 @@ export function CreditApprovalReportContent({
           <FieldTableRow pairs={[['Account Name / Business Name', text(source.accountName)], ['Contact No.', text(source.contactNo)]]} />
           <FieldTableRow pairs={[['Address / Business Address', text(source.address)], ['Nature of Work / Industry', text(source.natureOfWork)]]} />
           {!editable && (
-            <FieldTableRow pairs={[['DOSRI', optionLabel(DOSRI_OPTIONS, draft.dosri)], ['Loan Cycle', text(draft.loanCycle)]]} />
+            <FieldTableRow pairs={[['DOSRI', optionLabel(DOSRI_OPTIONS, draft.dosri)], ['Loan Cycle', optionLabel(LOAN_CYCLE_OPTIONS, draft.loanCycle)]]} />
           )}
         </FieldTable>
         {editable && (
           <Stack spacing={2}>
             <Box>
-              <AdminRadioRow label="DOSRI" value={draft.dosri} options={DOSRI_OPTIONS} onChange={(dosri) => onChange({ dosri })} />
+              <AdminChoiceRow label="DOSRI" value={draft.dosri} options={DOSRI_OPTIONS} onChange={(dosri) => onChange({ dosri })} />
             </Box>
-            <TextInput label="Loan Cycle" value={draft.loanCycle} placeholder="e.g. 1" onChange={(loanCycle) => onChange({ loanCycle })} />
+            <SelectInput
+              label="Loan Cycle"
+              value={draft.loanCycle}
+              options={LOAN_CYCLE_OPTIONS}
+              placeholder="Select the loan cycle"
+              onChange={(loanCycle) => onChange({ loanCycle })}
+            />
           </Stack>
         )}
       </Stack>
@@ -211,19 +218,19 @@ export function CreditApprovalReportContent({
             <Stack spacing={0.5}>
               <AdminFormGroupLabel title="Policy Compliance" />
               <Box>
-                <AdminRadioRow
+                <AdminChoiceRow
                   label="Risk Acceptance Criteria (RAC)"
                   value={draft.racCompliance}
                   options={COMPLIANCE_OPTIONS}
                   onChange={(racCompliance) => onChange({ racCompliance })}
                 />
-                <AdminRadioRow
+                <AdminChoiceRow
                   label="Product and Credit Policy"
                   value={draft.productPolicyCompliance}
                   options={COMPLIANCE_OPTIONS}
                   onChange={(productPolicyCompliance) => onChange({ productPolicyCompliance })}
                 />
-                <AdminRadioRow
+                <AdminChoiceRow
                   label="Regulatory / AML-KYC"
                   value={draft.regulatoryCompliance}
                   options={COMPLIANCE_OPTIONS}
@@ -240,7 +247,7 @@ export function CreditApprovalReportContent({
             <Stack spacing={0.5}>
               <AdminFormGroupLabel title="Risk Classification" />
               <Box>
-                <AdminRadioRow
+                <AdminChoiceRow
                   label="Risk Classification"
                   value={draft.riskClassification}
                   options={RISK_OPTIONS}
@@ -313,7 +320,7 @@ export function CreditApprovalReportContent({
       <Section index="VII" title="Final Credit Approval Facility">
         {editable ? (
           <Box>
-            <AdminRadioRow
+            <AdminChoiceRow
               label="Required Approval Authority"
               value={draft.approvalAuthority}
               options={AUTHORITY_OPTIONS}

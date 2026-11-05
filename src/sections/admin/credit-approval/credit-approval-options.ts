@@ -1,6 +1,7 @@
 import type { SemanticTone } from 'src/components/admin-ui';
 
 import type {
+  LoanCycle,
   ComplianceStatus,
   CreditApprovalStatus,
   ApprovalAuthority,
@@ -14,6 +15,12 @@ import type {
 export const DOSRI_OPTIONS: { value: CreditApprovalDraft['dosri']; label: string }[] = [
   { value: 'yes', label: 'Yes' },
   { value: 'no', label: 'No' },
+];
+
+export const LOAN_CYCLE_OPTIONS: { value: LoanCycle; label: string }[] = [
+  { value: 'new', label: 'New' },
+  { value: 'renewal', label: 'Renewal' },
+  { value: 'restructured', label: 'Restructured' },
 ];
 
 export const COMPLIANCE_OPTIONS: { value: ComplianceStatus; label: string }[] = [

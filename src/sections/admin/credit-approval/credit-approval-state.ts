@@ -30,8 +30,12 @@ export function createInitialCreditApproval(): CreditApprovalDraft {
   };
 }
 
+const LOAN_CYCLES = ['new', 'renewal', 'restructured'];
+
 export function hydrateCreditApproval(value: Partial<CreditApprovalDraft> | null | undefined): CreditApprovalDraft {
-  return { ...createInitialCreditApproval(), ...(value ?? {}) };
+  const draft = { ...createInitialCreditApproval(), ...(value ?? {}) };
+  // Loan Cycle used to be free text ("1", "2"); only the dropdown's values carry over.
+  return LOAN_CYCLES.includes(draft.loanCycle) ? draft : { ...draft, loanCycle: '' };
 }
 
 export function creditApprovalStatus(draft: CreditApprovalDraft): CreditApprovalStatus {

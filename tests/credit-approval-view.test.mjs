@@ -32,6 +32,7 @@ const OPTIONS = {
   COMPLIANCE_OPTIONS: [{ value: 'compliant', label: 'Compliant' }, { value: 'deviation', label: 'Deviation' }],
   RISK_OPTIONS: [{ value: 'standard', label: 'Standard Risk' }],
   AUTHORITY_OPTIONS: [{ value: 'smt', label: 'SMT Approval' }, { value: 'crecom', label: 'CRECOM Approval' }, { value: 'execom', label: 'EXECOM Approval' }],
+  LOAN_CYCLE_OPTIONS: [{ value: 'new', label: 'New' }, { value: 'renewal', label: 'Renewal' }, { value: 'restructured', label: 'Restructured' }],
   DECISION_OPTIONS: [{ value: 'approved', label: 'Approved' }, { value: 'returned', label: 'Returned / Deferred' }, { value: 'declined', label: 'Declined' }],
   optionLabel: (options, value) => options.find((option) => option.value === value)?.label ?? '—',
   CREDIT_APPROVAL_STATUS_COPY: {
@@ -70,7 +71,7 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true } =
     'src/components/iconify': { Iconify: 'Iconify' },
     'src/components/admin-ui': {
       FieldTable: 'FieldTable', StatusBadge: 'StatusBadge', AdminSignOff: 'AdminSignOff', FieldTableRow: 'FieldTableRow',
-      AdminDecisionCard: 'AdminDecisionCard', AdminSegmentedControl: 'AdminSegmentedControl', AdminRadioRow: 'AdminRadioRow', AdminFormGroupLabel: 'AdminFormGroupLabel',
+      AdminDecisionCard: 'AdminDecisionCard', AdminSegmentedControl: 'AdminSegmentedControl', AdminChoiceRow: 'AdminChoiceRow', AdminFormGroupLabel: 'AdminFormGroupLabel',
       AdminNumberedSectionHeader: 'AdminNumberedSectionHeader', AdminNotice: 'AdminNotice',
       AdminApprovalHeaderCard: 'AdminApprovalHeaderCard', AdminTableEmptyState: 'AdminTableEmptyState',
       AdminPreviewCard: 'AdminPreviewCard',
@@ -80,7 +81,7 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true } =
     'src/layouts/admin/page-actions-context': { useRegisterPageActions: (list) => actions.push(...list) },
     '../application-review-header': { ApplicationReviewHeader: 'ApplicationReviewHeader' },
     '../application-details-card': { ApplicationDetailsCard: 'ApplicationDetailsCard' },
-    './credit-approval-fields': { TextInput: 'TextInput', ChoiceInput: 'ChoiceInput', twoColumnSx: {} },
+    './credit-approval-fields': { TextInput: 'TextInput', SelectInput: 'SelectInput', twoColumnSx: {} },
     './credit-approval-options': OPTIONS,
     './credit-approval-state': {
       creditApprovalStatus: statusOf,
@@ -222,17 +223,19 @@ test('the open report has fill-in fields in place that save as you type', () => 
   });
   assert.deepEqual(byType(tree, 'AdminNumberedSectionHeader').map((h) => h.props.index), ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII']);
   const inputs = byType(tree, 'TextInput').map((input) => input.props.label);
-  for (const label of ['Loan Cycle', 'Credit Strengths', 'Policy Deviation Reference', 'Credit Conditions', 'Account Officer Justification']) {
+  const cycle = byType(tree, 'SelectInput')[0];
+  assert.deepEqual([cycle.props.label, plain(cycle.props.options.map((o) => o.label))], ['Loan Cycle', ['New', 'Renewal', 'Restructured']]);
+  for (const label of ['Credit Strengths', 'Policy Deviation Reference', 'Credit Conditions', 'Account Officer Justification']) {
     assert.ok(inputs.includes(label), label);
   }
   // Choices are Call Report-style radio rows (label left, radios right).
-  const radios = byType(tree, 'AdminRadioRow').map((row) => row.props.label);
+  const radios = byType(tree, 'AdminChoiceRow').map((row) => row.props.label);
   assert.deepEqual(plain(radios), [
     'DOSRI', 'Risk Acceptance Criteria (RAC)', 'Product and Credit Policy', 'Regulatory / AML-KYC', 'Risk Classification', 'Required Approval Authority',
   ]);
-  byType(tree, 'TextInput').find((input) => input.props.label === 'Loan Cycle').props.onChange('3');
-  byType(tree, 'AdminRadioRow').find((row) => row.props.label === 'Risk Acceptance Criteria (RAC)').props.onChange('deviation');
-  assert.deepEqual(plain(changes), [{ loanCycle: '3' }, { racCompliance: 'deviation' }]);
+  cycle.props.onChange('renewal');
+  byType(tree, 'AdminChoiceRow').find((row) => row.props.label === 'Risk Acceptance Criteria (RAC)').props.onChange('deviation');
+  assert.deepEqual(plain(changes), [{ loanCycle: 'renewal' }, { racCompliance: 'deviation' }]);
   const pairs = Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs.filter(([, v]) => typeof v === 'string')));
   assert.equal(pairs['Mode of Payments'], 'Post Dated Check');
   assert.equal(pairs['Credit Strengths'], undefined);
@@ -240,13 +243,13 @@ test('the open report has fill-in fields in place that save as you type', () => 
 
 test('a decided report reads every entered value back, with no fields', () => {
   const { exports } = load('credit-approval-report-content.tsx');
-  const draft = { ...BLANK_DRAFT, loanCycle: '2', dosri: 'no', racCompliance: 'deviation', approvalAuthority: 'crecom', decision: 'approved', submittedAt: 's' };
+  const draft = { ...BLANK_DRAFT, loanCycle: 'renewal', dosri: 'no', racCompliance: 'deviation', approvalAuthority: 'crecom', decision: 'approved', submittedAt: 's' };
   const tree = exports.CreditApprovalReportContent({
     source: SOURCE, report: REPORT, draft, applicantId: 'maria', assignedOfficer: null, editable: false, onChange: () => {},
   });
-  assert.equal(byType(tree, 'TextInput').length + byType(tree, 'AdminRadioRow').length, 0);
+  assert.equal(byType(tree, 'TextInput').length + byType(tree, 'SelectInput').length + byType(tree, 'AdminChoiceRow').length, 0);
   const pairs = Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs.filter(([, v]) => typeof v === 'string')));
-  assert.equal(pairs['Loan Cycle'], '2');
+  assert.equal(pairs['Loan Cycle'], 'Renewal');
   assert.equal(pairs.DOSRI, 'No');
   assert.equal(pairs['Risk Acceptance Criteria (RAC)'], 'Deviation');
   assert.equal(pairs['Required Approval Authority'], 'CRECOM Approval');

@@ -53,9 +53,11 @@ Justification (VI); Required Approval Authority (VII).
 
 Choices (DOSRI; RAC, Product & Credit Policy, Regulatory / AML-KYC under a
 "Policy Compliance" group label; Risk Classification; Required Approval
-Authority) are **Call Report-style radio rows** — `AdminRadioRow` (G22):
-label left, radios right, divider below, same as the Call Report's AML / KYC
-questions. Text answers use the label-above text field.
+Authority) are **Call Report-style choice rows** — `AdminChoiceRow` (G22):
+label left and the options as one line of tab buttons on the right, divider
+below, same as the Call Report's Application Validation rows. Loan Cycle is
+a dropdown (New / Renewal / Restructured). Text answers use the label-above
+text field.
 
 (History, 2026-11-05: the first build put inputs in loose cards; the
 second used a Manage modal and a "NEXUS Integrated Credit Approval Report"

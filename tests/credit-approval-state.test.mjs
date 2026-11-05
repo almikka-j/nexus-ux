@@ -53,7 +53,9 @@ test('blank draft and hydration of old storage', () => {
   assert.deepEqual([blank.submittedAt, blank.submittedSnapshot], [null, null]);
   assert.equal(blank.racCompliance, '');
   assert.deepEqual(plain(state.hydrateCreditApproval(undefined)), blank);
-  assert.deepEqual(plain(state.hydrateCreditApproval({ loanCycle: '2' })), { ...blank, loanCycle: '2' });
+  assert.deepEqual(plain(state.hydrateCreditApproval({ loanCycle: 'renewal' })), { ...blank, loanCycle: 'renewal' });
+  // The old free-text loan cycle ("2") is not an option, so it clears.
+  assert.deepEqual(plain(state.hydrateCreditApproval({ loanCycle: '2' })), blank);
 });
 
 test('submit for review freezes the report and locks it; only a review can decide', () => {

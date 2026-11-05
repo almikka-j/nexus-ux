@@ -6,7 +6,7 @@ export function buildSampleCreditApproval(prev: CreditApprovalDraft): CreditAppr
   return {
     ...prev,
     dosri: 'no',
-    loanCycle: '1',
+    loanCycle: 'new',
     creditStrengths: 'Stable business operations for 8 years; verified bank deposits support declared income; clean bureau and CMAP results.',
     racCompliance: 'compliant',
     productPolicyCompliance: 'compliant',

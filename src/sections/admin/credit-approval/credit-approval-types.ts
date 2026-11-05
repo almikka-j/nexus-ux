@@ -7,11 +7,12 @@ import type { CreditScoringReportSnapshot } from '../credit-scoring/credit-scori
 export type ComplianceStatus = '' | 'compliant' | 'deviation' | 'pending-verification';
 export type RiskClassification = '' | 'standard' | 'elevated' | 'high-endorsable' | 'unacceptable';
 export type ApprovalAuthority = '' | 'smt' | 'crecom' | 'execom';
+export type LoanCycle = '' | 'new' | 'renewal' | 'restructured';
 export type CreditApprovalDecision = '' | 'approved' | 'approved-with-conditions' | 'returned' | 'declined';
 
 export type CreditApprovalDraft = {
   dosri: '' | 'yes' | 'no';
-  loanCycle: string;
+  loanCycle: LoanCycle;
   creditStrengths: string;
   racCompliance: ComplianceStatus;
   productPolicyCompliance: ComplianceStatus;

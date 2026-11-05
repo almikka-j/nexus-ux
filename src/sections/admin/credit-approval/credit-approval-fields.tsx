@@ -3,11 +3,12 @@
 import type { ReactNode } from 'react';
 
 import Box from '@mui/material/Box';
+import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 
 // The text fields of the Credit Approval report (form-field pattern,
-// docs/225 §6): label above, 13px input. Choices use AdminRadioRow (G22).
+// docs/225 §6): label above, 13px input. Choices use AdminChoiceRow (G22).
 
 const fieldSx = { '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13, bgcolor: 'common.white' } };
 
@@ -44,6 +45,45 @@ export function TextInput({
         inputProps={{ 'aria-label': label }}
         sx={fieldSx}
       />
+    </Box>
+  );
+}
+
+export function SelectInput<T extends string>({
+  label,
+  value,
+  options,
+  placeholder,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: { value: T; label: string }[];
+  placeholder: string;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <Box>
+      <FieldLabel>{label}</FieldLabel>
+      <TextField
+        select
+        fullWidth
+        size="small"
+        value={value}
+        onChange={(event) => onChange(event.target.value as T)}
+        SelectProps={{ displayEmpty: true }}
+        inputProps={{ 'aria-label': label }}
+        sx={fieldSx}
+      >
+        <MenuItem value="" disabled>
+          {placeholder}
+        </MenuItem>
+        {options.map((option) => (
+          <MenuItem key={option.value} value={option.value} sx={{ fontSize: 13 }}>
+            {option.label}
+          </MenuItem>
+        ))}
+      </TextField>
     </Box>
   );
 }
