@@ -24,7 +24,7 @@ import {
   AdminNumberedSectionHeader,
 } from 'src/components/admin-ui';
 
-import { facilityNumber, withFacilityEdits } from './credit-approval-report';
+import { facilityNumber, withFacilityEdits, creditRecommendationSentence } from './credit-approval-report';
 import { TextInput, FacilityField } from './credit-approval-fields';
 import {
   RISK_OPTIONS,
@@ -271,13 +271,7 @@ export function CreditApprovalReportContent({
       <Section anchors={anchors} index="IV" title="Credit Risk & Policy Review">
         {/* Credit Recommendation together with the Credit Strengths… */}
         <FieldTable>
-          <FieldTableRow
-            pairs={[
-              ['Loan Amount', shown.recommendation.loanAmount],
-              ['Interest Rate', shown.recommendation.interestRate],
-              ['Term', shown.recommendation.term],
-            ]}
-          />
+          <FieldTableRow pairs={[['Credit Recommendation', creditRecommendationSentence(shown.recommendation)]]} />
           <FieldTableRow pairs={[['Credit Strengths', text(report.creditStrengths ?? '')]]} />
         </FieldTable>
         {/* …then Risk and Mitigants and the policy review in the sheet's

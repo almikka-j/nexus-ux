@@ -170,3 +170,12 @@ export function withFacilityEdits(report: CreditApprovalReport, edits: Record<st
     },
   };
 }
+
+/** IV's Credit Recommendation as one sentence from the amount, rate and term. */
+export function creditRecommendationSentence({ loanAmount, interestRate, term }: CreditApprovalReport['recommendation']) {
+  const has = (value: string) => value && value !== EMPTY;
+  if (!has(loanAmount) && !has(interestRate) && !has(term)) return EMPTY;
+  return `Recommend a loan${has(loanAmount) ? ` of ${loanAmount}` : ''}${has(interestRate) ? ` at ${interestRate}` : ''}${
+    has(term) ? `, payable over ${term}` : ''
+  }.`;
+}

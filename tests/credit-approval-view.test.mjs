@@ -106,6 +106,7 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true, op
     },
     './credit-approval-report': {
       buildCreditApprovalReport: () => REPORT,
+      creditRecommendationSentence: () => 'SENTENCE',
       facilityNumber: (value) => (value === '—' ? '' : value.replace(/[^0-9.]/g, '')),
       withFacilityEdits: (report, edits) => ({ ...report, facilitySummary: report.facilitySummary.map(([label, value]) => [label, label in (edits ?? {}) ? edits[label] || '—' : value]) }),
     },
@@ -404,9 +405,10 @@ test('IV: recommendation + strengths, then Risk and Mitigants and the policy rev
   assert.deepEqual(plain(rows.map((row) => row.length)), [3, 3, 3, 3, 3, 2, 2]);
   assert.deepEqual(plain([rows[0][1], rows[0][2], rows[6][1]]), ['Capacity, Collateral', '—', 'Residual risk Low']);
   // Above it, the Credit Recommendation and Credit Strengths together.
-  const recommendation = byType(open, 'FieldTableRow').filter((row) => ['Loan Amount', 'Credit Strengths'].includes(row.props.pairs[0][0]));
+  // The recommendation reads as one sentence (amount, rate, term).
+  const recommendation = byType(open, 'FieldTableRow').filter((row) => ['Credit Recommendation', 'Credit Strengths'].includes(row.props.pairs[0][0]));
   assert.deepEqual(plain(recommendation.map((row) => row.props.pairs)), [
-    [['Loan Amount', '—'], ['Interest Rate', '—'], ['Term', '—']],
+    [['Credit Recommendation', 'SENTENCE']],
     [['Credit Strengths', 'Clean credit bureau findings']],
   ]);
   const [, rac, product, regulatory, deviation, classification] = rows;

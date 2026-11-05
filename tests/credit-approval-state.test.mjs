@@ -218,3 +218,11 @@ test('withFacilityEdits: the officer edits to the Credit Facility Summary replac
   assert.deepEqual(edited.recommendation, { loanAmount: '₱400,000.00', interestRate: '16%', term: '—' });
   assert.equal(Object.fromEntries(plain(report.withFacilityEdits(built, { 'Loan Term': '36' })).facilitySummary)['Loan Term'], '36 months');
 });
+
+test('creditRecommendationSentence: amount, rate and term as one sentence', () => {
+  const sentence = report.creditRecommendationSentence;
+  assert.equal(sentence({ loanAmount: '₱450,000.00', interestRate: '18% p.a.', term: '24 months' }), 'Recommend a loan of ₱450,000.00 at 18% p.a., payable over 24 months.');
+  assert.equal(sentence({ loanAmount: '₱450,000.00', interestRate: '—', term: '24 months' }), 'Recommend a loan of ₱450,000.00, payable over 24 months.');
+  assert.equal(sentence({ loanAmount: '—', interestRate: '16%', term: '—' }), 'Recommend a loan at 16%.');
+  assert.equal(sentence({ loanAmount: '—', interestRate: '—', term: '—' }), '—');
+});

@@ -70,8 +70,10 @@ Justification (all one line via `AdminFieldRow`, G24).
 - **III. Key Credit Indicators** is a column table (`FieldColumnTable`,
   G26): Indicator | Result | Policy / Assessment.
 - **IV. Credit Risk & Policy Review**: first the Credit Recommendation
-  together with the strengths (a `FieldTable`: Loan Amount · Interest Rate
-  · Term on one row, Credit Strengths below), then one column table in the
+  together with the strengths (a `FieldTable`: **Credit Recommendation as
+  one sentence** — `creditRecommendationSentence()`, e.g. "Recommend a loan
+  of ₱450,000.00 at 18% p.a., payable over 24 months." from the (edited)
+  amount, rate and term — then Credit Strengths), then one column table in the
   sheet's shape — **Particulars | Result | Mitigants / Assessment**: Risks &
   Mitigants, RAC, Product and Credit Policy, Regulatory / AML-KYC, Policy
   Deviation Reference, Risk Classification, Basis for Classification /
