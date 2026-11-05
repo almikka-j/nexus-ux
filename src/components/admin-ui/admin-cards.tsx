@@ -553,7 +553,7 @@ export function AdminChecklist<T extends string>({
 }: {
   options: { value: T; label: string }[];
   selected: T[];
-  /** Read-only: shows the ticks, can't be changed. */
+  /** Read-only: sheet-style marks (navy ✓ box + bold label for ticked), not greyed-out checkboxes. */
   disabled?: boolean;
   /** One wrapping line instead of the two-column grid. */
   row?: boolean;
@@ -571,20 +571,47 @@ export function AdminChecklist<T extends string>({
           : { display: 'grid', columnGap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } }
       }
     >
-      {options.map((option) => (
-        <FormControlLabel
-          key={option.value}
-          control={
-            <Checkbox
-              size="small"
-              checked={selected.includes(option.value)}
-              disabled={disabled}
-              onChange={() => toggle(option.value)}
+      {disabled
+        ? options.map((option) => {
+            const checked = selected.includes(option.value);
+            return (
+              <Stack key={option.value} direction="row" spacing={1} alignItems="center" sx={{ py: 0.75 }}>
+                <Box
+                  data-checked={checked}
+                  sx={{
+                    width: 16,
+                    height: 16,
+                    flexShrink: 0,
+                    borderRadius: '4px',
+                    border: `1.5px solid ${checked ? '#1C2A6E' : '#C7CEEA'}`,
+                    bgcolor: checked ? '#1C2A6E' : 'common.white',
+                    color: 'common.white',
+                    display: 'grid',
+                    placeItems: 'center',
+                    fontSize: 11,
+                    fontWeight: 800,
+                    lineHeight: 1,
+                  }}
+                >
+                  {checked ? '✓' : null}
+                </Box>
+                <Typography
+                  sx={{ fontSize: 13, fontWeight: checked ? 700 : 500, color: checked ? '#14172A' : '#5A6273' }}
+                >
+                  {option.label}
+                </Typography>
+              </Stack>
+            );
+          })
+        : options.map((option) => (
+            <FormControlLabel
+              key={option.value}
+              control={
+                <Checkbox size="small" checked={selected.includes(option.value)} onChange={() => toggle(option.value)} />
+              }
+              label={<Typography sx={{ fontSize: 13 }}>{option.label}</Typography>}
             />
-          }
-          label={<Typography sx={{ fontSize: 13 }}>{option.label}</Typography>}
-        />
-      ))}
+          ))}
     </Box>
   );
 }

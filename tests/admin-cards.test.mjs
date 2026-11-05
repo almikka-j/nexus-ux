@@ -296,13 +296,18 @@ test('AdminChoiceTabs is the tab-button group on its own (AdminChoiceRow uses it
   assert.equal(findAll(row, (node) => node.type === 'ButtonGroup').length, 1);
 });
 
-test('AdminChecklist can show ticks read-only (disabled)', () => {
+test('AdminChecklist read-only (disabled) draws clear sheet-style marks, not greyed-out checkboxes', () => {
   const { AdminChecklist } = loadCards();
-  const options = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }];
+  const options = [{ value: 'a', label: 'Approved' }, { value: 'b', label: 'Declined' }];
   const tree = AdminChecklist({ options, selected: ['b'], disabled: true, onChange: () => assert.fail('read-only') });
-  const boxes = findAll(tree, (node) => node.type === 'FormControlLabel');
-  assert.deepEqual(boxes.map((b) => [b.props.control.props.checked, b.props.control.props.disabled]), [[false, true], [true, true]]);
+  assert.equal(findAll(tree, (node) => node.type === 'Checkbox').length, 0);
+  const marks = findAll(tree, (node) => node.props?.['data-checked'] !== undefined);
+  assert.deepEqual(marks.map((mark) => mark.props['data-checked']), [false, true]);
+  assert.equal(marks[1].props.sx.bgcolor, '#1C2A6E');
+  assert.equal(marks[0].props.sx.bgcolor, 'common.white');
+  assert.equal(textOf(tree), 'Approved✓Declined');
 });
+
 
 test('AdminChecklist row mode lays the boxes out on one wrapping line', () => {
   const { AdminChecklist } = loadCards();
