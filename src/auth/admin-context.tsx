@@ -11,6 +11,7 @@ import {
 import type { RequirementDocStatus } from 'src/sections/admin/requirement-checklist-docs';
 import { REQUIREMENT_DOC_META, APPRAISAL_DOC_META } from 'src/sections/admin/requirement-checklist-docs';
 import { buildSampleCreditScoring } from 'src/sections/admin/credit-scoring/sample-credit-scoring';
+import { createComaker, toCiComakers, hydrateComakers } from 'src/sections/admin/call-report/call-report-comakers';
 import {
   createBlankBalanceSheet,
   migrateLegacyBalanceSheet,
@@ -473,6 +474,9 @@ export type CallReportComakerChange = {
   remarks: string;
 };
 
+// One co-maker / guarantor on the Call Report (Application Validation item 9).
+export type CallReportComaker = CallReportComakerChange & { id: string };
+
 export type CiComakerEntry = {
   id: string;
   name: string;
@@ -765,7 +769,8 @@ export type CallReport = {
   collateralDeclarationChangedTo: CollateralDeclarationType[];
   collateralDeclarationOtherText: string;
 
-  comakerChange: CallReportComakerChange;
+  // Any number of co-makers / guarantors; `comakers` is the CI-facing copy.
+  comakerChanges: CallReportComaker[];
   comakers: CiComakerEntry[];
 
   // 3. AML / KYC Questions
@@ -841,20 +846,6 @@ function createEmptyLoanTakeOutInfo(): LoanTakeOutInfo {
     remainingLoanTerm: '',
     reasonForTakeOut: '',
     status: '',
-  };
-}
-
-function createEmptyComakerChange(): CallReportComakerChange {
-  return {
-    completeName: '',
-    completeAddress: '',
-    contactNumber: '',
-    relationshipToBorrower: '',
-    occupationEmployerName: '',
-    yearsInEmploymentBusiness: '',
-    primaryIdTypeAndNumber: '',
-    secondaryIdTypeAndNumber: '',
-    remarks: '',
   };
 }
 
@@ -2072,7 +2063,9 @@ type AdminContextValue = AdminState & {
   addExistingLoanRow: () => void;
   updateExistingLoanRow: (id: string, data: Partial<ExistingLoanRow>) => void;
   removeExistingLoanRow: (id: string) => void;
-  setCallReportComakerChange: (data: Partial<CallReportComakerChange>) => void;
+  addCallReportComaker: () => void;
+  updateCallReportComaker: (id: string, data: Partial<CallReportComakerChange>) => void;
+  removeCallReportComaker: (id: string) => void;
   setRequirementChecklist: (data: Partial<RequirementChecklist>) => void;
   addAppraisalGroup: (tctNumber: string, collateralType?: AppraisalCollateralType) => void;
   removeAppraisalGroup: (groupId: string) => void;
@@ -3505,7 +3498,7 @@ function createInitialReview(): ApplicationReview {
       collateralDeclarationChangedTo: [],
       collateralDeclarationOtherText: '',
 
-      comakerChange: createEmptyComakerChange(),
+      comakerChanges: [],
       comakers: [],
 
       amlIsPep: '',
@@ -3637,10 +3630,11 @@ function readStoredState(): AdminState {
         pgfcExposureFiles: Array.isArray(storedReview.pgfcExposureFiles)
           ? storedReview.pgfcExposureFiles
           : [],
-        callReport: {
+        callReport: (({ comakerChange: _legacy, ...callReport }) => ({
           ...initialState.review.callReport,
-          ...storedReview.callReport,
-        },
+          ...callReport,
+          comakerChanges: hydrateComakers(storedReview.callReport),
+        }))((storedReview.callReport ?? {}) as Partial<CallReport> & { comakerChange?: unknown }),
         requirementChecklist: {
           ...initialState.review.requirementChecklist,
           ...storedReview.requirementChecklist,
@@ -3894,6 +3888,23 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }, [state, hydrated]);
 
+  // Updates the co-maker list and its CI-facing copy together.
+  const setCallReportComakers = (update: (list: CallReportComaker[]) => CallReportComaker[]) =>
+    setState((prev) => {
+      const comakerChanges = update(prev.review.callReport.comakerChanges);
+      return {
+        ...prev,
+        review: {
+          ...prev.review,
+          callReport: {
+            ...prev.review.callReport,
+            comakerChanges,
+            comakers: toCiComakers(comakerChanges, prev.review.callReport.comakers),
+          },
+        },
+      };
+    });
+
   const value = useMemo<AdminContextValue>(
     () => ({
       ...state,
@@ -4065,38 +4076,11 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             },
           },
         })),
-      setCallReportComakerChange: (data) =>
-        setState((prev) => {
-          const nextChange = { ...prev.review.callReport.comakerChange, ...data };
-          // Keep the CiComakerEntry array CI's own pre-fill reads in sync —
-          // one entry once a name exists, none before that. Only the fields
-          // that have a direct PDF equivalent are mapped; monthlyIncome has
-          // no equivalent in the new Co-maker/Guarantor block and stays ''.
-          const nextComakers = nextChange.completeName.trim()
-            ? [
-                {
-                  id: prev.review.callReport.comakers[0]?.id ?? crypto.randomUUID(),
-                  name: nextChange.completeName,
-                  relationshipToBorrower: nextChange.relationshipToBorrower,
-                  address: nextChange.completeAddress,
-                  contactNumber: nextChange.contactNumber,
-                  occupation: nextChange.occupationEmployerName,
-                  monthlyIncome: prev.review.callReport.comakers[0]?.monthlyIncome ?? '',
-                },
-              ]
-            : [];
-          return {
-            ...prev,
-            review: {
-              ...prev.review,
-              callReport: {
-                ...prev.review.callReport,
-                comakerChange: nextChange,
-                comakers: nextComakers,
-              },
-            },
-          };
-        }),
+      // Co-makers: every change also refreshes the CI-facing `comakers` copy.
+      addCallReportComaker: () => setCallReportComakers((list) => [...list, createComaker()]),
+      updateCallReportComaker: (id, data) =>
+        setCallReportComakers((list) => list.map((comaker) => (comaker.id === id ? { ...comaker, ...data } : comaker))),
+      removeCallReportComaker: (id) => setCallReportComakers((list) => list.filter((comaker) => comaker.id !== id)),
       setRequirementChecklist: (data) =>
         setState((prev) => ({
           ...prev,

@@ -47,6 +47,8 @@ export function buildSampleCallReportFields(params: {
     monthlyPayment: '5000',
   };
 
+  const sampleComakerId = crypto.randomUUID();
+
   const sampleComakerChange: CallReportComakerChange = {
     completeName: 'Juan Dela Cruz',
     completeAddress: 'Quezon City, Metro Manila',
@@ -108,10 +110,10 @@ export function buildSampleCallReportFields(params: {
     residenceBusinessAddressChangeReason: '',
     collateralDeclarationChangedTo: [],
     collateralDeclarationOtherText: '',
-    comakerChange: sampleComakerChange,
+    comakerChanges: [{ id: sampleComakerId, ...sampleComakerChange }],
     comakers: [
       {
-        id: crypto.randomUUID(),
+        id: sampleComakerId,
         name: sampleComakerChange.completeName,
         relationshipToBorrower: sampleComakerChange.relationshipToBorrower,
         address: sampleComakerChange.completeAddress,

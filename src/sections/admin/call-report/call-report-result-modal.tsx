@@ -317,10 +317,13 @@ export function CallReportResultContent({ hideHeader }: { hideHeader?: boolean }
                   .join('\n')}
               />
             )}
-            {callReport.comakerChange.completeName && (
+            {callReport.comakerChanges.some((comaker) => comaker.completeName.trim()) && (
               <NarrativeBlock
-                label="CO-MAKER/GUARANTOR"
-                value={`${callReport.comakerChange.completeName} — ${callReport.comakerChange.relationshipToBorrower}`}
+                label={callReport.comakerChanges.length > 1 ? 'CO-MAKERS/GUARANTORS' : 'CO-MAKER/GUARANTOR'}
+                value={callReport.comakerChanges
+                  .filter((comaker) => comaker.completeName.trim())
+                  .map((comaker) => [comaker.completeName, comaker.relationshipToBorrower].filter(Boolean).join(' — '))
+                  .join('\n')}
               />
             )}
             {callReport.materialChangesNotes && (
