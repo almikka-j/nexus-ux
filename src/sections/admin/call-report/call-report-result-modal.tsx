@@ -13,7 +13,7 @@ import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
-import { FieldTable, FieldTableRow } from 'src/components/admin-ui';
+import { FieldTable, AdminSignOff, FieldTableRow } from 'src/components/admin-ui';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import {
@@ -78,48 +78,6 @@ function NarrativeBlock({ label, value }: { label: string; value: string }) {
         {value || '—'}
       </Typography>
     </Box>
-  );
-}
-
-// Matches EndorsementDeclarationCard's SignatureField exactly.
-function SignatureField({ icon, label, value }: { icon: string; label: string; value: string }) {
-  return (
-    <Stack direction="row" spacing={1.25} alignItems="center" sx={{ flex: 1, minWidth: 0 }}>
-      <Box
-        sx={{
-          width: 34,
-          height: 34,
-          borderRadius: '9px',
-          bgcolor: 'common.white',
-          border: '1px solid #C7EDDA',
-          display: 'grid',
-          placeItems: 'center',
-          flexShrink: 0,
-        }}
-      >
-        <Iconify icon={icon} width={17} sx={{ color: '#0C8A4F' }} />
-      </Box>
-      <Box sx={{ minWidth: 0 }}>
-        <Typography
-          sx={{
-            fontSize: 10.5,
-            fontWeight: 700,
-            letterSpacing: '0.04em',
-            textTransform: 'uppercase',
-            color: '#0C8A4F',
-            opacity: 0.75,
-          }}
-        >
-          {label}
-        </Typography>
-        <Typography
-          sx={{ fontSize: 14.5, fontWeight: 700, color: '#14172A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
-          title={value}
-        >
-          {value || '—'}
-        </Typography>
-      </Box>
-    </Stack>
   );
 }
 
@@ -529,28 +487,16 @@ export function CallReportResultContent({ hideHeader }: { hideHeader?: boolean }
 
               <Divider sx={{ borderColor: '#EEF0F5', mb: 2 }} />
 
-              <Box sx={{ p: 2, borderRadius: '12px', bgcolor: '#E7F8F0' }}>
-                <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.5 }}>
-                  <Iconify icon="solar:verified-check-bold" width={17} sx={{ color: '#0C8A4F' }} />
-                  <Box>
-                    <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#0C8A4F' }}>Endorsed</Typography>
-                    <Typography sx={{ fontSize: 11.5, color: '#0C8A4F', opacity: 0.75 }}>
-                      Recorded automatically when this officer opened the Call Report step.
-                    </Typography>
-                  </Box>
-                </Stack>
-                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-                  <SignatureField icon="solar:user-id-bold-duotone" label="Account Officer" value={accountOfficer} />
-                  <SignatureField icon="solar:clock-circle-bold-duotone" label="Date / Time" value={generatedLabel} />
-                </Stack>
-
-                {isApproved && (
-                  <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mt: 2 }}>
-                    <SignatureField icon="solar:shield-check-bold-duotone" label="Approved By" value={approvedByLabel} />
-                    <SignatureField icon="solar:clock-circle-bold-duotone" label="Approval Date / Time" value={approvedAtLabel} />
-                  </Stack>
-                )}
-              </Box>
+              {/* Same sign-off pattern as the other reports. */}
+              <AdminSignOff
+                entries={[
+                  { label: 'Endorsed by', name: accountOfficer, meta: `Account Officer · ${generatedLabel}` },
+                  // Approved by only once the call report is actually approved.
+                  ...(isApproved
+                    ? [{ label: 'Approved by', name: approvedByLabel, meta: `Call Report approver · ${approvedAtLabel}` }]
+                    : []),
+                ]}
+              />
             </Box>
           </Stack>
       </Stack>

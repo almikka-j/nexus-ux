@@ -76,7 +76,8 @@ test('every report approval page seeds its sample data', () => {
 test('Approved By only shows once the call report is actually approved', () => {
   const modal = readFileSync(new URL('../src/sections/admin/call-report/call-report-result-modal.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(modal, /showApproverFallback/);
-  assert.match(modal, /\{isApproved && \(/);
+  // The sign-off's Approved by entry is only added once approved.
+  assert.match(modal, /\.\.\.\(isApproved\s*\?\s*\[/);
 });
 
 test('fee approval and payment are always left to the officer', () => {
