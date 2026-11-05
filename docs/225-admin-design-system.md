@@ -631,7 +631,8 @@ these instead of re-typing the pattern.
 - **`AdminChecklist({ options, selected, onChange })`** *(G23, 2026-11-05)*:
   small checkboxes with 13px labels in a two-column grid (one column on
   xs); `onChange` gets the ticked values in option order; `disabled` shows
-  the ticks read-only (e.g. Credit Approval's Decision). First used by
+  the ticks read-only (e.g. Credit Approval's Decision); `row` lays the
+  boxes on one wrapping line instead of the two-column grid. First used by
   Credit Approval's Legal Documents.
 - **`AdminChoiceTabs({ value, options, onChange })`** *(G22, 2026-11-05)*:
   the tab buttons of `AdminChoiceRow` on their own, for a table cell (e.g.

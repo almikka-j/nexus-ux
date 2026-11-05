@@ -548,12 +548,15 @@ export function AdminChecklist<T extends string>({
   options,
   selected,
   disabled,
+  row,
   onChange,
 }: {
   options: { value: T; label: string }[];
   selected: T[];
   /** Read-only: shows the ticks, can't be changed. */
   disabled?: boolean;
+  /** One wrapping line instead of the two-column grid. */
+  row?: boolean;
   onChange: (selected: T[]) => void;
 }) {
   const toggle = (value: T) => {
@@ -561,7 +564,13 @@ export function AdminChecklist<T extends string>({
     onChange(options.map((option) => option.value).filter((item) => next.includes(item)));
   };
   return (
-    <Box sx={{ display: 'grid', columnGap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } }}>
+    <Box
+      sx={
+        row
+          ? { display: 'flex', flexWrap: 'wrap', columnGap: 3 }
+          : { display: 'grid', columnGap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } }
+      }
+    >
       {options.map((option) => (
         <FormControlLabel
           key={option.value}

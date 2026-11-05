@@ -303,3 +303,12 @@ test('AdminChecklist can show ticks read-only (disabled)', () => {
   const boxes = findAll(tree, (node) => node.type === 'FormControlLabel');
   assert.deepEqual(boxes.map((b) => [b.props.control.props.checked, b.props.control.props.disabled]), [[false, true], [true, true]]);
 });
+
+test('AdminChecklist row mode lays the boxes out on one wrapping line', () => {
+  const { AdminChecklist } = loadCards();
+  const options = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }];
+  const grid = AdminChecklist({ options, selected: [], onChange: () => {} });
+  assert.equal(grid.props.sx.display, 'grid');
+  const row = AdminChecklist({ options, selected: [], row: true, onChange: () => {} });
+  assert.deepEqual(JSON.parse(JSON.stringify(row.props.sx)), { display: 'flex', flexWrap: 'wrap', columnGap: 3 });
+});
