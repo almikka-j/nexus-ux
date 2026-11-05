@@ -175,10 +175,11 @@ export function CreditApprovalReportContent({
       <Section anchors={anchors} index="I" title="Credit Facility Summary">
         {editable ? (
           // Every particular is a field, auto-filled; the officer's edits are kept by label.
-          <Box>
+          <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } }}>
             {report.facilitySummary.map(([label, auto]) => (
               <TextInput
                 key={label}
+                outlined
                 label={label}
                 value={label in draft.facilityEdits ? draft.facilityEdits[label] : auto === '—' ? '' : auto}
                 onChange={(value) => onChange({ facilityEdits: { ...draft.facilityEdits, [label]: value } })}

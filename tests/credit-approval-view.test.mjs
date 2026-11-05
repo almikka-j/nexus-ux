@@ -261,6 +261,8 @@ test('the open report has fill-in fields in place that save as you type', () => 
   // Credit Facility Summary: every particular is a field, auto-filled ('—' → empty).
   const facility = (label) => byType(tree, 'TextInput').find((input) => input.props.label === label);
   assert.deepEqual([facility('Loan Purpose').props.value, facility('Mode of Payments').props.value], ['', 'Post Dated Check']);
+  // The normal form field (MUI label in the outline), two-column grid.
+  assert.deepEqual([facility('Loan Purpose').props.outlined, facility('Mode of Payments').props.outlined], [true, true]);
   assert.equal(byType(tree, 'FieldColumnTable').some((t) => t.props.columns[1] === 'NEXUS Assessment'), false);
   // Legal Documents: label and checklist on one row.
   assert.equal(byType(tree, 'AdminFieldRow').find((row) => row.props.label === 'Legal Documents') !== undefined, true);
