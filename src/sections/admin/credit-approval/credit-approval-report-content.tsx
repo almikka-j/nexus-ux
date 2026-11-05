@@ -25,12 +25,13 @@ import {
 } from 'src/components/admin-ui';
 
 import { facilityNumber, withFacilityEdits } from './credit-approval-report';
-import { TextInput, SelectInput, FacilityField } from './credit-approval-fields';
+import { TextInput, FacilityField } from './credit-approval-fields';
 import {
   RISK_OPTIONS,
   DOSRI_OPTIONS,
   FACILITY_FIELDS,
   LOAN_CYCLE_OPTIONS,
+  LOAN_PRODUCT_OPTIONS,
   LEGAL_DOCUMENT_OPTIONS,
   optionLabel,
   AUTHORITY_OPTIONS,
@@ -62,6 +63,14 @@ const STEP_REPORT: Record<CreditApprovalStepKey, (id: string, appraisalReportId:
 };
 
 const text = (value: string) => (value.trim() ? value : '—');
+
+// The compact field grid: 4 across on lg, 3 on md, 2 on sm.
+const FIELD_GRID = {
+  xs: '1fr',
+  sm: 'repeat(2, minmax(0, 1fr))',
+  md: 'repeat(3, minmax(0, 1fr))',
+  lg: 'repeat(4, minmax(0, 1fr))',
+};
 
 // IV's policy rows: the status (or the cited reference) beside the auto mitigants / assessment.
 const POLICY_ROWS = [
@@ -142,13 +151,15 @@ export function CreditApprovalReportContent({
 }) {
   // The report as shown: the officer's Credit Facility Summary edits applied.
   const shown = withFacilityEdits(report, draft.facilityEdits);
+  // Facility (a loan product): the officer's pick, else the application's.
+  const facility = draft.facilityEdits.Facility ?? source.loanProduct;
 
   return (
     <Stack spacing={2.5}>
       <Stack spacing={1.25} id={anchors ? anchorId('header') : undefined} sx={{ scrollMarginTop: 96 }}>
         <FieldTable>
           <FieldTableRow pairs={[['Application No.', source.applicationNo], ['Date', text(source.date)]]} />
-          <FieldTableRow pairs={[['Facility', text(source.loanProduct)], ['Sub-Loan Facility', text(source.subLoanFacility)]]} />
+          <FieldTableRow pairs={[['Facility', text(facility)], ['Sub-Loan Facility', text(source.subLoanFacility)]]} />
           <FieldTableRow pairs={[['Account Name / Business Name', text(source.accountName)], ['Contact No.', text(source.contactNo)]]} />
           <FieldTableRow pairs={[['Address / Business Address', text(source.address)], ['Nature of Work / Industry', text(source.natureOfWork)]]} />
           <FieldTableRow
@@ -160,23 +171,36 @@ export function CreditApprovalReportContent({
           <FieldTableRow pairs={[['Politically Exposed Person (PEP)', text(source.pep)]]} />
         </FieldTable>
         {editable && (
-          <Box>
-            <AdminChoiceRow label="DOSRI" value={draft.dosri} options={DOSRI_OPTIONS} onChange={(dosri) => onChange({ dosri })} />
-            <SelectInput
-              label="Loan Cycle"
-              value={draft.loanCycle}
-              options={LOAN_CYCLE_OPTIONS}
-              placeholder="Select the loan cycle"
-              onChange={(loanCycle) => onChange({ loanCycle })}
-            />
-          </Box>
+          <Stack spacing={1}>
+            <Box sx={{ display: 'grid', gap: 2, pt: 1, gridTemplateColumns: FIELD_GRID }}>
+              <FacilityField
+                label="Facility"
+                kind="select"
+                options={LOAN_PRODUCT_OPTIONS}
+                value={facility}
+                onChange={(value) => onChange({ facilityEdits: { ...draft.facilityEdits, Facility: value } })}
+              />
+              <FacilityField
+                label="Loan Cycle"
+                kind="select"
+                options={LOAN_CYCLE_OPTIONS.map((option) => option.label)}
+                value={draft.loanCycle ? optionLabel(LOAN_CYCLE_OPTIONS, draft.loanCycle) : ''}
+                onChange={(label) =>
+                  onChange({ loanCycle: LOAN_CYCLE_OPTIONS.find((option) => option.label === label)?.value ?? '' })
+                }
+              />
+            </Box>
+            <Box>
+              <AdminChoiceRow label="DOSRI" value={draft.dosri} options={DOSRI_OPTIONS} onChange={(dosri) => onChange({ dosri })} />
+            </Box>
+          </Stack>
         )}
       </Stack>
 
       <Section anchors={anchors} index="I" title="Credit Facility Summary">
         {editable ? (
           // Every particular is a field, auto-filled; the officer's edits are kept by label.
-          <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' } }}>
+          <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: FIELD_GRID }}>
             {report.facilitySummary.map(([label, auto]) => {
               const field = FACILITY_FIELDS[label] ?? { kind: 'text' as const };
               // Numbers prefill from the auto value ("24 months" → 24); text and selects as shown.

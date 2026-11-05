@@ -24,6 +24,9 @@ export const DOSRI_OPTIONS: { value: CreditApprovalDraft['dosri']; label: string
   { value: 'no', label: 'No' },
 ];
 
+// The sheet's loan products (header Facility dropdown).
+export const LOAN_PRODUCT_OPTIONS = ['SME Loan', 'Housing Loan', 'Group Salary Loan (GSL)', 'Finance Lease'];
+
 // Mode of Payments: the sheet's Post Dated Check plus the usual collection
 // channels, until Credit Policy confirms the list.
 export const MODE_OF_PAYMENT_OPTIONS = ['Post Dated Check', 'Auto-Debit Arrangement', 'Over-the-Counter', 'Salary Deduction'];

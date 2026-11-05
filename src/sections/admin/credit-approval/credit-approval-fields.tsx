@@ -65,44 +65,6 @@ export function TextInput({
   return <AdminFieldRow label={label}>{field}</AdminFieldRow>;
 }
 
-export function SelectInput<T extends string>({
-  label,
-  value,
-  options,
-  placeholder,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: { value: T; label: string }[];
-  placeholder: string;
-  onChange: (value: T) => void;
-}) {
-  return (
-    <AdminFieldRow label={label}>
-      <TextField
-        select
-        fullWidth
-        size="small"
-        value={value}
-        onChange={(event) => onChange(event.target.value as T)}
-        SelectProps={{ displayEmpty: true }}
-        inputProps={{ 'aria-label': label }}
-        sx={fieldSx}
-      >
-        <MenuItem value="" disabled>
-          {placeholder}
-        </MenuItem>
-        {options.map((option) => (
-          <MenuItem key={option.value} value={option.value} sx={{ fontSize: 13 }}>
-            {option.label}
-          </MenuItem>
-        ))}
-      </TextField>
-    </AdminFieldRow>
-  );
-}
-
 export type FacilityFieldKind = 'select' | 'currency' | 'percent' | 'months' | 'text';
 
 /** A Credit Facility Summary field, like the Call Report's loan package:
