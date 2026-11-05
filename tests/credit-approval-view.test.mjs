@@ -433,6 +433,7 @@ test('VII shows the approval authority beside its Financial Evaluation / Credit 
   });
   const table = byType(tree, 'FieldColumnTable').find((t) => t.props.columns[2] === 'Financial Evaluation / Credit Review');
   assert.deepEqual(plain(table.props.columns), ['Particulars', 'Result', 'Financial Evaluation / Credit Review']);
+  assert.equal(table.props.hideHeader, true);
   const [label, tabs, basis] = table.props.rows[0];
   assert.deepEqual([label, tabs.type, tabs.props.value, basis], ['Required Approval Authority', 'AdminChoiceTabs', 'smt', 'CRECOM endorsement · Recommendation: Approve · DSCR 1.45x']);
   tabs.props.onChange('execom');

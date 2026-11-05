@@ -656,7 +656,8 @@ these instead of re-typing the pattern.
   xs), then hairline-ruled rows; the first column is the row label
   (`#FAFBFD`, 13/600), the rest 13/700 values; `template` sets the sm+ grid
   columns (equal by default); a row with fewer cells than columns
-  stretches its last cell over the remaining columns. First used by Credit Approval (Key Credit
+  stretches its last cell over the remaining columns; `hideHeader` drops
+  the column-title row. First used by Credit Approval (Key Credit
   Indicators; Risks | Mitigants; Policy Review).
 - **`AdminFieldRow({ label, children })`** *(G24, 2026-11-05)*: any form
   field on one line — 13/700 `#14172A` label (35% on sm+, top-aligned with

@@ -53,3 +53,10 @@ test('FieldColumnTable: a short row stretches its last cell over the remaining c
   assert.equal(cells(rows[1])[0].props.sx.gridColumn, undefined);
   assert.equal(cells(rows[2])[2].props.sx.gridColumn, undefined);
 });
+
+test('FieldColumnTable hideHeader drops the column-title row, keeps the rows', () => {
+  const { FieldColumnTable } = load();
+  const tree = FieldColumnTable({ columns: ['A', 'B'], rows: [['x', 'y']], hideHeader: true });
+  const rows = findAll(tree, (node) => node.props?.['data-row'] !== undefined);
+  assert.deepEqual(rows.map((row) => row.props['data-row']), [0]);
+});

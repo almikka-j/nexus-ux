@@ -336,6 +336,7 @@ export function CreditApprovalReportContent({
       <Section anchors={anchors} index="VII" title="Final Credit Approval Facility">
         <FieldColumnTable
           columns={['Particulars', 'Result', 'Financial Evaluation / Credit Review']}
+          hideHeader
           template="minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 1.3fr)"
           rows={[
             [

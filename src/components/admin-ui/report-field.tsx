@@ -153,26 +153,31 @@ export function FieldColumnTable({
   columns,
   rows,
   template,
+  hideHeader,
 }: {
   columns: string[];
   rows: React.ReactNode[][];
   /** sm+ grid columns; equal widths by default. */
   template?: string;
+  /** Drops the column-title row (the columns still set the cells). */
+  hideHeader?: boolean;
 }) {
   const gridTemplateColumns = { xs: '1fr', sm: template ?? `repeat(${columns.length}, minmax(0, 1fr))` };
   const cellSx = { px: 1.5, py: 0.75, minWidth: 0, display: 'flex', alignItems: 'center' };
   return (
     <FieldTable>
-      <Box
-        data-row="header"
-        sx={{ display: { xs: 'none', sm: 'grid' }, gridTemplateColumns, bgcolor: '#F5F6FA', borderBottom: '1px solid #EEF0F5' }}
-      >
-        {columns.map((column) => (
-          <Box key={column} sx={cellSx}>
-            <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#8891A6' }}>{column}</Typography>
-          </Box>
-        ))}
-      </Box>
+      {!hideHeader && (
+        <Box
+          data-row="header"
+          sx={{ display: { xs: 'none', sm: 'grid' }, gridTemplateColumns, bgcolor: '#F5F6FA', borderBottom: '1px solid #EEF0F5' }}
+        >
+          {columns.map((column) => (
+            <Box key={column} sx={cellSx}>
+              <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#8891A6' }}>{column}</Typography>
+            </Box>
+          ))}
+        </Box>
+      )}
       {rows.map((row, rowIndex) => (
         <Box
           key={rowIndex}
