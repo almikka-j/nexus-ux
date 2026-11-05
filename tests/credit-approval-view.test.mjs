@@ -263,6 +263,9 @@ test('the open report has fill-in fields in place that save as you type', () => 
   assert.deepEqual([facility('Loan Purpose').props.value, facility('Mode of Payments').props.value], ['', 'Post Dated Check']);
   // The normal form field (MUI label in the outline), two-column grid.
   assert.deepEqual([facility('Loan Purpose').props.outlined, facility('Mode of Payments').props.outlined], [true, true]);
+  // Compact grid: 4 across on wide screens, 3 on medium.
+  const grid = byType(tree, 'Box').find((box) => box.props.sx?.display === 'grid' && box.props.sx.gridTemplateColumns?.lg);
+  assert.deepEqual(plain(grid.props.sx.gridTemplateColumns), { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' });
   assert.equal(byType(tree, 'FieldColumnTable').some((t) => t.props.columns[1] === 'NEXUS Assessment'), false);
   // Legal Documents: label and checklist on one row.
   assert.equal(byType(tree, 'AdminFieldRow').find((row) => row.props.label === 'Legal Documents') !== undefined, true);

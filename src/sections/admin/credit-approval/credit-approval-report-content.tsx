@@ -175,7 +175,7 @@ export function CreditApprovalReportContent({
       <Section anchors={anchors} index="I" title="Credit Facility Summary">
         {editable ? (
           // Every particular is a field, auto-filled; the officer's edits are kept by label.
-          <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } }}>
+          <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' } }}>
             {report.facilitySummary.map(([label, auto]) => (
               <TextInput
                 key={label}
