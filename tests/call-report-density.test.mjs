@@ -66,7 +66,7 @@ function renderCallReportView() {
       },
     },
     'src/auth/admin-context': {
-      useAdmin: () => ({ review: { callReport }, setCallReport: () => {} }),
+      useAdmin: () => ({ review: { callReport }, setCallReport: () => {}, setCreditChecking: () => {} }),
     },
     'src/auth/registration-context': {
       useRegistration: () => ({
@@ -75,7 +75,7 @@ function renderCallReportView() {
       }),
     },
     'src/components/iconify': { Iconify: 'Iconify' },
-    'src/components/custom-dialog': { ConfirmDialog: 'ConfirmDialog' },
+    'src/components/custom-dialog': { ConfirmDialog: 'ConfirmDialog', confirmDialogActionToneSx: { default: {} } },
     'src/components/admin-ui': {
       AdminPreviewCard: 'AdminPreviewCard',
       AdminDecisionCard: 'AdminDecisionCard',

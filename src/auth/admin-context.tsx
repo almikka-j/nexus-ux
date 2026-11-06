@@ -712,7 +712,9 @@ export type PreliminaryRecommendation =
   | 'hold'
   | 'do-not-proceed';
 
-export type CallReportApprovalStatus = 'not-submitted' | 'pending-approval' | 'approved';
+// 'for-revision': the officer sent the application back to Initial Credit
+// Checking (Call Report → Revise); proceeding again needs a justification.
+export type CallReportApprovalStatus = 'not-submitted' | 'pending-approval' | 'approved' | 'for-revision';
 
 export type CallReport = {
   callReportApprovalStatus: CallReportApprovalStatus;
@@ -725,6 +727,9 @@ export type CallReport = {
   // action; null until then.
   callReportApprovedBy: string | null;
   decisionReason: string;
+  /** Why the officer sent it back (Revise); kept after the re-proceed. */
+  revisionReason: string;
+  revisionRequestedAt: string | null;
 
   // 1. Interaction Record
   interactionType: InteractionType | '';
@@ -3456,6 +3461,8 @@ function createInitialReview(): ApplicationReview {
       callReportApprovedAt: null,
       callReportApprovedBy: null,
       decisionReason: '',
+      revisionReason: '',
+      revisionRequestedAt: null,
 
       interactionType: '',
       callVisitDate: '',

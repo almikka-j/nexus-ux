@@ -554,7 +554,10 @@ these instead of re-typing the pattern.
   - Heading: `cardTitle` + `denseSubtitle`, then an optional `notice`,
     then the actions row (`mt: 2`, `spacing 1.5`, wraps).
   - `primary` is contained: `success` (green) or `primary` (navy).
-    `secondary` is outlined: `neutral` or `destructive`.
+    `secondary` is outlined: `neutral` or `destructive`. `more` adds
+    outlined-navy actions — or, when an action has a `tone`, a third
+    decision styled like `secondary` (e.g. Call Report's Submit · Revise ·
+    Sales Reject).
   - `resolved` replaces the actions with a toned icon and message once a
     decision exists.
   - Approval detail pages title it "Your Decision".

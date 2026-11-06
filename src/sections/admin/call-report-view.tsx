@@ -15,7 +15,7 @@ import { paths } from 'src/routes/paths';
 import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 
-import { ConfirmDialog } from 'src/components/custom-dialog';
+import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
 import {
   adminPageSx,
   ADMIN_CARD_STACK_SPACING,
@@ -45,10 +45,12 @@ import { buildSampleCallReportFields } from './call-report/sample-call-report';
 export function CallReportView() {
   const router = useRouter();
   const { signUpData, application } = useRegistration();
-  const { review, setCallReport } = useAdmin();
+  const { review, setCallReport, setCreditChecking } = useAdmin();
   const [callReportResultModalOpen, setCallReportResultModalOpen] = useState(false);
   const [disapproveDialogOpen, setDisapproveDialogOpen] = useState(false);
   const [declarationOpen, setDeclarationOpen] = useState(false);
+  const [reviseDialogOpen, setReviseDialogOpen] = useState(false);
+  const [revisionDraft, setRevisionDraft] = useState('');
   const [reasonCategory, setReasonCategory] = useState('');
   const [reasonRemarks, setReasonRemarks] = useState('');
 
@@ -62,6 +64,22 @@ export function CallReportView() {
       callReportApprovalStatus: 'pending-approval',
       callReportSubmittedAt: new Date().toISOString(),
     });
+  };
+
+  // Revise: back to Initial Credit Checking, which then needs a
+  // justification (file + remarks) to proceed to the Call Report again.
+  const confirmRevise = () => {
+    const reason = revisionDraft.trim();
+    if (!signUpData || !reason) return;
+    setCallReport({
+      callReportApprovalStatus: 'for-revision',
+      revisionReason: reason,
+      revisionRequestedAt: new Date().toISOString(),
+    });
+    setCreditChecking({ decision: 'pending' });
+    setReviseDialogOpen(false);
+    setRevisionDraft('');
+    router.push(paths.admin.creditChecking(encodeURIComponent(signUpData.email)));
   };
 
   const handleContinueToRequirementChecklist = () => {
@@ -296,8 +314,10 @@ export function CallReportView() {
                     ? `Approved by ${callReport.callReportApprovedBy || 'the approver'}.`
                     : callReport.callReportApprovalStatus === 'pending-approval'
                       ? 'This call report is awaiting a decision from the Call Report Approver.'
-                      : canProceed
-                        ? 'Submit the call report for approval, or sales reject this application.'
+                      : callReport.callReportApprovalStatus === 'for-revision'
+                        ? 'Sent back to Initial Credit Checking for revision.'
+                        : canProceed
+                          ? 'Submit the call report for approval, revise it back to Initial Credit Checking, or sales reject this application.'
                         : 'Complete Interaction Type, Identity Status, and Call Disposition before submitting.'
                 }
                 primary={
@@ -307,13 +327,19 @@ export function CallReportView() {
                         icon: 'eva:arrow-ios-forward-fill',
                         onClick: handleContinueToRequirementChecklist,
                       }
-                    : callReport.callReportApprovalStatus === 'pending-approval'
+                    : callReport.callReportApprovalStatus === 'pending-approval' ||
+                        callReport.callReportApprovalStatus === 'for-revision'
                       ? undefined
                       : { label: 'Submit for Approval', onClick: () => setDeclarationOpen(true), disabled: !canProceed }
                 }
                 secondary={
                   callReport.callReportApprovalStatus === 'not-submitted'
-                    ? { label: 'Sales Reject', onClick: () => setDisapproveDialogOpen(true) }
+                    ? { label: 'Revise', icon: 'solar:undo-left-round-bold', onClick: () => setReviseDialogOpen(true) }
+                    : undefined
+                }
+                more={
+                  callReport.callReportApprovalStatus === 'not-submitted'
+                    ? [{ label: 'Sales Reject', tone: 'destructive', onClick: () => setDisapproveDialogOpen(true) }]
                     : undefined
                 }
                 resolved={
@@ -323,7 +349,13 @@ export function CallReportView() {
                         icon: 'solar:clock-circle-bold-duotone',
                         message: 'Submitted for approval — waiting on the Call Report Approver.',
                       }
-                    : undefined
+                    : callReport.callReportApprovalStatus === 'for-revision'
+                      ? {
+                          tone: 'warning',
+                          icon: 'solar:undo-left-round-bold-duotone',
+                          message: `For revision — back at Initial Credit Checking: ${callReport.revisionReason}`,
+                        }
+                      : undefined
                 }
               />
             </Stack>
@@ -338,6 +370,38 @@ export function CallReportView() {
           setDeclarationOpen(false);
           handleSubmitForApproval();
         }}
+      />
+
+      <ConfirmDialog
+        open={reviseDialogOpen}
+        onClose={() => {
+          setReviseDialogOpen(false);
+          setRevisionDraft('');
+        }}
+        title="Revise — back to Initial Credit Checking"
+        content={
+          <TextField
+            autoFocus
+            fullWidth
+            multiline
+            minRows={3}
+            label="Reason for revision"
+            placeholder="What needs to be revised in Initial Credit Checking…"
+            value={revisionDraft}
+            onChange={(event) => setRevisionDraft(event.target.value)}
+            sx={{ mt: 1, '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
+          />
+        }
+        action={
+          <Button
+            variant="contained"
+            disabled={!revisionDraft.trim()}
+            onClick={confirmRevise}
+            sx={confirmDialogActionToneSx.default}
+          >
+            Send for Revision
+          </Button>
+        }
       />
 
       <ConfirmDialog

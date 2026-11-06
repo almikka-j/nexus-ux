@@ -28,7 +28,7 @@ export type ReportApprovalSampleStep =
 
 export type ReportApprovalSampleInput = {
   hasApplication: boolean;
-  callReport: { status: 'not-submitted' | 'pending-approval' | 'approved'; declined: boolean };
+  callReport: { status: 'not-submitted' | 'pending-approval' | 'approved' | 'for-revision'; declined: boolean };
   appraisal: {
     bundleCount: number;
     hasEligibleGroups: boolean;

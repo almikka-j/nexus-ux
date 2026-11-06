@@ -141,6 +141,8 @@ export function ApplicationListView({ accountSolicitation = false }: Application
   const searchParams = useSearchParams();
   const { signUpData, application, hydrated, loadSample, reset } = useRegistration();
   const { review, resetReview } = useAdmin();
+  // Sent back from the Call Report (Revise) — its Initial Credit Checking row says so.
+  const forRevision = review.callReport.callReportApprovalStatus === 'for-revision';
   const [sampleOfficerAssignments, setSampleOfficerAssignments] = useState<Record<string, string>>(
     () => {
       if (typeof window === 'undefined') return {};
@@ -706,7 +708,11 @@ export function ApplicationListView({ accountSolicitation = false }: Application
                       </TableCell>
 
                       <TableCell>
-                        <StatusBadge tone={STEP_TONE[row.step]} label={STEP_LABELS[row.step]} dot />
+                        {row.isLive && row.step === 'creditChecking' && forRevision ? (
+                          <StatusBadge tone="error" label="For Revision" dot />
+                        ) : (
+                          <StatusBadge tone={STEP_TONE[row.step]} label={STEP_LABELS[row.step]} dot />
+                        )}
                       </TableCell>
 
                       <TableCell align="right">

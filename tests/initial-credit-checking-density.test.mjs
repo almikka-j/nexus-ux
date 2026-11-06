@@ -49,6 +49,7 @@ function renderInitialCreditChecking({ splitLayout = false } = {}) {
       bureauFindingReason: null,
       notes: '',
     },
+    callReport: { callReportApprovalStatus: 'not-submitted', revisionReason: '' },
     cibiForm: { reportFiles: [] },
     loandexFiles: [],
     cicFiles: [],

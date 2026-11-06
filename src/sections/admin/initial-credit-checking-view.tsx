@@ -31,6 +31,7 @@ import {
   ADMIN_CARD_STACK_SPACING,
   outlinedNavyButtonSx,
   AdminPreviewCard,
+  AdminNotice,
   AdminDecisionCard,
 } from 'src/components/admin-ui';
 
@@ -124,6 +125,7 @@ export function InitialCreditCheckingView() {
     review,
     adminUser,
     setCreditChecking,
+    setCallReport,
     setCibiForm,
     addBureauReportFiles,
     removeBureauReportFile,
@@ -406,8 +408,14 @@ export function InitialCreditCheckingView() {
     bureauFindingReason: creditChecking.bureauFindingReason,
   });
 
+  // Sent back from the Call Report (Revise): proceeding again needs a
+  // justification — supporting file and remarks both required.
+  const forRevision = review.callReport.callReportApprovalStatus === 'for-revision';
+  const needsJustification = forRevision || creditChecking.bureauFindingStatus === 'negative';
+
   const handleApprove = () => {
     setCreditChecking({ decision: 'approved' });
+    if (forRevision) setCallReport({ callReportApprovalStatus: 'not-submitted' });
     router.push(paths.admin.callReport(encodeURIComponent(signUpData.email)));
   };
 
@@ -424,7 +432,9 @@ export function InitialCreditCheckingView() {
     const author = adminUser ? `${adminUser.firstName} ${adminUser.lastName}` : 'Credit Officer';
     const entry = buildOfficerNoteEntry({
       officer: author,
-      process: 'Initial Credit Checking — Proceed with Justification (negative bureau finding)',
+      process: forRevision
+        ? 'Initial Credit Checking — Proceed with Justification (revision from Call Report)'
+        : 'Initial Credit Checking — Proceed with Justification (negative bureau finding)',
       note: justificationFile ? `${justification}\n\nAttached document: ${justificationFile.name}` : justification,
     });
 
@@ -560,14 +570,8 @@ export function InitialCreditCheckingView() {
           title="Approved?"
           subtitle="Based on the AI review above, decide whether this application proceeds. Bureau reports are supporting evidence, not required to make a decision."
           primary={{
-            label:
-              creditChecking.bureauFindingStatus === 'negative'
-                ? 'Proceed with Justification'
-                : 'Proceed to Call Report',
-            onClick:
-              creditChecking.bureauFindingStatus === 'negative'
-                ? () => setJustifyDialogOpen(true)
-                : handleApprove,
+            label: needsJustification ? 'Proceed with Justification' : 'Proceed to Call Report',
+            onClick: needsJustification ? () => setJustifyDialogOpen(true) : handleApprove,
           }}
           secondary={{ label: 'Sales Reject', onClick: () => setDisapproveDialogOpen(true) }}
         />
@@ -577,10 +581,19 @@ export function InitialCreditCheckingView() {
   return (
     <Container maxWidth={isSplitLayout ? 'xl' : 'lg'} sx={adminPageSx}>
       <ApplicationReviewHeader
-        step="Step 1 · Initial Credit Checking"
+        step={forRevision ? 'Step 1 · Initial Credit Checking · For Revision' : 'Step 1 · Initial Credit Checking'}
         reviewStep="creditChecking"
         hideApplicationCard
       />
+
+      {forRevision && (
+        <Box sx={{ mb: ADMIN_CARD_STACK_SPACING }}>
+          <AdminNotice tone="warning" title="For Revision — returned from the Call Report">
+            {review.callReport.revisionReason} — revise, then proceed with a justification (supporting file and
+            remarks).
+          </AdminNotice>
+        </Box>
+      )}
 
       {isSplitLayout ? (
         <Stack
@@ -662,7 +675,7 @@ export function InitialCreditCheckingView() {
           <Stack spacing={2} sx={{ mt: 1 }}>
             <Box>
               <Typography sx={{ ...adminTypographySx.fieldLabel, mb: 0.75 }}>
-                Supporting document (optional)
+                {forRevision ? 'Supporting document' : 'Supporting document (optional)'}
               </Typography>
               <JustificationDropzone value={justificationFile} onChange={setJustificationFile} />
             </Box>
@@ -672,7 +685,11 @@ export function InitialCreditCheckingView() {
               multiline
               minRows={3}
               label="Remarks"
-              placeholder="Explain why this application should proceed despite the negative bureau finding…"
+              placeholder={
+                forRevision
+                  ? 'Explain what was revised and why this application should proceed to the Call Report again…'
+                  : 'Explain why this application should proceed despite the negative bureau finding…'
+              }
               value={justificationDraft}
               onChange={(event) => setJustificationDraft(event.target.value)}
               sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
@@ -682,7 +699,7 @@ export function InitialCreditCheckingView() {
         action={
           <Button
             variant="contained"
-            disabled={!justificationDraft.trim()}
+            disabled={!justificationDraft.trim() || (forRevision && !justificationFile)}
             onClick={confirmJustifyDialog}
             sx={{
               bgcolor: '#12B76A',

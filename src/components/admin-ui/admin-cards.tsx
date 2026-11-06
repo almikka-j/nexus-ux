@@ -133,7 +133,8 @@ export function AdminDecisionCard({
   subtitle: ReactNode;
   primary?: AdminDecisionAction;
   secondary?: AdminDecisionAction;
-  /** Extra outlined-navy actions after the primary pair (e.g. Reload, Save All). */
+  /** Extra actions after the primary pair: outlined navy (e.g. Reload, Save All), or
+   * styled like `secondary` when given a `tone` (e.g. a third decision). */
   more?: AdminDecisionAction[];
   resolved?: { tone: SemanticTone; message: ReactNode; icon?: string };
   notice?: ReactNode;
@@ -160,7 +161,10 @@ export function AdminDecisionCard({
           <Stack direction="row" spacing={1.5} flexWrap="wrap" rowGap={1.5} sx={{ mt: 2 }}>
             {primary && <DecisionButton action={primary} variant="contained" />}
             {secondary && <DecisionButton action={secondary} variant="outlined" />}
-            {more?.map((action) => (
+            {more?.map((action) =>
+              action.tone ? (
+                <DecisionButton key={action.label} action={action} variant="outlined" />
+              ) : (
               <Button
                 key={action.label}
                 onClick={action.onClick}
@@ -171,7 +175,8 @@ export function AdminDecisionCard({
               >
                 {action.label}
               </Button>
-            ))}
+              )
+            )}
           </Stack>
         )
       )}

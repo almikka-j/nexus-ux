@@ -23,7 +23,13 @@ import type { CallReport, CallReportComakerChange, ExistingLoanRow } from 'src/a
 
 type SampleCallReportFields = Omit<
   CallReport,
-  'callReportApprovalStatus' | 'callReportSubmittedAt' | 'callReportApprovedAt' | 'callReportApprovedBy' | 'decisionReason'
+  | 'callReportApprovalStatus'
+  | 'callReportSubmittedAt'
+  | 'callReportApprovedAt'
+  | 'callReportApprovedBy'
+  | 'decisionReason'
+  | 'revisionReason'
+  | 'revisionRequestedAt'
 >;
 
 export function buildSampleCallReportFields(params: {
@@ -185,6 +191,8 @@ export function buildSampleCallReportFields(params: {
     callReportApprovedAt: null,
     callReportApprovedBy: null,
     decisionReason: '',
+    revisionReason: '',
+    revisionRequestedAt: null,
     aiSummary: '',
     aiExceptions: '',
     aiRecommendation: '',

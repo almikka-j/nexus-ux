@@ -199,12 +199,25 @@ the application can move forward — there is no inline "Simulate:
 Another Officer Approves" shortcut on this page the way CI Fee/
 Appraisal Fee have; the dedicated approval screen is the only path.
 
-The "Proceed application?" card now shows one of three states,
+The "Proceed application?" card now shows one of four states,
 depending on `callReportApprovalStatus`:
 
-- **`'not-submitted'`** — the **"Submit for Approval"** / **"Sales
-  Reject"** button pair (unchanged from before, aside from the first
-  button's rename).
+- **`'not-submitted'`** — three buttons (since 2026-11-06): **"Submit for
+  Approval"** (opens the Endorsement Declaration), **"Revise"**, and
+  **"Sales Reject"** (destructive outline, via `AdminDecisionCard`'s
+  `more`).
+- **`'for-revision'`** — set by **Revise**: a reason dialog ("Reason for
+  revision", required) stores `revisionReason` + `revisionRequestedAt`,
+  resets `creditChecking.decision` to `'pending'` and routes to Initial
+  Credit Checking. There the page header reads "… · For Revision", a
+  warning notice shows the reason, the Application List's live Initial
+  Credit Checking row shows a **For Revision** badge, and the decision
+  becomes **Proceed with Justification** — supporting file **and** remarks
+  both required (stored as `justificationDocument`/`justificationText` +
+  an Officer Notes entry). Proceeding sets the status back to
+  `'not-submitted'` and returns to the Call Report. This card shows a
+  "For revision — back at Initial Credit Checking: {reason}" message, no
+  buttons. Report Approvals labels it For Revision.
 - **`'pending-approval'`** — a waiting message ("Submitted for approval
   — waiting on the Call Report Approver."), no buttons.
 - **`'approved'`** — an "Approved by {`callReportApprovedBy`}." message

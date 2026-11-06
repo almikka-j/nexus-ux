@@ -445,6 +445,15 @@ uploaded.
 
 - **Proceed to Call Report** → `setCreditChecking({ decision: 'approved' })`, routes to Call
   Report.
+- **For Revision** (since 2026-11-06) — when the Call Report sent the
+  application back (`callReport.callReportApprovalStatus ===
+  'for-revision'`, Call Report → Revise): a warning notice with the
+  reason, the header step reads "… · For Revision", and the primary
+  action is **Proceed with Justification** — the same justification
+  dialog as a negative bureau finding, but the supporting document is
+  **required** along with the remarks. Confirming resets the Call Report
+  status to `'not-submitted'` and routes to the Call Report. See
+  `docs/080-account-solicitation-call-report.md`.
 - **Disapprove** → opens a reason dialog (`ConfirmDialog`), on confirm sets
   `decision: 'rejected'` + the typed reason, routes to Reconsideration.
 

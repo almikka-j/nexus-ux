@@ -64,6 +64,7 @@ const CALL_REPORT_ROW_STATUS_COPY: Record<CallReportApprovalStatus, { label: str
   'not-submitted': { label: 'Not Submitted', tone: 'neutral' },
   'pending-approval': { label: 'For Approval', tone: 'warning' },
   approved: { label: 'Approved', tone: 'success' },
+  'for-revision': { label: 'For Revision', tone: 'warning' },
 };
 
 // Every approval type is always listed for the live application; only the

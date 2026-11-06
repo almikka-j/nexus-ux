@@ -65,6 +65,7 @@ const CALL_REPORT_STATUS_COPY: Record<CallReportApprovalStatus, { label: string;
   'not-submitted': { label: 'Not Submitted', tone: 'neutral' },
   'pending-approval': { label: 'For Approval', tone: 'warning' },
   approved: { label: 'Approved', tone: 'success' },
+  'for-revision': { label: 'For Revision', tone: 'warning' },
 };
 
 // Option value → its display label ("—" when unset).
