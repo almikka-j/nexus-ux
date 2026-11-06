@@ -114,16 +114,16 @@ export function AiRecommendationSummary({
 
   return (
     <Stack spacing={compact ? 1.25 : 2}>
-      <Box sx={{ p: boxPadding, borderRadius: '14px', bgcolor: riskStyle.bg }}>
+      <Box sx={{ p: boxPadding, borderRadius: '14px', bgcolor: '#FAFBFD', border: '1px solid #EEF0F5' }}>
         <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1.5} sx={{ mb: compact ? 0.75 : 1.25 }}>
-          <Typography sx={{ fontSize: 12.5, fontWeight: 700, letterSpacing: '0.03em', textTransform: 'uppercase', color: riskStyle.color }}>
+          <Typography sx={{ fontSize: 12.5, fontWeight: 700, letterSpacing: '0.03em', textTransform: 'uppercase', color: '#8891A6' }}>
             Overall Assessment
           </Typography>
           <Stack
             direction="row"
             spacing={0.75}
             alignItems="center"
-            sx={{ px: 1.5, py: 0.5, borderRadius: '999px', bgcolor: 'common.white', flexShrink: 0 }}
+            sx={{ px: 1.5, py: 0.5, borderRadius: '999px', bgcolor: riskStyle.bg, flexShrink: 0 }}
           >
             <Iconify icon={riskStyle.icon} width={15} sx={{ color: riskStyle.color }} />
             <Typography sx={{ fontSize: 12, fontWeight: 800, color: riskStyle.color, whiteSpace: 'nowrap' }}>
@@ -135,9 +135,9 @@ export function AiRecommendationSummary({
           {result.overallAssessment}
         </Typography>
 
-        <Divider sx={{ borderColor: riskStyle.color, opacity: 0.15, mb: compact ? 1.25 : 1.75 }} />
+        <Divider sx={{ borderColor: '#EEF0F5', mb: compact ? 1.25 : 1.75 }} />
 
-        <Typography sx={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.03em', textTransform: 'uppercase', color: riskStyle.color, mb: compact ? 0.75 : 1.25 }}>
+        <Typography sx={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.03em', textTransform: 'uppercase', color: '#8891A6', mb: compact ? 0.75 : 1.25 }}>
           AI Summary
         </Typography>
         <Stack spacing={compact ? 1 : 1.5}>

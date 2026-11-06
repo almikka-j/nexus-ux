@@ -8,8 +8,8 @@
 //  - SCREENING_RISK_STYLES — the 5-level *screening-risk* scale used by
 //    Initial Credit Checking ("how risky does this applicant look?").
 //
-// Both feed the same visual slot in AiReviewCard (the risk pill + the
-// tinted assessment/recommendation box); the scales are not
+// Both feed the same visual slot in AiReviewCard (the risk pill; the
+// assessment/recommendation box itself stays neutral gray); the scales are not
 // interchangeable, so a screen picks exactly one.
 // ----------------------------------------------------------------------
 

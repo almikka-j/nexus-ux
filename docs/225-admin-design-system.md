@@ -348,18 +348,20 @@ MUI default breakpoints, **not overridden**: `xs 0` / `sm 600` / `md 900`
 - **Purpose:** the one **"AI review, summary & recommendation"** card,
   shared by Initial Credit Checking, Requirement Checklist, Credit
   Investigation, and Financial Evaluation. One visual pattern — a
-  `CollapsibleSection` with the `solar:magic-stick-3-bold-duotone` icon, a
-  risk-toned box, and the **AI Control Statement** footnote — driven by
+  `CollapsibleSection` with the `solar:magic-stick-3-bold-duotone` icon,
+  neutral gray boxes (only the risk pill carries the risk color), and the **AI Control Statement** footnote — driven by
   optional content slots so each screen shows only what it computes.
 - **Two variants (same shell):**
   - **Compact** — pass `risk` + `summary` + `recommendation`. Renders an
     "AI Summary" box (`#F9FAFC`, `document-text` icon) and an "AI
-    Recommendation" box (tinted `risk.bg`) whose heading is plain **"AI
-    Recommendation"** with the risk level shown as a **white pill**
+    Recommendation" box (the same gray `#F9FAFC` + hairline border — not
+    risk-tinted, since 2026-11-06) whose heading is plain **"AI
+    Recommendation"** with the risk level shown as a **`risk.bg`-tinted pill**
     (`risk.icon` + `risk.label`) — *not* a `· {label}` suffix. Used by
     Requirement Checklist / Credit Investigation / Financial Evaluation.
   - **Rich** — pass `richResult` (an `InitialCreditCheckingResult`).
-    Renders `AiRecommendationSummary`: Overall Assessment box (risk pill +
+    Renders `AiRecommendationSummary`: Overall Assessment box (gray
+    `#FAFBFD` + hairline border, gray labels; tinted risk pill +
     prose + typed AI Summary sub-groups) → AI Recommended Action box
     (action pill + reason + Review Basis tags) → Required Verification /
     Next Steps box → its own Control Statement footnote. Used by Initial
@@ -846,7 +848,7 @@ application state?**
 | **Warning** | a `TONE_COLORS.warning` tinted callout box, or a `StatusBadge tone="warning"` ("Needs review"). |
 | **Error / adverse** | a `TONE_COLORS.error` tinted callout box (e.g. the "AI Read" High-risk block); a red terminal-state screen ("Client Notified"). |
 | **Informational** | a `TONE_COLORS.info` / `#F9FAFC` tinted callout box ("AI Summary"). |
-| **AI review card** | the shared `AiReviewCard` (§6) — a `CollapsibleSection` with the magic-stick icon, a risk-toned box, and the AI Control Statement footnote. Compact (`summary` + `recommendation` + a risk pill) or rich (`richResult` — Overall Assessment + typed findings + Recommended Action + Review Basis + Required Verification), by what the screen computes. |
+| **AI review card** | the shared `AiReviewCard` (§6) — a `CollapsibleSection` with the magic-stick icon, gray boxes with a risk-tinted pill, and the AI Control Statement footnote. Compact (`summary` + `recommendation` + a risk pill) or rich (`richResult` — Overall Assessment + typed findings + Recommended Action + Review Basis + Required Verification), by what the screen computes. |
 | **Confirmation** | `ConfirmDialog` (§6) — never an inline "are you sure?". |
 | **Empty state** | a dashed-border box (`1px dashed #E1E4ED`, `borderRadius: 10`–`11px`) with muted (`#8891A6`) text, and — on a whole-page empty state — an Iconify glyph + a CTA button. |
 | **Loading** | *none* — no spinners or skeletons; admin state is synchronous. If a future change adds real latency, add a pattern here first. |

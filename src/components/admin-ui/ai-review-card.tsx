@@ -166,7 +166,7 @@ export function AiReviewCard({
               )}
 
               {recommendation !== undefined && risk && (
-                <Box sx={{ p: 2, borderRadius: '11px', bgcolor: risk.bg }}>
+                <Box sx={{ p: 2, borderRadius: '11px', bgcolor: '#F9FAFC', border: '1px solid #EEF0F5' }}>
                   <Stack
                     direction="row"
                     alignItems="center"
@@ -174,7 +174,7 @@ export function AiReviewCard({
                     spacing={1.5}
                     sx={{ mb: 1 }}
                   >
-                    <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: risk.color }}>
+                    <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#5A6273' }}>
                       AI Recommendation
                     </Typography>
                     <Stack
@@ -185,7 +185,7 @@ export function AiReviewCard({
                         px: 1.25,
                         py: 0.4,
                         borderRadius: '999px',
-                        bgcolor: 'common.white',
+                        bgcolor: risk.bg,
                         flexShrink: 0,
                       }}
                     >
@@ -202,7 +202,7 @@ export function AiReviewCard({
                       </Typography>
                     </Stack>
                   </Stack>
-                  <Typography sx={{ fontSize: 13.5, color: risk.color, lineHeight: 1.6 }}>
+                  <Typography sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.6 }}>
                     {recommendation}
                   </Typography>
                 </Box>
