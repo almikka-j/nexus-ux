@@ -237,6 +237,7 @@ test('AiReviewCard accepts a scoped shell override without changing its default 
     'src/components/iconify': { Iconify: 'Iconify' },
     'src/components/collapsible-section': { CollapsibleSection: 'CollapsibleSection' },
     './ai-review-tokens': { AI_CONTROL_STATEMENT: '', AI_REVIEW_RISK_STYLES: {} },
+    './ai-review-box': { AiReviewBox: 'AiReviewBox', AiControlStatement: 'AiControlStatement' },
     './ai-recommendation-summary': { AiRecommendationSummary: 'AiRecommendationSummary' },
     './admin-tokens': { ADMIN_CARD_HEADING_GAP: 0 },
   };
@@ -421,6 +422,12 @@ test('compact AI findings use the same dense body type as Credit Scoring rows', 
       SCREENING_RISK_STYLES: {
         low: { bg: '#fff', color: '#111', icon: 'icon', label: 'Low' },
       },
+    },
+    './ai-review-box': {
+      AiReviewBox: ({ children }) => jsx('Box', { children }),
+      AiControlStatement: 'AiControlStatement',
+      aiReviewLabelSx: {},
+      aiReviewTextSx: { fontSize: 12.5, lineHeight: 1.5 },
     },
     '../../sections/admin/initial-credit-checking-risk': {
       REVIEW_BASIS_LABELS: { application: 'Application' },

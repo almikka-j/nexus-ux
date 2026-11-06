@@ -140,3 +140,8 @@ export function buildCallReportVariance(callReport: CallReport): {
     explanation: `The officer's AO Preliminary Risk (${AO_RISK_LABELS[callReport.preliminaryRiskLevel]}) differs from the system assessment (${SYSTEM_TIER_LABELS[systemLevel]}).`,
   };
 }
+
+export const CALL_REPORT_CONTROL_STATEMENT =
+  'This AI-generated result is an advisory risk-screening output only. It does not ' +
+  'constitute loan approval, disapproval, or a policy waiver. All findings, exceptions, ' +
+  'and recommendations must be independently validated by authorized Credit personnel.';

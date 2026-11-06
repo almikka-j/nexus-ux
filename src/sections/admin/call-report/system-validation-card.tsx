@@ -3,13 +3,12 @@
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
-import Typography from '@mui/material/Typography';
 
 import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
-import { outlinedNavyButtonSx } from 'src/components/admin-ui';
+import { AiReviewBox, AiControlStatement, outlinedNavyButtonSx } from 'src/components/admin-ui';
 
 import { cardSx, CallReportCardHeading } from './call-report-types';
 import { buildCallSummary, buildCallReportAiExceptions } from './call-report-summary';
@@ -17,7 +16,9 @@ import {
   buildCallReportAiRecommendation,
   buildCallReportVariance,
   CALL_REPORT_RISK_STYLES,
+  CALL_REPORT_CONTROL_STATEMENT,
 } from './call-report-risk';
+import { AiVariance } from './call-report-ai-variance';
 
 // ----------------------------------------------------------------------
 // PDF section 8: NEXUS System Validation / Exception Handoff — titled
@@ -71,69 +72,27 @@ export function SystemValidationCard() {
       />
 
       <Stack spacing={2}>
-        <Box sx={{ p: 2, borderRadius: '11px', bgcolor: '#F9FAFC', border: '1px solid #EEF0F5' }}>
-          <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#5A6273', mb: 1 }}>AI Summary</Typography>
-          <Typography sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.6 }}>
-            {callReport.aiSummary || 'Click "Refresh AI Review" to generate a summary.'}
-          </Typography>
-        </Box>
+        <AiReviewBox title="AI Summary">
+          {callReport.aiSummary || 'Click "Refresh AI Review" to generate a summary.'}
+        </AiReviewBox>
 
-        <Box sx={{ p: 2, borderRadius: '11px', bgcolor: '#F9FAFC', border: '1px solid #EEF0F5' }}>
-          <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#5A6273', mb: 1 }}>
-            AI Exceptions / Inconsistencies
-          </Typography>
-          <Typography sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.6 }}>
-            {callReport.aiExceptions || 'Click "Refresh AI Review" to check for exceptions.'}
-          </Typography>
-        </Box>
+        <AiReviewBox title="AI Exceptions / Inconsistencies">
+          {callReport.aiExceptions || 'Click "Refresh AI Review" to check for exceptions.'}
+        </AiReviewBox>
 
-        <Box sx={{ p: 2, borderRadius: '11px', bgcolor: riskStyle.bg }}>
-          <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
-            <Iconify icon={riskStyle.icon} width={16} sx={{ color: riskStyle.color }} />
-            <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: riskStyle.color }}>
-              AI Recommendation / Risk Level · {riskStyle.label}
-            </Typography>
-          </Stack>
-          <Typography sx={{ fontSize: 13.5, color: riskStyle.color, lineHeight: 1.6 }}>
-            {callReport.aiRecommendation || currentRecommendation.text}
-          </Typography>
-        </Box>
+        <AiReviewBox title="AI Recommendation" risk={riskStyle}>
+          {callReport.aiRecommendation || currentRecommendation.text}
+        </AiReviewBox>
 
-        <Box sx={{ p: 2, borderRadius: '11px', bgcolor: '#F9FAFC', border: '1px solid #EEF0F5' }}>
-          <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#5A6273', mb: 1 }}>
-            AO vs. System Assessment Variance
-          </Typography>
-          {currentVariance.status === '' ? (
-            <Typography sx={{ fontSize: 13.5, color: '#8891A6', lineHeight: 1.6 }}>
-              Enter an AO Preliminary Risk rating above and click &quot;Refresh AI Review&quot; to compare
-              it against the system assessment.
-            </Typography>
-          ) : (
-            <Stack direction="row" spacing={1} alignItems="flex-start">
-              <Iconify
-                icon={currentVariance.status === 'noted' ? 'solar:danger-triangle-bold' : 'solar:check-circle-bold'}
-                width={16}
-                sx={{ color: currentVariance.status === 'noted' ? '#B36A05' : '#0C8A4F', mt: 0.15, flexShrink: 0 }}
-              />
-              <Typography sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.6 }}>
-                {currentVariance.status === 'noted'
-                  ? callReport.varianceExplanation || currentVariance.explanation
-                  : 'None — the AO Preliminary Risk rating matches the system assessment.'}
-              </Typography>
-            </Stack>
-          )}
-        </Box>
+        <AiReviewBox title="AO vs. System Assessment Variance">
+          <AiVariance
+            variance={currentVariance}
+            explanation={callReport.varianceExplanation}
+            empty='Enter an AO Preliminary Risk rating above and click "Refresh AI Review" to compare it against the system assessment.'
+          />
+        </AiReviewBox>
 
-        <Stack direction="row" spacing={1} sx={{ px: 0.5 }}>
-          <Iconify icon="solar:shield-warning-linear" width={15} sx={{ color: '#A0A7B5', mt: 0.15, flexShrink: 0 }} />
-          <Typography sx={{ fontSize: 11.5, color: '#98A2B3', lineHeight: 1.6 }}>
-            <Box component="span" sx={{ fontWeight: 700, color: '#8891A6' }}>AI Control Statement — </Box>
-            This AI-generated result is an advisory risk-screening output only. It does not
-            constitute loan approval, disapproval, or a policy waiver. All findings, exceptions,
-            and recommendations must be independently validated by authorized Credit personnel.
-          </Typography>
-        </Stack>
-
+        <AiControlStatement text={CALL_REPORT_CONTROL_STATEMENT} />
       </Stack>
     </Box>
   );

@@ -13,7 +13,14 @@ import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
-import { FieldTable, AdminSignOff, FieldTableRow, formatSignOffDate } from 'src/components/admin-ui';
+import {
+  FieldTable,
+  AiReviewBox,
+  AdminSignOff,
+  FieldTableRow,
+  formatSignOffDate,
+  AiControlStatement,
+} from 'src/components/admin-ui';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import {
@@ -41,7 +48,9 @@ import {
   buildCallReportAiRecommendation,
   buildCallReportVariance,
   CALL_REPORT_RISK_STYLES,
+  CALL_REPORT_CONTROL_STATEMENT,
 } from './call-report-risk';
+import { AiVariance } from './call-report-ai-variance';
 
 // ----------------------------------------------------------------------
 // Matches CreditCheckingResultContent's layout exactly (2026-10-24): every
@@ -441,55 +450,23 @@ export function CallReportResultContent({ hideHeader }: { hideHeader?: boolean }
               report.
             </Typography>
             <Stack spacing={1.5}>
-              <NarrativeBlock label="AI SUMMARY" value={currentAiSummary} />
-              <NarrativeBlock label="AI EXCEPTIONS / INCONSISTENCIES" value={currentAiExceptions} />
-              <Box sx={{ p: 2, borderRadius: '12px', bgcolor: riskStyle.bg }}>
-                <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
-                  <Iconify icon={riskStyle.icon} width={16} sx={{ color: riskStyle.color }} />
-                  <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: riskStyle.color }}>
-                    AI Recommendation / Risk Level · {riskStyle.label}
-                  </Typography>
-                </Stack>
-                <Typography sx={{ fontSize: 13.5, color: riskStyle.color, lineHeight: 1.6 }}>
-                  {currentAiRecommendation.text}
-                </Typography>
-              </Box>
-              <Box sx={{ p: 2, borderRadius: '12px', bgcolor: '#F9FAFC', border: '1px solid #EEF0F5' }}>
-                <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#5A6273', mb: 1 }}>
-                  AO vs. System Assessment Variance
-                </Typography>
-                {currentVariance.status === '' ? (
-                  <Typography sx={{ fontSize: 13.5, color: '#8891A6', lineHeight: 1.6 }}>
-                    No AO Preliminary Risk rating entered yet, so no comparison has been made against
-                    the system assessment.
-                  </Typography>
-                ) : (
-                  <Stack direction="row" spacing={1} alignItems="flex-start">
-                    <Iconify
-                      icon={currentVariance.status === 'noted' ? 'solar:danger-triangle-bold' : 'solar:check-circle-bold'}
-                      width={16}
-                      sx={{ color: currentVariance.status === 'noted' ? '#B36A05' : '#0C8A4F', mt: 0.15, flexShrink: 0 }}
-                    />
-                    <Typography sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.6 }}>
-                      {currentVariance.status === 'noted'
-                        ? callReport.varianceExplanation || currentVariance.explanation
-                        : 'None — the AO Preliminary Risk rating matches the system assessment.'}
-                    </Typography>
-                  </Stack>
-                )}
-              </Box>
+              <AiReviewBox title="AI Summary">{currentAiSummary}</AiReviewBox>
+              <AiReviewBox title="AI Exceptions / Inconsistencies">{currentAiExceptions}</AiReviewBox>
+              <AiReviewBox title="AI Recommendation" risk={riskStyle}>
+                {currentAiRecommendation.text}
+              </AiReviewBox>
+              <AiReviewBox title="AO vs. System Assessment Variance">
+                <AiVariance
+                  variance={currentVariance}
+                  explanation={callReport.varianceExplanation}
+                  empty="No AO Preliminary Risk rating entered yet, so no comparison has been made against the system assessment."
+                />
+              </AiReviewBox>
             </Stack>
 
-            <Stack direction="row" spacing={1} sx={{ mt: 1.5, px: 0.5 }}>
-              <Iconify icon="solar:shield-warning-linear" width={15} sx={{ color: '#A0A7B5', mt: 0.15, flexShrink: 0 }} />
-              <Typography sx={{ fontSize: 11.5, color: '#98A2B3', lineHeight: 1.6 }}>
-                <Box component="span" sx={{ fontWeight: 700, color: '#8891A6' }}>AI Control Statement — </Box>
-                This AI-generated result is an advisory risk-screening output only. It does not
-                constitute loan approval, disapproval, or a policy waiver. All findings,
-                exceptions, and recommendations must be independently validated by authorized
-                Credit personnel.
-              </Typography>
-            </Stack>
+            <Box sx={{ mt: 1.5 }}>
+              <AiControlStatement text={CALL_REPORT_CONTROL_STATEMENT} />
+            </Box>
           </Stack>
 
           <Stack spacing={1.25}>

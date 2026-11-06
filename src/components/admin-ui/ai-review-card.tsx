@@ -10,7 +10,8 @@ import Typography from '@mui/material/Typography';
 import { Iconify } from 'src/components/iconify';
 import { CollapsibleSection } from 'src/components/collapsible-section';
 
-import { AI_CONTROL_STATEMENT, type AiReviewRiskDisplay } from './ai-review-tokens';
+import { AiReviewBox, AiControlStatement } from './ai-review-box';
+import type { AiReviewRiskDisplay } from './ai-review-tokens';
 import { AiRecommendationSummary } from './ai-recommendation-summary';
 import { ADMIN_CARD_HEADING_GAP } from './admin-tokens';
 import type { InitialCreditCheckingResult } from '../../sections/admin/initial-credit-checking-risk';
@@ -20,8 +21,9 @@ import type { InitialCreditCheckingResult } from '../../sections/admin/initial-c
 // Credit Checking, Requirement Checklist, Credit Investigation, and
 // Financial Evaluation.
 //
-// One visual pattern — a CollapsibleSection with a magic-stick icon, a
-// tinted risk box, and the AI Control Statement footnote — driven by
+// One visual pattern — a CollapsibleSection with a magic-stick icon, the
+// shared gray AiReviewBox blocks (risk as a tinted pill only — G29), and the
+// AI Control Statement footnote — driven by
 // optional content slots so each screen shows only what it actually
 // computes:
 //
@@ -76,24 +78,6 @@ type AiReviewCardProps = {
   density?: 'default' | 'compact';
 };
 
-function ControlStatement() {
-  return (
-    <Stack direction="row" spacing={1} sx={{ px: 0.5, pt: 0.5 }}>
-      <Iconify
-        icon="solar:shield-warning-linear"
-        width={15}
-        sx={{ color: '#A0A7B5', mt: 0.15, flexShrink: 0 }}
-      />
-      <Typography sx={{ fontSize: 11.5, color: '#98A2B3', lineHeight: 1.6 }}>
-        <Box component="span" sx={{ fontWeight: 700, color: '#8891A6' }}>
-          AI Control Statement —{' '}
-        </Box>
-        {AI_CONTROL_STATEMENT}
-      </Typography>
-    </Stack>
-  );
-}
-
 export function AiReviewCard({
   icon = AI_CARD_ICON,
   title = DEFAULT_TITLE,
@@ -140,75 +124,15 @@ export function AiReviewCard({
             <AiRecommendationSummary result={richResult} compact={compact} />
           ) : (
             <>
-              {summary !== undefined && (
-                <Box
-                  sx={{
-                    p: 2,
-                    borderRadius: '11px',
-                    bgcolor: '#F9FAFC',
-                    border: '1px solid #EEF0F5',
-                  }}
-                >
-                  <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
-                    <Iconify
-                      icon="solar:document-text-bold-duotone"
-                      width={16}
-                      sx={{ color: '#5A6273' }}
-                    />
-                    <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#5A6273' }}>
-                      AI Summary
-                    </Typography>
-                  </Stack>
-                  <Typography sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.6 }}>
-                    {summary}
-                  </Typography>
-                </Box>
-              )}
+              {summary !== undefined && <AiReviewBox title="AI Summary">{summary}</AiReviewBox>}
 
               {recommendation !== undefined && risk && (
-                <Box sx={{ p: 2, borderRadius: '11px', bgcolor: '#F9FAFC', border: '1px solid #EEF0F5' }}>
-                  <Stack
-                    direction="row"
-                    alignItems="center"
-                    justifyContent="space-between"
-                    spacing={1.5}
-                    sx={{ mb: 1 }}
-                  >
-                    <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#5A6273' }}>
-                      AI Recommendation
-                    </Typography>
-                    <Stack
-                      direction="row"
-                      spacing={0.75}
-                      alignItems="center"
-                      sx={{
-                        px: 1.25,
-                        py: 0.4,
-                        borderRadius: '999px',
-                        bgcolor: risk.bg,
-                        flexShrink: 0,
-                      }}
-                    >
-                      <Iconify icon={risk.icon} width={13} sx={{ color: risk.color }} />
-                      <Typography
-                        sx={{
-                          fontSize: 11.5,
-                          fontWeight: 800,
-                          color: risk.color,
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        {risk.label}
-                      </Typography>
-                    </Stack>
-                  </Stack>
-                  <Typography sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.6 }}>
-                    {recommendation}
-                  </Typography>
-                </Box>
+                <AiReviewBox title="AI Recommendation" risk={risk}>
+                  {recommendation}
+                </AiReviewBox>
               )}
 
-              {showControlStatement && <ControlStatement />}
+              {showControlStatement && <AiControlStatement />}
             </>
           )}
 

@@ -638,6 +638,18 @@ these instead of re-typing the pattern.
   otherwise (no greyed-out MUI checkboxes; e.g. Credit Approval's Decision); `row` lays the
   boxes on one wrapping line instead of the two-column grid. First used by
   Credit Approval's Legal Documents.
+- **`AiReviewBox({ title, risk?, children })` + `AiRiskPill`,
+  `AiControlStatement({ text? })`, `aiReviewLabelSx`, `aiReviewTextSx`**
+  *(G29, 2026-11-06, `ai-review-box.tsx`)*: the one look for every "AI
+  Review, Summary & Recommendation" block — a gray box (`#FAFBFD`, `#EEF0F5`
+  hairline, 12px radius), an uppercase gray title (`aiReviewLabelSx`) with
+  the risk level as a tinted pill on the right (the only risk-colored
+  element), body text 12.5/1.5 `#3B4256`, and the AI Control Statement
+  footnote. Used by `AiReviewCard` (compact: AI Summary · AI
+  Recommendation; rich: Overall Assessment · AI Recommendation · Required
+  Verification or Next Steps), the Call Report's System Validation card and
+  its report view (AI Summary · AI Exceptions · AI Recommendation · AO vs.
+  System Variance).
 - **`AdminLabeledField({ label, children })`** *(G28, 2026-11-05)*: the
   normal form field — the label above (`adminTypographySx.fieldLabel`,
   12.5/600 `#3B4256`, `mb: 0.75`), then the field (an unlabeled
@@ -1078,6 +1090,13 @@ any of these change:
   `docs/230-project-overview.md` (Theming)
 
 ## 16. Change History
+
+- **2026-11-06** — added `AiReviewBox` / `AiRiskPill` / `AiControlStatement`
+  (G29): the AI review blocks on Initial Credit Checking, Requirement
+  Checklist, Call Report (form + report), Credit Investigation and Financial
+  Evaluation now share one look — gray boxes, gray uppercase titles, the
+  risk as the only colored pill. The rich variant's "AI Recommended Action"
+  box is titled "AI Recommendation" like the others.
 
 - **2026-11-05** — added `AdminLabeledField` (G28), the label-above form
   field, matching the staging app.
