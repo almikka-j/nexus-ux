@@ -9,3 +9,4 @@ export * from './admin-table';
 export * from './admin-cards';
 export * from './admin-data-grid';
 export * from './admin-section-nav';
+export * from './admin-scroll-accept-dialog';

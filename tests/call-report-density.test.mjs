@@ -97,7 +97,7 @@ function renderCallReportView() {
     './call-report/proposed-loan-package-card': { ProposedLoanPackageCard: 'ProposedLoanPackageCard' },
     './call-report/risk-disposition-card': { RiskDispositionCard: 'RiskDispositionCard' },
     './call-report/system-validation-card': { SystemValidationCard: 'SystemValidationCard' },
-    './call-report/endorsement-declaration-card': { EndorsementDeclarationCard: 'EndorsementDeclarationCard' },
+    './call-report/endorsement-declaration-card': { EndorsementDeclarationDialog: 'EndorsementDeclarationDialog' },
     './call-report/call-report-section-nav': { CallReportSectionNav: 'CallReportSectionNav' },
     './call-report/call-report-types': callReportTypes,
     './call-report/call-report-decline': {
@@ -227,7 +227,6 @@ test('Call Report page mirrors the Credit Scoring side-section layout', () => {
     'call-report-loan-package',
     'call-report-risk-disposition',
     'call-report-system-validation',
-    'call-report-endorsement',
     'call-report-preview-submit',
   ]);
 });

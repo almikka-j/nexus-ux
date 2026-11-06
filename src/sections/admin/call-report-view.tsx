@@ -35,7 +35,7 @@ import { CustomerUnderstandingCard } from './call-report/customer-understanding-
 import { ProposedLoanPackageCard } from './call-report/proposed-loan-package-card';
 import { RiskDispositionCard } from './call-report/risk-disposition-card';
 import { SystemValidationCard } from './call-report/system-validation-card';
-import { EndorsementDeclarationCard } from './call-report/endorsement-declaration-card';
+import { EndorsementDeclarationDialog } from './call-report/endorsement-declaration-card';
 import { CallReportSectionNav } from './call-report/call-report-section-nav';
 import { SALES_REJECT_REASONS, buildDecisionReason } from './call-report/call-report-decline';
 import { buildSampleCallReportFields } from './call-report/sample-call-report';
@@ -48,6 +48,7 @@ export function CallReportView() {
   const { review, setCallReport } = useAdmin();
   const [callReportResultModalOpen, setCallReportResultModalOpen] = useState(false);
   const [disapproveDialogOpen, setDisapproveDialogOpen] = useState(false);
+  const [declarationOpen, setDeclarationOpen] = useState(false);
   const [reasonCategory, setReasonCategory] = useState('');
   const [reasonRemarks, setReasonRemarks] = useState('');
 
@@ -279,9 +280,6 @@ export function CallReportView() {
             <Box id="call-report-system-validation" sx={{ scrollMarginTop: 96 }}>
               <SystemValidationCard />
             </Box>
-            <Box id="call-report-endorsement" sx={{ scrollMarginTop: 96 }}>
-              <EndorsementDeclarationCard />
-            </Box>
 
             {/* Preview & Submit: the formatted report preview and the
                 decision, together under one side-nav entry. */}
@@ -311,7 +309,7 @@ export function CallReportView() {
                       }
                     : callReport.callReportApprovalStatus === 'pending-approval'
                       ? undefined
-                      : { label: 'Submit for Approval', onClick: handleSubmitForApproval, disabled: !canProceed }
+                      : { label: 'Submit for Approval', onClick: () => setDeclarationOpen(true), disabled: !canProceed }
                 }
                 secondary={
                   callReport.callReportApprovalStatus === 'not-submitted'
@@ -332,6 +330,15 @@ export function CallReportView() {
           </Stack>
         </Stack>
       </Stack>
+
+      <EndorsementDeclarationDialog
+        open={declarationOpen}
+        onClose={() => setDeclarationOpen(false)}
+        onAccept={() => {
+          setDeclarationOpen(false);
+          handleSubmitForApproval();
+        }}
+      />
 
       <ConfirmDialog
         open={disapproveDialogOpen}

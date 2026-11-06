@@ -15,7 +15,6 @@ const SECTION_ITEMS = [
   { id: 'call-report-loan-package', label: 'Proposed Loan Package' },
   { id: 'call-report-risk-disposition', label: 'Risk & Disposition' },
   { id: 'call-report-system-validation', label: 'AI Validation' },
-  { id: 'call-report-endorsement', label: 'Endorsement' },
   { id: 'call-report-preview-submit', label: 'Preview & Submit' },
 ] as const;
 

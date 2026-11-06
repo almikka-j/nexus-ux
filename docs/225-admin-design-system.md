@@ -638,6 +638,12 @@ these instead of re-typing the pattern.
   otherwise (no greyed-out MUI checkboxes; e.g. Credit Approval's Decision); `row` lays the
   boxes on one wrapping line instead of the two-column grid. First used by
   Credit Approval's Legal Documents.
+- **`AdminScrollAcceptDialog({ open, title, acceptLabel?, onAccept, onClose, children })`**
+  *(G30, 2026-11-06)*: a terms-and-conditions dialog — the text in a gray
+  scrolling box (max 320px), "Scroll to the end to accept." under it, and
+  the navy accept button disabled until the box is scrolled to the end
+  (enabled at once when the text fits). First used by the Call Report's
+  Account Officer Endorsement Declaration.
 - **`AiReviewBox({ title, risk?, children })` + `AiRiskPill`,
   `AiControlStatement({ text? })`, `aiReviewLabelSx`, `aiReviewTextSx`**
   *(G29, 2026-11-06, `ai-review-box.tsx`)*: the one look for every "AI
@@ -1090,6 +1096,9 @@ any of these change:
   `docs/230-project-overview.md` (Theming)
 
 ## 16. Change History
+
+- **2026-11-06** — added `AdminScrollAcceptDialog` (G30), the scroll-to-
+  accept terms dialog; the Call Report's Endorsement Declaration uses it.
 
 - **2026-11-06** — added `AiReviewBox` / `AiRiskPill` / `AiControlStatement`
   (G29): the AI review blocks on Initial Credit Checking, Requirement

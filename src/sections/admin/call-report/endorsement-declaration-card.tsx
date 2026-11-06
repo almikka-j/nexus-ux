@@ -1,16 +1,17 @@
 'use client';
 
-import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
-import { cardSx, CallReportCardHeading } from './call-report-types';
+import { AdminScrollAcceptDialog } from 'src/components/admin-ui';
 
 // ----------------------------------------------------------------------
 // PDF section 8 (second occurrence — the source PDF numbers both this
 // and NEXUS System Validation as "8"): Account Officer Endorsement
 // Declaration. The declaration paragraphs are the PDF's own fixed
 // attestation text, rendered read-only — not something an officer edits.
+// Shown as a terms-style dialog when the officer clicks Submit for
+// Approval: they scroll to the end, then "I Accept & Submit" submits.
 // The green "Endorsed" signature box (Account Officer, Date / Time, and
 // Approved By once approved) shows on the report view only
 // (call-report-result-modal.tsx), not on this form.
@@ -24,11 +25,23 @@ const DECLARATION_PARAGRAPHS = [
   'I understand that any false declaration, material omission, or breach of this statement may subject me to disciplinary action, up to and including termination, and may expose me to legal liability.',
 ];
 
-export function EndorsementDeclarationCard() {
+export function EndorsementDeclarationDialog({
+  open,
+  onAccept,
+  onClose,
+}: {
+  open: boolean;
+  onAccept: () => void;
+  onClose: () => void;
+}) {
   return (
-    <Box sx={cardSx}>
-      <CallReportCardHeading title="Account Officer Endorsement Declaration" />
-
+    <AdminScrollAcceptDialog
+      open={open}
+      title="Account Officer Endorsement Declaration"
+      acceptLabel="I Accept & Submit"
+      onAccept={onAccept}
+      onClose={onClose}
+    >
       <Stack spacing={1.5}>
         {DECLARATION_PARAGRAPHS.map((paragraph) => (
           <Typography key={paragraph.slice(0, 24)} sx={{ fontSize: 13, color: '#3B4256', lineHeight: 1.65 }}>
@@ -36,6 +49,6 @@ export function EndorsementDeclarationCard() {
           </Typography>
         ))}
       </Stack>
-    </Box>
+    </AdminScrollAcceptDialog>
   );
 }

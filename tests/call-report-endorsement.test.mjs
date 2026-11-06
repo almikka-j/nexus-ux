@@ -17,3 +17,13 @@ test('the Endorsed signature box shows on the Call Report report view only, not 
   assert.doesNotMatch(report, /Recorded automatically when this officer opened/);
   assert.doesNotMatch(report, /function SignatureField/);
 });
+
+test('Submit for Approval opens the declaration; accepting it (after scrolling to the end) submits', () => {
+  const page = read('src/sections/admin/call-report-view.tsx');
+  assert.match(page, /label: 'Submit for Approval', onClick: \(\) => setDeclarationOpen\(true\)/);
+  assert.match(page, /<EndorsementDeclarationDialog[\s\S]*?handleSubmitForApproval\(\)/);
+  assert.doesNotMatch(page, /id="call-report-endorsement"/);
+  const dialog = read('src/components/admin-ui/admin-scroll-accept-dialog.tsx');
+  assert.match(dialog, /disabled=\{!readToEnd\}/);
+  assert.match(dialog, /scrollHeight - el\.scrollTop - el\.clientHeight <= END_TOLERANCE/);
+});
