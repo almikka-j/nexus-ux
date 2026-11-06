@@ -277,7 +277,7 @@ function BureauFilePanel({
           </Typography>
           {renderTable(file)}
 
-          <Box sx={{ mt: 1.5, p: 1.5, borderRadius: '12px', bgcolor: riskStyle.bg }}>
+          <Box sx={{ mt: 1.5, p: 1.5, borderRadius: '12px', bgcolor: '#FAFBFD', border: '1px solid #EEF0F5' }}>
             <Stack
               direction="row"
               alignItems="center"
@@ -291,7 +291,7 @@ function BureauFilePanel({
                   fontWeight: 700,
                   letterSpacing: '0.03em',
                   textTransform: 'uppercase',
-                  color: riskStyle.color,
+                  color: '#8891A6',
                 }}
               >
                 Summary Report
@@ -304,7 +304,7 @@ function BureauFilePanel({
                   px: 1.5,
                   py: 0.5,
                   borderRadius: '999px',
-                  bgcolor: 'common.white',
+                  bgcolor: riskStyle.bg,
                   flexShrink: 0,
                 }}
               >
@@ -321,7 +321,7 @@ function BureauFilePanel({
               {fileSummary.summary}
             </Typography>
 
-            <Divider sx={{ borderColor: riskStyle.color, opacity: 0.15, my: 1.75 }} />
+            <Divider sx={{ borderColor: '#EEF0F5', my: 1.75 }} />
 
             <Stack spacing={1.5}>
               {(
@@ -337,7 +337,7 @@ function BureauFilePanel({
                       fontWeight: 700,
                       letterSpacing: '0.03em',
                       textTransform: 'uppercase',
-                      color: riskStyle.color,
+                      color: '#8891A6',
                       mb: 0.5,
                     }}
                   >

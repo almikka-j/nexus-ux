@@ -234,9 +234,10 @@ first/most-recently-added file starts expanded; the rest start collapsed, and
 each toggles independently.
 
 **Per-file summary block.** Under each file's table, `BureauFilePanel`
-renders a bordered `#FAFBFD` box with four labelled lines — **Summary**
+renders a neutral gray box (`#FAFBFD`, `#EEF0F5` hairline border, gray
+labels — the same for every risk level) with four labelled lines — **Summary**
 (a prose paragraph), **Risk Level** (a tinted `Low`/`Moderate`/`High`
-chip), **Recommendation** (`Proceed` / `Proceed with Caution` /
+chip at the top right — the only colored element), **Recommendation** (`Proceed` / `Proceed with Caution` /
 `Do Not Proceed …`), and **Document Match** (always `Yes — this is a
 {bureau} report …`). It is produced by `deriveBureauFileSummary(kind,
 file, applicantName)` in `bureau-file-summary.ts` — a pure, never-stored
