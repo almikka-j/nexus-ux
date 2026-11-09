@@ -40,6 +40,12 @@ export const adminCardSx = {
 
 // Reusable typography roles for admin pages. Large page/report titles retain
 // their own hierarchy; dense form cards use denseSubtitle for helper copy.
+// The normal form field look (outlined, 10px radius, 13px text) — the
+// Call Report's fieldSx, shared so other forms stop redefining it.
+export const adminFieldSx = {
+  '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13, bgcolor: 'common.white' },
+} as const;
+
 export const adminTypographySx = {
   pageTitle: {
     fontSize: 30,

@@ -506,13 +506,16 @@ export function AdminChoiceTabs<T extends string>({
   value,
   options,
   onChange,
+  disabled,
 }: {
   value: T | '';
   options: { value: T; label: string }[];
   onChange: (value: T) => void;
+  /** Read-only: the pick still shows, dimmed. */
+  disabled?: boolean;
 }) {
   return (
-    <ButtonGroup size="small" sx={{ flexShrink: 0, maxWidth: '100%', overflowX: 'auto' }}>
+    <ButtonGroup size="small" disabled={disabled} sx={{ flexShrink: 0, maxWidth: '100%', overflowX: 'auto' }}>
       {options.map((option) => (
         <Button
           key={option.value}
@@ -520,7 +523,13 @@ export function AdminChoiceTabs<T extends string>({
           variant={value === option.value ? 'contained' : 'outlined'}
           sx={
             value === option.value
-              ? { bgcolor: '#1C2A6E', borderColor: '#1C2A6E', whiteSpace: 'nowrap', '&:hover': { bgcolor: '#14205A' } }
+              ? {
+                  bgcolor: '#1C2A6E',
+                  borderColor: '#1C2A6E',
+                  whiteSpace: 'nowrap',
+                  '&:hover': { bgcolor: '#14205A' },
+                  '&.Mui-disabled': { bgcolor: '#1C2A6E', color: 'common.white', opacity: 0.55 },
+                }
               : { color: '#5A6273', borderColor: '#D2D6E0', whiteSpace: 'nowrap' }
           }
         >
@@ -554,11 +563,84 @@ export function AdminChoiceRow<T extends string>({
 }
 
 /** The normal form field: the label above (fieldLabel), then the field (G28). */
-export function AdminLabeledField({ label, children }: { label: ReactNode; children: ReactNode }) {
+export function AdminLabeledField({
+  label,
+  children,
+  helper,
+  badge,
+}: {
+  label: ReactNode;
+  children: ReactNode;
+  /** Small grey note under the field (e.g. where the value came from). */
+  helper?: ReactNode;
+  /** Shown at the right of the label (e.g. a "Changed" / "Override" badge). */
+  badge?: ReactNode;
+}) {
   return (
     <Box sx={{ minWidth: 0 }}>
-      <Typography sx={{ ...adminTypographySx.fieldLabel, mb: 0.75 }}>{label}</Typography>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1} sx={{ mb: 0.75 }}>
+        <Typography sx={adminTypographySx.fieldLabel}>{label}</Typography>
+        {badge}
+      </Stack>
       {children}
+      {helper && <Typography sx={{ mt: 0.5, fontSize: 11.5, color: '#98A1B3', lineHeight: 1.4 }}>{helper}</Typography>}
+    </Box>
+  );
+}
+
+/**
+ * A form table (G31): an uppercase column-title row, then hairline-ruled
+ * rows of fields; `numbered` prefixes the first cell with 1., 2., … On xs
+ * each row stacks. For editable lists like Credit Scoring's screening.
+ */
+export function AdminFormTable({
+  columns,
+  template,
+  rows,
+  numbered,
+}: {
+  columns: string[];
+  /** md+ grid columns. */
+  template: string;
+  rows: { key: string; cells: ReactNode[] }[];
+  numbered?: boolean;
+}) {
+  const gridSx = { display: 'grid', gridTemplateColumns: { xs: '1fr', md: template }, columnGap: 2, alignItems: 'center' };
+  return (
+    <Box>
+      <Box sx={{ ...gridSx, display: { xs: 'none', md: 'grid' }, py: 1, borderBottom: '1px solid #EEF0F5' }}>
+        {columns.map((column, index) => (
+          <Typography
+            key={column}
+            sx={{
+              fontSize: 10.5,
+              fontWeight: 700,
+              letterSpacing: '0.04em',
+              textTransform: 'uppercase',
+              color: '#98A1B3',
+              pl: numbered && index === 0 ? 3 : 0,
+            }}
+          >
+            {column}
+          </Typography>
+        ))}
+      </Box>
+      {rows.map((row, rowIndex) => (
+        <Box key={row.key} sx={{ ...gridSx, rowGap: 1, py: 1.25, borderBottom: '1px solid #EEF0F5' }}>
+          {row.cells.map((cell, cellIndex) =>
+            numbered && cellIndex === 0 ? (
+              <Stack key={cellIndex} direction="row" spacing={1} sx={{ minWidth: 0 }}>
+                <Typography sx={{ fontSize: 12, color: '#98A1B3', minWidth: 16 }}>{rowIndex + 1}.</Typography>
+                <Box sx={{ minWidth: 0, flex: 1 }}>{cell}</Box>
+              </Stack>
+            ) : (
+              <Box key={cellIndex} sx={{ minWidth: 0 }}>
+                {cell}
+              </Box>
+            )
+          )}
+        </Box>
+      ))}
     </Box>
   );
 }

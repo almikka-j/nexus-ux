@@ -108,6 +108,21 @@ export function CreditScoringView() {
 
   if (!signUpData) return null;
 
+  // Where each Application Profile value comes from (shown under the field).
+  const fin = application.financialInfo;
+  const profileHints = {
+    product: `Loan facility: ${application.loanType === 'business' ? 'Business Loan' : 'Personal Loan'}`,
+    accountType: 'Based on the client’s application history',
+    incomeSource: fin?.employmentStatus ? `Employment status: ${fin.employmentStatus}` : 'No source of income recorded yet',
+    collateralType: fin?.hasCollateral === 'yes' ? 'Collateral declared on the application' : 'No active collateral on the application',
+    dscrBasis: 'Select bank-based or reconstructed per the financial evaluation',
+    requestedAmount: review.callReport.proposedLoanAmount ? 'Call report proposed loan package' : 'Application desired loan amount',
+    existingPgfcExposure: 'PGFC Existing Exposure bureau report',
+    relationshipMonths: 'Months as a PGFC client',
+    evaluationDate: 'Today',
+    borrowerName: 'Application',
+  };
+
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   const handleReload = () => {
     if (!window.confirm('Reload values from the application? Current scorecard edits will be replaced.')) return;
@@ -139,7 +154,7 @@ export function CreditScoringView() {
             <CreditScoringSectionNav />
           </Box>
           <Stack spacing={2} sx={{ flex: 1, minWidth: 0, width: 1 }}>
-            <ApplicationProfileCard profile={draft.profile} original={draft.profileOriginal} disabled={readOnly} onChange={setCreditScoringProfile} />
+            <ApplicationProfileCard profile={draft.profile} original={draft.profileOriginal} hints={profileHints} disabled={readOnly} onChange={setCreditScoringProfile} />
             <HardStopScreeningCard answers={draft.redFlags} disabled={readOnly} onChange={setCreditScoringRedFlag} />
             <ObjectiveScoreCard draft={draft} computed={computed} disabled={readOnly} onChange={setCreditScoringCriterion} />
             <RiskOverlayCard answers={draft.overlays} disabled={readOnly} onChange={setCreditScoringOverlay} />
@@ -156,7 +171,7 @@ export function CreditScoringView() {
               {!readOnly && (
                 <AdminDecisionCard
                   title="Draft actions"
-                  subtitle="Edits persist automatically in this prototype. Save All confirms the current draft."
+                  subtitle="Edits are tracked locally. Save All persists the current draft; Set for Approval locks the scorecard for review."
                   notice={validationMessage ? <AdminNotice tone="warning">{validationMessage}</AdminNotice> : undefined}
                   primary={{ label: 'Set for Approval', onClick: handleSubmit }}
                   more={[

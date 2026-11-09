@@ -35,13 +35,15 @@ test('screening and overlay cards render their complete definition tables', () =
   assert.match(overlay, /Mitigants \/ evidence/);
 });
 
-test('objective score uses seven one-active collapsible factors and responsive rows', () => {
+test('objective score is one table: factor rows that expand to their criteria, a total row, then the summary', () => {
   const objective = read(`${base}objective-score-card.tsx`);
   const row = read(`${base}credit-scoring-field-row.tsx`);
   assert.match(objective, /CREDIT_SCORING_FACTORS\.map/);
-  assert.match(objective, /setActiveFactor/);
-  assert.match(objective, /position:\s*\{ xs: 'static', md: 'sticky' \}/);
-  assert.match(row, /gridTemplateColumns:\s*\{ xs: '1fr', md:/);
+  assert.match(objective, /setActiveFactor\(expanded \? null : factor\.id\)/);
+  assert.match(objective, /'Factor \/ criterion', 'Weight \/ max', 'Account input \/ actual', 'Evidence \/ basis', 'Score', 'Status \/ flag'/);
+  assert.match(objective, /Total credit score/);
+  assert.ok(objective.indexOf('Total credit score</Typography>') < objective.indexOf('<SummaryMetric label="Total credit score"'));
+  assert.match(row, /export const SCORE_TABLE_COLUMNS = \{\s*xs: '1fr',\s*md:/);
   assert.match(row, /evidenceBasis/);
   assert.match(row, /Not applicable/);
 });
@@ -110,10 +112,26 @@ test('status pills stay pill-sized with short title-case labels', () => {
   const hardStop = read(`${base}hard-stop-screening-card.tsx`);
   assert.match(hardStop, /'Hold \/ Verify'/);
   assert.doesNotMatch(hardStop, /HOLD \/ VERIFY|'HARD STOP'|'CLEAR'/);
-  assert.match(hardStop, /<Box sx=\{\{ flexShrink: 0 \}\}>\s*<StatusBadge/);
+  // The badge sits in the shared heading's non-shrinking action slot.
+  assert.match(hardStop, /action=\{<StatusBadge/);
+  assert.match(read(`${base}credit-scoring-card-heading.tsx`), /<Box sx=\{\{ flexShrink: 0 \}\}>\{action\}<\/Box>/);
   const finalCard = read(`${base}final-classification-card.tsx`);
   assert.match(finalCard, /label=\{computed\.creditRecommendation\}/);
-  assert.match(finalCard, /Approval lane: \{computed\.approvalLane\}/);
-  assert.match(finalCard, /<Box sx=\{\{ flexShrink: 0 \}\}>\s*<StatusBadge/);
+  assert.match(finalCard, /Approval lane: <b>\{computed\.approvalLane\}<\/b>/);
+  assert.match(finalCard, /action=\{<StatusBadge/);
   assert.doesNotMatch(read(`${base}credit-scoring-report.tsx`), /HOLD \/ VERIFY|'HARD STOP'/);
+});
+
+test('scorecard forms use the shared label-above fields and form tables', () => {
+  const profile = read(`${base}application-profile-card.tsx`);
+  assert.match(profile, /<AdminLabeledField[\s\S]*helper=\{hints\[key\]\}/);
+  assert.match(profile, /badge=\{changed \? <StatusBadge tone="warning" label="Changed" \/> : undefined\}/);
+  for (const file of ['hard-stop-screening-card.tsx', 'risk-overlay-card.tsx']) {
+    const source = read(`${base}${file}`);
+    assert.match(source, /<AdminFormTable\s+numbered/);
+    assert.match(source, /<AdminChoiceTabs/);
+  }
+  const finalCard = read(`${base}final-classification-card.tsx`);
+  assert.match(finalCard, /OVERRIDE: justify it in the Credit Evaluation Memorandum/);
+  assert.match(finalCard, /Credit officer attestation\./);
 });

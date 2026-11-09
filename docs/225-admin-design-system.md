@@ -664,6 +664,17 @@ these instead of re-typing the pattern.
   12.5/600 `#3B4256`, `mb: 0.75`), then the field (an unlabeled
   `TextField` / select / radios). Matches the staging app's forms; first
   used by the Call Report's Proposed Loan Package and Credit Approval.
+  Optional `helper` (11.5px grey note under the field, e.g. where the value
+  came from) and `badge` (right of the label, e.g. "Changed" / "Override")
+  — added 2026-11-09 for Credit Scoring. Style the field itself with the
+  shared **`adminFieldSx`** token (10px radius, 13px text, white).
+- **`AdminFormTable({ columns, template, rows, numbered? })`** *(G31,
+  2026-11-09)*: an editable form table — uppercase grey column titles,
+  then hairline-ruled rows of fields (`rows: { key, cells }[]`, `template`
+  = the md+ grid columns; stacks on xs); `numbered` prefixes 1., 2., ….
+  Credit Scoring's Hard-Stop Screening and Risk / Policy Overlay use it
+  with `AdminChoiceTabs` (which now takes `disabled` — the pick still
+  shows, dimmed).
 - **`AdminReportSignOff({ entries })` + `formatSignOffDate(iso)`** *(G27,
   2026-11-05)*: every report closes with a sign-off — an
   `AdminNumberedSectionHeader` "Sign-off" over `AdminSignOff`, each entry
@@ -1099,6 +1110,15 @@ any of these change:
   `docs/230-project-overview.md` (Theming)
 
 ## 16. Change History
+
+- **2026-11-09** — added `AdminFormTable` (G31) and the `adminFieldSx`
+  token; `AdminLabeledField` gained `helper` / `badge`, `AdminChoiceTabs`
+  gained `disabled`. Credit Scoring's forms now match the staging app:
+  label-above profile fields with source notes, screening and overlay as
+  numbered form tables with No / Yes (/ Pending) tabs, the Objective
+  Score as one expandable factor table with a total row and the summary
+  below, and Final Classification with label-above fields, the override
+  note and a boxed attestation.
 
 - **2026-11-06** — added `AdminScrollAcceptDialog` (G30), the scroll-to-
   accept terms dialog; the Call Report's Endorsement Declaration uses it.

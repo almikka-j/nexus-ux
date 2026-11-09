@@ -2,17 +2,24 @@
 
 import Box from '@mui/material/Box';
 import MenuItem from '@mui/material/MenuItem';
-import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 
-import { StatusBadge, adminCardSx } from 'src/components/admin-ui';
+import { StatusBadge, adminCardSx, adminFieldSx, AdminLabeledField } from 'src/components/admin-ui';
+
+import { CreditScoringCardHeading } from './credit-scoring-card-heading';
 
 import type { CreditScoringProfile } from './credit-scoring-types';
+
+// Application Profile — label-above fields (AdminLabeledField) in three
+// columns, each with a grey note on where its value came from, and a
+// "Changed" badge when it differs from the prefilled value.
 
 type Props = {
   profile: CreditScoringProfile;
   original: CreditScoringProfile;
+  /** Per-field source notes shown under the fields. */
+  hints?: Partial<Record<keyof CreditScoringProfile, string>>;
   disabled?: boolean;
   onChange: (patch: Partial<CreditScoringProfile>) => void;
 };
@@ -25,37 +32,81 @@ const options = {
   dscrBasis: [['bank-based', 'Bank-based'], ['reconstructed', 'Reconstructed']],
 } as const;
 
-function SectionTitle() {
-  return <Box><Typography sx={{ fontSize: 16, fontWeight: 800 }}>Application Profile</Typography><Typography sx={{ fontSize: 12, color: '#8891A6' }}>Editable scoring inputs; source changes are clearly marked.</Typography></Box>;
-}
+const fields: Array<{ key: keyof CreditScoringProfile; label: string; type?: string }> = [
+  { key: 'product', label: 'Product' },
+  { key: 'accountType', label: 'Account Type' },
+  { key: 'incomeSource', label: 'Income Source' },
+  { key: 'collateralType', label: 'Collateral Type' },
+  { key: 'dscrBasis', label: 'DSCR Basis' },
+  { key: 'requestedAmount', label: 'Requested Amount (₱)', type: 'number' },
+  { key: 'existingPgfcExposure', label: 'Existing PGFC Exposure (₱)', type: 'number' },
+  { key: 'relationshipMonths', label: 'Relationship Months', type: 'number' },
+  { key: 'evaluationDate', label: 'Evaluation Date', type: 'date' },
+  { key: 'borrowerName', label: 'Borrower / Account Name' },
+];
 
-export function ApplicationProfileCard({ profile, original, disabled, onChange }: Props) {
-  const fields: Array<{ key: keyof CreditScoringProfile; label: string; type?: string }> = [
-    { key: 'product', label: 'Product' }, { key: 'accountType', label: 'Account type' }, { key: 'incomeSource', label: 'Income source' },
-    { key: 'collateralType', label: 'Collateral type' }, { key: 'dscrBasis', label: 'DSCR basis' }, { key: 'requestedAmount', label: 'Requested amount (PHP)', type: 'number' },
-    { key: 'existingPgfcExposure', label: 'Existing PGFC exposure (PHP)', type: 'number' }, { key: 'relationshipMonths', label: 'Relationship months', type: 'number' },
-    { key: 'evaluationDate', label: 'Evaluation date', type: 'date' }, { key: 'borrowerName', label: 'Borrower / account name' },
-  ];
+export function ApplicationProfileCard({ profile, original, hints = {}, disabled, onChange }: Props) {
   return (
-    <Box id="credit-profile" sx={{ ...adminCardSx, p: { xs: 2, md: 2.5 } }}>
-      <SectionTitle />
-      <Box sx={{ mt: 2, display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }, gap: 1.5 }}>
+    <Box id="credit-profile" sx={{ ...adminCardSx, scrollMarginTop: 96 }}>
+      <CreditScoringCardHeading
+        title="Application Profile"
+        subtitle={
+          <>
+            Editable scoring inputs; source changes are clearly marked.
+            <Typography component="span" sx={{ display: 'block', fontSize: 11, color: '#98A1B3', mt: 0.25 }}>
+              CHANGED = differs from the prefilled value
+            </Typography>
+          </>
+        }
+      />
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }, columnGap: 2, rowGap: 2 }}>
         {fields.map(({ key, label, type }) => {
           const changed = profile[key] !== original[key];
           const selectOptions = options[key as keyof typeof options];
           const current = profile[key] ?? '';
           return (
-            <Box key={key} sx={{ position: 'relative' }}>
+            <AdminLabeledField
+              key={key}
+              label={label}
+              helper={hints[key]}
+              badge={changed ? <StatusBadge tone="warning" label="Changed" /> : undefined}
+            >
               {selectOptions ? (
-                <TextField select fullWidth size="small" label={label} value={current} disabled={disabled} onChange={(event) => onChange({ [key]: event.target.value })}>
-                  <MenuItem value=""><em>Select</em></MenuItem>
-                  {selectOptions.map(([value, optionLabel]) => <MenuItem key={value} value={value}>{optionLabel}</MenuItem>)}
+                <TextField
+                  select
+                  fullWidth
+                  size="small"
+                  value={current}
+                  disabled={disabled}
+                  onChange={(event) => onChange({ [key]: event.target.value })}
+                  SelectProps={{ displayEmpty: true }}
+                  sx={adminFieldSx}
+                >
+                  <MenuItem value="">
+                    <em>Select…</em>
+                  </MenuItem>
+                  {selectOptions.map(([value, optionLabel]) => (
+                    <MenuItem key={value} value={value}>
+                      {optionLabel}
+                    </MenuItem>
+                  ))}
                 </TextField>
               ) : (
-                <TextField fullWidth size="small" label={label} type={type} value={current} disabled={disabled} InputLabelProps={type === 'date' ? { shrink: true } : undefined} onChange={(event) => onChange({ [key]: type === 'number' ? (event.target.value === '' ? null : Number(event.target.value)) : event.target.value })} />
+                <TextField
+                  fullWidth
+                  size="small"
+                  type={type}
+                  value={current}
+                  disabled={disabled}
+                  onChange={(event) =>
+                    onChange({
+                      [key]: type === 'number' ? (event.target.value === '' ? null : Number(event.target.value)) : event.target.value,
+                    })
+                  }
+                  sx={adminFieldSx}
+                />
               )}
-              {changed && <Box sx={{ position: 'absolute', top: -9, right: 8 }}><StatusBadge tone="warning" label="Changed" /></Box>}
-            </Box>
+            </AdminLabeledField>
           );
         })}
       </Box>

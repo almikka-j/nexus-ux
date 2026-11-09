@@ -1,23 +1,24 @@
 'use client';
 
 import Box from '@mui/material/Box';
+import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import Checkbox from '@mui/material/Checkbox';
 import MenuItem from '@mui/material/MenuItem';
-import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import FormControlLabel from '@mui/material/FormControlLabel';
 
-import { StatusBadge, adminCardSx } from 'src/components/admin-ui';
+import { StatusBadge, adminCardSx, adminFieldSx, AdminLabeledField } from 'src/components/admin-ui';
 
+import { CreditScoringCardHeading } from './credit-scoring-card-heading';
 import {
-  CREDIT_RECOMMENDATION_OPTIONS,
+  RESIDUAL_RISK_OPTIONS,
   FINAL_CLASSIFICATION_OPTIONS,
   POLICY_RAC_EXCEPTION_OPTIONS,
-  RESIDUAL_RISK_OPTIONS,
+  CREDIT_RECOMMENDATION_OPTIONS,
   RISK_ADJUSTED_PROFITABILITY_OPTIONS,
 } from './credit-scoring-config';
+
 import type { CreditScoringComputedResult, CreditScoringFinalAssessment } from './credit-scoring-types';
 
 type Props = { assessment: CreditScoringFinalAssessment; computed: CreditScoringComputedResult; disabled?: boolean; onChange: (patch: Partial<CreditScoringFinalAssessment>) => void };
@@ -29,6 +30,40 @@ const outcomeConfig = [
   { key: 'creditRecommendation', label: 'Credit Recommendation', options: CREDIT_RECOMMENDATION_OPTIONS },
 ] as const;
 
+function SelectField({
+  value,
+  options,
+  disabled,
+  onChange,
+}: {
+  value: string;
+  options: readonly string[];
+  disabled?: boolean;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <TextField
+      select
+      fullWidth
+      size="small"
+      value={value}
+      disabled={disabled}
+      onChange={(event) => onChange(event.target.value)}
+      SelectProps={{ displayEmpty: true }}
+      sx={adminFieldSx}
+    >
+      <MenuItem value="">
+        <em>Select…</em>
+      </MenuItem>
+      {options.map((option) => (
+        <MenuItem key={option} value={option}>
+          {option}
+        </MenuItem>
+      ))}
+    </TextField>
+  );
+}
+
 export function FinalClassificationCard({ assessment, computed, disabled, onChange }: Props) {
   const updateOutcome = (key: OutcomeKey, selected: string) => {
     const current = assessment[key];
@@ -39,38 +74,141 @@ export function FinalClassificationCard({ assessment, computed, disabled, onChan
     onChange({ [key]: { ...current, selected: current.suggested, overridden: false } } as Partial<CreditScoringFinalAssessment>);
   };
   return (
-    <Box id="credit-final-classification" sx={{ ...adminCardSx, p: { xs: 2, md: 2.5 } }}>
-      <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} gap={1.5}>
-        <Box>
-          <Typography sx={{ fontSize: 16, fontWeight: 800 }}>Residual Risk & Final Classification</Typography>
-          <Typography sx={{ fontSize: 12, color: '#8891A6' }}>Suggested automatically; authorized fields remain editable.</Typography>
-          {/* The lane is a sentence, so it reads as text; the pill carries the short recommendation. */}
-          <Typography sx={{ fontSize: 12, color: '#5A6273', mt: 0.5 }}>Approval lane: {computed.approvalLane}</Typography>
-        </Box>
-        <Box sx={{ flexShrink: 0 }}>
-          <StatusBadge tone={computed.creditRecommendation === 'Decline' ? 'error' : 'info'} label={computed.creditRecommendation} />
-        </Box>
-      </Stack>
+    <Box id="credit-final-classification" sx={{ ...adminCardSx, scrollMarginTop: 96 }}>
+      <CreditScoringCardHeading
+        title="Residual Risk & Final Classification"
+        subtitle={
+          <>
+            Suggested automatically; authorized fields remain editable.
+            {/* The lane is a sentence, so it reads as text; the pill carries the short recommendation. */}
+            <Typography component="span" sx={{ display: 'block', fontSize: 12, color: '#5A6273', mt: 0.25 }}>
+              Approval lane: <b>{computed.approvalLane}</b>
+            </Typography>
+          </>
+        }
+        action={<StatusBadge tone={computed.creditRecommendation === 'Decline' ? 'error' : 'warning'} label={computed.creditRecommendation} />}
+      />
 
-      <Box sx={{ mt: 2, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 1.5 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 1.5 }}>
         {outcomeConfig.map(({ key, label, options }) => {
           const value = assessment[key];
-          return <Box key={key} sx={{ p: 1.5, border: '1px solid #E4E7EF', borderRadius: '12px', bgcolor: value.overridden ? '#FFFAEB' : '#FBFCFE' }}>
-            <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}><Typography sx={{ fontSize: 12, fontWeight: 700, color: '#5A6273' }}>{label}</Typography>{value.overridden && <StatusBadge tone="warning" label="Override" />}</Stack>
-            <TextField select fullWidth size="small" value={value.selected} disabled={disabled} onChange={(event) => updateOutcome(key, event.target.value)}>{options.map((option) => <MenuItem key={option} value={option}>{option}</MenuItem>)}</TextField>
-            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mt: 0.75 }}><Typography sx={{ fontSize: 10.5, color: '#98A1B3' }}>Suggested: {value.suggested}</Typography>{value.overridden && <Button size="small" disabled={disabled} onClick={() => resetOutcome(key)} sx={{ minWidth: 0, p: 0, fontSize: 10.5, textTransform: 'none' }}>Use suggested value</Button>}</Stack>
-          </Box>;
+          return (
+            <Box
+              key={key}
+              sx={{
+                p: 1.5,
+                borderRadius: '12px',
+                border: '1px solid',
+                borderColor: value.overridden ? '#F5D9A8' : '#EEF0F5',
+                bgcolor: value.overridden ? '#FFFAEB' : '#FAFBFD',
+              }}
+            >
+              <AdminLabeledField
+                label={label}
+                badge={value.overridden ? <StatusBadge tone="warning" label="Override" /> : undefined}
+                helper={
+                  <>
+                    Suggested: {value.suggested}
+                    {value.overridden && (
+                      <>
+                        {' — '}
+                        <Box component="span" sx={{ color: '#B36A05', fontWeight: 700 }}>
+                          OVERRIDE: justify it in the Credit Evaluation Memorandum
+                        </Box>
+                        {' · '}
+                        <Button
+                          size="small"
+                          disabled={disabled}
+                          onClick={() => resetOutcome(key)}
+                          sx={{ minWidth: 0, p: 0, fontSize: 11.5, textTransform: 'none', verticalAlign: 'baseline' }}
+                        >
+                          Use suggested value
+                        </Button>
+                      </>
+                    )}
+                  </>
+                }
+              >
+                <SelectField value={value.selected} options={options} disabled={disabled} onChange={(selected) => updateOutcome(key, selected)} />
+              </AdminLabeledField>
+            </Box>
+          );
         })}
       </Box>
 
-      <Box sx={{ mt: 1.5, display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' }, gap: 1.5 }}>
-        <TextField size="small" type="number" label="Risk-based pricing (%)" value={assessment.riskBasedPricing ?? ''} disabled={disabled} onChange={(event) => onChange({ riskBasedPricing: event.target.value === '' ? null : Number(event.target.value) })} />
-        <TextField select size="small" label="Risk-adjusted profitability" value={assessment.riskAdjustedProfitability} disabled={disabled} onChange={(event) => onChange({ riskAdjustedProfitability: event.target.value as CreditScoringFinalAssessment['riskAdjustedProfitability'] })}><MenuItem value=""><em>Select</em></MenuItem>{RISK_ADJUSTED_PROFITABILITY_OPTIONS.map((option) => <MenuItem key={option} value={option}>{option}</MenuItem>)}</TextField>
-        <TextField select size="small" label="Policy / RAC exception" value={assessment.policyRacException} disabled={disabled} onChange={(event) => onChange({ policyRacException: event.target.value as CreditScoringFinalAssessment['policyRacException'] })}><MenuItem value=""><em>Select</em></MenuItem>{POLICY_RAC_EXCEPTION_OPTIONS.map((option) => <MenuItem key={option} value={option}>{option}</MenuItem>)}</TextField>
-        <TextField select size="small" label="High-risk watchlist required" value={assessment.highRiskWatchlistRequired} disabled={disabled} onChange={(event) => onChange({ highRiskWatchlistRequired: event.target.value as CreditScoringFinalAssessment['highRiskWatchlistRequired'] })}><MenuItem value=""><em>Select</em></MenuItem><MenuItem value="No">No</MenuItem><MenuItem value="Yes">Yes</MenuItem></TextField>
+      <Box sx={{ mt: 2, display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' }, gap: 2 }}>
+        <AdminLabeledField label="Risk-Based Pricing (% p.a.)">
+          <TextField
+            fullWidth
+            size="small"
+            type="number"
+            value={assessment.riskBasedPricing ?? ''}
+            disabled={disabled}
+            onChange={(event) => onChange({ riskBasedPricing: event.target.value === '' ? null : Number(event.target.value) })}
+            sx={adminFieldSx}
+          />
+        </AdminLabeledField>
+        <AdminLabeledField label="Risk-Adjusted Profitability">
+          <SelectField
+            value={assessment.riskAdjustedProfitability}
+            options={RISK_ADJUSTED_PROFITABILITY_OPTIONS}
+            disabled={disabled}
+            onChange={(value) => onChange({ riskAdjustedProfitability: value as CreditScoringFinalAssessment['riskAdjustedProfitability'] })}
+          />
+        </AdminLabeledField>
+        <AdminLabeledField label="Policy / RAC Exception">
+          <SelectField
+            value={assessment.policyRacException}
+            options={POLICY_RAC_EXCEPTION_OPTIONS}
+            disabled={disabled}
+            onChange={(value) => onChange({ policyRacException: value as CreditScoringFinalAssessment['policyRacException'] })}
+          />
+        </AdminLabeledField>
+        <AdminLabeledField label="High-Risk Watchlist Required?">
+          <SelectField
+            value={assessment.highRiskWatchlistRequired}
+            options={['No', 'Yes']}
+            disabled={disabled}
+            onChange={(value) => onChange({ highRiskWatchlistRequired: value as CreditScoringFinalAssessment['highRiskWatchlistRequired'] })}
+          />
+        </AdminLabeledField>
       </Box>
-      <TextField fullWidth multiline minRows={2} size="small" label="Key approval conditions / mitigants" value={assessment.keyConditionsMitigants} disabled={disabled} onChange={(event) => onChange({ keyConditionsMitigants: event.target.value })} sx={{ mt: 1.5 }} />
-      <FormControlLabel sx={{ mt: 1 }} control={<Checkbox checked={assessment.attested} disabled={disabled} onChange={(event) => onChange({ attested: event.target.checked })} />} label={<Typography sx={{ fontSize: 12.5, color: '#475467' }}>I attest that the scorecard was independently evaluated, supporting evidence was verified, and any conflict of interest was disclosed.</Typography>} />
+
+      <Box sx={{ mt: 2 }}>
+        <AdminLabeledField label="Key Approval Conditions / Mitigants">
+          <TextField
+            fullWidth
+            multiline
+            minRows={2}
+            size="small"
+            placeholder="Conditions attached to the recommendation"
+            value={assessment.keyConditionsMitigants}
+            disabled={disabled}
+            onChange={(event) => onChange({ keyConditionsMitigants: event.target.value })}
+            sx={adminFieldSx}
+          />
+        </AdminLabeledField>
+      </Box>
+
+      <Stack
+        direction="row"
+        spacing={1}
+        alignItems="flex-start"
+        sx={{ mt: 2, p: 1.5, borderRadius: '12px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}
+      >
+        <Checkbox
+          size="small"
+          checked={assessment.attested}
+          disabled={disabled}
+          onChange={(event) => onChange({ attested: event.target.checked })}
+          sx={{ p: 0.25 }}
+        />
+        <Typography sx={{ fontSize: 12.5, color: '#475467', lineHeight: 1.5 }}>
+          <b>Credit officer attestation.</b> I independently evaluated the application under the applicable RAC and
+          credit policies, verified the evidence supporting the score, disclosed any actual/potential conflict of
+          interest, and documented any score/risk-grade override.
+        </Typography>
+      </Stack>
     </Box>
   );
 }
