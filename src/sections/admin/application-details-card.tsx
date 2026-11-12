@@ -7,8 +7,6 @@ import Button from '@mui/material/Button';
 import Menu from '@mui/material/Menu';
 import Stack from '@mui/material/Stack';
 import Divider from '@mui/material/Divider';
-import Collapse from '@mui/material/Collapse';
-import ButtonBase from '@mui/material/ButtonBase';
 import IconButton from '@mui/material/IconButton';
 import MenuItem from '@mui/material/MenuItem';
 import Typography from '@mui/material/Typography';
@@ -23,7 +21,6 @@ import type { PersonalInfo, FinancialInfo } from 'src/auth/registration-context'
 import { Iconify } from 'src/components/iconify';
 import { FileThumbnail } from 'src/components/file-thumbnail';
 import {
-  AdminDecisionHistory,
   StatusBadge,
   FieldTable,
   FieldTableRow,
@@ -440,7 +437,6 @@ export function ApplicationDetailsCard({
   // inline or opening a Dialog — see
   // paths.admin.fullApplication/callReportResult/creditCheckingResult.
   const [notesOpen, setNotesOpen] = useState(false);
-  const [historyOpen, setHistoryOpen] = useState(false);
   const [actionsAnchor, setActionsAnchor] = useState<HTMLElement | null>(null);
 
   if (!signUpData) return null;
@@ -655,30 +651,6 @@ export function ApplicationDetailsCard({
               View all officer notes
             </MenuItem>
           </Menu>
-
-          {/* Sales Reject / Reconsideration remarks and proof files. */}
-          {review.decisionHistory.length > 0 && (
-            <Box sx={{ mt: 2 }}>
-              <ButtonBase
-                onClick={() => setHistoryOpen((open) => !open)}
-                sx={{ gap: 0.75, borderRadius: '8px', px: 0.5, py: 0.25 }}
-              >
-                <Iconify
-                  icon={historyOpen ? 'eva:arrow-ios-downward-fill' : 'eva:arrow-ios-forward-fill'}
-                  width={16}
-                  sx={{ color: '#8891A6' }}
-                />
-                <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#1C2A6E' }}>
-                  Decision history ({review.decisionHistory.length})
-                </Typography>
-              </ButtonBase>
-              <Collapse in={historyOpen} unmountOnExit>
-                <Box sx={{ mt: 1.5 }}>
-                  <AdminDecisionHistory items={review.decisionHistory} />
-                </Box>
-              </Collapse>
-            </Box>
-          )}
         </Box>
 
         <OfficerNotesDialog

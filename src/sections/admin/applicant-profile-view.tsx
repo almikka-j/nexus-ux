@@ -25,7 +25,6 @@ import { useRegistration } from 'src/auth/registration-context';
 import { Iconify } from 'src/components/iconify';
 import { fCurrency } from 'src/utils/format-number';
 import {
-  AdminDecisionHistory,
   adminCardSx,
   adminTypographySx,
   adminPageSx,
@@ -352,14 +351,6 @@ export function ApplicantProfileView({ email }: ApplicantProfileViewProps) {
           </Typography>
 
           <ApplicationHistoryTable entries={applicationHistory} />
-        </Box>
-
-        <Box sx={adminCardSx}>
-          <Typography sx={adminTypographySx.cardTitle}>Decision history</Typography>
-          <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>
-            Sales Reject and Reconsideration on the current application, with the remarks and proof files.
-          </Typography>
-          <AdminDecisionHistory items={isLive ? review.decisionHistory : sampleEntry?.history ?? []} />
         </Box>
       </Stack>
     </Container>

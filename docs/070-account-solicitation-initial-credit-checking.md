@@ -465,10 +465,9 @@ uploaded.
   Reconsidering — Proceed to Call Report with Remarks + Supporting files —
   happens on the Reconsideration page (see
   `docs/130-sales-reject-application.md`), not here. The remarks and
-  proof files are shown in the **Decision history** (`AdminDecisionHistory`)
-  on the Application Details card (collapsed), the Applicant Profile and
-  the Call Report Approval, and in the **Initial Credit Checking Result**
-  report: a red "Failed Initial Credit Checking — Sales Reject" banner
+  proof files are shown in the **Initial Credit Checking Result** report
+  (the Decision history on the details card / profile / Call Report
+  Approval was removed 2026-11-13): a red "Failed Initial Credit Checking — Sales Reject" banner
   while failed, followed by the Reason (and Remarks) on the banner itself, and near the bottom of the report (after the AI review) a **Reason for Failure** section in the same layout as the Reconsideration section (one `AdminDecisionHistory` entry: Sales Reject badge, step · officer · time, Reason, Remarks — the component gained an optional `reason`) (kept on the report after a reconsideration too, as the record of why it failed — the banner shows only while still failed; FieldTable: Reason, Remarks — split from the stored "{reason} — {remarks}" — Sales Rejected by, Date; on the Reconsideration page also for a Call Report Sales Reject / Decline, `showCallReportReject`) and — only once it was reconsidered (Proceed or Reject) — a **Reconsideration** section with the Decision history (while still Failed the banner alone carries the reason). A sample
   row parked at Initial Credit Checking (e.g. the Failed sample) opens
   that report built from the sample (`CreditCheckingResultContent sample`:

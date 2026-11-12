@@ -664,8 +664,8 @@ these instead of re-typing the pattern.
 - **`AdminDecisionHistory({ items })`** *(G33, 2026-11-12)*: the
   Decision history list — per entry a toned badge (Sales Reject / Reconsidered — Proceed / Rejected on Reconsideration),
   step · officer · time, Remarks, and Proof files as buttons that open the
-  file. Used on the Application Details card, Applicant Profile and Call
-  Report Approval.
+  file. Used by the Initial Credit Checking Result report's Reason for
+  Failure and Reconsideration sections (items take an optional `reason`).
 - **`AdminScrollAcceptDialog({ open, title, acceptLabel?, onAccept, onClose, children })`**
   *(G30, 2026-11-06)*: a terms-and-conditions dialog — the text in a gray
   scrolling box (max 320px), "Scroll to the end to accept." under it, and

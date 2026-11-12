@@ -40,10 +40,10 @@ test('a Failed application opens Reconsideration; Proceed to Call Report asks fo
   assert.match(proceed, /saveSampleReconsideration\(/);
 });
 
-test('the remarks and proof files show in the Decision History on the details card, profile and Call Report Approval', () => {
-  assert.match(read('src/sections/admin/application-details-card.tsx'), /<AdminDecisionHistory items=\{review\.decisionHistory\} \/>/);
-  assert.match(read('src/sections/admin/applicant-profile-view.tsx'), /<AdminDecisionHistory items=\{isLive \? review\.decisionHistory : sampleEntry\?\.history \?\? \[\]\} \/>/);
-  assert.match(read('src/sections/admin/call-report-approval-bundle-view.tsx'), /<AdminDecisionHistory items=\{review\.decisionHistory\} \/>/);
+test('Decision history is not shown on the details card, profile or Call Report Approval; the report keeps the remarks and files', () => {
+  assert.doesNotMatch(read('src/sections/admin/application-details-card.tsx'), /AdminDecisionHistory/);
+  assert.doesNotMatch(read('src/sections/admin/applicant-profile-view.tsx'), /AdminDecisionHistory/);
+  assert.doesNotMatch(read('src/sections/admin/call-report-approval-bundle-view.tsx'), /AdminDecisionHistory/);
   const history = read('src/components/admin-ui/admin-decision-history.tsx');
   assert.match(history, /Proof files/);
   assert.match(history, /onClick=\{\(\) => openAdminFile\(file\)\}/);

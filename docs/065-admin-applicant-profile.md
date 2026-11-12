@@ -192,13 +192,9 @@ history.
 
 ## Decision history
 
-Below Application History (added 2026-11-12): a **Decision history** card
-(`AdminDecisionHistory`) — Sales Reject and Reconsideration on the current
-application, each with step, officer, time, remarks and proof files
-(**View** opens the file). Live applicant: `review.decisionHistory`;
-sample: `SAMPLE_APPLICATIONS[].history`. Samples Maricel Dela Rosa
-(Failed Initial Credit Checking) and Liza Villanueva (reconsidered, two
-proof files) show it.
+Removed 2026-11-13 — the profile no longer shows a Decision history card;
+the Sales Reject reason and Reconsideration remarks/files are on the
+Initial Credit Checking Result report.
 
 ## Document preview pattern
 
