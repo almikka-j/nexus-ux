@@ -88,20 +88,7 @@ test('Reconsideration can also Reject, with remarks, for the live application an
   assert.match(read('src/sections/admin/application-list-view.tsx'), /label="Rejected on Reconsideration"/);
 });
 
-test('the Call Report shows a grey Reconsidered note linking to the Initial Credit Checking report', () => {
-  const page = read('src/sections/admin/call-report-view.tsx');
-  assert.match(page, /<AdminNotice\s+tone="neutral"\s+title="Reconsidered after Failed Initial Credit Checking"/);
-  assert.match(page, /paths\.admin\.creditCheckingResult\(/);
-  assert.match(page, /entry\.kind === 'reconsideration'/);
-  assert.match(read('src/components/admin-ui/admin-cards.tsx'), /tone: 'neutral' \| 'info' \| 'warning' \| 'success' \| 'error'/);
-});
 
-test('the Call Report note itself shows the reason, remarks, reconsideration remarks and supporting files', () => {
-  const page = read('src/sections/admin/call-report-view.tsx');
-  assert.match(page, /<b>Reason:<\/b> \{failedReason\.reason \|\| '—'\}/);
-  assert.match(page, /<b>Reconsideration remarks:<\/b> \{reconsidered\.remarks \|\| '—'\}/);
-  assert.match(page, /onClick=\{\(\) => openAdminFile\(file\)\}/);
-});
 
 test('the Call Report seeds a sample Sales Reject + Reconsideration so the note shows without the flow', () => {
   const page = read('src/sections/admin/call-report-view.tsx');
@@ -110,4 +97,12 @@ test('the Call Report seeds a sample Sales Reject + Reconsideration so the note 
   const sample = read('src/sections/admin/call-report/sample-reconsideration.ts');
   assert.match(sample, /id: 'sample-reconsideration'/);
   assert.match(sample, /certificate-of-full-payment/);
+});
+
+test('the Call Report shows reconsideration only as a short Reconsidered badge; details are under Decision history', () => {
+  const page = read('src/sections/admin/call-report-view.tsx');
+  assert.doesNotMatch(page, /Reconsidered after Failed Initial Credit Checking/);
+  const card = read('src/sections/admin/application-details-card.tsx');
+  assert.match(card, /<StatusBadge tone="neutral" label="Reconsidered" \/>/);
+  assert.match(card, /Decision history \(\{review\.decisionHistory\.length\}\)/);
 });

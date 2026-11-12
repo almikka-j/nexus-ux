@@ -16,14 +16,10 @@ import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 
 import { ConfirmDialog } from 'src/components/custom-dialog';
-import { Iconify } from 'src/components/iconify';
 import {
-  AdminNotice,
-  openAdminFile,
   adminPageSx,
   AdminPreviewCard,
   AdminDecisionCard,
-  outlinedNavyButtonSx,
   ADMIN_CARD_STACK_SPACING,
 } from 'src/components/admin-ui';
 
@@ -64,22 +60,6 @@ export function CallReportView() {
   const { callReport } = review;
 
   // Came back from a Failed Initial Credit Checking via Reconsideration.
-  // Older reconsiderations (before the decision history) only set
-  // review.reconsideration — they count too.
-  const reconsideredEntry = [...review.decisionHistory].reverse().find((entry) => entry.kind === 'reconsideration');
-  const reconsidered =
-    reconsideredEntry ??
-    (review.reconsideration.decision === 'approved'
-      ? { by: '', at: '', remarks: review.reconsideration.notes, files: [] }
-      : undefined);
-  // "{reason} — {remarks}" from the Sales Reject dialog.
-  const rejectText = review.creditChecking.decisionReason || review.callReport.decisionReason || '';
-  const splitAt = rejectText.indexOf(' — ');
-  const failedReason =
-    splitAt < 0
-      ? { reason: rejectText, remarks: '' }
-      : { reason: rejectText.slice(0, splitAt), remarks: rejectText.slice(splitAt + 3) };
-
   const canProceed = !!callReport.interactionType && !!callReport.identityStatus && !!callReport.callDisposition;
 
   const handleSubmitForApproval = () => {
@@ -285,64 +265,6 @@ export function CallReportView() {
       <ApplicationReviewHeader step="Step 2 · Call Report" reviewStep="callReport" hideApplicationCard />
 
       <Stack spacing={ADMIN_CARD_STACK_SPACING}>
-        {reconsidered && (
-          <AdminNotice
-            tone="neutral"
-            title="Reconsidered after Failed Initial Credit Checking"
-            action={
-              <Button
-                size="small"
-                variant="outlined"
-                startIcon={<Iconify icon="solar:clipboard-check-bold-duotone" width={16} />}
-                onClick={() =>
-                  window.open(paths.admin.creditCheckingResult(encodeURIComponent(signUpData.email)), '_blank', 'noopener,noreferrer')
-                }
-                sx={{ ...outlinedNavyButtonSx, whiteSpace: 'nowrap' }}
-              >
-                View Initial Credit Checking Result
-              </Button>
-            }
-          >
-            {/* Why it failed and why it was reconsidered, right here on the page. */}
-            <Stack spacing={0.75} sx={{ mt: 0.5 }}>
-              <Box>
-                <b>Reason:</b> {failedReason.reason || '—'}
-              </Box>
-              {failedReason.remarks && (
-                <Box>
-                  <b>Remarks:</b> {failedReason.remarks}
-                </Box>
-              )}
-              <Box>
-                <b>Reconsideration remarks:</b> {reconsidered.remarks || '—'}
-              </Box>
-              {reconsidered.files.length > 0 && (
-                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap alignItems="center">
-                  <b>Supporting files:</b>
-                  {reconsidered.files.map((file) => (
-                    <Button
-                      key={file.fileName}
-                      size="small"
-                      onClick={() => openAdminFile(file)}
-                      startIcon={<Iconify icon="solar:paperclip-bold" width={14} />}
-                      sx={{ p: 0.25, minWidth: 0, fontSize: 12.5, textTransform: 'none', color: '#1C2A6E' }}
-                    >
-                      {file.fileName}
-                    </Button>
-                  ))}
-                </Stack>
-              )}
-              {(reconsidered.by || reconsidered.at) && (
-                <Box sx={{ color: '#8891A6' }}>
-                  Reconsidered{reconsidered.by && ` by ${reconsidered.by}`}
-                  {reconsidered.at &&
-                    ` · ${new Date(reconsidered.at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}`}
-                </Box>
-              )}
-            </Stack>
-          </AdminNotice>
-        )}
-
         <ApplicationDetailsCard
           collapsible
           showCreditCheckingResultAction
