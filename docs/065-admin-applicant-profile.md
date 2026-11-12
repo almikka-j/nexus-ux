@@ -39,6 +39,10 @@ Call Report, Requirement Checklist, Credit Investigation, Financial
 Evaluation, and the rest), also links here (a `RouterLink`, `cardTitle`
 style, underlined navy on hover). Added 2026-10-28.
 
+**Sample rows** (no working step page) open this profile when the row
+itself is clicked too (since 2026-11-12) — e.g. the Failed Initial Credit
+Checking sample shows its Decision history here.
+
 `paths.admin.applicantProfile(email)` builds the route.
 
 ## Two data sources, one component

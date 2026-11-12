@@ -146,7 +146,7 @@ test('Account Solicitation uses the global table primitives', () => {
   for (const pattern of [
     /<AdminTableCard/,
     /adminTableHeadRowSx/,
-    /adminTableBodyRowSx\(\{ clickable: isActionable \}\)/,
+    /adminTableBodyRowSx\(\{ clickable: true \}\)/,
     /<AdminTablePrimaryCell/,
     /<AdminTypePill/,
     /<AdminTableEmptyState/,

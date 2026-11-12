@@ -308,7 +308,12 @@ export function ApplicationListView({ accountSolicitation = false }: Application
   };
 
   const handleRowClick = (row: ListRow) => {
-    if (!row.isActionable) return;
+    // Sample rows have no working step page — they open the Applicant
+    // Profile (details + Decision history) instead.
+    if (!row.isActionable) {
+      router.push(paths.admin.applicantProfile(encodeURIComponent(row.registration.signUpData!.email)));
+      return;
+    }
 
     // Route to whichever step the live application is actually at — not
     // always Initial Credit Checking — so clicking its row from a Call
@@ -568,7 +573,6 @@ export function ApplicationListView({ accountSolicitation = false }: Application
                   const rowApplication = row.registration.application;
                   const agingLevel = getAgingLevel(rowApplication.submittedAt);
                   const agingColors = AGING_LEVEL_COLORS[agingLevel];
-                  const isActionable = row.isActionable;
                   const assignedOfficer =
                     sampleOfficerAssignments[row.key] ?? rowApplication.assignedOfficer;
                   const fullName = `${rowSignUp!.firstName} ${rowSignUp!.lastName}`;
@@ -576,9 +580,9 @@ export function ApplicationListView({ accountSolicitation = false }: Application
                   return (
                     <TableRow
                       key={row.key}
-                      hover={isActionable}
-                      onClick={isActionable ? () => handleRowClick(row) : undefined}
-                      sx={adminTableBodyRowSx({ clickable: isActionable })}
+                      hover
+                      onClick={() => handleRowClick(row)}
+                      sx={adminTableBodyRowSx({ clickable: true })}
                     >
                       <TableCell>
                         <AdminTablePrimaryCell
@@ -752,9 +756,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
                             <Box sx={{ width: 14 }} />
                           )}
                           <Box sx={{ width: 20 }}>
-                            {isActionable && (
-                              <Iconify icon="eva:arrow-ios-forward-fill" width={20} sx={{ color: '#8891A6' }} />
-                            )}
+                            <Iconify icon="eva:arrow-ios-forward-fill" width={20} sx={{ color: '#8891A6' }} />
                           </Box>
                         </Stack>
                       </TableCell>
