@@ -602,11 +602,8 @@ export function ApplicationProfileView() {
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems={{ md: 'center' }}>
           <AdminAvatar seed={signUpData.email} name={signUpData.firstName} size={52} />
           <Box sx={{ flex: 1, minWidth: 0 }}>
+            {/* Email and mobile are in the Borrower Profile section below. */}
             <Typography sx={adminTypographySx.cardTitle}>{fullName}</Typography>
-            <Typography sx={{ ...adminTypographySx.denseSubtitle, wordBreak: 'break-word' }}>
-              {signUpData.email}
-              {signUpData.mobile ? ` · +63 ${signUpData.mobile}` : ''}
-            </Typography>
           </Box>
           <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ flexShrink: 0 }}>
             <Stack direction="row" spacing={0.75} alignItems="center" sx={{ px: 1.25, py: 0.75, borderRadius: '10px', bgcolor: '#F5F6FA' }}>
