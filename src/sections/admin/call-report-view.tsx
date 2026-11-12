@@ -16,11 +16,14 @@ import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 
 import { ConfirmDialog } from 'src/components/custom-dialog';
+import { Iconify } from 'src/components/iconify';
 import {
+  AdminNotice,
   adminPageSx,
-  ADMIN_CARD_STACK_SPACING,
   AdminPreviewCard,
   AdminDecisionCard,
+  outlinedNavyButtonSx,
+  ADMIN_CARD_STACK_SPACING,
 } from 'src/components/admin-ui';
 
 import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
@@ -53,6 +56,9 @@ export function CallReportView() {
   const [reasonRemarks, setReasonRemarks] = useState('');
 
   const { callReport } = review;
+
+  // Came back from a Failed Initial Credit Checking via Reconsideration.
+  const reconsidered = [...review.decisionHistory].reverse().find((entry) => entry.kind === 'reconsideration');
 
   const canProceed = !!callReport.interactionType && !!callReport.identityStatus && !!callReport.callDisposition;
 
@@ -235,6 +241,29 @@ export function CallReportView() {
       <ApplicationReviewHeader step="Step 2 · Call Report" reviewStep="callReport" hideApplicationCard />
 
       <Stack spacing={ADMIN_CARD_STACK_SPACING}>
+        {reconsidered && (
+          <AdminNotice
+            tone="neutral"
+            title="Reconsidered after Failed Initial Credit Checking"
+            action={
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={<Iconify icon="solar:clipboard-check-bold-duotone" width={16} />}
+                onClick={() =>
+                  window.open(paths.admin.creditCheckingResult(encodeURIComponent(signUpData.email)), '_blank', 'noopener,noreferrer')
+                }
+                sx={{ ...outlinedNavyButtonSx, whiteSpace: 'nowrap' }}
+              >
+                View Initial Credit Checking Result
+              </Button>
+            }
+          >
+            Reason: {review.creditChecking.decisionReason || '—'} · Reconsidered by {reconsidered.by} ·{' '}
+            {new Date(reconsidered.at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}
+          </AdminNotice>
+        )}
+
         <ApplicationDetailsCard
           collapsible
           showCreditCheckingResultAction

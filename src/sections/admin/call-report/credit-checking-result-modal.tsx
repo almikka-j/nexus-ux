@@ -618,9 +618,9 @@ export function CreditCheckingResultContent({
             <Stack spacing={1.25}>
               <NumberedSectionHeader>Reconsideration</NumberedSectionHeader>
               <Typography sx={{ fontSize: 12.5, color: '#8891A6', lineHeight: 1.5 }}>
-                The Sales Reject reason and the reconsideration remarks, with the supporting files.
+                The reconsideration remarks, with the supporting files.
               </Typography>
-              <AdminDecisionHistory items={review.decisionHistory} />
+              <AdminDecisionHistory items={review.decisionHistory.filter((entry) => entry.kind !== 'sales-reject')} />
             </Stack>
           )}
 

@@ -240,6 +240,7 @@ export function AdminFactChipRow({ children }: { children: ReactNode }) {
 }
 
 const NOTICE_ICON = {
+  neutral: 'solar:info-circle-bold-duotone',
   info: 'solar:info-circle-bold-duotone',
   warning: 'solar:danger-triangle-bold',
   error: 'solar:danger-triangle-bold',
@@ -251,25 +252,44 @@ export function AdminNotice({
   tone,
   title,
   children,
+  action,
 }: {
-  tone: 'info' | 'warning' | 'success' | 'error';
+  /** 'neutral' is a quiet grey note (e.g. Call Report's "Reconsidered" note). */
+  tone: 'neutral' | 'info' | 'warning' | 'success' | 'error';
   title?: string;
   children: ReactNode;
+  /** A button at the right (stacks under the text on xs). */
+  action?: ReactNode;
 }) {
   return (
     <Stack
       direction="row"
       spacing={1.25}
       alignItems="flex-start"
-      sx={{ p: 1.5, borderRadius: '10px', bgcolor: TONE_COLORS[tone].bg }}
+      sx={{
+        p: 1.5,
+        borderRadius: '10px',
+        bgcolor: TONE_COLORS[tone].bg,
+        ...(tone === 'neutral' && { border: `1px solid ${TONE_COLORS.neutral.border}` }),
+      }}
     >
-      <Iconify icon={NOTICE_ICON[tone]} width={18} sx={{ color: TONE_COLORS[tone].text, flexShrink: 0, mt: 0.1 }} />
-      <Box sx={{ minWidth: 0 }}>
+      <Iconify
+        icon={NOTICE_ICON[tone]}
+        width={18}
+        sx={{ color: tone === 'neutral' ? '#5A6273' : TONE_COLORS[tone].text, flexShrink: 0, mt: 0.1 }}
+      />
+      <Box sx={{ minWidth: 0, flex: action ? 1 : undefined }}>
         {title && (
-          <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: TONE_COLORS[tone].text }}>{title}</Typography>
+          <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: tone === 'neutral' ? '#14172A' : TONE_COLORS[tone].text }}>
+            {title}
+          </Typography>
         )}
-        <Typography sx={{ fontSize: 12.5, color: '#5A6273', lineHeight: 1.55 }}>{children}</Typography>
+        <Typography component="div" sx={{ fontSize: 12.5, color: '#5A6273', lineHeight: 1.55 }}>
+          {children}
+        </Typography>
+        {action && <Box sx={{ mt: 1, display: { sm: 'none' } }}>{action}</Box>}
       </Box>
+      {action && <Box sx={{ flexShrink: 0, display: { xs: 'none', sm: 'block' } }}>{action}</Box>}
     </Stack>
   );
 }

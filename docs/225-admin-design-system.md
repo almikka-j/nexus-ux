@@ -653,6 +653,10 @@ these instead of re-typing the pattern.
   otherwise (no greyed-out MUI checkboxes; e.g. Credit Approval's Decision); `row` lays the
   boxes on one wrapping line instead of the two-column grid. First used by
   Credit Approval's Legal Documents.
+- **`AdminNotice`** gained (2026-11-13) a `neutral` tone (grey, hairline
+  border, dark title) and an optional `action` (a button at the right,
+  under the text on xs) — first used by the Call Report's Reconsidered
+  note.
 - **`AdminFileDropzone({ files, onChange, label? })`** *(G32,
   2026-11-12)*: compact multi-file upload — picked files listed (each
   removable) above a dashed "Choose files" row; images and PDF. First

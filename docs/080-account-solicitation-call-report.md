@@ -242,6 +242,16 @@ the Call Report Approval screen's own Decline action — see
 calls `setCallReport({ decisionReason })` then routes to
 `paths.admin.reconsideration(email)`, same as always.
 
+## Reconsidered note
+
+Since 2026-11-13: when the application came here through Reconsideration
+(a `reconsideration` entry in `review.decisionHistory`), a grey
+`AdminNotice tone="neutral"` sits at the top of the page — "Reconsidered
+after Failed Initial Credit Checking", Reason · Reconsidered by · date, and
+a **View Initial Credit Checking Result** button (new tab). That report
+shows the Reason for Failure and the Reconsideration remarks and
+supporting files. It informs only; it does not gate the Call Report.
+
 ## Read-only mirrors elsewhere
 
 - `call-report/call-report-result-modal.tsx` — a read-only, section-by-section

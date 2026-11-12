@@ -73,7 +73,7 @@ test('sample rows at Initial Credit Checking open its report, with the Sales Rej
   assert.match(report, /stillFailed \|\| lastReject/);
   assert.match(report, /review\.decisionHistory\.some\(\(entry\) => entry\.kind !== 'sales-reject'\)/);
   assert.match(report, /<NumberedSectionHeader>Reconsideration<\/NumberedSectionHeader>/);
-  assert.match(report, /<AdminDecisionHistory items=\{review\.decisionHistory\} \/>/);
+  assert.match(report, /<AdminDecisionHistory items=\{review\.decisionHistory\.filter\(\(entry\) => entry\.kind !== 'sales-reject'\)\} \/>/);
 });
 
 test('Reconsideration can also Reject, with remarks, for the live application and a sample', () => {
@@ -86,4 +86,12 @@ test('Reconsideration can also Reject, with remarks, for the live application an
   assert.match(reject, /saveSampleReconsideration\(/);
   assert.match(read('src/sections/admin/sample-reconsiderations.ts'), /label: 'Rejected on Reconsideration'/);
   assert.match(read('src/sections/admin/application-list-view.tsx'), /label="Rejected on Reconsideration"/);
+});
+
+test('the Call Report shows a grey Reconsidered note linking to the Initial Credit Checking report', () => {
+  const page = read('src/sections/admin/call-report-view.tsx');
+  assert.match(page, /<AdminNotice\s+tone="neutral"\s+title="Reconsidered after Failed Initial Credit Checking"/);
+  assert.match(page, /paths\.admin\.creditCheckingResult\(/);
+  assert.match(page, /entry\.kind === 'reconsideration'/);
+  assert.match(read('src/components/admin-ui/admin-cards.tsx'), /tone: 'neutral' \| 'info' \| 'warning' \| 'success' \| 'error'/);
 });

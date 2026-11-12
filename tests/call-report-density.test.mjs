@@ -66,7 +66,11 @@ function renderCallReportView() {
       },
     },
     'src/auth/admin-context': {
-      useAdmin: () => ({ review: { callReport }, setCallReport: () => {}, setCreditChecking: () => {} }),
+      useAdmin: () => ({
+        review: { callReport, creditChecking: { decisionReason: '' }, decisionHistory: [] },
+        setCallReport: () => {},
+        setCreditChecking: () => {},
+      }),
     },
     'src/auth/registration-context': {
       useRegistration: () => ({
@@ -180,7 +184,8 @@ test('Call Report page uses the compact shell and heading rhythm end to end', ()
     (node) =>
       node.type === 'Stack' &&
       Array.isArray(node.props.children) &&
-      node.props.children[0]?.type === 'ApplicationDetailsCard'
+      // The Reconsidered note (when shown) comes before the details card.
+      node.props.children.filter(Boolean)[0]?.type === 'ApplicationDetailsCard'
   )[0];
   assert.equal(workflowStack.props.spacing, 2);
 
