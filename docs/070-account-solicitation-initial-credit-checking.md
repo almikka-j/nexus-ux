@@ -469,7 +469,7 @@ uploaded.
   on the Application Details card (collapsed), the Applicant Profile and
   the Call Report Approval, and in the **Initial Credit Checking Result**
   report: a red "Failed Initial Credit Checking — Sales Reject" banner
-  while failed, followed by a **Reason for Failure** section (kept on the report after a reconsideration too, as the record of why it failed — the banner shows only while still failed; FieldTable: Reason, Remarks — split from the stored "{reason} — {remarks}" — Sales Rejected by, Date; on the Reconsideration page also for a Call Report Sales Reject / Decline, `showCallReportReject`) and — only once it was reconsidered (Proceed or Reject) — a **Reconsideration** section with the Decision history (while still Failed the banner alone carries the reason). A sample
+  while failed, followed by the Reason (and Remarks) on the banner itself, and near the bottom of the report (after the AI review) a **Reason for Failure** section — two pairs per row: Reason · Sales Rejected by, Remarks · Date (kept on the report after a reconsideration too, as the record of why it failed — the banner shows only while still failed; FieldTable: Reason, Remarks — split from the stored "{reason} — {remarks}" — Sales Rejected by, Date; on the Reconsideration page also for a Call Report Sales Reject / Decline, `showCallReportReject`) and — only once it was reconsidered (Proceed or Reject) — a **Reconsideration** section with the Decision history (while still Failed the banner alone carries the reason). A sample
   row parked at Initial Credit Checking (e.g. the Failed sample) opens
   that report built from the sample (`CreditCheckingResultContent sample`:
   its registration, an empty review, its `history`).

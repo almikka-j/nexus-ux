@@ -407,28 +407,21 @@ export function CreditCheckingResultContent({
           </Typography>
         </Box>
       )}
-      {failure && (
-        <>
-          {stillFailed && (
-            <Stack direction="row" spacing={1.5} alignItems="center" sx={{ p: 2, borderRadius: '11px', bgcolor: '#FDE2DF' }}>
-              <Iconify icon="solar:close-circle-bold" width={20} sx={{ color: '#B32C22' }} />
-              <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#B32C22' }}>{failure.title}</Typography>
-            </Stack>
-          )}
-          <Stack spacing={1.25}>
-            <NumberedSectionHeader>Reason for Failure</NumberedSectionHeader>
-            <FieldTable>
-              <FieldTableRow pairs={[['Reason', failure.reason || '—']]} />
-              <FieldTableRow pairs={[['Remarks', failure.remarks || '—']]} />
-              <FieldTableRow
-                pairs={[
-                  ['Sales Rejected by', failure.by || '—'],
-                  ['Date', failure.at ? formatSignOffDate(failure.at) : '—'],
-                ]}
-              />
-            </FieldTable>
+      {failure && stillFailed && (
+        <Stack direction="row" spacing={1.5} alignItems="flex-start" sx={{ p: 2, borderRadius: '11px', bgcolor: '#FDE2DF' }}>
+          <Iconify icon="solar:close-circle-bold" width={20} sx={{ color: '#B32C22', mt: 0.25 }} />
+          <Stack spacing={0.25}>
+            <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#B32C22' }}>{failure.title}</Typography>
+            <Typography sx={{ fontSize: 13, color: '#7A1D17' }}>
+              <b>Reason:</b> {failure.reason || '—'}
+            </Typography>
+            {failure.remarks && (
+              <Typography sx={{ fontSize: 13, color: '#7A1D17' }}>
+                <b>Remarks:</b> {failure.remarks}
+              </Typography>
+            )}
           </Stack>
-        </>
+        </Stack>
       )}
       {isCleared && creditChecking.decision !== 'rejected' && (
             <Stack
@@ -595,6 +588,26 @@ export function CreditCheckingResultContent({
             </Typography>
             <AiRecommendationSummary result={creditCheckingResult} />
           </Stack>
+
+          {failure && (
+            <Stack spacing={1.25}>
+              <NumberedSectionHeader>Reason for Failure</NumberedSectionHeader>
+              <FieldTable>
+                <FieldTableRow
+                  pairs={[
+                    ['Reason', failure.reason || '—'],
+                    ['Sales Rejected by', failure.by || '—'],
+                  ]}
+                />
+                <FieldTableRow
+                  pairs={[
+                    ['Remarks', failure.remarks || '—'],
+                    ['Date', failure.at ? formatSignOffDate(failure.at) : '—'],
+                  ]}
+                />
+              </FieldTable>
+            </Stack>
+          )}
 
           {/* Only once it was reconsidered — while still Failed, the banner
               above carries the Sales Reject reason. */}
