@@ -67,7 +67,12 @@ function renderCallReportView() {
     },
     'src/auth/admin-context': {
       useAdmin: () => ({
-        review: { callReport, creditChecking: { decisionReason: '' }, decisionHistory: [] },
+        review: {
+          callReport,
+          creditChecking: { decisionReason: '' },
+          reconsideration: { decision: 'pending', notes: '' },
+          decisionHistory: [],
+        },
         setCallReport: () => {},
         setCreditChecking: () => {},
       }),

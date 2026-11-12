@@ -250,7 +250,7 @@ Since 2026-11-13: when the application came here through Reconsideration
 after Failed Initial Credit Checking", Reason · Reconsidered by · date, and
 a **View Initial Credit Checking Result** button (new tab). That report
 shows the Reason for Failure and the Reconsideration remarks and
-supporting files. It informs only; it does not gate the Call Report.
+supporting files. It informs only; it does not gate the Call Report. An older reconsideration (before the decision history — only `review.reconsideration.decision === 'approved'`) shows the note too, without officer/date; the report then shows its saved notes under Reconsideration.
 
 ## Read-only mirrors elsewhere
 

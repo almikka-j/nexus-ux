@@ -58,7 +58,11 @@ export function CallReportView() {
   const { callReport } = review;
 
   // Came back from a Failed Initial Credit Checking via Reconsideration.
-  const reconsidered = [...review.decisionHistory].reverse().find((entry) => entry.kind === 'reconsideration');
+  // Older reconsiderations (before the decision history) only set
+  // review.reconsideration — they count too.
+  const reconsideredEntry = [...review.decisionHistory].reverse().find((entry) => entry.kind === 'reconsideration');
+  const reconsidered =
+    reconsideredEntry ?? (review.reconsideration.decision === 'approved' ? { by: '', at: '' } : undefined);
 
   const canProceed = !!callReport.interactionType && !!callReport.identityStatus && !!callReport.callDisposition;
 
@@ -259,8 +263,10 @@ export function CallReportView() {
               </Button>
             }
           >
-            Reason: {review.creditChecking.decisionReason || '—'} · Reconsidered by {reconsidered.by} ·{' '}
-            {new Date(reconsidered.at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}
+            Reason: {review.creditChecking.decisionReason || review.callReport.decisionReason || '—'}
+            {reconsidered.by && ` · Reconsidered by ${reconsidered.by}`}
+            {reconsidered.at &&
+              ` · ${new Date(reconsidered.at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}`}
           </AdminNotice>
         )}
 
