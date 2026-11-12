@@ -21,26 +21,37 @@ Two profiles, kept apart (as in the staging app):
   `review.applicationProfile`.
 
 Page: `/admin/applications/[id]/application-profile`
-(`paths.admin.applicationProfile(id, tab?)`; `?tab=` opens a tab). Layout:
-title "Application No. …", the Borrower Profile card, then the borrower's
-applications on the left (the current one highlighted; past ones from
-`buildApplicationHistory`) and the Application Profile on the right — a
-header strip (Application #, Date Applied, Agent Code, Officer, % complete)
-and `AdminTabs` (a red dot on tabs with missing required fields):
+(`paths.admin.applicationProfile(id, tab?)`; `?tab=<section>` scrolls to
+that section). **Same layout as the process pages** (redesigned
+2026-11-13 — it first copied the staging app's tabbed page):
 
-| Tab | Fields |
+1. `ApplicationReviewHeader` ("Application Profile") and the
+   `ApplicationDetailsCard` (its profile strip hidden here —
+   `hideProfileStrip`).
+2. A summary notice — warning "40% complete · 3 needed before Credit
+   Scoring" with each missing field as a chip that scrolls to its section;
+   success "Application Profile complete" when done.
+3. The sticky **Sections** nav (`AdminSectionNav`) beside one card per
+   section; each card has a title, subtitle and a status badge — "N
+   missing" (warning), "Complete" (success), "Optional", "After release",
+   or the file count:
+
+| Section | Fields |
 |---|---|
+| Borrower Profile | CIS No., Company Website, Business SSS/UMID No., SEC/DTI No., SEC dates (editable); Business Type, Business TIN, Discovery (from the application) |
 | Application Info | Branch, Industry Type (sample lists), Loan Facility (Call Report), Desired Loan Amount / Terms / Purpose (application), Ave. Sales Income, Other Source of Funds |
-| Collateral | Offered collateral list — type, TCT/Ref No., market value, location (only when collateral was offered) |
+| Offered Collateral | List — type, TCT/Ref No., market value, location (only when collateral was offered) |
 | Business | Business Type (application), Business Name, Address, Years in Operation |
 | Representative | Name, Position, Contact |
 | Trade References | List — name, relationship, contact |
 | Loans | List — institution, amount, balance, status |
 | Deposits | List — bank, account type, balance |
-| Documents | What was uploaded (ID, selfie, business document, bank statements) — read-only |
+| Documents | What was uploaded — read-only |
 | Promissory Notes | Placeholder until the loan is released |
 
-Required fields still missing show a red asterisk.
+Lists use `AdminEntryCard` + `AdminAddEntryButton`; fields are
+`AdminLabeledField` with `adminFieldSx`; fields filled by earlier steps are
+greyed with a "From …" note. Required fields still missing show a red asterisk.
 
 ## Required fields and stages (PROVISIONAL — confirm with Credit Policy)
 

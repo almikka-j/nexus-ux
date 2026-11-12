@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 
 import Box from '@mui/material/Box';
@@ -12,29 +12,28 @@ import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
-import LinearProgress from '@mui/material/LinearProgress';
 import InputAdornment from '@mui/material/InputAdornment';
-
-import { paths } from 'src/routes/paths';
 
 import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
-import { getLoanNumber } from 'src/utils/get-loan-number';
 import {
-  AdminTabs,
+  AdminNotice,
   StatusBadge,
   adminCardSx,
   adminPageSx,
   adminFieldSx,
   AdminEntryCard,
+  AdminSectionNav,
   adminTypographySx,
   AdminLabeledField,
   AdminAddEntryButton,
+  ADMIN_CARD_STACK_SPACING,
 } from 'src/components/admin-ui';
 
-import { buildApplicationHistory } from '../application-history';
+import { ApplicationReviewHeader } from '../application-review-header';
+import { ApplicationDetailsCard } from '../application-details-card';
 import { LOAN_FACILITY_OPTIONS } from '../call-report/call-report-types';
 import { useApplicationProfileStatus } from './use-application-profile-status';
 import { PROFILE_TABS, SAMPLE_BRANCH_OPTIONS, SAMPLE_INDUSTRY_OPTIONS } from './application-profile';
@@ -42,15 +41,22 @@ import { PROFILE_TABS, SAMPLE_BRANCH_OPTIONS, SAMPLE_INDUSTRY_OPTIONS } from './
 import type { ProfileTab, ApplicationProfile } from './application-profile';
 
 // ----------------------------------------------------------------------
-// Application Profile page (docs/250-application-profile.md), laid out like
-// the staging app: the Borrower Profile on top, the borrower's applications
-// on the left, the selected application's profile on the right in tabs.
-// The handling officer completes it as the application moves along; it is
-// required before Credit Scoring. ?tab= opens a tab (Complete Profile).
+// Application Profile page (docs/250-application-profile.md), in the same
+// layout as the process pages: header, the Application Details card, a
+// summary of what's still needed before Credit Scoring, then the Sections
+// nav beside one card per section. The handling officer completes it as the
+// application moves along. ?tab=<section> scrolls to that section
+// (the Complete › links).
 // ----------------------------------------------------------------------
 
 const grid = { display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }, gap: 2 };
 const peso = { startAdornment: <InputAdornment position="start">₱</InputAdornment> };
+
+const sectionId = (tab: ProfileTab | 'borrower') => `profile-${tab}`;
+const NAV_ITEMS = [
+  { id: sectionId('borrower'), label: 'Borrower Profile' },
+  ...PROFILE_TABS.map((tab) => ({ id: sectionId(tab.value), label: tab.label })),
+];
 
 type ListKey = 'collaterals' | 'tradeReferences' | 'loans' | 'deposits';
 type ListField = { key: string; label: string; money?: boolean };
@@ -92,6 +98,34 @@ const LISTS: Record<ListKey, { entry: string; fields: ListField[] }> = {
   },
 };
 
+// One section card: title, subtitle, and its status badge on the right.
+function SectionCard({
+  id,
+  title,
+  subtitle,
+  badge,
+  children,
+}: {
+  id: string;
+  title: string;
+  subtitle: string;
+  badge?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <Box id={id} sx={{ ...adminCardSx, scrollMarginTop: 96 }}>
+      <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={1.5} sx={{ mb: 2 }}>
+        <Box sx={{ minWidth: 0 }}>
+          <Typography sx={adminTypographySx.cardTitle}>{title}</Typography>
+          <Typography sx={adminTypographySx.denseSubtitle}>{subtitle}</Typography>
+        </Box>
+        {badge && <Box sx={{ flexShrink: 0 }}>{badge}</Box>}
+      </Stack>
+      {children}
+    </Box>
+  );
+}
+
 function ReadOnlyField({ label, value, helper }: { label: string; value: string; helper: string }) {
   return (
     <AdminLabeledField label={label} helper={helper}>
@@ -100,23 +134,18 @@ function ReadOnlyField({ label, value, helper }: { label: string; value: string;
   );
 }
 
-function EmptyState({ icon, text }: { icon: string; text: string }) {
-  return (
-    <Stack alignItems="center" spacing={1} sx={{ py: 5, color: '#98A1B3' }}>
-      <Iconify icon={icon} width={32} />
-      <Typography sx={{ fontSize: 13 }}>{text}</Typography>
-    </Stack>
-  );
-}
-
 export function ApplicationProfileView() {
   const searchParams = useSearchParams();
   const { signUpData, application } = useRegistration();
   const { review, setApplicationProfile, setBorrowerProfile } = useAdmin();
   const status = useApplicationProfileStatus();
-  const [tab, setTab] = useState<ProfileTab>(
-    (PROFILE_TABS.find((item) => item.value === searchParams.get('tab'))?.value ?? 'application-info') as ProfileTab
-  );
+
+  // Complete › links open a section.
+  useEffect(() => {
+    const tab = searchParams.get('tab');
+    if (tab) setTimeout(() => document.getElementById(`profile-${tab}`)?.scrollIntoView({ block: 'start' }), 300);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (!signUpData) return null;
 
@@ -124,22 +153,20 @@ export function ApplicationProfileView() {
   const borrower = review.borrowerProfile;
   const fin = application.financialInfo;
   const missingKeys = new Set(status.missing.map((item) => item.key));
-  const flaggedTabs = Array.from(new Set(status.missing.map((item) => item.tab)));
-  const fullName = `${signUpData.firstName} ${signUpData.middleName ? `${signUpData.middleName} ` : ''}${signUpData.lastName}`;
-  const applicationNo = getLoanNumber(signUpData.email);
-  const appliedOn = application.submittedAt
-    ? new Date(application.submittedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
-    : '—';
-  const history = buildApplicationHistory({
-    email: signUpData.email,
-    current: {
-      loanType: status.context.isBusinessLoan ? 'business' : 'personal',
-      purpose: fin?.loanPurpose ?? '',
-      amount: fin?.desiredLoanAmount ?? 0,
-      appliedOn: application.submittedAt ?? null,
-      stepLabel: 'In process',
-    },
-  });
+  const missingIn = (tab: ProfileTab) => status.missing.filter((item) => item.tab === tab).length;
+  const requiredTabs = new Set<ProfileTab>(['application-info', 'trade-references']);
+  if (status.context.isBusinessLoan) {
+    requiredTabs.add('business');
+    requiredTabs.add('representative');
+  }
+  if (status.context.hasCollateral) requiredTabs.add('collateral');
+
+  // "2 missing" (warning), "Complete" (success), or "Optional".
+  const badgeFor = (tab: ProfileTab) => {
+    if (!requiredTabs.has(tab)) return <StatusBadge tone="neutral" label="Optional" />;
+    const count = missingIn(tab);
+    return count ? <StatusBadge tone="warning" label={`${count} missing`} /> : <StatusBadge tone="success" label="Complete" />;
+  };
 
   // A required field still missing gets a red asterisk.
   const label = (text: string, key?: string): ReactNode =>
@@ -189,18 +216,25 @@ export function ApplicationProfileView() {
       </TextField>
     </AdminLabeledField>
   );
+  const borrowerField = (key: keyof typeof borrower, text: string, type?: string) => (
+    <AdminLabeledField label={text}>
+      <TextField
+        fullWidth
+        size="small"
+        type={type}
+        value={borrower[key]}
+        onChange={(event) => setBorrowerProfile({ [key]: event.target.value })}
+        sx={adminFieldSx}
+      />
+    </AdminLabeledField>
+  );
 
-  const listEditor = (key: ListKey, requiredKey?: string) => {
+  const listEditor = (key: ListKey) => {
     const config = LISTS[key];
     const entries = profile[key] as unknown as Record<string, string>[];
     const update = (next: Record<string, string>[]) => set({ [key]: next } as Partial<ApplicationProfile>);
     return (
       <Stack spacing={1.5}>
-        {requiredKey && missingKeys.has(requiredKey) && (
-          <Typography sx={{ fontSize: 12.5, color: '#B32C22' }}>
-            * At least one {config.entry.toLowerCase()} is required before Credit Scoring.
-          </Typography>
-        )}
         {entries.map((entry, index) => (
           <AdminEntryCard
             key={entry.id}
@@ -228,10 +262,7 @@ export function ApplicationProfileView() {
         <AdminAddEntryButton
           label={`Add ${config.entry}`}
           onClick={() =>
-            update([
-              ...entries,
-              { id: crypto.randomUUID(), ...Object.fromEntries(config.fields.map((field) => [field.key, ''])) },
-            ])
+            update([...entries, { id: crypto.randomUUID(), ...Object.fromEntries(config.fields.map((field) => [field.key, ''])) }])
           }
         />
       </Stack>
@@ -247,158 +278,162 @@ export function ApplicationProfileView() {
   ].filter(Boolean) as string[];
 
   const facility = LOAN_FACILITY_OPTIONS.find((option) => option.value === review.callReport.proposedFacilityProduct)?.label ?? '';
-
-  const tabContent: Record<ProfileTab, ReactNode> = {
-    'application-info': (
-      <Box sx={grid}>
-        {selectField('branch', 'Branch', SAMPLE_BRANCH_OPTIONS)}
-        {selectField('industryType', 'Industry Type', SAMPLE_INDUSTRY_OPTIONS)}
-        <ReadOnlyField label="Loan Facility" value={facility} helper="From the Call Report" />
-        <ReadOnlyField label="Desired Loan Amount" value={fin ? `₱${Number(fin.desiredLoanAmount).toLocaleString()}` : ''} helper="From the application" />
-        <ReadOnlyField label="Desired Terms" value={fin ? `${fin.loanTermMonths} months` : ''} helper="From the application" />
-        <ReadOnlyField label="Loan Purpose" value={fin?.loanPurpose ?? ''} helper="From the application" />
-        {textField('aveSalesIncome', 'Ave. Sales Income', true)}
-        {textField('otherSourceOfFunds', 'Other Source of Funds')}
-      </Box>
-    ),
-    collateral: status.context.hasCollateral ? (
-      listEditor('collaterals', 'collaterals')
-    ) : (
-      <EmptyState icon="solar:home-2-bold-duotone" text="No collateral offered on this application." />
-    ),
-    business: (
-      <Box sx={grid}>
-        <ReadOnlyField label="Business Type" value={fin?.businessType ?? ''} helper="From the application" />
-        {textField('businessName', 'Business Name')}
-        {textField('businessAddress', 'Business Address')}
-        {textField('yearsInOperation', 'Years in Operation')}
-      </Box>
-    ),
-    representative: (
-      <Box sx={grid}>
-        {textField('representativeName', 'Name')}
-        {textField('representativePosition', 'Position')}
-        {textField('representativeContact', 'Contact Number')}
-      </Box>
-    ),
-    'trade-references': listEditor('tradeReferences', 'tradeReferences'),
-    loans: listEditor('loans'),
-    deposits: listEditor('deposits'),
-    documents: documents.length ? (
-      <Stack spacing={1}>
-        {documents.map((document) => (
-          <Stack key={document} direction="row" spacing={1} alignItems="center">
-            <Iconify icon="solar:file-text-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
-            <Typography sx={{ fontSize: 13, color: '#3B4256' }}>{document}</Typography>
-          </Stack>
-        ))}
-      </Stack>
-    ) : (
-      <EmptyState icon="solar:folder-open-bold-duotone" text="No documents uploaded yet." />
-    ),
-    'promissory-notes': (
-      <EmptyState icon="solar:document-add-bold-duotone" text="Promissory notes appear here once the loan is released." />
-    ),
-  };
+  const scroll = (tab: ProfileTab) => document.getElementById(sectionId(tab))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   return (
-    <Container maxWidth={false} sx={{ ...adminPageSx, px: { xs: 2, md: 5 } }}>
-      <Stack spacing={2.5}>
-        <Box>
-          <Typography sx={adminTypographySx.pageTitle}>Application No. {applicationNo}</Typography>
-          <Typography sx={{ ...adminTypographySx.pageSubtitle, mt: 0.5 }}>Borrower and application profile</Typography>
-        </Box>
+    <Container maxWidth="lg" sx={adminPageSx}>
+      <ApplicationReviewHeader step="Application Profile" hideApplicationCard />
 
-        {/* Borrower Profile — belongs to the borrower, across applications. */}
-        <Box sx={adminCardSx}>
-          <Typography sx={adminTypographySx.cardTitle}>{fullName}</Typography>
-          <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>Borrower Profile</Typography>
-          <Box sx={grid}>
-            <AdminLabeledField label="CIS No.">
-              <TextField fullWidth size="small" value={borrower.cisNo} onChange={(event) => setBorrowerProfile({ cisNo: event.target.value })} sx={adminFieldSx} />
-            </AdminLabeledField>
-            <AdminLabeledField label="Company Website">
-              <TextField fullWidth size="small" value={borrower.companyWebsite} onChange={(event) => setBorrowerProfile({ companyWebsite: event.target.value })} sx={adminFieldSx} />
-            </AdminLabeledField>
-            <ReadOnlyField label="Business Type" value={fin?.businessType ?? ''} helper="From the application" />
-            <AdminLabeledField label="Business SSS / UMID No.">
-              <TextField fullWidth size="small" value={borrower.sssUmidNo} onChange={(event) => setBorrowerProfile({ sssUmidNo: event.target.value })} sx={adminFieldSx} />
-            </AdminLabeledField>
-            <ReadOnlyField label="Business TIN" value={application.personalInfo?.tinNumber ?? ''} helper="From the application" />
-            <ReadOnlyField label="Discovery" value={application.personalInfo?.referralSource ?? ''} helper="From the application" />
-            <AdminLabeledField label="SEC / DTI Registration No.">
-              <TextField fullWidth size="small" value={borrower.secDtiRegNo} onChange={(event) => setBorrowerProfile({ secDtiRegNo: event.target.value })} sx={adminFieldSx} />
-            </AdminLabeledField>
-            <AdminLabeledField label="SEC Date Registered">
-              <TextField fullWidth size="small" type="date" value={borrower.secDateRegistered} onChange={(event) => setBorrowerProfile({ secDateRegistered: event.target.value })} sx={adminFieldSx} />
-            </AdminLabeledField>
-            <AdminLabeledField label="SEC Date Expiration">
-              <TextField fullWidth size="small" type="date" value={borrower.secDateExpiration} onChange={(event) => setBorrowerProfile({ secDateExpiration: event.target.value })} sx={adminFieldSx} />
-            </AdminLabeledField>
-          </Box>
-        </Box>
+      <Stack spacing={ADMIN_CARD_STACK_SPACING}>
+        <ApplicationDetailsCard collapsible hideProfileStrip />
 
-        <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5} alignItems="flex-start">
-          {/* The borrower's applications; only the current one has a profile here. */}
-          <Box sx={{ ...adminCardSx, width: { xs: 1, md: 300 }, flexShrink: 0, p: 1.5 }}>
-            <Typography sx={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#8891A6', px: 1, pb: 1 }}>
-              Applications
-            </Typography>
-            <Stack spacing={0.75}>
-              {history.map((entry) => (
-                <Box
-                  key={entry.applicationNumber}
-                  sx={{
-                    p: 1.5,
-                    borderRadius: '10px',
-                    bgcolor: entry.isCurrent ? '#F5F7FF' : 'transparent',
-                    borderLeft: `3px solid ${entry.isCurrent ? '#1C2A6E' : 'transparent'}`,
-                  }}
+        {/* What is still needed before Credit Scoring. */}
+        {status.missing.length ? (
+          <AdminNotice tone="warning" title={`${status.percent}% complete · ${status.missing.length} needed before Credit Scoring`}>
+            <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mt: 0.75 }}>
+              {status.missing.map((item) => (
+                <Button
+                  key={item.key}
+                  size="small"
+                  onClick={() => scroll(item.tab)}
+                  sx={{ minWidth: 0, px: 1, py: 0.25, borderRadius: '999px', bgcolor: 'common.white', color: '#B36A05', fontSize: 12, fontWeight: 600, textTransform: 'none' }}
                 >
-                  <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>{entry.applicationNumber}</Typography>
-                  <Typography sx={{ fontSize: 12, color: '#8891A6' }}>
-                    Applied {entry.appliedOn ? new Date(entry.appliedOn).toLocaleDateString() : '—'}
-                  </Typography>
-                  <Box sx={{ mt: 0.5 }}>
-                    <StatusBadge tone={entry.statusTone} label={entry.statusLabel} />
-                  </Box>
-                </Box>
+                  {item.label}
+                </Button>
               ))}
             </Stack>
+          </AdminNotice>
+        ) : (
+          <AdminNotice tone="success" title="Application Profile complete">
+            Everything Credit Scoring needs is filled in.
+          </AdminNotice>
+        )}
+
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5} alignItems="flex-start">
+          <Box sx={{ width: { xs: 1, md: 220 }, flexShrink: 0, position: { md: 'sticky' }, top: { md: 92 }, order: { xs: -1, md: 0 } }}>
+            <AdminSectionNav items={NAV_ITEMS} />
           </Box>
 
-          <Box sx={{ ...adminCardSx, flex: 1, minWidth: 0, width: 1 }}>
-            <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" gap={2} sx={{ p: 2, mb: 2, borderRadius: '12px', bgcolor: '#FAFBFD', border: '1px solid #EEF0F5' }}>
-              <Box>
-                <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#14172A' }}>Application # {applicationNo}</Typography>
-                <Typography sx={{ fontSize: 12.5, color: '#5A6273' }}>
-                  Date Applied: {appliedOn} · Agent Code: {application.personalInfo?.agentCode || 'No Agent'} · Officer:{' '}
-                  {application.assignedOfficer ?? '—'}
-                </Typography>
+          <Stack spacing={ADMIN_CARD_STACK_SPACING} sx={{ flex: 1, minWidth: 0, width: 1 }}>
+            <SectionCard
+              id={sectionId('borrower')}
+              title="Borrower Profile"
+              subtitle="Kept with the borrower across applications."
+              badge={<StatusBadge tone="neutral" label="Optional" />}
+            >
+              <Box sx={grid}>
+                {borrowerField('cisNo', 'CIS No.')}
+                {borrowerField('companyWebsite', 'Company Website')}
+                <ReadOnlyField label="Business Type" value={fin?.businessType ?? ''} helper="From the application" />
+                {borrowerField('sssUmidNo', 'Business SSS / UMID No.')}
+                <ReadOnlyField label="Business TIN" value={application.personalInfo?.tinNumber ?? ''} helper="From the application" />
+                <ReadOnlyField label="Discovery" value={application.personalInfo?.referralSource ?? ''} helper="From the application" />
+                {borrowerField('secDtiRegNo', 'SEC / DTI Registration No.')}
+                {borrowerField('secDateRegistered', 'SEC Date Registered', 'date')}
+                {borrowerField('secDateExpiration', 'SEC Date Expiration', 'date')}
               </Box>
-              <Box sx={{ minWidth: 220 }}>
-                <Typography sx={{ fontSize: 12.5, color: '#5A6273', mb: 0.5 }}>
-                  Profile <b>{status.percent}%</b> complete
-                  {status.missing.length > 0 && ` · ${status.missing.length} missing`}
-                </Typography>
-                <LinearProgress
-                  variant="determinate"
-                  value={status.percent}
-                  sx={{ height: 6, borderRadius: 999, bgcolor: '#EEF0F5', '& .MuiLinearProgress-bar': { bgcolor: status.percent === 100 ? '#12B76A' : '#1C2A6E' } }}
-                />
-              </Box>
-            </Stack>
+            </SectionCard>
 
-            <AdminTabs value={tab} tabs={PROFILE_TABS} onChange={setTab} flags={flaggedTabs} />
-            <Box sx={{ pt: 2.5 }}>{tabContent[tab]}</Box>
-          </Box>
+            <SectionCard
+              id={sectionId('application-info')}
+              title="Application Info"
+              subtitle="The loan applied for. Grey fields come from earlier steps."
+              badge={badgeFor('application-info')}
+            >
+              <Box sx={grid}>
+                {selectField('branch', 'Branch', SAMPLE_BRANCH_OPTIONS)}
+                {selectField('industryType', 'Industry Type', SAMPLE_INDUSTRY_OPTIONS)}
+                <ReadOnlyField label="Loan Facility" value={facility} helper="From the Call Report" />
+                <ReadOnlyField label="Desired Loan Amount" value={fin ? `₱${Number(fin.desiredLoanAmount).toLocaleString()}` : ''} helper="From the application" />
+                <ReadOnlyField label="Desired Terms" value={fin ? `${fin.loanTermMonths} months` : ''} helper="From the application" />
+                <ReadOnlyField label="Loan Purpose" value={fin?.loanPurpose ?? ''} helper="From the application" />
+                {textField('aveSalesIncome', 'Ave. Sales Income', true)}
+                {textField('otherSourceOfFunds', 'Other Source of Funds')}
+              </Box>
+            </SectionCard>
+
+            <SectionCard
+              id={sectionId('collateral')}
+              title="Offered Collateral"
+              subtitle={status.context.hasCollateral ? 'Each property or asset offered as security.' : 'No collateral was offered on this application.'}
+              badge={badgeFor('collateral')}
+            >
+              {status.context.hasCollateral ? (
+                listEditor('collaterals')
+              ) : (
+                <Typography sx={{ fontSize: 13, color: '#98A1B3' }}>Nothing to add.</Typography>
+              )}
+            </SectionCard>
+
+            <SectionCard id={sectionId('business')} title="Business" subtitle="The borrower's business." badge={badgeFor('business')}>
+              <Box sx={grid}>
+                <ReadOnlyField label="Business Type" value={fin?.businessType ?? ''} helper="From the application" />
+                {textField('businessName', 'Business Name')}
+                {textField('businessAddress', 'Business Address')}
+                {textField('yearsInOperation', 'Years in Operation')}
+              </Box>
+            </SectionCard>
+
+            <SectionCard
+              id={sectionId('representative')}
+              title="Representative"
+              subtitle="Who represents the borrower or the business."
+              badge={badgeFor('representative')}
+            >
+              <Box sx={grid}>
+                {textField('representativeName', 'Name')}
+                {textField('representativePosition', 'Position')}
+                {textField('representativeContact', 'Contact Number')}
+              </Box>
+            </SectionCard>
+
+            <SectionCard
+              id={sectionId('trade-references')}
+              title="Trade References"
+              subtitle="Suppliers, customers or others who can vouch for the borrower. At least one is needed."
+              badge={badgeFor('trade-references')}
+            >
+              {listEditor('tradeReferences')}
+            </SectionCard>
+
+            <SectionCard id={sectionId('loans')} title="Loans" subtitle="Existing loans with other institutions." badge={badgeFor('loans')}>
+              {listEditor('loans')}
+            </SectionCard>
+
+            <SectionCard id={sectionId('deposits')} title="Deposits" subtitle="Bank accounts and deposits." badge={badgeFor('deposits')}>
+              {listEditor('deposits')}
+            </SectionCard>
+
+            <SectionCard
+              id={sectionId('documents')}
+              title="Documents"
+              subtitle="What was uploaded for this application."
+              badge={<StatusBadge tone="neutral" label={`${documents.length} files`} />}
+            >
+              {documents.length ? (
+                <Stack spacing={1}>
+                  {documents.map((document) => (
+                    <Stack key={document} direction="row" spacing={1} alignItems="center">
+                      <Iconify icon="solar:file-text-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
+                      <Typography sx={{ fontSize: 13, color: '#3B4256' }}>{document}</Typography>
+                    </Stack>
+                  ))}
+                </Stack>
+              ) : (
+                <Typography sx={{ fontSize: 13, color: '#98A1B3' }}>No documents uploaded yet.</Typography>
+              )}
+            </SectionCard>
+
+            <SectionCard
+              id={sectionId('promissory-notes')}
+              title="Promissory Notes"
+              subtitle="Added once the loan is released."
+              badge={<StatusBadge tone="neutral" label="After release" />}
+            >
+              <Typography sx={{ fontSize: 13, color: '#98A1B3' }}>No promissory notes yet.</Typography>
+            </SectionCard>
+          </Stack>
         </Stack>
-
-        <Box>
-          <Button href={paths.admin.applicantProfile(encodeURIComponent(signUpData.email))} sx={{ color: '#5A6273', fontSize: 13 }}>
-            Open the Applicant Profile
-          </Button>
-        </Box>
       </Stack>
     </Container>
   );
