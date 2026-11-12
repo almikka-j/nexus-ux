@@ -5,7 +5,7 @@ import { CreditInvestigationResultView } from 'src/sections/admin/credit-investi
 // ----------------------------------------------------------------------
 
 export const metadata: Metadata = {
-  title: 'CI Report | HHC LMS Admin',
+  title: 'Credit Investigation Report | HHC LMS Admin',
 };
 
 export default function Page() {

@@ -52,7 +52,7 @@ test('the report has its own result page, opened from the preview', () => {
 test('CI, Financial Evaluation and Credit Scoring each have a report page for the assessment View buttons', () => {
   const paths = read('src/routes/paths.ts');
   for (const [key, slug, title, view, file, body] of [
-    ['creditInvestigationResult', 'credit-investigation', 'CI Report', 'CreditInvestigationResultView', 'src/sections/admin/credit-investigation/ci-report-result-view.tsx', /<CiReportPreview/],
+    ['creditInvestigationResult', 'credit-investigation', 'Credit Investigation Report', 'CreditInvestigationResultView', 'src/sections/admin/credit-investigation/ci-report-result-view.tsx', /<CiReportPreview/],
     ['financialEvaluationResult', 'financial-evaluation', 'Financial Evaluation Report', 'FinancialEvaluationResultView', 'src/sections/admin/financial-evaluation-result-view.tsx', /<FinancialStatementReportContent \/>[\s\S]*<FinancialHighlightsReportContent \/>[\s\S]*<CashFlowStatementReportContent \/>/],
     ['creditScoringResult', 'credit-scoring', 'Credit Scoring Report', 'CreditScoringResultView', 'src/sections/admin/credit-scoring/credit-scoring-result-view.tsx', /<CreditScoringReport report=/],
   ]) {

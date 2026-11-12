@@ -40,7 +40,7 @@ export function CiReportPreviewDialog({ open, onClose }: { open: boolean; onClos
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
       <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', p: 3, pb: 2 }}>
         <Box>
-          <Typography sx={adminTypographySx.cardTitle}>CI Report</Typography>
+          <Typography sx={adminTypographySx.cardTitle}>Credit Investigation Report</Typography>
           {ciReport.type && (
             <Stack direction="row" spacing={0.75} sx={{ mt: 0.75 }}>
               <Box

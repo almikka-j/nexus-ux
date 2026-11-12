@@ -420,6 +420,7 @@ export function ApplicationProfileView() {
   const comakers = review.callReport.comakerChanges.filter((comaker) => comaker.completeName.trim());
   const facility = LOAN_FACILITY_OPTIONS.find((option) => option.value === review.callReport.proposedFacilityProduct)?.label ?? '';
   const id = encodeURIComponent(signUpData.email);
+  const lastChange = profile.audit.length ? profile.audit[profile.audit.length - 1].at : null;
   const open = (url: string) => window.open(url, '_blank', 'noopener,noreferrer');
 
   // Every report of this application; available once its step has started.
@@ -566,6 +567,8 @@ export function ApplicationProfileView() {
       <Box sx={{ minWidth: 0 }}>
       <ResultPageHeader
         hideBack
+        // A record, not a generated report: when it was last changed.
+        stamp={{ label: 'Updated', at: lastChange ?? application.submittedAt ?? null }}
         title="Application Profile"
         meta={`Officer: ${application.assignedOfficer ?? '—'}`}
         action={

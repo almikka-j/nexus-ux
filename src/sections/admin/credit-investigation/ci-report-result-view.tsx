@@ -29,7 +29,7 @@ export function CreditInvestigationResultView() {
 
   return (
     <Container maxWidth="lg" sx={adminPageSx}>
-      <ResultPageHeader title="CI Report" meta={[type, applicantName].filter(Boolean).join(' · ')} />
+      <ResultPageHeader title="Credit Investigation Report" meta={[type, applicantName].filter(Boolean).join(' · ')} />
       <Box sx={{ ...adminCardSx, p: { xs: 2.5, md: 3 }, borderRadius: '0 0 16px 16px', borderTop: 'none', mb: 4 }}>
         <CiReportPreview
           report={ciReport}

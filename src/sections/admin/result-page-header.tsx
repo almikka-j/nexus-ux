@@ -36,6 +36,7 @@ export function ResultPageHeader({
   applicant,
   backHref,
   hideBack = false,
+  stamp,
 }: {
   title: string;
   /** Another applicant than the live one (e.g. a sample application). */
@@ -44,6 +45,8 @@ export function ResultPageHeader({
   backHref?: string;
   /** The page shows Back itself (e.g. above a multi-column layout). */
   hideBack?: boolean;
+  /** Replaces "Generated {now}" — e.g. a record page's "Updated {last change}"; at: null hides it. */
+  stamp?: { label: string; at: string | null };
   /** Optional extra detail shown after App No. in the banner (e.g. the officer). The generated date/time is shown by the header itself. */
   meta?: string;
   /** Optional trailing control (e.g. a PDF export button), right-aligned in the banner's title row. */
@@ -53,12 +56,20 @@ export function ResultPageHeader({
   const { signUpData } = useRegistration();
   // Set after mount so the server and client renders agree.
   const [generatedAt, setGeneratedAt] = useState('');
+  const stampLabel = stamp?.label ?? 'Generated';
+  const stampAt = stamp ? stamp.at : undefined;
   useEffect(() => {
-    const now = new Date();
+    const at = stamp ? stampAt : new Date().toISOString();
+    if (!at) {
+      setGeneratedAt('');
+      return;
+    }
+    const date = new Date(at);
     setGeneratedAt(
-      `${now.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · ${now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`
+      `${stampLabel} ${date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · ${date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`
     );
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stampLabel, stampAt]);
 
   if (!signUpData && !applicant) return null;
 
@@ -120,7 +131,7 @@ export function ResultPageHeader({
               <>
                 <Box sx={{ width: '1px', height: 16, bgcolor: 'rgba(255,255,255,0.3)' }} />
                 <Typography sx={{ fontSize: 12, color: 'rgba(255,255,255,0.75)', whiteSpace: 'nowrap' }}>
-                  Generated {generatedAt}
+                  {generatedAt}
                 </Typography>
               </>
             )}
