@@ -17,6 +17,8 @@ export type ActivitySource = {
   creditScoring: { submittedAt: string | null; decidedAt: string | null; decidedBy: string | null; status: string };
   creditApproval: { submittedAt: string | null; decidedAt: string | null; decidedBy: string | null; decision: string };
   decisions: { at: string; kind: string; step: string; by: string; remarks: string }[];
+  /** Application Profile field changes (the audit trail). */
+  edits?: { at: string; label: string; by: string; from: string; to: string }[];
 };
 
 const DECISION_TITLE: Record<string, { title: string; tone: ActivityTone }> = {
@@ -58,6 +60,10 @@ export function buildActivityLog(source: ActivitySource): ActivityEntry[] {
     const copy = DECISION_TITLE[decision.kind] ?? { title: decision.kind, tone: 'neutral' as const };
     add(decision.at, `${copy.title} (${decision.step})`, copy.tone, [decision.by && `by ${decision.by}`, decision.remarks].filter(Boolean).join(' — '));
   });
+
+  (source.edits ?? []).forEach((edit) =>
+    add(edit.at, `${edit.label} edited`, 'warning', `by ${edit.by} — “${edit.from || '—'}” → “${edit.to || '—'}”`)
+  );
 
   return entries.sort((a, b) => b.at.localeCompare(a.at));
 }

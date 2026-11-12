@@ -665,14 +665,19 @@ these instead of re-typing the pattern.
   11.5 subtitle, close), scrolling `#F8F9FC` body, optional white footer.
   Use it for read-only reference lists opened from a page (Application
   Profile's Reports and Activity Log, Layout 1).
-- **`AdminCellInput` / `AdminCellSelect` / `AdminCellSource`** *(G35,
-  2026-11-13, `report-field.tsx`)*: editable cells for a report table that
-  is also the form — borderless until hovered/focused, report-value weight;
-  `AdminCellSource` shows a value from an earlier step with a grey "from
-  …". `FieldTableRow` labels may now be nodes (e.g. a red required mark)
-  and its cells are divs (so inputs fit); `AdminNumberedSectionHeader`
-  gained an `action` slot (right side, e.g. a status badge). First used by
-  the Application Profile.
+- **Editable cells — `AdminCellInput` / `AdminCellSelect` / `AdminCellAuto`
+  / `AdminEditedChip`** *(G35, 2026-11-13, `admin-cells.tsx`)*: cells for a
+  report table that is also the form — borderless until hovered/focused,
+  report-value weight. `onCommit(from, to)` reports a finished change (blur
+  / pick) for an audit trail; `edit` shows the **Edited** chip, whose
+  tooltip reads "Edited by {who} · {when} · was “{old}”". `AdminCellAuto`
+  is a value from an earlier step: the value + a grey **link icon**
+  (tooltip "From the {source} — click to open it", opens `sourceUrl`) and,
+  with `onSave`, a pencil (on hover) to correct it in place. Related
+  older pattern: the CIBI form's green "Auto-filled" chip next to a field
+  label (`bureau-reports-card.tsx`). `FieldTableRow` labels may be nodes and
+  its cells are divs (so inputs fit); `AdminNumberedSectionHeader` has an
+  `action` slot. First used by the Application Profile.
 - **`AdminFileDropzone({ files, onChange, label? })`** *(G32,
   2026-11-12)*: compact multi-file upload — picked files listed (each
   removable) above a dashed "Choose files" row; images and PDF. First

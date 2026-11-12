@@ -77,7 +77,7 @@ test('the profile page is the report shell with the borrower identity header and
   assert.match(view, /<AdminNumberedSectionHeader title=\{title\} action=\{badge\} \/>/);
   assert.match(view, /<FieldTableRow pairs=\{\[selectCell\('branch'/);
   assert.match(view, /<FieldColumnTable/);
-  const cells = read('src/components/admin-ui/report-field.tsx');
+  const cells = read('src/components/admin-ui/admin-cells.tsx');
   assert.match(cells, /export function AdminCellInput/);
   assert.match(cells, /export function AdminCellSelect/);
 });
@@ -165,4 +165,34 @@ test('the profile page has Officer Notes, Download, Reports and Activity Log; th
   for (const bar of ['CLIENT DETAILS', 'LOAN DETAILS', 'SPOUSE INFORMATION', 'CLIENT PRESENTED ID', 'EXISTING LOANS', 'BANK DEPOSITS', 'CREDIT CARD', 'CO-MAKER DETAILS', 'TERMS &amp; CONDITIONS'])
     assert.ok(print.includes(bar), bar);
   assert.match(print, /window\.print\(\)/);
+});
+
+test('values from earlier steps show a link icon instead of "from application", and corrections are audited', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.doesNotMatch(view, /AdminCellSource/);
+  assert.match(view, /auto\('residential-address', 'Residential Address'/);
+  // Loan details are changed at their source, not here.
+  assert.match(view, /auto\('desired-loan-amount', 'Desired Loan Amount', [^\n]*'application', false\)/);
+  assert.match(view, /audit: \[\.\.\.current\.audit, auditEntry\(field, text, current\.overrides\[field\] \?\? original, value\)\]/);
+  assert.match(view, /onCommit=\{\(from, to\) => recordAudit\(key, text, from, to\)\}/);
+  const cells = read('src/components/admin-ui/admin-cells.tsx');
+  assert.match(cells, /Edited by \$\{edit\.by\} · \$\{when\(edit\.at\)\} · was/);
+  assert.match(cells, /From the \$\{source\}/);
+});
+
+test('field edits appear in the activity log', () => {
+  const { buildActivityLog } = loadActivity();
+  const log = buildActivityLog({
+    submittedAt: null,
+    stepLabels: {},
+    stepStarted: {},
+    stepCompleted: {},
+    callReport: { submittedAt: null, approvedAt: null, approvedBy: null },
+    creditScoring: { submittedAt: null, decidedAt: null, decidedBy: null, status: 'draft' },
+    creditApproval: { submittedAt: null, decidedAt: null, decidedBy: null, decision: '' },
+    decisions: [],
+    edits: [{ at: '2026-11-13T09:05:00Z', label: 'Residential Address', by: 'Ramon Cruz', from: '45 Aurora Blvd', to: '12 Rizal St' }],
+  });
+  assert.equal(log[0].title, 'Residential Address edited');
+  assert.match(log[0].detail, /Ramon Cruz — “45 Aurora Blvd” → “12 Rizal St”/);
 });

@@ -138,6 +138,27 @@ localStorage:
   birth, citizenship, mother's maiden name, address types / insured) print
   blank. The PDF's full Privacy Policy text is not reproduced yet.
 
+## Values from earlier steps, corrections and the audit trail
+
+- A value that came from the application or the Call Report shows as the
+  value + a grey link icon (`AdminCellAuto`): hover — "From the
+  application / Call Report — click to open it"; click opens the Full
+  Application / Call Report. A legend under the progress box explains it.
+- Borrower and personal details (Mobile, Residential Address, Primary ID /
+  No., Discovery, Birthday, Gender, Civil Status, TIN, Spouse, Employment
+  Status, Business Type / TIN) can be **corrected here** with the pencil;
+  the correction is stored in `applicationProfile.overrides[field]` and
+  used by the page and the PDF. Loan details (Loan Facility, Desired Loan
+  Amount / Terms / Purpose), Email and Gross Monthly Income are changed at
+  their source only.
+- **Audit trail:** every finished change — a correction, a field filled or
+  changed on the profile (on blur / pick), a Borrower Profile field — is
+  appended to `applicationProfile.audit` ({field, label, from, to, by,
+  at}). The cell shows an **Edited** chip (tooltip: "Edited by Ramon Cruz ·
+  Nov 13, 2026 · 09:05 AM · was “45 Aurora Blvd…”"), and each change is in
+  the Activity Log ("Residential Address edited — by … “old” → “new”").
+  List rows (collateral, references, loans, …) are not audited yet.
+
 ## Sample data
 
 Opening the page with an empty profile fills sample data once

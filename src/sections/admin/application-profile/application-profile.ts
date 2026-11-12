@@ -15,6 +15,9 @@ export type ProfileCollateral = { id: string; type: string; refNo: string; marke
 export type ProfileTradeReference = { id: string; name: string; relationship: string; contactNumber: string };
 export type ProfileLoan = { id: string; institution: string; amount: string; balance: string; status: string };
 export type ProfileDeposit = { id: string; bank: string; accountType: string; balance: string };
+/** One change to a profile field — who, when, from what to what. */
+export type ProfileAuditEntry = { id: string; field: string; label: string; from: string; to: string; by: string; at: string };
+
 export type ProfileCreditCard = { id: string; issuer: string; creditLimit: string; balance: string; status: string };
 
 export type ApplicationProfile = {
@@ -39,6 +42,10 @@ export type ApplicationProfile = {
   loans: ProfileLoan[];
   deposits: ProfileDeposit[];
   creditCards: ProfileCreditCard[];
+  /** Corrections to values that came from earlier steps, by field key. */
+  overrides: Record<string, string>;
+  /** Every finished change to the profile (the audit trail). */
+  audit: ProfileAuditEntry[];
 };
 
 export type BorrowerProfile = {
@@ -75,6 +82,8 @@ export function createApplicationProfile(): ApplicationProfile {
     loans: [],
     deposits: [],
     creditCards: [],
+    overrides: {},
+    audit: [],
   };
 }
 
@@ -96,7 +105,8 @@ export function createBorrowerProfile(): BorrowerProfile {
 export function hydrateApplicationProfile(stored: Partial<ApplicationProfile> | undefined): ApplicationProfile {
   const base = createApplicationProfile();
   const merged = { ...base, ...stored };
-  (['collaterals', 'tradeReferences', 'loans', 'deposits', 'creditCards'] as const).forEach((key) => {
+  if (!merged.overrides || typeof merged.overrides !== 'object') merged.overrides = {};
+  (['collaterals', 'tradeReferences', 'loans', 'deposits', 'creditCards', 'audit'] as const).forEach((key) => {
     if (!Array.isArray(merged[key])) (merged as Record<string, unknown>)[key] = [];
   });
   return merged;

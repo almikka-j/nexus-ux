@@ -141,9 +141,12 @@ export function ApplicationProfilePrintView() {
   const isBusiness = status.context.isBusinessLoan;
   const applicationNo = getLoanNumber(signUpData.email);
   const fullName = [signUpData.firstName, signUpData.middleName, signUpData.lastName].filter(Boolean).join(' ');
-  const address = personal
-    ? [personal.address, personal.barangay, personal.city, personal.province, personal.zipCode].filter(Boolean).join(', ')
-    : '';
+  // Corrections made on the profile win over what the application said.
+  const fixed = (field: string, original: string) => profile.overrides[field] ?? original;
+  const address = fixed(
+    'residential-address',
+    personal ? [personal.address, personal.barangay, personal.city, personal.province, personal.zipCode].filter(Boolean).join(', ') : ''
+  );
   const facility =
     LOAN_FACILITY_OPTIONS.find((option) => option.value === review.callReport.proposedFacilityProduct)?.label ??
     (isBusiness ? 'Business Loan' : 'Personal Loan');
@@ -192,11 +195,11 @@ export function ApplicationProfilePrintView() {
           <Box sx={{ border: `1px solid ${LINE}` }}>
             <Bar>CLIENT DETAILS</Bar>
             <Row cells={[['Client', fullName]]} />
-            <Row cells={[['Email Address', signUpData.email], ['Mobile Number', signUpData.mobile], ['Landline Number', borrower.landlineNo]]} />
+            <Row cells={[['Email Address', signUpData.email], ['Mobile Number', fixed('mobile-no', signUpData.mobile ? `+63 ${signUpData.mobile}` : '')], ['Landline Number', borrower.landlineNo]]} />
             <Row cells={[['Client Address', address]]} />
-            <Row cells={[['Date Of Birth', personal?.birthday ?? ''], ['Place of Birth', ''], ['Civil Status', personal?.civilStatus ?? ''], ['Citizenship', '']]} />
+            <Row cells={[['Date Of Birth', fixed('birthday', personal?.birthday ?? '')], ['Place of Birth', ''], ['Civil Status', fixed('civil-status', personal?.civilStatus ?? '')], ['Citizenship', '']]} />
             <Row cells={[["Mother's Maiden Name", '']]} />
-            <Row cells={[['TIN', personal?.tinNumber ?? ''], ['Average Monthly Income', peso(fin?.monthlyIncome)]]} />
+            <Row cells={[['TIN', fixed('tin', personal?.tinNumber ?? '')], ['Average Monthly Income', peso(fin?.monthlyIncome)]]} />
             <Row cells={[['Other Source of Fund', profile.otherSourceOfFunds], ['Industry Type', profile.industryType]]} />
             <Row cells={[['Residence Address', address]]} />
 
@@ -209,7 +212,7 @@ export function ApplicationProfilePrintView() {
             <Row cells={[['Date Of Birth', personal?.spouseBirthday || 'N/A'], ['Address', personal?.spouseAddress || 'N/A']]} />
 
             <Bar>CLIENT PRESENTED ID</Bar>
-            <Row cells={[['Primary ID', `${personal?.idType ?? ''} ${personal?.idNumber ?? ''}`], ['Secondary ID', `${borrower.secondaryIdType} ${borrower.secondaryIdNo}`]]} />
+            <Row cells={[['Primary ID', `${fixed('primary-id', personal?.idType ?? '')} ${fixed('primary-id-no', personal?.idNumber ?? '')}`], ['Secondary ID', `${borrower.secondaryIdType} ${borrower.secondaryIdNo}`]]} />
 
             {isBusiness ? (
               <>
@@ -221,7 +224,7 @@ export function ApplicationProfilePrintView() {
             ) : (
               <>
                 <Bar>WORK INFORMATION</Bar>
-                <Row cells={[['Employment Status', fin?.employmentStatus ?? ''], ['Employer / Company', profile.employerName], ['Position', profile.position]]} />
+                <Row cells={[['Employment Status', fixed('employment-status', fin?.employmentStatus ?? '')], ['Employer / Company', profile.employerName], ['Position', profile.position]]} />
                 <Row cells={[['Years Employed', profile.yearsEmployed], ['Employer Contact', profile.employerContact]]} />
                 <Row cells={[['Employer Address', profile.employerAddress]]} />
               </>

@@ -13,3 +13,4 @@ export * from './admin-scroll-accept-dialog';
 export * from './admin-file-dropzone';
 export * from './admin-decision-history';
 export * from './admin-side-panel';
+export * from './admin-cells';

@@ -28,7 +28,7 @@ import {
   FieldTableRow,
   AdminCellInput,
   AdminCellSelect,
-  AdminCellSource,
+  AdminCellAuto,
   FieldColumnTable,
   adminTypographySx,
   AdminAddEntryButton,
@@ -147,7 +147,7 @@ export function ApplicationProfileView() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { signUpData, application } = useRegistration();
-  const { review, hydrated, setApplicationProfile, setBorrowerProfile } = useAdmin();
+  const { review, hydrated, adminUser, setApplicationProfile, setBorrowerProfile } = useAdmin();
   const status = useApplicationProfileStatus();
   const [notesOpen, setNotesOpen] = useState(false);
   const [reportsOpen, setReportsOpen] = useState(false);
@@ -273,6 +273,48 @@ export function ApplicationProfileView() {
     );
 
   const set = (patch: Partial<ApplicationProfile>) => setApplicationProfile((current) => ({ ...current, ...patch }));
+
+  // Audit trail: every finished change, with who and when.
+  const officer = adminUser ? `${adminUser.firstName} ${adminUser.lastName}` : 'Credit Officer';
+  const auditEntry = (field: string, label: string, from: string, to: string) => ({
+    id: crypto.randomUUID(),
+    field,
+    label,
+    from,
+    to,
+    by: officer,
+    at: new Date().toISOString(),
+  });
+  const recordAudit = (field: string, label: string, from: string, to: string) =>
+    setApplicationProfile((current) => ({ ...current, audit: [...current.audit, auditEntry(field, label, from, to)] }));
+  const lastEdit = (field: string) => {
+    const entry = [...profile.audit].reverse().find((item) => item.field === field);
+    return entry ? { by: entry.by, at: entry.at, from: entry.from } : undefined;
+  };
+
+  // A value from an earlier step: link icon to its source; most can be
+  // corrected here (loan details are changed at their source).
+  const auto = (field: string, text: string, original: string, source: string, editable = true): [ReactNode, ReactNode] => [
+    text,
+    <AdminCellAuto
+      key="value"
+      ariaLabel={text}
+      value={profile.overrides[field] ?? original}
+      source={source}
+      sourceUrl={source === 'Call Report' ? paths.admin.callReportResult(id) : paths.admin.fullApplication(id)}
+      edit={lastEdit(field)}
+      onSave={
+        editable
+          ? (value) =>
+              setApplicationProfile((current) => ({
+                ...current,
+                overrides: { ...current.overrides, [field]: value },
+                audit: [...current.audit, auditEntry(field, text, current.overrides[field] ?? original, value)],
+              }))
+          : undefined
+      }
+    />,
+  ];
   const cell = (key: keyof ApplicationProfile, text: string, money = false): [ReactNode, ReactNode] => [
     label(text, key),
     <AdminCellInput
@@ -280,13 +322,23 @@ export function ApplicationProfileView() {
       ariaLabel={text}
       value={profile[key] as string}
       onChange={(value) => set({ [key]: value })}
+      onCommit={(from, to) => recordAudit(key, text, from, to)}
+      edit={lastEdit(key)}
       placeholder={`Add ${text.toLowerCase()}`}
       prefix={money ? '₱' : undefined}
     />,
   ];
   const selectCell = (key: keyof ApplicationProfile, text: string, options: string[]): [ReactNode, ReactNode] => [
     label(text, key),
-    <AdminCellSelect key="value" ariaLabel={text} value={profile[key] as string} options={options} onChange={(value) => set({ [key]: value })} />,
+    <AdminCellSelect
+      key="value"
+      ariaLabel={text}
+      value={profile[key] as string}
+      options={options}
+      onChange={(value) => set({ [key]: value })}
+      onCommit={(from, to) => recordAudit(key, text, from, to)}
+      edit={lastEdit(key)}
+    />,
   ];
   const borrowerCell = (key: keyof typeof borrower, text: string): [ReactNode, ReactNode] => [
     text,
@@ -295,6 +347,8 @@ export function ApplicationProfileView() {
       ariaLabel={text}
       value={borrower[key]}
       onChange={(value) => setBorrowerProfile({ [key]: value })}
+      onCommit={(from, to) => recordAudit(`borrower.${key}`, text, from, to)}
+      edit={lastEdit(`borrower.${key}`)}
       placeholder={`Add ${text.toLowerCase()}`}
     />,
   ];
@@ -393,6 +447,7 @@ export function ApplicationProfileView() {
       decision: review.creditApproval.decision,
     },
     decisions: review.decisionHistory,
+    edits: profile.audit,
   });
   const stamp = (iso: string) =>
     `${new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · ${new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
@@ -628,6 +683,13 @@ export function ApplicationProfileView() {
               ))}
             </Stack>
           )}
+          <Stack direction="row" spacing={0.75} alignItems="center" sx={{ mt: 1.25 }}>
+            <Iconify icon="solar:link-round-bold" width={14} sx={{ color: '#B0B8CC' }} />
+            <Typography sx={{ fontSize: 11.5, color: '#98A1B3' }}>
+              Filled from an earlier step — hover to see where, click to open it. Use the pencil to correct a value;
+              every change is kept with who made it and when.
+            </Typography>
+          </Stack>
         </Box>
 
         <Section id={sectionId('borrower')} title="Borrower Profile" badge={<StatusBadge tone="neutral" label="Optional" />}>
@@ -637,14 +699,14 @@ export function ApplicationProfileView() {
               <FieldTableRow pairs={[borrowerCell('cisNo', 'CIS No.'), borrowerCell('companyWebsite', 'Company Website')]} />
               <FieldTableRow
                 pairs={[
-                  ['Business Type', <AdminCellSource key="value" value={fin?.businessType ?? ''} source="application" />],
+                  auto('business-type', 'Business Type', fin?.businessType ?? '', 'application'),
                   borrowerCell('sssUmidNo', 'Business SSS / UMID No.'),
                 ]}
               />
               <FieldTableRow
                 pairs={[
-                  ['Business TIN', <AdminCellSource key="value" value={personal?.tinNumber ?? ''} source="application" />],
-                  ['Discovery', <AdminCellSource key="value" value={personal?.referralSource ?? ''} source="application" />],
+                  auto('business-tin', 'Business TIN', personal?.tinNumber ?? '', 'application'),
+                  auto('discovery', 'Discovery', personal?.referralSource ?? '', 'application'),
                 ]}
               />
               <FieldTableRow pairs={[borrowerCell('secDtiRegNo', 'SEC / DTI Registration No.'), borrowerCell('secDateRegistered', 'SEC Date Registered')]} />
@@ -652,12 +714,12 @@ export function ApplicationProfileView() {
             </FieldTable>
           ) : (
             <FieldTable>
-              <FieldTableRow pairs={[borrowerCell('cisNo', 'CIS No.'), ['Mobile No.', <AdminCellSource key="value" value={signUpData.mobile ? `+63 ${signUpData.mobile}` : ''} source="application" />]]} />
-              <FieldTableRow pairs={[['Residential Address', <AdminCellSource key="value" value={residentialAddress} source="application" />]]} />
-              <FieldTableRow pairs={[borrowerCell('landlineNo', 'Landline No.'), ['Email Address', <AdminCellSource key="value" value={signUpData.email} source="application" />]]} />
-              <FieldTableRow pairs={[['Primary ID', <AdminCellSource key="value" value={personal?.idType ?? ''} source="application" />], ['Primary ID No.', <AdminCellSource key="value" value={personal?.idNumber ?? ''} source="application" />]]} />
+              <FieldTableRow pairs={[borrowerCell('cisNo', 'CIS No.'), auto('mobile-no', 'Mobile No.', signUpData.mobile ? `+63 ${signUpData.mobile}` : '', 'application')]} />
+              <FieldTableRow pairs={[auto('residential-address', 'Residential Address', residentialAddress, 'application')]} />
+              <FieldTableRow pairs={[borrowerCell('landlineNo', 'Landline No.'), auto('email-address', 'Email Address', signUpData.email, 'application', false)]} />
+              <FieldTableRow pairs={[auto('primary-id', 'Primary ID', personal?.idType ?? '', 'application'), auto('primary-id-no', 'Primary ID No.', personal?.idNumber ?? '', 'application')]} />
               <FieldTableRow pairs={[borrowerCell('secondaryIdType', 'Secondary ID'), borrowerCell('secondaryIdNo', 'Secondary ID No.')]} />
-              <FieldTableRow pairs={[['Discovery', <AdminCellSource key="value" value={personal?.referralSource ?? ''} source="application" />]]} />
+              <FieldTableRow pairs={[auto('discovery', 'Discovery', personal?.referralSource ?? '', 'application')]} />
             </FieldTable>
           )}
         </Section>
@@ -667,14 +729,14 @@ export function ApplicationProfileView() {
             <FieldTableRow pairs={[selectCell('branch', 'Branch', SAMPLE_BRANCH_OPTIONS), selectCell('industryType', 'Industry Type', SAMPLE_INDUSTRY_OPTIONS)]} />
             <FieldTableRow
               pairs={[
-                ['Loan Facility', <AdminCellSource key="value" value={facility} source="Call Report" />],
-                ['Desired Loan Amount', <AdminCellSource key="value" value={fin ? `₱${Number(fin.desiredLoanAmount).toLocaleString()}` : ''} source="application" />],
+                auto('loan-facility', 'Loan Facility', facility, 'Call Report', false),
+                auto('desired-loan-amount', 'Desired Loan Amount', fin ? `₱${Number(fin.desiredLoanAmount).toLocaleString()}` : '', 'application', false),
               ]}
             />
             <FieldTableRow
               pairs={[
-                ['Desired Terms', <AdminCellSource key="value" value={fin ? `${fin.loanTermMonths} months` : ''} source="application" />],
-                ['Loan Purpose', <AdminCellSource key="value" value={fin?.loanPurpose ?? ''} source="application" />],
+                auto('desired-terms', 'Desired Terms', fin ? `${fin.loanTermMonths} months` : '', 'application', false),
+                auto('loan-purpose', 'Loan Purpose', fin?.loanPurpose ?? '', 'application', false),
               ]}
             />
             <FieldTableRow pairs={[cell('aveSalesIncome', 'Ave. Sales Income', true), cell('otherSourceOfFunds', 'Other Source of Funds')]} />
@@ -715,11 +777,11 @@ export function ApplicationProfileView() {
           <>
         <Section id={sectionId('personal-info')} title="Personal Info" badge={<StatusBadge tone="neutral" label="From the application" />}>
           <FieldTable>
-            <FieldTableRow pairs={[['Birthday', <AdminCellSource key="value" value={personal?.birthday ?? ''} source="application" />], ['Gender', <AdminCellSource key="value" value={personal?.gender ?? ''} source="application" />]]} />
-            <FieldTableRow pairs={[['Civil Status', <AdminCellSource key="value" value={personal?.civilStatus ?? ''} source="application" />], ['TIN', <AdminCellSource key="value" value={personal?.tinNumber ?? ''} source="application" />]]} />
+            <FieldTableRow pairs={[auto('birthday', 'Birthday', personal?.birthday ?? '', 'application'), auto('gender', 'Gender', personal?.gender ?? '', 'application')]} />
+            <FieldTableRow pairs={[auto('civil-status', 'Civil Status', personal?.civilStatus ?? '', 'application'), auto('tin', 'TIN', personal?.tinNumber ?? '', 'application')]} />
             {personal?.spouseFirstName && (
               <FieldTableRow
-                pairs={[['Spouse', <AdminCellSource key="value" value={`${personal.spouseFirstName} ${personal.spouseLastName ?? ''}`} source="application" />]]}
+                pairs={[auto('spouse', 'Spouse', `${personal.spouseFirstName} ${personal.spouseLastName ?? ''}`, 'application')]}
               />
             )}
           </FieldTable>
@@ -727,10 +789,10 @@ export function ApplicationProfileView() {
 
         <Section id={sectionId('work-info')} title="Work Info" badge={badgeFor('work-info')}>
           <FieldTable>
-            <FieldTableRow pairs={[['Employment Status', <AdminCellSource key="value" value={fin?.employmentStatus ?? ''} source="application" />], cell('employerName', 'Employer / Company')]} />
+            <FieldTableRow pairs={[auto('employment-status', 'Employment Status', fin?.employmentStatus ?? '', 'application'), cell('employerName', 'Employer / Company')]} />
             <FieldTableRow pairs={[cell('position', 'Position'), cell('yearsEmployed', 'Years Employed')]} />
             <FieldTableRow pairs={[cell('employerAddress', 'Employer Address')]} />
-            <FieldTableRow pairs={[cell('employerContact', 'Employer Contact'), ['Gross Monthly Income', <AdminCellSource key="value" value={fin ? `₱${Number(fin.monthlyIncome).toLocaleString()}` : ''} source="application" />]]} />
+            <FieldTableRow pairs={[cell('employerContact', 'Employer Contact'), auto('gross-monthly-income', 'Gross Monthly Income', fin ? `₱${Number(fin.monthlyIncome).toLocaleString()}` : '', 'application', false)]} />
           </FieldTable>
         </Section>
 
