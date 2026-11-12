@@ -74,7 +74,7 @@ export function AdminInlineEdit({
   children: ReactNode;
 }) {
   return (
-    <Box sx={{ p: 2, borderRadius: '12px', border: '1px solid #C7CEEA', bgcolor: '#FAFBFD' }}>
+    <Box sx={{ p: 2, borderRadius: '12px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
       {children}
       <Stack direction="row" spacing={1} justifyContent="flex-end" sx={{ mt: 2 }}>
         <Button color="inherit" onClick={onCancel}>
