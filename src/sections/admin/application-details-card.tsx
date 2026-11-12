@@ -571,41 +571,6 @@ export function ApplicationDetailsCard({
             <FactChip label="Date filed" value={applicationDate} />
           </Stack>
 
-          {/* Application Profile progress — visible on every step. */}
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ sm: 'center' }} sx={{ mt: 2 }}>
-            <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#14172A', whiteSpace: 'nowrap' }}>
-              Application Profile
-            </Typography>
-            {profileStatus.missing.length === 0 ? (
-              <StatusBadge tone="success" label="Complete" />
-            ) : (
-              <>
-                <LinearProgress
-                  variant="determinate"
-                  value={profileStatus.percent}
-                  sx={{ flex: 1, maxWidth: 260, height: 6, borderRadius: 999, bgcolor: '#EEF0F5', '& .MuiLinearProgress-bar': { bgcolor: '#1C2A6E' } }}
-                />
-                <Typography sx={{ fontSize: 12.5, color: '#5A6273', whiteSpace: 'nowrap' }}>
-                  <b>{profileStatus.percent}%</b> · {profileStatus.missing.length} missing
-                </Typography>
-              </>
-            )}
-            <Button
-              size="small"
-              onClick={() =>
-                window.open(
-                  paths.admin.applicationProfile(encodeURIComponent(signUpData.email), profileStatus.missing[0]?.tab),
-                  '_blank',
-                  'noopener,noreferrer'
-                )
-              }
-              sx={{ ...outlinedNavyButtonSx, whiteSpace: 'nowrap', alignSelf: { xs: 'flex-start', sm: 'center' } }}
-              variant="outlined"
-            >
-              {profileStatus.missing.length ? 'Complete Profile' : 'View Profile'}
-            </Button>
-          </Stack>
-
           <Divider sx={{ my: 2.5, borderColor: '#EEF0F5' }} />
 
           <Stack direction="row" spacing={1.25} alignItems="center" sx={{ width: 1, minWidth: 0 }}>
@@ -711,6 +676,65 @@ export function ApplicationDetailsCard({
               View all officer notes
             </MenuItem>
           </Menu>
+
+          {/* Application Profile progress — a thin strip at the foot of the card, on every step. */}
+          <Stack
+            direction="row"
+            flexWrap="wrap"
+            alignItems="center"
+            columnGap={1.75}
+            rowGap={0.75}
+            sx={{
+              mt: 2.5,
+              mx: { xs: -2, md: -2.5 },
+              mb: { xs: -2, md: -2.5 },
+              px: { xs: 2, md: 2.5 },
+              py: 1.25,
+              borderTop: '1px solid #EEF0F5',
+              bgcolor: '#FAFBFD',
+              borderRadius: '0 0 16px 16px',
+            }}
+          >
+            <LinearProgress
+              variant="determinate"
+              value={profileStatus.percent}
+              sx={{
+                width: 180,
+                height: 4,
+                borderRadius: 999,
+                bgcolor: '#EEF0F5',
+                '& .MuiLinearProgress-bar': { bgcolor: profileStatus.missing.length ? '#1C2A6E' : '#12B76A' },
+              }}
+            />
+            <Typography sx={{ fontSize: 12, color: '#8891A6' }}>
+              Application Profile{' '}
+              {profileStatus.missing.length ? (
+                <>
+                  <Box component="b" sx={{ color: '#3B4256' }}>
+                    {profileStatus.percent}%
+                  </Box>{' '}
+                  · {profileStatus.missing.length} missing
+                </>
+              ) : (
+                <Box component="b" sx={{ color: '#0C8A4F' }}>
+                  Complete
+                </Box>
+              )}
+            </Typography>
+            <Button
+              size="small"
+              onClick={() =>
+                window.open(
+                  paths.admin.applicationProfile(encodeURIComponent(signUpData.email), profileStatus.missing[0]?.tab),
+                  '_blank',
+                  'noopener,noreferrer'
+                )
+              }
+              sx={{ minWidth: 0, p: 0, fontSize: 12.5, fontWeight: 700, color: '#1C2A6E', textTransform: 'none' }}
+            >
+              {profileStatus.missing.length ? 'Complete ›' : 'View ›'}
+            </Button>
+          </Stack>
         </Box>
 
         {/* The profile fields due by this step, while any are missing. */}

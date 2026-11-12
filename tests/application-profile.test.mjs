@@ -50,7 +50,9 @@ test('filled fields count as done', () => {
 
 test('every step shows the profile progress; Credit Scoring blocks Set for Approval until complete', () => {
   const card = read('src/sections/admin/application-details-card.tsx');
-  assert.match(card, /Application Profile\s*<\/Typography>/);
+  // A thin strip at the foot of the card (option 4).
+  assert.match(card, /a thin strip at the foot of the card/);
+  assert.match(card, /Application Profile\{' '\}/);
   assert.match(card, /title="For this stage, add to the Application Profile"/);
   for (const [file, stage] of [
     ['src/sections/admin/call-report-view.tsx', 'callReport'],
