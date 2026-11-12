@@ -152,3 +152,64 @@ export function profileCompleteness(profile: ApplicationProfile, context: Profil
   const done = total - missing.length;
   return { total, done, percent: total ? Math.round((done / total) * 100) : 100, missing };
 }
+
+// ----------------------------------------------------------------------
+// Sample data — filled when the profile is first opened empty (and by Fill
+// with Sample Data), matching the sample application: what the
+// application already says (income, city, loan type, collateral) decides
+// the values, so a personal / no-collateral application gets no business,
+// representative or collateral rows. Demo content only.
+
+export type SampleProfileSource = {
+  monthlyIncome: number;
+  city: string;
+  isBusinessLoan: boolean;
+  hasCollateral: boolean;
+  businessType?: string;
+};
+
+export function buildSampleApplicationProfile(source: SampleProfileSource): ApplicationProfile {
+  const branch = SAMPLE_BRANCH_OPTIONS.find((option) => option.startsWith(source.city)) ?? 'Head Office';
+  return {
+    ...createApplicationProfile(),
+    branch,
+    industryType: source.isBusinessLoan ? 'Wholesale and Retail Trade' : 'Employed / Salaried',
+    aveSalesIncome: String(source.monthlyIncome || 45000),
+    otherSourceOfFunds: 'Rental income from a family-owned unit',
+    ...(source.isBusinessLoan
+      ? {
+          businessName: 'Santos General Merchandise',
+          businessAddress: `12 Rizal Street, ${source.city || 'Makati'}`,
+          yearsInOperation: '6',
+          representativeName: 'Marco Santos',
+          representativePosition: 'Co-owner',
+          representativeContact: '+63 917 555 0199',
+        }
+      : {}),
+    collaterals: source.hasCollateral
+      ? [{ id: 'sample-collateral-1', type: 'Real Estate', refNo: 'TCT No. 123456', marketValue: '1200000', location: source.city || 'Makati' }]
+      : [],
+    tradeReferences: [
+      { id: 'sample-ref-1', name: 'Juan Dela Cruz', relationship: 'Employer — HR Manager', contactNumber: '+63 917 555 0123' },
+      { id: 'sample-ref-2', name: 'ABC Hardware Supply', relationship: 'Supplier', contactNumber: '(02) 8555 0147' },
+    ],
+    loans: [{ id: 'sample-loan-1', institution: 'BDO Unibank', amount: '200000', balance: '48000', status: 'Current' }],
+    deposits: [{ id: 'sample-deposit-1', bank: 'BPI', accountType: 'Savings', balance: '85000' }],
+  };
+}
+
+export function buildSampleBorrowerProfile(isBusinessLoan: boolean): BorrowerProfile {
+  return {
+    cisNo: '01-00004512',
+    companyWebsite: '',
+    sssUmidNo: isBusinessLoan ? '34-5678901-2' : '',
+    secDtiRegNo: isBusinessLoan ? 'DTI-2020-0456789' : '',
+    secDateRegistered: isBusinessLoan ? '2020-03-15' : '',
+    secDateExpiration: isBusinessLoan ? '2030-03-15' : '',
+  };
+}
+
+/** True while nothing has been entered in the profile. */
+export function isProfileEmpty(profile: ApplicationProfile) {
+  return JSON.stringify(profile) === JSON.stringify(createApplicationProfile());
+}

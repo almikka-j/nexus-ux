@@ -89,6 +89,19 @@ application's yes/no).
    input card was renamed **Scoring Inputs** to avoid two "Application
    Profile"s.
 
+## Sample data
+
+Opening the page with an empty profile fills sample data once
+(`buildSampleApplicationProfile` / `buildSampleBorrowerProfile`), matching
+the sample application: Branch from the applicant's city (else Head
+Office), Industry Type by loan type, Ave. Sales Income = the application's
+monthly income, two trade references, one existing loan, one deposit, a CIS
+No.; business, representative, SEC/DTI and collateral rows only when the
+application is a business loan / offered collateral. The floating settings
+button toggles **Fill with Sample Data / Remove Sample Data**. Until the
+page is opened, other steps show the profile as incomplete. Demo content
+only.
+
 ## Open items
 
 - Required fields and their stages (Credit Policy).

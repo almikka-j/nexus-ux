@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 
-import { useEffect } from 'react';
+import { useRef, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 
 import Box from '@mui/material/Box';
@@ -36,7 +36,17 @@ import {
 import { ResultPageHeader } from '../result-page-header';
 import { LOAN_FACILITY_OPTIONS } from '../call-report/call-report-types';
 import { useApplicationProfileStatus } from './use-application-profile-status';
-import { SAMPLE_BRANCH_OPTIONS, SAMPLE_INDUSTRY_OPTIONS } from './application-profile';
+import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
+
+import {
+  isProfileEmpty,
+  SAMPLE_BRANCH_OPTIONS,
+  SAMPLE_INDUSTRY_OPTIONS,
+  createBorrowerProfile,
+  createApplicationProfile,
+  buildSampleBorrowerProfile,
+  buildSampleApplicationProfile,
+} from './application-profile';
 
 import type { ProfileTab, ApplicationProfile } from './application-profile';
 
@@ -115,8 +125,51 @@ function Section({ id, title, badge, children }: { id: string; title: string; ba
 export function ApplicationProfileView() {
   const searchParams = useSearchParams();
   const { signUpData, application } = useRegistration();
-  const { review, setApplicationProfile, setBorrowerProfile } = useAdmin();
+  const { review, hydrated, setApplicationProfile, setBorrowerProfile } = useAdmin();
   const status = useApplicationProfileStatus();
+
+  // Sample data matching the sample application — filled once when the
+  // profile is first opened empty, and by Fill with Sample Data.
+  const fillSample = () => {
+    const fin = application.financialInfo;
+    setApplicationProfile(() =>
+      buildSampleApplicationProfile({
+        monthlyIncome: fin?.monthlyIncome ?? 0,
+        city: application.personalInfo?.city ?? '',
+        isBusinessLoan: status.context.isBusinessLoan,
+        hasCollateral: status.context.hasCollateral,
+        businessType: fin?.businessType,
+      })
+    );
+    setBorrowerProfile(buildSampleBorrowerProfile(status.context.isBusinessLoan));
+  };
+  const clearSample = () => {
+    setApplicationProfile(() => createApplicationProfile());
+    setBorrowerProfile(createBorrowerProfile());
+  };
+  const didSeed = useRef(false);
+  useEffect(() => {
+    if (!hydrated || didSeed.current || !signUpData) return;
+    didSeed.current = true;
+    if (isProfileEmpty(review.applicationProfile)) fillSample();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated, signUpData?.email]);
+
+  const profileEmpty = isProfileEmpty(review.applicationProfile);
+  useRegisterPageActions(
+    useMemo(
+      () => [
+        {
+          key: 'application-profile-sample',
+          label: profileEmpty ? 'Fill with Sample Data' : 'Remove Sample Data',
+          icon: 'solar:magic-stick-3-bold-duotone',
+          onClick: profileEmpty ? fillSample : clearSample,
+        },
+      ],
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      [profileEmpty]
+    )
+  );
 
   // Complete › links open a section.
   useEffect(() => {
