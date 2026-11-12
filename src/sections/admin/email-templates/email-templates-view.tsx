@@ -15,6 +15,7 @@ import {
   adminCardSx,
   adminPageSx,
   FieldTableRow,
+  AdminNotice,
   AdminChoiceTabs,
   AdminSectionNav,
   adminTypographySx,
@@ -176,14 +177,18 @@ export function EmailTemplatesView() {
   const selected = TEMPLATES.find((template) => template.id === selectedId) ?? TEMPLATES[0];
   return (
     <Container maxWidth={false} sx={{ ...adminPageSx, px: { xs: 2, md: 5 } }}>
-      <Box sx={{ mb: 3 }}>
-        <Typography sx={{ fontSize: 22, fontWeight: 800, color: '#14172A' }}>Email Templates</Typography>
-        <Typography sx={{ ...adminTypographySx.denseSubtitle, maxWidth: 640 }}>
-          Design reference for the system emails. Pick a template on the left to see when it is sent, a preview with
-          sample data, and the HTML with merge tags for the developers. The reminder threshold, how often it repeats, and which Head
-          receives each approval are still to be set.
-        </Typography>
-      </Box>
+      {/* Same page header as the other admin pages. */}
+      <Stack spacing={2} sx={{ mb: 3 }}>
+        <Box sx={{ px: 1 }}>
+          <Typography sx={adminTypographySx.pageTitle}>Email Templates</Typography>
+          <Typography sx={{ ...adminTypographySx.pageSubtitle, mt: 0.5 }}>
+            Design reference for the system emails, for the developers.
+          </Typography>
+        </Box>
+        <AdminNotice tone="info" title="Still to be decided">
+          The reminder threshold, how often it repeats, and which Head receives each approval.
+        </AdminNotice>
+      </Stack>
 
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5} alignItems="flex-start">
         <Box sx={{ width: { xs: 1, md: 240 }, flexShrink: 0, position: { md: 'sticky' }, top: { md: 92 } }}>

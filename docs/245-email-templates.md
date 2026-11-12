@@ -15,7 +15,7 @@ A **reference page for the developers**, not part of the loan workflow:
 settings menu → Reference → **View email templates**. No email is sent
 from this prototype.
 
-Layout (full width): page title and intro, the template list on the left
+Layout (full width): the standard page header (`pageTitle` "Email Templates", one-line `pageSubtitle`) and an info notice listing what is still to be decided, the template list on the left
 (`AdminSectionNav` in picker mode, "Approval reminders": Per application ·
 Grouped applications) and, on the right, **only the selected template's
 card** — clicking another template swaps it (no scrolling). The card:
