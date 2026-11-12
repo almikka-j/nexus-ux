@@ -467,7 +467,12 @@ uploaded.
   URLs, officer, time) and proceeds to the Call Report. The remarks and
   proof files are shown in the **Decision history** (`AdminDecisionHistory`)
   on the Application Details card (collapsed), the Applicant Profile and
-  the Call Report Approval.
+  the Call Report Approval, and in the **Initial Credit Checking Result**
+  report: a red "Failed Initial Credit Checking — Sales Reject" banner
+  while failed, and a **Sales Reject & Reconsideration** section. A sample
+  row parked at Initial Credit Checking (e.g. the Failed sample) opens
+  that report built from the sample (`CreditCheckingResultContent sample`:
+  its registration, an empty review, its `history`).
 - *(Before 2026-11-12)* **Disapprove** → opens a reason dialog (`ConfirmDialog`), on confirm sets
   `decision: 'rejected'` + the typed reason, routes to Reconsideration.
 

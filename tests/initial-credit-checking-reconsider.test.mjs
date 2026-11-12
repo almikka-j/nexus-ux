@@ -38,3 +38,15 @@ test('samples include a Failed Initial Credit Checking and a reconsidered applic
   assert.match(samples, /statusOverride: \{ label: 'Failed Initial Credit Checking', tone: 'error' \}/);
   assert.match(samples, /kind: 'reconsideration'[\s\S]*certificate-of-full-payment/);
 });
+
+test('a Failed sample row opens its Initial Credit Checking report with the Sales Reject and Reconsideration', () => {
+  const list = read('src/sections/admin/application-list-view.tsx');
+  assert.match(list, /row\.step === 'creditChecking'\s*\? paths\.admin\.creditCheckingResult\(sampleId\)/);
+  const view = read('src/sections/admin/credit-checking-result-view.tsx');
+  assert.match(view, /SAMPLE_APPLICATIONS\.find/);
+  assert.match(view, /<CreditCheckingResultContent hideHeader sample=\{sample\} \/>/);
+  const report = read('src/sections/admin/call-report/credit-checking-result-modal.tsx');
+  assert.match(report, /Failed Initial Credit Checking — Sales Reject/);
+  assert.match(report, /<NumberedSectionHeader>Sales Reject &amp; Reconsideration<\/NumberedSectionHeader>/);
+  assert.match(report, /<AdminDecisionHistory items=\{review\.decisionHistory\} \/>/);
+});

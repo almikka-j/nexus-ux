@@ -5,19 +5,26 @@ import Tooltip from '@mui/material/Tooltip';
 import Container from '@mui/material/Container';
 import IconButton from '@mui/material/IconButton';
 
+import { useParams } from 'src/routes/hooks';
+
 import { useAdmin } from 'src/auth/admin-context';
 
 import { Iconify } from 'src/components/iconify';
 import { adminCardSx, adminPageSx } from 'src/components/admin-ui';
 
 import { ResultPageHeader } from './result-page-header';
+import { SAMPLE_APPLICATIONS } from './sample-applications';
 import { CreditCheckingResultContent } from './call-report/credit-checking-result-modal';
 
 // ----------------------------------------------------------------------
 
 export function CreditCheckingResultView() {
   const { review } = useAdmin();
-  const generatedAt = review.stepTimestamps.creditChecking
+  // A sample application's row opens its own report (built from the sample).
+  const params = useParams<{ id: string }>();
+  const id = params?.id ? decodeURIComponent(params.id) : '';
+  const sample = SAMPLE_APPLICATIONS.find((entry) => entry.registration.signUpData?.email === id);
+  const generatedAt = !sample && review.stepTimestamps.creditChecking
     ? new Date(review.stepTimestamps.creditChecking)
     : null;
   const generatedLabel = generatedAt
@@ -57,7 +64,7 @@ export function CreditCheckingResultView() {
           mb: 4,
         }}
       >
-        <CreditCheckingResultContent hideHeader />
+        <CreditCheckingResultContent hideHeader sample={sample} />
       </Box>
     </Container>
   );

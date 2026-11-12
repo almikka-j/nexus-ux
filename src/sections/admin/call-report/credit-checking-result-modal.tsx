@@ -10,7 +10,7 @@ import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import DialogContent from '@mui/material/DialogContent';
 
-import { useAdmin } from 'src/auth/admin-context';
+import { useAdmin, createInitialReview } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 
 import type {
@@ -28,9 +28,16 @@ import { Iconify } from 'src/components/iconify';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import { AiRecommendationSummary } from 'src/components/admin-ui/ai-recommendation-summary';
-import { FieldTable, FieldTableRow, formatSignOffDate, AdminReportSignOff } from 'src/components/admin-ui';
+import {
+  FieldTable,
+  FieldTableRow,
+  formatSignOffDate,
+  AdminReportSignOff,
+  AdminDecisionHistory,
+} from 'src/components/admin-ui';
 
 import { buildInitialCreditCheckingResult } from '../initial-credit-checking-risk';
+import type { SampleApplicationEntry } from '../sample-applications';
 import { deriveBureauFileSummary } from '../bureau-file-summary';
 import {
   CmapCasesTable,
@@ -248,9 +255,43 @@ const NEGATIVE_SECTION_TITLES: Record<
 // CreditCheckingResultModal for Call Report / Application Details' own
 // "View credit checking result" actions, same split as
 // CallReportResultContent/CallReportResultModal.
-export function CreditCheckingResultContent({ hideHeader }: { hideHeader?: boolean } = {}) {
-  const { signUpData, application } = useRegistration();
-  const { review, bureauResultRows } = useAdmin();
+// A sample application (listing row) has no review state of its own: its
+// report is built from its registration, an empty review, and its recorded
+// decisions (Sales Reject / Reconsideration).
+const EMPTY_BUREAU_ROWS = {
+  cmapCases: [],
+  bapNfisRecords: [],
+  cibiResults: [],
+  cicContracts: [],
+  loandexRecords: [],
+  pgfcExposureRecords: [],
+};
+
+function sampleReview(sample: SampleApplicationEntry) {
+  const review = createInitialReview();
+  const history = sample.history ?? [];
+  const lastReject = [...history].reverse().find((entry) => entry.kind === 'sales-reject');
+  const reconsidered = history.some((entry) => entry.kind === 'reconsideration');
+  return {
+    ...review,
+    creditChecking: {
+      ...review.creditChecking,
+      decision: lastReject && !reconsidered ? ('rejected' as const) : review.creditChecking.decision,
+      decisionReason: lastReject?.remarks ?? '',
+    },
+    decisionHistory: history,
+  };
+}
+
+export function CreditCheckingResultContent({
+  hideHeader,
+  sample,
+}: { hideHeader?: boolean; sample?: SampleApplicationEntry } = {}) {
+  const live = useRegistration();
+  const admin = useAdmin();
+  const { signUpData, application } = sample ? sample.registration : live;
+  const review = sample ? sampleReview(sample) : admin.review;
+  const bureauResultRows = sample ? EMPTY_BUREAU_ROWS : admin.bureauResultRows;
   const {
     creditChecking,
     negativeCreditReport,
@@ -329,7 +370,18 @@ export function CreditCheckingResultContent({ hideHeader }: { hideHeader?: boole
           </Typography>
         </Box>
       )}
-      {isCleared && (
+      {creditChecking.decision === 'rejected' && (
+        <Stack direction="row" spacing={1.5} alignItems="flex-start" sx={{ p: 2, borderRadius: '11px', bgcolor: '#FDE2DF' }}>
+          <Iconify icon="solar:close-circle-bold" width={20} sx={{ color: '#B32C22', mt: 0.25 }} />
+          <Stack spacing={0.25}>
+            <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#B32C22' }}>
+              Failed Initial Credit Checking — Sales Reject
+            </Typography>
+            <Typography sx={{ fontSize: 13, color: '#7A1D17' }}>{creditChecking.decisionReason || '—'}</Typography>
+          </Stack>
+        </Stack>
+      )}
+      {isCleared && creditChecking.decision !== 'rejected' && (
             <Stack
               direction="row"
               spacing={1.5}
@@ -494,6 +546,16 @@ export function CreditCheckingResultContent({ hideHeader }: { hideHeader?: boole
             </Typography>
             <AiRecommendationSummary result={creditCheckingResult} />
           </Stack>
+
+          {review.decisionHistory.length > 0 && (
+            <Stack spacing={1.25}>
+              <NumberedSectionHeader>Sales Reject &amp; Reconsideration</NumberedSectionHeader>
+              <Typography sx={{ fontSize: 12.5, color: '#8891A6', lineHeight: 1.5 }}>
+                The Sales Reject reason and the reconsideration remarks, with the proof files.
+              </Typography>
+              <AdminDecisionHistory items={review.decisionHistory} />
+            </Stack>
+          )}
 
           {(!!creditChecking.justificationText.trim() || !!creditChecking.justificationDocument) && (
             <Box sx={{ p: 2.5, borderRadius: '14px', border: '1px solid #EEF0F5' }}>

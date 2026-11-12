@@ -3428,7 +3428,7 @@ function updateBureauFiles(
 // call — reusing one constant reference across resets risks accidental
 // mutation-sharing bugs if any setter ever mutated in place instead of
 // spreading.
-function createInitialReview(): ApplicationReview {
+export function createInitialReview(): ApplicationReview {
   return {
     creditChecking: {
       documentUploaded: false,

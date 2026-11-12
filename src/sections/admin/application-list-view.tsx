@@ -308,10 +308,16 @@ export function ApplicationListView({ accountSolicitation = false }: Application
   };
 
   const handleRowClick = (row: ListRow) => {
-    // Sample rows have no working step page — they open the Applicant
-    // Profile (details + Decision history) instead.
+    // Sample rows have no working step page: one at Initial Credit Checking
+    // opens its Initial Credit Checking report; the rest open the Applicant
+    // Profile (details + Decision history).
     if (!row.isActionable) {
-      router.push(paths.admin.applicantProfile(encodeURIComponent(row.registration.signUpData!.email)));
+      const sampleId = encodeURIComponent(row.registration.signUpData!.email);
+      router.push(
+        row.step === 'creditChecking'
+          ? paths.admin.creditCheckingResult(sampleId)
+          : paths.admin.applicantProfile(sampleId)
+      );
       return;
     }
 
