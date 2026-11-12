@@ -33,7 +33,7 @@ Subject, Preheader), then the merge tags.
 (`buildSingleReminderEmail`, `buildDigestReminderEmail`), so the preview
 (`*_SAMPLE`) and the copyable source (`*_TAGS`) come from the same code.
 Email-safe HTML: 600px tables, inline styles, Inter (Google Fonts link; system sans fallback) at regular weight with 500–600 only for emphasis, no other external CSS.
-Laid out like a letter (2026-11-13, after the sample PGFC client email):
+Laid out like a letter (2026-11-13, after the sample PGFC client email): a 16px-rounded white box (Outlook desktop shows square corners),
 a **navy header like the report pages** — white logo
 (`public/logo/logo-full-white.png`, `{{logo_white_url}}`), the title and a
 meta line — then a roomy white body, then a footer with the colour logo

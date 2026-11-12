@@ -82,8 +82,8 @@ function frame(brand: Brand, header: { title: string; meta: string }, preheader:
 <div style="display:none;max-height:0;overflow:hidden;">${escapeHtml(preheader)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${PAGE};">
 <tr><td align="center" style="padding:32px 12px;">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#FFFFFF;">
-<tr><td style="background:${NAVY};padding:28px 40px 26px;font-family:${FONT};">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#FFFFFF;border-radius:16px;border-collapse:separate;overflow:hidden;">
+<tr><td style="background:${NAVY};padding:28px 40px 26px;border-radius:16px 16px 0 0;font-family:${FONT};">
 <img src="${escapeHtml(brand.logoWhiteUrl)}" width="168" height="32" alt="PG Finance" style="display:block;border:0;height:32px;width:168px;">
 <div style="margin-top:22px;font-size:21px;line-height:1.3;font-weight:600;color:#FFFFFF;">${escapeHtml(header.title)}</div>
 <div style="margin-top:6px;font-size:13px;color:rgba(255,255,255,0.75);">${escapeHtml(header.meta)}</div>
@@ -91,7 +91,7 @@ function frame(brand: Brand, header: { title: string; meta: string }, preheader:
 <tr><td style="padding:36px 40px 32px;font-family:${FONT};color:${BODY};font-size:14px;font-weight:400;line-height:1.7;">
 ${body}
 </td></tr>
-<tr><td style="padding:28px 40px 36px;border-top:1px solid ${LINE};font-family:${FONT};">
+<tr><td style="padding:28px 40px 36px;border-top:1px solid ${LINE};border-radius:0 0 16px 16px;font-family:${FONT};">
 <img src="${escapeHtml(brand.logoUrl)}" width="96" height="18" alt="PG Finance" style="display:block;border:0;height:18px;width:96px;">
 <p style="margin:12px 0 14px;font-size:13px;color:#98A1B3;">&copy; ${escapeHtml(brand.year)} PG Finance. All rights reserved.</p>
 <p style="margin:0 0 10px;font-size:11.5px;line-height:1.6;color:#98A1B3;">This is an automated reminder from the PG Finance Loan Management System. Please do not reply to this email. CONFIDENTIAL: this message contains borrower information intended only for authorized PG Finance personnel, handled under the Data Privacy Act of 2012. If you received it in error, delete it and notify the sender.</p>
