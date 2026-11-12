@@ -4,20 +4,23 @@ import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
-test('Call Report decision has Submit for Approval, Revise and Sales Reject', () => {
+test('Call Report keeps Submit for Approval + Sales Reject; Revise lives on the Call Report Approval', () => {
   const page = read('src/sections/admin/call-report-view.tsx');
   assert.match(page, /label: 'Submit for Approval'/);
-  assert.match(page, /label: 'Revise'/);
-  assert.match(page, /label: 'Sales Reject', tone: 'destructive'/);
+  assert.match(page, /label: 'Sales Reject'/);
+  assert.doesNotMatch(page, /label: 'Revise'/);
+  const approval = read('src/sections/admin/call-report-approval-bundle-view.tsx');
+  assert.match(approval, /label: 'Approve Call Report'/);
+  assert.match(approval, /label: 'Revise'/);
+  assert.match(approval, /label: 'Decline', tone: 'destructive'/);
 });
 
-test('Revise sends the application back to Initial Credit Checking as For Revision', () => {
-  const page = read('src/sections/admin/call-report-view.tsx');
-  const confirm = page.slice(page.indexOf('const confirmRevise'), page.indexOf('const handleContinueToRequirementChecklist'));
+test('Revise on the approval sends the application back to Initial Credit Checking as For Revision', () => {
+  const approval = read('src/sections/admin/call-report-approval-bundle-view.tsx');
+  const confirm = approval.slice(approval.indexOf('const confirmRevise'), approval.indexOf('const closeDecline'));
   assert.match(confirm, /callReportApprovalStatus: 'for-revision'/);
   assert.match(confirm, /revisionReason: reason/);
   assert.match(confirm, /setCreditChecking\(\{ decision: 'pending' \}\)/);
-  assert.match(confirm, /paths\.admin\.creditChecking/);
   const list = read('src/sections/admin/application-list-view.tsx');
   assert.match(list, /row\.step === 'creditChecking' && forRevision/);
   assert.match(list, /label="For Revision"/);

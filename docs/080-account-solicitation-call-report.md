@@ -202,14 +202,14 @@ Appraisal Fee have; the dedicated approval screen is the only path.
 The "Proceed application?" card now shows one of four states,
 depending on `callReportApprovalStatus`:
 
-- **`'not-submitted'`** — three buttons (since 2026-11-06): **"Submit for
-  Approval"** (opens the Endorsement Declaration), **"Revise"**, and
-  **"Sales Reject"** (destructive outline, via `AdminDecisionCard`'s
-  `more`).
-- **`'for-revision'`** — set by **Revise**: a reason dialog ("Reason for
-  revision", required) stores `revisionReason` + `revisionRequestedAt`,
-  resets `creditChecking.decision` to `'pending'` and routes to Initial
-  Credit Checking. There the page header reads "… · For Revision", a
+- **`'not-submitted'`** — **"Submit for Approval"** (opens the
+  Endorsement Declaration) and **"Sales Reject"**.
+- **`'for-revision'`** — set by **Revise on the Call Report Approval**
+  (moved there 2026-11-12; it was briefly a third button here — see
+  `docs/160-request-call-report-approval.md`): a reason dialog ("Reason
+  for revision", required) stores `revisionReason` + `revisionRequestedAt`,
+  resets `creditChecking.decision` to `'pending'`; the application is back
+  at Initial Credit Checking. There the page header reads "… · For Revision", a
   warning notice shows the reason, the Application List's live Initial
   Credit Checking row shows a **For Revision** badge, and the decision
   becomes **Proceed with Justification** — supporting file **and** remarks

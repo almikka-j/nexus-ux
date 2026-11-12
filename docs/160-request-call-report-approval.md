@@ -92,7 +92,7 @@ Report" action, and Application Details. The approver reads it directly
 on the page, then decides below it.
 
 When `callReportApprovalStatus === 'pending-approval'`, it shows
-**"Approve Call Report"** / **"Decline"**:
+**"Approve Call Report"** / **"Revise"** / **"Decline"**:
 
 - **Approve** is a single click — no dialog, no typed name. There's no
   real second-officer login in this prototype, so rather than ask the
@@ -100,6 +100,16 @@ When `callReportApprovalStatus === 'pending-approval'`, it shows
   immediately calls `setCallReport({ callReportApprovalStatus: 'approved',
   callReportApprovedAt: <ISO timestamp>, callReportApprovedBy: 'Jaime
   Reyes' })` — a fixed dummy name standing in for "who approved this."
+- **Revise** (since 2026-11-12) opens a "Reason for revision" dialog
+  (required); **Send for Revision** sets `callReportApprovalStatus:
+  'for-revision'` + `revisionReason`/`revisionRequestedAt` and resets
+  `creditChecking.decision` to `'pending'`. The approver stays on this
+  page ("Sent back to Initial Credit Checking for revision: {reason}").
+  The application shows For Revision at Initial Credit Checking, where
+  proceeding again needs a justification (supporting file + remarks),
+  then the officer resubmits the Call Report — see
+  `docs/070-account-solicitation-initial-credit-checking.md` and
+  `docs/080-account-solicitation-call-report.md`.
 - **Decline** reuses the **exact same** reason-dropdown + optional-
   remarks flow as Call Report's own "Sales Reject" button
   (`SALES_REJECT_REASONS`/`buildDecisionReason()`, both from

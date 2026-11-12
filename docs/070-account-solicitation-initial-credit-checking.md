@@ -447,7 +447,7 @@ uploaded.
   Report.
 - **For Revision** (since 2026-11-06) — when the Call Report sent the
   application back (`callReport.callReportApprovalStatus ===
-  'for-revision'`, Call Report → Revise): a warning notice with the
+  'for-revision'`, Call Report Approval → Revise): a warning notice with the
   reason, the header step reads "… · For Revision", and the primary
   action is **Proceed with Justification** — the same justification
   dialog as a negative bureau finding, but the supporting document is

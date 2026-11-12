@@ -79,7 +79,7 @@ export function CallReportApprovalBundleView() {
 
   const router = useRouter();
   const { signUpData, application } = useRegistration();
-  const { review, setCallReport } = useAdmin();
+  const { review, setCallReport, setCreditChecking } = useAdmin();
   const { callReport } = review;
   const { callReportApprovalStatus, callReportSubmittedAt } = callReport;
 
@@ -87,6 +87,8 @@ export function CallReportApprovalBundleView() {
   const [reasonCategory, setReasonCategory] = useState('');
   const [reasonRemarks, setReasonRemarks] = useState('');
   const [justApproved, setJustApproved] = useState(false);
+  const [reviseOpen, setReviseOpen] = useState(false);
+  const [revisionDraft, setRevisionDraft] = useState('');
 
   if (!signUpData) {
     return (
@@ -122,6 +124,22 @@ export function CallReportApprovalBundleView() {
       callReportApprovedBy: 'Jaime Reyes',
     });
     setJustApproved(true);
+  };
+
+  // Revise: back to Initial Credit Checking (For Revision); the officer
+  // then needs a justification (file + remarks) to proceed to the Call
+  // Report again and resubmit it.
+  const confirmRevise = () => {
+    const reason = revisionDraft.trim();
+    if (!reason) return;
+    setCallReport({
+      callReportApprovalStatus: 'for-revision',
+      revisionReason: reason,
+      revisionRequestedAt: new Date().toISOString(),
+    });
+    setCreditChecking({ decision: 'pending' });
+    setReviseOpen(false);
+    setRevisionDraft('');
   };
 
   const closeDecline = () => {
@@ -191,7 +209,12 @@ export function CallReportApprovalBundleView() {
           }
           secondary={
             isPending && !justApproved
-              ? { label: 'Decline', tone: 'destructive', onClick: () => setDeclineOpen(true) }
+              ? { label: 'Revise', icon: 'solar:undo-left-round-bold', onClick: () => setReviseOpen(true) }
+              : undefined
+          }
+          more={
+            isPending && !justApproved
+              ? [{ label: 'Decline', tone: 'destructive', onClick: () => setDeclineOpen(true) }]
               : undefined
           }
           resolved={
@@ -204,14 +227,52 @@ export function CallReportApprovalBundleView() {
                       ? `Approved the call report for ${applicantName}.`
                       : `You already approved the call report for ${applicantName}.`,
                   }
-                : {
-                    tone: 'neutral',
-                    icon: 'solar:info-circle-bold-duotone',
-                    message: `No call report has been submitted for ${applicantName} yet.`,
-                  }
+                : callReportApprovalStatus === 'for-revision'
+                  ? {
+                      tone: 'warning',
+                      icon: 'solar:undo-left-round-bold-duotone',
+                      message: `Sent back to Initial Credit Checking for revision: ${callReport.revisionReason}`,
+                    }
+                  : {
+                      tone: 'neutral',
+                      icon: 'solar:info-circle-bold-duotone',
+                      message: `No call report has been submitted for ${applicantName} yet.`,
+                    }
           }
         />
       </Stack>
+
+      <ConfirmDialog
+        open={reviseOpen}
+        onClose={() => {
+          setReviseOpen(false);
+          setRevisionDraft('');
+        }}
+        title="Revise — back to Initial Credit Checking"
+        content={
+          <TextField
+            autoFocus
+            fullWidth
+            multiline
+            minRows={3}
+            label="Reason for revision"
+            placeholder="What needs to be revised in Initial Credit Checking…"
+            value={revisionDraft}
+            onChange={(event) => setRevisionDraft(event.target.value)}
+            sx={{ mt: 1, '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
+          />
+        }
+        action={
+          <Button
+            variant="contained"
+            disabled={!revisionDraft.trim()}
+            onClick={confirmRevise}
+            sx={confirmDialogActionToneSx.default}
+          >
+            Send for Revision
+          </Button>
+        }
+      />
 
       <ConfirmDialog
         open={declineOpen}

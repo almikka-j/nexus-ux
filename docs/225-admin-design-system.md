@@ -556,8 +556,8 @@ these instead of re-typing the pattern.
   - `primary` is contained: `success` (green) or `primary` (navy).
     `secondary` is outlined: `neutral` or `destructive`. `more` adds
     outlined-navy actions — or, when an action has a `tone`, a third
-    decision styled like `secondary` (e.g. Call Report's Submit · Revise ·
-    Sales Reject).
+    decision styled like `secondary` (e.g. Call Report Approval's Approve ·
+    Revise · Decline).
   - `resolved` replaces the actions with a toned icon and message once a
     decision exists.
   - Approval detail pages title it "Your Decision".
