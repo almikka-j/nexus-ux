@@ -18,7 +18,6 @@ import {
   AdminChoiceTabs,
   AdminSectionNav,
   adminTypographySx,
-  ADMIN_CARD_STACK_SPACING,
 } from 'src/components/admin-ui';
 
 import {
@@ -41,6 +40,8 @@ import type { EmailTemplateOutput } from './approval-reminder-templates';
 
 type TemplateDef = {
   id: string;
+  /** Short name for the list on the left. */
+  label: string;
   name: string;
   summary: string;
   trigger: string;
@@ -53,6 +54,7 @@ type TemplateDef = {
 const TEMPLATES: TemplateDef[] = [
   {
     id: 'template-single-reminder',
+    label: 'Per application',
     name: 'Approval reminder — per application',
     summary: 'One email per application whose approval has stayed pending too long.',
     trigger: 'An approval assigned to a Head stays pending past {{threshold_days}} days.',
@@ -63,6 +65,7 @@ const TEMPLATES: TemplateDef[] = [
   },
   {
     id: 'template-digest-reminder',
+    label: 'Grouped applications',
     name: 'Approval reminder — grouped',
     summary: 'One email listing every application waiting too long on the same Head, oldest first.',
     trigger: 'A Head has one or more approvals pending past {{threshold_days}} days (sent as one summary).',
@@ -73,7 +76,7 @@ const TEMPLATES: TemplateDef[] = [
   },
 ];
 
-const NAV_ITEMS = TEMPLATES.map((template) => ({ id: template.id, label: template.name }));
+const NAV_ITEMS = TEMPLATES.map((template) => ({ id: template.id, label: template.label }));
 
 function TemplateCard({ template }: { template: TemplateDef }) {
   const [view, setView] = useState<'preview' | 'html'>('preview');
@@ -169,26 +172,27 @@ function TemplateCard({ template }: { template: TemplateDef }) {
 }
 
 export function EmailTemplatesView() {
+  const [selectedId, setSelectedId] = useState(TEMPLATES[0].id);
+  const selected = TEMPLATES.find((template) => template.id === selectedId) ?? TEMPLATES[0];
   return (
-    <Container maxWidth="lg" sx={adminPageSx}>
+    <Container maxWidth={false} sx={{ ...adminPageSx, px: { xs: 2, md: 5 } }}>
       <Box sx={{ mb: 3 }}>
         <Typography sx={{ fontSize: 22, fontWeight: 800, color: '#14172A' }}>Email Templates</Typography>
         <Typography sx={{ ...adminTypographySx.denseSubtitle, maxWidth: 640 }}>
-          Design reference for the system emails. Each template shows when it is sent, a preview with sample data, and
-          the HTML with merge tags for the developers. The reminder threshold, how often it repeats, and which Head
+          Design reference for the system emails. Pick a template on the left to see when it is sent, a preview with
+          sample data, and the HTML with merge tags for the developers. The reminder threshold, how often it repeats, and which Head
           receives each approval are still to be set.
         </Typography>
       </Box>
 
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5} alignItems="flex-start">
         <Box sx={{ width: { xs: 1, md: 240 }, flexShrink: 0, position: { md: 'sticky' }, top: { md: 92 } }}>
-          <AdminSectionNav items={NAV_ITEMS} />
+          {/* A picker: clicking a template swaps the card on the right. */}
+          <AdminSectionNav items={NAV_ITEMS} title="Approval reminders" value={selectedId} onSelect={setSelectedId} />
         </Box>
-        <Stack spacing={ADMIN_CARD_STACK_SPACING} sx={{ flex: 1, minWidth: 0, width: 1 }}>
-          {TEMPLATES.map((template) => (
-            <TemplateCard key={template.id} template={template} />
-          ))}
-        </Stack>
+        <Box sx={{ flex: 1, minWidth: 0, width: 1 }}>
+          <TemplateCard key={selected.id} template={selected} />
+        </Box>
       </Stack>
     </Container>
   );

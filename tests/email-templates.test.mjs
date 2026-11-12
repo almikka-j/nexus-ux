@@ -35,3 +35,12 @@ test('the copyable source keeps the merge tags, and data is escaped', () => {
   const email = buildSingleReminderEmail({ ...SINGLE_REMINDER_SAMPLE, borrowerName: '<b>X</b>' });
   assert.match(email.html, /&lt;b&gt;X&lt;\/b&gt;/);
 });
+
+test('the page shows one template at a time, picked from the list, full width', () => {
+  const view = readFileSync(new URL('../src/sections/admin/email-templates/email-templates-view.tsx', import.meta.url), 'utf8');
+  assert.match(view, /<AdminSectionNav items=\{NAV_ITEMS\} title="Approval reminders" value=\{selectedId\} onSelect=\{setSelectedId\} \/>/);
+  assert.match(view, /<TemplateCard key=\{selected\.id\} template=\{selected\} \/>/);
+  assert.match(view, /<Container maxWidth=\{false\}/);
+  const nav = readFileSync(new URL('../src/components/admin-ui/admin-section-nav.tsx', import.meta.url), 'utf8');
+  assert.match(nav, /if \(onSelect\) \{\s*onSelect\(id\);\s*return;/);
+});

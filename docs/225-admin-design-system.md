@@ -728,12 +728,12 @@ these instead of re-typing the pattern.
   the input) left, the field right, `1px #EEF0F5` divider below; stacks on
   xs. Pairs with `AdminChoiceRow` so text fields and choices line up.
   First used by Credit Approval.
-- **`AdminSectionNav({ items })`** *(G25, 2026-11-05,
+- **`AdminSectionNav({ items, title?, value?, onSelect? })`** *(G25, 2026-11-05,
   `admin-section-nav.tsx`)*: the sticky "Sections" side nav of long
   process pages — white 14px-radius card, uppercase "SECTIONS" caption,
   one jump link per `{ id, label }` (smooth-scrolls to `#id`), the one in
   view (IntersectionObserver) highlighted with a navy left bar on
-  `#F5F7FF`. Place it in a `md: 220px` sticky column (`top: 92`). First
+  `#F5F7FF`. Place it in a `md: 220px` sticky column (`top: 92`). **Picker mode** (2026-11-13): pass `value` + `onSelect` and a click selects the item instead of scrolling (`title` replaces "Sections") — Email Templates uses it to show one template card at a time. First
   used by Credit Approval; the Call Report, Credit Scoring and Requirement
   Checklist navs are identical file-local copies — candidates to adopt it.
 

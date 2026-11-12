@@ -13,10 +13,25 @@ import Typography from '@mui/material/Typography';
 
 export type AdminSectionNavItem = { id: string; label: string };
 
-export function AdminSectionNav({ items }: { items: readonly AdminSectionNavItem[] }) {
-  const [activeId, setActiveId] = useState<string>(items[0]?.id ?? '');
+export function AdminSectionNav({
+  items,
+  title = 'Sections',
+  value,
+  onSelect,
+}: {
+  items: readonly AdminSectionNavItem[];
+  /** The small heading above the list. */
+  title?: string;
+  /** Picker mode: the selected item, and what a click selects — instead of
+   * scrolling to sections (e.g. Email Templates shows one card at a time). */
+  value?: string;
+  onSelect?: (id: string) => void;
+}) {
+  const [scrollActiveId, setActiveId] = useState<string>(items[0]?.id ?? '');
+  const activeId = onSelect ? value : scrollActiveId;
 
   useEffect(() => {
+    if (onSelect) return undefined;
     const sections = items
       .map((item) => document.getElementById(item.id))
       .filter((section): section is HTMLElement => !!section);
@@ -33,9 +48,13 @@ export function AdminSectionNav({ items }: { items: readonly AdminSectionNavItem
     );
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
-  }, [items]);
+  }, [items, onSelect]);
 
   const jumpTo = (id: string) => {
+    if (onSelect) {
+      onSelect(id);
+      return;
+    }
     setActiveId(id);
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
@@ -60,7 +79,7 @@ export function AdminSectionNav({ items }: { items: readonly AdminSectionNavItem
             color: '#8891A6',
           }}
         >
-          Sections
+          {title}
         </Typography>
       </Box>
       <Stack sx={{ px: 1, pb: 1 }} spacing={0.25}>
