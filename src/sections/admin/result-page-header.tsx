@@ -104,22 +104,17 @@ export function ResultPageHeader({
           justifyContent="space-between"
           spacing={{ xs: 0.75, sm: 2 }}
         >
-          <Stack direction="row" spacing={1} alignItems="center">
+          {/* The PG Finance logo (white, for the navy banner) + the department. */}
+          <Stack direction="row" spacing={1.5} alignItems="center">
             <Box
-              sx={{
-                width: 24,
-                height: 24,
-                flexShrink: 0,
-                borderRadius: '7px',
-                display: 'grid',
-                placeItems: 'center',
-                bgcolor: 'rgba(255,255,255,0.12)',
-              }}
-            >
-              <Typography sx={{ fontSize: 10.5, fontWeight: 800, color: 'common.white' }}>PG</Typography>
-            </Box>
-            <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: 'common.white' }}>
-              PG Finance · Credit and Collection
+              component="img"
+              src="/logo/logo-full-white.png"
+              alt="PG Finance"
+              sx={{ display: 'block', height: 22, width: 'auto' }}
+            />
+            <Box sx={{ width: '1px', height: 16, bgcolor: 'rgba(255,255,255,0.3)' }} />
+            <Typography sx={{ fontSize: 12.5, fontWeight: 600, color: 'rgba(255,255,255,0.85)' }}>
+              Credit and Collection
             </Typography>
           </Stack>
           {action && <Box sx={{ flexShrink: 0 }}>{action}</Box>}
