@@ -2073,6 +2073,8 @@ type AdminContextValue = AdminState & {
   };
   setReconsideration: (data: Partial<Reconsideration>) => void;
   addDecisionHistory: (entry: Omit<DecisionHistoryEntry, 'id' | 'at'>) => void;
+  /** Replaces the whole history (e.g. sample data in / out). */
+  setDecisionHistory: (update: (entries: DecisionHistoryEntry[]) => DecisionHistoryEntry[]) => void;
   setNegativeCreditReport: (
     data: Partial<Pick<NegativeCreditReport, 'thru' | 'negativeRecordText' | 'recommendationRemarks' | 'submitted'>>
   ) => void;
@@ -4019,6 +4021,11 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           review: updateBureauFiles(prev.review, kind, (existing) =>
             existing.filter((entry) => entry.id !== id)
           ),
+        })),
+      setDecisionHistory: (update) =>
+        setState((prev) => ({
+          ...prev,
+          review: { ...prev.review, decisionHistory: update(prev.review.decisionHistory) },
         })),
       addDecisionHistory: (entry) =>
         setState((prev) => ({

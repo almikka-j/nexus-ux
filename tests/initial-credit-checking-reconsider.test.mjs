@@ -102,3 +102,12 @@ test('the Call Report note itself shows the reason, remarks, reconsideration rem
   assert.match(page, /<b>Reconsideration remarks:<\/b> \{reconsidered\.remarks \|\| '—'\}/);
   assert.match(page, /onClick=\{\(\) => openAdminFile\(file\)\}/);
 });
+
+test('the Call Report seeds a sample Sales Reject + Reconsideration so the note shows without the flow', () => {
+  const page = read('src/sections/admin/call-report-view.tsx');
+  assert.match(page, /if \(!review\.decisionHistory\.some\(\(entry\) => entry\.kind === 'reconsideration'\)\) seedSampleReconsideration\(\)/);
+  assert.match(page, /setDecisionHistory\(\(entries\) => entries\.filter\(\(entry\) => !isSampleDecision\(entry\)\)\)/);
+  const sample = read('src/sections/admin/call-report/sample-reconsideration.ts');
+  assert.match(sample, /id: 'sample-reconsideration'/);
+  assert.match(sample, /certificate-of-full-payment/);
+});

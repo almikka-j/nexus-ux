@@ -46,7 +46,7 @@ function svgSelfiePhoto(label: string) {
   );
 }
 
-function svgProofDoc(label: string) {
+export function svgProofDoc(label: string) {
   return (
     'data:image/svg+xml;utf8,' +
     encodeURIComponent(

@@ -43,13 +43,18 @@ import { EndorsementDeclarationDialog } from './call-report/endorsement-declarat
 import { CallReportSectionNav } from './call-report/call-report-section-nav';
 import { SALES_REJECT_REASONS, buildDecisionReason } from './call-report/call-report-decline';
 import { buildSampleCallReportFields } from './call-report/sample-call-report';
+import {
+  isSampleDecision,
+  SAMPLE_REJECT_REASON,
+  buildSampleReconsideration,
+} from './call-report/sample-reconsideration';
 
 // ----------------------------------------------------------------------
 
 export function CallReportView() {
   const router = useRouter();
   const { signUpData, application } = useRegistration();
-  const { review, setCallReport } = useAdmin();
+  const { review, hydrated, adminUser, setCallReport, setCreditChecking, setDecisionHistory } = useAdmin();
   const [callReportResultModalOpen, setCallReportResultModalOpen] = useState(false);
   const [disapproveDialogOpen, setDisapproveDialogOpen] = useState(false);
   const [declarationOpen, setDeclarationOpen] = useState(false);
@@ -106,6 +111,7 @@ export function CallReportView() {
 
   const handleFillSampleData = () => {
     if (!signUpData) return;
+    seedSampleReconsideration();
     // Sample-fill leaves the report NOT submitted — the officer/tester
     // still clicks "Submit for Approval" themselves to see the full
     // approval flow, matching this app's convention of sample data
@@ -132,6 +138,27 @@ export function CallReportView() {
   // 'pending-approval'), matching handleFillSampleData exactly — the
   // officer still clicks "Submit for Approval" themselves. The manual
   // button keeps working unchanged as a re-fill/reset option.
+  // Sample Sales Reject + Reconsideration, so the Reconsidered note shows
+  // without going through the flow — seeded once when none is recorded.
+  const seedSampleReconsideration = () => {
+    // A still-Failed application isn't reconsidered yet — nothing to seed.
+    if (review.creditChecking.decision === 'rejected') return;
+    const officer = adminUser ? `${adminUser.firstName} ${adminUser.lastName}` : 'Credit Officer';
+    setDecisionHistory((entries) =>
+      entries.some((entry) => entry.kind === 'reconsideration')
+        ? entries
+        : [...entries.filter((entry) => !isSampleDecision(entry)), ...buildSampleReconsideration(officer)]
+    );
+    if (!review.creditChecking.decisionReason) setCreditChecking({ decisionReason: SAMPLE_REJECT_REASON });
+  };
+  const didSeedReconsiderationRef = useRef(false);
+  useEffect(() => {
+    if (!hydrated || didSeedReconsiderationRef.current || !signUpData) return;
+    didSeedReconsiderationRef.current = true;
+    if (!review.decisionHistory.some((entry) => entry.kind === 'reconsideration')) seedSampleReconsideration();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated, signUpData?.email]);
+
   const didAutoFillRef = useRef(false);
   useEffect(() => {
     if (didAutoFillRef.current || !signUpData) return;
@@ -145,6 +172,8 @@ export function CallReportView() {
   }, [signUpData?.email]);
 
   const handleClearSampleData = () => {
+    setDecisionHistory((entries) => entries.filter((entry) => !isSampleDecision(entry)));
+    if (review.creditChecking.decisionReason === SAMPLE_REJECT_REASON) setCreditChecking({ decisionReason: '' });
     setCallReport({
       interactionType: '',
       callVisitDate: '',

@@ -252,7 +252,13 @@ Sales Reject **Reason** and **Remarks**, the **Reconsideration remarks**,
 the **Supporting files** (each opens via `openAdminFile`) and Reconsidered
 by · date — plus a **View Initial Credit Checking Result** button (new tab). That report
 shows the Reason for Failure and the Reconsideration remarks and
-supporting files. It informs only; it does not gate the Call Report. An older reconsideration (before the decision history — only `review.reconsideration.decision === 'approved'`) shows the note too, without officer/date; the report then shows its saved notes under Reconsideration.
+supporting files. It informs only; it does not gate the Call Report. **Sample:** opening the Call Report (once hydrated) seeds a sample Sales
+Reject + Reconsideration when none is recorded (`call-report/sample-reconsideration.ts`,
+ids `sample-…`, two sample proof files, `SAMPLE_REJECT_REASON` as
+`creditChecking.decisionReason` if blank) — skipped while the application
+is still Failed. Fill with Sample Data seeds it too; Remove Sample Data
+takes the sample entries (and that reason) out. New context action:
+`setDecisionHistory(update)`. An older reconsideration (before the decision history — only `review.reconsideration.decision === 'approved'`) shows the note too, without officer/date; the report then shows its saved notes under Reconsideration.
 
 ## Read-only mirrors elsewhere
 

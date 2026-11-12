@@ -73,8 +73,10 @@ function renderCallReportView() {
           reconsideration: { decision: 'pending', notes: '' },
           decisionHistory: [],
         },
+        hydrated: false,
         setCallReport: () => {},
         setCreditChecking: () => {},
+        setDecisionHistory: () => {},
       }),
     },
     'src/auth/registration-context': {
@@ -114,6 +116,11 @@ function renderCallReportView() {
       buildDecisionReason: () => '',
     },
     './call-report/sample-call-report': { buildSampleCallReportFields: () => ({}) },
+    './call-report/sample-reconsideration': {
+      isSampleDecision: () => false,
+      SAMPLE_REJECT_REASON: '',
+      buildSampleReconsideration: () => [],
+    },
   };
   const exports = {};
   runInNewContext(transpile('../src/sections/admin/call-report-view.tsx'), {
