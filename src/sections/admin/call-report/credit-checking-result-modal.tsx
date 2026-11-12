@@ -592,20 +592,23 @@ export function CreditCheckingResultContent({
           {failure && (
             <Stack spacing={1.25}>
               <NumberedSectionHeader>Reason for Failure</NumberedSectionHeader>
-              <FieldTable>
-                <FieldTableRow
-                  pairs={[
-                    ['Reason', failure.reason || '—'],
-                    ['Sales Rejected by', failure.by || '—'],
-                  ]}
-                />
-                <FieldTableRow
-                  pairs={[
-                    ['Remarks', failure.remarks || '—'],
-                    ['Date', failure.at ? formatSignOffDate(failure.at) : '—'],
-                  ]}
-                />
-              </FieldTable>
+              {/* Plain text, no table — the reason reads as a statement. */}
+              <Stack spacing={1.25} sx={{ px: 0.5 }}>
+                <Box>
+                  <Typography sx={{ fontSize: 12, color: '#8891A6' }}>Reason</Typography>
+                  <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#14172A' }}>{failure.reason || '—'}</Typography>
+                </Box>
+                <Box>
+                  <Typography sx={{ fontSize: 12, color: '#8891A6' }}>Remarks</Typography>
+                  <Typography sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
+                    {failure.remarks || '—'}
+                  </Typography>
+                </Box>
+                <Typography sx={{ fontSize: 12, color: '#8891A6' }}>
+                  Sales Rejected by <b>{failure.by || '—'}</b>
+                  {failure.at ? ` · ${formatSignOffDate(failure.at)}` : ''}
+                </Typography>
+              </Stack>
             </Stack>
           )}
 

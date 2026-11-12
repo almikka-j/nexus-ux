@@ -65,8 +65,8 @@ test('sample rows at Initial Credit Checking open its report, with the Sales Rej
   const report = read('src/sections/admin/call-report/credit-checking-result-modal.tsx');
   assert.match(report, /Failed Initial Credit Checking — Sales Reject/);
   assert.match(report, /<NumberedSectionHeader>Reason for Failure<\/NumberedSectionHeader>/);
-  assert.match(report, /\['Reason', failure\.reason \|\| '—'\],\s*\['Sales Rejected by'/);
-  assert.match(report, /\['Remarks', failure\.remarks \|\| '—'\],\s*\['Date'/);
+  assert.match(report, />\{failure\.reason \|\| '—'\}<\/Typography>/);
+  assert.match(report, /Sales Rejected by <b>\{failure\.by \|\| '—'\}<\/b>/);
   assert.match(report, /<b>Reason:<\/b> \{failure\.reason \|\| '—'\}/);
   assert.ok(report.indexOf('<b>Reason:</b>') < report.indexOf('Reason for Failure</NumberedSectionHeader>'));
   // Still on the report after a reconsideration — the record of why it failed.
