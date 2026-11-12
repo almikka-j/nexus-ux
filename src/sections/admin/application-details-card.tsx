@@ -24,6 +24,7 @@ import { Iconify } from 'src/components/iconify';
 import { FileThumbnail } from 'src/components/file-thumbnail';
 import {
   AdminNotice,
+  AdminEditedChip,
   StatusBadge,
   FieldTable,
   FieldTableRow,
@@ -35,6 +36,8 @@ import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import { OfficerNotesDialog } from './officer-notes-history';
 import { useApplicationProfileStatus } from './application-profile/use-application-profile-status';
+import { useProfileCorrections } from './application-profile/use-profile-corrections';
+import type { ProfileCorrection } from './application-profile/use-profile-corrections';
 
 // ----------------------------------------------------------------------
 
@@ -247,22 +250,46 @@ function rowsOf2(pairs: [label: string, value: React.ReactNode][]) {
  * Application report and the Applicant Profile page, which passes its own
  * live-or-sample personalInfo rather than reading the registration context.
  */
-export function PersonalIdDetailsSection({ personalInfo }: { personalInfo: PersonalInfo }) {
+// The submitted value stays; a correction made on the Application Profile
+// is flagged with the Edited chip (tooltip: the new value, who, when).
+function withCorrection(value: React.ReactNode, correction?: ProfileCorrection) {
+  if (!correction) return value;
+  const date = new Date(correction.at);
+  const when = `${date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · ${date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
+  return (
+    <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap' }}>
+      {value}
+      <AdminEditedChip
+        edit={correction}
+        title={`Corrected on the Application Profile by ${correction.by} · ${when} → “${correction.to || '—'}”`}
+      />
+    </Box>
+  );
+}
+
+export function PersonalIdDetailsSection({
+  personalInfo,
+  corrections = {},
+}: {
+  personalInfo: PersonalInfo;
+  /** Application Profile corrections, by profile field key. */
+  corrections?: Record<string, ProfileCorrection>;
+}) {
   const personalPairsA: [string, React.ReactNode][] = [
-    ['Birthday', personalInfo.birthday],
-    ['Gender', personalInfo.gender],
-    ['Civil status', personalInfo.civilStatus],
-    ['ID type', personalInfo.idType],
-    ['ID number', personalInfo.idNumber],
+    ['Birthday', withCorrection(personalInfo.birthday, corrections.birthday)],
+    ['Gender', withCorrection(personalInfo.gender, corrections.gender)],
+    ['Civil status', withCorrection(personalInfo.civilStatus, corrections['civil-status'])],
+    ['ID type', withCorrection(personalInfo.idType, corrections['primary-id'])],
+    ['ID number', withCorrection(personalInfo.idNumber, corrections['primary-id-no'])],
   ];
   const personalPairsB: [string, React.ReactNode][] = [
-    ['Address', personalInfo.address],
+    ['Address', withCorrection(personalInfo.address, corrections['residential-address'])],
     ['Barangay', personalInfo.barangay],
     ['City', personalInfo.city],
     ['Province', personalInfo.province],
     ['Zip code', personalInfo.zipCode],
-    ['TIN number', personalInfo.tinNumber],
-    ['Referral source', personalInfo.referralSource],
+    ['TIN number', withCorrection(personalInfo.tinNumber, corrections.tin)],
+    ['Referral source', withCorrection(personalInfo.referralSource, corrections.discovery)],
     ...(personalInfo.referralSource === 'Agent'
       ? ([['Agent code', personalInfo.agentCode]] as [string, React.ReactNode][])
       : []),
@@ -331,6 +358,7 @@ export function UploadedDocumentsSection({
  */
 export function ApplicationFullDetails() {
   const { signUpData, application } = useRegistration();
+  const corrections = useProfileCorrections();
 
   if (!signUpData) return null;
 
@@ -399,7 +427,7 @@ export function ApplicationFullDetails() {
 
       {personalInfo && (
         <>
-          <PersonalIdDetailsSection personalInfo={personalInfo} />
+          <PersonalIdDetailsSection personalInfo={personalInfo} corrections={corrections} />
 
           {personalInfo.civilStatus === 'Married' && (
             <DetailSection icon="solar:heart-bold-duotone" title="Spouse information">

@@ -196,3 +196,12 @@ test('field edits appear in the activity log', () => {
   assert.equal(log[0].title, 'Residential Address edited');
   assert.match(log[0].detail, /Ramon Cruz — “45 Aurora Blvd” → “12 Rizal St”/);
 });
+
+test('the application itself flags values corrected on the profile with the same Edited chip', () => {
+  const card = read('src/sections/admin/application-details-card.tsx');
+  assert.match(card, /\['Address', withCorrection\(personalInfo\.address, corrections\['residential-address'\]\)\]/);
+  assert.match(card, /Corrected on the Application Profile by \$\{correction\.by\}/);
+  assert.match(card, /<PersonalIdDetailsSection personalInfo=\{personalInfo\} corrections=\{corrections\} \/>/);
+  assert.match(read('src/sections/admin/applicant-profile-view.tsx'), /corrections=\{isLive \? corrections : undefined\}/);
+  assert.match(read('src/sections/admin/application-profile/use-profile-corrections.ts'), /Object\.keys\(overrides\)/);
+});

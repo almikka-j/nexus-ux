@@ -44,9 +44,9 @@ const cellSx = {
 const when = (iso: string) =>
   `${new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · ${new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
 
-export function AdminEditedChip({ edit }: { edit: AdminCellEdit }) {
+export function AdminEditedChip({ edit, title }: { edit: AdminCellEdit; title?: string }) {
   return (
-    <Tooltip title={`Edited by ${edit.by} · ${when(edit.at)} · was “${edit.from || '—'}”`}>
+    <Tooltip title={title ?? `Edited by ${edit.by} · ${when(edit.at)} · was “${edit.from || '—'}”`}>
       <Chip
         size="small"
         label="Edited"

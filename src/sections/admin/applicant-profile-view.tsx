@@ -39,6 +39,7 @@ import {
 } from 'src/components/admin-ui';
 
 import { useSampleApplications } from './sample-reconsiderations';
+import { useProfileCorrections } from './application-profile/use-profile-corrections';
 import { PersonalIdDetailsSection, UploadedDocumentsSection } from './application-details-card';
 import { buildApplicationHistory } from './application-history';
 
@@ -189,6 +190,7 @@ export function ApplicantProfileView({ email }: ApplicantProfileViewProps) {
   const { signUpData: liveSignUpData, application: liveApplication } = useRegistration();
   const { review } = useAdmin();
   const samples = useSampleApplications();
+  const corrections = useProfileCorrections();
   // Only the Personal & ID information / Uploaded documents sections
   // collapse — the avatar/name/contact header stays visible either way,
   // since that's the card's identity, not detail to hide.
@@ -330,7 +332,7 @@ export function ApplicantProfileView({ email }: ApplicantProfileViewProps) {
               <Stack spacing={2}>
                 <Divider sx={{ borderColor: '#EEF0F5' }} />
 
-                <PersonalIdDetailsSection personalInfo={personalInfo} />
+                <PersonalIdDetailsSection personalInfo={personalInfo} corrections={isLive ? corrections : undefined} />
 
                 <UploadedDocumentsSection
                   personalInfo={personalInfo}

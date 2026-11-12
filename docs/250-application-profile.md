@@ -158,6 +158,13 @@ localStorage:
   Nov 13, 2026 · 09:05 AM · was “45 Aurora Blvd…”"), and each change is in
   the Activity Log ("Residential Address edited — by … “old” → “new”").
   List rows (collateral, references, loans, …) are not audited yet.
+- **In the application itself** — the Full Application page and the
+  Applicant Profile (live applicant) keep the borrower's submitted value
+  but flag a corrected field (Address, Birthday, Gender, Civil Status, ID
+  type / number, TIN, Referral source) with the same **Edited** chip; its
+  tooltip reads "Corrected on the Application Profile by {who} · {when} →
+  “{new value}”" (`useProfileCorrections`, `PersonalIdDetailsSection
+  corrections`).
 
 ## Sample data
 
