@@ -17,8 +17,10 @@
 > still reached from the Call Report's Sales Reject and the Call Report
 > Approval's Decline). The page (`reconsideration-view.tsx`, rebuilt):
 > back link, an `AdminApprovalHeaderCard` (status Failed Initial Credit
-> Checking), the Sales Reject reason, a preview card opening the Initial
-> Credit Checking Result, the Decision history, then the decision —
+> Checking, Started / Completed), then the **Initial Credit Checking
+> Result report shown in full on the page** (`CreditCheckingResultContent`
+> — its Failed banner carries the reason and its Sales Reject &
+> Reconsideration section the history), then the decision below it —
 > **Proceed to Call Report** opens a dialog with **Remarks** and
 > **Supporting files** (`AdminFileDropzone`), both required; confirming
 > records a `reconsideration` entry in `review.decisionHistory`, sets the

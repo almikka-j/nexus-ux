@@ -24,6 +24,9 @@ test('a Failed application opens Reconsideration; Proceed to Call Report asks fo
   assert.doesNotMatch(icc, /reconsiderFiles/);
   const page = read('src/sections/admin/reconsideration-view.tsx');
   assert.match(page, /label: 'Proceed to Call Report', onClick: \(\) => setProceedOpen\(true\)/);
+  // The report it failed on is shown on the page, the Reconsideration decision below it.
+  assert.ok(page.indexOf('<CreditCheckingResultContent hideHeader sample={sample} />') < page.indexOf('<AdminDecisionCard'));
+  assert.doesNotMatch(page, /AdminPreviewCard/);
   assert.match(page, /<AdminLabeledField label="Remarks">/);
   assert.match(page, /<AdminLabeledField label="Supporting files">\s*<AdminFileDropzone/);
   assert.match(page, /const canProceed = !!remarks\.trim\(\) && files\.length > 0/);

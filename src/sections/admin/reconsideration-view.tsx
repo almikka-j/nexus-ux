@@ -22,21 +22,19 @@ import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-
 import { getLoanNumber } from 'src/utils/get-loan-number';
 import {
   TONE_COLORS,
-  AdminNotice,
   adminCardSx,
   adminPageSx,
   adminFieldSx,
-  AdminPreviewCard,
   AdminDecisionCard,
   AdminFileDropzone,
   adminTypographySx,
   AdminLabeledField,
-  AdminDecisionHistory,
   AdminApprovalHeaderCard,
   ADMIN_CARD_STACK_SPACING,
 } from 'src/components/admin-ui';
 
 import { useSampleApplications, saveSampleReconsideration } from './sample-reconsiderations';
+import { CreditCheckingResultContent } from './call-report/credit-checking-result-modal';
 
 // ----------------------------------------------------------------------
 // Reconsideration (docs/130-sales-reject-application.md): a Sales Rejected
@@ -96,9 +94,6 @@ export function ReconsiderationView() {
   const encodedId = encodeURIComponent(signUpData.email);
   const history = isLive ? review.decisionHistory : sample?.history ?? [];
   const lastReject = [...history].reverse().find((entry) => entry.kind === 'sales-reject');
-  const reason = isLive
-    ? review.creditChecking.decisionReason || review.callReport.decisionReason
-    : lastReject?.remarks ?? '';
   const alreadyReconsidered = !isLive && sample?.step !== 'creditChecking';
   const officerName = adminUser ? `${adminUser.firstName} ${adminUser.lastName}` : 'Credit Officer';
   const canProceed = !!remarks.trim() && files.length > 0 && !alreadyReconsidered;
@@ -194,25 +189,12 @@ export function ReconsiderationView() {
           ]}
         />
 
-        <AdminNotice tone="error" title="Sales Reject reason">
-          {reason || '—'}
-        </AdminNotice>
-
-        <AdminPreviewCard
-          text="View the Initial Credit Checking result this application failed on."
-          buttonLabel="View Initial Credit Checking Result"
-          onClick={() => window.open(paths.admin.creditCheckingResult(encodedId), '_blank', 'noopener,noreferrer')}
-        />
-
-        {history.length > 0 && (
-          <Box sx={adminCardSx}>
-            <Typography sx={adminTypographySx.cardTitle}>Decision history</Typography>
-            <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>
-              Sales Reject and Reconsideration so far, with the remarks and supporting files.
-            </Typography>
-            <AdminDecisionHistory items={history} />
-          </Box>
-        )}
+        {/* The Initial Credit Checking report it failed on — reason, bureaus,
+            AI review, Sales Reject & Reconsideration — then the decision. */}
+        <Box sx={{ ...adminCardSx, p: { xs: 2.5, md: 3.5 } }}>
+          <Typography sx={{ ...adminTypographySx.cardTitle, mb: 2 }}>Initial Credit Checking Result</Typography>
+          <CreditCheckingResultContent hideHeader sample={sample} />
+        </Box>
 
         <AdminDecisionCard
           title="Reconsideration"
