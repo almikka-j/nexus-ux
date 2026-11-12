@@ -6,7 +6,7 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf
 
 test('Sales Reject at Initial Credit Checking records it and returns to the listing as Failed', () => {
   const icc = read('src/sections/admin/initial-credit-checking-view.tsx');
-  const reject = icc.slice(icc.indexOf('const confirmReasonDialog'), icc.indexOf('const closeReconsider'));
+  const reject = icc.slice(icc.indexOf('const confirmReasonDialog'), icc.indexOf('const handleAddNote'));
   assert.match(reject, /decision: 'rejected'/);
   assert.match(reject, /addDecisionHistory\(\{ kind: 'sales-reject'/);
   assert.match(reject, /router\.push\(paths\.admin\.accountSolicitation\)/);
@@ -15,13 +15,23 @@ test('Sales Reject at Initial Credit Checking records it and returns to the list
   assert.match(list, /label="Failed Initial Credit Checking"/);
 });
 
-test('a Failed application is reconsidered with remarks and proof files, then proceeds to the Call Report', () => {
+test('a Failed application opens Reconsideration; Proceed to Call Report asks for remarks and supporting files', () => {
+  const list = read('src/sections/admin/application-list-view.tsx');
+  assert.match(list, /row\.step === 'creditChecking' && failedCreditChecking\) \{\s*router\.push\(paths\.admin\.reconsideration/);
+  assert.match(list, /isFailedSample\(sample\)\s*\? paths\.admin\.reconsideration\(sampleId\)/);
   const icc = read('src/sections/admin/initial-credit-checking-view.tsx');
-  assert.match(icc, /label: 'Reconsider & Proceed to Call Report'/);
-  assert.match(icc, /disabled=\{!reconsiderRemarks\.trim\(\) \|\| !reconsiderFiles\.length\}/);
-  const confirm = icc.slice(icc.indexOf('const confirmReconsider'), icc.indexOf('const handleAddNote'));
-  assert.match(confirm, /addDecisionHistory\(\{ kind: 'reconsideration'[^}]*remarks, files \}\)/);
-  assert.match(confirm, /handleApprove\(\)/);
+  assert.match(icc, /label: 'Go to Reconsideration'/);
+  assert.doesNotMatch(icc, /reconsiderFiles/);
+  const page = read('src/sections/admin/reconsideration-view.tsx');
+  assert.match(page, /label: 'Proceed to Call Report', onClick: \(\) => setProceedOpen\(true\)/);
+  assert.match(page, /<AdminLabeledField label="Remarks">/);
+  assert.match(page, /<AdminLabeledField label="Supporting files">\s*<AdminFileDropzone/);
+  assert.match(page, /const canProceed = !!remarks\.trim\(\) && files\.length > 0/);
+  const proceed = page.slice(page.indexOf('const handleProceed'), page.indexOf('const handleNotify'));
+  assert.match(proceed, /addDecisionHistory\(entry\)/);
+  assert.match(proceed, /setCreditChecking\(\{ decision: 'approved' \}\)/);
+  assert.match(proceed, /router\.push\(paths\.admin\.callReport\(encodedId\)\)/);
+  assert.match(proceed, /saveSampleReconsideration\(/);
 });
 
 test('the remarks and proof files show in the Decision History on the details card, profile and Call Report Approval', () => {
@@ -39,11 +49,12 @@ test('samples include a Failed Initial Credit Checking and a reconsidered applic
   assert.match(samples, /kind: 'reconsideration'[\s\S]*certificate-of-full-payment/);
 });
 
-test('a Failed sample row opens its Initial Credit Checking report with the Sales Reject and Reconsideration', () => {
+test('sample rows at Initial Credit Checking open its report, with the Sales Reject and Reconsideration', () => {
   const list = read('src/sections/admin/application-list-view.tsx');
   assert.match(list, /row\.step === 'creditChecking'\s*\? paths\.admin\.creditCheckingResult\(sampleId\)/);
+  assert.match(read('src/sections/admin/sample-reconsiderations.ts'), /step: 'callReport', statusOverride: undefined/);
   const view = read('src/sections/admin/credit-checking-result-view.tsx');
-  assert.match(view, /SAMPLE_APPLICATIONS\.find/);
+  assert.match(view, /samples\.find/);
   assert.match(view, /<CreditCheckingResultContent hideHeader sample=\{sample\} \/>/);
   const report = read('src/sections/admin/call-report/credit-checking-result-modal.tsx');
   assert.match(report, /Failed Initial Credit Checking — Sales Reject/);

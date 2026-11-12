@@ -63,8 +63,8 @@ function renderInitialCreditChecking({ splitLayout = false } = {}) {
       useRef: (current) => ({ current }),
       useMemo: (factory) => factory(),
       useState: (initial) => {
-        // isSplitLayout is the page's 10th useState.
-        const value = splitLayout && stateIndex === 9 ? true : initial;
+        // isSplitLayout is the page's 7th useState.
+        const value = splitLayout && stateIndex === 6 ? true : initial;
         stateIndex += 1;
         return [value, () => {}];
       },

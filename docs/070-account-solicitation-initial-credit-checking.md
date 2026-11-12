@@ -459,12 +459,12 @@ uploaded.
   records a `sales-reject` entry in `review.decisionHistory`, and returns
   to the **listing** (`paths.admin.accountSolicitation`) — no longer to
   Reconsideration. The live Initial Credit Checking row reads **Failed
-  Initial Credit Checking** (error). Reopening the page shows a "Failed"
-  header and notice with the reason, and the decision becomes one button,
-  **Reconsider & Proceed to Call Report**: a dialog with **Remarks** and
-  **Proof file** (`AdminFileDropzone`, one or more) — both required.
-  Confirming records a `reconsideration` entry (remarks + files as data
-  URLs, officer, time) and proceeds to the Call Report. The remarks and
+  Initial Credit Checking** (error). Clicking that row opens **Reconsideration**
+  (`paths.admin.reconsideration`); this page itself, if opened, shows a
+  "Failed" header and notice and one button, **Go to Reconsideration**.
+  Reconsidering — Proceed to Call Report with Remarks + Supporting files —
+  happens on the Reconsideration page (see
+  `docs/130-sales-reject-application.md`), not here. The remarks and
   proof files are shown in the **Decision history** (`AdminDecisionHistory`)
   on the Application Details card (collapsed), the Applicant Profile and
   the Call Report Approval, and in the **Initial Credit Checking Result**

@@ -39,7 +39,7 @@ import {
   STEP_TONE,
 } from 'src/components/admin-ui';
 
-import { SAMPLE_APPLICATIONS } from './sample-applications';
+import { useSampleApplications } from './sample-reconsiderations';
 import { PersonalIdDetailsSection, UploadedDocumentsSection } from './application-details-card';
 import { buildApplicationHistory } from './application-history';
 
@@ -189,6 +189,7 @@ type ApplicantProfileViewProps = {
 export function ApplicantProfileView({ email }: ApplicantProfileViewProps) {
   const { signUpData: liveSignUpData, application: liveApplication } = useRegistration();
   const { review } = useAdmin();
+  const samples = useSampleApplications();
   // Only the Personal & ID information / Uploaded documents sections
   // collapse — the avatar/name/contact header stays visible either way,
   // since that's the card's identity, not detail to hide.
@@ -197,7 +198,7 @@ export function ApplicantProfileView({ email }: ApplicantProfileViewProps) {
   const isLive = liveSignUpData?.email === email;
   const sampleEntry = isLive
     ? undefined
-    : SAMPLE_APPLICATIONS.find((item) => item.registration.signUpData?.email === email);
+    : samples.find((item) => item.registration.signUpData?.email === email);
 
   const registration: RegistrationState | undefined = isLive
     ? { signUpData: liveSignUpData, verified: true, application: liveApplication } as RegistrationState

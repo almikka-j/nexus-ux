@@ -44,7 +44,8 @@ import { getLoanNumber } from 'src/utils/get-loan-number';
 import { fCurrency } from 'src/utils/format-number';
 
 import { SAMPLE_APPLICATION } from './sample-application';
-import { SAMPLE_APPLICATIONS, type SampleApplicationEntry } from './sample-applications';
+import { isFailedSample, useSampleApplications } from './sample-reconsiderations';
+import type { SampleApplicationEntry } from './sample-applications';
 
 import type { ReviewStep } from 'src/auth/admin-context';
 import type { RegistrationState, FinancialInfo } from 'src/auth/registration-context';
@@ -143,6 +144,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
   const searchParams = useSearchParams();
   const { signUpData, application, hydrated, loadSample, reset } = useRegistration();
   const { review, resetReview } = useAdmin();
+  const samples = useSampleApplications();
   // Sent back from the Call Report (Revise) — its Initial Credit Checking row says so.
   const forRevision = review.callReport.callReportApprovalStatus === 'for-revision';
   // Sales Rejected at Initial Credit Checking — its row says Failed until reconsidered.
@@ -231,7 +233,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
 
   // Sample applications are never clickable — they're historical/demo
   // filler, not something an admin can actually act on.
-  const sampleRows: ListRow[] = SAMPLE_APPLICATIONS.map((entry) => ({
+  const sampleRows: ListRow[] = samples.map((entry) => ({
     key: entry.registration.signUpData!.email,
     isLive: false,
     registration: entry.registration,
@@ -313,11 +315,19 @@ export function ApplicationListView({ accountSolicitation = false }: Application
     // Profile (details + Decision history).
     if (!row.isActionable) {
       const sampleId = encodeURIComponent(row.registration.signUpData!.email);
+      const sample = samples.find((entry) => entry.registration.signUpData?.email === row.registration.signUpData!.email);
       router.push(
-        row.step === 'creditChecking'
-          ? paths.admin.creditCheckingResult(sampleId)
-          : paths.admin.applicantProfile(sampleId)
+        sample && isFailedSample(sample)
+          ? paths.admin.reconsideration(sampleId)
+          : row.step === 'creditChecking'
+            ? paths.admin.creditCheckingResult(sampleId)
+            : paths.admin.applicantProfile(sampleId)
       );
+      return;
+    }
+    // A Failed Initial Credit Checking opens its Reconsideration.
+    if (row.step === 'creditChecking' && failedCreditChecking) {
+      router.push(paths.admin.reconsideration(encodeURIComponent(row.registration.signUpData!.email)));
       return;
     }
 

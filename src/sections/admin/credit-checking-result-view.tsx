@@ -13,7 +13,7 @@ import { Iconify } from 'src/components/iconify';
 import { adminCardSx, adminPageSx } from 'src/components/admin-ui';
 
 import { ResultPageHeader } from './result-page-header';
-import { SAMPLE_APPLICATIONS } from './sample-applications';
+import { useSampleApplications } from './sample-reconsiderations';
 import { CreditCheckingResultContent } from './call-report/credit-checking-result-modal';
 
 // ----------------------------------------------------------------------
@@ -23,7 +23,8 @@ export function CreditCheckingResultView() {
   // A sample application's row opens its own report (built from the sample).
   const params = useParams<{ id: string }>();
   const id = params?.id ? decodeURIComponent(params.id) : '';
-  const sample = SAMPLE_APPLICATIONS.find((entry) => entry.registration.signUpData?.email === id);
+  const samples = useSampleApplications();
+  const sample = samples.find((entry) => entry.registration.signUpData?.email === id);
   const generatedAt = !sample && review.stepTimestamps.creditChecking
     ? new Date(review.stepTimestamps.creditChecking)
     : null;

@@ -11,12 +11,24 @@
 
 ## What this is
 
-> **2026-11-12:** Initial Credit Checking's Sales Reject no longer routes
-> here — it leaves the application as *Failed Initial Credit Checking* on
-> the listing, reconsidered on that page with remarks + proof files (see
-> `docs/070-account-solicitation-initial-credit-checking.md`, Decision
-> gate). This page is still reached from the Call Report's Sales Reject
-> and the Call Report Approval's Decline.
+> **2026-11-12 — current flow.** Initial Credit Checking's Sales Reject
+> leaves the application as *Failed Initial Credit Checking* on the
+> listing; clicking that row opens this **Reconsideration** page (also
+> still reached from the Call Report's Sales Reject and the Call Report
+> Approval's Decline). The page (`reconsideration-view.tsx`, rebuilt):
+> back link, an `AdminApprovalHeaderCard` (status Failed Initial Credit
+> Checking), the Sales Reject reason, a preview card opening the Initial
+> Credit Checking Result, the Decision history, then the decision —
+> **Proceed to Call Report** opens a dialog with **Remarks** and
+> **Supporting files** (`AdminFileDropzone`), both required; confirming
+> records a `reconsideration` entry in `review.decisionHistory`, sets the
+> credit-checking decision to approved and opens the Call Report. **No —
+> Notify Client** keeps the Negative List outcome below (live only).
+> A Failed **sample** (Maricel Dela Rosa) works too: its reconsideration is
+> kept in localStorage (`sample-reconsiderations.ts`,
+> `hhc-lms-sample-reconsiderations`) and merged in, so the sample moves to
+> the Call Report on the listing and shows the remarks/files in its report
+> and profile. The sections below describe the page before this rebuild.
 
 The rejected-track flow for an application not approved on Initial
 Credit Checking — two connected screens, deliberately separate from the
