@@ -9,6 +9,7 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
+import Tooltip from '@mui/material/Tooltip';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import LinearProgress from '@mui/material/LinearProgress';
@@ -366,7 +367,28 @@ export function ApplicationProfileView() {
 
   return (
     <Container maxWidth="lg" sx={adminPageSx}>
-      <ResultPageHeader title="Application Profile" meta={`Officer: ${application.assignedOfficer ?? '—'}`} />
+      <ResultPageHeader
+        title="Application Profile"
+        meta={`Officer: ${application.assignedOfficer ?? '—'}`}
+        action={
+          // Same place and look as the report pages' export button — this one works.
+          <Tooltip title="Download PDF">
+            <IconButton
+              aria-label="Download PDF"
+              onClick={() => open(paths.admin.applicationProfilePrint(id))}
+              sx={{
+                px: 1.5,
+                color: 'rgba(255,255,255,0.85)',
+                border: '1px solid rgba(255,255,255,0.25)',
+                borderRadius: '10px',
+                '&:hover': { color: 'common.white', borderColor: 'rgba(255,255,255,0.5)', bgcolor: 'rgba(255,255,255,0.08)' },
+              }}
+            >
+              <Iconify icon="solar:file-download-bold" width={17} />
+            </IconButton>
+          </Tooltip>
+        }
+      />
       <Stack
         spacing={3}
         sx={{ ...adminCardSx, p: { xs: 2.5, sm: 3.5, md: 4.5 }, borderRadius: '0 0 16px 16px', borderTop: 'none', mb: 4 }}
@@ -394,15 +416,6 @@ export function ApplicationProfileView() {
               sx={outlinedNavyButtonSx}
             >
               Officer Notes
-            </Button>
-            <Button
-              size="small"
-              variant="contained"
-              onClick={() => open(paths.admin.applicationProfilePrint(id))}
-              startIcon={<Iconify icon="solar:download-minimalistic-bold" width={16} />}
-              sx={{ bgcolor: '#1C2A6E', '&:hover': { bgcolor: '#14205A' } }}
-            >
-              Download
             </Button>
           </Stack>
         </Stack>

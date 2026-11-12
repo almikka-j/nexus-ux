@@ -144,7 +144,9 @@ test('the activity log lists what happened, newest first, with who decided', () 
 test('the profile page has Officer Notes, Download, Reports and Activity Log; the download is the printable profile', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.match(view, />\s*Officer Notes\s*</);
-  assert.match(view, /paths\.admin\.applicationProfilePrint\(id\)/);
+  // Download sits in the report header, like the report pages' export button.
+  assert.match(view, /<Tooltip title="Download PDF">[\s\S]*paths\.admin\.applicationProfilePrint\(id\)/);
+  assert.ok(view.indexOf('Download PDF') < view.indexOf('Officer Notes'));
   assert.match(view, /title="Reports"/);
   assert.match(view, /title="Activity Log"/);
   const print = read('src/sections/admin/application-profile/application-profile-print-view.tsx');

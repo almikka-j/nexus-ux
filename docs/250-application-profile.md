@@ -108,7 +108,7 @@ application's yes/no).
   application submitted, each step started / completed, Call Report
   submitted / approved (by), Credit Scoring and Credit Approval submitted /
   decided (by), Sales Reject / Reconsideration (by, remarks).
-- **Download** opens `/admin/applications/[id]/application-profile/print`
+- **Download** (the export icon at the top right of the navy report header, like the report pages') opens `/admin/applications/[id]/application-profile/print`
   (`ApplicationProfilePrintView`) in a new tab — the **Consumer Application
   Profile** laid out like the LMS PDF (letterhead, navy section bars: Client
   Details, Loan Details, Spouse Information, Client Presented ID, Work /
