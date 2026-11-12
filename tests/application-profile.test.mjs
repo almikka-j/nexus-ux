@@ -111,3 +111,44 @@ test('the Borrower Profile follows the loan type: personal details for a persona
   for (const title of ['Personal Info', 'Work Info', 'Credit Cards', 'Co-Maker', 'Business', 'Representative', 'Trade References'])
     assert.match(view, new RegExp(`title="${title}"`), title);
 });
+
+function loadActivity() {
+  const exports = {};
+  runInNewContext(
+    ts.transpileModule(read('src/sections/admin/application-profile/application-activity.ts'), {
+      compilerOptions: { module: ts.ModuleKind.CommonJS },
+    }).outputText,
+    { exports }
+  );
+  return exports;
+}
+
+test('the activity log lists what happened, newest first, with who decided', () => {
+  const { buildActivityLog } = loadActivity();
+  const log = buildActivityLog({
+    submittedAt: '2026-11-01T08:00:00Z',
+    stepLabels: { creditChecking: 'Initial Credit Checking', callReport: 'Call Report' },
+    stepStarted: { creditChecking: '2026-11-02T08:00:00Z', callReport: '2026-11-04T08:00:00Z' },
+    stepCompleted: { creditChecking: '2026-11-03T08:00:00Z' },
+    callReport: { submittedAt: '2026-11-05T08:00:00Z', approvedAt: '2026-11-06T08:00:00Z', approvedBy: 'Jaime Reyes' },
+    creditScoring: { submittedAt: null, decidedAt: null, decidedBy: null, status: 'draft' },
+    creditApproval: { submittedAt: null, decidedAt: null, decidedBy: null, decision: '' },
+    decisions: [{ at: '2026-11-02T12:00:00Z', kind: 'sales-reject', step: 'Initial Credit Checking', by: 'Ramon Cruz', remarks: 'Poor credit history' }],
+  });
+  assert.equal(log[0].title, 'Call Report approved');
+  assert.equal(log[0].detail, 'by Jaime Reyes');
+  assert.equal(log.at(-1).title, 'Application submitted by the borrower');
+  assert.ok(log.some((entry) => entry.title === 'Sales Rejected (Initial Credit Checking)' && entry.detail.includes('Poor credit history')));
+});
+
+test('the profile page has Officer Notes, Download, Reports and Activity Log; the download is the printable profile', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.match(view, />\s*Officer Notes\s*</);
+  assert.match(view, /paths\.admin\.applicationProfilePrint\(id\)/);
+  assert.match(view, /title="Reports"/);
+  assert.match(view, /title="Activity Log"/);
+  const print = read('src/sections/admin/application-profile/application-profile-print-view.tsx');
+  for (const bar of ['CLIENT DETAILS', 'LOAN DETAILS', 'SPOUSE INFORMATION', 'CLIENT PRESENTED ID', 'EXISTING LOANS', 'BANK DEPOSITS', 'CREDIT CARD', 'CO-MAKER DETAILS', 'TERMS &amp; CONDITIONS'])
+    assert.ok(print.includes(bar), bar);
+  assert.match(print, /window\.print\(\)/);
+});

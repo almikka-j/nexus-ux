@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 
-import { useRef, useMemo, useEffect } from 'react';
+import { useRef, useMemo, useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 
 import Box from '@mui/material/Box';
@@ -30,10 +30,16 @@ import {
   FieldColumnTable,
   adminTypographySx,
   AdminAddEntryButton,
+  TONE_COLORS,
+  outlinedNavyButtonSx,
   AdminNumberedSectionHeader,
 } from 'src/components/admin-ui';
 
+import { paths } from 'src/routes/paths';
+
 import { ResultPageHeader } from '../result-page-header';
+import { OfficerNotesDialog } from '../officer-notes-history';
+import { buildActivityLog } from './application-activity';
 import { LOAN_FACILITY_OPTIONS } from '../call-report/call-report-types';
 import { useApplicationProfileStatus } from './use-application-profile-status';
 import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
@@ -136,6 +142,7 @@ export function ApplicationProfileView() {
   const { signUpData, application } = useRegistration();
   const { review, hydrated, setApplicationProfile, setBorrowerProfile } = useAdmin();
   const status = useApplicationProfileStatus();
+  const [notesOpen, setNotesOpen] = useState(false);
 
   // Sample data matching the sample application — filled once when the
   // profile is first opened empty, and by Fill with Sample Data.
@@ -314,6 +321,47 @@ export function ApplicationProfileView() {
 
   const comakers = review.callReport.comakerChanges.filter((comaker) => comaker.completeName.trim());
   const facility = LOAN_FACILITY_OPTIONS.find((option) => option.value === review.callReport.proposedFacilityProduct)?.label ?? '';
+  const id = encodeURIComponent(signUpData.email);
+  const open = (url: string) => window.open(url, '_blank', 'noopener,noreferrer');
+
+  // Every report of this application; available once its step has started.
+  const reports = [
+    { label: 'Full Application', url: paths.admin.fullApplication(id), ready: true },
+    { label: 'Initial Credit Checking Result', url: paths.admin.creditCheckingResult(id), ready: !!review.stepTimestamps.creditChecking },
+    { label: 'Call Report', url: paths.admin.callReportResult(id), ready: !!review.stepTimestamps.callReport },
+    { label: 'Credit Investigation Report', url: paths.admin.creditInvestigationResult(id), ready: !!review.stepTimestamps.creditInvestigation },
+    { label: 'Financial Evaluation', url: paths.admin.financialEvaluationResult(id), ready: !!review.stepTimestamps.financialEvaluation },
+    { label: 'Credit Scoring', url: paths.admin.creditScoringResult(id), ready: !!review.creditScoring.submittedAt },
+    { label: 'Credit Approval', url: paths.admin.creditApprovalResult(id), ready: !!review.creditApproval.submittedAt },
+  ];
+
+  const activity = buildActivityLog({
+    submittedAt: application.submittedAt ?? null,
+    stepLabels: STEP_LABELS,
+    stepStarted: review.stepTimestamps,
+    stepCompleted: review.stepCompletedAt,
+    callReport: {
+      submittedAt: review.callReport.callReportSubmittedAt,
+      approvedAt: review.callReport.callReportApprovedAt,
+      approvedBy: review.callReport.callReportApprovedBy,
+    },
+    creditScoring: {
+      submittedAt: review.creditScoring.submittedAt,
+      decidedAt: review.creditScoring.decidedAt,
+      decidedBy: review.creditScoring.decidedBy,
+      status: review.creditScoring.approvalStatus,
+    },
+    creditApproval: {
+      submittedAt: review.creditApproval.submittedAt,
+      decidedAt: review.creditApproval.decidedAt,
+      decidedBy: review.creditApproval.decidedBy,
+      decision: review.creditApproval.decision,
+    },
+    decisions: review.decisionHistory,
+  });
+  const stamp = (iso: string) =>
+    `${new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · ${new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
+
   const scroll = (tab: ProfileTab) => document.getElementById(sectionId(tab))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   return (
@@ -332,10 +380,30 @@ export function ApplicationProfileView() {
               {signUpData.email}
               {signUpData.mobile ? ` · +63 ${signUpData.mobile}` : ''}
             </Typography>
+            <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mt: 0.75 }}>
+              <StatusBadge tone="info" label={`Currently at ${STEP_LABELS[currentStep] ?? 'Initial Credit Checking'}`} />
+              <StatusBadge tone="neutral" label={status.context.isBusinessLoan ? 'Business Loan' : 'Personal Loan'} />
+            </Stack>
           </Box>
-          <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
-            <StatusBadge tone="info" label={`Currently at ${STEP_LABELS[currentStep] ?? 'Initial Credit Checking'}`} />
-            <StatusBadge tone="neutral" label={status.context.isBusinessLoan ? 'Business Loan' : 'Personal Loan'} />
+          <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap alignItems="center">
+            <Button
+              size="small"
+              variant="outlined"
+              onClick={() => setNotesOpen(true)}
+              startIcon={<Iconify icon="solar:notes-bold-duotone" width={16} />}
+              sx={outlinedNavyButtonSx}
+            >
+              Officer Notes
+            </Button>
+            <Button
+              size="small"
+              variant="contained"
+              onClick={() => open(paths.admin.applicationProfilePrint(id))}
+              startIcon={<Iconify icon="solar:download-minimalistic-bold" width={16} />}
+              sx={{ bgcolor: '#1C2A6E', '&:hover': { bgcolor: '#14205A' } }}
+            >
+              Download
+            </Button>
           </Stack>
         </Stack>
 
@@ -536,6 +604,47 @@ export function ApplicationProfileView() {
           </Section>
         )}
 
+        <Section id="profile-reports" title="Reports" badge={<StatusBadge tone="neutral" label={`${reports.filter((report) => report.ready).length} available`} />}>
+          <FieldColumnTable
+            columns={['Report', 'Status', '']}
+            template="minmax(0, 2fr) minmax(0, 1fr) 96px"
+            hideHeader
+            rows={reports.map((report) => [
+              report.label,
+              report.ready ? <StatusBadge key="status" tone="success" label="Available" /> : <StatusBadge key="status" tone="neutral" label="Not yet" />,
+              <Button
+                key="view"
+                size="small"
+                disabled={!report.ready}
+                onClick={() => open(report.url)}
+                sx={{ ...outlinedNavyButtonSx, minWidth: 0 }}
+                variant="outlined"
+              >
+                View
+              </Button>,
+            ])}
+          />
+        </Section>
+
+        <Section id="profile-activity" title="Activity Log" badge={<StatusBadge tone="neutral" label={`${activity.length} events`} />}>
+          {activity.length ? (
+            <Stack sx={{ px: 0.5 }}>
+              {activity.map((entry, index) => (
+                <Stack key={`${entry.at}-${index}`} direction="row" spacing={1.5} sx={{ py: 1, borderBottom: '1px solid #EEF0F5' }}>
+                  <Box sx={{ width: 8, height: 8, mt: 0.75, borderRadius: '50%', flexShrink: 0, bgcolor: TONE_COLORS[entry.tone].text }} />
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#14172A' }}>{entry.title}</Typography>
+                    {entry.detail && <Typography sx={{ fontSize: 12.5, color: '#5A6273' }}>{entry.detail}</Typography>}
+                  </Box>
+                  <Typography sx={{ fontSize: 12, color: '#8891A6', whiteSpace: 'nowrap' }}>{stamp(entry.at)}</Typography>
+                </Stack>
+              ))}
+            </Stack>
+          ) : (
+            <Typography sx={{ fontSize: 13, color: '#98A1B3', px: 0.5 }}>No activity yet.</Typography>
+          )}
+        </Section>
+
         <Section id={sectionId('documents')} title="Documents" badge={<StatusBadge tone="neutral" label={`${documents.length} files`} />}>
           {documents.length ? (
             <Stack spacing={0.75} sx={{ px: 0.5 }}>
@@ -555,6 +664,8 @@ export function ApplicationProfileView() {
           <Typography sx={{ fontSize: 13, color: '#98A1B3', px: 0.5 }}>No promissory notes yet.</Typography>
         </Section>
       </Stack>
+
+      <OfficerNotesDialog open={notesOpen} onClose={() => setNotesOpen(false)} notes={review.creditChecking.notes} />
     </Container>
   );
 }

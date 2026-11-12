@@ -95,6 +95,31 @@ application's yes/no).
    input card was renamed **Scoring Inputs** to avoid two "Application
    Profile"s.
 
+## Officer Notes, Reports, Activity Log, Download
+
+- **Officer Notes** (button by the name) opens the officer-notes history.
+- **Reports** — every report of the application with **View** (new tab):
+  Full Application, Initial Credit Checking Result, Call Report, Credit
+  Investigation, Financial Evaluation (available once the step has started),
+  Credit Scoring and Credit Approval (once submitted); "Not yet" otherwise.
+  Appraisal reports (per bundle) are not listed yet.
+- **Activity Log** — newest first, built by `buildActivityLog`
+  (`application-activity.ts`) from what the review already records:
+  application submitted, each step started / completed, Call Report
+  submitted / approved (by), Credit Scoring and Credit Approval submitted /
+  decided (by), Sales Reject / Reconsideration (by, remarks).
+- **Download** opens `/admin/applications/[id]/application-profile/print`
+  (`ApplicationProfilePrintView`) in a new tab — the **Consumer Application
+  Profile** laid out like the LMS PDF (letterhead, navy section bars: Client
+  Details, Loan Details, Spouse Information, Client Presented ID, Work /
+  Business Information, References, Existing Loans, Bank Deposits, Credit
+  Card, Co-Maker Details; name + date applied; the e-record disclaimer; page
+  2 Terms & Conditions + Authorization and Undertaking + the acceptance
+  line). It opens the browser print dialog → **Save as PDF**; print CSS
+  hides the admin chrome. Fields the system doesn't capture (place of
+  birth, citizenship, mother's maiden name, address types / insured) print
+  blank. The PDF's full Privacy Policy text is not reproduced yet.
+
 ## Sample data
 
 Opening the page with an empty profile fills sample data once
