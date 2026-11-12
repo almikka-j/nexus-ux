@@ -174,22 +174,28 @@ Borrower Profile section (company website, SEC/DTI, …). The PDF prints the
 new fields. The identity block's leading visual is the Application
 Details card's clipboard icon tile (not an avatar).
 
-## Editing — one section at a time (2026-11-13)
+## Editing — one group at a time, in place (2026-11-13)
 
 Sections are **read-only** report tables (`AdminCellValue`, `AdminCellAuto`
-cells). Each editable section has an **Edit** button in its header that
-opens **the whole section** in `AdminEditDialog` ("Edit Personal Info" …
-"Save Personal Info"): label-above fields, two columns. Fields register
-themselves per section while the tables render (`fieldsFor(section)`), so
-the table and its dialog can't drift. Saving writes each changed field
-where it belongs and audits it (`saveFields`): application fields on
-`applicationProfile`, the borrower's details on `borrowerProfile`, and
-corrections to application values in `borrowerProfile.overrides`. Lists
-(Offered Collateral, Trade References, Loans, Credit Cards, Deposits) open
-their rows as entry cards with Add / Remove; saving records one audit entry
-("Loans — 1 entry → 2 entries"). Loan details from the application / Call
-Report, Email and Gross Monthly Income are not editable here. (Replaces
-the earlier inline cell editing and pencil corrections.)
+cells). Each **group** has its own **Edit** — inside Personal Info that is
+Personal Information, Contact Details, Residential Address, Permanent
+Address, Presented IDs and the spouse groups (`groupHeading(group, title)`);
+single-group sections (Application Info, Work Info, Business,
+Representative, the business Borrower Profile) keep the Edit in the section
+header. Edit turns **only that group** into a form **in place** — no modal —
+inside `AdminInlineEdit` (G38): label-above fields in two columns, then
+Cancel / "Save Contact Details". One group is open at a time (`editing`);
+its Edit button hides while open. Fields register themselves per group
+while the tables render (`fieldsFor(group)`), so the table and its form
+can't drift. Saving writes each changed field where it belongs and audits
+it (`saveFields`): application fields on `applicationProfile`, the
+borrower's details on `borrowerProfile`, and corrections to application
+values in `borrowerProfile.overrides`. Lists (Offered Collateral, Trade
+References, Loans, Credit Cards, Deposits) edit their rows in place as
+entry cards with Add / Remove; saving records one audit entry ("Loans — 1
+entry → 2 entries"). Loan details from the application / Call Report,
+Email and Gross Monthly Income are not editable here. (Replaces the
+per-section `AdminEditDialog` and, before it, inline cell editing.)
 
 ## Values from earlier steps, corrections and the audit trail
 

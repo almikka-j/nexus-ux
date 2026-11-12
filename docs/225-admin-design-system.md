@@ -450,6 +450,7 @@ MUI default breakpoints, **not overridden**: `xs 0` / `sm 600` / `md 900`
 - **Screens:** `RequirementDocRow` "Add/Edit remarks",
   `AdditionalFinancialFilesCard` "Add/Edit remarks".
 - **Status:** extracted on 2026-11-13 as **`AdminEditDialog({ open, title, saveLabel, onClose, onSave, children, maxWidth? })`** *(G37, `admin-edit-dialog.tsx`)* — `md` for a section with many fields; first used by the Application Profile's section Edit buttons.
+- **In-place variant:** **`AdminInlineEdit({ saveLabel, onCancel, onSave, children })`** *(G38, same file)* — the same fields and actions without the modal: a `#C7CEEA`-bordered `#FAFBFD` box under the group heading, text **Cancel** + contained-navy **Save {group}**. Use when only one small group is edited and the reader should keep the surrounding report in view (Application Profile groups — Contact Details, Residential Address …).
 
 ### Form fields (pattern, not a component)
 
@@ -1157,6 +1158,7 @@ any of these change:
 
 ## 16. Change History
 
+- **2026-11-13** — added `AdminInlineEdit` (G38): the Application Profile now edits per group in place (Contact Details, Residential Address …) instead of a section dialog.
 - **2026-11-13** — extracted the Small edit dialog as `AdminEditDialog` (G37) and added `AdminCellValue`; the Application Profile moved from inline cell editing to read-only sections with an Edit button that opens the whole section in the dialog.
 
 - **2026-11-13** — every report header (`ResultPageHeader`, the navy

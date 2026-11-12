@@ -117,11 +117,11 @@ test('a personal borrower gets the staging Personal Info sections; business keep
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   // One Personal Info section; the staging groups are sub-headings inside it.
   assert.ok(view.includes('title="Personal Info"'));
-  for (const group of ['Contact Details', 'Residential Address', 'Permanent Address', 'Presented IDs', 'Spouse&apos;s Information'])
-    assert.ok(view.includes(`<SubHeading>${group}</SubHeading>`), group);
+  for (const [group, title] of [['contact', 'Contact Details'], ['residential', 'Residential Address'], ['permanent', 'Permanent Address'], ['ids', 'Presented IDs'], ['spouse', "Spouse's Information"]])
+    assert.ok(view.includes(`groupHeading('${group}', ${title.includes("'") ? `"${title}"` : `'${title}'`})`), group);
   for (const field of ["'birthplace', 'Birthplace'", "'citizenship', 'Citizenship'", "'mothersMaidenName', \"Mother's Maiden Name\"", "'landlineNo', 'Tel. Number'", "'residentialAddressType', 'Address Type'", "'permanentAddress', 'Permanent Address'", "'secondaryIdExpiry'"])
     assert.ok(view.includes(field), field);
-  assert.match(view, /isBusiness \? \(\s*<Section id=\{sectionId\('borrower'\)\} title="Borrower Profile"/);
+  assert.match(view, /isBusiness \? \(\s*<Section\s+id=\{sectionId\('borrower'\)\}\s+title="Borrower Profile"/);
   assert.match(view, /title="Work Info"/);
 });
 
@@ -232,14 +232,17 @@ test('the sample profile includes a corrected residential address with its audit
   assert.match(view, /overrides: corrections\.overrides,/);
 });
 
-test('editing is per section: read-only tables, an Edit button, and one dialog for the whole section', () => {
+test('editing is per group, in place: an Edit per group, one group open at a time, no dialog', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
-  assert.doesNotMatch(view, /AdminCellInput|AdminCellSelect/);
-  assert.match(view, /onEdit=\{\(\) => startEdit\('borrower', 'Personal Info'\)\}/);
-  assert.match(view, /onEdit=\{\(\) => startEdit\('application-info', 'Application Info'\)\}/);
-  assert.match(view, /onEdit=\{\(\) => startListEdit\('loans', 'Loans'\)\}/);
-  assert.match(view, /<AdminEditDialog[\s\S]*saveLabel=\{`Save \$\{editing\?\.title/);
-  const dialog = read('src/components/admin-ui/admin-edit-dialog.tsx');
-  assert.match(dialog, /fullWidth maxWidth=\{maxWidth\}/);
-  assert.match(dialog, /sx=\{confirmDialogActionToneSx\.default\}/);
+  assert.doesNotMatch(view, /AdminCellInput|AdminCellSelect|AdminEditDialog/);
+  // Personal Info: each group (Contact Details, Residential Address, …) has its own Edit.
+  assert.match(view, /groupHeading\('contact', 'Contact Details'\)[\s\S]*editable\(\s*'contact'/);
+  assert.match(view, /groupHeading\('residential', 'Residential Address'\)/);
+  assert.match(view, /groupHeading\('permanent', 'Permanent Address'\)/);
+  assert.match(view, /onEdit=\{editing === 'application-info' \? undefined : \(\) => startEdit\('application-info'\)\}/);
+  assert.match(view, /onEdit=\{editing === 'list:loans' \? undefined : \(\) => startListEdit\('loans'\)\}/);
+  assert.match(view, /useState<string \| null>\(null\)/);
+  assert.match(view, /<AdminInlineEdit/);
+  const inline = read('src/components/admin-ui/admin-edit-dialog.tsx');
+  assert.match(inline, /export function AdminInlineEdit/);
 });

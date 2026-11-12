@@ -2,6 +2,8 @@
 
 import type { ReactNode } from 'react';
 
+import Box from '@mui/material/Box';
+import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
@@ -50,5 +52,38 @@ export function AdminEditDialog({
         </Button>
       </DialogActions>
     </Dialog>
+  );
+}
+
+// ----------------------------------------------------------------------
+// The same edit, in place (G38): a group's read-only table turns into this
+// bordered form — the fields, then a text Cancel and a contained-navy Save
+// that echoes the group ("Save Contact Details"). For editing one part of a
+// long record without a modal (Application Profile groups).
+// ----------------------------------------------------------------------
+
+export function AdminInlineEdit({
+  saveLabel,
+  onCancel,
+  onSave,
+  children,
+}: {
+  saveLabel: string;
+  onCancel: () => void;
+  onSave: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Box sx={{ p: 2, borderRadius: '12px', border: '1px solid #C7CEEA', bgcolor: '#FAFBFD' }}>
+      {children}
+      <Stack direction="row" spacing={1} justifyContent="flex-end" sx={{ mt: 2 }}>
+        <Button color="inherit" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button variant="contained" onClick={onSave} sx={confirmDialogActionToneSx.default}>
+          {saveLabel}
+        </Button>
+      </Stack>
+    </Box>
   );
 }

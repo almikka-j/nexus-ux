@@ -32,7 +32,7 @@ import {
   FieldTableRow,
   AdminCellAuto,
   AdminCellValue,
-  AdminEditDialog,
+  AdminInlineEdit,
   AdminEntryCard,
   adminFieldSx,
   AdminLabeledField,
@@ -149,6 +149,20 @@ const STEP_LABELS: Record<string, string> = {
   creditApproval: 'Credit Approval',
 };
 
+// "Edit" — opens one group (or section) for editing in place.
+function EditButton({ onClick }: { onClick: () => void }) {
+  return (
+    <Button
+      size="small"
+      onClick={onClick}
+      startIcon={<Iconify icon="solar:pen-bold" width={14} />}
+      sx={{ minWidth: 0, px: 1, py: 0.25, fontSize: 12.5, fontWeight: 700, color: '#1C2A6E', textTransform: 'none' }}
+    >
+      Edit
+    </Button>
+  );
+}
+
 // A group heading inside a section (e.g. Contact Details inside Personal Info).
 function SubHeading({ children }: { children: ReactNode }) {
   return (
@@ -179,16 +193,7 @@ function Section({
         action={
           <Stack direction="row" spacing={1} alignItems="center">
             {badge}
-            {onEdit && (
-              <Button
-                size="small"
-                onClick={onEdit}
-                startIcon={<Iconify icon="solar:pen-bold" width={14} />}
-                sx={{ minWidth: 0, px: 1, py: 0.25, fontSize: 12.5, fontWeight: 700, color: '#1C2A6E', textTransform: 'none' }}
-              >
-                Edit
-              </Button>
-            )}
+            {onEdit && <EditButton onClick={onEdit} />}
           </Stack>
         }
       />
@@ -220,10 +225,9 @@ export function ApplicationProfileView() {
   const [reportsOpen, setReportsOpen] = useState(false);
   const [activityOpen, setActivityOpen] = useState(false);
   const [showAllActivity, setShowAllActivity] = useState(false);
-  // Section editing: one dialog for a section's fields, one for a list's rows.
-  const [editing, setEditing] = useState<{ section: string; title: string } | null>(null);
+  // Editing is per group, in place: one group's table turns into its form.
+  const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState<Record<string, string>>({});
-  const [listEditing, setListEditing] = useState<{ key: ListKey; title: string } | null>(null);
   const [listDraft, setListDraft] = useState<Record<string, string>[]>([]);
   // Layout 1 ('buttons', default): Reports + Activity Log as buttons that
   // open dialogs, on a narrower centred page. Layout 2 ('side'): a right column.
@@ -429,7 +433,15 @@ export function ApplicationProfileView() {
       },
     };
   };
-  const fBorrower = fieldsFor('borrower');
+  const fBorrowerBiz = fieldsFor('borrower');
+  const fPersonal = fieldsFor('personal');
+  const fContact = fieldsFor('contact');
+  const fResidential = fieldsFor('residential');
+  const fPermanent = fieldsFor('permanent');
+  const fIds = fieldsFor('ids');
+  const fSpouse = fieldsFor('spouse');
+  const fSpouseContact = fieldsFor('spouse-contact');
+  const fSpouseAddress = fieldsFor('spouse-addresses');
   const fInfo = fieldsFor('application-info');
   const fBusiness = fieldsFor('business');
   const fRep = fieldsFor('representative');
@@ -460,17 +472,15 @@ export function ApplicationProfileView() {
     if (appAudit.length) setApplicationProfile((current) => ({ ...current, ...appPatch, audit: [...current.audit, ...appAudit] }));
     if (borrowerAudit.length) setBorrowerProfile({ ...borrowerPatch, overrides, audit: [...borrower.audit, ...borrowerAudit] });
   };
-  const startEdit = (section: string, title: string) => {
-    setDraft(Object.fromEntries((registry[section] ?? []).map((def) => [def.id, def.value])));
-    setEditing({ section, title });
+  const startEdit = (group: string) => {
+    setDraft(Object.fromEntries((registry[group] ?? []).map((def) => [def.id, def.value])));
+    setEditing(group);
   };
-  const startListEdit = (key: ListKey, title: string) => {
+  const startListEdit = (key: ListKey) => {
     setListDraft((profile[key] as unknown as Record<string, string>[]).map((entry) => ({ ...entry })));
-    setListEditing({ key, title });
+    setEditing(`list:${key}`);
   };
-  const saveList = () => {
-    if (!listEditing) return;
-    const { key, title } = listEditing;
+  const saveList = (key: ListKey, title: string) => {
     const before = profile[key] as unknown as Record<string, string>[];
     const count = (n: number) => `${n} ${n === 1 ? 'entry' : 'entries'}`;
     if (JSON.stringify(before) !== JSON.stringify(listDraft)) {
@@ -480,9 +490,8 @@ export function ApplicationProfileView() {
         audit: [...current.audit, auditEntry(key, title, count(before.length), count(listDraft.length))],
       }));
     }
-    setListEditing(null);
+    setEditing(null);
   };
-  const editDefs = editing ? registry[editing.section] ?? [] : [];
   const fieldInput = (def: FieldDef) => (
     <TextField
       fullWidth
@@ -507,6 +516,83 @@ export function ApplicationProfileView() {
       ]}
     </TextField>
   );
+
+  // A group shows its read-only table, or — while it's being edited — its
+  // fields in place with Cancel / Save. `read` is built first, which
+  // registers the group's fields.
+  const editable = (group: string, title: string, read: ReactNode) =>
+    editing === group ? (
+      <AdminInlineEdit
+        saveLabel={`Save ${title}`}
+        onCancel={() => setEditing(null)}
+        onSave={() => {
+          saveFields(registry[group] ?? [], draft);
+          setEditing(null);
+        }}
+      >
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 2 }}>
+          {(registry[group] ?? []).map((def) => (
+            <AdminLabeledField key={def.id} label={label(def.label, def.required ? String(def.id) : undefined)}>
+              {fieldInput(def)}
+            </AdminLabeledField>
+          ))}
+        </Box>
+      </AdminInlineEdit>
+    ) : (
+      read
+    );
+  // A group heading inside a section, with its own Edit.
+  const groupHeading = (group: string, title: string) => (
+    <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
+      <SubHeading>{title}</SubHeading>
+      {editing !== group && <EditButton onClick={() => startEdit(group)} />}
+    </Stack>
+  );
+  // A list: its read-only table, or its rows in place with Add / Remove.
+  const editableList = (key: ListKey, title: string) =>
+    editing === `list:${key}` ? (
+      <AdminInlineEdit saveLabel={`Save ${title}`} onCancel={() => setEditing(null)} onSave={() => saveList(key, title)}>
+        <Stack spacing={1.5}>
+          {listDraft.map((entry, index) => (
+            <AdminEntryCard
+              key={entry.id}
+              label={`${LISTS[key].entry} ${index + 1}`}
+              onRemove={() => setListDraft((current) => current.filter((item) => item.id !== entry.id))}
+            >
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 2 }}>
+                {LISTS[key].fields.map((field) => (
+                  <AdminLabeledField key={field.key} label={field.label}>
+                    <TextField
+                      fullWidth
+                      size="small"
+                      value={entry[field.key] ?? ''}
+                      onChange={(event) =>
+                        setListDraft((current) =>
+                          current.map((item) => (item.id === entry.id ? { ...item, [field.key]: event.target.value } : item))
+                        )
+                      }
+                      InputProps={field.money ? { startAdornment: <InputAdornment position="start">₱</InputAdornment> } : undefined}
+                      sx={adminFieldSx}
+                    />
+                  </AdminLabeledField>
+                ))}
+              </Box>
+            </AdminEntryCard>
+          ))}
+          <AdminAddEntryButton
+            label={`Add ${LISTS[key].entry}`}
+            onClick={() =>
+              setListDraft((current) => [
+                ...current,
+                { id: crypto.randomUUID(), ...Object.fromEntries(LISTS[key].fields.map((field) => [field.key, ''])) },
+              ])
+            }
+          />
+        </Stack>
+      </AdminInlineEdit>
+    ) : (
+      listTable(key)
+    );
 
   // A list as a read-only report column table; its section's Edit opens the rows.
   const listTable = (key: ListKey) => {
@@ -846,132 +932,162 @@ export function ApplicationProfileView() {
         </Box>
 
         {isBusiness ? (
-          <Section id={sectionId('borrower')} title="Borrower Profile" onEdit={() => startEdit('borrower', 'Borrower Profile')} badge={<StatusBadge tone="neutral" label="Optional" />}>
-            <FieldTable>
-              <FieldTableRow pairs={[fBorrower.borrowerCell('cisNo', 'CIS No.'), fBorrower.borrowerCell('companyWebsite', 'Company Website')]} />
-              <FieldTableRow
-                pairs={[
-                  fBorrower.auto('business-type', 'Business Type', fin?.businessType ?? '', 'application'),
-                  fBorrower.borrowerCell('sssUmidNo', 'Business SSS / UMID No.'),
-                ]}
-              />
-              <FieldTableRow
-                pairs={[
-                  fBorrower.auto('business-tin', 'Business TIN', personal?.tinNumber ?? '', 'application'),
-                  fBorrower.auto('discovery', 'Discovery', personal?.referralSource ?? '', 'application'),
-                ]}
-              />
-              <FieldTableRow pairs={[fBorrower.borrowerCell('secDtiRegNo', 'SEC / DTI Registration No.'), fBorrower.borrowerCell('secDateRegistered', 'SEC Date Registered', 'date')]} />
-              <FieldTableRow pairs={[fBorrower.borrowerCell('secDateExpiration', 'SEC Date Expiration', 'date')]} />
-            </FieldTable>
+          <Section
+            id={sectionId('borrower')}
+            title="Borrower Profile"
+            badge={<StatusBadge tone="neutral" label="Optional" />}
+            onEdit={editing === 'borrower' ? undefined : () => startEdit('borrower')}
+          >
+            {editable(
+              'borrower',
+              'Borrower Profile',
+              <FieldTable>
+                <FieldTableRow pairs={[fBorrowerBiz.borrowerCell('cisNo', 'CIS No.'), fBorrowerBiz.borrowerCell('companyWebsite', 'Company Website')]} />
+                <FieldTableRow pairs={[fBorrowerBiz.auto('business-type', 'Business Type', fin?.businessType ?? '', 'application'), fBorrowerBiz.borrowerCell('sssUmidNo', 'Business SSS / UMID No.')]} />
+                <FieldTableRow pairs={[fBorrowerBiz.auto('business-tin', 'Business TIN', personal?.tinNumber ?? '', 'application'), fBorrowerBiz.auto('discovery', 'Discovery', personal?.referralSource ?? '', 'application')]} />
+                <FieldTableRow pairs={[fBorrowerBiz.borrowerCell('secDtiRegNo', 'SEC / DTI Registration No.'), fBorrowerBiz.borrowerCell('secDateRegistered', 'SEC Date Registered', 'date')]} />
+                <FieldTableRow pairs={[fBorrowerBiz.borrowerCell('secDateExpiration', 'SEC Date Expiration', 'date')]} />
+              </FieldTable>
+            )}
           </Section>
         ) : (
-          <>
-            {/* The borrower's own details (Borrower Profile) — kept with the person
-                across applications; corrections update the borrower, not the
-                submitted application. */}
-            <Section id={sectionId('borrower')} title="Personal Info" onEdit={() => startEdit('borrower', 'Personal Info')} badge={<StatusBadge tone="neutral" label="Borrower" />}>
+          // The borrower's own details (Borrower Profile) — kept with the person
+          // across applications; each group has its own Edit, in place.
+          <Section id={sectionId('borrower')} title="Personal Info" badge={<StatusBadge tone="neutral" label="Borrower" />}>
+            {groupHeading('personal', 'Personal Information')}
+            {editable(
+              'personal',
+              'Personal Information',
               <FieldTable>
-                <FieldTableRow pairs={[['Name', <AdminCellAuto key="value" ariaLabel="Name" value={fullName} source="application" sourceUrl={paths.admin.fullApplication(id)} />], fBorrower.borrowerCell('cisNo', 'CIS No.')]} />
-                <FieldTableRow pairs={[fBorrower.auto('birthday', 'Birthday', personal?.birthday ?? '', 'application'), fBorrower.borrowerCell('birthplace', 'Birthplace')]} />
-                <FieldTableRow pairs={[fBorrower.auto('civil-status', 'Civil Status', personal?.civilStatus ?? '', 'application'), fBorrower.borrowerCell('citizenship', 'Citizenship')]} />
-                <FieldTableRow pairs={[fBorrower.auto('gender', 'Gender', personal?.gender ?? '', 'application'), fBorrower.borrowerCell('mothersMaidenName', "Mother's Maiden Name")]} />
-                <FieldTableRow pairs={[fBorrower.auto('tin', 'TIN', personal?.tinNumber ?? '', 'application')]} />
+                <FieldTableRow pairs={[['Name', <AdminCellAuto key="value" ariaLabel="Name" value={fullName} source="application" sourceUrl={paths.admin.fullApplication(id)} />], fPersonal.borrowerCell('cisNo', 'CIS No.')]} />
+                <FieldTableRow pairs={[fPersonal.auto('birthday', 'Birthday', personal?.birthday ?? '', 'application'), fPersonal.borrowerCell('birthplace', 'Birthplace')]} />
+                <FieldTableRow pairs={[fPersonal.auto('civil-status', 'Civil Status', personal?.civilStatus ?? '', 'application'), fPersonal.borrowerCell('citizenship', 'Citizenship')]} />
+                <FieldTableRow pairs={[fPersonal.auto('gender', 'Gender', personal?.gender ?? '', 'application'), fPersonal.borrowerCell('mothersMaidenName', "Mother's Maiden Name")]} />
+                <FieldTableRow pairs={[fPersonal.auto('tin', 'TIN', personal?.tinNumber ?? '', 'application')]} />
               </FieldTable>
+            )}
 
-
-              <Box id={sectionId('contact')} sx={{ scrollMarginTop: 96 }} />
-              <SubHeading>Contact Details</SubHeading>
+            <Box id={sectionId('contact')} sx={{ scrollMarginTop: 96 }} />
+            {groupHeading('contact', 'Contact Details')}
+            {editable(
+              'contact',
+              'Contact Details',
               <FieldTable>
-                <FieldTableRow pairs={[fBorrower.auto('mobile-no', 'Mobile Number', signUpData.mobile ? `+63 ${signUpData.mobile}` : '', 'application'), fBorrower.borrowerCell('landlineNo', 'Tel. Number')]} />
-                <FieldTableRow pairs={[fBorrower.auto('email-address', 'Email Address', signUpData.email, 'application', false), fBorrower.auto('discovery', 'Discovery', personal?.referralSource ?? '', 'application')]} />
+                <FieldTableRow pairs={[fContact.auto('mobile-no', 'Mobile Number', signUpData.mobile ? `+63 ${signUpData.mobile}` : '', 'application'), fContact.borrowerCell('landlineNo', 'Tel. Number')]} />
+                <FieldTableRow pairs={[fContact.auto('email-address', 'Email Address', signUpData.email, 'application', false), fContact.auto('discovery', 'Discovery', personal?.referralSource ?? '', 'application')]} />
               </FieldTable>
+            )}
 
-              <Box id={sectionId('addresses')} sx={{ scrollMarginTop: 96 }} />
-              <SubHeading>Residential Address</SubHeading>
+            <Box id={sectionId('addresses')} sx={{ scrollMarginTop: 96 }} />
+            {groupHeading('residential', 'Residential Address')}
+            {editable(
+              'residential',
+              'Residential Address',
               <FieldTable>
-                <FieldTableRow pairs={[fBorrower.auto('residential-address', 'Residential Address', residentialAddress, 'application')]} />
-                <FieldTableRow pairs={[fBorrower.borrowerSelect('residentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fBorrower.borrowerSelect('residentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
+                <FieldTableRow pairs={[fResidential.auto('residential-address', 'Residential Address', residentialAddress, 'application')]} />
+                <FieldTableRow pairs={[fResidential.borrowerSelect('residentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fResidential.borrowerSelect('residentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
               </FieldTable>
-              <SubHeading>Permanent Address</SubHeading>
+            )}
+            {groupHeading('permanent', 'Permanent Address')}
+            {editable(
+              'permanent',
+              'Permanent Address',
               <FieldTable>
-                <FieldTableRow pairs={[fBorrower.borrowerCell('permanentAddress', 'Permanent Address')]} />
-                <FieldTableRow pairs={[fBorrower.borrowerSelect('permanentAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fBorrower.borrowerSelect('permanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
+                <FieldTableRow pairs={[fPermanent.borrowerCell('permanentAddress', 'Permanent Address')]} />
+                <FieldTableRow pairs={[fPermanent.borrowerSelect('permanentAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fPermanent.borrowerSelect('permanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
               </FieldTable>
-              <Typography sx={{ fontSize: 11.5, color: '#98A1B3', px: 0.5 }}>Address Type: sample list until the official one is set.</Typography>
+            )}
+            <Typography sx={{ fontSize: 11.5, color: '#98A1B3', px: 0.5 }}>Address Type: sample list until the official one is set.</Typography>
 
-              <Box id={sectionId('ids')} sx={{ scrollMarginTop: 96 }} />
-              <SubHeading>Presented IDs</SubHeading>
+            <Box id={sectionId('ids')} sx={{ scrollMarginTop: 96 }} />
+            {groupHeading('ids', 'Presented IDs')}
+            {editable(
+              'ids',
+              'Presented IDs',
               <FieldColumnTable
                 columns={['Category', 'ID Type', 'ID No.', 'Expiry']}
                 rows={[
                   [
                     'Primary',
-                    fBorrower.auto('primary-id', 'Primary ID Type', personal?.idType ?? '', 'application')[1],
-                    fBorrower.auto('primary-id-no', 'Primary ID No.', personal?.idNumber ?? '', 'application')[1],
-                    fBorrower.borrowerCell('primaryIdExpiry', 'Primary ID Expiry', 'date')[1],
+                    fIds.auto('primary-id', 'Primary ID Type', personal?.idType ?? '', 'application')[1],
+                    fIds.auto('primary-id-no', 'Primary ID No.', personal?.idNumber ?? '', 'application')[1],
+                    fIds.borrowerCell('primaryIdExpiry', 'Primary ID Expiry', 'date')[1],
                   ],
                   [
                     'Secondary',
-                    fBorrower.borrowerCell('secondaryIdType', 'Secondary ID Type')[1],
-                    fBorrower.borrowerCell('secondaryIdNo', 'Secondary ID No.')[1],
-                    fBorrower.borrowerCell('secondaryIdExpiry', 'Secondary ID Expiry', 'date')[1],
+                    fIds.borrowerCell('secondaryIdType', 'Secondary ID Type')[1],
+                    fIds.borrowerCell('secondaryIdNo', 'Secondary ID No.')[1],
+                    fIds.borrowerCell('secondaryIdExpiry', 'Secondary ID Expiry', 'date')[1],
                   ],
                 ]}
               />
+            )}
 
-              <Box id={sectionId('spouse')} sx={{ scrollMarginTop: 96 }} />
-              <SubHeading>Spouse&apos;s Information</SubHeading>
-              {hasSpouse ? (
-                <>
+            <Box id={sectionId('spouse')} sx={{ scrollMarginTop: 96 }} />
+            {hasSpouse ? (
+              <>
+                {groupHeading('spouse', "Spouse's Information")}
+                {editable(
+                  'spouse',
+                  "Spouse's Information",
                   <FieldTable>
-                    <FieldTableRow pairs={[fBorrower.auto('spouse', "Spouse's Name", spouseName, 'application'), fBorrower.auto('spouse-birthday', 'Birth Date', personal?.spouseBirthday ?? '', 'application')]} />
-                    <FieldTableRow pairs={[fBorrower.borrowerCell('spouseBirthplace', 'Birthplace'), fBorrower.borrowerCell('spouseCitizenship', 'Citizenship')]} />
-                    <FieldTableRow pairs={[fBorrower.borrowerCell('spouseMothersMaidenName', "Mother's Maiden Name")]} />
+                    <FieldTableRow pairs={[fSpouse.auto('spouse', "Spouse's Name", spouseName, 'application'), fSpouse.auto('spouse-birthday', 'Birth Date', personal?.spouseBirthday ?? '', 'application')]} />
+                    <FieldTableRow pairs={[fSpouse.borrowerCell('spouseBirthplace', 'Birthplace'), fSpouse.borrowerCell('spouseCitizenship', 'Citizenship')]} />
+                    <FieldTableRow pairs={[fSpouse.borrowerCell('spouseMothersMaidenName', "Mother's Maiden Name")]} />
                   </FieldTable>
-                  <SubHeading>Spouse — Contact Details</SubHeading>
+                )}
+                {groupHeading('spouse-contact', 'Spouse — Contact Details')}
+                {editable(
+                  'spouse-contact',
+                  "Spouse's Contact Details",
                   <FieldTable>
-                    <FieldTableRow pairs={[fBorrower.borrowerCell('spouseMobile', 'Mobile Number'), fBorrower.borrowerCell('spouseTel', 'Tel. Number')]} />
-                    <FieldTableRow pairs={[fBorrower.borrowerCell('spouseEmail', 'Email Address')]} />
+                    <FieldTableRow pairs={[fSpouseContact.borrowerCell('spouseMobile', 'Mobile Number'), fSpouseContact.borrowerCell('spouseTel', 'Tel. Number')]} />
+                    <FieldTableRow pairs={[fSpouseContact.borrowerCell('spouseEmail', 'Email Address')]} />
                   </FieldTable>
-                  <SubHeading>Spouse — Addresses</SubHeading>
+                )}
+                {groupHeading('spouse-addresses', 'Spouse — Addresses')}
+                {editable(
+                  'spouse-addresses',
+                  "Spouse's Addresses",
                   <FieldTable>
-                    <FieldTableRow pairs={[fBorrower.auto('spouse-address', 'Residential Address', personal?.spouseAddress ?? '', 'application')]} />
-                    <FieldTableRow pairs={[fBorrower.borrowerSelect('spouseResidentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fBorrower.borrowerSelect('spouseResidentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
-                    <FieldTableRow pairs={[fBorrower.borrowerCell('spousePermanentAddress', 'Permanent Address')]} />
-                    <FieldTableRow pairs={[fBorrower.borrowerSelect('spousePermanentAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fBorrower.borrowerSelect('spousePermanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
+                    <FieldTableRow pairs={[fSpouseAddress.auto('spouse-address', 'Residential Address', personal?.spouseAddress ?? '', 'application')]} />
+                    <FieldTableRow pairs={[fSpouseAddress.borrowerSelect('spouseResidentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fSpouseAddress.borrowerSelect('spouseResidentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
+                    <FieldTableRow pairs={[fSpouseAddress.borrowerCell('spousePermanentAddress', 'Permanent Address')]} />
+                    <FieldTableRow pairs={[fSpouseAddress.borrowerSelect('spousePermanentAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fSpouseAddress.borrowerSelect('spousePermanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
                   </FieldTable>
-                </>
-              ) : (
+                )}
+              </>
+            ) : (
+              <>
+                <SubHeading>Spouse&apos;s Information</SubHeading>
                 <Typography sx={{ fontSize: 13, color: '#98A1B3', px: 0.5 }}>No spouse on the application.</Typography>
-              )}
-            </Section>
-          </>
+              </>
+            )}
+          </Section>
         )}
 
-        <Section id={sectionId('application-info')} title="Application Info" onEdit={() => startEdit('application-info', 'Application Info')} badge={badgeFor('application-info')}>
-          <FieldTable>
-            <FieldTableRow pairs={[fInfo.selectCell('branch', 'Branch', SAMPLE_BRANCH_OPTIONS), fInfo.selectCell('industryType', 'Industry Type', SAMPLE_INDUSTRY_OPTIONS)]} />
-            <FieldTableRow
-              pairs={[
-                fInfo.auto('loan-facility', 'Loan Facility', facility, 'Call Report', false),
-                fInfo.auto('desired-loan-amount', 'Desired Loan Amount', fin ? `₱${Number(fin.desiredLoanAmount).toLocaleString()}` : '', 'application', false),
-              ]}
-            />
-            <FieldTableRow
-              pairs={[
-                fInfo.auto('desired-terms', 'Desired Terms', fin ? `${fin.loanTermMonths} months` : '', 'application', false),
-                fInfo.auto('loan-purpose', 'Loan Purpose', fin?.loanPurpose ?? '', 'application', false),
-              ]}
-            />
-            <FieldTableRow pairs={[fInfo.cell('aveSalesIncome', 'Ave. Sales Income', true), fInfo.cell('otherSourceOfFunds', 'Other Source of Funds')]} />
-          </FieldTable>
+        <Section
+          id={sectionId('application-info')}
+          title="Application Info"
+          badge={badgeFor('application-info')}
+          onEdit={editing === 'application-info' ? undefined : () => startEdit('application-info')}
+        >
+          {editable(
+            'application-info',
+            'Application Info',
+            <FieldTable>
+              <FieldTableRow pairs={[fInfo.selectCell('branch', 'Branch', SAMPLE_BRANCH_OPTIONS), fInfo.selectCell('industryType', 'Industry Type', SAMPLE_INDUSTRY_OPTIONS)]} />
+              <FieldTableRow pairs={[fInfo.auto('loan-facility', 'Loan Facility', facility, 'Call Report', false), fInfo.auto('desired-loan-amount', 'Desired Loan Amount', fin ? `₱${Number(fin.desiredLoanAmount).toLocaleString()}` : '', 'application', false)]} />
+              <FieldTableRow pairs={[fInfo.auto('desired-terms', 'Desired Terms', fin ? `${fin.loanTermMonths} months` : '', 'application', false), fInfo.auto('loan-purpose', 'Loan Purpose', fin?.loanPurpose ?? '', 'application', false)]} />
+              <FieldTableRow pairs={[fInfo.cell('aveSalesIncome', 'Ave. Sales Income', true), fInfo.cell('otherSourceOfFunds', 'Other Source of Funds')]} />
+            </FieldTable>
+          )}
           <Typography sx={{ fontSize: 11.5, color: '#98A1B3', px: 0.5 }}>Branch and Industry Type: sample lists until the official ones are set.</Typography>
         </Section>
 
-        <Section id={sectionId('collateral')} title="Offered Collateral" onEdit={status.context.hasCollateral ? () => startListEdit('collaterals', 'Offered Collateral') : undefined} badge={badgeFor('collateral')}>
+        <Section id={sectionId('collateral')} title="Offered Collateral" onEdit={status.context.hasCollateral && editing !== 'list:collaterals' ? () => startListEdit('collaterals') : undefined} badge={badgeFor('collateral')}>
           {status.context.hasCollateral ? (
-            listTable('collaterals')
+            editableList('collaterals', 'Offered Collateral')
           ) : (
             <Typography sx={{ fontSize: 13, color: '#98A1B3', px: 0.5 }}>No collateral was offered on this application.</Typography>
           )}
@@ -979,51 +1095,59 @@ export function ApplicationProfileView() {
 
         {isBusiness ? (
           <>
-        <Section id={sectionId('business')} title="Business" onEdit={() => startEdit('business', 'Business')} badge={badgeFor('business')}>
-          <FieldTable>
-            <FieldTableRow pairs={[fBusiness.cell('businessName', 'Business Name'), fBusiness.cell('yearsInOperation', 'Years in Operation')]} />
-            <FieldTableRow pairs={[fBusiness.cell('businessAddress', 'Business Address')]} />
-          </FieldTable>
-        </Section>
+            <Section id={sectionId('business')} title="Business" badge={badgeFor('business')} onEdit={editing === 'business' ? undefined : () => startEdit('business')}>
+              {editable(
+                'business',
+                'Business',
+                <FieldTable>
+                  <FieldTableRow pairs={[fBusiness.cell('businessName', 'Business Name'), fBusiness.cell('yearsInOperation', 'Years in Operation')]} />
+                  <FieldTableRow pairs={[fBusiness.cell('businessAddress', 'Business Address')]} />
+                </FieldTable>
+              )}
+            </Section>
 
-        <Section id={sectionId('representative')} title="Representative" onEdit={() => startEdit('representative', 'Representative')} badge={badgeFor('representative')}>
-          <FieldTable>
-            <FieldTableRow pairs={[fRep.cell('representativeName', 'Name'), fRep.cell('representativePosition', 'Position')]} />
-            <FieldTableRow pairs={[fRep.cell('representativeContact', 'Contact Number')]} />
-          </FieldTable>
-        </Section>
+            <Section id={sectionId('representative')} title="Representative" badge={badgeFor('representative')} onEdit={editing === 'representative' ? undefined : () => startEdit('representative')}>
+              {editable(
+                'representative',
+                'Representative',
+                <FieldTable>
+                  <FieldTableRow pairs={[fRep.cell('representativeName', 'Name'), fRep.cell('representativePosition', 'Position')]} />
+                  <FieldTableRow pairs={[fRep.cell('representativeContact', 'Contact Number')]} />
+                </FieldTable>
+              )}
+            </Section>
 
-        <Section id={sectionId('trade-references')} title="Trade References" onEdit={() => startListEdit('tradeReferences', 'Trade References')} badge={badgeFor('trade-references')}>
-          {listTable('tradeReferences')}
-        </Section>
-
+            <Section id={sectionId('trade-references')} title="Trade References" badge={badgeFor('trade-references')} onEdit={editing === 'list:tradeReferences' ? undefined : () => startListEdit('tradeReferences')}>
+              {editableList('tradeReferences', 'Trade References')}
+            </Section>
           </>
         ) : (
-          <>
-        <Section id={sectionId('work-info')} title="Work Info" onEdit={() => startEdit('work-info', 'Work Info')} badge={badgeFor('work-info')}>
-          <FieldTable>
-            <FieldTableRow pairs={[fWork.auto('employment-status', 'Employment Status', fin?.employmentStatus ?? '', 'application'), fWork.cell('employerName', 'Employer / Company')]} />
-            <FieldTableRow pairs={[fWork.cell('position', 'Position'), fWork.cell('yearsEmployed', 'Years Employed')]} />
-            <FieldTableRow pairs={[fWork.cell('employerAddress', 'Employer Address')]} />
-            <FieldTableRow pairs={[fWork.cell('employerContact', 'Employer Contact'), fWork.auto('gross-monthly-income', 'Gross Monthly Income', fin ? `₱${Number(fin.monthlyIncome).toLocaleString()}` : '', 'application', false)]} />
-          </FieldTable>
-        </Section>
-
-          </>
-        )}
-
-        <Section id={sectionId('loans')} title="Loans" onEdit={() => startListEdit('loans', 'Loans')} badge={badgeFor('loans')}>
-          {listTable('loans')}
-        </Section>
-
-        {!isBusiness && (
-          <Section id={sectionId('credit-cards')} title="Credit Cards" onEdit={() => startListEdit('creditCards', 'Credit Cards')} badge={badgeFor('credit-cards')}>
-            {listTable('creditCards')}
+          <Section id={sectionId('work-info')} title="Work Info" badge={badgeFor('work-info')} onEdit={editing === 'work-info' ? undefined : () => startEdit('work-info')}>
+            {editable(
+              'work-info',
+              'Work Info',
+              <FieldTable>
+                <FieldTableRow pairs={[fWork.auto('employment-status', 'Employment Status', fin?.employmentStatus ?? '', 'application'), fWork.cell('employerName', 'Employer / Company')]} />
+                <FieldTableRow pairs={[fWork.cell('position', 'Position'), fWork.cell('yearsEmployed', 'Years Employed')]} />
+                <FieldTableRow pairs={[fWork.cell('employerAddress', 'Employer Address')]} />
+                <FieldTableRow pairs={[fWork.cell('employerContact', 'Employer Contact'), fWork.auto('gross-monthly-income', 'Gross Monthly Income', fin ? `₱${Number(fin.monthlyIncome).toLocaleString()}` : '', 'application', false)]} />
+              </FieldTable>
+            )}
           </Section>
         )}
 
-        <Section id={sectionId('deposits')} title="Deposits" onEdit={() => startListEdit('deposits', 'Deposits')} badge={badgeFor('deposits')}>
-          {listTable('deposits')}
+        <Section id={sectionId('loans')} title="Loans" onEdit={editing === 'list:loans' ? undefined : () => startListEdit('loans')} badge={badgeFor('loans')}>
+          {editableList('loans', 'Loans')}
+        </Section>
+
+        {!isBusiness && (
+          <Section id={sectionId('credit-cards')} title="Credit Cards" onEdit={editing === 'list:creditCards' ? undefined : () => startListEdit('creditCards')} badge={badgeFor('credit-cards')}>
+            {editableList('creditCards', 'Credit Cards')}
+          </Section>
+        )}
+
+        <Section id={sectionId('deposits')} title="Deposits" onEdit={editing === 'list:deposits' ? undefined : () => startListEdit('deposits')} badge={badgeFor('deposits')}>
+          {editableList('deposits', 'Deposits')}
         </Section>
 
         {!isBusiness && (
@@ -1088,78 +1212,6 @@ export function ApplicationProfileView() {
         </Stack>
       )}
       </Box>
-
-      {/* Edit — a whole section at once (the design system's edit dialog). */}
-      <AdminEditDialog
-        open={!!editing}
-        title={`Edit ${editing?.title ?? ''}`}
-        saveLabel={`Save ${editing?.title ?? ''}`}
-        onClose={() => setEditing(null)}
-        onSave={() => {
-          saveFields(editDefs, draft);
-          setEditing(null);
-        }}
-      >
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 2 }}>
-          {editDefs.map((def) => (
-            <AdminLabeledField key={def.id} label={label(def.label, def.required ? String(def.id) : undefined)}>
-              {fieldInput(def)}
-            </AdminLabeledField>
-          ))}
-        </Box>
-        <Typography sx={{ mt: 2, fontSize: 11.5, color: '#98A1B3' }}>
-          Changes are saved with your name and the time. Details from the application are corrected on the borrower; the
-          submitted application stays as filed.
-        </Typography>
-      </AdminEditDialog>
-
-      <AdminEditDialog
-        open={!!listEditing}
-        title={`Edit ${listEditing?.title ?? ''}`}
-        saveLabel={`Save ${listEditing?.title ?? ''}`}
-        onClose={() => setListEditing(null)}
-        onSave={saveList}
-      >
-        {listEditing && (
-          <Stack spacing={1.5}>
-            {listDraft.map((entry, index) => (
-              <AdminEntryCard
-                key={entry.id}
-                label={`${LISTS[listEditing.key].entry} ${index + 1}`}
-                onRemove={() => setListDraft((current) => current.filter((item) => item.id !== entry.id))}
-              >
-                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 2 }}>
-                  {LISTS[listEditing.key].fields.map((field) => (
-                    <AdminLabeledField key={field.key} label={field.label}>
-                      <TextField
-                        fullWidth
-                        size="small"
-                        value={entry[field.key] ?? ''}
-                        onChange={(event) =>
-                          setListDraft((current) =>
-                            current.map((item) => (item.id === entry.id ? { ...item, [field.key]: event.target.value } : item))
-                          )
-                        }
-                        InputProps={field.money ? { startAdornment: <InputAdornment position="start">₱</InputAdornment> } : undefined}
-                        sx={adminFieldSx}
-                      />
-                    </AdminLabeledField>
-                  ))}
-                </Box>
-              </AdminEntryCard>
-            ))}
-            <AdminAddEntryButton
-              label={`Add ${LISTS[listEditing.key].entry}`}
-              onClick={() =>
-                setListDraft((current) => [
-                  ...current,
-                  { id: crypto.randomUUID(), ...Object.fromEntries(LISTS[listEditing.key].fields.map((field) => [field.key, ''])) },
-                ])
-              }
-            />
-          </Stack>
-        )}
-      </AdminEditDialog>
 
       <OfficerNotesDialog open={notesOpen} onClose={() => setNotesOpen(false)} notes={review.creditChecking.notes} />
 
