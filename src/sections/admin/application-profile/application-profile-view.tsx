@@ -616,7 +616,7 @@ export function ApplicationProfileView() {
           setEditing(null);
         }}
       >
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 2 }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, columnGap: 2, rowGap: 2.5 }}>
           {(registry[group] ?? []).map((def) => (
             <Box key={def.id} sx={def.wide ? { gridColumn: '1 / -1' } : undefined}>
               {fieldInput(def, label(def.label, def.required ? String(def.id) : undefined), draft[def.id] ?? '', (next) =>
@@ -647,7 +647,7 @@ export function ApplicationProfileView() {
               label={`${LISTS[key].entry} ${index + 1}`}
               onRemove={() => setListDraft((current) => current.filter((item) => item.id !== entry.id))}
             >
-              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 2 }}>
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, columnGap: 2, rowGap: 2.5, pt: 1 }}>
                 {LISTS[key].fields.map((field) => (
                   <Box key={field.key}>
                     {fieldInput({ kind: field.money ? 'money' : 'text' }, field.label, entry[field.key] ?? '', (next) =>

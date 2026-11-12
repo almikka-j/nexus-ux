@@ -74,7 +74,8 @@ export function AdminInlineEdit({
   children: ReactNode;
 }) {
   return (
-    <Box sx={{ p: 2, borderRadius: '12px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
+    // Extra top padding: the fields' outlined labels sit above their border.
+    <Box sx={{ p: 2, pt: 3, borderRadius: '12px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
       {children}
       <Stack direction="row" spacing={1} justifyContent="flex-end" sx={{ mt: 2 }}>
         <Button color="inherit" onClick={onCancel}>
