@@ -72,7 +72,8 @@ import type { ProfileTab, ApplicationProfile } from './application-profile';
 // ----------------------------------------------------------------------
 
 const sectionId = (tab: ProfileTab | 'borrower') => `profile-${tab}`;
-const LAYOUT_KEY = 'hhc-lms-application-profile-layout';
+// v2: Layout 1 / 2 swapped on 2026-11-13, so older saved choices don't carry over.
+const LAYOUT_KEY = 'hhc-lms-application-profile-layout-v2';
 
 type ListKey = 'collaterals' | 'tradeReferences' | 'loans' | 'deposits' | 'creditCards';
 type ListField = { key: string; label: string; money?: boolean };
@@ -154,17 +155,18 @@ export function ApplicationProfileView() {
   const [reportsOpen, setReportsOpen] = useState(false);
   const [activityOpen, setActivityOpen] = useState(false);
   const [showAllActivity, setShowAllActivity] = useState(false);
-  // Layout 1: Reports + Activity Log in a right column; Layout 2: as buttons.
+  // Layout 1 ('buttons', default): Reports + Activity Log as buttons that
+  // open dialogs, on a narrower centred page. Layout 2 ('side'): a right column.
   // A per-viewer preference, kept in this browser.
-  const [layout, setLayout] = useState<'1' | '2'>('1');
+  const [layout, setLayout] = useState<'buttons' | 'side'>('buttons');
   useEffect(() => {
     try {
-      if (window.localStorage.getItem(LAYOUT_KEY) === '2') setLayout('2');
+      if (window.localStorage.getItem(LAYOUT_KEY) === 'side') setLayout('side');
     } catch {
       /* storage unavailable — keep Layout 1 */
     }
   }, []);
-  const switchLayout = (next: '1' | '2') => {
+  const switchLayout = (next: 'buttons' | 'side') => {
     setLayout(next);
     try {
       window.localStorage.setItem(LAYOUT_KEY, next);
@@ -212,9 +214,9 @@ export function ApplicationProfileView() {
         },
         {
           key: 'application-profile-layout',
-          label: layout === '1' ? 'Layout 2: Reports & Activity as buttons' : 'Layout 1: Reports & Activity at the side',
+          label: layout === 'buttons' ? 'Layout 2: Reports & Activity at the side' : 'Layout 1: Reports & Activity as buttons',
           icon: 'solar:widget-5-bold-duotone',
-          onClick: () => switchLayout(layout === '1' ? '2' : '1'),
+          onClick: () => switchLayout(layout === 'buttons' ? 'side' : 'buttons'),
         },
       ],
       // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -397,7 +399,7 @@ export function ApplicationProfileView() {
   const stamp = (iso: string) =>
     `${new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · ${new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
 
-  // Reports and Activity Log — at the side (Layout 1) or in dialogs (Layout 2).
+  // Reports and Activity Log — in dialogs (Layout 1) or at the side (Layout 2).
   const reportsList = (
     <Stack spacing={0.25}>
       {reports.map((report) => (
@@ -467,8 +469,8 @@ export function ApplicationProfileView() {
   return (
     <Container
       maxWidth={false}
-      // Layout 2 has no side column, so it keeps a narrower, centred page.
-      sx={{ ...adminPageSx, px: { xs: 2, md: 4 }, ...(layout === '2' && { maxWidth: 1240, mx: 'auto' }) }}
+      // Layout 1 has no side column, so it keeps a narrower, centred page.
+      sx={{ ...adminPageSx, px: { xs: 2, md: 4 }, ...(layout === 'buttons' && { maxWidth: 1240, mx: 'auto' }) }}
     >
       {/* Back sits above the columns so Sections, the profile and the side column line up. */}
       <Button
@@ -489,7 +491,7 @@ export function ApplicationProfileView() {
           gridTemplateColumns: {
             xs: 'minmax(0, 1fr)',
             md: '200px minmax(0, 1fr)',
-            lg: layout === '1' ? '210px minmax(0, 1fr) 300px' : '210px minmax(0, 1fr)',
+            lg: layout === 'side' ? '210px minmax(0, 1fr) 300px' : '210px minmax(0, 1fr)',
           },
         }}
       >
@@ -551,7 +553,7 @@ export function ApplicationProfileView() {
             >
               Officer Notes
             </Button>
-            {layout === '2' && (
+            {layout === 'buttons' && (
               <>
                 <Button
                   size="small"
@@ -794,8 +796,8 @@ export function ApplicationProfileView() {
       </Stack>
       </Box>
 
-      {/* Right — Reports and Activity Log (Layout 1). On narrower screens they sit under the profile. */}
-      {layout === '1' && (
+      {/* Right — Reports and Activity Log (Layout 2). On narrower screens they sit under the profile. */}
+      {layout === 'side' && (
         <Stack spacing={2} sx={{ position: { lg: 'sticky' }, top: { lg: 92 }, gridColumn: { md: '2', lg: 'auto' } }}>
           <Box sx={{ ...adminCardSx, p: 2 }}>
             {sideCaption('Reports')}
@@ -816,7 +818,7 @@ export function ApplicationProfileView() {
 
       <OfficerNotesDialog open={notesOpen} onClose={() => setNotesOpen(false)} notes={review.creditChecking.notes} />
 
-      {/* Layout 2 — Reports and Activity Log open here. */}
+      {/* Layout 1 — Reports and Activity Log open here. */}
       <Dialog open={reportsOpen} onClose={() => setReportsOpen(false)} fullWidth maxWidth="xs">
         <DialogTitle>Reports</DialogTitle>
         <DialogContent>{reportsList}</DialogContent>

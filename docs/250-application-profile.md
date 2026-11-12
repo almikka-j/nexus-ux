@@ -101,13 +101,17 @@ Full width, **Back** above the columns (so they line up — `ResultPageHeader hi
 left — a red dot (`flag`) marks a section with required fields missing —
 and the report-style profile in the centre. Two layouts, switched from the
 floating settings button ("Layout 1 / Layout 2"), remembered per viewer in
-localStorage (`hhc-lms-application-profile-layout`):
+localStorage:
 
-- **Layout 1** (default): a sticky right column with **Reports** (links,
+- **Layout 1** (default): no right column; **Reports** and **Activity
+  Log** are buttons beside Officer Notes that open them in dialogs; the
+  page is capped at 1240px and centred.
+- **Layout 2**: full width with a sticky right column — **Reports** (links,
   "View ›" / "Not yet") and **Activity Log** (latest 5, Show all). Below
   `lg` it drops under the profile.
-- **Layout 2**: no right column, so the page is capped at 1240px and centred; **Reports** and **Activity Log** are
-  buttons beside Officer Notes that open them in dialogs.
+
+(The two were swapped on 2026-11-13; the saved choice moved to
+`hhc-lms-application-profile-layout-v2`, values `buttons` / `side`.)
 
 ## Officer Notes, Reports, Activity Log, Download
 

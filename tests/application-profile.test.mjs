@@ -149,10 +149,12 @@ test('the profile page has Officer Notes, Download, Reports and Activity Log; th
   // Download sits in the report header, like the report pages' export button.
   assert.match(view, /<Tooltip title="Download PDF">[\s\S]*paths\.admin\.applicationProfilePrint\(id\)/);
   assert.ok(view.indexOf('Download PDF') < view.indexOf('Officer Notes'));
-  // Layout 1: Reports + Activity Log in a right column; Layout 2: buttons that open them.
   assert.match(view, /sideCaption\('Reports'\)/);
   assert.match(view, /sideCaption\('Activity Log'\)/);
-  assert.match(view, /layout === '2' && \(/);
+  // Layout 1 (default) = buttons + dialogs; Layout 2 = the side column.
+  assert.match(view, /useState<'buttons' \| 'side'>\('buttons'\)/);
+  assert.match(view, /layout === 'buttons' && \(/);
+  assert.match(view, /layout === 'side' && \(/);
   assert.match(view, /<DialogTitle>Reports<\/DialogTitle>/);
   assert.match(view, /key: 'application-profile-layout'/);
   assert.match(view, /<AdminSectionNav items=\{navItems\} \/>/);
