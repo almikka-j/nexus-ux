@@ -52,7 +52,9 @@ const SOFT = '#F5F6FA';
 const PAGE = '#F7F8FA';
 const ALERT_BG = '#FEF0D6';
 const ALERT_TEXT = '#B36A05';
-const FONT = "Arial, 'Helvetica Neue', Helvetica, sans-serif";
+// Inter like the sample PGFC letter; clients without it fall back to system sans.
+const FONT = "Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif";
+const BODY = '#344054';
 
 function escapeHtml(value: string) {
   return value
@@ -74,6 +76,7 @@ function frame(brand: Brand, header: { title: string; meta: string }, preheader:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PG Finance</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body style="margin:0;padding:0;background:${PAGE};">
 <div style="display:none;max-height:0;overflow:hidden;">${escapeHtml(preheader)}</div>
@@ -82,10 +85,10 @@ function frame(brand: Brand, header: { title: string; meta: string }, preheader:
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#FFFFFF;">
 <tr><td style="background:${NAVY};padding:28px 40px 26px;font-family:${FONT};">
 <img src="${escapeHtml(brand.logoWhiteUrl)}" width="168" height="32" alt="PG Finance" style="display:block;border:0;height:32px;width:168px;">
-<div style="margin-top:22px;font-size:21px;line-height:1.3;font-weight:bold;color:#FFFFFF;">${escapeHtml(header.title)}</div>
+<div style="margin-top:22px;font-size:21px;line-height:1.3;font-weight:600;color:#FFFFFF;">${escapeHtml(header.title)}</div>
 <div style="margin-top:6px;font-size:13px;color:rgba(255,255,255,0.75);">${escapeHtml(header.meta)}</div>
 </td></tr>
-<tr><td style="padding:36px 40px 32px;font-family:${FONT};color:${TEXT};font-size:14.5px;line-height:1.7;">
+<tr><td style="padding:36px 40px 32px;font-family:${FONT};color:${BODY};font-size:14px;font-weight:400;line-height:1.7;">
 ${body}
 </td></tr>
 <tr><td style="padding:28px 40px 36px;border-top:1px solid ${LINE};font-family:${FONT};">
@@ -104,14 +107,14 @@ ${body}
 function button(label: string, url: string) {
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 8px;"><tr>
 <td style="background:${NAVY};border-radius:10px;">
-<a href="${escapeHtml(url)}" style="display:inline-block;padding:12px 22px;font-family:${FONT};font-size:14px;font-weight:bold;color:#FFFFFF;text-decoration:none;">${escapeHtml(label)}</a>
+<a href="${escapeHtml(url)}" style="display:inline-block;padding:12px 22px;font-family:${FONT};font-size:14px;font-weight:600;color:#FFFFFF;text-decoration:none;">${escapeHtml(label)}</a>
 </td></tr></table>`;
 }
 
 function detailRow(label: string, value: string, highlight = false) {
   return `<tr>
 <td style="padding:9px 12px;width:42%;background:${SOFT};border-bottom:1px solid ${LINE};color:${MUTED};font-size:13px;">${escapeHtml(label)}</td>
-<td style="padding:9px 12px;border-bottom:1px solid ${LINE};font-size:13px;font-weight:bold;color:${highlight ? ALERT_TEXT : TEXT};">${escapeHtml(value)}</td>
+<td style="padding:9px 12px;border-bottom:1px solid ${LINE};font-size:13px;font-weight:500;color:${highlight ? ALERT_TEXT : TEXT};">${escapeHtml(value)}</td>
 </tr>`;
 }
 
@@ -121,7 +124,7 @@ export function buildSingleReminderEmail(data: SingleReminderData): EmailTemplat
   const preheader = `The ${data.approval} for ${data.borrowerName} has been waiting ${data.daysPending} days for your decision.`;
   const body = `
 <p style="margin:0 0 16px;">Hi ${escapeHtml(data.headName)},</p>
-<p style="margin:0 0 20px;">The <b>${escapeHtml(data.approval)}</b> for <b>${escapeHtml(data.borrowerName)}</b> has been waiting for your decision for <b style="color:${ALERT_TEXT};">${escapeHtml(data.daysPending)} days</b>. Please review it so the application can move to the next step.</p>
+<p style="margin:0 0 20px;">The <span style="font-weight:600;color:${TEXT};">${escapeHtml(data.approval)}</span> for <span style="font-weight:600;color:${TEXT};">${escapeHtml(data.borrowerName)}</span> has been waiting for your decision for <span style="font-weight:600;color:${ALERT_TEXT};">${escapeHtml(data.daysPending)} days</span>. Please review it so the application can move to the next step.</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ${LINE};border-radius:10px;border-collapse:separate;overflow:hidden;">
 ${detailRow('Application No.', data.applicationNo)}
 ${detailRow('Borrower', data.borrowerName)}
@@ -142,19 +145,19 @@ export function buildDigestReminderEmail(data: DigestReminderData): EmailTemplat
   const preheader = `${data.totalPending} approvals are past ${data.thresholdDays} days — the oldest has waited ${data.oldestDays} days.`;
   const stat = (label: string, value: string, highlight = false) =>
     `<td width="50%" style="padding:12px 14px;background:${SOFT};border:1px solid ${LINE};border-radius:10px;">
-<div style="font-size:11px;font-weight:bold;letter-spacing:0.05em;text-transform:uppercase;color:${MUTED};">${escapeHtml(label)}</div>
-<div style="font-size:20px;font-weight:bold;color:${highlight ? ALERT_TEXT : TEXT};">${escapeHtml(value)}</div>
+<div style="font-size:11px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:${MUTED};">${escapeHtml(label)}</div>
+<div style="font-size:20px;font-weight:600;color:${highlight ? ALERT_TEXT : TEXT};">${escapeHtml(value)}</div>
 </td>`;
   const rows = data.applications
     .map(
       (application) => `<tr>
 <td style="padding:10px 8px;border-bottom:1px solid ${LINE};font-size:12.5px;vertical-align:top;">
-<b>${escapeHtml(application.borrowerName)}</b><br><span style="color:${MUTED};">${escapeHtml(application.applicationNo)}</span>
+<span style="font-weight:600;color:${TEXT};">${escapeHtml(application.borrowerName)}</span><br><span style="color:${MUTED};">${escapeHtml(application.applicationNo)}</span>
 </td>
 <td style="padding:10px 8px;border-bottom:1px solid ${LINE};font-size:12.5px;vertical-align:top;">${escapeHtml(application.approval)}<br><span style="color:${MUTED};">${escapeHtml(application.amount)}</span></td>
 <td align="right" style="padding:10px 8px;border-bottom:1px solid ${LINE};font-size:12.5px;vertical-align:top;white-space:nowrap;">
-<span style="display:inline-block;padding:2px 8px;border-radius:999px;background:${ALERT_BG};color:${ALERT_TEXT};font-weight:bold;">${escapeHtml(application.daysPending)} days</span><br>
-<a href="${escapeHtml(application.reviewUrl)}" style="color:${NAVY};font-weight:bold;text-decoration:none;">Review &rsaquo;</a>
+<span style="display:inline-block;padding:2px 8px;border-radius:999px;background:${ALERT_BG};color:${ALERT_TEXT};font-weight:600;">${escapeHtml(application.daysPending)} days</span><br>
+<a href="${escapeHtml(application.reviewUrl)}" style="color:${NAVY};font-weight:600;text-decoration:none;">Review &rsaquo;</a>
 </td>
 </tr>`
     )

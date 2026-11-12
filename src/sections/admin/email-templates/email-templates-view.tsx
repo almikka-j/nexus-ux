@@ -179,7 +179,7 @@ export function EmailTemplatesView() {
     <Container maxWidth={false} sx={{ ...adminPageSx, px: { xs: 2, md: 5 } }}>
       {/* Same page header as the other admin pages. */}
       <Stack spacing={2} sx={{ mb: 3 }}>
-        <Box sx={{ px: 1 }}>
+        <Box>
           <Typography sx={adminTypographySx.pageTitle}>Email Templates</Typography>
           <Typography sx={{ ...adminTypographySx.pageSubtitle, mt: 0.5 }}>
             Design reference for the system emails, for the developers.
