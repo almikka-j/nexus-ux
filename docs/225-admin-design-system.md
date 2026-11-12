@@ -1159,9 +1159,9 @@ any of these change:
 
 - **2026-11-13** — every report header (`ResultPageHeader`, the navy
   banner on all report / result pages and the Application Profile) now
-  shows the white PG Finance logo (`public/logo/logo-full-white.png`) + a
-  divider + "Credit and Collection", replacing the "PG" text badge and
-  "PG Finance · Credit and Collection" line.
+  shows the white PG Finance logo (`public/logo/logo-full-white.png`),
+  replacing the "PG" text badge and "PG Finance · Credit and Collection"
+  line (the "Credit and Collection" label was dropped the same day).
 
 - **2026-11-12** — added `AdminFileDropzone` (G32) and
   `AdminDecisionHistory` (G33) for Initial Credit Checking's Failed →
