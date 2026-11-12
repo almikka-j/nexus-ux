@@ -263,6 +263,14 @@ test('addresses are edited in parts (Province, City, Barangay, Street, Zip) and 
   assert.match(view, /addressParts: \{ \.\.\.borrower\.addressParts, \.\.\.borrowerParts \}/);
 });
 
+test('edit forms follow a set order; an address type / insured are edited inside its block', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.match(view, /personal: \['birthday', 'borrower\.birthplace', 'gender', 'civil-status'/);
+  assert.match(view, /borrowerSelect\('residentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS, \{ partOf: 'residential-address' \}\)/);
+  assert.match(view, /\.filter\(\(related\) => related\.partOf === def\.id\)/);
+  assert.doesNotMatch(view, /Address Type: sample list until the official one is set/);
+});
+
 test('editing is per group, in place: an Edit per group, one group open at a time, no dialog', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.doesNotMatch(view, /AdminCellInput|AdminCellSelect|AdminEditDialog/);

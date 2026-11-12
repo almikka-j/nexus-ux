@@ -219,6 +219,8 @@ type FieldDef = {
   suffix?: string;
   /** Spans both columns (addresses). */
   wide?: boolean;
+  /** Edited inside that address's block (its Address Type / Insured). */
+  partOf?: string;
   value: string;
   target: FieldTarget;
   required?: boolean;
@@ -231,7 +233,18 @@ const editGridSx = (columns: number) => ({
   gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: `repeat(${Math.min(columns, 4)}, minmax(0, 1fr))` },
   gap: 1.5,
 });
-type InputSpec = Partial<Pick<FieldDef, 'kind' | 'options' | 'placeholder' | 'suffix' | 'wide'>>;
+// The edit form's order per group (field ids) — related fields side by side,
+// identifiers together, addresses (with their type / insured) at the end;
+// a field not listed keeps the table's order after these.
+const FORM_ORDER: Record<string, string[]> = {
+  personal: ['birthday', 'borrower.birthplace', 'gender', 'civil-status', 'borrower.citizenship', 'borrower.mothersMaidenName', 'borrower.cisNo', 'tin'],
+  contact: ['mobile-no', 'borrower.landlineNo', 'discovery'],
+  borrower: ['business-type', 'business-tin', 'borrower.sssUmidNo', 'borrower.secDtiRegNo', 'borrower.secDateRegistered', 'borrower.secDateExpiration', 'borrower.cisNo', 'borrower.companyWebsite', 'discovery'],
+  spouse: ['spouse', 'spouse-birthday', 'borrower.spouseBirthplace', 'borrower.spouseCitizenship', 'borrower.spouseMothersMaidenName', 'borrower.spouseMobile', 'borrower.spouseTel', 'borrower.spouseEmail', 'spouse-address', 'borrower.spousePermanentAddress'],
+  'work-info': ['employment-status', 'employerName', 'position', 'yearsEmployed', 'employerContact', 'employerAddress'],
+  'application-info': ['branch', 'industryType', 'aveSalesIncome', 'otherSourceOfFunds'],
+};
+type InputSpec = Partial<Pick<FieldDef, 'kind' | 'options' | 'placeholder' | 'suffix' | 'wide' | 'partOf'>>;
 
 export function ApplicationProfileView() {
   const router = useRouter();
@@ -456,8 +469,8 @@ export function ApplicationProfileView() {
         register({ id: `borrower.${key}`, label: text, kind: 'text', ...spec, value: borrower[key], target: { borrower: key } });
         return [text, <AdminCellValue key="value" value={borrower[key]} edit={lastEdit(`borrower.${key}`)} />];
       },
-      borrowerSelect: (key: BorrowerTextKey, text: string, options: readonly string[]): Pair => {
-        register({ id: `borrower.${key}`, label: text, kind: 'select', options, value: borrower[key], target: { borrower: key } });
+      borrowerSelect: (key: BorrowerTextKey, text: string, options: readonly string[], input: InputSpec = {}): Pair => {
+        register({ id: `borrower.${key}`, label: text, kind: 'select', options, ...input, value: borrower[key], target: { borrower: key } });
         return [text, <AdminCellValue key="value" value={borrower[key]} edit={lastEdit(`borrower.${key}`)} />];
       },
     };
@@ -644,6 +657,18 @@ export function ApplicationProfileView() {
     );
   };
 
+  // A group's form fields in FORM_ORDER (then the table's order); a field that
+  // belongs to an address is edited inside that address's block instead.
+  const formFields = (group: string) => {
+    const defs = (registry[group] ?? []).filter((def) => !def.partOf);
+    const order = FORM_ORDER[group] ?? [];
+    const rank = (def: FieldDef, index: number) => {
+      const at = order.indexOf(def.id);
+      return at >= 0 ? at : order.length + index;
+    };
+    return defs.map((def, index) => ({ def, at: rank(def, index) })).sort((a, b) => a.at - b.at).map(({ def }) => def);
+  };
+
   // An address in parts — Province → City → Barangay (the sample lists in
   // src/utils/ph-address.ts, like the CI Report), then Street and Zip; a
   // known zip fills Province and City (like the borrower's onboarding).
@@ -676,6 +701,13 @@ export function ApplicationProfileView() {
             const known = ZIP_LOCATIONS[zip];
             set(known ? { zip, province: known.province, city: known.city, barangay: known.barangays.includes(parts.barangay) ? parts.barangay : '' } : { zip });
           })}
+          {(registry[editing ?? ''] ?? [])
+            .filter((related) => related.partOf === def.id)
+            .map((related) => (
+              <Box key={related.id}>
+                {fieldInput(related, related.label, draft[related.id] ?? '', (next) => setDraft((current) => ({ ...current, [related.id]: next })))}
+              </Box>
+            ))}
         </Box>
       </Box>
     );
@@ -695,13 +727,7 @@ export function ApplicationProfileView() {
         }}
       >
         <Box sx={editGridSx(3)}>
-          {/* An address that leads its group stays first (Residential Address before its
-              type); other full-width fields go last so the columns above stay whole. */}
-          {[...(registry[group] ?? [])]
-            .map((def, index) => ({ def, rank: def.kind === 'address' && index === 0 ? -1 : def.wide ? 1 : 0 }))
-            .sort((a, b) => a.rank - b.rank)
-            .map(({ def }) => def)
-            .map((def) => (
+          {formFields(group).map((def) => (
             <Box key={def.id} sx={def.wide ? { gridColumn: '1 / -1' } : undefined}>
               {def.kind === 'address'
                 ? addressInput(def)
@@ -1151,7 +1177,7 @@ export function ApplicationProfileView() {
               'Residential Address',
               <FieldTable>
                 <FieldTableRow pairs={[fResidential.auto('residential-address', 'Residential Address', residentialAddress, 'application', true, { kind: 'address', wide: true })]} />
-                <FieldTableRow pairs={[fResidential.borrowerSelect('residentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fResidential.borrowerSelect('residentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
+                <FieldTableRow pairs={[fResidential.borrowerSelect('residentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS, { partOf: 'residential-address' }), fResidential.borrowerSelect('residentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'residential-address' })]} />
               </FieldTable>
             )}
             {groupHeading('permanent', 'Permanent Address')}
@@ -1160,10 +1186,9 @@ export function ApplicationProfileView() {
               'Permanent Address',
               <FieldTable>
                 <FieldTableRow pairs={[fPermanent.borrowerCell('permanentAddress', 'Permanent Address', { kind: 'address', wide: true })]} />
-                <FieldTableRow pairs={[fPermanent.borrowerSelect('permanentAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fPermanent.borrowerSelect('permanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
+                <FieldTableRow pairs={[fPermanent.borrowerSelect('permanentAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS, { partOf: 'borrower.permanentAddress' }), fPermanent.borrowerSelect('permanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'borrower.permanentAddress' })]} />
               </FieldTable>
             )}
-            <Typography sx={{ fontSize: 11.5, color: '#98A1B3', px: 0.5 }}>Address Type: sample list until the official one is set.</Typography>
 
             <Box id={sectionId('ids')} sx={{ scrollMarginTop: 96 }} />
             {groupHeading('ids', 'Presented IDs')}
@@ -1203,9 +1228,9 @@ export function ApplicationProfileView() {
                     <FieldTableRow pairs={[fSpouse.borrowerCell('spouseMothersMaidenName', "Mother's Maiden Name"), fSpouse.borrowerCell('spouseMobile', 'Mobile Number', { kind: 'mobile' })]} />
                     <FieldTableRow pairs={[fSpouse.borrowerCell('spouseTel', 'Tel. Number', { placeholder: '(02) 8123 4567' }), fSpouse.borrowerCell('spouseEmail', 'Email Address', { kind: 'email', placeholder: 'name@example.com' })]} />
                     <FieldTableRow pairs={[fSpouse.auto('spouse-address', 'Residential Address', personal?.spouseAddress ?? '', 'application', true, { kind: 'address', wide: true })]} />
-                    <FieldTableRow pairs={[fSpouse.borrowerSelect('spouseResidentialAddressType', 'Residential Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fSpouse.borrowerSelect('spouseResidentialAddressInsured', 'Residential Address is Insured', YES_NO_OPTIONS)]} />
+                    <FieldTableRow pairs={[fSpouse.borrowerSelect('spouseResidentialAddressType', 'Residential Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS, { partOf: 'spouse-address' }), fSpouse.borrowerSelect('spouseResidentialAddressInsured', 'Residential Address is Insured', YES_NO_OPTIONS, { partOf: 'spouse-address' })]} />
                     <FieldTableRow pairs={[fSpouse.borrowerCell('spousePermanentAddress', 'Permanent Address', { kind: 'address', wide: true })]} />
-                    <FieldTableRow pairs={[fSpouse.borrowerSelect('spousePermanentAddressType', 'Permanent Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fSpouse.borrowerSelect('spousePermanentAddressInsured', 'Permanent Address is Insured', YES_NO_OPTIONS)]} />
+                    <FieldTableRow pairs={[fSpouse.borrowerSelect('spousePermanentAddressType', 'Permanent Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS, { partOf: 'borrower.spousePermanentAddress' }), fSpouse.borrowerSelect('spousePermanentAddressInsured', 'Permanent Address is Insured', YES_NO_OPTIONS, { partOf: 'borrower.spousePermanentAddress' })]} />
                   </FieldTable>
                 )}
               </>

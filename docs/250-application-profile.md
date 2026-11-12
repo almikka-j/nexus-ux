@@ -213,8 +213,17 @@ Province and City. The table still shows the whole address,
 parts are saved beside it in `addressParts[fieldId]` on the borrower or the
 application (same owner as the field). An address with no saved parts
 opens with the application's own parts (residential, as filed) or the whole
-text in Street, so nothing is lost. An address that leads its group stays
-first in the form (before Address Type / Insured).
+text in Street, so nothing is lost. An address's Address Type and Address
+is Insured are edited inside its block, right under Street / Zip
+(`partOf`).
+
+**Form order** (`FORM_ORDER`, by field id) — related fields side by side:
+Personal Information = Birthday, Birthplace, Gender · Civil Status,
+Citizenship, Mother's Maiden Name · CIS No., TIN; the business Borrower
+Profile = Business Type, Business TIN, SSS / UMID · SEC / DTI No. and dates
+· CIS No., Website, Discovery; Spouse = name, birth date, birthplace,
+citizenship, mother's maiden name, contact, then the two addresses; Work
+Info = status, employer, position, years, contact, then the address.
 
 **Field formats** — each field takes the same format it has elsewhere
 (borrower forms and docs/225 "Form fields"): amounts as `NumericFormat`
