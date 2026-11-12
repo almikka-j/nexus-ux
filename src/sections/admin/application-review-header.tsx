@@ -34,6 +34,12 @@ type ApplicationReviewHeaderProps = {
   extraBadge?: ReactNode;
 };
 
+// "Nov 12, 2026 · 09:05 AM" — when this step was started / completed.
+function formatStepStamp(iso: string) {
+  const date = new Date(iso);
+  return `${date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · ${date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
+}
+
 export function ApplicationReviewHeader({
   step,
   reviewStep,
@@ -52,6 +58,7 @@ export function ApplicationReviewHeader({
   if (!signUpData) return null;
 
   const stepEnteredAt = reviewStep ? review.stepTimestamps[reviewStep] : null;
+  const stepCompletedAt = reviewStep ? review.stepCompletedAt[reviewStep] : null;
   const agingLevel = getAgingLevel(application.submittedAt);
   const agingColors = AGING_LEVEL_COLORS[agingLevel];
   // Same tone the Application List table's Status column uses for this step,
@@ -122,7 +129,19 @@ export function ApplicationReviewHeader({
               <>
                 <Box sx={{ width: 3, height: 3, borderRadius: '50%', bgcolor: '#D2D6E0' }} />
                 <Typography sx={{ fontSize: 12, color: '#667085' }}>
-                  On this step: <strong>{formatAging(stepEnteredAt)}</strong>
+                  Started: <strong>{formatStepStamp(stepEnteredAt)}</strong>
+                </Typography>
+                <Box sx={{ width: 3, height: 3, borderRadius: '50%', bgcolor: '#D2D6E0' }} />
+                <Typography sx={{ fontSize: 12, color: '#667085' }}>
+                  {stepCompletedAt ? (
+                    <>
+                      Completed: <strong>{formatStepStamp(stepCompletedAt)}</strong>
+                    </>
+                  ) : (
+                    <>
+                      In progress: <strong>{formatAging(stepEnteredAt)}</strong>
+                    </>
+                  )}
                 </Typography>
               </>
             )}

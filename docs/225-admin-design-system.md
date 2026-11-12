@@ -489,6 +489,18 @@ MUI default breakpoints, **not overridden**: `xs 0` / `sm 600` / `md 900`
 - **Screens:** Initial Credit Checking, Call Report, Requirement Checklist,
   Credit Investigation, Appraisal, Financial Evaluation, Reconsideration.
 - **Feature notes:** each of those screens' docs.
+- **Started / Completed stamps** (since 2026-11-12): the aging row reads
+  "Started: Nov 12, 2026 · 09:05 AM" (`review.stepTimestamps[step]`, the
+  first time the step was opened) and "Completed: …"
+  (`review.stepCompletedAt[step]`) — or "In progress: {aging}" until then.
+  Completion is derived centrally (`src/auth/step-completion.ts`,
+  `STEP_COMPLETED` + `syncStepCompletion`, run by an `AdminProvider`
+  effect): Initial Credit Checking / Reconsideration / CI / Financial
+  Evaluation — decision made; Call Report — approved; Requirement
+  Checklist — endorsed; Appraisal — pass/fail; Credit Scoring — approved;
+  Credit Approval — decided (not returned). Reopening a step (e.g.
+  Revise) clears its stamp. The Reconsideration page shows the same as
+  Started / Completed chips.
 
 ### Admin table (`admin-table.tsx`)
 

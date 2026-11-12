@@ -158,6 +158,7 @@ ApplicationReview {
                                                     of the Highlights table is derived from financialStatement
   additionalFinancialFiles  AdditionalFinancialFile[]  { id, fileName, fileData, remarks, uploadedAt }
   stepTimestamps            Partial<Record<ReviewStep, string>>  — first-entry ISO time per pipeline step
+  stepCompletedAt           Partial<Record<ReviewStep, string>>  — completion ISO time per step (src/auth/step-completion.ts)
 }
 ```
 

@@ -8,6 +8,7 @@ import {
   patchFinancialStatementDetails,
   type FinancialStatementDetails,
 } from 'src/auth/financial-statement-details';
+import { syncStepCompletion } from 'src/auth/step-completion';
 import type { RequirementDocStatus } from 'src/sections/admin/requirement-checklist-docs';
 import { REQUIREMENT_DOC_META, APPRAISAL_DOC_META } from 'src/sections/admin/requirement-checklist-docs';
 import { buildSampleCreditScoring } from 'src/sections/admin/credit-scoring/sample-credit-scoring';
@@ -2028,6 +2029,8 @@ export type ApplicationReview = {
   // src/sections/admin/financial-report-approvals.ts.
   financialReportApprovals: FinancialReportApprovals;
   stepTimestamps: StepTimestamps;
+  /** When each step was completed — see src/auth/step-completion.ts. */
+  stepCompletedAt: StepTimestamps;
   decisionHistory: DecisionHistoryEntry[];
 };
 
@@ -3603,6 +3606,7 @@ export function createInitialReview(): ApplicationReview {
     creditApproval: createInitialCreditApproval(),
     financialReportApprovals: createInitialFinancialReportApprovals(),
     stepTimestamps: {},
+    stepCompletedAt: {},
     decisionHistory: [],
   };
 }
@@ -3649,6 +3653,7 @@ function readStoredState(): AdminState {
             : [],
         },
         decisionHistory: Array.isArray(storedReview.decisionHistory) ? storedReview.decisionHistory : [],
+        stepCompletedAt: storedReview.stepCompletedAt ?? {},
         loandexFiles: Array.isArray(storedReview.loandexFiles) ? storedReview.loandexFiles : [],
         cicFiles: Array.isArray(storedReview.cicFiles) ? storedReview.cicFiles : [],
         cmapFiles: Array.isArray(storedReview.cmapFiles) ? storedReview.cmapFiles : [],
@@ -3913,6 +3918,15 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     if (!hydrated) return;
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }, [state, hydrated]);
+
+  // Stamp (or clear) each step's completion time as its outcome changes.
+  useEffect(() => {
+    if (!hydrated) return;
+    const stepCompletedAt = syncStepCompletion(state.review, new Date().toISOString());
+    if (stepCompletedAt !== state.review.stepCompletedAt) {
+      setState((prev) => ({ ...prev, review: { ...prev.review, stepCompletedAt } }));
+    }
+  }, [state.review, hydrated]);
 
   // Updates the co-maker list and its CI-facing copy together.
   const setCallReportComakers = (update: (list: CallReportComaker[]) => CallReportComaker[]) =>

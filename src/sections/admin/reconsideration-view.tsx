@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 import Box from '@mui/material/Box';
@@ -47,12 +47,27 @@ import { useSampleApplications, saveSampleReconsideration } from './sample-recon
 // sample (kept in localStorage — see sample-reconsiderations.ts).
 // ----------------------------------------------------------------------
 
+// "Nov 12, 2026 · 09:05 AM"
+function stamp(iso: string | null | undefined, empty = '—') {
+  if (!iso) return empty;
+  const date = new Date(iso);
+  return `${date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · ${date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
+}
+
 export function ReconsiderationView() {
   const router = useRouter();
   const params = useParams<{ id: string }>();
   const id = params?.id ? decodeURIComponent(params.id) : '';
   const { signUpData: liveSignUp, application: liveApplication } = useRegistration();
-  const { review, adminUser, setReconsideration, setCreditChecking, addDecisionHistory, addToNegativeList } = useAdmin();
+  const {
+    review,
+    adminUser,
+    markStepEntered,
+    setReconsideration,
+    setCreditChecking,
+    addDecisionHistory,
+    addToNegativeList,
+  } = useAdmin();
   const samples = useSampleApplications();
   const [remarks, setRemarks] = useState('');
   const [files, setFiles] = useState<File[]>([]);
@@ -65,6 +80,12 @@ export function ReconsiderationView() {
   };
 
   const isLive = !!liveSignUp && (!id || liveSignUp.email === id);
+
+  // Stamp when the live application's Reconsideration was started.
+  useEffect(() => {
+    if (isLive) markStepEntered('reconsideration');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLive]);
   const sample = isLive ? undefined : samples.find((entry) => entry.registration.signUpData?.email === id);
   const signUpData = isLive ? liveSignUp : sample?.registration.signUpData;
   const application = isLive ? liveApplication : sample?.registration.application;
@@ -160,7 +181,16 @@ export function ReconsiderationView() {
             { label: 'Amount', value: application.financialInfo ? `₱${Number(application.financialInfo.desiredLoanAmount).toLocaleString()}` : '—' },
             { label: 'Purpose', value: application.financialInfo?.loanPurpose || '—' },
             { label: 'Officer', value: application.assignedOfficer ?? '—' },
-            { label: 'Sales Rejected', value: lastReject ? new Date(lastReject.at).toLocaleDateString() : '—' },
+            { label: 'Sales Rejected', value: lastReject ? stamp(lastReject.at) : '—' },
+            { label: 'Started', value: isLive ? stamp(review.stepTimestamps.reconsideration) : '—' },
+            {
+              label: 'Completed',
+              value: isLive
+                ? stamp(review.stepCompletedAt.reconsideration, 'In progress')
+                : alreadyReconsidered
+                  ? stamp([...history].reverse().find((entry) => entry.kind === 'reconsideration')?.at)
+                  : 'In progress',
+            },
           ]}
         />
 
