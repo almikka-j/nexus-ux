@@ -868,7 +868,8 @@ export function ApplicationProfileView() {
         // A record, not a generated report: when it was last changed.
         stamp={{ label: 'Updated', at: lastChange ?? application.submittedAt ?? null }}
         compact
-        title="Application Profile"
+        // The application itself, by its number (e.g. "Application PGFC-141357").
+        title={`Application ${getLoanNumber(signUpData.email)}`}
         action={
           // Same place and look as the report pages' export button — this one works.
           <Tooltip title="Download PDF">
