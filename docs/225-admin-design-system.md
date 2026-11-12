@@ -1161,7 +1161,10 @@ any of these change:
   banner on all report / result pages and the Application Profile) now
   shows the white PG Finance logo (`public/logo/logo-full-white.png`),
   replacing the "PG" text badge and "PG Finance · Credit and Collection"
-  line (the "Credit and Collection" label was dropped the same day).
+  line, then a divider and "Generated {date · time}" — when the page was
+  opened/generated, set after mount (the "Credit and Collection" label was
+  dropped; the Initial Credit Checking Result's own "Report generated" meta
+  was removed so it isn't shown twice).
 
 - **2026-11-12** — added `AdminFileDropzone` (G32) and
   `AdminDecisionHistory` (G33) for Initial Credit Checking's Failed →

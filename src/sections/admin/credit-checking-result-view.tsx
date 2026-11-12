@@ -7,7 +7,6 @@ import IconButton from '@mui/material/IconButton';
 
 import { useParams } from 'src/routes/hooks';
 
-import { useAdmin } from 'src/auth/admin-context';
 
 import { Iconify } from 'src/components/iconify';
 import { adminCardSx, adminPageSx } from 'src/components/admin-ui';
@@ -19,24 +18,16 @@ import { CreditCheckingResultContent } from './call-report/credit-checking-resul
 // ----------------------------------------------------------------------
 
 export function CreditCheckingResultView() {
-  const { review } = useAdmin();
   // A sample application's row opens its own report (built from the sample).
   const params = useParams<{ id: string }>();
   const id = params?.id ? decodeURIComponent(params.id) : '';
   const samples = useSampleApplications();
   const sample = samples.find((entry) => entry.registration.signUpData?.email === id);
-  const generatedAt = !sample && review.stepTimestamps.creditChecking
-    ? new Date(review.stepTimestamps.creditChecking)
-    : null;
-  const generatedLabel = generatedAt
-    ? `Report generated ${generatedAt.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · ${generatedAt.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`
-    : undefined;
 
   return (
     <Container maxWidth="lg" sx={adminPageSx}>
       <ResultPageHeader
         title="Initial Credit Checking Result"
-        meta={generatedLabel}
         applicant={
           sample?.registration.signUpData
             ? {

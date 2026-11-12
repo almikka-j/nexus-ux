@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 import Box from '@mui/material/Box';
@@ -43,13 +44,21 @@ export function ResultPageHeader({
   backHref?: string;
   /** The page shows Back itself (e.g. above a multi-column layout). */
   hideBack?: boolean;
-  /** Optional extra detail shown after App No. in the banner, e.g. "Report generated Oct 20, 2026 · 12:50 AM". */
+  /** Optional extra detail shown after App No. in the banner (e.g. the officer). The generated date/time is shown by the header itself. */
   meta?: string;
   /** Optional trailing control (e.g. a PDF export button), right-aligned in the banner's title row. */
   action?: ReactNode;
 }) {
   const router = useRouter();
   const { signUpData } = useRegistration();
+  // Set after mount so the server and client renders agree.
+  const [generatedAt, setGeneratedAt] = useState('');
+  useEffect(() => {
+    const now = new Date();
+    setGeneratedAt(
+      `${now.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · ${now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`
+    );
+  }, []);
 
   if (!signUpData && !applicant) return null;
 
@@ -104,8 +113,18 @@ export function ResultPageHeader({
           justifyContent="space-between"
           spacing={{ xs: 0.75, sm: 2 }}
         >
-          {/* The PG Finance logo (white, for the navy banner). */}
-          <Box component="img" src="/logo/logo-full-white.png" alt="PG Finance" sx={{ display: 'block', height: 22, width: 'auto' }} />
+          {/* The PG Finance logo (white, for the navy banner) + when this report was generated. */}
+          <Stack direction="row" spacing={1.5} alignItems="center">
+            <Box component="img" src="/logo/logo-full-white.png" alt="PG Finance" sx={{ display: 'block', height: 22, width: 'auto' }} />
+            {generatedAt && (
+              <>
+                <Box sx={{ width: '1px', height: 16, bgcolor: 'rgba(255,255,255,0.3)' }} />
+                <Typography sx={{ fontSize: 12, color: 'rgba(255,255,255,0.75)', whiteSpace: 'nowrap' }}>
+                  Generated {generatedAt}
+                </Typography>
+              </>
+            )}
+          </Stack>
           {action && <Box sx={{ flexShrink: 0 }}>{action}</Box>}
         </Stack>
 
