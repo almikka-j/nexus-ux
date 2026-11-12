@@ -174,7 +174,7 @@ the sample application: Branch from the applicant's city (else Head
 Office), Industry Type by loan type, Ave. Sales Income = the application's
 monthly income, two trade references, one existing loan, one deposit, a CIS
 No.; business, representative, SEC/DTI and collateral rows only when the
-application is a business loan / offered collateral. The floating settings
+application is a business loan / offered collateral. It also includes a **sample correction** (`buildSampleCorrections`): the Residential Address corrected to "12 Rizal Street, Poblacion, {city}, Metro Manila" a day ago, and Branch filled two days ago, by the assigned officer — so the Edited chip, the Activity Log entries and the Full Application flag are visible. The floating settings
 button toggles **Fill with Sample Data / Remove Sample Data**. Until the
 page is opened, other steps show the profile as incomplete. Demo content
 only.

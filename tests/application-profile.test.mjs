@@ -205,3 +205,13 @@ test('the application itself flags values corrected on the profile with the same
   assert.match(read('src/sections/admin/applicant-profile-view.tsx'), /corrections=\{isLive \? corrections : undefined\}/);
   assert.match(read('src/sections/admin/application-profile/use-profile-corrections.ts'), /Object\.keys\(overrides\)/);
 });
+
+test('the sample profile includes a corrected residential address with its audit trail', () => {
+  const { buildSampleCorrections } = load();
+  const sample = buildSampleCorrections({ originalAddress: '45 Aurora Boulevard, Makati', city: 'Makati', officer: 'Ramon Cruz', branch: 'Makati Branch' });
+  assert.equal(sample.overrides['residential-address'], '12 Rizal Street, Poblacion, Makati, Metro Manila');
+  const address = sample.audit.find((entry) => entry.field === 'residential-address');
+  assert.equal(address.from, '45 Aurora Boulevard, Makati');
+  assert.equal(address.by, 'Ramon Cruz');
+  assert.match(read('src/sections/admin/application-profile/application-profile-view.tsx'), /\.\.\.buildSampleCorrections\(\{/);
+});

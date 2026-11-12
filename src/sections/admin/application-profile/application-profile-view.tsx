@@ -55,6 +55,7 @@ import {
   createBorrowerProfile,
   createApplicationProfile,
   buildSampleBorrowerProfile,
+  buildSampleCorrections,
   buildSampleApplicationProfile,
 } from './application-profile';
 
@@ -177,15 +178,23 @@ export function ApplicationProfileView() {
   // profile is first opened empty, and by Fill with Sample Data.
   const fillSample = () => {
     const fin = application.financialInfo;
-    setApplicationProfile(() =>
-      buildSampleApplicationProfile({
-        monthlyIncome: fin?.monthlyIncome ?? 0,
-        city: application.personalInfo?.city ?? '',
-        isBusinessLoan: status.context.isBusinessLoan,
-        hasCollateral: status.context.hasCollateral,
-        businessType: fin?.businessType,
-      })
-    );
+    const info = application.personalInfo;
+    const sample = buildSampleApplicationProfile({
+      monthlyIncome: fin?.monthlyIncome ?? 0,
+      city: info?.city ?? '',
+      isBusinessLoan: status.context.isBusinessLoan,
+      hasCollateral: status.context.hasCollateral,
+      businessType: fin?.businessType,
+    });
+    setApplicationProfile(() => ({
+      ...sample,
+      ...buildSampleCorrections({
+        originalAddress: info ? [info.address, info.barangay, info.city, info.province, info.zipCode].filter(Boolean).join(', ') : '',
+        city: info?.city ?? '',
+        officer: application.assignedOfficer ?? (adminUser ? `${adminUser.firstName} ${adminUser.lastName}` : 'Credit Officer'),
+        branch: sample.branch,
+      }),
+    }));
     setBorrowerProfile(buildSampleBorrowerProfile(status.context.isBusinessLoan));
   };
   const clearSample = () => {

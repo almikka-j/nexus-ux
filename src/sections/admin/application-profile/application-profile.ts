@@ -277,3 +277,34 @@ export function buildSampleBorrowerProfile(isBusinessLoan: boolean): BorrowerPro
 export function isProfileEmpty(profile: ApplicationProfile) {
   return JSON.stringify(profile) === JSON.stringify(createApplicationProfile());
 }
+
+// A sample correction + its audit trail, so the Edited chip, the Activity
+// Log and the Full Application flag can be seen: the residential address
+// corrected after the officer's visit, and Branch filled in. Demo only.
+export function buildSampleCorrections(source: { originalAddress: string; city: string; officer: string; branch: string }) {
+  const day = 24 * 60 * 60 * 1000;
+  const correctedAddress = `12 Rizal Street, Poblacion, ${source.city || 'Makati'}, Metro Manila`;
+  return {
+    overrides: { 'residential-address': correctedAddress },
+    audit: [
+      {
+        id: 'sample-audit-branch',
+        field: 'branch',
+        label: 'Branch',
+        from: '',
+        to: source.branch,
+        by: source.officer,
+        at: new Date(Date.now() - 2 * day).toISOString(),
+      },
+      {
+        id: 'sample-audit-address',
+        field: 'residential-address',
+        label: 'Residential Address',
+        from: source.originalAddress,
+        to: correctedAddress,
+        by: source.officer,
+        at: new Date(Date.now() - day).toISOString(),
+      },
+    ] as ProfileAuditEntry[],
+  };
+}
