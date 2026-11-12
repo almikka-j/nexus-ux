@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import ts from 'typescript';
+
+function load() {
+  const source = readFileSync(new URL('../src/sections/admin/email-templates/approval-reminder-templates.ts', import.meta.url), 'utf8');
+  const exports = {};
+  runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports });
+  return exports;
+}
+
+test('per-application reminder names the application, the wait and the review link', () => {
+  const { buildSingleReminderEmail, SINGLE_REMINDER_SAMPLE } = load();
+  const email = buildSingleReminderEmail(SINGLE_REMINDER_SAMPLE);
+  assert.match(email.subject, /PGFC-000142/);
+  assert.match(email.subject, /pending 8 days/);
+  assert.match(email.html, /Hi Jaime Reyes/);
+  assert.match(email.html, /href="https:\/\/lms\.pgfinance\.example\/admin\/report-approvals"/);
+  assert.match(email.html, /Data Privacy Act of 2012/);
+});
+
+test('grouped reminder lists every application with its own review link', () => {
+  const { buildDigestReminderEmail, DIGEST_REMINDER_SAMPLE } = load();
+  const email = buildDigestReminderEmail(DIGEST_REMINDER_SAMPLE);
+  assert.equal(email.subject, '4 applications are waiting for your approval');
+  for (const application of DIGEST_REMINDER_SAMPLE.applications) assert.ok(email.html.includes(application.borrowerName));
+  assert.equal(email.html.match(/Review &rsaquo;/g).length, 4);
+});
+
+test('the copyable source keeps the merge tags, and data is escaped', () => {
+  const { buildSingleReminderEmail, SINGLE_REMINDER_TAGS, SINGLE_REMINDER_SAMPLE } = load();
+  assert.match(buildSingleReminderEmail(SINGLE_REMINDER_TAGS).html, /\{\{borrower_name\}\}/);
+  const email = buildSingleReminderEmail({ ...SINGLE_REMINDER_SAMPLE, borrowerName: '<b>X</b>' });
+  assert.match(email.html, /&lt;b&gt;X&lt;\/b&gt;/);
+});

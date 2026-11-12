@@ -127,6 +127,7 @@ export const paths = {
     // "reference, not a workflow step" spirit as "Fill with Sample Data".
     // Companion to docs/225-admin-design-system.md.
     designSystem: '/admin/design-system',
+    emailTemplates: '/admin/email-templates',
     creditChecking: (id: string) => `/admin/applications/${id}/credit-checking`,
     creditCheckingResult: (id: string) => `/admin/applications/${id}/credit-checking/result`,
     reconsideration: (id: string) => `/admin/applications/${id}/reconsideration`,

@@ -1,0 +1,195 @@
+'use client';
+
+import { useState } from 'react';
+
+import Box from '@mui/material/Box';
+import Stack from '@mui/material/Stack';
+import Button from '@mui/material/Button';
+import Container from '@mui/material/Container';
+import Typography from '@mui/material/Typography';
+
+import { Iconify } from 'src/components/iconify';
+import {
+  FieldTable,
+  StatusBadge,
+  adminCardSx,
+  adminPageSx,
+  FieldTableRow,
+  AdminChoiceTabs,
+  AdminSectionNav,
+  adminTypographySx,
+  ADMIN_CARD_STACK_SPACING,
+} from 'src/components/admin-ui';
+
+import {
+  DIGEST_REMINDER_TAGS,
+  SINGLE_REMINDER_TAGS,
+  DIGEST_REMINDER_SAMPLE,
+  SINGLE_REMINDER_SAMPLE,
+  buildDigestReminderEmail,
+  buildSingleReminderEmail,
+} from './approval-reminder-templates';
+
+import type { EmailTemplateOutput } from './approval-reminder-templates';
+
+// ----------------------------------------------------------------------
+// Email Templates (docs/245-email-templates.md): a reference page for the
+// developers — not part of the loan workflow. The templates are listed on
+// the left; each shows when it is sent, its subject, a preview with sample
+// data, and the HTML source with {{merge_tags}} to copy.
+// ----------------------------------------------------------------------
+
+type TemplateDef = {
+  id: string;
+  name: string;
+  summary: string;
+  trigger: string;
+  to: string;
+  sample: EmailTemplateOutput;
+  source: EmailTemplateOutput;
+  tags: string[];
+};
+
+const TEMPLATES: TemplateDef[] = [
+  {
+    id: 'template-single-reminder',
+    name: 'Approval reminder — per application',
+    summary: 'One email per application whose approval has stayed pending too long.',
+    trigger: 'An approval assigned to a Head stays pending past {{threshold_days}} days.',
+    to: 'The Head assigned to that approval ({{head_name}}).',
+    sample: buildSingleReminderEmail(SINGLE_REMINDER_SAMPLE),
+    source: buildSingleReminderEmail(SINGLE_REMINDER_TAGS),
+    tags: ['head_name', 'application_no', 'borrower_name', 'loan_type', 'loan_amount', 'approval_name', 'submitted_by', 'submitted_on', 'days_pending', 'review_url', 'threshold_days'],
+  },
+  {
+    id: 'template-digest-reminder',
+    name: 'Approval reminder — grouped',
+    summary: 'One email listing every application waiting too long on the same Head, oldest first.',
+    trigger: 'A Head has one or more approvals pending past {{threshold_days}} days (sent as one summary).',
+    to: 'The Head ({{head_name}}).',
+    sample: buildDigestReminderEmail(DIGEST_REMINDER_SAMPLE),
+    source: buildDigestReminderEmail(DIGEST_REMINDER_TAGS),
+    tags: ['head_name', 'total_pending', 'oldest_days_pending', 'threshold_days', 'approvals_url', 'applications[] → application_no, borrower_name, approval_name, loan_amount, days_pending, review_url'],
+  },
+];
+
+const NAV_ITEMS = TEMPLATES.map((template) => ({ id: template.id, label: template.name }));
+
+function TemplateCard({ template }: { template: TemplateDef }) {
+  const [view, setView] = useState<'preview' | 'html'>('preview');
+  const [copied, setCopied] = useState(false);
+
+  const copy = () => {
+    navigator.clipboard.writeText(template.source.html).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    });
+  };
+
+  return (
+    <Box id={template.id} sx={{ ...adminCardSx, scrollMarginTop: 96 }}>
+      <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" gap={1.5} sx={{ mb: 2 }}>
+        <Box sx={{ minWidth: 0 }}>
+          <Typography sx={adminTypographySx.cardTitle}>{template.name}</Typography>
+          <Typography sx={adminTypographySx.denseSubtitle}>{template.summary}</Typography>
+        </Box>
+        <AdminChoiceTabs
+          value={view}
+          options={[
+            { value: 'preview', label: 'Preview' },
+            { value: 'html', label: 'HTML' },
+          ]}
+          onChange={setView}
+        />
+      </Stack>
+
+      <FieldTable>
+        <FieldTableRow pairs={[['When sent', template.trigger]]} />
+        <FieldTableRow pairs={[['To', template.to]]} />
+        <FieldTableRow pairs={[['Subject', template.source.subject]]} />
+        <FieldTableRow pairs={[['Preheader', template.source.preheader]]} />
+      </FieldTable>
+
+      <Box sx={{ mt: 2 }}>
+        {view === 'preview' ? (
+          <Box sx={{ border: '1px solid #EEF0F5', borderRadius: '12px', overflow: 'hidden', bgcolor: '#F5F6FA' }}>
+            <Box sx={{ px: 2, py: 1.25, borderBottom: '1px solid #EEF0F5', bgcolor: 'common.white' }}>
+              <Typography sx={{ fontSize: 12, color: '#8891A6' }}>Sample — subject</Typography>
+              <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>{template.sample.subject}</Typography>
+            </Box>
+            <Box
+              component="iframe"
+              title={`${template.name} preview`}
+              srcDoc={template.sample.html}
+              sx={{ display: 'block', width: 1, height: 760, border: 0 }}
+            />
+          </Box>
+        ) : (
+          <Box sx={{ position: 'relative' }}>
+            <Button
+              size="small"
+              variant="contained"
+              onClick={copy}
+              startIcon={<Iconify icon={copied ? 'solar:check-circle-bold' : 'solar:copy-bold-duotone'} width={16} />}
+              sx={{ position: 'absolute', top: 10, right: 10, bgcolor: '#1C2A6E', '&:hover': { bgcolor: '#14205A' } }}
+            >
+              {copied ? 'Copied' : 'Copy HTML'}
+            </Button>
+            <Box
+              component="pre"
+              sx={{
+                m: 0,
+                p: 2,
+                pt: 6,
+                maxHeight: 520,
+                overflow: 'auto',
+                borderRadius: '12px',
+                bgcolor: '#14172A',
+                color: '#E4E9FD',
+                fontSize: 12,
+                lineHeight: 1.55,
+                whiteSpace: 'pre-wrap',
+                wordBreak: 'break-word',
+              }}
+            >
+              {template.source.html}
+            </Box>
+          </Box>
+        )}
+      </Box>
+
+      <Typography sx={{ ...adminTypographySx.fieldLabel, mt: 2, mb: 1 }}>Merge tags</Typography>
+      <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
+        {template.tags.map((name) => (
+          <StatusBadge key={name} tone="neutral" label={`{{${name}}}`} />
+        ))}
+      </Stack>
+    </Box>
+  );
+}
+
+export function EmailTemplatesView() {
+  return (
+    <Container maxWidth="lg" sx={adminPageSx}>
+      <Box sx={{ mb: 3 }}>
+        <Typography sx={{ fontSize: 22, fontWeight: 800, color: '#14172A' }}>Email Templates</Typography>
+        <Typography sx={{ ...adminTypographySx.denseSubtitle, maxWidth: 640 }}>
+          Design reference for the system emails. Each template shows when it is sent, a preview with sample data, and
+          the HTML with merge tags for the developers. The reminder threshold, how often it repeats, and which Head
+          receives each approval are still to be set.
+        </Typography>
+      </Box>
+
+      <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5} alignItems="flex-start">
+        <Box sx={{ width: { xs: 1, md: 240 }, flexShrink: 0, position: { md: 'sticky' }, top: { md: 92 } }}>
+          <AdminSectionNav items={NAV_ITEMS} />
+        </Box>
+        <Stack spacing={ADMIN_CARD_STACK_SPACING} sx={{ flex: 1, minWidth: 0, width: 1 }}>
+          {TEMPLATES.map((template) => (
+            <TemplateCard key={template.id} template={template} />
+          ))}
+        </Stack>
+      </Stack>
+    </Container>
+  );
+}

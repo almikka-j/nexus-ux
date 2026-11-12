@@ -163,6 +163,27 @@ export function AdminNavSettingsButton() {
             <Iconify icon="solar:palette-bold-duotone" width={20} />
             <Typography sx={{ fontSize: 13.5, fontWeight: 600 }}>View design system</Typography>
           </ButtonBase>
+
+          <ButtonBase
+            onClick={() => {
+              setAnchorEl(null);
+              router.push(paths.admin.emailTemplates);
+            }}
+            sx={{
+              mt: 1,
+              justifyContent: 'flex-start',
+              gap: 1.25,
+              px: 1.5,
+              py: 1,
+              width: '100%',
+              borderRadius: '10px',
+              border: '1px solid #E7EAF1',
+              color: '#5A6273',
+            }}
+          >
+            <Iconify icon="solar:letter-bold-duotone" width={20} />
+            <Typography sx={{ fontSize: 13.5, fontWeight: 600 }}>View email templates</Typography>
+          </ButtonBase>
         </Box>
       </Popover>
     </>
