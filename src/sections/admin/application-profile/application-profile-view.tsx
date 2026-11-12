@@ -222,13 +222,12 @@ type FieldDef = {
 };
 type Pair = [ReactNode, ReactNode];
 // Edit forms: 3 columns on desktop (a list entry: all its fields in one row),
-// 2 on tablets, 1 on phones; even 16px gaps — the outlined labels need the
-// extra row gap.
+// 2 on tablets, 1 on phones; 16px gaps like the Call Report.
 const editGridSx = (columns: number) => ({
   display: 'grid',
   gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: `repeat(${Math.min(columns, 4)}, minmax(0, 1fr))` },
   columnGap: 2,
-  rowGap: 3,
+  rowGap: 2,
 });
 type InputSpec = Partial<Pick<FieldDef, 'kind' | 'options' | 'placeholder' | 'suffix' | 'wide'>>;
 
