@@ -3,7 +3,6 @@
 import { useRef, useState } from 'react';
 
 import Box from '@mui/material/Box';
-import Chip from '@mui/material/Chip';
 import Tooltip from '@mui/material/Tooltip';
 import InputBase from '@mui/material/InputBase';
 import IconButton from '@mui/material/IconButton';
@@ -17,12 +16,12 @@ import { Iconify } from 'src/components/iconify';
 //
 // - AdminCellInput / AdminCellSelect: a field filled here. `onCommit`
 //   reports a finished change (on blur / pick) for the audit trail; `edit`
-//   shows the "Edited" chip.
+//   shows the subtle edited mark.
 // - AdminCellAuto: a value filled by an earlier step — a link icon (tooltip
 //   "From the …", click opens the source) and, when `onSave` is given, a
 //   pencil to correct it here (the change goes to the audit trail).
-// - AdminEditedChip: the small "Edited" chip; its tooltip says who changed
-//   it, when, and what it was.
+// - AdminEditedChip: the subtle edited mark (a grey history icon); its
+//   tooltip says who changed it, when, and what it was.
 // ----------------------------------------------------------------------
 
 export type AdminCellEdit = { by: string; at: string; from: string };
@@ -44,14 +43,25 @@ const cellSx = {
 const when = (iso: string) =>
   `${new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · ${new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
 
+// Subtle on purpose: a small grey history icon (amber on hover); the
+// tooltip carries who changed it, when, and what it was.
 export function AdminEditedChip({ edit, title }: { edit: AdminCellEdit; title?: string }) {
   return (
     <Tooltip title={title ?? `Edited by ${edit.by} · ${when(edit.at)} · was “${edit.from || '—'}”`}>
-      <Chip
-        size="small"
-        label="Edited"
-        sx={{ height: 18, fontSize: 10, fontWeight: 700, bgcolor: '#FEF0D6', color: '#B36A05', flexShrink: 0, '& .MuiChip-label': { px: 0.75 } }}
-      />
+      <Box
+        component="span"
+        tabIndex={0}
+        aria-label="Edited"
+        sx={{
+          display: 'inline-flex',
+          flexShrink: 0,
+          color: '#B0B8CC',
+          cursor: 'help',
+          '&:hover, &:focus-visible': { color: '#B36A05', outline: 'none' },
+        }}
+      >
+        <Iconify icon="solar:history-linear" width={14} />
+      </Box>
     </Tooltip>
   );
 }

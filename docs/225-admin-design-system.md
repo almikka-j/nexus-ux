@@ -669,8 +669,8 @@ these instead of re-typing the pattern.
   / `AdminEditedChip`** *(G35, 2026-11-13, `admin-cells.tsx`)*: cells for a
   report table that is also the form — borderless until hovered/focused,
   report-value weight. `onCommit(from, to)` reports a finished change (blur
-  / pick) for an audit trail; `edit` shows the **Edited** chip, whose
-  tooltip reads "Edited by {who} · {when} · was “{old}”". `AdminCellAuto`
+  / pick) for an audit trail; `edit` shows a subtle edited mark (a grey history icon, amber on
+  hover — not a chip), whose tooltip reads "Edited by {who} · {when} · was “{old}”". `AdminCellAuto`
   is a value from an earlier step: the value + a grey **link icon**
   (tooltip "From the {source} — click to open it", opens `sourceUrl`) and,
   with `onSave`, a pencil (on hover) to correct it in place. Related

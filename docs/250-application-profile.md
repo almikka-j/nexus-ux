@@ -154,14 +154,14 @@ localStorage:
 - **Audit trail:** every finished change — a correction, a field filled or
   changed on the profile (on blur / pick), a Borrower Profile field — is
   appended to `applicationProfile.audit` ({field, label, from, to, by,
-  at}). The cell shows an **Edited** chip (tooltip: "Edited by Ramon Cruz ·
+  at}). The cell shows a subtle edited mark — a small grey history icon next to the value (amber on hover; tooltip: "Edited by Ramon Cruz ·
   Nov 13, 2026 · 09:05 AM · was “45 Aurora Blvd…”"), and each change is in
   the Activity Log ("Residential Address edited — by … “old” → “new”").
   List rows (collateral, references, loans, …) are not audited yet.
 - **In the application itself** — the Full Application page and the
   Applicant Profile (live applicant) keep the borrower's submitted value
   but flag a corrected field (Address, Birthday, Gender, Civil Status, ID
-  type / number, TIN, Referral source) with the same **Edited** chip; its
+  type / number, TIN, Referral source) with the same subtle edited mark; its
   tooltip reads "Corrected on the Application Profile by {who} · {when} →
   “{new value}”" (`useProfileCorrections`, `PersonalIdDetailsSection
   corrections`).
