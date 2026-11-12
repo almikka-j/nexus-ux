@@ -36,7 +36,11 @@ export function mergeSampleReconsiderations(samples: SampleApplicationEntry[], s
   return samples.map((sample) => {
     const extra = stored[sample.registration.signUpData?.email ?? ''];
     if (!extra?.length) return sample;
-    return { ...sample, step: 'callReport', statusOverride: undefined, history: [...(sample.history ?? []), ...extra] };
+    const history = [...(sample.history ?? []), ...extra];
+    // Rejected stays at Initial Credit Checking; reconsidered moves on.
+    return extra[extra.length - 1].kind === 'rejected'
+      ? { ...sample, statusOverride: { label: 'Rejected on Reconsideration', tone: 'error' }, history }
+      : { ...sample, step: 'callReport', statusOverride: undefined, history };
   });
 }
 

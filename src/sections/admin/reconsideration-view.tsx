@@ -71,6 +71,8 @@ export function ReconsiderationView() {
   const [files, setFiles] = useState<File[]>([]);
   const [notified, setNotified] = useState(false);
   const [proceedOpen, setProceedOpen] = useState(false);
+  const [rejectOpen, setRejectOpen] = useState(false);
+  const [rejectRemarks, setRejectRemarks] = useState('');
   const closeProceed = () => {
     setProceedOpen(false);
     setRemarks('');
@@ -95,8 +97,12 @@ export function ReconsiderationView() {
   const history = isLive ? review.decisionHistory : sample?.history ?? [];
   const lastReject = [...history].reverse().find((entry) => entry.kind === 'sales-reject');
   const alreadyReconsidered = !isLive && sample?.step !== 'creditChecking';
+  const rejected = isLive
+    ? review.reconsideration.decision === 'rejected'
+    : history[history.length - 1]?.kind === 'rejected';
+  const decided = alreadyReconsidered || rejected;
   const officerName = adminUser ? `${adminUser.firstName} ${adminUser.lastName}` : 'Credit Officer';
-  const canProceed = !!remarks.trim() && files.length > 0 && !alreadyReconsidered;
+  const canProceed = !!remarks.trim() && files.length > 0 && !decided;
 
   const handleProceed = async () => {
     if (!canProceed) return;
@@ -117,10 +123,22 @@ export function ReconsiderationView() {
     }
   };
 
-  const handleNotify = () => {
-    setReconsideration({ notes: remarks.trim(), decision: 'rejected' });
-    addToNegativeList({ email: signUpData.email, name: fullName, reason: remarks.trim() || 'Not approved on reconsideration' });
-    setNotified(true);
+  // Reject: recorded with its remarks; the live client is notified and
+  // added to the Negative List.
+  const handleReject = () => {
+    const reason = rejectRemarks.trim();
+    if (!reason) return;
+    const entry = { kind: 'rejected' as const, step: 'Reconsideration', by: officerName, remarks: reason, files: [] };
+    setRejectOpen(false);
+    if (isLive) {
+      addDecisionHistory(entry);
+      setReconsideration({ notes: reason, decision: 'rejected' });
+      addToNegativeList({ email: signUpData.email, name: fullName, reason });
+      setNotified(true);
+    } else {
+      saveSampleReconsideration(signUpData.email, { ...entry, id: crypto.randomUUID(), at: new Date().toISOString() });
+      router.push(paths.admin.accountSolicitation);
+    }
   };
 
   if (notified) {
@@ -170,7 +188,9 @@ export function ReconsiderationView() {
           status={
             alreadyReconsidered
               ? { tone: 'success', label: 'Reconsidered — Call Report' }
-              : { tone: 'error', label: 'Failed Initial Credit Checking' }
+              : rejected
+                ? { tone: 'error', label: 'Rejected on Reconsideration' }
+                : { tone: 'error', label: 'Failed Initial Credit Checking' }
           }
           chips={[
             { label: 'Amount', value: application.financialInfo ? `₱${Number(application.financialInfo.desiredLoanAmount).toLocaleString()}` : '—' },
@@ -198,20 +218,57 @@ export function ReconsiderationView() {
 
         <AdminDecisionCard
           title="Reconsideration"
-          subtitle="Proceed to the Call Report — you'll add the remarks and supporting files — or keep it rejected."
+          subtitle="Proceed to the Call Report — you'll add the remarks and supporting files — or reject it."
           primary={
-            alreadyReconsidered
+            decided
               ? undefined
               : { label: 'Proceed to Call Report', onClick: () => setProceedOpen(true) }
           }
-          secondary={isLive && !alreadyReconsidered ? { label: 'No — Notify Client', onClick: handleNotify } : undefined}
+          secondary={decided ? undefined : { label: 'Reject', tone: 'destructive', onClick: () => setRejectOpen(true) }}
           resolved={
             alreadyReconsidered
               ? { tone: 'success', message: 'Reconsidered — this application is now at the Call Report.' }
-              : undefined
+              : rejected
+                ? { tone: 'error', message: 'Rejected on reconsideration — the client was notified.' }
+                : undefined
           }
         />
       </Stack>
+
+      <ConfirmDialog
+        open={rejectOpen}
+        onClose={() => {
+          setRejectOpen(false);
+          setRejectRemarks('');
+        }}
+        title="Reject on reconsideration"
+        content={
+          <Box sx={{ mt: 1 }}>
+            <AdminLabeledField label="Remarks">
+              <TextField
+                autoFocus
+                fullWidth
+                multiline
+                minRows={3}
+                placeholder="Why this application stays rejected…"
+                value={rejectRemarks}
+                onChange={(event) => setRejectRemarks(event.target.value)}
+                sx={adminFieldSx}
+              />
+            </AdminLabeledField>
+          </Box>
+        }
+        action={
+          <Button
+            variant="contained"
+            disabled={!rejectRemarks.trim()}
+            onClick={handleReject}
+            sx={confirmDialogActionToneSx.destructive}
+          >
+            Reject
+          </Button>
+        }
+      />
 
       <ConfirmDialog
         open={proceedOpen}

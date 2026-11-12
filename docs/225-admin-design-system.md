@@ -658,7 +658,7 @@ these instead of re-typing the pattern.
   removable) above a dashed "Choose files" row; images and PDF. First
   used by Initial Credit Checking's Reconsider dialog.
 - **`AdminDecisionHistory({ items })`** *(G33, 2026-11-12)*: the
-  Decision history list — per entry a toned badge (Sales Reject / Reconsidered — Proceed),
+  Decision history list — per entry a toned badge (Sales Reject / Reconsidered — Proceed / Rejected on Reconsideration),
   step · officer · time, Remarks, and Proof files as buttons that open the
   file. Used on the Application Details card, Applicant Profile and Call
   Report Approval.

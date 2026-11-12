@@ -733,7 +733,9 @@ export function ApplicationListView({ accountSolicitation = false }: Application
                       </TableCell>
 
                       <TableCell>
-                        {row.isLive && row.step === 'creditChecking' && failedCreditChecking ? (
+                        {row.isLive && row.step === 'creditChecking' && failedCreditChecking && review.reconsideration.decision === 'rejected' ? (
+                          <StatusBadge tone="error" label="Rejected on Reconsideration" dot />
+                        ) : row.isLive && row.step === 'creditChecking' && failedCreditChecking ? (
                           <StatusBadge tone="error" label="Failed Initial Credit Checking" dot />
                         ) : row.isLive && row.step === 'creditChecking' && forRevision ? (
                           <StatusBadge tone="error" label="For Revision" dot />

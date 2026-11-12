@@ -24,8 +24,12 @@
 > **Proceed to Call Report** opens a dialog with **Remarks** and
 > **Supporting files** (`AdminFileDropzone`), both required; confirming
 > records a `reconsideration` entry in `review.decisionHistory`, sets the
-> credit-checking decision to approved and opens the Call Report. **No —
-> Notify Client** keeps the Negative List outcome below (live only).
+> credit-checking decision to approved and opens the Call Report. **Reject**
+> (destructive) opens a Remarks dialog (required); confirming records a
+> `rejected` entry ("Rejected on Reconsideration") and, for the live
+> application, adds it to the Negative List and shows the Client Notified
+> screen; the listing then reads **Rejected on Reconsideration**. A sample
+> can be rejected too (saved like its reconsideration).
 > A Failed **sample** (Maricel Dela Rosa) works too: its reconsideration is
 > kept in localStorage (`sample-reconsiderations.ts`,
 > `hhc-lms-sample-reconsiderations`) and merged in, so the sample moves to

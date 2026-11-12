@@ -301,7 +301,7 @@ export type LoandexUpload = BureauUpload;
 // One recorded decision on the application, with its remarks and proof —
 // shown as the Decision History (AdminDecisionHistory). Appended, never
 // overwritten, so every round stays visible.
-export type DecisionHistoryKind = 'sales-reject' | 'reconsideration';
+export type DecisionHistoryKind = 'sales-reject' | 'reconsideration' | 'rejected';
 export type DecisionHistoryEntry = {
   id: string;
   kind: DecisionHistoryKind;

@@ -64,3 +64,15 @@ test('sample rows at Initial Credit Checking open its report, with the Sales Rej
   assert.match(report, /<NumberedSectionHeader>Sales Reject &amp; Reconsideration<\/NumberedSectionHeader>/);
   assert.match(report, /<AdminDecisionHistory items=\{review\.decisionHistory\} \/>/);
 });
+
+test('Reconsideration can also Reject, with remarks, for the live application and a sample', () => {
+  const page = read('src/sections/admin/reconsideration-view.tsx');
+  assert.match(page, /secondary=\{decided \? undefined : \{ label: 'Reject', tone: 'destructive', onClick: \(\) => setRejectOpen\(true\) \}\}/);
+  assert.match(page, /disabled=\{!rejectRemarks\.trim\(\)\}/);
+  const reject = page.slice(page.indexOf('const handleReject'), page.indexOf('if (notified)'));
+  assert.match(reject, /kind: 'rejected' as const/);
+  assert.match(reject, /addToNegativeList\(/);
+  assert.match(reject, /saveSampleReconsideration\(/);
+  assert.match(read('src/sections/admin/sample-reconsiderations.ts'), /label: 'Rejected on Reconsideration'/);
+  assert.match(read('src/sections/admin/application-list-view.tsx'), /label="Rejected on Reconsideration"/);
+});

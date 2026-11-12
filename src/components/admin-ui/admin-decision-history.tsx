@@ -20,7 +20,7 @@ import type { SemanticTone } from './admin-tokens';
 
 export type AdminDecisionHistoryItem = {
   id: string;
-  kind: 'sales-reject' | 'reconsideration';
+  kind: 'sales-reject' | 'reconsideration' | 'rejected';
   step: string;
   at: string;
   by: string;
@@ -31,6 +31,7 @@ export type AdminDecisionHistoryItem = {
 const KIND_COPY: Record<AdminDecisionHistoryItem['kind'], { label: string; tone: SemanticTone }> = {
   'sales-reject': { label: 'Sales Reject', tone: 'error' },
   reconsideration: { label: 'Reconsidered — Proceed', tone: 'success' },
+  rejected: { label: 'Rejected on Reconsideration', tone: 'error' },
 };
 
 function openFile(file: { fileName: string; fileData: string }) {
