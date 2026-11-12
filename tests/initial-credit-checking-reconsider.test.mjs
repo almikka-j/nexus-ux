@@ -67,6 +67,8 @@ test('sample rows at Initial Credit Checking open its report, with the Sales Rej
   assert.match(report, /<NumberedSectionHeader>Reason for Failure<\/NumberedSectionHeader>/);
   assert.match(report, /\['Reason', failure\.reason \|\| '—'\]/);
   assert.match(report, /\['Remarks', failure\.remarks \|\| '—'\]/);
+  // Still on the report after a reconsideration — the record of why it failed.
+  assert.match(report, /stillFailed \|\| lastReject/);
   assert.match(report, /review\.decisionHistory\.some\(\(entry\) => entry\.kind !== 'sales-reject'\)/);
   assert.match(report, /<NumberedSectionHeader>Reconsideration<\/NumberedSectionHeader>/);
   assert.match(report, /<AdminDecisionHistory items=\{review\.decisionHistory\} \/>/);

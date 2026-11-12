@@ -365,13 +365,19 @@ export function CreditCheckingResultContent({
   const lastReject = [...review.decisionHistory].reverse().find((entry) => entry.kind === 'sales-reject');
   const rejectedAtCallReport =
     showCallReportReject && creditChecking.decision !== 'rejected' && !!review.callReport.decisionReason;
+  // Kept on the report after a reconsideration too — the record of why it failed.
+  const stillFailed = creditChecking.decision === 'rejected' || rejectedAtCallReport;
   const failure =
-    creditChecking.decision === 'rejected' || rejectedAtCallReport
+    stillFailed || lastReject
       ? {
           title: rejectedAtCallReport
             ? 'Sales Rejected at the Call Report'
             : 'Failed Initial Credit Checking — Sales Reject',
-          ...splitDecisionReason(rejectedAtCallReport ? review.callReport.decisionReason : creditChecking.decisionReason),
+          ...splitDecisionReason(
+            rejectedAtCallReport
+              ? review.callReport.decisionReason
+              : creditChecking.decisionReason || lastReject?.remarks || ''
+          ),
           by: rejectedAtCallReport ? '' : lastReject?.by ?? '',
           at: rejectedAtCallReport ? null : lastReject?.at ?? null,
         }
@@ -403,10 +409,12 @@ export function CreditCheckingResultContent({
       )}
       {failure && (
         <>
-          <Stack direction="row" spacing={1.5} alignItems="center" sx={{ p: 2, borderRadius: '11px', bgcolor: '#FDE2DF' }}>
-            <Iconify icon="solar:close-circle-bold" width={20} sx={{ color: '#B32C22' }} />
-            <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#B32C22' }}>{failure.title}</Typography>
-          </Stack>
+          {stillFailed && (
+            <Stack direction="row" spacing={1.5} alignItems="center" sx={{ p: 2, borderRadius: '11px', bgcolor: '#FDE2DF' }}>
+              <Iconify icon="solar:close-circle-bold" width={20} sx={{ color: '#B32C22' }} />
+              <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#B32C22' }}>{failure.title}</Typography>
+            </Stack>
+          )}
           <Stack spacing={1.25}>
             <NumberedSectionHeader>Reason for Failure</NumberedSectionHeader>
             <FieldTable>
