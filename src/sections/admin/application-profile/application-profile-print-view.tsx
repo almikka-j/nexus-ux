@@ -25,9 +25,8 @@ import { useApplicationProfileStatus } from './use-application-profile-status';
 // letterhead, navy section bars over bordered tables, the applicant's
 // name and date applied, the e-record disclaimer, then the Terms &
 // Conditions page. It opens the browser's print dialog (Save as PDF); only
-// the document prints, not the admin chrome. Values the system doesn't
-// capture yet (place of birth, citizenship, mother's maiden name, …) stay
-// blank rather than invented.
+// the document prints, not the admin chrome. Borrower details come from the
+// Borrower Profile (with its corrections); empty ones print blank.
 // ----------------------------------------------------------------------
 
 const NAVY = '#14205A';
@@ -142,7 +141,7 @@ export function ApplicationProfilePrintView() {
   const applicationNo = getLoanNumber(signUpData.email);
   const fullName = [signUpData.firstName, signUpData.middleName, signUpData.lastName].filter(Boolean).join(' ');
   // Corrections made on the profile win over what the application said.
-  const fixed = (field: string, original: string) => profile.overrides[field] ?? original;
+  const fixed = (field: string, original: string) => borrower.overrides[field] ?? profile.overrides[field] ?? original;
   const address = fixed(
     'residential-address',
     personal ? [personal.address, personal.barangay, personal.city, personal.province, personal.zipCode].filter(Boolean).join(', ') : ''
@@ -197,22 +196,28 @@ export function ApplicationProfilePrintView() {
             <Row cells={[['Client', fullName]]} />
             <Row cells={[['Email Address', signUpData.email], ['Mobile Number', fixed('mobile-no', signUpData.mobile ? `+63 ${signUpData.mobile}` : '')], ['Landline Number', borrower.landlineNo]]} />
             <Row cells={[['Client Address', address]]} />
-            <Row cells={[['Date Of Birth', fixed('birthday', personal?.birthday ?? '')], ['Place of Birth', ''], ['Civil Status', fixed('civil-status', personal?.civilStatus ?? '')], ['Citizenship', '']]} />
-            <Row cells={[["Mother's Maiden Name", '']]} />
+            <Row cells={[['Date Of Birth', fixed('birthday', personal?.birthday ?? '')], ['Place of Birth', borrower.birthplace], ['Civil Status', fixed('civil-status', personal?.civilStatus ?? '')], ['Citizenship', borrower.citizenship]]} />
+            <Row cells={[["Mother's Maiden Name", borrower.mothersMaidenName]]} />
             <Row cells={[['TIN', fixed('tin', personal?.tinNumber ?? '')], ['Average Monthly Income', peso(fin?.monthlyIncome)]]} />
             <Row cells={[['Other Source of Fund', profile.otherSourceOfFunds], ['Industry Type', profile.industryType]]} />
+            <Row cells={[['Permanent Address', borrower.permanentAddress]]} />
+            <Row cells={[['Permanent Address Type', borrower.permanentAddressType], ['Permanent Address is insured', borrower.permanentAddressInsured]]} />
             <Row cells={[['Residence Address', address]]} />
+            <Row cells={[['Residence Address Type', borrower.residentialAddressType], ['Residence Address is insured', borrower.residentialAddressInsured]]} />
 
             <Bar>LOAN DETAILS</Bar>
             <Row cells={[['Loan Type', facility], ['Desired Loan Amount', peso(fin?.desiredLoanAmount)], ['Loan Terms', fin ? `${fin.loanTermMonths} months` : '']]} />
             <Row cells={[['Loan Purpose', fin?.loanPurpose ?? ''], ['Offered Collateral', collateral]]} />
 
             <Bar>SPOUSE INFORMATION</Bar>
-            <Row cells={[["Spouse's Name", spouse]]} />
-            <Row cells={[['Date Of Birth', personal?.spouseBirthday || 'N/A'], ['Address', personal?.spouseAddress || 'N/A']]} />
+            <Row cells={[["Spouse's Name", fixed('spouse', spouse)]]} />
+            <Row cells={[['Date Of Birth', fixed('spouse-birthday', personal?.spouseBirthday || 'N/A')], ['Place Of Birth', borrower.spouseBirthplace || 'N/A'], ['Citizenship', borrower.spouseCitizenship || 'N/A']]} />
+            <Row cells={[['Email Address', borrower.spouseEmail], ['Mobile Number', borrower.spouseMobile], ['Landline Number', borrower.spouseTel]]} />
+            <Row cells={[['Address', fixed('spouse-address', personal?.spouseAddress || 'N/A')]]} />
+            <Row cells={[["Mother's Maiden Name", borrower.spouseMothersMaidenName || 'N/A']]} />
 
             <Bar>CLIENT PRESENTED ID</Bar>
-            <Row cells={[['Primary ID', `${fixed('primary-id', personal?.idType ?? '')} ${fixed('primary-id-no', personal?.idNumber ?? '')}`], ['Secondary ID', `${borrower.secondaryIdType} ${borrower.secondaryIdNo}`]]} />
+            <Row cells={[['Primary ID', `${fixed('primary-id', personal?.idType ?? '')} ${fixed('primary-id-no', personal?.idNumber ?? '')}${borrower.primaryIdExpiry ? ` (exp. ${borrower.primaryIdExpiry})` : ''}`], ['Secondary ID', `${borrower.secondaryIdType} ${borrower.secondaryIdNo}${borrower.secondaryIdExpiry ? ` (exp. ${borrower.secondaryIdExpiry})` : ''}`]]} />
 
             {isBusiness ? (
               <>

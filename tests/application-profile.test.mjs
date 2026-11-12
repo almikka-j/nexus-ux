@@ -81,7 +81,8 @@ test('the profile page is the report shell with the borrower identity header and
   assert.doesNotMatch(view.slice(view.indexOf('one compact line'), view.indexOf('Progress and what')), /signUpData\.mobile/);
   // Back sits above the columns so they line up.
   assert.ok(view.indexOf("Back\n      </Button>") < view.indexOf("<AdminSectionNav"));
-  assert.match(view, /<AdminAvatar seed=\{signUpData\.email\}/);
+  // The identity uses the Application Details card's clipboard icon tile.
+  assert.match(view, /icon="solar:clipboard-list-bold-duotone"/);
   assert.match(view, /<AdminNumberedSectionHeader title=\{title\} action=\{badge\} \/>/);
   assert.match(view, /<FieldTableRow pairs=\{\[selectCell\('branch'/);
   assert.match(view, /<FieldColumnTable/);
@@ -112,14 +113,14 @@ test('a business application with collateral gets business, representative and c
   assert.equal(profileCompleteness(sample, context).missing.length, 0);
 });
 
-test('the Borrower Profile follows the loan type: personal details for a personal loan, business details for a business loan', () => {
+test('a personal borrower gets the staging Personal Info sections; business keeps the Borrower Profile', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
-  const personal = view.slice(view.indexOf(') : (\n            <FieldTable>'), view.indexOf('</FieldTable>\n          )}'));
-  for (const label of ['Residential Address', 'Landline No.', 'Primary ID', 'Secondary ID', 'Discovery']) assert.ok(personal.includes(label), label);
-  assert.doesNotMatch(personal, /SEC \/ DTI|Company Website|Business TIN/);
-  // Personal loans get Personal Info, Work Info, Credit Cards, Co-Maker; business ones Business, Representative, Trade References.
-  for (const title of ['Personal Info', 'Work Info', 'Credit Cards', 'Co-Maker', 'Business', 'Representative', 'Trade References'])
-    assert.match(view, new RegExp(`title="${title}"`), title);
+  for (const title of ['Personal Information', 'Contact Details', 'Addresses', 'Presented IDs', "Spouse's Information"])
+    assert.ok(view.includes(`title="${title}"`), title);
+  for (const field of ["'birthplace', 'Birthplace'", "'citizenship', 'Citizenship'", "'mothersMaidenName', \"Mother's Maiden Name\"", "'landlineNo', 'Tel. Number'", "'residentialAddressType', 'Address Type'", "'permanentAddress', 'Permanent Address'", "'secondaryIdExpiry'"])
+    assert.ok(view.includes(field), field);
+  assert.match(view, /isBusiness \? \(\s*<Section id=\{sectionId\('borrower'\)\} title="Borrower Profile"/);
+  assert.match(view, /title="Work Info"/);
 });
 
 function loadActivity() {
@@ -181,7 +182,9 @@ test('values from earlier steps show a link icon instead of "from application", 
   assert.match(view, /auto\('residential-address', 'Residential Address'/);
   // Loan details are changed at their source, not here.
   assert.match(view, /auto\('desired-loan-amount', 'Desired Loan Amount', [^\n]*'application', false\)/);
-  assert.match(view, /audit: \[\.\.\.current\.audit, auditEntry\(field, text, current\.overrides\[field\] \?\? original, value\)\]/);
+  // Personal Info corrections update the borrower (overrides + audit on the Borrower Profile).
+  assert.match(view, /overrides: \{ \.\.\.borrower\.overrides, \[field\]: value \}/);
+  assert.match(view, /audit: \[\.\.\.borrower\.audit, auditEntry\(field, text, corrected\(field, original\), value\)\]/);
   assert.match(view, /onCommit=\{\(from, to\) => recordAudit\(key, text, from, to\)\}/);
   const cells = read('src/components/admin-ui/admin-cells.tsx');
   assert.match(cells, /Edited by \$\{edit\.by\} · \$\{when\(edit\.at\)\} · was/);
@@ -221,5 +224,7 @@ test('the sample profile includes a corrected residential address with its audit
   const address = sample.audit.find((entry) => entry.field === 'residential-address');
   assert.equal(address.from, '45 Aurora Boulevard, Makati');
   assert.equal(address.by, 'Ramon Cruz');
-  assert.match(read('src/sections/admin/application-profile/application-profile-view.tsx'), /\.\.\.buildSampleCorrections\(\{/);
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.match(view, /const corrections = buildSampleCorrections\(\{/);
+  assert.match(view, /overrides: corrections\.overrides,/);
 });

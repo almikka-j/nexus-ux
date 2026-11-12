@@ -23,7 +23,6 @@ import { Iconify } from 'src/components/iconify';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 import {
   FieldTable,
-  AdminAvatar,
   StatusBadge,
   adminCardSx,
   adminPageSx,
@@ -55,7 +54,9 @@ import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
 import {
   isProfileEmpty,
   SAMPLE_BRANCH_OPTIONS,
+  YES_NO_OPTIONS,
   SAMPLE_INDUSTRY_OPTIONS,
+  SAMPLE_ADDRESS_TYPE_OPTIONS,
   createBorrowerProfile,
   createApplicationProfile,
   buildSampleBorrowerProfile,
@@ -63,7 +64,7 @@ import {
   buildSampleApplicationProfile,
 } from './application-profile';
 
-import type { ProfileTab, ApplicationProfile } from './application-profile';
+import type { ProfileTab, BorrowerProfile, ApplicationProfile } from './application-profile';
 
 // ----------------------------------------------------------------------
 // Application Profile page (docs/250-application-profile.md) — the report
@@ -74,9 +75,12 @@ import type { ProfileTab, ApplicationProfile } from './application-profile';
 // Scoring. ?tab=<section> scrolls to that section (the Complete › links).
 // ----------------------------------------------------------------------
 
-const sectionId = (tab: ProfileTab | 'borrower') => `profile-${tab}`;
+const sectionId = (tab: ProfileTab | 'borrower' | 'contact' | 'addresses' | 'ids' | 'spouse') => `profile-${tab}`;
 // v2: Layout 1 / 2 swapped on 2026-11-13, so older saved choices don't carry over.
 const LAYOUT_KEY = 'hhc-lms-application-profile-layout-v2';
+
+// Borrower Profile fields that are plain text.
+type BorrowerTextKey = Exclude<keyof BorrowerProfile, 'overrides' | 'audit'>;
 
 type ListKey = 'collaterals' | 'tradeReferences' | 'loans' | 'deposits' | 'creditCards';
 type ListField = { key: string; label: string; money?: boolean };
@@ -190,16 +194,19 @@ export function ApplicationProfileView() {
       hasCollateral: status.context.hasCollateral,
       businessType: fin?.businessType,
     });
-    setApplicationProfile(() => ({
-      ...sample,
-      ...buildSampleCorrections({
-        originalAddress: info ? [info.address, info.barangay, info.city, info.province, info.zipCode].filter(Boolean).join(', ') : '',
-        city: info?.city ?? '',
-        officer: application.assignedOfficer ?? (adminUser ? `${adminUser.firstName} ${adminUser.lastName}` : 'Credit Officer'),
-        branch: sample.branch,
-      }),
-    }));
-    setBorrowerProfile(buildSampleBorrowerProfile(status.context.isBusinessLoan));
+    const corrections = buildSampleCorrections({
+      originalAddress: info ? [info.address, info.barangay, info.city, info.province, info.zipCode].filter(Boolean).join(', ') : '',
+      city: info?.city ?? '',
+      officer: application.assignedOfficer ?? (adminUser ? `${adminUser.firstName} ${adminUser.lastName}` : 'Credit Officer'),
+      branch: sample.branch,
+    });
+    // Branch is an application change; the address correction is the borrower's.
+    setApplicationProfile(() => ({ ...sample, audit: corrections.audit.filter((entry) => entry.field === 'branch') }));
+    setBorrowerProfile({
+      ...buildSampleBorrowerProfile(status.context.isBusinessLoan, !!info?.spouseFirstName || info?.civilStatus === 'Married'),
+      overrides: corrections.overrides,
+      audit: corrections.audit.filter((entry) => entry.field !== 'branch'),
+    });
   };
   const clearSample = () => {
     setApplicationProfile(() => createApplicationProfile());
@@ -248,6 +255,8 @@ export function ApplicationProfileView() {
   const borrower = review.borrowerProfile;
   const fin = application.financialInfo;
   const personal = application.personalInfo;
+  const hasSpouse = !!personal?.spouseFirstName || personal?.civilStatus === 'Married';
+  const spouseName = personal?.spouseFirstName ? `${personal.spouseFirstName} ${personal.spouseLastName ?? ''}`.trim() : '';
   const residentialAddress = personal
     ? [personal.address, personal.barangay, personal.city, personal.province, personal.zipCode].filter(Boolean).join(', ')
     : '';
@@ -298,12 +307,21 @@ export function ApplicationProfileView() {
     by: officer,
     at: new Date().toISOString(),
   });
+  // Application changes go to the application's audit; the borrower's details
+  // (Personal Info, IDs, addresses, spouse) to the Borrower Profile's.
   const recordAudit = (field: string, label: string, from: string, to: string) =>
     setApplicationProfile((current) => ({ ...current, audit: [...current.audit, auditEntry(field, label, from, to)] }));
+  const recordBorrowerAudit = (field: string, label: string, from: string, to: string) =>
+    setBorrowerProfile({ audit: [...borrower.audit, auditEntry(field, label, from, to)] });
   const lastEdit = (field: string) => {
-    const entry = [...profile.audit].reverse().find((item) => item.field === field);
+    const entry = [...profile.audit, ...borrower.audit]
+      .filter((item) => item.field === field)
+      .sort((a, b) => a.at.localeCompare(b.at))
+      .pop();
     return entry ? { by: entry.by, at: entry.at, from: entry.from } : undefined;
   };
+  // A correction made on the borrower wins; older sessions kept it on the application.
+  const corrected = (field: string, original: string) => borrower.overrides[field] ?? profile.overrides[field] ?? original;
 
   // A value from an earlier step: link icon to its source; most can be
   // corrected here (loan details are changed at their source).
@@ -312,18 +330,17 @@ export function ApplicationProfileView() {
     <AdminCellAuto
       key="value"
       ariaLabel={text}
-      value={profile.overrides[field] ?? original}
+      value={corrected(field, original)}
       source={source}
       sourceUrl={source === 'Call Report' ? paths.admin.callReportResult(id) : paths.admin.fullApplication(id)}
       edit={lastEdit(field)}
       onSave={
         editable
           ? (value) =>
-              setApplicationProfile((current) => ({
-                ...current,
-                overrides: { ...current.overrides, [field]: value },
-                audit: [...current.audit, auditEntry(field, text, current.overrides[field] ?? original, value)],
-              }))
+              setBorrowerProfile({
+                overrides: { ...borrower.overrides, [field]: value },
+                audit: [...borrower.audit, auditEntry(field, text, corrected(field, original), value)],
+              })
           : undefined
       }
     />,
@@ -353,16 +370,28 @@ export function ApplicationProfileView() {
       edit={lastEdit(key)}
     />,
   ];
-  const borrowerCell = (key: keyof typeof borrower, text: string): [ReactNode, ReactNode] => [
+  const borrowerCell = (key: BorrowerTextKey, text: string): [ReactNode, ReactNode] => [
     text,
     <AdminCellInput
       key="value"
       ariaLabel={text}
       value={borrower[key]}
       onChange={(value) => setBorrowerProfile({ [key]: value })}
-      onCommit={(from, to) => recordAudit(`borrower.${key}`, text, from, to)}
+      onCommit={(from, to) => recordBorrowerAudit(`borrower.${key}`, text, from, to)}
       edit={lastEdit(`borrower.${key}`)}
       placeholder={`Add ${text.toLowerCase()}`}
+    />,
+  ];
+  const borrowerSelect = (key: BorrowerTextKey, text: string, options: readonly string[]): [ReactNode, ReactNode] => [
+    text,
+    <AdminCellSelect
+      key="value"
+      ariaLabel={text}
+      value={borrower[key]}
+      options={options}
+      onChange={(value) => setBorrowerProfile({ [key]: value })}
+      onCommit={(from, to) => recordBorrowerAudit(`borrower.${key}`, text, from, to)}
+      edit={lastEdit(`borrower.${key}`)}
     />,
   ];
 
@@ -461,7 +490,7 @@ export function ApplicationProfileView() {
       decision: review.creditApproval.decision,
     },
     decisions: review.decisionHistory,
-    edits: profile.audit,
+    edits: [...profile.audit, ...borrower.audit],
   });
   const stamp = (iso: string) =>
     `${new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · ${new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
@@ -510,7 +539,15 @@ export function ApplicationProfileView() {
 
   const flagged = (tab: ProfileTab) => requiredTabs.has(tab) && missingIn(tab) > 0;
   const navItems = [
-    { id: sectionId('borrower'), label: 'Borrower Profile' },
+    ...(isBusiness
+      ? [{ id: sectionId('borrower'), label: 'Borrower Profile' }]
+      : [
+          { id: sectionId('borrower'), label: 'Personal Information' },
+          { id: sectionId('contact'), label: 'Contact Details' },
+          { id: sectionId('addresses'), label: 'Addresses' },
+          { id: sectionId('ids'), label: 'Presented IDs' },
+          { id: sectionId('spouse'), label: "Spouse's Information" },
+        ]),
     { id: sectionId('application-info'), label: 'Application Info', flag: flagged('application-info') },
     { id: sectionId('collateral'), label: 'Offered Collateral', flag: flagged('collateral') },
     ...(isBusiness
@@ -520,7 +557,6 @@ export function ApplicationProfileView() {
           { id: sectionId('trade-references'), label: 'Trade References', flag: flagged('trade-references') },
         ]
       : [
-          { id: sectionId('personal-info'), label: 'Personal Info' },
           { id: sectionId('work-info'), label: 'Work Info', flag: flagged('work-info') },
         ]),
     { id: sectionId('loans'), label: 'Loans' },
@@ -603,7 +639,10 @@ export function ApplicationProfileView() {
             at the right. Email and mobile are in the Borrower Profile below. */}
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems={{ md: 'center' }}>
           <Stack direction="row" spacing={1.5} alignItems="center" sx={{ flex: 1, minWidth: 0 }}>
-            <AdminAvatar seed={signUpData.email} name={signUpData.firstName} size={52} />
+            {/* Same icon tile as the Application Details card (Initial Credit Checking). */}
+            <Box sx={{ width: 52, height: 52, borderRadius: '14px', bgcolor: '#EEF1FE', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+              <Iconify icon="solar:clipboard-list-bold-duotone" width={25} sx={{ color: '#3448B0' }} />
+            </Box>
             <Box sx={{ minWidth: 0 }}>
               <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
                 {/* Opens the Applicant Profile, like the name on the Application Details card. */}
@@ -725,9 +764,8 @@ export function ApplicationProfileView() {
           </Stack>
         </Box>
 
-        <Section id={sectionId('borrower')} title="Borrower Profile" badge={<StatusBadge tone="neutral" label="Optional" />}>
-          {/* Personal and business borrowers keep different details. */}
-          {status.context.isBusinessLoan ? (
+        {isBusiness ? (
+          <Section id={sectionId('borrower')} title="Borrower Profile" badge={<StatusBadge tone="neutral" label="Optional" />}>
             <FieldTable>
               <FieldTableRow pairs={[borrowerCell('cisNo', 'CIS No.'), borrowerCell('companyWebsite', 'Company Website')]} />
               <FieldTableRow
@@ -745,17 +783,90 @@ export function ApplicationProfileView() {
               <FieldTableRow pairs={[borrowerCell('secDtiRegNo', 'SEC / DTI Registration No.'), borrowerCell('secDateRegistered', 'SEC Date Registered')]} />
               <FieldTableRow pairs={[borrowerCell('secDateExpiration', 'SEC Date Expiration')]} />
             </FieldTable>
-          ) : (
-            <FieldTable>
-              <FieldTableRow pairs={[borrowerCell('cisNo', 'CIS No.'), auto('mobile-no', 'Mobile No.', signUpData.mobile ? `+63 ${signUpData.mobile}` : '', 'application')]} />
-              <FieldTableRow pairs={[auto('residential-address', 'Residential Address', residentialAddress, 'application')]} />
-              <FieldTableRow pairs={[borrowerCell('landlineNo', 'Landline No.'), auto('email-address', 'Email Address', signUpData.email, 'application', false)]} />
-              <FieldTableRow pairs={[auto('primary-id', 'Primary ID', personal?.idType ?? '', 'application'), auto('primary-id-no', 'Primary ID No.', personal?.idNumber ?? '', 'application')]} />
-              <FieldTableRow pairs={[borrowerCell('secondaryIdType', 'Secondary ID'), borrowerCell('secondaryIdNo', 'Secondary ID No.')]} />
-              <FieldTableRow pairs={[auto('discovery', 'Discovery', personal?.referralSource ?? '', 'application')]} />
-            </FieldTable>
-          )}
-        </Section>
+          </Section>
+        ) : (
+          <>
+            {/* The borrower's own details (Borrower Profile) — kept with the person
+                across applications; corrections update the borrower, not the
+                submitted application. */}
+            <Section id={sectionId('borrower')} title="Personal Information" badge={<StatusBadge tone="neutral" label="Borrower" />}>
+              <FieldTable>
+                <FieldTableRow pairs={[['Name', <AdminCellAuto key="value" ariaLabel="Name" value={fullName} source="application" sourceUrl={paths.admin.fullApplication(id)} />], borrowerCell('cisNo', 'CIS No.')]} />
+                <FieldTableRow pairs={[auto('birthday', 'Birthday', personal?.birthday ?? '', 'application'), borrowerCell('birthplace', 'Birthplace')]} />
+                <FieldTableRow pairs={[auto('civil-status', 'Civil Status', personal?.civilStatus ?? '', 'application'), borrowerCell('citizenship', 'Citizenship')]} />
+                <FieldTableRow pairs={[auto('gender', 'Gender', personal?.gender ?? '', 'application'), borrowerCell('mothersMaidenName', "Mother's Maiden Name")]} />
+                <FieldTableRow pairs={[auto('tin', 'TIN', personal?.tinNumber ?? '', 'application')]} />
+              </FieldTable>
+            </Section>
+
+            <Section id={sectionId('contact')} title="Contact Details" badge={<StatusBadge tone="neutral" label="Borrower" />}>
+              <FieldTable>
+                <FieldTableRow pairs={[auto('mobile-no', 'Mobile Number', signUpData.mobile ? `+63 ${signUpData.mobile}` : '', 'application'), borrowerCell('landlineNo', 'Tel. Number')]} />
+                <FieldTableRow pairs={[auto('email-address', 'Email Address', signUpData.email, 'application', false), auto('discovery', 'Discovery', personal?.referralSource ?? '', 'application')]} />
+              </FieldTable>
+            </Section>
+
+            <Section id={sectionId('addresses')} title="Addresses" badge={<StatusBadge tone="neutral" label="Borrower" />}>
+              <Typography sx={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#8891A6', px: 0.5 }}>Residential</Typography>
+              <FieldTable>
+                <FieldTableRow pairs={[auto('residential-address', 'Residential Address', residentialAddress, 'application')]} />
+                <FieldTableRow pairs={[borrowerSelect('residentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), borrowerSelect('residentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
+              </FieldTable>
+              <Typography sx={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#8891A6', px: 0.5 }}>Permanent</Typography>
+              <FieldTable>
+                <FieldTableRow pairs={[borrowerCell('permanentAddress', 'Permanent Address')]} />
+                <FieldTableRow pairs={[borrowerSelect('permanentAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), borrowerSelect('permanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
+              </FieldTable>
+              <Typography sx={{ fontSize: 11.5, color: '#98A1B3', px: 0.5 }}>Address Type: sample list until the official one is set.</Typography>
+            </Section>
+
+            <Section id={sectionId('ids')} title="Presented IDs" badge={<StatusBadge tone="neutral" label="Borrower" />}>
+              <FieldColumnTable
+                columns={['Category', 'ID Type', 'ID No.', 'Expiry']}
+                rows={[
+                  [
+                    'Primary',
+                    auto('primary-id', 'Primary ID Type', personal?.idType ?? '', 'application')[1],
+                    auto('primary-id-no', 'Primary ID No.', personal?.idNumber ?? '', 'application')[1],
+                    borrowerCell('primaryIdExpiry', 'Primary ID Expiry')[1],
+                  ],
+                  [
+                    'Secondary',
+                    borrowerCell('secondaryIdType', 'Secondary ID Type')[1],
+                    borrowerCell('secondaryIdNo', 'Secondary ID No.')[1],
+                    borrowerCell('secondaryIdExpiry', 'Secondary ID Expiry')[1],
+                  ],
+                ]}
+              />
+            </Section>
+
+            <Section id={sectionId('spouse')} title="Spouse's Information" badge={<StatusBadge tone="neutral" label={hasSpouse ? 'Borrower' : 'None'} />}>
+              {hasSpouse ? (
+                <>
+                  <FieldTable>
+                    <FieldTableRow pairs={[auto('spouse', "Spouse's Name", spouseName, 'application'), auto('spouse-birthday', 'Birth Date', personal?.spouseBirthday ?? '', 'application')]} />
+                    <FieldTableRow pairs={[borrowerCell('spouseBirthplace', 'Birthplace'), borrowerCell('spouseCitizenship', 'Citizenship')]} />
+                    <FieldTableRow pairs={[borrowerCell('spouseMothersMaidenName', "Mother's Maiden Name")]} />
+                  </FieldTable>
+                  <Typography sx={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#8891A6', px: 0.5 }}>Contact details</Typography>
+                  <FieldTable>
+                    <FieldTableRow pairs={[borrowerCell('spouseMobile', 'Mobile Number'), borrowerCell('spouseTel', 'Tel. Number')]} />
+                    <FieldTableRow pairs={[borrowerCell('spouseEmail', 'Email Address')]} />
+                  </FieldTable>
+                  <Typography sx={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#8891A6', px: 0.5 }}>Addresses</Typography>
+                  <FieldTable>
+                    <FieldTableRow pairs={[auto('spouse-address', 'Residential Address', personal?.spouseAddress ?? '', 'application')]} />
+                    <FieldTableRow pairs={[borrowerSelect('spouseResidentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), borrowerSelect('spouseResidentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
+                    <FieldTableRow pairs={[borrowerCell('spousePermanentAddress', 'Permanent Address')]} />
+                    <FieldTableRow pairs={[borrowerSelect('spousePermanentAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), borrowerSelect('spousePermanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
+                  </FieldTable>
+                </>
+              ) : (
+                <Typography sx={{ fontSize: 13, color: '#98A1B3', px: 0.5 }}>No spouse on the application.</Typography>
+              )}
+            </Section>
+          </>
+        )}
 
         <Section id={sectionId('application-info')} title="Application Info" badge={badgeFor('application-info')}>
           <FieldTable>
@@ -808,18 +919,6 @@ export function ApplicationProfileView() {
           </>
         ) : (
           <>
-        <Section id={sectionId('personal-info')} title="Personal Info" badge={<StatusBadge tone="neutral" label="From the application" />}>
-          <FieldTable>
-            <FieldTableRow pairs={[auto('birthday', 'Birthday', personal?.birthday ?? '', 'application'), auto('gender', 'Gender', personal?.gender ?? '', 'application')]} />
-            <FieldTableRow pairs={[auto('civil-status', 'Civil Status', personal?.civilStatus ?? '', 'application'), auto('tin', 'TIN', personal?.tinNumber ?? '', 'application')]} />
-            {personal?.spouseFirstName && (
-              <FieldTableRow
-                pairs={[auto('spouse', 'Spouse', `${personal.spouseFirstName} ${personal.spouseLastName ?? ''}`, 'application')]}
-              />
-            )}
-          </FieldTable>
-        </Section>
-
         <Section id={sectionId('work-info')} title="Work Info" badge={badgeFor('work-info')}>
           <FieldTable>
             <FieldTableRow pairs={[auto('employment-status', 'Employment Status', fin?.employmentStatus ?? '', 'application'), cell('employerName', 'Employer / Company')]} />

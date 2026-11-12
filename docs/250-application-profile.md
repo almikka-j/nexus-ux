@@ -141,6 +141,38 @@ localStorage:
   birth, citizenship, mother's maiden name, address types / insured) print
   blank. The PDF's full Privacy Policy text is not reproduced yet.
 
+## Personal Info belongs to the borrower (2026-11-13)
+
+Personal Info is the **borrower's**, not one application's: editing it
+updates the **Borrower Profile** (`review.borrowerProfile` — the person's
+master record in this prototype), so later applications use it, while the
+submitted application stays as filed (flagged as corrected). For a personal
+loan the page shows, in the staging app's groups but our design:
+
+- **Personal Information** — Name (application), CIS No., Birthday,
+  Birthplace, Civil Status, Citizenship, Gender, Mother's Maiden Name, TIN.
+- **Contact Details** — Mobile (application), Tel. Number, Email
+  (application, not editable here), Discovery.
+- **Addresses** — Residential (address from the application + Address Type
+  + Address is Insured) and Permanent (address, type, insured). Address
+  Type uses a sample list (`SAMPLE_ADDRESS_TYPE_OPTIONS`) until the official
+  one is set.
+- **Presented IDs** — Primary (type / no. from the application + Expiry) and
+  Secondary (type, no., expiry) as a column table.
+- **Spouse's Information** — when the application has a spouse: name and
+  birth date (application), Birthplace, Citizenship, Mother's Maiden Name,
+  contact (mobile, tel, email), residential (from the application) and
+  permanent address with type / insured; otherwise "No spouse on the
+  application."
+
+Corrections to application values (`auto` cells) and every change to these
+fields go to `borrowerProfile.overrides` / `borrowerProfile.audit`;
+application fields (Branch, Work Info, …) to `applicationProfile.audit`.
+The edited mark and the Activity Log read both. Business loans keep the
+Borrower Profile section (company website, SEC/DTI, …). The PDF prints the
+new fields. The identity block's leading visual is the Application
+Details card's clipboard icon tile (not an avatar).
+
 ## Values from earlier steps, corrections and the audit trail
 
 - A value that came from the application or the Call Report shows as the

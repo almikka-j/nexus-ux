@@ -48,16 +48,50 @@ export type ApplicationProfile = {
   audit: ProfileAuditEntry[];
 };
 
+// The borrower's own record — kept with the person across applications.
+// Personal Info corrections live here (not on one application), so later
+// applications use them; the submitted application stays as filed.
 export type BorrowerProfile = {
   cisNo: string;
+  // Personal information
+  birthplace: string;
+  citizenship: string;
+  mothersMaidenName: string;
+  // Contact details (landline = Tel. Number)
   landlineNo: string;
+  // Addresses — residential comes from the application; permanent is added here
+  residentialAddressType: string;
+  residentialAddressInsured: string;
+  permanentAddress: string;
+  permanentAddressType: string;
+  permanentAddressInsured: string;
+  // Presented IDs — primary comes from the application
+  primaryIdExpiry: string;
   secondaryIdType: string;
   secondaryIdNo: string;
+  secondaryIdExpiry: string;
+  // Spouse — name, birthday and address come from the application
+  spouseBirthplace: string;
+  spouseCitizenship: string;
+  spouseMothersMaidenName: string;
+  spouseMobile: string;
+  spouseTel: string;
+  spouseEmail: string;
+  spouseResidentialAddressType: string;
+  spouseResidentialAddressInsured: string;
+  spousePermanentAddress: string;
+  spousePermanentAddressType: string;
+  spousePermanentAddressInsured: string;
+  // Business borrowers
   companyWebsite: string;
   sssUmidNo: string;
   secDtiRegNo: string;
   secDateRegistered: string;
   secDateExpiration: string;
+  /** Corrections to values from the application, by field key. */
+  overrides: Record<string, string>;
+  /** Every change to the borrower's details (the audit trail). */
+  audit: ProfileAuditEntry[];
 };
 
 export function createApplicationProfile(): ApplicationProfile {
@@ -90,16 +124,51 @@ export function createApplicationProfile(): ApplicationProfile {
 export function createBorrowerProfile(): BorrowerProfile {
   return {
     cisNo: '',
+    birthplace: '',
+    citizenship: '',
+    mothersMaidenName: '',
     landlineNo: '',
+    residentialAddressType: '',
+    residentialAddressInsured: '',
+    permanentAddress: '',
+    permanentAddressType: '',
+    permanentAddressInsured: '',
+    primaryIdExpiry: '',
     secondaryIdType: '',
     secondaryIdNo: '',
+    secondaryIdExpiry: '',
+    spouseBirthplace: '',
+    spouseCitizenship: '',
+    spouseMothersMaidenName: '',
+    spouseMobile: '',
+    spouseTel: '',
+    spouseEmail: '',
+    spouseResidentialAddressType: '',
+    spouseResidentialAddressInsured: '',
+    spousePermanentAddress: '',
+    spousePermanentAddressType: '',
+    spousePermanentAddressInsured: '',
     companyWebsite: '',
     sssUmidNo: '',
     secDtiRegNo: '',
     secDateRegistered: '',
     secDateExpiration: '',
+    overrides: {},
+    audit: [],
   };
 }
+
+/** Fills gaps in a stored borrower profile (older sessions, added fields). */
+export function hydrateBorrowerProfile(stored: Partial<BorrowerProfile> | undefined): BorrowerProfile {
+  const merged = { ...createBorrowerProfile(), ...stored };
+  if (!merged.overrides || typeof merged.overrides !== 'object') merged.overrides = {};
+  if (!Array.isArray(merged.audit)) merged.audit = [];
+  return merged;
+}
+
+// Sample list — not the official one (pending from Operations).
+export const SAMPLE_ADDRESS_TYPE_OPTIONS = ['Owned', 'Rented', 'Living with Relatives', 'Company-provided', 'Mortgaged'];
+export const YES_NO_OPTIONS = ['Yes', 'No'];
 
 /** Fills gaps in a stored profile (older sessions, added fields). */
 export function hydrateApplicationProfile(stored: Partial<ApplicationProfile> | undefined): ApplicationProfile {
@@ -258,12 +327,33 @@ export function buildSampleApplicationProfile(source: SampleProfileSource): Appl
   };
 }
 
-export function buildSampleBorrowerProfile(isBusinessLoan: boolean): BorrowerProfile {
+export function buildSampleBorrowerProfile(isBusinessLoan: boolean, hasSpouse = false): BorrowerProfile {
   return {
+    ...createBorrowerProfile(),
     cisNo: '01-00004512',
-    landlineNo: '',
+    birthplace: 'Makati City',
+    citizenship: 'Filipino',
+    mothersMaidenName: 'Lourdes Dela Cruz',
+    landlineNo: '(02) 8555 0142',
+    residentialAddressType: 'Owned',
+    residentialAddressInsured: 'No',
+    permanentAddress: 'Brgy. San Isidro, Tarlac City, Tarlac',
+    permanentAddressType: 'Owned',
+    permanentAddressInsured: 'No',
+    primaryIdExpiry: '2030-04-18',
     secondaryIdType: isBusinessLoan ? '' : 'SSS ID',
     secondaryIdNo: isBusinessLoan ? '' : '34-5678901-2',
+    ...(hasSpouse
+      ? {
+          spouseBirthplace: 'Quezon City',
+          spouseCitizenship: 'Filipino',
+          spouseMothersMaidenName: 'Rosa Villanueva',
+          spouseMobile: '+63 917 555 0199',
+          spouseEmail: 'marco.santos@example.com',
+          spouseResidentialAddressType: 'Owned',
+          spouseResidentialAddressInsured: 'No',
+        }
+      : {}),
     companyWebsite: '',
     // A personal borrower's own SSS / GSIS / UMID No.; a business's SSS No.
     sssUmidNo: '34-5678901-2',
@@ -278,9 +368,10 @@ export function isProfileEmpty(profile: ApplicationProfile) {
   return JSON.stringify(profile) === JSON.stringify(createApplicationProfile());
 }
 
-// A sample correction + its audit trail, so the Edited chip, the Activity
+// A sample correction + its audit trail, so the edited mark, the Activity
 // Log and the Full Application flag can be seen: the residential address
-// corrected after the officer's visit, and Branch filled in. Demo only.
+// corrected after the officer's visit (a borrower change), and Branch
+// filled in (an application change). Demo only.
 export function buildSampleCorrections(source: { originalAddress: string; city: string; officer: string; branch: string }) {
   const day = 24 * 60 * 60 * 1000;
   const correctedAddress = `12 Rizal Street, Poblacion, ${source.city || 'Makati'}, Metro Manila`;

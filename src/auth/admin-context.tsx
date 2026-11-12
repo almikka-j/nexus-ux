@@ -11,6 +11,7 @@ import {
 import { syncStepCompletion } from 'src/auth/step-completion';
 import {
   createBorrowerProfile,
+  hydrateBorrowerProfile,
   createApplicationProfile,
   hydrateApplicationProfile,
   type BorrowerProfile,
@@ -3671,7 +3672,7 @@ function readStoredState(): AdminState {
         decisionHistory: Array.isArray(storedReview.decisionHistory) ? storedReview.decisionHistory : [],
         stepCompletedAt: storedReview.stepCompletedAt ?? {},
         applicationProfile: hydrateApplicationProfile(storedReview.applicationProfile),
-        borrowerProfile: { ...createBorrowerProfile(), ...storedReview.borrowerProfile },
+        borrowerProfile: hydrateBorrowerProfile(storedReview.borrowerProfile),
         loandexFiles: Array.isArray(storedReview.loandexFiles) ? storedReview.loandexFiles : [],
         cicFiles: Array.isArray(storedReview.cicFiles) ? storedReview.cicFiles : [],
         cmapFiles: Array.isArray(storedReview.cmapFiles) ? storedReview.cmapFiles : [],
