@@ -25,6 +25,7 @@ import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
 import { getLoanNumber } from 'src/utils/get-loan-number';
+import { PROVINCES, ZIP_LOCATIONS, PROVINCE_CITIES, barangaysFor } from 'src/utils/ph-address';
 import { GENDERS, ID_TYPES, CIVIL_STATUSES, REFERRAL_SOURCES, EMPLOYMENT_STATUSES } from 'src/utils/borrower-options';
 import {
   FieldTable,
@@ -69,9 +70,11 @@ import {
   buildSampleBorrowerProfile,
   buildSampleCorrections,
   buildSampleApplicationProfile,
+  EMPTY_ADDRESS,
+  composeAddress,
 } from './application-profile';
 
-import type { ProfileTab, BorrowerProfile, ApplicationProfile } from './application-profile';
+import type { ProfileTab, AddressParts, BorrowerProfile, ApplicationProfile } from './application-profile';
 
 // ----------------------------------------------------------------------
 // Application Profile page (docs/250-application-profile.md) — the report
@@ -87,7 +90,7 @@ const sectionId = (tab: ProfileTab | 'borrower' | 'contact' | 'addresses' | 'ids
 const LAYOUT_KEY = 'hhc-lms-application-profile-layout-v2';
 
 // Borrower Profile fields that are plain text.
-type BorrowerTextKey = Exclude<keyof BorrowerProfile, 'overrides' | 'audit'>;
+type BorrowerTextKey = Exclude<keyof BorrowerProfile, 'overrides' | 'audit' | 'addressParts'>;
 
 type ListKey = 'collaterals' | 'tradeReferences' | 'loans' | 'deposits' | 'creditCards';
 type ListField = { key: string; label: string; money?: boolean };
@@ -209,7 +212,7 @@ type FieldDef = {
   id: string;
   label: string;
   /** Input format — matches the same field elsewhere (borrower forms, design system). */
-  kind: 'text' | 'select' | 'money' | 'date' | 'mobile' | 'tin' | 'integer' | 'email';
+  kind: 'text' | 'select' | 'money' | 'date' | 'mobile' | 'tin' | 'integer' | 'email' | 'address';
   options?: readonly string[];
   placeholder?: string;
   /** End adornment for an integer, e.g. "years". */
@@ -243,6 +246,7 @@ export function ApplicationProfileView() {
   // Editing is per group, in place: one group's table turns into its form.
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState<Record<string, string>>({});
+  const [draftParts, setDraftParts] = useState<Record<string, AddressParts>>({});
   const [listDraft, setListDraft] = useState<Record<string, string>[]>([]);
   // Layout 1 ('buttons', default): Reports + Activity Log as buttons that
   // open dialogs, on a narrower centred page. Layout 2 ('side'): a right column.
@@ -284,9 +288,11 @@ export function ApplicationProfileView() {
     });
     // Branch is an application change; the address correction is the borrower's.
     setApplicationProfile(() => ({ ...sample, audit: corrections.audit.filter((entry) => entry.field === 'branch') }));
+    const sampleBorrower = buildSampleBorrowerProfile(status.context.isBusinessLoan, !!info?.spouseFirstName || info?.civilStatus === 'Married');
     setBorrowerProfile({
-      ...buildSampleBorrowerProfile(status.context.isBusinessLoan, !!info?.spouseFirstName || info?.civilStatus === 'Married'),
+      ...sampleBorrower,
       overrides: corrections.overrides,
+      addressParts: { ...sampleBorrower.addressParts, ...corrections.addressParts },
       audit: corrections.audit.filter((entry) => entry.field !== 'branch'),
     });
   };
@@ -470,8 +476,10 @@ export function ApplicationProfileView() {
 
   // Saving a section: every changed field is written where it belongs and
   // audited — application fields on the application, the rest on the borrower.
-  const saveFields = (defs: FieldDef[], values: Record<string, string>) => {
+  const saveFields = (defs: FieldDef[], values: Record<string, string>, parts: Record<string, AddressParts> = {}) => {
     const appPatch: Record<string, string> = {};
+    const appParts: Record<string, AddressParts> = {};
+    const borrowerParts: Record<string, AddressParts> = {};
     const appAudit: ReturnType<typeof auditEntry>[] = [];
     const borrowerPatch: Record<string, string> = {};
     const overrides = { ...borrower.overrides };
@@ -479,6 +487,7 @@ export function ApplicationProfileView() {
     defs.forEach((def) => {
       const next = values[def.id] ?? def.value;
       if (next === def.value) return;
+      if (parts[def.id]) ('app' in def.target ? appParts : borrowerParts)[def.id] = parts[def.id];
       if ('app' in def.target) {
         appPatch[def.target.app] = next;
         appAudit.push(auditEntry(def.target.app, def.label, def.value, next));
@@ -490,11 +499,35 @@ export function ApplicationProfileView() {
         borrowerAudit.push(auditEntry(def.target.override, def.label, def.value, next));
       }
     });
-    if (appAudit.length) setApplicationProfile((current) => ({ ...current, ...appPatch, audit: [...current.audit, ...appAudit] }));
-    if (borrowerAudit.length) setBorrowerProfile({ ...borrowerPatch, overrides, audit: [...borrower.audit, ...borrowerAudit] });
+    if (appAudit.length)
+      setApplicationProfile((current) => ({
+        ...current,
+        ...appPatch,
+        addressParts: { ...current.addressParts, ...appParts },
+        audit: [...current.audit, ...appAudit],
+      }));
+    if (borrowerAudit.length)
+      setBorrowerProfile({
+        ...borrowerPatch,
+        overrides,
+        addressParts: { ...borrower.addressParts, ...borrowerParts },
+        audit: [...borrower.audit, ...borrowerAudit],
+      });
+  };
+  // An address opens in parts: the parts saved with it, or — for the
+  // residential address as filed — the application's own parts; otherwise
+  // the whole address goes in Street so nothing is lost.
+  const partsFor = (def: FieldDef): AddressParts => {
+    const stored = borrower.addressParts[def.id] ?? profile.addressParts[def.id];
+    if (stored && composeAddress(stored) === def.value) return stored;
+    if (def.id === 'residential-address' && personal && def.value === residentialAddress)
+      return { street: personal.address ?? '', barangay: personal.barangay ?? '', city: personal.city ?? '', province: personal.province ?? '', zip: personal.zipCode ?? '' };
+    return { ...EMPTY_ADDRESS, street: def.value };
   };
   const startEdit = (group: string) => {
-    setDraft(Object.fromEntries((registry[group] ?? []).map((def) => [def.id, def.value])));
+    const defs = registry[group] ?? [];
+    setDraft(Object.fromEntries(defs.map((def) => [def.id, def.value])));
+    setDraftParts(Object.fromEntries(defs.filter((def) => def.kind === 'address').map((def) => [def.id, partsFor(def)])));
     setEditing(group);
   };
   const startListEdit = (key: ListKey) => {
@@ -611,6 +644,43 @@ export function ApplicationProfileView() {
     );
   };
 
+  // An address in parts — Province → City → Barangay (the sample lists in
+  // src/utils/ph-address.ts, like the CI Report), then Street and Zip; a
+  // known zip fills Province and City (like the borrower's onboarding).
+  // The full address is rebuilt as the parts change.
+  const addressInput = (def: FieldDef) => {
+    const parts = draftParts[def.id] ?? EMPTY_ADDRESS;
+    const set = (patch: Partial<AddressParts>) => {
+      const next = { ...parts, ...patch };
+      setDraftParts((current) => ({ ...current, [def.id]: next }));
+      setDraft((current) => ({ ...current, [def.id]: composeAddress(next) }));
+    };
+    const cities = PROVINCE_CITIES[parts.province] ?? [];
+    const barangays = barangaysFor(parts.province, parts.city);
+    const pick = (name: string, value: string, options: string[], onPick: (next: string) => void) =>
+      options.length
+        ? fieldInput({ kind: 'select', options }, name, value, onPick)
+        : fieldInput({ kind: 'text' }, name, value, onPick);
+    return (
+      <Box>
+        <Typography sx={{ ...adminTypographySx.fieldLabel, mb: 1.5 }}>{label(def.label, def.required ? String(def.id) : undefined)}</Typography>
+        <Box sx={editGridSx(3)}>
+          {pick('Province', parts.province, PROVINCES, (province) => set({ province, city: '', barangay: '' }))}
+          {pick('City / Municipality', parts.city, cities, (city) => set({ city, barangay: '' }))}
+          {pick('Barangay', parts.barangay, barangays, (barangay) => set({ barangay }))}
+          <Box sx={{ gridColumn: { md: 'span 2' } }}>
+            {fieldInput({ kind: 'text', placeholder: '123 Mabini St.' }, 'House / Unit No., Street', parts.street, (street) => set({ street }))}
+          </Box>
+          {fieldInput({ kind: 'text', placeholder: '1121' }, 'Zip Code', parts.zip, (value) => {
+            const zip = value.replace(/\D/g, '').slice(0, 4);
+            const known = ZIP_LOCATIONS[zip];
+            set(known ? { zip, province: known.province, city: known.city, barangay: known.barangays.includes(parts.barangay) ? parts.barangay : '' } : { zip });
+          })}
+        </Box>
+      </Box>
+    );
+  };
+
   // A group shows its read-only table, or — while it's being edited — its
   // fields in place with Cancel / Save. `read` is built first, which
   // registers the group's fields.
@@ -620,17 +690,24 @@ export function ApplicationProfileView() {
         saveLabel={`Save ${title}`}
         onCancel={() => setEditing(null)}
         onSave={() => {
-          saveFields(registry[group] ?? [], draft);
+          saveFields(registry[group] ?? [], draft, draftParts);
           setEditing(null);
         }}
       >
         <Box sx={editGridSx(3)}>
-          {/* Full-width fields (addresses) go last so the columns above stay whole. */}
-          {[...(registry[group] ?? [])].sort((a, b) => Number(!!a.wide) - Number(!!b.wide)).map((def) => (
+          {/* An address that leads its group stays first (Residential Address before its
+              type); other full-width fields go last so the columns above stay whole. */}
+          {[...(registry[group] ?? [])]
+            .map((def, index) => ({ def, rank: def.kind === 'address' && index === 0 ? -1 : def.wide ? 1 : 0 }))
+            .sort((a, b) => a.rank - b.rank)
+            .map(({ def }) => def)
+            .map((def) => (
             <Box key={def.id} sx={def.wide ? { gridColumn: '1 / -1' } : undefined}>
-              {fieldInput(def, label(def.label, def.required ? String(def.id) : undefined), draft[def.id] ?? '', (next) =>
-                setDraft((current) => ({ ...current, [def.id]: next }))
-              )}
+              {def.kind === 'address'
+                ? addressInput(def)
+                : fieldInput(def, label(def.label, def.required ? String(def.id) : undefined), draft[def.id] ?? '', (next) =>
+                    setDraft((current) => ({ ...current, [def.id]: next }))
+                  )}
             </Box>
           ))}
         </Box>
@@ -1073,7 +1150,7 @@ export function ApplicationProfileView() {
               'residential',
               'Residential Address',
               <FieldTable>
-                <FieldTableRow pairs={[fResidential.auto('residential-address', 'Residential Address', residentialAddress, 'application', true, { wide: true })]} />
+                <FieldTableRow pairs={[fResidential.auto('residential-address', 'Residential Address', residentialAddress, 'application', true, { kind: 'address', wide: true })]} />
                 <FieldTableRow pairs={[fResidential.borrowerSelect('residentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fResidential.borrowerSelect('residentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
               </FieldTable>
             )}
@@ -1082,7 +1159,7 @@ export function ApplicationProfileView() {
               'permanent',
               'Permanent Address',
               <FieldTable>
-                <FieldTableRow pairs={[fPermanent.borrowerCell('permanentAddress', 'Permanent Address', { wide: true })]} />
+                <FieldTableRow pairs={[fPermanent.borrowerCell('permanentAddress', 'Permanent Address', { kind: 'address', wide: true })]} />
                 <FieldTableRow pairs={[fPermanent.borrowerSelect('permanentAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fPermanent.borrowerSelect('permanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
               </FieldTable>
             )}
@@ -1125,9 +1202,9 @@ export function ApplicationProfileView() {
                     <FieldTableRow pairs={[fSpouse.borrowerCell('spouseBirthplace', 'Birthplace'), fSpouse.borrowerCell('spouseCitizenship', 'Citizenship')]} />
                     <FieldTableRow pairs={[fSpouse.borrowerCell('spouseMothersMaidenName', "Mother's Maiden Name"), fSpouse.borrowerCell('spouseMobile', 'Mobile Number', { kind: 'mobile' })]} />
                     <FieldTableRow pairs={[fSpouse.borrowerCell('spouseTel', 'Tel. Number', { placeholder: '(02) 8123 4567' }), fSpouse.borrowerCell('spouseEmail', 'Email Address', { kind: 'email', placeholder: 'name@example.com' })]} />
-                    <FieldTableRow pairs={[fSpouse.auto('spouse-address', 'Residential Address', personal?.spouseAddress ?? '', 'application', true, { wide: true })]} />
+                    <FieldTableRow pairs={[fSpouse.auto('spouse-address', 'Residential Address', personal?.spouseAddress ?? '', 'application', true, { kind: 'address', wide: true })]} />
                     <FieldTableRow pairs={[fSpouse.borrowerSelect('spouseResidentialAddressType', 'Residential Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fSpouse.borrowerSelect('spouseResidentialAddressInsured', 'Residential Address is Insured', YES_NO_OPTIONS)]} />
-                    <FieldTableRow pairs={[fSpouse.borrowerCell('spousePermanentAddress', 'Permanent Address', { wide: true })]} />
+                    <FieldTableRow pairs={[fSpouse.borrowerCell('spousePermanentAddress', 'Permanent Address', { kind: 'address', wide: true })]} />
                     <FieldTableRow pairs={[fSpouse.borrowerSelect('spousePermanentAddressType', 'Permanent Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fSpouse.borrowerSelect('spousePermanentAddressInsured', 'Permanent Address is Insured', YES_NO_OPTIONS)]} />
                   </FieldTable>
                 )}
@@ -1176,7 +1253,7 @@ export function ApplicationProfileView() {
                 'Business',
                 <FieldTable>
                   <FieldTableRow pairs={[fBusiness.cell('businessName', 'Business Name'), fBusiness.cell('yearsInOperation', 'Years in Operation', false, { kind: 'integer', suffix: 'years' })]} />
-                  <FieldTableRow pairs={[fBusiness.cell('businessAddress', 'Business Address', false, { wide: true })]} />
+                  <FieldTableRow pairs={[fBusiness.cell('businessAddress', 'Business Address', false, { kind: 'address', wide: true })]} />
                 </FieldTable>
               )}
             </Section>
@@ -1204,7 +1281,7 @@ export function ApplicationProfileView() {
               <FieldTable>
                 <FieldTableRow pairs={[fWork.auto('employment-status', 'Employment Status', fin?.employmentStatus ?? '', 'application', true, { kind: 'select', options: EMPLOYMENT_STATUSES }), fWork.cell('employerName', 'Employer / Company')]} />
                 <FieldTableRow pairs={[fWork.cell('position', 'Position'), fWork.cell('yearsEmployed', 'Years Employed', false, { kind: 'integer', suffix: 'years' })]} />
-                <FieldTableRow pairs={[fWork.cell('employerAddress', 'Employer Address', false, { wide: true })]} />
+                <FieldTableRow pairs={[fWork.cell('employerAddress', 'Employer Address', false, { kind: 'address', wide: true })]} />
                 <FieldTableRow pairs={[fWork.cell('employerContact', 'Employer Contact', false, { placeholder: '(02) 8123 4567' }), fWork.auto('gross-monthly-income', 'Gross Monthly Income', fin ? `₱${Number(fin.monthlyIncome).toLocaleString()}` : '', 'application', false)]} />
               </FieldTable>
             )}

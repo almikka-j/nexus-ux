@@ -228,13 +228,39 @@ test('the application itself flags values corrected on the profile with the same
 test('the sample profile includes a corrected residential address with its audit trail', () => {
   const { buildSampleCorrections } = load();
   const sample = buildSampleCorrections({ originalAddress: '45 Aurora Boulevard, Makati', city: 'Makati', officer: 'Ramon Cruz', branch: 'Makati Branch' });
-  assert.equal(sample.overrides['residential-address'], '12 Rizal Street, Poblacion, Makati, Metro Manila');
+  assert.equal(sample.overrides['residential-address'], '12 Rizal Street, Barangay Poblacion, Makati, Metro Manila, 1200');
+  // The corrected address is kept in parts too, for the edit form.
+  assert.deepEqual(JSON.parse(JSON.stringify(sample.addressParts['residential-address'])), {
+    street: '12 Rizal Street',
+    barangay: 'Barangay Poblacion',
+    city: 'Makati',
+    province: 'Metro Manila',
+    zip: '1200',
+  });
   const address = sample.audit.find((entry) => entry.field === 'residential-address');
   assert.equal(address.from, '45 Aurora Boulevard, Makati');
   assert.equal(address.by, 'Ramon Cruz');
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.match(view, /const corrections = buildSampleCorrections\(\{/);
   assert.match(view, /overrides: corrections\.overrides,/);
+});
+
+test('addresses are edited in parts (Province, City, Barangay, Street, Zip) and kept whole in the table', () => {
+  const { composeAddress, hydrateBorrowerProfile, hydrateApplicationProfile } = load();
+  assert.equal(composeAddress({ street: ' 12 Mabini St. ', barangay: '', city: 'Quezon City', province: 'Metro Manila', zip: '1121' }), '12 Mabini St., Quezon City, Metro Manila, 1121');
+  // Older saved sessions get an empty parts map.
+  assert.deepEqual(JSON.parse(JSON.stringify(hydrateBorrowerProfile({}).addressParts)), {});
+  assert.deepEqual(JSON.parse(JSON.stringify(hydrateApplicationProfile({}).addressParts)), {});
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  for (const call of ["residentialAddress, 'application', true, { kind: 'address'", "'permanentAddress', 'Permanent Address', { kind: 'address'", "'businessAddress', 'Business Address', false, { kind: 'address'", "'employerAddress', 'Employer Address', false, { kind: 'address'"])
+    assert.ok(view.includes(call), call);
+  // Province → City → Barangay from the shared sample lists; a known zip fills Province and City.
+  assert.match(view, /pick\('Province', parts\.province, PROVINCES/);
+  assert.match(view, /const known = ZIP_LOCATIONS\[zip\]/);
+  assert.match(view, /setDraft\(\(current\) => \(\{ \.\.\.current, \[def\.id\]: composeAddress\(next\) \}\)\)/);
+  // Saved parts go with the field — on the application or the borrower.
+  assert.match(view, /addressParts: \{ \.\.\.current\.addressParts, \.\.\.appParts \}/);
+  assert.match(view, /addressParts: \{ \.\.\.borrower\.addressParts, \.\.\.borrowerParts \}/);
 });
 
 test('editing is per group, in place: an Edit per group, one group open at a time, no dialog', () => {

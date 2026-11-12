@@ -44,9 +44,19 @@ export type ApplicationProfile = {
   creditCards: ProfileCreditCard[];
   /** Corrections to values that came from earlier steps, by field key. */
   overrides: Record<string, string>;
+  /** An address's parts (street … zip), by field key; the field itself keeps the full address. */
+  addressParts: Record<string, AddressParts>;
   /** Every finished change to the profile (the audit trail). */
   audit: ProfileAuditEntry[];
 };
+
+/** An address in parts, like the borrower's onboarding and the CI Report. */
+export type AddressParts = { street: string; barangay: string; city: string; province: string; zip: string };
+export const EMPTY_ADDRESS: AddressParts = { street: '', barangay: '', city: '', province: '', zip: '' };
+/** "12 Rizal St., Barangay Poblacion, Makati, Metro Manila, 1200" — the same order as the application's address. */
+export function composeAddress(parts: AddressParts): string {
+  return [parts.street, parts.barangay, parts.city, parts.province, parts.zip].map((part) => part.trim()).filter(Boolean).join(', ');
+}
 
 // The borrower's own record — kept with the person across applications.
 // Personal Info corrections live here (not on one application), so later
@@ -90,6 +100,8 @@ export type BorrowerProfile = {
   secDateExpiration: string;
   /** Corrections to values from the application, by field key. */
   overrides: Record<string, string>;
+  /** An address's parts, by field key. */
+  addressParts: Record<string, AddressParts>;
   /** Every change to the borrower's details (the audit trail). */
   audit: ProfileAuditEntry[];
 };
@@ -117,6 +129,7 @@ export function createApplicationProfile(): ApplicationProfile {
     deposits: [],
     creditCards: [],
     overrides: {},
+    addressParts: {},
     audit: [],
   };
 }
@@ -154,6 +167,7 @@ export function createBorrowerProfile(): BorrowerProfile {
     secDateRegistered: '',
     secDateExpiration: '',
     overrides: {},
+    addressParts: {},
     audit: [],
   };
 }
@@ -162,6 +176,7 @@ export function createBorrowerProfile(): BorrowerProfile {
 export function hydrateBorrowerProfile(stored: Partial<BorrowerProfile> | undefined): BorrowerProfile {
   const merged = { ...createBorrowerProfile(), ...stored };
   if (!merged.overrides || typeof merged.overrides !== 'object') merged.overrides = {};
+  if (!merged.addressParts || typeof merged.addressParts !== 'object') merged.addressParts = {};
   if (!Array.isArray(merged.audit)) merged.audit = [];
   return merged;
 }
@@ -175,6 +190,7 @@ export function hydrateApplicationProfile(stored: Partial<ApplicationProfile> | 
   const base = createApplicationProfile();
   const merged = { ...base, ...stored };
   if (!merged.overrides || typeof merged.overrides !== 'object') merged.overrides = {};
+  if (!merged.addressParts || typeof merged.addressParts !== 'object') merged.addressParts = {};
   (['collaterals', 'tradeReferences', 'loans', 'deposits', 'creditCards', 'audit'] as const).forEach((key) => {
     if (!Array.isArray(merged[key])) (merged as Record<string, unknown>)[key] = [];
   });
@@ -285,10 +301,16 @@ export type SampleProfileSource = {
   businessType?: string;
 };
 
+// Sample addresses in parts (Makati is in the sample zip list).
+const sampleMakati = (street: string, barangay: string): AddressParts => ({ street, barangay, city: 'Makati', province: 'Metro Manila', zip: '1200' });
+
 export function buildSampleApplicationProfile(source: SampleProfileSource): ApplicationProfile {
   const branch = SAMPLE_BRANCH_OPTIONS.find((option) => option.startsWith(source.city)) ?? 'Head Office';
+  const businessAddress = sampleMakati('12 Rizal Street', 'Barangay Poblacion');
+  const employerAddress = sampleMakati('6750 Ayala Avenue', 'Barangay San Lorenzo');
   return {
     ...createApplicationProfile(),
+    addressParts: source.isBusinessLoan ? { businessAddress } : { employerAddress },
     branch,
     industryType: source.isBusinessLoan ? 'Wholesale and Retail Trade' : 'Employed / Salaried',
     aveSalesIncome: String(source.monthlyIncome || 45000),
@@ -296,7 +318,7 @@ export function buildSampleApplicationProfile(source: SampleProfileSource): Appl
     ...(source.isBusinessLoan
       ? {
           businessName: 'Santos General Merchandise',
-          businessAddress: `12 Rizal Street, ${source.city || 'Makati'}`,
+          businessAddress: composeAddress(businessAddress),
           yearsInOperation: '6',
           representativeName: 'Marco Santos',
           representativePosition: 'Co-owner',
@@ -310,7 +332,7 @@ export function buildSampleApplicationProfile(source: SampleProfileSource): Appl
       ? {}
       : {
           employerName: 'Accenture Philippines',
-          employerAddress: `Ayala Avenue, ${source.city || 'Makati'}`,
+          employerAddress: composeAddress(employerAddress),
           employerContact: '(02) 8555 0100',
           position: 'Senior Analyst',
           yearsEmployed: '5',
@@ -328,8 +350,10 @@ export function buildSampleApplicationProfile(source: SampleProfileSource): Appl
 }
 
 export function buildSampleBorrowerProfile(isBusinessLoan: boolean, hasSpouse = false): BorrowerProfile {
+  const permanentAddress: AddressParts = { street: 'Purok 3', barangay: 'Barangay San Isidro', city: 'Tarlac City', province: 'Tarlac', zip: '2300' };
   return {
     ...createBorrowerProfile(),
+    addressParts: { 'borrower.permanentAddress': permanentAddress },
     cisNo: '01-00004512',
     birthplace: 'Makati City',
     citizenship: 'Filipino',
@@ -337,7 +361,7 @@ export function buildSampleBorrowerProfile(isBusinessLoan: boolean, hasSpouse = 
     landlineNo: '(02) 8555 0142',
     residentialAddressType: 'Owned',
     residentialAddressInsured: 'No',
-    permanentAddress: 'Brgy. San Isidro, Tarlac City, Tarlac',
+    permanentAddress: composeAddress(permanentAddress),
     permanentAddressType: 'Owned',
     permanentAddressInsured: 'No',
     primaryIdExpiry: '2030-04-18',
@@ -375,10 +399,12 @@ export function isProfileEmpty(profile: ApplicationProfile) {
 export function buildSampleCorrections(source: { originalAddress: string; city: string; officer: string; branch: string }) {
   const day = 24 * 60 * 60 * 1000;
   // Two changes to the address by two people — the history piles up.
-  const firstAddress = `12 Rizal St., ${source.city || 'Makati'}`;
-  const correctedAddress = `12 Rizal Street, Poblacion, ${source.city || 'Makati'}, Metro Manila`;
+  const firstAddress = '12 Rizal St., Makati';
+  const correctedParts = sampleMakati('12 Rizal Street', 'Barangay Poblacion');
+  const correctedAddress = composeAddress(correctedParts);
   return {
     overrides: { 'residential-address': correctedAddress },
+    addressParts: { 'residential-address': correctedParts },
     audit: [
       {
         id: 'sample-audit-branch',

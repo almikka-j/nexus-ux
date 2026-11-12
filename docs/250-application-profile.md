@@ -203,6 +203,19 @@ per-section `AdminEditDialog` and, before it, inline cell editing.)
 **Field names** sit on the field's border (MUI outlined label), like the
 Call Report's Interaction Record — not a separate label above the field.
 
+**Addresses in parts** — every address (Residential, Permanent, the
+spouse's two, Business, Employer) is edited as its parts, like the CI
+Report and the borrower's onboarding: Province → City / Municipality →
+Barangay (the sample lists in `src/utils/ph-address.ts`; free text when the
+list has none), House / Unit No., Street, and Zip Code — a known zip fills
+Province and City. The table still shows the whole address,
+`composeAddress(parts)` ("street, barangay, city, province, zip"); the
+parts are saved beside it in `addressParts[fieldId]` on the borrower or the
+application (same owner as the field). An address with no saved parts
+opens with the application's own parts (residential, as filed) or the whole
+text in Street, so nothing is lost. An address that leads its group stays
+first in the form (before Address Type / Insured).
+
 **Field formats** — each field takes the same format it has elsewhere
 (borrower forms and docs/225 "Form fields"): amounts as `NumericFormat`
 with separators and the bold info-blue ₱ (lists too), Mobile Number with
