@@ -245,7 +245,7 @@ calls `setCallReport({ decisionReason })` then routes to
 ## Reconsidered note
 
 Since 2026-11-13 (final form): when the application came through
-Reconsideration, a short grey alert (`AdminNotice tone="neutral"`) sits
+Reconsideration, a short blue-grey info alert (`AdminNotice tone="info"` — the design system's Alerts & feedback info colour) sits
 **under the Application Details card** — "Reconsidered after Failed
 Initial Credit Checking · See the report for the reason, remarks and
 supporting files." — with a **View Report** button opening the Initial

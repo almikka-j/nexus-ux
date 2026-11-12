@@ -282,7 +282,7 @@ export function CallReportView() {
         {/* Short alert — the reason, remarks and files are in the report. */}
         {reconsidered && (
           <AdminNotice
-            tone="neutral"
+            tone="info"
             title="Reconsidered after Failed Initial Credit Checking"
             action={
               <Button

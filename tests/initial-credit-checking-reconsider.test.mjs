@@ -102,7 +102,8 @@ test('the Call Report seeds a sample Sales Reject + Reconsideration so the note 
 test('the Call Report shows a short grey alert under the first card with View Report', () => {
   const page = read('src/sections/admin/call-report-view.tsx');
   assert.ok(page.indexOf('officerNotesProcess="Call Report"') < page.indexOf('title="Reconsidered after Failed Initial Credit Checking"'));
-  assert.match(page, /<AdminNotice\s+tone="neutral"/);
+  // The design system's info alert colour (Alerts & feedback).
+  assert.match(page, /<AdminNotice\s+tone="info"/);
   assert.match(page, />\s*View Report\s*</);
   assert.match(page, /paths\.admin\.creditCheckingResult\(/);
 });
