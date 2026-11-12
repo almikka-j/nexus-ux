@@ -15,6 +15,7 @@ export type ProfileCollateral = { id: string; type: string; refNo: string; marke
 export type ProfileTradeReference = { id: string; name: string; relationship: string; contactNumber: string };
 export type ProfileLoan = { id: string; institution: string; amount: string; balance: string; status: string };
 export type ProfileDeposit = { id: string; bank: string; accountType: string; balance: string };
+export type ProfileCreditCard = { id: string; issuer: string; creditLimit: string; balance: string; status: string };
 
 export type ApplicationProfile = {
   branch: string;
@@ -27,14 +28,24 @@ export type ApplicationProfile = {
   representativeName: string;
   representativePosition: string;
   representativeContact: string;
+  // Work Info — personal loans.
+  employerName: string;
+  employerAddress: string;
+  employerContact: string;
+  position: string;
+  yearsEmployed: string;
   collaterals: ProfileCollateral[];
   tradeReferences: ProfileTradeReference[];
   loans: ProfileLoan[];
   deposits: ProfileDeposit[];
+  creditCards: ProfileCreditCard[];
 };
 
 export type BorrowerProfile = {
   cisNo: string;
+  landlineNo: string;
+  secondaryIdType: string;
+  secondaryIdNo: string;
   companyWebsite: string;
   sssUmidNo: string;
   secDtiRegNo: string;
@@ -54,22 +65,38 @@ export function createApplicationProfile(): ApplicationProfile {
     representativeName: '',
     representativePosition: '',
     representativeContact: '',
+    employerName: '',
+    employerAddress: '',
+    employerContact: '',
+    position: '',
+    yearsEmployed: '',
     collaterals: [],
     tradeReferences: [],
     loans: [],
     deposits: [],
+    creditCards: [],
   };
 }
 
 export function createBorrowerProfile(): BorrowerProfile {
-  return { cisNo: '', companyWebsite: '', sssUmidNo: '', secDtiRegNo: '', secDateRegistered: '', secDateExpiration: '' };
+  return {
+    cisNo: '',
+    landlineNo: '',
+    secondaryIdType: '',
+    secondaryIdNo: '',
+    companyWebsite: '',
+    sssUmidNo: '',
+    secDtiRegNo: '',
+    secDateRegistered: '',
+    secDateExpiration: '',
+  };
 }
 
 /** Fills gaps in a stored profile (older sessions, added fields). */
 export function hydrateApplicationProfile(stored: Partial<ApplicationProfile> | undefined): ApplicationProfile {
   const base = createApplicationProfile();
   const merged = { ...base, ...stored };
-  (['collaterals', 'tradeReferences', 'loans', 'deposits'] as const).forEach((key) => {
+  (['collaterals', 'tradeReferences', 'loans', 'deposits', 'creditCards'] as const).forEach((key) => {
     if (!Array.isArray(merged[key])) (merged as Record<string, unknown>)[key] = [];
   });
   return merged;
@@ -91,6 +118,10 @@ export const SAMPLE_INDUSTRY_OPTIONS = [
 
 export type ProfileTab =
   | 'application-info'
+  | 'personal-info'
+  | 'work-info'
+  | 'credit-cards'
+  | 'co-maker'
   | 'collateral'
   | 'business'
   | 'representative'
@@ -102,6 +133,10 @@ export type ProfileTab =
 
 export const PROFILE_TABS: { value: ProfileTab; label: string }[] = [
   { value: 'application-info', label: 'Application Info' },
+  { value: 'personal-info', label: 'Personal Info' },
+  { value: 'work-info', label: 'Work Info' },
+  { value: 'credit-cards', label: 'Credit Cards' },
+  { value: 'co-maker', label: 'Co-Maker' },
   { value: 'collateral', label: 'Collateral' },
   { value: 'business', label: 'Business' },
   { value: 'representative', label: 'Representative' },
@@ -131,7 +166,10 @@ const text = (key: keyof ApplicationProfile) => (profile: ApplicationProfile) =>
 export const PROFILE_REQUIREMENTS: Requirement[] = [
   { key: 'branch', label: 'Branch', tab: 'application-info', stage: 'callReport', applies: always, filled: text('branch') },
   { key: 'industryType', label: 'Industry Type', tab: 'application-info', stage: 'callReport', applies: always, filled: text('industryType') },
-  { key: 'tradeReferences', label: 'Trade Reference', tab: 'trade-references', stage: 'callReport', applies: always, filled: (p) => p.tradeReferences.some((r) => r.name.trim()) },
+  { key: 'employerName', label: 'Employer / Company', tab: 'work-info', stage: 'callReport', applies: (c) => !c.isBusinessLoan, filled: text('employerName') },
+  { key: 'position', label: 'Position', tab: 'work-info', stage: 'callReport', applies: (c) => !c.isBusinessLoan, filled: text('position') },
+  { key: 'yearsEmployed', label: 'Years Employed', tab: 'work-info', stage: 'callReport', applies: (c) => !c.isBusinessLoan, filled: text('yearsEmployed') },
+  { key: 'tradeReferences', label: 'Trade Reference', tab: 'trade-references', stage: 'callReport', applies: (c) => c.isBusinessLoan, filled: (p) => p.tradeReferences.some((r) => r.name.trim()) },
   { key: 'businessName', label: 'Business Name', tab: 'business', stage: 'callReport', applies: (c) => c.isBusinessLoan, filled: text('businessName') },
   { key: 'businessAddress', label: 'Business Address', tab: 'business', stage: 'callReport', applies: (c) => c.isBusinessLoan, filled: text('businessAddress') },
   { key: 'yearsInOperation', label: 'Years in Operation', tab: 'business', stage: 'callReport', applies: (c) => c.isBusinessLoan, filled: text('yearsInOperation') },
@@ -189,10 +227,22 @@ export function buildSampleApplicationProfile(source: SampleProfileSource): Appl
     collaterals: source.hasCollateral
       ? [{ id: 'sample-collateral-1', type: 'Real Estate', refNo: 'TCT No. 123456', marketValue: '1200000', location: source.city || 'Makati' }]
       : [],
-    tradeReferences: [
-      { id: 'sample-ref-1', name: 'Juan Dela Cruz', relationship: 'Employer — HR Manager', contactNumber: '+63 917 555 0123' },
-      { id: 'sample-ref-2', name: 'ABC Hardware Supply', relationship: 'Supplier', contactNumber: '(02) 8555 0147' },
-    ],
+    ...(source.isBusinessLoan
+      ? {}
+      : {
+          employerName: 'Accenture Philippines',
+          employerAddress: `Ayala Avenue, ${source.city || 'Makati'}`,
+          employerContact: '(02) 8555 0100',
+          position: 'Senior Analyst',
+          yearsEmployed: '5',
+        }),
+    tradeReferences: source.isBusinessLoan
+      ? [
+          { id: 'sample-ref-1', name: 'ABC Hardware Supply', relationship: 'Supplier', contactNumber: '(02) 8555 0147' },
+          { id: 'sample-ref-2', name: 'Juan Dela Cruz', relationship: 'Customer', contactNumber: '+63 917 555 0123' },
+        ]
+      : [],
+    creditCards: [{ id: 'sample-card-1', issuer: 'BPI', creditLimit: '100000', balance: '12500', status: 'Current' }],
     loans: [{ id: 'sample-loan-1', institution: 'BDO Unibank', amount: '200000', balance: '48000', status: 'Current' }],
     deposits: [{ id: 'sample-deposit-1', bank: 'BPI', accountType: 'Savings', balance: '85000' }],
   };
@@ -201,6 +251,9 @@ export function buildSampleApplicationProfile(source: SampleProfileSource): Appl
 export function buildSampleBorrowerProfile(isBusinessLoan: boolean): BorrowerProfile {
   return {
     cisNo: '01-00004512',
+    landlineNo: '',
+    secondaryIdType: isBusinessLoan ? '' : 'SSS ID',
+    secondaryIdNo: isBusinessLoan ? '' : '34-5678901-2',
     companyWebsite: '',
     // A personal borrower's own SSS / GSIS / UMID No.; a business's SSS No.
     sssUmidNo: '34-5678901-2',

@@ -61,7 +61,7 @@ import type { ProfileTab, ApplicationProfile } from './application-profile';
 
 const sectionId = (tab: ProfileTab | 'borrower') => `profile-${tab}`;
 
-type ListKey = 'collaterals' | 'tradeReferences' | 'loans' | 'deposits';
+type ListKey = 'collaterals' | 'tradeReferences' | 'loans' | 'deposits' | 'creditCards';
 type ListField = { key: string; label: string; money?: boolean };
 
 const LISTS: Record<ListKey, { entry: string; fields: ListField[] }> = {
@@ -87,6 +87,15 @@ const LISTS: Record<ListKey, { entry: string; fields: ListField[] }> = {
     fields: [
       { key: 'institution', label: 'Institution' },
       { key: 'amount', label: 'Loan Amount', money: true },
+      { key: 'balance', label: 'Balance', money: true },
+      { key: 'status', label: 'Status' },
+    ],
+  },
+  creditCards: {
+    entry: 'Credit Card',
+    fields: [
+      { key: 'issuer', label: 'Issuer' },
+      { key: 'creditLimit', label: 'Credit Limit', money: true },
       { key: 'balance', label: 'Balance', money: true },
       { key: 'status', label: 'Status' },
     ],
@@ -184,14 +193,19 @@ export function ApplicationProfileView() {
   const borrower = review.borrowerProfile;
   const fin = application.financialInfo;
   const personal = application.personalInfo;
+  const residentialAddress = personal
+    ? [personal.address, personal.barangay, personal.city, personal.province, personal.zipCode].filter(Boolean).join(', ')
+    : '';
   const fullName = `${signUpData.firstName} ${signUpData.lastName}`;
   const missingKeys = new Set(status.missing.map((item) => item.key));
   const missingIn = (tab: ProfileTab) => status.missing.filter((item) => item.tab === tab).length;
-  const requiredTabs = new Set<ProfileTab>(['application-info', 'trade-references']);
-  if (status.context.isBusinessLoan) {
+  const isBusiness = status.context.isBusinessLoan;
+  const requiredTabs = new Set<ProfileTab>(['application-info']);
+  if (isBusiness) {
     requiredTabs.add('business');
     requiredTabs.add('representative');
-  }
+    requiredTabs.add('trade-references');
+  } else requiredTabs.add('work-info');
   if (status.context.hasCollateral) requiredTabs.add('collateral');
   const enteredSteps = Object.keys(review.stepTimestamps).filter((step) => step !== 'reconsideration');
   const currentStep = enteredSteps.length ? enteredSteps[enteredSteps.length - 1] : 'creditChecking';
@@ -298,6 +312,7 @@ export function ApplicationProfileView() {
     ...review.bankStatements.map((statement) => statement.statementFileName && `Bank statement — ${statement.statementFileName}`),
   ].filter(Boolean) as string[];
 
+  const comakers = review.callReport.comakerChanges.filter((comaker) => comaker.completeName.trim());
   const facility = LOAN_FACILITY_OPTIONS.find((option) => option.value === review.callReport.proposedFacilityProduct)?.label ?? '';
   const scroll = (tab: ProfileTab) => document.getElementById(sectionId(tab))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -400,52 +415,12 @@ export function ApplicationProfileView() {
             </FieldTable>
           ) : (
             <FieldTable>
-              <FieldTableRow
-                pairs={[
-                  borrowerCell('cisNo', 'CIS No.'),
-                  ['TIN', <AdminCellSource key="value" value={personal?.tinNumber ?? ''} source="application" />],
-                ]}
-              />
-              <FieldTableRow
-                pairs={[
-                  borrowerCell('sssUmidNo', 'SSS / GSIS / UMID No.'),
-                  [
-                    'Valid ID',
-                    <AdminCellSource
-                      key="value"
-                      value={personal ? `${personal.idType} · ${personal.idNumber}` : ''}
-                      source="application"
-                    />,
-                  ],
-                ]}
-              />
-              <FieldTableRow
-                pairs={[
-                  ['Birthday', <AdminCellSource key="value" value={personal?.birthday ?? ''} source="application" />],
-                  ['Civil Status', <AdminCellSource key="value" value={personal?.civilStatus ?? ''} source="application" />],
-                ]}
-              />
-              <FieldTableRow
-                pairs={[
-                  [
-                    'Address',
-                    <AdminCellSource
-                      key="value"
-                      value={
-                        personal
-                          ? [personal.address, personal.barangay, personal.city, personal.province, personal.zipCode]
-                              .filter(Boolean)
-                              .join(', ')
-                          : ''
-                      }
-                      source="application"
-                    />,
-                  ],
-                ]}
-              />
-              <FieldTableRow
-                pairs={[['Discovery', <AdminCellSource key="value" value={personal?.referralSource ?? ''} source="application" />]]}
-              />
+              <FieldTableRow pairs={[borrowerCell('cisNo', 'CIS No.'), ['Mobile No.', <AdminCellSource key="value" value={signUpData.mobile ? `+63 ${signUpData.mobile}` : ''} source="application" />]]} />
+              <FieldTableRow pairs={[['Residential Address', <AdminCellSource key="value" value={residentialAddress} source="application" />]]} />
+              <FieldTableRow pairs={[borrowerCell('landlineNo', 'Landline No.'), ['Email Address', <AdminCellSource key="value" value={signUpData.email} source="application" />]]} />
+              <FieldTableRow pairs={[['Primary ID', <AdminCellSource key="value" value={personal?.idType ?? ''} source="application" />], ['Primary ID No.', <AdminCellSource key="value" value={personal?.idNumber ?? ''} source="application" />]]} />
+              <FieldTableRow pairs={[borrowerCell('secondaryIdType', 'Secondary ID'), borrowerCell('secondaryIdNo', 'Secondary ID No.')]} />
+              <FieldTableRow pairs={[['Discovery', <AdminCellSource key="value" value={personal?.referralSource ?? ''} source="application" />]]} />
             </FieldTable>
           )}
         </Section>
@@ -478,6 +453,8 @@ export function ApplicationProfileView() {
           )}
         </Section>
 
+        {isBusiness ? (
+          <>
         <Section id={sectionId('business')} title="Business" badge={badgeFor('business')}>
           <FieldTable>
             <FieldTableRow pairs={[cell('businessName', 'Business Name'), cell('yearsInOperation', 'Years in Operation')]} />
@@ -496,13 +473,68 @@ export function ApplicationProfileView() {
           {listTable('tradeReferences')}
         </Section>
 
+          </>
+        ) : (
+          <>
+        <Section id={sectionId('personal-info')} title="Personal Info" badge={<StatusBadge tone="neutral" label="From the application" />}>
+          <FieldTable>
+            <FieldTableRow pairs={[['Birthday', <AdminCellSource key="value" value={personal?.birthday ?? ''} source="application" />], ['Gender', <AdminCellSource key="value" value={personal?.gender ?? ''} source="application" />]]} />
+            <FieldTableRow pairs={[['Civil Status', <AdminCellSource key="value" value={personal?.civilStatus ?? ''} source="application" />], ['TIN', <AdminCellSource key="value" value={personal?.tinNumber ?? ''} source="application" />]]} />
+            {personal?.spouseFirstName && (
+              <FieldTableRow
+                pairs={[['Spouse', <AdminCellSource key="value" value={`${personal.spouseFirstName} ${personal.spouseLastName ?? ''}`} source="application" />]]}
+              />
+            )}
+          </FieldTable>
+        </Section>
+
+        <Section id={sectionId('work-info')} title="Work Info" badge={badgeFor('work-info')}>
+          <FieldTable>
+            <FieldTableRow pairs={[['Employment Status', <AdminCellSource key="value" value={fin?.employmentStatus ?? ''} source="application" />], cell('employerName', 'Employer / Company')]} />
+            <FieldTableRow pairs={[cell('position', 'Position'), cell('yearsEmployed', 'Years Employed')]} />
+            <FieldTableRow pairs={[cell('employerAddress', 'Employer Address')]} />
+            <FieldTableRow pairs={[cell('employerContact', 'Employer Contact'), ['Gross Monthly Income', <AdminCellSource key="value" value={fin ? `₱${Number(fin.monthlyIncome).toLocaleString()}` : ''} source="application" />]]} />
+          </FieldTable>
+        </Section>
+
+          </>
+        )}
+
         <Section id={sectionId('loans')} title="Loans" badge={badgeFor('loans')}>
           {listTable('loans')}
         </Section>
 
+        {!isBusiness && (
+          <Section id={sectionId('credit-cards')} title="Credit Cards" badge={badgeFor('credit-cards')}>
+            {listTable('creditCards')}
+          </Section>
+        )}
+
         <Section id={sectionId('deposits')} title="Deposits" badge={badgeFor('deposits')}>
           {listTable('deposits')}
         </Section>
+
+        {!isBusiness && (
+          <Section
+            id={sectionId('co-maker')}
+            title="Co-Maker"
+            badge={<StatusBadge tone="neutral" label="From the Call Report" />}
+          >
+            {comakers.length ? (
+              <FieldColumnTable
+                columns={['Name', 'Relationship', 'Contact', 'Occupation / Employer']}
+                rows={comakers.map((comaker) => [
+                  comaker.completeName,
+                  comaker.relationshipToBorrower || '—',
+                  comaker.contactNumber || '—',
+                  comaker.occupationEmployerName || '—',
+                ])}
+              />
+            ) : (
+              <Typography sx={{ fontSize: 13, color: '#98A1B3', px: 0.5 }}>No co-maker on the Call Report.</Typography>
+            )}
+          </Section>
+        )}
 
         <Section id={sectionId('documents')} title="Documents" badge={<StatusBadge tone="neutral" label={`${documents.length} files`} />}>
           {documents.length ? (

@@ -42,16 +42,21 @@ app's tabs, then briefly used the Sections-nav layout):
    (Collateral, Trade References, Loans, Deposits) are `FieldColumnTable`s
    with a remove button per row and **+ Add** below.
 
-| Section | Fields |
-|---|---|
-| Borrower Profile | **By loan type.** Personal: CIS No., SSS / GSIS / UMID No. (editable); TIN, Valid ID, Birthday, Civil Status, Address, Discovery (from the application). Business: CIS No., Company Website, Business SSS/UMID No., SEC/DTI No., SEC dates (editable); Business Type, Business TIN, Discovery (from the application) |
-| Application Info | Branch, Industry Type (sample lists), Loan Facility (Call Report), Desired Loan Amount / Terms / Purpose (application), Ave. Sales Income, Other Source of Funds |
-| Offered Collateral | Type, TCT/Ref No., Market Value, Location (only when collateral was offered) |
-| Business | Business Name, Years in Operation, Business Address |
-| Representative | Name, Position, Contact |
-| Trade References | Name, Relationship, Contact |
-| Loans | Institution, Amount, Balance, Status |
-| Deposits | Bank, Account Type, Balance |
+Sections follow the **loan type** (after the staging personal-loan
+sample):
+
+| Section | Personal loan | Business loan |
+|---|---|---|
+| Borrower Profile | CIS No., Landline No., Secondary ID + No. (editable); Mobile, Residential Address, Email, Primary ID + No., Discovery (application) | CIS No., Company Website, Business SSS/UMID No., SEC/DTI No., SEC dates (editable); Business Type, Business TIN, Discovery (application) |
+| Application Info | Branch, Industry Type (sample lists), Loan Facility (Call Report), Desired Loan Amount / Terms / Purpose (application), Ave. Sales Income, Other Source of Funds | same |
+| Offered Collateral | Type, TCT/Ref No., Market Value, Location (only when collateral was offered) | same |
+| Personal Info | Birthday, Gender, Civil Status, TIN, Spouse (application, read-only) | — |
+| Work Info | Employment Status, Gross Monthly Income (application); Employer / Company, Position, Years Employed, Employer Address, Employer Contact | — |
+| Business / Representative / Trade References | — | Business Name, Years in Operation, Address / Name, Position, Contact / list |
+| Loans | Institution, Amount, Balance, Status | same |
+| Credit Cards | Issuer, Credit Limit, Balance, Status | — |
+| Deposits | Bank, Account Type, Balance | same |
+| Co-Maker | From the Call Report's co-makers (read-only) | — |
 | Documents | What was uploaded — read-only |
 | Promissory Notes | Placeholder until the loan is released |
 
@@ -62,8 +67,9 @@ Required fields still missing show a red asterisk.
 `PROFILE_REQUIREMENTS` in `application-profile.ts` — each with the stage
 where it is naturally collected:
 
-- **Call Report:** Branch, Industry Type, ≥1 Trade Reference; business
-  loans also Business Name, Address, Years in Operation, Representative.
+- **Call Report:** Branch, Industry Type; personal loans also Employer /
+  Company, Position, Years Employed; business loans also Business Name,
+  Address, Years in Operation, Representative, ≥1 Trade Reference.
 - **Requirement Checklist:** Offered Collateral (when collateral offered).
 - **Financial Evaluation:** Ave. Sales Income, Other Source of Funds.
 

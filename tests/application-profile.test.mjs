@@ -17,12 +17,12 @@ function load() {
   return exports;
 }
 
-test('a personal, no-collateral application needs the info fields and a trade reference', () => {
+test('a personal, no-collateral application needs the info fields and Work Info', () => {
   const { createApplicationProfile, profileCompleteness } = load();
   const status = profileCompleteness(createApplicationProfile(), { isBusinessLoan: false, hasCollateral: false });
   assert.deepEqual(
     JSON.parse(JSON.stringify(status.missing.map((item) => item.key))),
-    ['branch', 'industryType', 'tradeReferences', 'aveSalesIncome', 'otherSourceOfFunds']
+    ['branch', 'industryType', 'employerName', 'position', 'yearsEmployed', 'aveSalesIncome', 'otherSourceOfFunds']
   );
   assert.equal(status.percent, 0);
 });
@@ -30,7 +30,8 @@ test('a personal, no-collateral application needs the info fields and a trade re
 test('business loans also need business + representative; collateral when offered', () => {
   const { createApplicationProfile, profileCompleteness } = load();
   const keys = profileCompleteness(createApplicationProfile(), { isBusinessLoan: true, hasCollateral: true }).missing.map((item) => item.key);
-  for (const key of ['businessName', 'businessAddress', 'yearsInOperation', 'representativeName', 'collaterals']) assert.ok(keys.includes(key), key);
+  for (const key of ['businessName', 'businessAddress', 'yearsInOperation', 'representativeName', 'tradeReferences', 'collaterals']) assert.ok(keys.includes(key), key);
+  assert.ok(!keys.includes('employerName'));
 });
 
 test('filled fields count as done', () => {
@@ -41,7 +42,9 @@ test('filled fields count as done', () => {
     industryType: 'Manufacturing',
     aveSalesIncome: '50000',
     otherSourceOfFunds: 'Rental',
-    tradeReferences: [{ id: '1', name: 'ABC Trading', relationship: 'Supplier', contactNumber: '' }],
+    employerName: 'ABC Corp',
+    position: 'Analyst',
+    yearsEmployed: '3',
   };
   const status = profileCompleteness(profile, { isBusinessLoan: false, hasCollateral: false });
   assert.equal(status.missing.length, 0);
@@ -102,9 +105,9 @@ test('a business application with collateral gets business, representative and c
 test('the Borrower Profile follows the loan type: personal details for a personal loan, business details for a business loan', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   const personal = view.slice(view.indexOf(') : (\n            <FieldTable>'), view.indexOf('</FieldTable>\n          )}'));
-  assert.match(personal, /'SSS \/ GSIS \/ UMID No\.'/);
-  assert.match(personal, /'Valid ID'/);
-  assert.match(personal, /'Civil Status'/);
+  for (const label of ['Residential Address', 'Landline No.', 'Primary ID', 'Secondary ID', 'Discovery']) assert.ok(personal.includes(label), label);
   assert.doesNotMatch(personal, /SEC \/ DTI|Company Website|Business TIN/);
-  assert.match(view, /status\.context\.isBusinessLoan \? \(\s*<FieldTable>[\s\S]*'SEC \/ DTI Registration No\.'/);
+  // Personal loans get Personal Info, Work Info, Credit Cards, Co-Maker; business ones Business, Representative, Trade References.
+  for (const title of ['Personal Info', 'Work Info', 'Credit Cards', 'Co-Maker', 'Business', 'Representative', 'Trade References'])
+    assert.match(view, new RegExp(`title="${title}"`), title);
 });
