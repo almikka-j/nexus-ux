@@ -269,14 +269,15 @@ export function AdminNotice({
       sx={{
         p: 1.5,
         borderRadius: '10px',
-        bgcolor: TONE_COLORS[tone].bg,
-        ...(tone === 'neutral' && { border: `1px solid ${TONE_COLORS.neutral.border}` }),
+        bgcolor: tone === 'neutral' ? '#FAFBFD' : TONE_COLORS[tone].bg,
+        // Neutral matches the other grey panels (AI review boxes).
+        ...(tone === 'neutral' && { border: '1px solid #EEF0F5' }),
       }}
     >
       <Iconify
         icon={NOTICE_ICON[tone]}
         width={18}
-        sx={{ color: tone === 'neutral' ? '#5A6273' : TONE_COLORS[tone].text, flexShrink: 0, mt: 0.1 }}
+        sx={{ color: tone === 'neutral' ? '#8891A6' : TONE_COLORS[tone].text, flexShrink: 0, mt: 0.1 }}
       />
       <Box sx={{ minWidth: 0, flex: action ? 1 : undefined }}>
         {title && (
