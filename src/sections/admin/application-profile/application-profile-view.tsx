@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 
 import { useRef, useMemo, useState, useEffect } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
@@ -145,6 +145,7 @@ function Section({ id, title, badge, children }: { id: string; title: string; ba
 }
 
 export function ApplicationProfileView() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const { signUpData, application } = useRegistration();
   const { review, hydrated, setApplicationProfile, setBorrowerProfile } = useAdmin();
@@ -465,6 +466,17 @@ export function ApplicationProfileView() {
 
   return (
     <Container maxWidth={false} sx={{ ...adminPageSx, px: { xs: 2, md: 4 } }}>
+      {/* Back sits above the columns so Sections, the profile and the side column line up. */}
+      <Button
+        onClick={() => {
+          window.close();
+          router.back();
+        }}
+        startIcon={<Iconify icon="eva:arrow-ios-back-fill" width={16} />}
+        sx={{ mb: 1.25, fontSize: 13, fontWeight: 600, color: '#667085', px: 0, minHeight: 'auto', py: 0.25, '&:hover': { color: '#1C2A6E', bgcolor: 'transparent' } }}
+      >
+        Back
+      </Button>
       <Box
         sx={{
           display: 'grid',
@@ -485,6 +497,7 @@ export function ApplicationProfileView() {
       {/* Centre — the report-style profile. */}
       <Box sx={{ minWidth: 0 }}>
       <ResultPageHeader
+        hideBack
         title="Application Profile"
         meta={`Officer: ${application.assignedOfficer ?? '—'}`}
         action={

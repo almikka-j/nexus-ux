@@ -34,12 +34,15 @@ export function ResultPageHeader({
   action,
   applicant,
   backHref,
+  hideBack = false,
 }: {
   title: string;
   /** Another applicant than the live one (e.g. a sample application). */
   applicant?: { name: string; email: string };
   /** Back goes here (same-tab pages) instead of closing the tab. */
   backHref?: string;
+  /** The page shows Back itself (e.g. above a multi-column layout). */
+  hideBack?: boolean;
   /** Optional extra detail shown after App No. in the banner, e.g. "Report generated Oct 20, 2026 · 12:50 AM". */
   meta?: string;
   /** Optional trailing control (e.g. a PDF export button), right-aligned in the banner's title row. */
@@ -68,6 +71,7 @@ export function ResultPageHeader({
 
   return (
     <Stack spacing={1.25}>
+      {!hideBack && (
       <Button
         onClick={handleBack}
         startIcon={<Iconify icon="eva:arrow-ios-back-fill" width={16} />}
@@ -84,6 +88,7 @@ export function ResultPageHeader({
       >
         Back
       </Button>
+      )}
 
       <Box
         sx={{

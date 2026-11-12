@@ -97,7 +97,7 @@ application's yes/no).
 
 ## Layouts (floating settings)
 
-Full width, with the **Sections** nav (`AdminSectionNav`, sticky) on the
+Full width, **Back** above the columns (so they line up — `ResultPageHeader hideBack`), with the **Sections** nav (`AdminSectionNav`, sticky) on the
 left — a red dot (`flag`) marks a section with required fields missing —
 and the report-style profile in the centre. Two layouts, switched from the
 floating settings button ("Layout 1 / Layout 2"), remembered per viewer in
