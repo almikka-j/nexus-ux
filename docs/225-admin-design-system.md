@@ -659,6 +659,12 @@ these instead of re-typing the pattern.
   note.
 - *(G34 `AdminTabs` was added and removed on 2026-11-13 — the Application
   Profile moved to the Sections-nav + cards layout instead of tabs.)*
+- **`AdminSidePanel({ open, onClose, icon, title, subtitle?, children, footer? })`**
+  *(G36, 2026-11-13)*: the Officer Notes drawer's shell as a component — a
+  420px right drawer, white header (navy-tinted icon tile, 15/700 title,
+  11.5 subtitle, close), scrolling `#F8F9FC` body, optional white footer.
+  Use it for read-only reference lists opened from a page (Application
+  Profile's Reports and Activity Log, Layout 1).
 - **`AdminCellInput` / `AdminCellSelect` / `AdminCellSource`** *(G35,
   2026-11-13, `report-field.tsx`)*: editable cells for a report table that
   is also the form — borderless until hovered/focused, report-value weight;

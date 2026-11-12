@@ -104,7 +104,7 @@ floating settings button ("Layout 1 / Layout 2"), remembered per viewer in
 localStorage:
 
 - **Layout 1** (default): no right column; **Reports** and **Activity
-  Log** are buttons beside Officer Notes that open them in dialogs; the
+  Log** are buttons beside Officer Notes that open them in `AdminSidePanel` drawers (the Officer Notes look); the
   page is capped at 1240px and centred.
 - **Layout 2**: full width with a sticky right column — **Reports** (links,
   "View ›" / "Not yet") and **Activity Log** (latest 5, Show all). Below

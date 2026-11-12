@@ -9,11 +9,8 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
-import Dialog from '@mui/material/Dialog';
 import Tooltip from '@mui/material/Tooltip';
 import ButtonBase from '@mui/material/ButtonBase';
-import DialogTitle from '@mui/material/DialogTitle';
-import DialogContent from '@mui/material/DialogContent';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import LinearProgress from '@mui/material/LinearProgress';
@@ -37,6 +34,7 @@ import {
   AdminAddEntryButton,
   TONE_COLORS,
   AdminSectionNav,
+  AdminSidePanel,
   outlinedNavyButtonSx,
   AdminNumberedSectionHeader,
 } from 'src/components/admin-ui';
@@ -819,14 +817,24 @@ export function ApplicationProfileView() {
       <OfficerNotesDialog open={notesOpen} onClose={() => setNotesOpen(false)} notes={review.creditChecking.notes} />
 
       {/* Layout 1 — Reports and Activity Log open here. */}
-      <Dialog open={reportsOpen} onClose={() => setReportsOpen(false)} fullWidth maxWidth="xs">
-        <DialogTitle>Reports</DialogTitle>
-        <DialogContent>{reportsList}</DialogContent>
-      </Dialog>
-      <Dialog open={activityOpen} onClose={() => setActivityOpen(false)} fullWidth maxWidth="sm">
-        <DialogTitle>Activity Log</DialogTitle>
-        <DialogContent>{activityList()}</DialogContent>
-      </Dialog>
+      <AdminSidePanel
+        open={reportsOpen}
+        onClose={() => setReportsOpen(false)}
+        icon="solar:documents-bold-duotone"
+        title="Reports"
+        subtitle="Every report of this application — each opens in a new tab"
+      >
+        <Box sx={{ ...adminCardSx, p: 1 }}>{reportsList}</Box>
+      </AdminSidePanel>
+      <AdminSidePanel
+        open={activityOpen}
+        onClose={() => setActivityOpen(false)}
+        icon="solar:history-bold-duotone"
+        title="Activity Log"
+        subtitle="What happened to this application, newest first"
+      >
+        <Box sx={{ ...adminCardSx, py: 0.5, px: 2 }}>{activityList()}</Box>
+      </AdminSidePanel>
     </Container>
   );
 }

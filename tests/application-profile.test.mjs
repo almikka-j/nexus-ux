@@ -155,7 +155,9 @@ test('the profile page has Officer Notes, Download, Reports and Activity Log; th
   assert.match(view, /useState<'buttons' \| 'side'>\('buttons'\)/);
   assert.match(view, /layout === 'buttons' && \(/);
   assert.match(view, /layout === 'side' && \(/);
-  assert.match(view, /<DialogTitle>Reports<\/DialogTitle>/);
+  // The design system's side panel (Officer Notes' shell), not a plain dialog.
+  assert.match(view, /<AdminSidePanel[\s\S]*title="Reports"/);
+  assert.match(view, /<AdminSidePanel[\s\S]*title="Activity Log"/);
   assert.match(view, /key: 'application-profile-layout'/);
   assert.match(view, /<AdminSectionNav items=\{navItems\} \/>/);
   assert.match(read('src/components/admin-ui/admin-section-nav.tsx'), /flag\?: boolean/);
