@@ -449,7 +449,7 @@ MUI default breakpoints, **not overridden**: `xs 0` / `sm 600` / `md 900`
   ("Save Remarks").
 - **Screens:** `RequirementDocRow` "Add/Edit remarks",
   `AdditionalFinancialFilesCard` "Add/Edit remarks".
-- **Status:** pattern only — **pending component extraction**.
+- **Status:** extracted on 2026-11-13 as **`AdminEditDialog({ open, title, saveLabel, onClose, onSave, children, maxWidth? })`** *(G37, `admin-edit-dialog.tsx`)* — `md` for a section with many fields; first used by the Application Profile's section Edit buttons.
 
 ### Form fields (pattern, not a component)
 
@@ -670,7 +670,7 @@ these instead of re-typing the pattern.
   report table that is also the form — borderless until hovered/focused,
   report-value weight. `onCommit(from, to)` reports a finished change (blur
   / pick) for an audit trail; `edit` shows a subtle edited mark (a grey history icon, amber on
-  hover — not a chip), whose tooltip reads "Edited by {who} · {when} · was “{old}”". `AdminCellAuto`
+  hover — not a chip), whose tooltip reads "Edited by {who} · {when} · was “{old}”". `AdminCellValue` is a read-only cell (value or grey "—" + the edited mark). `AdminCellAuto`
   is a value from an earlier step: the value + a grey **link icon**
   (tooltip "From the {source} — click to open it", opens `sourceUrl`) and,
   with `onSave`, a pencil (on hover) to correct it in place. Related
@@ -1156,6 +1156,8 @@ any of these change:
   `docs/230-project-overview.md` (Theming)
 
 ## 16. Change History
+
+- **2026-11-13** — extracted the Small edit dialog as `AdminEditDialog` (G37) and added `AdminCellValue`; the Application Profile moved from inline cell editing to read-only sections with an Edit button that opens the whole section in the dialog.
 
 - **2026-11-13** — every report header (`ResultPageHeader`, the navy
   banner on all report / result pages and the Application Profile) now
