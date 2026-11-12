@@ -439,7 +439,6 @@ export function ApplicationDetailsCard({
   showCallReportAction = false,
   officerNotesProcess,
   profileStage,
-  hideProfileStrip = false,
 }: {
   collapsible?: boolean;
   showCreditCheckingResultAction?: boolean;
@@ -447,8 +446,6 @@ export function ApplicationDetailsCard({
   officerNotesProcess?: string;
   /** The step this card sits on — shows the Application Profile fields due by now. */
   profileStage?: ReviewStep;
-  /** The Application Profile page itself shows its own progress. */
-  hideProfileStrip?: boolean;
 }) {
   const { signUpData, application } = useRegistration();
   const profileStatus = useApplicationProfileStatus();
@@ -681,7 +678,6 @@ export function ApplicationDetailsCard({
           </Menu>
 
           {/* Application Profile progress — a thin strip at the foot of the card, on every step. */}
-          {!hideProfileStrip && (
           <Stack
             direction="row"
             alignItems="center"
@@ -738,7 +734,6 @@ export function ApplicationDetailsCard({
               {profileStatus.missing.length ? 'Complete ›' : 'View ›'}
             </Button>
           </Stack>
-          )}
         </Box>
 
         {/* The profile fields due by this step, while any are missing. */}

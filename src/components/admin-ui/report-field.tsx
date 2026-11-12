@@ -1,4 +1,5 @@
 import Box from '@mui/material/Box';
+import InputBase from '@mui/material/InputBase';
 import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
 
@@ -87,7 +88,8 @@ export function FieldTableRow({
   pairs,
   labelWidth,
 }: {
-  pairs: [label: string, value: React.ReactNode][];
+  /** Labels may be nodes (e.g. with a required mark); values may be inputs. */
+  pairs: [label: React.ReactNode, value: React.ReactNode][];
   labelWidth?: { sm?: number | string; md?: number | string; lg?: number | string };
 }) {
   return (
@@ -103,8 +105,8 @@ export function FieldTableRow({
         },
       }}
     >
-      {pairs.map(([label, value]) => (
-        <Box key={label} sx={{ display: 'flex', minWidth: 0 }}>
+      {pairs.map(([label, value], index) => (
+        <Box key={index} sx={{ display: 'flex', minWidth: 0 }}>
           <Box
             sx={{
               width: labelWidth ? { xs: 200, ...labelWidth } : 200,
@@ -121,11 +123,14 @@ export function FieldTableRow({
                 "Identity / Authorized Representative") — wrap instead of
                 nowrap so a long label grows the row's height rather than
                 spilling past this fixed-width cell into the value cell. */}
-            <Typography sx={{ fontSize: 13, color: '#8891A6', lineHeight: 1.35 }}>{label}</Typography>
+            <Typography component="div" sx={{ fontSize: 13, color: '#8891A6', lineHeight: 1.35 }}>
+              {label}
+            </Typography>
           </Box>
           <Box sx={{ flex: 1, minWidth: 0, px: 1.5, py: 0.75, display: 'flex', alignItems: 'center' }}>
             <Typography
-              sx={{ fontSize: 13.5, fontWeight: 700, color: '#14172A', minWidth: 0, wordBreak: 'break-word' }}
+              component="div"
+              sx={{ fontSize: 13.5, fontWeight: 700, color: '#14172A', minWidth: 0, width: 1, wordBreak: 'break-word' }}
             >
               {value}
             </Typography>
@@ -215,5 +220,101 @@ export function FieldColumnTable({
         </Box>
       ))}
     </FieldTable>
+  );
+}
+
+// ----------------------------------------------------------------------
+// Editable cells for a FieldTable / FieldColumnTable (G35) — a report table
+// that is also the form (the Application Profile): borderless until hovered
+// or focused, the same weight as a report value.
+// ----------------------------------------------------------------------
+
+const cellSx = {
+  width: 1,
+  fontSize: 13,
+  fontWeight: 600,
+  color: '#14172A',
+  borderRadius: '8px',
+  border: '1px solid transparent',
+  px: 1,
+  py: 0.25,
+  '&:hover': { borderColor: '#EEF0F5' },
+  '&.Mui-focused': { borderColor: '#3448B0', bgcolor: 'common.white' },
+  '& input::placeholder': { color: '#98A1B3', fontWeight: 400, opacity: 1 },
+} as const;
+
+export function AdminCellInput({
+  value,
+  onChange,
+  placeholder,
+  prefix,
+  ariaLabel,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  /** e.g. ₱ */
+  prefix?: string;
+  ariaLabel: string;
+}) {
+  return (
+    <InputBase
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      placeholder={placeholder}
+      inputProps={{ 'aria-label': ariaLabel }}
+      startAdornment={prefix ? <Box component="span" sx={{ mr: 0.5, color: '#8891A6' }}>{prefix}</Box> : undefined}
+      sx={cellSx}
+    />
+  );
+}
+
+export function AdminCellSelect({
+  value,
+  options,
+  onChange,
+  ariaLabel,
+}: {
+  value: string;
+  options: readonly string[];
+  onChange: (value: string) => void;
+  ariaLabel: string;
+}) {
+  return (
+    <Box
+      component="select"
+      value={value}
+      aria-label={ariaLabel}
+      onChange={(event: React.ChangeEvent<HTMLSelectElement>) => onChange(event.target.value)}
+      sx={{
+        ...cellSx,
+        py: 0.75,
+        font: 'inherit',
+        fontSize: 13,
+        fontWeight: 600,
+        bgcolor: 'transparent',
+        cursor: 'pointer',
+        '&:focus': { outline: 'none', borderColor: '#3448B0', bgcolor: 'common.white' },
+      }}
+    >
+      <option value="">Select…</option>
+      {options.map((option) => (
+        <option key={option} value={option}>
+          {option}
+        </option>
+      ))}
+    </Box>
+  );
+}
+
+/** A value filled by an earlier step: the value, then a grey "from …". */
+export function AdminCellSource({ value, source }: { value: string; source: string }) {
+  return (
+    <Box component="span" sx={{ fontWeight: 600, color: '#3B4256' }}>
+      {value || '—'}
+      <Box component="span" sx={{ ml: 0.75, fontSize: 11.5, fontWeight: 400, color: '#98A1B3' }}>
+        from {source}
+      </Box>
+    </Box>
   );
 }

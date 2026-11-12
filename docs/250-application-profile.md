@@ -22,36 +22,40 @@ Two profiles, kept apart (as in the staging app):
 
 Page: `/admin/applications/[id]/application-profile`
 (`paths.admin.applicationProfile(id, tab?)`; `?tab=<section>` scrolls to
-that section). **Same layout as the process pages** (redesigned
-2026-11-13 — it first copied the staging app's tabbed page):
+that section). **A fusion of the report page and the Borrower Profile**
+(Variant A, chosen 2026-11-13 from a mockup; it first copied the staging
+app's tabs, then briefly used the Sections-nav layout):
 
-1. `ApplicationReviewHeader` ("Application Profile") and the
-   `ApplicationDetailsCard` (its profile strip hidden here —
-   `hideProfileStrip`).
-2. A summary notice — warning "40% complete · 3 needed before Credit
-   Scoring" with each missing field as a chip that scrolls to its section;
-   success "Application Profile complete" when done.
-3. The sticky **Sections** nav (`AdminSectionNav`) beside one card per
-   section; each card has a title, subtitle and a status badge — "N
-   missing" (warning), "Complete" (success), "Optional", "After release",
-   or the file count:
+1. The report shell — navy `ResultPageHeader` ("Application Profile",
+   applicant, App No., Officer) with the white sheet attached below.
+2. The Borrower (Applicant) Profile's identity header — `AdminAvatar`,
+   name, email · mobile, and badges (Currently at {step}, loan type).
+3. A progress box — "Application Profile 40% complete", bar, "N needed
+   before Credit Scoring" (green "Ready for Credit Scoring" when done), and
+   each missing field as a chip that scrolls to its section.
+4. One section per part, each a report pill header
+   (`AdminNumberedSectionHeader` with a status badge — "N missing",
+   "Complete", "Optional", "After release", file count) over a **report
+   table edited in place**: `FieldTable` rows whose values are
+   `AdminCellInput` / `AdminCellSelect` (G35), with values from earlier
+   steps shown as `AdminCellSource` ("₱450,000 from application"). Lists
+   (Collateral, Trade References, Loans, Deposits) are `FieldColumnTable`s
+   with a remove button per row and **+ Add** below.
 
 | Section | Fields |
 |---|---|
 | Borrower Profile | CIS No., Company Website, Business SSS/UMID No., SEC/DTI No., SEC dates (editable); Business Type, Business TIN, Discovery (from the application) |
 | Application Info | Branch, Industry Type (sample lists), Loan Facility (Call Report), Desired Loan Amount / Terms / Purpose (application), Ave. Sales Income, Other Source of Funds |
-| Offered Collateral | List — type, TCT/Ref No., market value, location (only when collateral was offered) |
-| Business | Business Type (application), Business Name, Address, Years in Operation |
+| Offered Collateral | Type, TCT/Ref No., Market Value, Location (only when collateral was offered) |
+| Business | Business Name, Years in Operation, Business Address |
 | Representative | Name, Position, Contact |
-| Trade References | List — name, relationship, contact |
-| Loans | List — institution, amount, balance, status |
-| Deposits | List — bank, account type, balance |
+| Trade References | Name, Relationship, Contact |
+| Loans | Institution, Amount, Balance, Status |
+| Deposits | Bank, Account Type, Balance |
 | Documents | What was uploaded — read-only |
 | Promissory Notes | Placeholder until the loan is released |
 
-Lists use `AdminEntryCard` + `AdminAddEntryButton`; fields are
-`AdminLabeledField` with `adminFieldSx`; fields filled by earlier steps are
-greyed with a "From …" note. Required fields still missing show a red asterisk.
+Required fields still missing show a red asterisk.
 
 ## Required fields and stages (PROVISIONAL — confirm with Credit Policy)
 

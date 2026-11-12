@@ -510,14 +510,24 @@ export function AdminFormGroupLabel({ index, title, hint }: { index?: number; ti
 }
 
 /** Pill section header for read-only reports (light-blue bar, uppercase navy label). */
-export function AdminNumberedSectionHeader({ index, title }: { index?: string; title: string }) {
+export function AdminNumberedSectionHeader({
+  index,
+  title,
+  action,
+}: {
+  index?: string;
+  title: string;
+  /** Shown at the right (e.g. a status badge). */
+  action?: ReactNode;
+}) {
   return (
     <Stack direction="row" spacing={1.25} alignItems="center" sx={{ px: 2, py: 1.25, borderRadius: '10px', bgcolor: '#EEF1FE' }}>
       <Typography
-        sx={{ fontSize: 12.5, fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#1C2A6E' }}
+        sx={{ flex: 1, fontSize: 12.5, fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#1C2A6E' }}
       >
         {index ? `${index}. ${title}` : title}
       </Typography>
+      {action}
     </Stack>
   );
 }

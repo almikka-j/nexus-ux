@@ -64,3 +64,15 @@ test('every step shows the profile progress; Credit Scoring blocks Set for Appro
   const scoring = read('src/sections/admin/credit-scoring/credit-scoring-view.tsx');
   assert.match(scoring, /title="Complete the Application Profile before scoring"/);
 });
+
+test('the profile page is the report shell with the borrower identity header and editable report tables', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.match(view, /<ResultPageHeader title="Application Profile"/);
+  assert.match(view, /<AdminAvatar seed=\{signUpData\.email\}/);
+  assert.match(view, /<AdminNumberedSectionHeader title=\{title\} action=\{badge\} \/>/);
+  assert.match(view, /<FieldTableRow pairs=\{\[selectCell\('branch'/);
+  assert.match(view, /<FieldColumnTable/);
+  const cells = read('src/components/admin-ui/report-field.tsx');
+  assert.match(cells, /export function AdminCellInput/);
+  assert.match(cells, /export function AdminCellSelect/);
+});
