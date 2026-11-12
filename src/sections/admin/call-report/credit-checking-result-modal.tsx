@@ -33,6 +33,9 @@ import {
   FieldTableRow,
   formatSignOffDate,
   AdminReportSignOff,
+  AiReviewBox,
+  aiReviewTextSx,
+  aiReviewLabelSx,
   AdminDecisionHistory,
 } from 'src/components/admin-ui';
 
@@ -592,23 +595,20 @@ export function CreditCheckingResultContent({
           {failure && (
             <Stack spacing={1.25}>
               <NumberedSectionHeader>Reason for Failure</NumberedSectionHeader>
-              {/* Plain text, no table — the reason reads as a statement. */}
-              <Stack spacing={1.25} sx={{ px: 0.5 }}>
-                <Box>
-                  <Typography sx={{ fontSize: 12, color: '#8891A6' }}>Reason</Typography>
-                  <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#14172A' }}>{failure.reason || '—'}</Typography>
-                </Box>
-                <Box>
-                  <Typography sx={{ fontSize: 12, color: '#8891A6' }}>Remarks</Typography>
-                  <Typography sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
-                    {failure.remarks || '—'}
-                  </Typography>
-                </Box>
+              {/* Same look as the AI Review blocks (AiReviewBox). */}
+              <AiReviewBox title="Reason">
+                <Typography sx={{ ...aiReviewTextSx, fontWeight: 700, color: '#14172A', mb: 1.5 }}>
+                  {failure.reason || '—'}
+                </Typography>
+                <Divider sx={{ borderColor: '#EEF0F5', mb: 1.5 }} />
+                <Typography sx={{ ...aiReviewLabelSx, mb: 0.75 }}>Remarks</Typography>
+                <Typography sx={{ ...aiReviewTextSx, whiteSpace: 'pre-wrap', mb: 1.5 }}>{failure.remarks || '—'}</Typography>
+                <Divider sx={{ borderColor: '#EEF0F5', mb: 1.25 }} />
                 <Typography sx={{ fontSize: 12, color: '#8891A6' }}>
                   Sales Rejected by <b>{failure.by || '—'}</b>
                   {failure.at ? ` · ${formatSignOffDate(failure.at)}` : ''}
                 </Typography>
-              </Stack>
+              </AiReviewBox>
             </Stack>
           )}
 
