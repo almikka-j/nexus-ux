@@ -32,9 +32,15 @@ Subject, Preheader), then the merge tags.
 `approval-reminder-templates.ts` builds each email from data
 (`buildSingleReminderEmail`, `buildDigestReminderEmail`), so the preview
 (`*_SAMPLE`) and the copyable source (`*_TAGS`) come from the same code.
-Email-safe HTML: 600px tables, inline styles, Arial, no images or external
-CSS; a white header with the **PG Finance logo** (`public/logo/logo-full.png`, extracted from `logo-full.svg` — email clients don't render SVG; `{{logo_url}}` must be the hosted, absolute URL) under a navy top rule, and a confidentiality footer (Data
-Privacy Act of 2012, do-not-reply). Values are HTML-escaped.
+Email-safe HTML: 600px tables, inline styles, Arial, no external CSS.
+Laid out like a letter (2026-11-13, after the sample PGFC client email):
+a **navy header like the report pages** — white logo
+(`public/logo/logo-full-white.png`, `{{logo_white_url}}`), the title and a
+meta line — then a roomy white body, then a footer with the colour logo
+(`public/logo/logo-full.png`, `{{logo_url}}`), "© {{year}} PG Finance. All
+rights reserved.", the do-not-reply + Data Privacy Act confidentiality
+line and PG Finance's email-security disclaimer. Logos are PNG (email
+clients don't render SVG) and must be hosted, absolute URLs. Values are HTML-escaped.
 
 1. **Approval reminder — per application.** One application whose
    approval has been pending too long. Subject "Approval overdue:

@@ -24,15 +24,16 @@ export type ReminderApplication = {
   reviewUrl: string;
 };
 
-export type SingleReminderData = ReminderApplication & {
-  /** Absolute URL of the PNG logo (email clients don't show SVG). */
-  logoUrl: string;
+/** Absolute URLs of the PNG logos (email clients don't show SVG) + the © year. */
+export type EmailBrand = { logoUrl: string; logoWhiteUrl: string; year: string };
+
+export type SingleReminderData = ReminderApplication &
+  EmailBrand & {
   headName: string;
   thresholdDays: string;
 };
 
-export type DigestReminderData = {
-  logoUrl: string;
+export type DigestReminderData = EmailBrand & {
   headName: string;
   thresholdDays: string;
   totalPending: string;
@@ -48,6 +49,7 @@ const TEXT = '#14172A';
 const MUTED = '#667085';
 const LINE = '#EEF0F5';
 const SOFT = '#F5F6FA';
+const PAGE = '#F7F8FA';
 const ALERT_BG = '#FEF0D6';
 const ALERT_TEXT = '#B36A05';
 const FONT = "Arial, 'Helvetica Neue', Helvetica, sans-serif";
@@ -60,9 +62,12 @@ function escapeHtml(value: string) {
     .replace(/"/g, '&quot;');
 }
 
-// The shared frame: preheader, white header with the PG Finance logo (navy
-// top rule), white body, footer.
-function frame(preheader: string, logoUrl: string, body: string) {
+// The shared frame, laid out like a letter: a navy header like the report
+// pages' (white logo, title, meta line), a roomy white body, then a footer
+// with the colour logo, the copyright and the disclaimers.
+type Brand = { logoUrl: string; logoWhiteUrl: string; year: string };
+
+function frame(brand: Brand, header: { title: string; meta: string }, preheader: string, body: string) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -70,23 +75,24 @@ function frame(preheader: string, logoUrl: string, body: string) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PG Finance</title>
 </head>
-<body style="margin:0;padding:0;background:${SOFT};">
+<body style="margin:0;padding:0;background:${PAGE};">
 <div style="display:none;max-height:0;overflow:hidden;">${escapeHtml(preheader)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${SOFT};">
-<tr><td align="center" style="padding:24px 12px;">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#FFFFFF;border:1px solid ${LINE};border-radius:12px;">
-<tr><td style="padding:20px 28px 18px;border-top:4px solid ${NAVY};border-bottom:1px solid ${LINE};border-radius:12px 12px 0 0;font-family:${FONT};">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-<td><img src="${escapeHtml(logoUrl)}" width="168" height="32" alt="PG Finance" style="display:block;border:0;height:32px;width:168px;"></td>
-<td align="right" style="font-size:12px;color:${MUTED};">Loan Management System</td>
-</tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${PAGE};">
+<tr><td align="center" style="padding:32px 12px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#FFFFFF;">
+<tr><td style="background:${NAVY};padding:28px 40px 26px;font-family:${FONT};">
+<img src="${escapeHtml(brand.logoWhiteUrl)}" width="168" height="32" alt="PG Finance" style="display:block;border:0;height:32px;width:168px;">
+<div style="margin-top:22px;font-size:21px;line-height:1.3;font-weight:bold;color:#FFFFFF;">${escapeHtml(header.title)}</div>
+<div style="margin-top:6px;font-size:13px;color:rgba(255,255,255,0.75);">${escapeHtml(header.meta)}</div>
 </td></tr>
-<tr><td style="padding:28px;font-family:${FONT};color:${TEXT};font-size:14px;line-height:1.6;">
+<tr><td style="padding:36px 40px 32px;font-family:${FONT};color:${TEXT};font-size:14.5px;line-height:1.7;">
 ${body}
 </td></tr>
-<tr><td style="padding:16px 28px 24px;border-top:1px solid ${LINE};font-family:${FONT};color:${MUTED};font-size:11.5px;line-height:1.6;">
-This is an automated reminder from the PG Finance Loan Management System. Please do not reply to this email.<br>
-CONFIDENTIAL: this message contains borrower information intended only for authorized PG Finance personnel, handled under the Data Privacy Act of 2012. If you received it in error, delete it and notify the sender.
+<tr><td style="padding:28px 40px 36px;border-top:1px solid ${LINE};font-family:${FONT};">
+<img src="${escapeHtml(brand.logoUrl)}" width="96" height="18" alt="PG Finance" style="display:block;border:0;height:18px;width:96px;">
+<p style="margin:12px 0 14px;font-size:13px;color:#98A1B3;">&copy; ${escapeHtml(brand.year)} PG Finance. All rights reserved.</p>
+<p style="margin:0 0 10px;font-size:11.5px;line-height:1.6;color:#98A1B3;">This is an automated reminder from the PG Finance Loan Management System. Please do not reply to this email. CONFIDENTIAL: this message contains borrower information intended only for authorized PG Finance personnel, handled under the Data Privacy Act of 2012. If you received it in error, delete it and notify the sender.</p>
+<p style="margin:0;font-size:11.5px;line-height:1.6;color:#98A1B3;">PG Finance puts the security of the client at a high priority. Therefore, we have put efforts into ensuring that the message is error and virus-free. Unfortunately, full security of the email cannot be ensured as, despite our efforts, the data included in emails could be infected, intercepted, or corrupted. Therefore, the recipient should check the email for threats with proper software, as the sender does not accept liability for any damage inflicted by viewing the content of this email.</p>
 </td></tr>
 </table>
 </td></tr>
@@ -114,8 +120,6 @@ export function buildSingleReminderEmail(data: SingleReminderData): EmailTemplat
   const subject = `Approval overdue: ${data.applicationNo} (${data.borrowerName}) — pending ${data.daysPending} days`;
   const preheader = `The ${data.approval} for ${data.borrowerName} has been waiting ${data.daysPending} days for your decision.`;
   const body = `
-<p style="margin:0 0 4px;font-size:12px;font-weight:bold;letter-spacing:0.06em;text-transform:uppercase;color:${ALERT_TEXT};">Approval overdue</p>
-<h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;color:${TEXT};">An application is waiting for your approval</h1>
 <p style="margin:0 0 16px;">Hi ${escapeHtml(data.headName)},</p>
 <p style="margin:0 0 20px;">The <b>${escapeHtml(data.approval)}</b> for <b>${escapeHtml(data.borrowerName)}</b> has been waiting for your decision for <b style="color:${ALERT_TEXT};">${escapeHtml(data.daysPending)} days</b>. Please review it so the application can move to the next step.</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ${LINE};border-radius:10px;border-collapse:separate;overflow:hidden;">
@@ -129,7 +133,7 @@ ${detailRow('Pending for', `${data.daysPending} days`, true)}
 </table>
 ${button('Review Application', data.reviewUrl)}
 <p style="margin:16px 0 0;font-size:12px;color:${MUTED};">You receive this reminder because an approval assigned to you has been pending for more than ${escapeHtml(data.thresholdDays)} days.</p>`;
-  return { subject, preheader, html: frame(preheader, data.logoUrl, body) };
+  return { subject, preheader, html: frame(data, { title: 'An application is waiting for your approval', meta: `Approval overdue · ${data.applicationNo} · pending ${data.daysPending} days` }, preheader, body) };
 }
 
 /** Template 2 — one email listing every application waiting too long. */
@@ -156,8 +160,6 @@ export function buildDigestReminderEmail(data: DigestReminderData): EmailTemplat
     )
     .join('\n');
   const body = `
-<p style="margin:0 0 4px;font-size:12px;font-weight:bold;letter-spacing:0.06em;text-transform:uppercase;color:${ALERT_TEXT};">Approvals overdue</p>
-<h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;color:${TEXT};">${escapeHtml(data.totalPending)} applications are waiting for your approval</h1>
 <p style="margin:0 0 20px;">Hi ${escapeHtml(data.headName)}, these approvals assigned to you have been pending for more than ${escapeHtml(data.thresholdDays)} days. They are listed oldest first.</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;border-spacing:8px 0;margin:0 -8px 20px;"><tr>
 ${stat('Waiting for approval', data.totalPending)}
@@ -172,7 +174,7 @@ ${stat('Oldest pending', `${data.oldestDays} days`, true)}
 ${rows}
 </table>
 ${button('Open Report Approvals', data.approvalsUrl)}`;
-  return { subject, preheader, html: frame(preheader, data.logoUrl, body) };
+  return { subject, preheader, html: frame(data, { title: `${data.totalPending} applications are waiting for your approval`, meta: `Approvals overdue · oldest pending ${data.oldestDays} days` }, preheader, body) };
 }
 
 // ----------------------------------------------------------------------
@@ -192,17 +194,21 @@ const sampleApplication = (overrides: Partial<ReminderApplication>): ReminderApp
 });
 
 // The app's own copy for the preview; real emails need the hosted, absolute URL.
-const SAMPLE_LOGO_URL = '/logo/logo-full.png';
+const SAMPLE_BRAND: EmailBrand = {
+  logoUrl: '/logo/logo-full.png',
+  logoWhiteUrl: '/logo/logo-full-white.png',
+  year: String(new Date().getFullYear()),
+};
 
 export const SINGLE_REMINDER_SAMPLE: SingleReminderData = {
   ...sampleApplication({}),
-  logoUrl: SAMPLE_LOGO_URL,
+  ...SAMPLE_BRAND,
   headName: 'Jaime Reyes',
   thresholdDays: '3',
 };
 
 export const DIGEST_REMINDER_SAMPLE: DigestReminderData = {
-  logoUrl: SAMPLE_LOGO_URL,
+  ...SAMPLE_BRAND,
   headName: 'Jaime Reyes',
   thresholdDays: '3',
   totalPending: '4',
@@ -233,6 +239,8 @@ const taggedApplication: ReminderApplication = {
 export const SINGLE_REMINDER_TAGS: SingleReminderData = {
   ...taggedApplication,
   logoUrl: tag('logo_url'),
+  logoWhiteUrl: tag('logo_white_url'),
+  year: tag('year'),
   headName: tag('head_name'),
   thresholdDays: tag('threshold_days'),
 };
@@ -240,6 +248,8 @@ export const SINGLE_REMINDER_TAGS: SingleReminderData = {
 // The digest's rows repeat per application — one tagged row stands for the loop.
 export const DIGEST_REMINDER_TAGS: DigestReminderData = {
   logoUrl: tag('logo_url'),
+  logoWhiteUrl: tag('logo_white_url'),
+  year: tag('year'),
   headName: tag('head_name'),
   thresholdDays: tag('threshold_days'),
   totalPending: tag('total_pending'),

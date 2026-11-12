@@ -61,7 +61,7 @@ const TEMPLATES: TemplateDef[] = [
     to: 'The Head assigned to that approval ({{head_name}}).',
     sample: buildSingleReminderEmail(SINGLE_REMINDER_SAMPLE),
     source: buildSingleReminderEmail(SINGLE_REMINDER_TAGS),
-    tags: ['logo_url', 'head_name', 'application_no', 'borrower_name', 'loan_type', 'loan_amount', 'approval_name', 'submitted_by', 'submitted_on', 'days_pending', 'review_url', 'threshold_days'],
+    tags: ['logo_url', 'logo_white_url', 'year', 'head_name', 'application_no', 'borrower_name', 'loan_type', 'loan_amount', 'approval_name', 'submitted_by', 'submitted_on', 'days_pending', 'review_url', 'threshold_days'],
   },
   {
     id: 'template-digest-reminder',
@@ -72,7 +72,7 @@ const TEMPLATES: TemplateDef[] = [
     to: 'The Head ({{head_name}}).',
     sample: buildDigestReminderEmail(DIGEST_REMINDER_SAMPLE),
     source: buildDigestReminderEmail(DIGEST_REMINDER_TAGS),
-    tags: ['logo_url', 'head_name', 'total_pending', 'oldest_days_pending', 'threshold_days', 'approvals_url', 'applications[] → application_no, borrower_name, approval_name, loan_amount, days_pending, review_url'],
+    tags: ['logo_url', 'logo_white_url', 'year', 'head_name', 'total_pending', 'oldest_days_pending', 'threshold_days', 'approvals_url', 'applications[] → application_no, borrower_name, approval_name, loan_amount, days_pending, review_url'],
   },
 ];
 
