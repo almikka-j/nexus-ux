@@ -74,12 +74,12 @@ export function AdminInlineEdit({
   children: ReactNode;
 }) {
   return (
-    // Even 20px padding; the top gets 8px more because the fields' outlined
-    // labels sit above their border.
-    <Box sx={{ p: 2.5, pt: 3.5, borderRadius: '12px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
+    // Spaced like Initial Credit Checking's CIBI form: 12px padding (8px more
+    // on top — the fields' outlined labels sit above their border).
+    <Box sx={{ p: 1.5, pt: 2.5, borderRadius: '12px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
       {children}
-      {/* Actions spaced like the Credit Investigation's "Add document" form. */}
-      <Stack direction="row" spacing={1} justifyContent="flex-end" sx={{ mt: 1.5 }}>
+      {/* Actions: CI "Add document" buttons, 16px under the fields like the CIBI form. */}
+      <Stack direction="row" spacing={1} justifyContent="flex-end" sx={{ mt: 2 }}>
         <Button size="small" onClick={onCancel} sx={{ color: '#5A6273' }}>
           Cancel
         </Button>

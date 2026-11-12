@@ -222,12 +222,11 @@ type FieldDef = {
 };
 type Pair = [ReactNode, ReactNode];
 // Edit forms: 3 columns on desktop (a list entry: all its fields in one row),
-// 2 on tablets, 1 on phones; 16px gaps like the Call Report.
+// 2 on tablets, 1 on phones; 12px gaps like Initial Credit Checking's CIBI form.
 const editGridSx = (columns: number) => ({
   display: 'grid',
   gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: `repeat(${Math.min(columns, 4)}, minmax(0, 1fr))` },
-  columnGap: 2,
-  rowGap: 2,
+  gap: 1.5,
 });
 type InputSpec = Partial<Pick<FieldDef, 'kind' | 'options' | 'placeholder' | 'suffix' | 'wide'>>;
 
@@ -659,7 +658,7 @@ export function ApplicationProfileView() {
               label={`${LISTS[key].entry} ${index + 1}`}
               onRemove={() => setListDraft((current) => current.filter((item) => item.id !== entry.id))}
             >
-              <Box sx={{ ...editGridSx(LISTS[key].fields.length), pt: 1.5 }}>
+              <Box sx={{ ...editGridSx(LISTS[key].fields.length), pt: 1 }}>
                 {LISTS[key].fields.map((field) => (
                   <Box key={field.key}>
                     {fieldInput({ kind: field.money ? 'money' : 'text' }, field.label, entry[field.key] ?? '', (next) =>
