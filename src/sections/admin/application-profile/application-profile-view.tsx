@@ -143,6 +143,15 @@ const STEP_LABELS: Record<string, string> = {
   creditApproval: 'Credit Approval',
 };
 
+// A group heading inside a section (e.g. Contact Details inside Personal Info).
+function SubHeading({ children }: { children: ReactNode }) {
+  return (
+    <Typography sx={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#8891A6', px: 0.5, pt: 0.5 }}>
+      {children}
+    </Typography>
+  );
+}
+
 function Section({ id, title, badge, children }: { id: string; title: string; badge?: ReactNode; children: ReactNode }) {
   return (
     <Stack id={id} spacing={1.25} sx={{ scrollMarginTop: 96 }}>
@@ -542,11 +551,7 @@ export function ApplicationProfileView() {
     ...(isBusiness
       ? [{ id: sectionId('borrower'), label: 'Borrower Profile' }]
       : [
-          { id: sectionId('borrower'), label: 'Personal Information' },
-          { id: sectionId('contact'), label: 'Contact Details' },
-          { id: sectionId('addresses'), label: 'Addresses' },
-          { id: sectionId('ids'), label: 'Presented IDs' },
-          { id: sectionId('spouse'), label: "Spouse's Information" },
+          { id: sectionId('borrower'), label: 'Personal Info' },
         ]),
     { id: sectionId('application-info'), label: 'Application Info', flag: flagged('application-info') },
     { id: sectionId('collateral'), label: 'Offered Collateral', flag: flagged('collateral') },
@@ -789,7 +794,7 @@ export function ApplicationProfileView() {
             {/* The borrower's own details (Borrower Profile) — kept with the person
                 across applications; corrections update the borrower, not the
                 submitted application. */}
-            <Section id={sectionId('borrower')} title="Personal Information" badge={<StatusBadge tone="neutral" label="Borrower" />}>
+            <Section id={sectionId('borrower')} title="Personal Info" badge={<StatusBadge tone="neutral" label="Borrower" />}>
               <FieldTable>
                 <FieldTableRow pairs={[['Name', <AdminCellAuto key="value" ariaLabel="Name" value={fullName} source="application" sourceUrl={paths.admin.fullApplication(id)} />], borrowerCell('cisNo', 'CIS No.')]} />
                 <FieldTableRow pairs={[auto('birthday', 'Birthday', personal?.birthday ?? '', 'application'), borrowerCell('birthplace', 'Birthplace')]} />
@@ -797,30 +802,30 @@ export function ApplicationProfileView() {
                 <FieldTableRow pairs={[auto('gender', 'Gender', personal?.gender ?? '', 'application'), borrowerCell('mothersMaidenName', "Mother's Maiden Name")]} />
                 <FieldTableRow pairs={[auto('tin', 'TIN', personal?.tinNumber ?? '', 'application')]} />
               </FieldTable>
-            </Section>
 
-            <Section id={sectionId('contact')} title="Contact Details" badge={<StatusBadge tone="neutral" label="Borrower" />}>
+
+              <Box id={sectionId('contact')} sx={{ scrollMarginTop: 96 }} />
+              <SubHeading>Contact Details</SubHeading>
               <FieldTable>
                 <FieldTableRow pairs={[auto('mobile-no', 'Mobile Number', signUpData.mobile ? `+63 ${signUpData.mobile}` : '', 'application'), borrowerCell('landlineNo', 'Tel. Number')]} />
                 <FieldTableRow pairs={[auto('email-address', 'Email Address', signUpData.email, 'application', false), auto('discovery', 'Discovery', personal?.referralSource ?? '', 'application')]} />
               </FieldTable>
-            </Section>
 
-            <Section id={sectionId('addresses')} title="Addresses" badge={<StatusBadge tone="neutral" label="Borrower" />}>
-              <Typography sx={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#8891A6', px: 0.5 }}>Residential</Typography>
+              <Box id={sectionId('addresses')} sx={{ scrollMarginTop: 96 }} />
+              <SubHeading>Residential Address</SubHeading>
               <FieldTable>
                 <FieldTableRow pairs={[auto('residential-address', 'Residential Address', residentialAddress, 'application')]} />
                 <FieldTableRow pairs={[borrowerSelect('residentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), borrowerSelect('residentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
               </FieldTable>
-              <Typography sx={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#8891A6', px: 0.5 }}>Permanent</Typography>
+              <SubHeading>Permanent Address</SubHeading>
               <FieldTable>
                 <FieldTableRow pairs={[borrowerCell('permanentAddress', 'Permanent Address')]} />
                 <FieldTableRow pairs={[borrowerSelect('permanentAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), borrowerSelect('permanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
               </FieldTable>
               <Typography sx={{ fontSize: 11.5, color: '#98A1B3', px: 0.5 }}>Address Type: sample list until the official one is set.</Typography>
-            </Section>
 
-            <Section id={sectionId('ids')} title="Presented IDs" badge={<StatusBadge tone="neutral" label="Borrower" />}>
+              <Box id={sectionId('ids')} sx={{ scrollMarginTop: 96 }} />
+              <SubHeading>Presented IDs</SubHeading>
               <FieldColumnTable
                 columns={['Category', 'ID Type', 'ID No.', 'Expiry']}
                 rows={[
@@ -838,9 +843,9 @@ export function ApplicationProfileView() {
                   ],
                 ]}
               />
-            </Section>
 
-            <Section id={sectionId('spouse')} title="Spouse's Information" badge={<StatusBadge tone="neutral" label={hasSpouse ? 'Borrower' : 'None'} />}>
+              <Box id={sectionId('spouse')} sx={{ scrollMarginTop: 96 }} />
+              <SubHeading>Spouse&apos;s Information</SubHeading>
               {hasSpouse ? (
                 <>
                   <FieldTable>
@@ -848,12 +853,12 @@ export function ApplicationProfileView() {
                     <FieldTableRow pairs={[borrowerCell('spouseBirthplace', 'Birthplace'), borrowerCell('spouseCitizenship', 'Citizenship')]} />
                     <FieldTableRow pairs={[borrowerCell('spouseMothersMaidenName', "Mother's Maiden Name")]} />
                   </FieldTable>
-                  <Typography sx={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#8891A6', px: 0.5 }}>Contact details</Typography>
+                  <SubHeading>Spouse — Contact Details</SubHeading>
                   <FieldTable>
                     <FieldTableRow pairs={[borrowerCell('spouseMobile', 'Mobile Number'), borrowerCell('spouseTel', 'Tel. Number')]} />
                     <FieldTableRow pairs={[borrowerCell('spouseEmail', 'Email Address')]} />
                   </FieldTable>
-                  <Typography sx={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#8891A6', px: 0.5 }}>Addresses</Typography>
+                  <SubHeading>Spouse — Addresses</SubHeading>
                   <FieldTable>
                     <FieldTableRow pairs={[auto('spouse-address', 'Residential Address', personal?.spouseAddress ?? '', 'application')]} />
                     <FieldTableRow pairs={[borrowerSelect('spouseResidentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), borrowerSelect('spouseResidentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />

@@ -147,7 +147,8 @@ Personal Info is the **borrower's**, not one application's: editing it
 updates the **Borrower Profile** (`review.borrowerProfile` — the person's
 master record in this prototype), so later applications use it, while the
 submitted application stays as filed (flagged as corrected). For a personal
-loan the page shows, in the staging app's groups but our design:
+loan it is **one "Personal Info" section** (one Sections-nav entry, like the
+staging app's single tab) with the staging groups as sub-headings:
 
 - **Personal Information** — Name (application), CIS No., Birthday,
   Birthplace, Civil Status, Citizenship, Gender, Mother's Maiden Name, TIN.

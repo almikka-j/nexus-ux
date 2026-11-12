@@ -115,8 +115,10 @@ test('a business application with collateral gets business, representative and c
 
 test('a personal borrower gets the staging Personal Info sections; business keeps the Borrower Profile', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
-  for (const title of ['Personal Information', 'Contact Details', 'Addresses', 'Presented IDs', "Spouse's Information"])
-    assert.ok(view.includes(`title="${title}"`), title);
+  // One Personal Info section; the staging groups are sub-headings inside it.
+  assert.ok(view.includes('title="Personal Info"'));
+  for (const group of ['Contact Details', 'Residential Address', 'Permanent Address', 'Presented IDs', 'Spouse&apos;s Information'])
+    assert.ok(view.includes(`<SubHeading>${group}</SubHeading>`), group);
   for (const field of ["'birthplace', 'Birthplace'", "'citizenship', 'Citizenship'", "'mothersMaidenName', \"Mother's Maiden Name\"", "'landlineNo', 'Tel. Number'", "'residentialAddressType', 'Address Type'", "'permanentAddress', 'Permanent Address'", "'secondaryIdExpiry'"])
     assert.ok(view.includes(field), field);
   assert.match(view, /isBusiness \? \(\s*<Section id=\{sectionId\('borrower'\)\} title="Borrower Profile"/);
