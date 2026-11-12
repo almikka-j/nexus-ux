@@ -28,10 +28,11 @@ app's tabs, then briefly used the Sections-nav layout):
 
 1. The report shell — navy `ResultPageHeader` in **compact** mode: one row, logo · "Application Profile" · "Updated {last change}" (not "Generated"), Download at the right; the applicant, App No. and Officer move into the identity header below ("Application Profile",
    applicant, App No., Officer) with the white sheet attached below.
-2. An identity header (design-system G7) — `AdminAvatar`, full name, and
-   at the right the Officer chip + App No. badge; below a hairline, the
-   status badges (Currently at {step}, loan type) and the actions. Email and
-   mobile are left to the Borrower Profile section (not repeated).
+2. The applicant on **one compact line** (Option 2 of five mockups) —
+   `AdminAvatar`, full name + "Currently at {step}" badge, then "App No. ·
+   loan type · Officer"; Officer Notes (and, in Layout 1, Reports / Activity
+   Log) at the right. Email and mobile are left to the Borrower Profile
+   section (not repeated).
 3. A progress box — "Application Profile 40% complete", bar, "N needed
    before Credit Scoring" (green "Ready for Credit Scoring" when done), and
    each missing field as a chip that scrolls to its section.

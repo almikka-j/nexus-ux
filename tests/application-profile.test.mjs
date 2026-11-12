@@ -73,10 +73,10 @@ test('the profile page is the report shell with the borrower identity header and
   assert.match(view, /<ResultPageHeader\s+hideBack[\s\S]*?stamp=\{\{ label: 'Updated'[\s\S]*?title="Application Profile"/);
   // Compact header (logo · title); applicant, App No. and Officer sit inside the sheet.
   assert.match(view, /compact\s+title="Application Profile"/);
-  // Identity card header (G7): Officer chip + App No. badge at the right; status badges and actions on the row below.
-  assert.match(view, /label=\{`App No\. \$\{getLoanNumber\(signUpData\.email\)\}`\}/);
-  assert.match(view, /Officer: <strong>/);
+  // Option 2: one compact line — name + current step, then App No. · loan type · officer; no email / mobile.
+  assert.match(view, /<b>\{getLoanNumber\(signUpData\.email\)\}<\/b> · \{status\.context\.isBusinessLoan/);
   assert.match(view, /tone=\{STEP_TONE\[currentStep as ReviewStep\]/);
+  assert.doesNotMatch(view.slice(view.indexOf('one compact line'), view.indexOf('Progress and what')), /signUpData\.mobile/);
   // Back sits above the columns so they line up.
   assert.ok(view.indexOf("Back\n      </Button>") < view.indexOf("<AdminSectionNav"));
   assert.match(view, /<AdminAvatar seed=\{signUpData\.email\}/);

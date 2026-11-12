@@ -597,39 +597,25 @@ export function ApplicationProfileView() {
         spacing={3}
         sx={{ ...adminCardSx, p: { xs: 2.5, sm: 3.5, md: 4.5 }, borderRadius: '0 0 16px 16px', borderTop: 'none', mb: 4 }}
       >
-        {/* Identity card header (design system G7): avatar · name + contact ·
-            Officer and App No. at the right, like the Application Details card. */}
+        {/* The applicant on one compact line (picked from five layouts):
+            name + current step, then App No. · loan type · officer; actions
+            at the right. Email and mobile are in the Borrower Profile below. */}
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems={{ md: 'center' }}>
-          <AdminAvatar seed={signUpData.email} name={signUpData.firstName} size={52} />
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            {/* Email and mobile are in the Borrower Profile section below. */}
-            <Typography sx={adminTypographySx.cardTitle}>{fullName}</Typography>
-          </Box>
-          <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ flexShrink: 0 }}>
-            <Stack direction="row" spacing={0.75} alignItems="center" sx={{ px: 1.25, py: 0.75, borderRadius: '10px', bgcolor: '#F5F6FA' }}>
-              <Iconify icon="solar:user-id-bold-duotone" width={15} sx={{ color: '#8891A6' }} />
-              <Typography sx={{ fontSize: 12.5, color: '#667085', whiteSpace: 'nowrap' }}>
-                Officer: <strong>{application.assignedOfficer ?? '—'}</strong>
+          <Stack direction="row" spacing={1.5} alignItems="center" sx={{ flex: 1, minWidth: 0 }}>
+            <AdminAvatar seed={signUpData.email} name={signUpData.firstName} size={52} />
+            <Box sx={{ minWidth: 0 }}>
+              <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                <Typography sx={adminTypographySx.cardTitle}>{fullName}</Typography>
+                <StatusBadge
+                  tone={STEP_TONE[currentStep as ReviewStep] ?? 'info'}
+                  label={`Currently at ${STEP_LABELS[currentStep] ?? 'Initial Credit Checking'}`}
+                />
+              </Stack>
+              <Typography sx={adminTypographySx.denseSubtitle}>
+                <b>{getLoanNumber(signUpData.email)}</b> · {status.context.isBusinessLoan ? 'Business Loan' : 'Personal Loan'} ·
+                Officer <b>{application.assignedOfficer ?? '—'}</b>
               </Typography>
-            </Stack>
-            <StatusBadge tone="info" label={`App No. ${getLoanNumber(signUpData.email)}`} />
-          </Stack>
-        </Stack>
-
-        {/* Where it stands, and the actions on it. */}
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          justifyContent="space-between"
-          alignItems={{ sm: 'center' }}
-          spacing={1.5}
-          sx={{ pt: 2, borderTop: '1px solid #EEF0F5' }}
-        >
-          <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap>
-            <StatusBadge
-              tone={STEP_TONE[currentStep as ReviewStep] ?? 'info'}
-              label={`Currently at ${STEP_LABELS[currentStep] ?? 'Initial Credit Checking'}`}
-            />
-            <StatusBadge tone="neutral" label={status.context.isBusinessLoan ? 'Business Loan' : 'Personal Loan'} />
+            </Box>
           </Stack>
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap alignItems="center">
             <Button
