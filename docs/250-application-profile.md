@@ -29,7 +29,7 @@ app's tabs, then briefly used the Sections-nav layout):
 1. The report shell — navy `ResultPageHeader` in **compact** mode: one row, logo · "Application Profile" · "Updated {last change}" (not "Generated"), Download at the right; the applicant, App No. and Officer move into the identity header below ("Application Profile",
    applicant, App No., Officer) with the white sheet attached below.
 2. The applicant on **one compact line** (Option 2 of five mockups) —
-   `AdminAvatar`, full name + "Currently at {step}" badge, then "App No. ·
+   `AdminAvatar`, full name (a link to the Applicant Profile) + "Currently at {step}" badge, then "App No. ·
    loan type · Officer"; Officer Notes (and, in Layout 1, Reports / Activity
    Log) at the right. Email and mobile are left to the Borrower Profile
    section (not repeated).

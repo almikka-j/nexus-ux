@@ -43,6 +43,7 @@ import {
 } from 'src/components/admin-ui';
 
 import { paths } from 'src/routes/paths';
+import { RouterLink } from 'src/routes/components';
 
 import { ResultPageHeader } from '../result-page-header';
 import { OfficerNotesDialog } from '../officer-notes-history';
@@ -605,7 +606,18 @@ export function ApplicationProfileView() {
             <AdminAvatar seed={signUpData.email} name={signUpData.firstName} size={52} />
             <Box sx={{ minWidth: 0 }}>
               <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-                <Typography sx={adminTypographySx.cardTitle}>{fullName}</Typography>
+                {/* Opens the Applicant Profile, like the name on the Application Details card. */}
+                <Typography
+                  component={RouterLink}
+                  href={paths.admin.applicantProfile(id)}
+                  sx={{
+                    ...adminTypographySx.cardTitle,
+                    textDecoration: 'none',
+                    '&:hover': { color: '#1C2A6E', textDecoration: 'underline' },
+                  }}
+                >
+                  {fullName}
+                </Typography>
                 <StatusBadge
                   tone={STEP_TONE[currentStep as ReviewStep] ?? 'info'}
                   label={`Currently at ${STEP_LABELS[currentStep] ?? 'Initial Credit Checking'}`}

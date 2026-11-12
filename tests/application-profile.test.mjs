@@ -76,6 +76,8 @@ test('the profile page is the report shell with the borrower identity header and
   // Option 2: one compact line — name + current step, then App No. · loan type · officer; no email / mobile.
   assert.match(view, /<b>\{getLoanNumber\(signUpData\.email\)\}<\/b> · \{status\.context\.isBusinessLoan/);
   assert.match(view, /tone=\{STEP_TONE\[currentStep as ReviewStep\]/);
+  // The name opens the Applicant Profile.
+  assert.match(view, /component=\{RouterLink\}\s+href=\{paths\.admin\.applicantProfile\(id\)\}/);
   assert.doesNotMatch(view.slice(view.indexOf('one compact line'), view.indexOf('Progress and what')), /signUpData\.mobile/);
   // Back sits above the columns so they line up.
   assert.ok(view.indexOf("Back\n      </Button>") < view.indexOf("<AdminSectionNav"));
