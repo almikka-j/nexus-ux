@@ -547,11 +547,13 @@ export function CreditCheckingResultContent({
             <AiRecommendationSummary result={creditCheckingResult} />
           </Stack>
 
-          {review.decisionHistory.length > 0 && (
+          {/* Only once it was reconsidered — while still Failed, the banner
+              above carries the Sales Reject reason. */}
+          {review.decisionHistory.some((entry) => entry.kind !== 'sales-reject') && (
             <Stack spacing={1.25}>
-              <NumberedSectionHeader>Sales Reject &amp; Reconsideration</NumberedSectionHeader>
+              <NumberedSectionHeader>Reconsideration</NumberedSectionHeader>
               <Typography sx={{ fontSize: 12.5, color: '#8891A6', lineHeight: 1.5 }}>
-                The Sales Reject reason and the reconsideration remarks, with the proof files.
+                The Sales Reject reason and the reconsideration remarks, with the supporting files.
               </Typography>
               <AdminDecisionHistory items={review.decisionHistory} />
             </Stack>

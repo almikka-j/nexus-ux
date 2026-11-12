@@ -469,7 +469,7 @@ uploaded.
   on the Application Details card (collapsed), the Applicant Profile and
   the Call Report Approval, and in the **Initial Credit Checking Result**
   report: a red "Failed Initial Credit Checking — Sales Reject" banner
-  while failed, and a **Sales Reject & Reconsideration** section. A sample
+  while failed, and — only once it was reconsidered (Proceed or Reject) — a **Reconsideration** section with the Decision history (while still Failed the banner alone carries the reason). A sample
   row parked at Initial Credit Checking (e.g. the Failed sample) opens
   that report built from the sample (`CreditCheckingResultContent sample`:
   its registration, an empty review, its `history`).

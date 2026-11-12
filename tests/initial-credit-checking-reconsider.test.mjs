@@ -64,7 +64,8 @@ test('sample rows at Initial Credit Checking open its report, with the Sales Rej
   assert.match(view, /<CreditCheckingResultContent hideHeader sample=\{sample\} \/>/);
   const report = read('src/sections/admin/call-report/credit-checking-result-modal.tsx');
   assert.match(report, /Failed Initial Credit Checking — Sales Reject/);
-  assert.match(report, /<NumberedSectionHeader>Sales Reject &amp; Reconsideration<\/NumberedSectionHeader>/);
+  assert.match(report, /review\.decisionHistory\.some\(\(entry\) => entry\.kind !== 'sales-reject'\)/);
+  assert.match(report, /<NumberedSectionHeader>Reconsideration<\/NumberedSectionHeader>/);
   assert.match(report, /<AdminDecisionHistory items=\{review\.decisionHistory\} \/>/);
 });
 

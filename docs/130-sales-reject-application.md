@@ -20,8 +20,8 @@
 > ("Initial Credit Checking Result", applicant, App No., status ·
 > Reconsideration started · Completed; Back returns to the listing), then
 > the **Initial Credit Checking Result report in full** (`CreditCheckingResultContent`
-> — its Failed banner carries the reason and its Sales Reject &
-> Reconsideration section the history), then the decision below it —
+> — its Failed banner carries the reason and its Reconsideration section
+> the history once reconsidered), then the decision below it —
 > **Proceed to Call Report** opens a dialog with **Remarks** and
 > **Supporting files** (`AdminFileDropzone`), both required; confirming
 > records a `reconsideration` entry in `review.decisionHistory`, sets the
