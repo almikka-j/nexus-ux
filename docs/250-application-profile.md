@@ -106,7 +106,7 @@ localStorage (`hhc-lms-application-profile-layout`):
 - **Layout 1** (default): a sticky right column with **Reports** (links,
   "View ›" / "Not yet") and **Activity Log** (latest 5, Show all). Below
   `lg` it drops under the profile.
-- **Layout 2**: no right column; **Reports** and **Activity Log** are
+- **Layout 2**: no right column, so the page is capped at 1240px and centred; **Reports** and **Activity Log** are
   buttons beside Officer Notes that open them in dialogs.
 
 ## Officer Notes, Reports, Activity Log, Download

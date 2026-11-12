@@ -465,7 +465,11 @@ export function ApplicationProfileView() {
   const scroll = (tab: ProfileTab) => document.getElementById(sectionId(tab))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   return (
-    <Container maxWidth={false} sx={{ ...adminPageSx, px: { xs: 2, md: 4 } }}>
+    <Container
+      maxWidth={false}
+      // Layout 2 has no side column, so it keeps a narrower, centred page.
+      sx={{ ...adminPageSx, px: { xs: 2, md: 4 }, ...(layout === '2' && { maxWidth: 1240, mx: 'auto' }) }}
+    >
       {/* Back sits above the columns so Sections, the profile and the side column line up. */}
       <Button
         onClick={() => {
