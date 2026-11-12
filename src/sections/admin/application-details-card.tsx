@@ -527,9 +527,6 @@ export function ApplicationDetailsCard({
                   </Typography>
                 </Stack>
               )}
-              {/* Came through Reconsideration — details under Decision history below. */}
-              {(review.decisionHistory.some((entry) => entry.kind === 'reconsideration') ||
-                review.reconsideration.decision === 'approved') && <StatusBadge tone="neutral" label="Reconsidered" />}
               <StatusBadge tone="info" label={`App No. ${applicationNumber}`} />
             </Stack>
           </Stack>

@@ -19,7 +19,9 @@ import { ConfirmDialog } from 'src/components/custom-dialog';
 import {
   adminPageSx,
   AdminPreviewCard,
+  AdminNotice,
   AdminDecisionCard,
+  outlinedNavyButtonSx,
   ADMIN_CARD_STACK_SPACING,
 } from 'src/components/admin-ui';
 
@@ -60,6 +62,12 @@ export function CallReportView() {
   const { callReport } = review;
 
   // Came back from a Failed Initial Credit Checking via Reconsideration.
+  // Came back from a Failed Initial Credit Checking via Reconsideration
+  // (older ones only set review.reconsideration).
+  const reconsidered =
+    review.decisionHistory.some((entry) => entry.kind === 'reconsideration') ||
+    review.reconsideration.decision === 'approved';
+
   const canProceed = !!callReport.interactionType && !!callReport.identityStatus && !!callReport.callDisposition;
 
   const handleSubmitForApproval = () => {
@@ -270,6 +278,28 @@ export function CallReportView() {
           showCreditCheckingResultAction
           officerNotesProcess="Call Report"
         />
+
+        {/* Short alert — the reason, remarks and files are in the report. */}
+        {reconsidered && (
+          <AdminNotice
+            tone="neutral"
+            title="Reconsidered after Failed Initial Credit Checking"
+            action={
+              <Button
+                size="small"
+                variant="outlined"
+                onClick={() =>
+                  window.open(paths.admin.creditCheckingResult(encodeURIComponent(signUpData.email)), '_blank', 'noopener,noreferrer')
+                }
+                sx={{ ...outlinedNavyButtonSx, whiteSpace: 'nowrap' }}
+              >
+                View Report
+              </Button>
+            }
+          >
+            See the report for the reason, remarks and supporting files.
+          </AdminNotice>
+        )}
 
         <Stack
           direction={{ xs: 'column', md: 'row' }}

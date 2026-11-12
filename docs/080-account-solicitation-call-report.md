@@ -244,13 +244,13 @@ calls `setCallReport({ decisionReason })` then routes to
 
 ## Reconsidered note
 
-Since 2026-11-13 (shortened the same day): no notice on the page. When the
-application came through Reconsideration, the Application Details card at
-the top shows a short grey **Reconsidered** badge (beside App No.); the
-details — Sales Reject reason and remarks, the Reconsideration remarks and
-supporting files — open from that card's **Decision history** toggle, and
-from **Initial credit checking result** (the report's Reason for Failure /
-Reconsideration).
+Since 2026-11-13 (final form): when the application came through
+Reconsideration, a short grey alert (`AdminNotice tone="neutral"`) sits
+**under the Application Details card** — "Reconsidered after Failed
+Initial Credit Checking · See the report for the reason, remarks and
+supporting files." — with a **View Report** button opening the Initial
+Credit Checking Result (Reason for Failure, Reconsideration remarks and
+supporting files) in a new tab. It does not gate the Call Report.
  **Sample:** opening the Call Report (once hydrated) seeds a sample Sales
 Reject + Reconsideration when none is recorded (`call-report/sample-reconsideration.ts`,
 ids `sample-…`, two sample proof files, `SAMPLE_REJECT_REASON` as

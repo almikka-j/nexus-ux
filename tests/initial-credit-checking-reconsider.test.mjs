@@ -99,10 +99,10 @@ test('the Call Report seeds a sample Sales Reject + Reconsideration so the note 
   assert.match(sample, /certificate-of-full-payment/);
 });
 
-test('the Call Report shows reconsideration only as a short Reconsidered badge; details are under Decision history', () => {
+test('the Call Report shows a short grey alert under the first card with View Report', () => {
   const page = read('src/sections/admin/call-report-view.tsx');
-  assert.doesNotMatch(page, /Reconsidered after Failed Initial Credit Checking/);
-  const card = read('src/sections/admin/application-details-card.tsx');
-  assert.match(card, /<StatusBadge tone="neutral" label="Reconsidered" \/>/);
-  assert.match(card, /Decision history \(\{review\.decisionHistory\.length\}\)/);
+  assert.ok(page.indexOf('officerNotesProcess="Call Report"') < page.indexOf('title="Reconsidered after Failed Initial Credit Checking"'));
+  assert.match(page, /<AdminNotice\s+tone="neutral"/);
+  assert.match(page, />\s*View Report\s*</);
+  assert.match(page, /paths\.admin\.creditCheckingResult\(/);
 });
