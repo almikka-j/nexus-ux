@@ -179,7 +179,7 @@ Details card's clipboard icon tile (not an avatar).
 Sections are **read-only** report tables (`AdminCellValue`, `AdminCellAuto`
 cells). Each **group** has its own **Edit** — inside Personal Info that is
 Personal Information, Contact Details, Residential Address, Permanent
-Address, Presented IDs and the spouse groups (`groupHeading(group, title)`);
+Address, Presented IDs and Spouse's Information — one group for all the spouse's details, contact and addresses (`groupHeading(group, title)`);
 single-group sections (Application Info, Work Info, Business,
 Representative, the business Borrower Profile) keep the Edit in the section
 header. Edit turns **only that group** into a form **in place** — no modal —

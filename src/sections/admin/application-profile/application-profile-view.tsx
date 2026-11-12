@@ -463,8 +463,6 @@ export function ApplicationProfileView() {
   const fPermanent = fieldsFor('permanent');
   const fIds = fieldsFor('ids');
   const fSpouse = fieldsFor('spouse');
-  const fSpouseContact = fieldsFor('spouse-contact');
-  const fSpouseAddress = fieldsFor('spouse-addresses');
   const fInfo = fieldsFor('application-info');
   const fBusiness = fieldsFor('business');
   const fRep = fieldsFor('representative');
@@ -1117,6 +1115,7 @@ export function ApplicationProfileView() {
             <Box id={sectionId('spouse')} sx={{ scrollMarginTop: 96 }} />
             {hasSpouse ? (
               <>
+                {/* One group for the spouse — details, contact and addresses — with one Edit. */}
                 {groupHeading('spouse', "Spouse's Information")}
                 {editable(
                   'spouse',
@@ -1124,27 +1123,12 @@ export function ApplicationProfileView() {
                   <FieldTable>
                     <FieldTableRow pairs={[fSpouse.auto('spouse', "Spouse's Name", spouseName, 'application'), fSpouse.auto('spouse-birthday', 'Birth Date', personal?.spouseBirthday ?? '', 'application', true, { kind: 'date' })]} />
                     <FieldTableRow pairs={[fSpouse.borrowerCell('spouseBirthplace', 'Birthplace'), fSpouse.borrowerCell('spouseCitizenship', 'Citizenship')]} />
-                    <FieldTableRow pairs={[fSpouse.borrowerCell('spouseMothersMaidenName', "Mother's Maiden Name")]} />
-                  </FieldTable>
-                )}
-                {groupHeading('spouse-contact', 'Spouse — Contact Details')}
-                {editable(
-                  'spouse-contact',
-                  "Spouse's Contact Details",
-                  <FieldTable>
-                    <FieldTableRow pairs={[fSpouseContact.borrowerCell('spouseMobile', 'Mobile Number', { kind: 'mobile' }), fSpouseContact.borrowerCell('spouseTel', 'Tel. Number', { placeholder: '(02) 8123 4567' })]} />
-                    <FieldTableRow pairs={[fSpouseContact.borrowerCell('spouseEmail', 'Email Address', { kind: 'email', placeholder: 'name@example.com' })]} />
-                  </FieldTable>
-                )}
-                {groupHeading('spouse-addresses', 'Spouse — Addresses')}
-                {editable(
-                  'spouse-addresses',
-                  "Spouse's Addresses",
-                  <FieldTable>
-                    <FieldTableRow pairs={[fSpouseAddress.auto('spouse-address', 'Residential Address', personal?.spouseAddress ?? '', 'application', true, { wide: true })]} />
-                    <FieldTableRow pairs={[fSpouseAddress.borrowerSelect('spouseResidentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fSpouseAddress.borrowerSelect('spouseResidentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
-                    <FieldTableRow pairs={[fSpouseAddress.borrowerCell('spousePermanentAddress', 'Permanent Address', { wide: true })]} />
-                    <FieldTableRow pairs={[fSpouseAddress.borrowerSelect('spousePermanentAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fSpouseAddress.borrowerSelect('spousePermanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
+                    <FieldTableRow pairs={[fSpouse.borrowerCell('spouseMothersMaidenName', "Mother's Maiden Name"), fSpouse.borrowerCell('spouseMobile', 'Mobile Number', { kind: 'mobile' })]} />
+                    <FieldTableRow pairs={[fSpouse.borrowerCell('spouseTel', 'Tel. Number', { placeholder: '(02) 8123 4567' }), fSpouse.borrowerCell('spouseEmail', 'Email Address', { kind: 'email', placeholder: 'name@example.com' })]} />
+                    <FieldTableRow pairs={[fSpouse.auto('spouse-address', 'Residential Address', personal?.spouseAddress ?? '', 'application', true, { wide: true })]} />
+                    <FieldTableRow pairs={[fSpouse.borrowerSelect('spouseResidentialAddressType', 'Residential Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fSpouse.borrowerSelect('spouseResidentialAddressInsured', 'Residential Address is Insured', YES_NO_OPTIONS)]} />
+                    <FieldTableRow pairs={[fSpouse.borrowerCell('spousePermanentAddress', 'Permanent Address', { wide: true })]} />
+                    <FieldTableRow pairs={[fSpouse.borrowerSelect('spousePermanentAddressType', 'Permanent Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fSpouse.borrowerSelect('spousePermanentAddressInsured', 'Permanent Address is Insured', YES_NO_OPTIONS)]} />
                   </FieldTable>
                 )}
               </>
