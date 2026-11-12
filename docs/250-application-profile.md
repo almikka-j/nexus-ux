@@ -44,7 +44,7 @@ app's tabs, then briefly used the Sections-nav layout):
 
 | Section | Fields |
 |---|---|
-| Borrower Profile | CIS No., Company Website, Business SSS/UMID No., SEC/DTI No., SEC dates (editable); Business Type, Business TIN, Discovery (from the application) |
+| Borrower Profile | **By loan type.** Personal: CIS No., SSS / GSIS / UMID No. (editable); TIN, Valid ID, Birthday, Civil Status, Address, Discovery (from the application). Business: CIS No., Company Website, Business SSS/UMID No., SEC/DTI No., SEC dates (editable); Business Type, Business TIN, Discovery (from the application) |
 | Application Info | Branch, Industry Type (sample lists), Loan Facility (Call Report), Desired Loan Amount / Terms / Purpose (application), Ave. Sales Income, Other Source of Funds |
 | Offered Collateral | Type, TCT/Ref No., Market Value, Location (only when collateral was offered) |
 | Business | Business Name, Years in Operation, Business Address |

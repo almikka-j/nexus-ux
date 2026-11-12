@@ -98,3 +98,13 @@ test('a business application with collateral gets business, representative and c
   assert.equal(sample.collaterals.length, 1);
   assert.equal(profileCompleteness(sample, context).missing.length, 0);
 });
+
+test('the Borrower Profile follows the loan type: personal details for a personal loan, business details for a business loan', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  const personal = view.slice(view.indexOf(') : (\n            <FieldTable>'), view.indexOf('</FieldTable>\n          )}'));
+  assert.match(personal, /'SSS \/ GSIS \/ UMID No\.'/);
+  assert.match(personal, /'Valid ID'/);
+  assert.match(personal, /'Civil Status'/);
+  assert.doesNotMatch(personal, /SEC \/ DTI|Company Website|Business TIN/);
+  assert.match(view, /status\.context\.isBusinessLoan \? \(\s*<FieldTable>[\s\S]*'SEC \/ DTI Registration No\.'/);
+});

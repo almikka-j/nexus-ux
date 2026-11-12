@@ -202,7 +202,8 @@ export function buildSampleBorrowerProfile(isBusinessLoan: boolean): BorrowerPro
   return {
     cisNo: '01-00004512',
     companyWebsite: '',
-    sssUmidNo: isBusinessLoan ? '34-5678901-2' : '',
+    // A personal borrower's own SSS / GSIS / UMID No.; a business's SSS No.
+    sssUmidNo: '34-5678901-2',
     secDtiRegNo: isBusinessLoan ? 'DTI-2020-0456789' : '',
     secDateRegistered: isBusinessLoan ? '2020-03-15' : '',
     secDateExpiration: isBusinessLoan ? '2030-03-15' : '',

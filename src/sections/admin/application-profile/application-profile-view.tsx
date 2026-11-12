@@ -183,6 +183,7 @@ export function ApplicationProfileView() {
   const profile = review.applicationProfile;
   const borrower = review.borrowerProfile;
   const fin = application.financialInfo;
+  const personal = application.personalInfo;
   const fullName = `${signUpData.firstName} ${signUpData.lastName}`;
   const missingKeys = new Set(status.missing.map((item) => item.key));
   const missingIn = (tab: ProfileTab) => status.missing.filter((item) => item.tab === tab).length;
@@ -378,23 +379,75 @@ export function ApplicationProfileView() {
         </Box>
 
         <Section id={sectionId('borrower')} title="Borrower Profile" badge={<StatusBadge tone="neutral" label="Optional" />}>
-          <FieldTable>
-            <FieldTableRow pairs={[borrowerCell('cisNo', 'CIS No.'), borrowerCell('companyWebsite', 'Company Website')]} />
-            <FieldTableRow
-              pairs={[
-                ['Business Type', <AdminCellSource key="value" value={fin?.businessType ?? ''} source="application" />],
-                borrowerCell('sssUmidNo', 'Business SSS / UMID No.'),
-              ]}
-            />
-            <FieldTableRow
-              pairs={[
-                ['Business TIN', <AdminCellSource key="value" value={application.personalInfo?.tinNumber ?? ''} source="application" />],
-                ['Discovery', <AdminCellSource key="value" value={application.personalInfo?.referralSource ?? ''} source="application" />],
-              ]}
-            />
-            <FieldTableRow pairs={[borrowerCell('secDtiRegNo', 'SEC / DTI Registration No.'), borrowerCell('secDateRegistered', 'SEC Date Registered')]} />
-            <FieldTableRow pairs={[borrowerCell('secDateExpiration', 'SEC Date Expiration')]} />
-          </FieldTable>
+          {/* Personal and business borrowers keep different details. */}
+          {status.context.isBusinessLoan ? (
+            <FieldTable>
+              <FieldTableRow pairs={[borrowerCell('cisNo', 'CIS No.'), borrowerCell('companyWebsite', 'Company Website')]} />
+              <FieldTableRow
+                pairs={[
+                  ['Business Type', <AdminCellSource key="value" value={fin?.businessType ?? ''} source="application" />],
+                  borrowerCell('sssUmidNo', 'Business SSS / UMID No.'),
+                ]}
+              />
+              <FieldTableRow
+                pairs={[
+                  ['Business TIN', <AdminCellSource key="value" value={personal?.tinNumber ?? ''} source="application" />],
+                  ['Discovery', <AdminCellSource key="value" value={personal?.referralSource ?? ''} source="application" />],
+                ]}
+              />
+              <FieldTableRow pairs={[borrowerCell('secDtiRegNo', 'SEC / DTI Registration No.'), borrowerCell('secDateRegistered', 'SEC Date Registered')]} />
+              <FieldTableRow pairs={[borrowerCell('secDateExpiration', 'SEC Date Expiration')]} />
+            </FieldTable>
+          ) : (
+            <FieldTable>
+              <FieldTableRow
+                pairs={[
+                  borrowerCell('cisNo', 'CIS No.'),
+                  ['TIN', <AdminCellSource key="value" value={personal?.tinNumber ?? ''} source="application" />],
+                ]}
+              />
+              <FieldTableRow
+                pairs={[
+                  borrowerCell('sssUmidNo', 'SSS / GSIS / UMID No.'),
+                  [
+                    'Valid ID',
+                    <AdminCellSource
+                      key="value"
+                      value={personal ? `${personal.idType} · ${personal.idNumber}` : ''}
+                      source="application"
+                    />,
+                  ],
+                ]}
+              />
+              <FieldTableRow
+                pairs={[
+                  ['Birthday', <AdminCellSource key="value" value={personal?.birthday ?? ''} source="application" />],
+                  ['Civil Status', <AdminCellSource key="value" value={personal?.civilStatus ?? ''} source="application" />],
+                ]}
+              />
+              <FieldTableRow
+                pairs={[
+                  [
+                    'Address',
+                    <AdminCellSource
+                      key="value"
+                      value={
+                        personal
+                          ? [personal.address, personal.barangay, personal.city, personal.province, personal.zipCode]
+                              .filter(Boolean)
+                              .join(', ')
+                          : ''
+                      }
+                      source="application"
+                    />,
+                  ],
+                ]}
+              />
+              <FieldTableRow
+                pairs={[['Discovery', <AdminCellSource key="value" value={personal?.referralSource ?? ''} source="application" />]]}
+              />
+            </FieldTable>
+          )}
         </Section>
 
         <Section id={sectionId('application-info')} title="Application Info" badge={badgeFor('application-info')}>
