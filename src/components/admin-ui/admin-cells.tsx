@@ -233,3 +233,15 @@ export function AdminCellAuto({
     </Box>
   );
 }
+
+/** A read-only cell: the value (or a grey "—") and, when changed, the edited mark. */
+export function AdminCellValue({ value, edit }: { value: string; edit?: AdminCellEdit }) {
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, width: 1, minWidth: 0, px: 1 }}>
+      <Box component="span" sx={{ fontSize: 13, fontWeight: 600, color: value ? '#14172A' : '#98A1B3', minWidth: 0, wordBreak: 'break-word' }}>
+        {value || '—'}
+      </Box>
+      {edit && <AdminEditedChip edit={edit} />}
+    </Box>
+  );
+}

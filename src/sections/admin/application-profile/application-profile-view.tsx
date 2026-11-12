@@ -13,6 +13,9 @@ import Tooltip from '@mui/material/Tooltip';
 import ButtonBase from '@mui/material/ButtonBase';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
+import InputAdornment from '@mui/material/InputAdornment';
+import MenuItem from '@mui/material/MenuItem';
+import TextField from '@mui/material/TextField';
 import LinearProgress from '@mui/material/LinearProgress';
 
 import { useAdmin } from 'src/auth/admin-context';
@@ -27,9 +30,12 @@ import {
   adminCardSx,
   adminPageSx,
   FieldTableRow,
-  AdminCellInput,
-  AdminCellSelect,
   AdminCellAuto,
+  AdminCellValue,
+  AdminEditDialog,
+  AdminEntryCard,
+  adminFieldSx,
+  AdminLabeledField,
   FieldColumnTable,
   adminTypographySx,
   AdminAddEntryButton,
@@ -152,14 +158,57 @@ function SubHeading({ children }: { children: ReactNode }) {
   );
 }
 
-function Section({ id, title, badge, children }: { id: string; title: string; badge?: ReactNode; children: ReactNode }) {
+function Section({
+  id,
+  title,
+  badge,
+  onEdit,
+  children,
+}: {
+  id: string;
+  title: string;
+  badge?: ReactNode;
+  /** Opens the whole section in the edit dialog. */
+  onEdit?: () => void;
+  children: ReactNode;
+}) {
   return (
     <Stack id={id} spacing={1.25} sx={{ scrollMarginTop: 96 }}>
-      <AdminNumberedSectionHeader title={title} action={badge} />
+      <AdminNumberedSectionHeader
+        title={title}
+        action={
+          <Stack direction="row" spacing={1} alignItems="center">
+            {badge}
+            {onEdit && (
+              <Button
+                size="small"
+                onClick={onEdit}
+                startIcon={<Iconify icon="solar:pen-bold" width={14} />}
+                sx={{ minWidth: 0, px: 1, py: 0.25, fontSize: 12.5, fontWeight: 700, color: '#1C2A6E', textTransform: 'none' }}
+              >
+                Edit
+              </Button>
+            )}
+          </Stack>
+        }
+      />
       {children}
     </Stack>
   );
 }
+
+// A field shown read-only in a section and edited in its dialog.
+type FieldTarget = { app: keyof ApplicationProfile } | { borrower: BorrowerTextKey } | { override: string; original: string };
+type FieldDef = {
+  id: string;
+  label: string;
+  kind: 'text' | 'select' | 'money' | 'date';
+  options?: readonly string[];
+  value: string;
+  target: FieldTarget;
+  required?: boolean;
+};
+type Pair = [ReactNode, ReactNode];
 
 export function ApplicationProfileView() {
   const router = useRouter();
@@ -171,6 +220,11 @@ export function ApplicationProfileView() {
   const [reportsOpen, setReportsOpen] = useState(false);
   const [activityOpen, setActivityOpen] = useState(false);
   const [showAllActivity, setShowAllActivity] = useState(false);
+  // Section editing: one dialog for a section's fields, one for a list's rows.
+  const [editing, setEditing] = useState<{ section: string; title: string } | null>(null);
+  const [draft, setDraft] = useState<Record<string, string>>({});
+  const [listEditing, setListEditing] = useState<{ key: ListKey; title: string } | null>(null);
+  const [listDraft, setListDraft] = useState<Record<string, string>[]>([]);
   // Layout 1 ('buttons', default): Reports + Activity Log as buttons that
   // open dialogs, on a narrower centred page. Layout 2 ('side'): a right column.
   // A per-viewer preference, kept in this browser.
@@ -303,7 +357,6 @@ export function ApplicationProfileView() {
       text
     );
 
-  const set = (patch: Partial<ApplicationProfile>) => setApplicationProfile((current) => ({ ...current, ...patch }));
 
   // Audit trail: every finished change, with who and when.
   const officer = adminUser ? `${adminUser.firstName} ${adminUser.lastName}` : 'Credit Officer';
@@ -318,10 +371,6 @@ export function ApplicationProfileView() {
   });
   // Application changes go to the application's audit; the borrower's details
   // (Personal Info, IDs, addresses, spouse) to the Borrower Profile's.
-  const recordAudit = (field: string, label: string, from: string, to: string) =>
-    setApplicationProfile((current) => ({ ...current, audit: [...current.audit, auditEntry(field, label, from, to)] }));
-  const recordBorrowerAudit = (field: string, label: string, from: string, to: string) =>
-    setBorrowerProfile({ audit: [...borrower.audit, auditEntry(field, label, from, to)] });
   const lastEdit = (field: string) => {
     const entry = [...profile.audit, ...borrower.audit]
       .filter((item) => item.field === field)
@@ -332,122 +381,149 @@ export function ApplicationProfileView() {
   // A correction made on the borrower wins; older sessions kept it on the application.
   const corrected = (field: string, original: string) => borrower.overrides[field] ?? profile.overrides[field] ?? original;
 
-  // A value from an earlier step: link icon to its source; most can be
-  // corrected here (loan details are changed at their source).
-  const auto = (field: string, text: string, original: string, source: string, editable = true): [ReactNode, ReactNode] => [
-    text,
-    <AdminCellAuto
-      key="value"
-      ariaLabel={text}
-      value={corrected(field, original)}
-      source={source}
-      sourceUrl={source === 'Call Report' ? paths.admin.callReportResult(id) : paths.admin.fullApplication(id)}
-      edit={lastEdit(field)}
-      onSave={
-        editable
-          ? (value) =>
-              setBorrowerProfile({
-                overrides: { ...borrower.overrides, [field]: value },
-                audit: [...borrower.audit, auditEntry(field, text, corrected(field, original), value)],
-              })
-          : undefined
-      }
-    />,
-  ];
-  const cell = (key: keyof ApplicationProfile, text: string, money = false): [ReactNode, ReactNode] => [
-    label(text, key),
-    <AdminCellInput
-      key="value"
-      ariaLabel={text}
-      value={profile[key] as string}
-      onChange={(value) => set({ [key]: value })}
-      onCommit={(from, to) => recordAudit(key, text, from, to)}
-      edit={lastEdit(key)}
-      placeholder={`Add ${text.toLowerCase()}`}
-      prefix={money ? '₱' : undefined}
-    />,
-  ];
-  const selectCell = (key: keyof ApplicationProfile, text: string, options: string[]): [ReactNode, ReactNode] => [
-    label(text, key),
-    <AdminCellSelect
-      key="value"
-      ariaLabel={text}
-      value={profile[key] as string}
-      options={options}
-      onChange={(value) => set({ [key]: value })}
-      onCommit={(from, to) => recordAudit(key, text, from, to)}
-      edit={lastEdit(key)}
-    />,
-  ];
-  const borrowerCell = (key: BorrowerTextKey, text: string): [ReactNode, ReactNode] => [
-    text,
-    <AdminCellInput
-      key="value"
-      ariaLabel={text}
-      value={borrower[key]}
-      onChange={(value) => setBorrowerProfile({ [key]: value })}
-      onCommit={(from, to) => recordBorrowerAudit(`borrower.${key}`, text, from, to)}
-      edit={lastEdit(`borrower.${key}`)}
-      placeholder={`Add ${text.toLowerCase()}`}
-    />,
-  ];
-  const borrowerSelect = (key: BorrowerTextKey, text: string, options: readonly string[]): [ReactNode, ReactNode] => [
-    text,
-    <AdminCellSelect
-      key="value"
-      ariaLabel={text}
-      value={borrower[key]}
-      options={options}
-      onChange={(value) => setBorrowerProfile({ [key]: value })}
-      onCommit={(from, to) => recordBorrowerAudit(`borrower.${key}`, text, from, to)}
-      edit={lastEdit(`borrower.${key}`)}
-    />,
-  ];
+  // Each section's fields: shown read-only in its table and registered so
+  // the section's Edit dialog opens them all. Values from earlier steps keep
+  // their link icon; a correction is saved on the borrower.
+  const registry: Record<string, FieldDef[]> = {};
+  const fieldsFor = (section: string) => {
+    const register = (def: FieldDef) => {
+      registry[section] = registry[section] ?? [];
+      if (!registry[section].some((item) => item.id === def.id)) registry[section].push(def);
+    };
+    return {
+      auto: (field: string, text: string, original: string, source: string, editable = true): Pair => {
+        const value = corrected(field, original);
+        if (editable) register({ id: field, label: text, kind: 'text', value, target: { override: field, original } });
+        return [
+          text,
+          <AdminCellAuto
+            key="value"
+            ariaLabel={text}
+            value={value}
+            source={source}
+            sourceUrl={source === 'Call Report' ? paths.admin.callReportResult(id) : paths.admin.fullApplication(id)}
+            edit={lastEdit(field)}
+          />,
+        ];
+      },
+      cell: (key: keyof ApplicationProfile, text: string, money = false): Pair => {
+        const value = profile[key] as string;
+        register({ id: key, label: text, kind: money ? 'money' : 'text', value, target: { app: key }, required: missingKeys.has(key) });
+        return [
+          label(text, key),
+          <AdminCellValue key="value" value={money && value ? `₱${Number(value).toLocaleString()}` : value} edit={lastEdit(key)} />,
+        ];
+      },
+      selectCell: (key: keyof ApplicationProfile, text: string, options: readonly string[]): Pair => {
+        const value = profile[key] as string;
+        register({ id: key, label: text, kind: 'select', options, value, target: { app: key }, required: missingKeys.has(key) });
+        return [label(text, key), <AdminCellValue key="value" value={value} edit={lastEdit(key)} />];
+      },
+      borrowerCell: (key: BorrowerTextKey, text: string, kind: 'text' | 'date' = 'text'): Pair => {
+        register({ id: `borrower.${key}`, label: text, kind, value: borrower[key], target: { borrower: key } });
+        return [text, <AdminCellValue key="value" value={borrower[key]} edit={lastEdit(`borrower.${key}`)} />];
+      },
+      borrowerSelect: (key: BorrowerTextKey, text: string, options: readonly string[]): Pair => {
+        register({ id: `borrower.${key}`, label: text, kind: 'select', options, value: borrower[key], target: { borrower: key } });
+        return [text, <AdminCellValue key="value" value={borrower[key]} edit={lastEdit(`borrower.${key}`)} />];
+      },
+    };
+  };
+  const fBorrower = fieldsFor('borrower');
+  const fInfo = fieldsFor('application-info');
+  const fBusiness = fieldsFor('business');
+  const fRep = fieldsFor('representative');
+  const fWork = fieldsFor('work-info');
 
-  // A list as a report column table, edited in place, + Add below.
+  // Saving a section: every changed field is written where it belongs and
+  // audited — application fields on the application, the rest on the borrower.
+  const saveFields = (defs: FieldDef[], values: Record<string, string>) => {
+    const appPatch: Record<string, string> = {};
+    const appAudit: ReturnType<typeof auditEntry>[] = [];
+    const borrowerPatch: Record<string, string> = {};
+    const overrides = { ...borrower.overrides };
+    const borrowerAudit: ReturnType<typeof auditEntry>[] = [];
+    defs.forEach((def) => {
+      const next = values[def.id] ?? def.value;
+      if (next === def.value) return;
+      if ('app' in def.target) {
+        appPatch[def.target.app] = next;
+        appAudit.push(auditEntry(def.target.app, def.label, def.value, next));
+      } else if ('borrower' in def.target) {
+        borrowerPatch[def.target.borrower] = next;
+        borrowerAudit.push(auditEntry(`borrower.${def.target.borrower}`, def.label, def.value, next));
+      } else {
+        overrides[def.target.override] = next;
+        borrowerAudit.push(auditEntry(def.target.override, def.label, def.value, next));
+      }
+    });
+    if (appAudit.length) setApplicationProfile((current) => ({ ...current, ...appPatch, audit: [...current.audit, ...appAudit] }));
+    if (borrowerAudit.length) setBorrowerProfile({ ...borrowerPatch, overrides, audit: [...borrower.audit, ...borrowerAudit] });
+  };
+  const startEdit = (section: string, title: string) => {
+    setDraft(Object.fromEntries((registry[section] ?? []).map((def) => [def.id, def.value])));
+    setEditing({ section, title });
+  };
+  const startListEdit = (key: ListKey, title: string) => {
+    setListDraft((profile[key] as unknown as Record<string, string>[]).map((entry) => ({ ...entry })));
+    setListEditing({ key, title });
+  };
+  const saveList = () => {
+    if (!listEditing) return;
+    const { key, title } = listEditing;
+    const before = profile[key] as unknown as Record<string, string>[];
+    const count = (n: number) => `${n} ${n === 1 ? 'entry' : 'entries'}`;
+    if (JSON.stringify(before) !== JSON.stringify(listDraft)) {
+      setApplicationProfile((current) => ({
+        ...current,
+        [key]: listDraft,
+        audit: [...current.audit, auditEntry(key, title, count(before.length), count(listDraft.length))],
+      }));
+    }
+    setListEditing(null);
+  };
+  const editDefs = editing ? registry[editing.section] ?? [] : [];
+  const fieldInput = (def: FieldDef) => (
+    <TextField
+      fullWidth
+      size="small"
+      select={def.kind === 'select'}
+      type={def.kind === 'date' ? 'date' : 'text'}
+      value={draft[def.id] ?? ''}
+      onChange={(event) => setDraft((current) => ({ ...current, [def.id]: event.target.value }))}
+      InputProps={def.kind === 'money' ? { startAdornment: <InputAdornment position="start">₱</InputAdornment> } : undefined}
+      SelectProps={def.kind === 'select' ? { displayEmpty: true } : undefined}
+      sx={adminFieldSx}
+    >
+      {def.kind === 'select' && [
+        <MenuItem key="" value="">
+          <em>Select…</em>
+        </MenuItem>,
+        ...(def.options ?? []).map((option) => (
+          <MenuItem key={option} value={option}>
+            {option}
+          </MenuItem>
+        )),
+      ]}
+    </TextField>
+  );
+
+  // A list as a read-only report column table; its section's Edit opens the rows.
   const listTable = (key: ListKey) => {
     const config = LISTS[key];
     const entries = profile[key] as unknown as Record<string, string>[];
-    const update = (next: Record<string, string>[]) => set({ [key]: next } as Partial<ApplicationProfile>);
-    return (
-      <Stack spacing={1}>
-        {entries.length ? (
-          <FieldColumnTable
-            columns={[...config.fields.map((field) => field.label), '']}
-            template={`${config.fields.map(() => 'minmax(0, 1fr)').join(' ')} 44px`}
-            rows={entries.map((entry) => [
-              ...config.fields.map((field) => (
-                <AdminCellInput
-                  key={field.key}
-                  ariaLabel={field.label}
-                  value={entry[field.key] ?? ''}
-                  placeholder={field.label}
-                  prefix={field.money ? '₱' : undefined}
-                  onChange={(value) =>
-                    update(entries.map((item) => (item.id === entry.id ? { ...item, [field.key]: value } : item)))
-                  }
-                />
-              )),
-              <IconButton
-                key="remove"
-                size="small"
-                aria-label={`Remove ${config.entry.toLowerCase()}`}
-                onClick={() => update(entries.filter((item) => item.id !== entry.id))}
-              >
-                <Iconify icon="solar:trash-bin-trash-bold-duotone" width={16} sx={{ color: '#98A1B3' }} />
-              </IconButton>,
-            ])}
-          />
-        ) : (
-          <Typography sx={{ fontSize: 13, color: '#98A1B3', px: 0.5 }}>None added yet.</Typography>
+    return entries.length ? (
+      <FieldColumnTable
+        columns={config.fields.map((field) => field.label)}
+        rows={entries.map((entry) =>
+          config.fields.map((field) => {
+            const value = entry[field.key] ?? '';
+            return field.money && value ? `₱${Number(value).toLocaleString()}` : value || '—';
+          })
         )}
-        <AdminAddEntryButton
-          label={`Add ${config.entry}`}
-          onClick={() =>
-            update([...entries, { id: crypto.randomUUID(), ...Object.fromEntries(config.fields.map((field) => [field.key, ''])) }])
-          }
-        />
-      </Stack>
+      />
+    ) : (
+      <Typography sx={{ fontSize: 13, color: '#98A1B3', px: 0.5 }}>None added yet.</Typography>
     );
   };
 
@@ -763,30 +839,30 @@ export function ApplicationProfileView() {
           <Stack direction="row" spacing={0.75} alignItems="center" sx={{ mt: 1.25 }}>
             <Iconify icon="solar:link-round-bold" width={14} sx={{ color: '#B0B8CC' }} />
             <Typography sx={{ fontSize: 11.5, color: '#98A1B3' }}>
-              Filled from an earlier step — hover to see where, click to open it. Use the pencil to correct a value;
-              every change is kept with who made it and when.
+              Filled from an earlier step — hover to see where, click to open it. Use Edit on a section to change its
+              details; every change is kept with who made it and when.
             </Typography>
           </Stack>
         </Box>
 
         {isBusiness ? (
-          <Section id={sectionId('borrower')} title="Borrower Profile" badge={<StatusBadge tone="neutral" label="Optional" />}>
+          <Section id={sectionId('borrower')} title="Borrower Profile" onEdit={() => startEdit('borrower', 'Borrower Profile')} badge={<StatusBadge tone="neutral" label="Optional" />}>
             <FieldTable>
-              <FieldTableRow pairs={[borrowerCell('cisNo', 'CIS No.'), borrowerCell('companyWebsite', 'Company Website')]} />
+              <FieldTableRow pairs={[fBorrower.borrowerCell('cisNo', 'CIS No.'), fBorrower.borrowerCell('companyWebsite', 'Company Website')]} />
               <FieldTableRow
                 pairs={[
-                  auto('business-type', 'Business Type', fin?.businessType ?? '', 'application'),
-                  borrowerCell('sssUmidNo', 'Business SSS / UMID No.'),
+                  fBorrower.auto('business-type', 'Business Type', fin?.businessType ?? '', 'application'),
+                  fBorrower.borrowerCell('sssUmidNo', 'Business SSS / UMID No.'),
                 ]}
               />
               <FieldTableRow
                 pairs={[
-                  auto('business-tin', 'Business TIN', personal?.tinNumber ?? '', 'application'),
-                  auto('discovery', 'Discovery', personal?.referralSource ?? '', 'application'),
+                  fBorrower.auto('business-tin', 'Business TIN', personal?.tinNumber ?? '', 'application'),
+                  fBorrower.auto('discovery', 'Discovery', personal?.referralSource ?? '', 'application'),
                 ]}
               />
-              <FieldTableRow pairs={[borrowerCell('secDtiRegNo', 'SEC / DTI Registration No.'), borrowerCell('secDateRegistered', 'SEC Date Registered')]} />
-              <FieldTableRow pairs={[borrowerCell('secDateExpiration', 'SEC Date Expiration')]} />
+              <FieldTableRow pairs={[fBorrower.borrowerCell('secDtiRegNo', 'SEC / DTI Registration No.'), fBorrower.borrowerCell('secDateRegistered', 'SEC Date Registered', 'date')]} />
+              <FieldTableRow pairs={[fBorrower.borrowerCell('secDateExpiration', 'SEC Date Expiration', 'date')]} />
             </FieldTable>
           </Section>
         ) : (
@@ -794,33 +870,33 @@ export function ApplicationProfileView() {
             {/* The borrower's own details (Borrower Profile) — kept with the person
                 across applications; corrections update the borrower, not the
                 submitted application. */}
-            <Section id={sectionId('borrower')} title="Personal Info" badge={<StatusBadge tone="neutral" label="Borrower" />}>
+            <Section id={sectionId('borrower')} title="Personal Info" onEdit={() => startEdit('borrower', 'Personal Info')} badge={<StatusBadge tone="neutral" label="Borrower" />}>
               <FieldTable>
-                <FieldTableRow pairs={[['Name', <AdminCellAuto key="value" ariaLabel="Name" value={fullName} source="application" sourceUrl={paths.admin.fullApplication(id)} />], borrowerCell('cisNo', 'CIS No.')]} />
-                <FieldTableRow pairs={[auto('birthday', 'Birthday', personal?.birthday ?? '', 'application'), borrowerCell('birthplace', 'Birthplace')]} />
-                <FieldTableRow pairs={[auto('civil-status', 'Civil Status', personal?.civilStatus ?? '', 'application'), borrowerCell('citizenship', 'Citizenship')]} />
-                <FieldTableRow pairs={[auto('gender', 'Gender', personal?.gender ?? '', 'application'), borrowerCell('mothersMaidenName', "Mother's Maiden Name")]} />
-                <FieldTableRow pairs={[auto('tin', 'TIN', personal?.tinNumber ?? '', 'application')]} />
+                <FieldTableRow pairs={[['Name', <AdminCellAuto key="value" ariaLabel="Name" value={fullName} source="application" sourceUrl={paths.admin.fullApplication(id)} />], fBorrower.borrowerCell('cisNo', 'CIS No.')]} />
+                <FieldTableRow pairs={[fBorrower.auto('birthday', 'Birthday', personal?.birthday ?? '', 'application'), fBorrower.borrowerCell('birthplace', 'Birthplace')]} />
+                <FieldTableRow pairs={[fBorrower.auto('civil-status', 'Civil Status', personal?.civilStatus ?? '', 'application'), fBorrower.borrowerCell('citizenship', 'Citizenship')]} />
+                <FieldTableRow pairs={[fBorrower.auto('gender', 'Gender', personal?.gender ?? '', 'application'), fBorrower.borrowerCell('mothersMaidenName', "Mother's Maiden Name")]} />
+                <FieldTableRow pairs={[fBorrower.auto('tin', 'TIN', personal?.tinNumber ?? '', 'application')]} />
               </FieldTable>
 
 
               <Box id={sectionId('contact')} sx={{ scrollMarginTop: 96 }} />
               <SubHeading>Contact Details</SubHeading>
               <FieldTable>
-                <FieldTableRow pairs={[auto('mobile-no', 'Mobile Number', signUpData.mobile ? `+63 ${signUpData.mobile}` : '', 'application'), borrowerCell('landlineNo', 'Tel. Number')]} />
-                <FieldTableRow pairs={[auto('email-address', 'Email Address', signUpData.email, 'application', false), auto('discovery', 'Discovery', personal?.referralSource ?? '', 'application')]} />
+                <FieldTableRow pairs={[fBorrower.auto('mobile-no', 'Mobile Number', signUpData.mobile ? `+63 ${signUpData.mobile}` : '', 'application'), fBorrower.borrowerCell('landlineNo', 'Tel. Number')]} />
+                <FieldTableRow pairs={[fBorrower.auto('email-address', 'Email Address', signUpData.email, 'application', false), fBorrower.auto('discovery', 'Discovery', personal?.referralSource ?? '', 'application')]} />
               </FieldTable>
 
               <Box id={sectionId('addresses')} sx={{ scrollMarginTop: 96 }} />
               <SubHeading>Residential Address</SubHeading>
               <FieldTable>
-                <FieldTableRow pairs={[auto('residential-address', 'Residential Address', residentialAddress, 'application')]} />
-                <FieldTableRow pairs={[borrowerSelect('residentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), borrowerSelect('residentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
+                <FieldTableRow pairs={[fBorrower.auto('residential-address', 'Residential Address', residentialAddress, 'application')]} />
+                <FieldTableRow pairs={[fBorrower.borrowerSelect('residentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fBorrower.borrowerSelect('residentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
               </FieldTable>
               <SubHeading>Permanent Address</SubHeading>
               <FieldTable>
-                <FieldTableRow pairs={[borrowerCell('permanentAddress', 'Permanent Address')]} />
-                <FieldTableRow pairs={[borrowerSelect('permanentAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), borrowerSelect('permanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
+                <FieldTableRow pairs={[fBorrower.borrowerCell('permanentAddress', 'Permanent Address')]} />
+                <FieldTableRow pairs={[fBorrower.borrowerSelect('permanentAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fBorrower.borrowerSelect('permanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
               </FieldTable>
               <Typography sx={{ fontSize: 11.5, color: '#98A1B3', px: 0.5 }}>Address Type: sample list until the official one is set.</Typography>
 
@@ -831,15 +907,15 @@ export function ApplicationProfileView() {
                 rows={[
                   [
                     'Primary',
-                    auto('primary-id', 'Primary ID Type', personal?.idType ?? '', 'application')[1],
-                    auto('primary-id-no', 'Primary ID No.', personal?.idNumber ?? '', 'application')[1],
-                    borrowerCell('primaryIdExpiry', 'Primary ID Expiry')[1],
+                    fBorrower.auto('primary-id', 'Primary ID Type', personal?.idType ?? '', 'application')[1],
+                    fBorrower.auto('primary-id-no', 'Primary ID No.', personal?.idNumber ?? '', 'application')[1],
+                    fBorrower.borrowerCell('primaryIdExpiry', 'Primary ID Expiry', 'date')[1],
                   ],
                   [
                     'Secondary',
-                    borrowerCell('secondaryIdType', 'Secondary ID Type')[1],
-                    borrowerCell('secondaryIdNo', 'Secondary ID No.')[1],
-                    borrowerCell('secondaryIdExpiry', 'Secondary ID Expiry')[1],
+                    fBorrower.borrowerCell('secondaryIdType', 'Secondary ID Type')[1],
+                    fBorrower.borrowerCell('secondaryIdNo', 'Secondary ID No.')[1],
+                    fBorrower.borrowerCell('secondaryIdExpiry', 'Secondary ID Expiry', 'date')[1],
                   ],
                 ]}
               />
@@ -849,21 +925,21 @@ export function ApplicationProfileView() {
               {hasSpouse ? (
                 <>
                   <FieldTable>
-                    <FieldTableRow pairs={[auto('spouse', "Spouse's Name", spouseName, 'application'), auto('spouse-birthday', 'Birth Date', personal?.spouseBirthday ?? '', 'application')]} />
-                    <FieldTableRow pairs={[borrowerCell('spouseBirthplace', 'Birthplace'), borrowerCell('spouseCitizenship', 'Citizenship')]} />
-                    <FieldTableRow pairs={[borrowerCell('spouseMothersMaidenName', "Mother's Maiden Name")]} />
+                    <FieldTableRow pairs={[fBorrower.auto('spouse', "Spouse's Name", spouseName, 'application'), fBorrower.auto('spouse-birthday', 'Birth Date', personal?.spouseBirthday ?? '', 'application')]} />
+                    <FieldTableRow pairs={[fBorrower.borrowerCell('spouseBirthplace', 'Birthplace'), fBorrower.borrowerCell('spouseCitizenship', 'Citizenship')]} />
+                    <FieldTableRow pairs={[fBorrower.borrowerCell('spouseMothersMaidenName', "Mother's Maiden Name")]} />
                   </FieldTable>
                   <SubHeading>Spouse — Contact Details</SubHeading>
                   <FieldTable>
-                    <FieldTableRow pairs={[borrowerCell('spouseMobile', 'Mobile Number'), borrowerCell('spouseTel', 'Tel. Number')]} />
-                    <FieldTableRow pairs={[borrowerCell('spouseEmail', 'Email Address')]} />
+                    <FieldTableRow pairs={[fBorrower.borrowerCell('spouseMobile', 'Mobile Number'), fBorrower.borrowerCell('spouseTel', 'Tel. Number')]} />
+                    <FieldTableRow pairs={[fBorrower.borrowerCell('spouseEmail', 'Email Address')]} />
                   </FieldTable>
                   <SubHeading>Spouse — Addresses</SubHeading>
                   <FieldTable>
-                    <FieldTableRow pairs={[auto('spouse-address', 'Residential Address', personal?.spouseAddress ?? '', 'application')]} />
-                    <FieldTableRow pairs={[borrowerSelect('spouseResidentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), borrowerSelect('spouseResidentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
-                    <FieldTableRow pairs={[borrowerCell('spousePermanentAddress', 'Permanent Address')]} />
-                    <FieldTableRow pairs={[borrowerSelect('spousePermanentAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), borrowerSelect('spousePermanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
+                    <FieldTableRow pairs={[fBorrower.auto('spouse-address', 'Residential Address', personal?.spouseAddress ?? '', 'application')]} />
+                    <FieldTableRow pairs={[fBorrower.borrowerSelect('spouseResidentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fBorrower.borrowerSelect('spouseResidentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
+                    <FieldTableRow pairs={[fBorrower.borrowerCell('spousePermanentAddress', 'Permanent Address')]} />
+                    <FieldTableRow pairs={[fBorrower.borrowerSelect('spousePermanentAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fBorrower.borrowerSelect('spousePermanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
                   </FieldTable>
                 </>
               ) : (
@@ -873,27 +949,27 @@ export function ApplicationProfileView() {
           </>
         )}
 
-        <Section id={sectionId('application-info')} title="Application Info" badge={badgeFor('application-info')}>
+        <Section id={sectionId('application-info')} title="Application Info" onEdit={() => startEdit('application-info', 'Application Info')} badge={badgeFor('application-info')}>
           <FieldTable>
-            <FieldTableRow pairs={[selectCell('branch', 'Branch', SAMPLE_BRANCH_OPTIONS), selectCell('industryType', 'Industry Type', SAMPLE_INDUSTRY_OPTIONS)]} />
+            <FieldTableRow pairs={[fInfo.selectCell('branch', 'Branch', SAMPLE_BRANCH_OPTIONS), fInfo.selectCell('industryType', 'Industry Type', SAMPLE_INDUSTRY_OPTIONS)]} />
             <FieldTableRow
               pairs={[
-                auto('loan-facility', 'Loan Facility', facility, 'Call Report', false),
-                auto('desired-loan-amount', 'Desired Loan Amount', fin ? `₱${Number(fin.desiredLoanAmount).toLocaleString()}` : '', 'application', false),
+                fInfo.auto('loan-facility', 'Loan Facility', facility, 'Call Report', false),
+                fInfo.auto('desired-loan-amount', 'Desired Loan Amount', fin ? `₱${Number(fin.desiredLoanAmount).toLocaleString()}` : '', 'application', false),
               ]}
             />
             <FieldTableRow
               pairs={[
-                auto('desired-terms', 'Desired Terms', fin ? `${fin.loanTermMonths} months` : '', 'application', false),
-                auto('loan-purpose', 'Loan Purpose', fin?.loanPurpose ?? '', 'application', false),
+                fInfo.auto('desired-terms', 'Desired Terms', fin ? `${fin.loanTermMonths} months` : '', 'application', false),
+                fInfo.auto('loan-purpose', 'Loan Purpose', fin?.loanPurpose ?? '', 'application', false),
               ]}
             />
-            <FieldTableRow pairs={[cell('aveSalesIncome', 'Ave. Sales Income', true), cell('otherSourceOfFunds', 'Other Source of Funds')]} />
+            <FieldTableRow pairs={[fInfo.cell('aveSalesIncome', 'Ave. Sales Income', true), fInfo.cell('otherSourceOfFunds', 'Other Source of Funds')]} />
           </FieldTable>
           <Typography sx={{ fontSize: 11.5, color: '#98A1B3', px: 0.5 }}>Branch and Industry Type: sample lists until the official ones are set.</Typography>
         </Section>
 
-        <Section id={sectionId('collateral')} title="Offered Collateral" badge={badgeFor('collateral')}>
+        <Section id={sectionId('collateral')} title="Offered Collateral" onEdit={status.context.hasCollateral ? () => startListEdit('collaterals', 'Offered Collateral') : undefined} badge={badgeFor('collateral')}>
           {status.context.hasCollateral ? (
             listTable('collaterals')
           ) : (
@@ -903,50 +979,50 @@ export function ApplicationProfileView() {
 
         {isBusiness ? (
           <>
-        <Section id={sectionId('business')} title="Business" badge={badgeFor('business')}>
+        <Section id={sectionId('business')} title="Business" onEdit={() => startEdit('business', 'Business')} badge={badgeFor('business')}>
           <FieldTable>
-            <FieldTableRow pairs={[cell('businessName', 'Business Name'), cell('yearsInOperation', 'Years in Operation')]} />
-            <FieldTableRow pairs={[cell('businessAddress', 'Business Address')]} />
+            <FieldTableRow pairs={[fBusiness.cell('businessName', 'Business Name'), fBusiness.cell('yearsInOperation', 'Years in Operation')]} />
+            <FieldTableRow pairs={[fBusiness.cell('businessAddress', 'Business Address')]} />
           </FieldTable>
         </Section>
 
-        <Section id={sectionId('representative')} title="Representative" badge={badgeFor('representative')}>
+        <Section id={sectionId('representative')} title="Representative" onEdit={() => startEdit('representative', 'Representative')} badge={badgeFor('representative')}>
           <FieldTable>
-            <FieldTableRow pairs={[cell('representativeName', 'Name'), cell('representativePosition', 'Position')]} />
-            <FieldTableRow pairs={[cell('representativeContact', 'Contact Number')]} />
+            <FieldTableRow pairs={[fRep.cell('representativeName', 'Name'), fRep.cell('representativePosition', 'Position')]} />
+            <FieldTableRow pairs={[fRep.cell('representativeContact', 'Contact Number')]} />
           </FieldTable>
         </Section>
 
-        <Section id={sectionId('trade-references')} title="Trade References" badge={badgeFor('trade-references')}>
+        <Section id={sectionId('trade-references')} title="Trade References" onEdit={() => startListEdit('tradeReferences', 'Trade References')} badge={badgeFor('trade-references')}>
           {listTable('tradeReferences')}
         </Section>
 
           </>
         ) : (
           <>
-        <Section id={sectionId('work-info')} title="Work Info" badge={badgeFor('work-info')}>
+        <Section id={sectionId('work-info')} title="Work Info" onEdit={() => startEdit('work-info', 'Work Info')} badge={badgeFor('work-info')}>
           <FieldTable>
-            <FieldTableRow pairs={[auto('employment-status', 'Employment Status', fin?.employmentStatus ?? '', 'application'), cell('employerName', 'Employer / Company')]} />
-            <FieldTableRow pairs={[cell('position', 'Position'), cell('yearsEmployed', 'Years Employed')]} />
-            <FieldTableRow pairs={[cell('employerAddress', 'Employer Address')]} />
-            <FieldTableRow pairs={[cell('employerContact', 'Employer Contact'), auto('gross-monthly-income', 'Gross Monthly Income', fin ? `₱${Number(fin.monthlyIncome).toLocaleString()}` : '', 'application', false)]} />
+            <FieldTableRow pairs={[fWork.auto('employment-status', 'Employment Status', fin?.employmentStatus ?? '', 'application'), fWork.cell('employerName', 'Employer / Company')]} />
+            <FieldTableRow pairs={[fWork.cell('position', 'Position'), fWork.cell('yearsEmployed', 'Years Employed')]} />
+            <FieldTableRow pairs={[fWork.cell('employerAddress', 'Employer Address')]} />
+            <FieldTableRow pairs={[fWork.cell('employerContact', 'Employer Contact'), fWork.auto('gross-monthly-income', 'Gross Monthly Income', fin ? `₱${Number(fin.monthlyIncome).toLocaleString()}` : '', 'application', false)]} />
           </FieldTable>
         </Section>
 
           </>
         )}
 
-        <Section id={sectionId('loans')} title="Loans" badge={badgeFor('loans')}>
+        <Section id={sectionId('loans')} title="Loans" onEdit={() => startListEdit('loans', 'Loans')} badge={badgeFor('loans')}>
           {listTable('loans')}
         </Section>
 
         {!isBusiness && (
-          <Section id={sectionId('credit-cards')} title="Credit Cards" badge={badgeFor('credit-cards')}>
+          <Section id={sectionId('credit-cards')} title="Credit Cards" onEdit={() => startListEdit('creditCards', 'Credit Cards')} badge={badgeFor('credit-cards')}>
             {listTable('creditCards')}
           </Section>
         )}
 
-        <Section id={sectionId('deposits')} title="Deposits" badge={badgeFor('deposits')}>
+        <Section id={sectionId('deposits')} title="Deposits" onEdit={() => startListEdit('deposits', 'Deposits')} badge={badgeFor('deposits')}>
           {listTable('deposits')}
         </Section>
 
@@ -1012,6 +1088,78 @@ export function ApplicationProfileView() {
         </Stack>
       )}
       </Box>
+
+      {/* Edit — a whole section at once (the design system's edit dialog). */}
+      <AdminEditDialog
+        open={!!editing}
+        title={`Edit ${editing?.title ?? ''}`}
+        saveLabel={`Save ${editing?.title ?? ''}`}
+        onClose={() => setEditing(null)}
+        onSave={() => {
+          saveFields(editDefs, draft);
+          setEditing(null);
+        }}
+      >
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 2 }}>
+          {editDefs.map((def) => (
+            <AdminLabeledField key={def.id} label={label(def.label, def.required ? String(def.id) : undefined)}>
+              {fieldInput(def)}
+            </AdminLabeledField>
+          ))}
+        </Box>
+        <Typography sx={{ mt: 2, fontSize: 11.5, color: '#98A1B3' }}>
+          Changes are saved with your name and the time. Details from the application are corrected on the borrower; the
+          submitted application stays as filed.
+        </Typography>
+      </AdminEditDialog>
+
+      <AdminEditDialog
+        open={!!listEditing}
+        title={`Edit ${listEditing?.title ?? ''}`}
+        saveLabel={`Save ${listEditing?.title ?? ''}`}
+        onClose={() => setListEditing(null)}
+        onSave={saveList}
+      >
+        {listEditing && (
+          <Stack spacing={1.5}>
+            {listDraft.map((entry, index) => (
+              <AdminEntryCard
+                key={entry.id}
+                label={`${LISTS[listEditing.key].entry} ${index + 1}`}
+                onRemove={() => setListDraft((current) => current.filter((item) => item.id !== entry.id))}
+              >
+                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 2 }}>
+                  {LISTS[listEditing.key].fields.map((field) => (
+                    <AdminLabeledField key={field.key} label={field.label}>
+                      <TextField
+                        fullWidth
+                        size="small"
+                        value={entry[field.key] ?? ''}
+                        onChange={(event) =>
+                          setListDraft((current) =>
+                            current.map((item) => (item.id === entry.id ? { ...item, [field.key]: event.target.value } : item))
+                          )
+                        }
+                        InputProps={field.money ? { startAdornment: <InputAdornment position="start">₱</InputAdornment> } : undefined}
+                        sx={adminFieldSx}
+                      />
+                    </AdminLabeledField>
+                  ))}
+                </Box>
+              </AdminEntryCard>
+            ))}
+            <AdminAddEntryButton
+              label={`Add ${LISTS[listEditing.key].entry}`}
+              onClick={() =>
+                setListDraft((current) => [
+                  ...current,
+                  { id: crypto.randomUUID(), ...Object.fromEntries(LISTS[listEditing.key].fields.map((field) => [field.key, ''])) },
+                ])
+              }
+            />
+          </Stack>
+        )}
+      </AdminEditDialog>
 
       <OfficerNotesDialog open={notesOpen} onClose={() => setNotesOpen(false)} notes={review.creditChecking.notes} />
 

@@ -83,8 +83,8 @@ test('the profile page is the report shell with the borrower identity header and
   assert.ok(view.indexOf("Back\n      </Button>") < view.indexOf("<AdminSectionNav"));
   // The identity uses the Application Details card's clipboard icon tile.
   assert.match(view, /icon="solar:clipboard-list-bold-duotone"/);
-  assert.match(view, /<AdminNumberedSectionHeader title=\{title\} action=\{badge\} \/>/);
-  assert.match(view, /<FieldTableRow pairs=\{\[selectCell\('branch'/);
+  assert.match(view, /<AdminNumberedSectionHeader\s+title=\{title\}/);
+  assert.match(view, /<FieldTableRow pairs=\{\[fInfo\.selectCell\('branch'/);
   assert.match(view, /<FieldColumnTable/);
   const cells = read('src/components/admin-ui/admin-cells.tsx');
   assert.match(cells, /export function AdminCellInput/);
@@ -184,10 +184,11 @@ test('values from earlier steps show a link icon instead of "from application", 
   assert.match(view, /auto\('residential-address', 'Residential Address'/);
   // Loan details are changed at their source, not here.
   assert.match(view, /auto\('desired-loan-amount', 'Desired Loan Amount', [^\n]*'application', false\)/);
-  // Personal Info corrections update the borrower (overrides + audit on the Borrower Profile).
-  assert.match(view, /overrides: \{ \.\.\.borrower\.overrides, \[field\]: value \}/);
-  assert.match(view, /audit: \[\.\.\.borrower\.audit, auditEntry\(field, text, corrected\(field, original\), value\)\]/);
-  assert.match(view, /onCommit=\{\(from, to\) => recordAudit\(key, text, from, to\)\}/);
+  // Saving a section writes each changed field where it belongs, audited:
+  // corrections on the borrower, application fields on the application.
+  assert.match(view, /overrides\[def\.target\.override\] = next;/);
+  assert.match(view, /borrowerAudit\.push\(auditEntry\(def\.target\.override, def\.label, def\.value, next\)\)/);
+  assert.match(view, /appAudit\.push\(auditEntry\(def\.target\.app, def\.label, def\.value, next\)\)/);
   const cells = read('src/components/admin-ui/admin-cells.tsx');
   assert.match(cells, /Edited by \$\{edit\.by\} · \$\{when\(edit\.at\)\} · was/);
   assert.match(cells, /From the \$\{source\}/);
@@ -229,4 +230,16 @@ test('the sample profile includes a corrected residential address with its audit
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.match(view, /const corrections = buildSampleCorrections\(\{/);
   assert.match(view, /overrides: corrections\.overrides,/);
+});
+
+test('editing is per section: read-only tables, an Edit button, and one dialog for the whole section', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.doesNotMatch(view, /AdminCellInput|AdminCellSelect/);
+  assert.match(view, /onEdit=\{\(\) => startEdit\('borrower', 'Personal Info'\)\}/);
+  assert.match(view, /onEdit=\{\(\) => startEdit\('application-info', 'Application Info'\)\}/);
+  assert.match(view, /onEdit=\{\(\) => startListEdit\('loans', 'Loans'\)\}/);
+  assert.match(view, /<AdminEditDialog[\s\S]*saveLabel=\{`Save \$\{editing\?\.title/);
+  const dialog = read('src/components/admin-ui/admin-edit-dialog.tsx');
+  assert.match(dialog, /fullWidth maxWidth=\{maxWidth\}/);
+  assert.match(dialog, /sx=\{confirmDialogActionToneSx\.default\}/);
 });
