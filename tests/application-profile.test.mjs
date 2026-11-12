@@ -255,6 +255,9 @@ test('edit fields take the same format as elsewhere: ₱ NumericFormat, +63 mobi
   assert.match(view, /'civil-status'[^\n]*\{ kind: 'select', options: CIVIL_STATUSES \}/);
   assert.match(view, /'birthday'[^\n]*\{ kind: 'date' \}/);
   assert.match(view, /'yearsEmployed'[^\n]*\{ kind: 'integer', suffix: 'years' \}/);
+  // The field name sits on the field's border (outlined label), like the Call Report — not a separate label above.
+  assert.match(view, /const common = \{ fullWidth: true, size: 'small' as const, label: fieldLabel/);
+  assert.doesNotMatch(view, /AdminLabeledField/);
   // List rows use the same inputs.
   assert.match(view, /fieldInput\(\{ kind: field\.money \? 'money' : 'text' \}/);
   // One source for the pick lists — borrower onboarding and the profile.

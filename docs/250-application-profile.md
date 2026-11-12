@@ -183,7 +183,7 @@ Address, Presented IDs and the spouse groups (`groupHeading(group, title)`);
 single-group sections (Application Info, Work Info, Business,
 Representative, the business Borrower Profile) keep the Edit in the section
 header. Edit turns **only that group** into a form **in place** — no modal —
-inside `AdminInlineEdit` (G38): label-above fields in two columns, then
+inside `AdminInlineEdit` (G38): outlined-label fields in two columns, then
 Cancel / "Save Contact Details". One group is open at a time (`editing`);
 its Edit button hides while open. Fields register themselves per group
 while the tables render (`fieldsFor(group)`), so the table and its form
@@ -196,6 +196,9 @@ entry cards with Add / Remove; saving records one audit entry ("Loans — 1
 entry → 2 entries"). Loan details from the application / Call Report,
 Email and Gross Monthly Income are not editable here. (Replaces the
 per-section `AdminEditDialog` and, before it, inline cell editing.)
+
+**Field names** sit on the field's border (MUI outlined label), like the
+Call Report's Interaction Record — not a separate label above the field.
 
 **Field formats** — each field takes the same format it has elsewhere
 (borrower forms and docs/225 "Form fields"): amounts as `NumericFormat`

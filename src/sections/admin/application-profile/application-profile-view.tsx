@@ -37,7 +37,6 @@ import {
   AdminInlineEdit,
   AdminEntryCard,
   adminFieldSx,
-  AdminLabeledField,
   FieldColumnTable,
   adminTypographySx,
   AdminAddEntryButton,
@@ -509,8 +508,9 @@ export function ApplicationProfileView() {
   // Each field takes the format the same field has elsewhere — the borrower
   // forms and the design system (docs/225 "Form fields"): ₱ amounts with
   // separators, +63 mobile, 000-000-000-000 TIN, native dates, pick lists.
-  const fieldInput = (def: InputSpec & { kind: FieldDef['kind'] }, value: string, set: (next: string) => void) => {
-    const common = { fullWidth: true, size: 'small' as const, placeholder: def.placeholder, sx: adminFieldSx };
+  const fieldInput = (def: InputSpec & { kind: FieldDef['kind'] }, fieldLabel: ReactNode, value: string, set: (next: string) => void) => {
+    // The name sits on the field's border (outlined label), like the Call Report's fields.
+    const common = { fullWidth: true, size: 'small' as const, label: fieldLabel, placeholder: def.placeholder, sx: adminFieldSx };
     if (def.kind === 'money' || def.kind === 'integer')
       return (
         <NumericFormat
@@ -523,6 +523,7 @@ export function ApplicationProfileView() {
           decimalScale={def.kind === 'money' ? 2 : 0}
           allowNegative={false}
           valueIsNumericString
+          InputLabelProps={{ shrink: true }}
           InputProps={
             def.kind === 'money'
               ? {
@@ -548,6 +549,7 @@ export function ApplicationProfileView() {
             const digits = event.target.value.replace(/\D/g, '').slice(0, 10);
             set(digits ? `+63 ${digits}` : '');
           }}
+          InputLabelProps={{ shrink: true }}
           InputProps={{ startAdornment: <InputAdornment position="start">+63</InputAdornment> }}
         />
       );
@@ -571,7 +573,14 @@ export function ApplicationProfileView() {
       // Keep a value the list doesn't have (filed before the list changed).
       const options = value && !(def.options ?? []).includes(value) ? [value, ...(def.options ?? [])] : (def.options ?? []);
       return (
-        <TextField {...common} select value={value} onChange={(event) => set(event.target.value)} SelectProps={{ displayEmpty: true }}>
+        <TextField
+          {...common}
+          select
+          value={value}
+          onChange={(event) => set(event.target.value)}
+          SelectProps={{ displayEmpty: true }}
+          InputLabelProps={{ shrink: true }}
+        >
           <MenuItem value="">
             <em>Select…</em>
           </MenuItem>
@@ -587,7 +596,7 @@ export function ApplicationProfileView() {
       <TextField
         {...common}
         type={def.kind === 'date' ? 'date' : def.kind === 'email' ? 'email' : 'text'}
-        InputLabelProps={def.kind === 'date' ? { shrink: true } : undefined}
+        InputLabelProps={def.kind === 'date' || def.placeholder ? { shrink: true } : undefined}
         value={value}
         onChange={(event) => set(event.target.value)}
       />
@@ -610,9 +619,9 @@ export function ApplicationProfileView() {
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 2 }}>
           {(registry[group] ?? []).map((def) => (
             <Box key={def.id} sx={def.wide ? { gridColumn: '1 / -1' } : undefined}>
-              <AdminLabeledField label={label(def.label, def.required ? String(def.id) : undefined)}>
-                {fieldInput(def, draft[def.id] ?? '', (next) => setDraft((current) => ({ ...current, [def.id]: next })))}
-              </AdminLabeledField>
+              {fieldInput(def, label(def.label, def.required ? String(def.id) : undefined), draft[def.id] ?? '', (next) =>
+                setDraft((current) => ({ ...current, [def.id]: next }))
+              )}
             </Box>
           ))}
         </Box>
@@ -640,11 +649,11 @@ export function ApplicationProfileView() {
             >
               <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 2 }}>
                 {LISTS[key].fields.map((field) => (
-                  <AdminLabeledField key={field.key} label={field.label}>
-                    {fieldInput({ kind: field.money ? 'money' : 'text' }, entry[field.key] ?? '', (next) =>
+                  <Box key={field.key}>
+                    {fieldInput({ kind: field.money ? 'money' : 'text' }, field.label, entry[field.key] ?? '', (next) =>
                       setListDraft((current) => current.map((item) => (item.id === entry.id ? { ...item, [field.key]: next } : item)))
                     )}
-                  </AdminLabeledField>
+                  </Box>
                 ))}
               </Box>
             </AdminEntryCard>
