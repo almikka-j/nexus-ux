@@ -197,6 +197,9 @@ entry → 2 entries"). Loan details from the application / Call Report,
 Email and Gross Monthly Income are not editable here. (Replaces the
 per-section `AdminEditDialog` and, before it, inline cell editing.)
 
+**Save / Cancel** sit under the fields like the Credit Investigation's
+"Add document" form: 12px above, small buttons, grey Cancel, navy Save.
+
 **Field names** sit on the field's border (MUI outlined label), like the
 Call Report's Interaction Record — not a separate label above the field.
 
@@ -224,13 +227,17 @@ list stays selectable.
   used by the page and the PDF. Loan details (Loan Facility, Desired Loan
   Amount / Terms / Purpose), Email and Gross Monthly Income are changed at
   their source only.
-- **Audit trail:** every finished change — a correction, a field filled or
-  changed on the profile (on blur / pick), a Borrower Profile field — is
-  appended to `applicationProfile.audit` ({field, label, from, to, by,
-  at}). The cell shows a subtle edited mark — a small grey history icon next to the value (amber on hover; tooltip: "Edited by Ramon Cruz ·
-  Nov 13, 2026 · 09:05 AM · was “45 Aurora Blvd…”"), and each change is in
-  the Activity Log ("Residential Address edited — by … “old” → “new”").
-  List rows (collateral, references, loans, …) are not audited yet.
+- **Audit trail — changes pile up:** every saved change — a correction,
+  a profile field, a Borrower Profile field — is **appended** (never
+  replaced) to `applicationProfile.audit` / `borrowerProfile.audit`
+  ({field, label, from, to, by, at}); `by` is the signed-in admin. The cell
+  shows a subtle edited mark — a small grey history icon (amber on hover)
+  whose tooltip lists **every change to that field, newest first**:
+  "Edited 2 times · newest first", then per change who, when, and “from” →
+  “to” (`lastEdit(field)` passes the whole `history` to
+  `AdminEditedChip`). Each change is also its own Activity Log entry
+  ("Residential Address edited — by … “old” → “new”"). List rows record one
+  entry per save ("Loans — 1 entry → 2 entries").
 - **In the application itself** — the Full Application page and the
   Applicant Profile (live applicant) keep the borrower's submitted value
   but flag a corrected field (Address, Birthday, Gender, Civil Status, ID

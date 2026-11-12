@@ -383,12 +383,15 @@ export function ApplicationProfileView() {
   });
   // Application changes go to the application's audit; the borrower's details
   // (Personal Info, IDs, addresses, spouse) to the Borrower Profile's.
+  // Every change to a field piles up (who, when, from → to); the edited mark
+  // shows the whole history, newest first.
   const lastEdit = (field: string) => {
-    const entry = [...profile.audit, ...borrower.audit]
+    const history = [...profile.audit, ...borrower.audit]
       .filter((item) => item.field === field)
-      .sort((a, b) => a.at.localeCompare(b.at))
-      .pop();
-    return entry ? { by: entry.by, at: entry.at, from: entry.from } : undefined;
+      .sort((a, b) => b.at.localeCompare(a.at))
+      .map(({ by, at, from, to }) => ({ by, at, from, to }));
+    const [latest] = history;
+    return latest ? { by: latest.by, at: latest.at, from: latest.from, history } : undefined;
   };
   // A correction made on the borrower wins; older sessions kept it on the application.
   const corrected = (field: string, original: string) => borrower.overrides[field] ?? profile.overrides[field] ?? original;

@@ -77,11 +77,17 @@ export function AdminInlineEdit({
     // Extra top padding: the fields' outlined labels sit above their border.
     <Box sx={{ p: 2, pt: 3, borderRadius: '12px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
       {children}
-      <Stack direction="row" spacing={1} justifyContent="flex-end" sx={{ mt: 2 }}>
-        <Button color="inherit" onClick={onCancel}>
+      {/* Actions spaced like the Credit Investigation's "Add document" form. */}
+      <Stack direction="row" spacing={1} justifyContent="flex-end" sx={{ mt: 1.5 }}>
+        <Button size="small" onClick={onCancel} sx={{ color: '#5A6273' }}>
           Cancel
         </Button>
-        <Button variant="contained" onClick={onSave} sx={confirmDialogActionToneSx.default}>
+        <Button
+          size="small"
+          variant="contained"
+          onClick={onSave}
+          sx={{ bgcolor: '#1C2A6E', borderRadius: '10px', px: 2, boxShadow: 'none', fontWeight: 700, '&:hover': { bgcolor: '#14205A', boxShadow: 'none' } }}
+        >
           {saveLabel}
         </Button>
       </Stack>

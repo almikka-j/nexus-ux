@@ -190,7 +190,11 @@ test('values from earlier steps show a link icon instead of "from application", 
   assert.match(view, /borrowerAudit\.push\(auditEntry\(def\.target\.override, def\.label, def\.value, next\)\)/);
   assert.match(view, /appAudit\.push\(auditEntry\(def\.target\.app, def\.label, def\.value, next\)\)/);
   const cells = read('src/components/admin-ui/admin-cells.tsx');
-  assert.match(cells, /Edited by \$\{edit\.by\} · \$\{when\(edit\.at\)\} · was/);
+  // Changes pile up: the edited mark lists every change — who, when, from → to — newest first.
+  assert.match(cells, /Edited \$\{changes\.length\} times/);
+  assert.match(cells, /<Box sx=\{\{ fontWeight: 700 \}\}>\{change\.by\}<\/Box>/);
+  assert.match(view, /\.sort\(\(a, b\) => b\.at\.localeCompare\(a\.at\)\)[\s\S]{0,80}\.map\(\(\{ by, at, from, to \}\)/);
+  assert.match(view, /from: latest\.from, history \}/);
   assert.match(cells, /From the \$\{source\}/);
 });
 

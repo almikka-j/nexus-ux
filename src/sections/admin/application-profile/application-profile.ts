@@ -374,6 +374,8 @@ export function isProfileEmpty(profile: ApplicationProfile) {
 // filled in (an application change). Demo only.
 export function buildSampleCorrections(source: { originalAddress: string; city: string; officer: string; branch: string }) {
   const day = 24 * 60 * 60 * 1000;
+  // Two changes to the address by two people — the history piles up.
+  const firstAddress = `12 Rizal St., ${source.city || 'Makati'}`;
   const correctedAddress = `12 Rizal Street, Poblacion, ${source.city || 'Makati'}, Metro Manila`;
   return {
     overrides: { 'residential-address': correctedAddress },
@@ -388,12 +390,21 @@ export function buildSampleCorrections(source: { originalAddress: string; city: 
         at: new Date(Date.now() - 2 * day).toISOString(),
       },
       {
-        id: 'sample-audit-address',
+        id: 'sample-audit-address-1',
         field: 'residential-address',
         label: 'Residential Address',
         from: source.originalAddress,
-        to: correctedAddress,
+        to: firstAddress,
         by: source.officer,
+        at: new Date(Date.now() - 2 * day).toISOString(),
+      },
+      {
+        id: 'sample-audit-address',
+        field: 'residential-address',
+        label: 'Residential Address',
+        from: firstAddress,
+        to: correctedAddress,
+        by: 'Jaime Reyes',
         at: new Date(Date.now() - day).toISOString(),
       },
     ] as ProfileAuditEntry[],

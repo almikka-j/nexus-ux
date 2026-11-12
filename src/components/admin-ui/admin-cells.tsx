@@ -21,10 +21,13 @@ import { Iconify } from 'src/components/iconify';
 //   "From the …", click opens the source) and, when `onSave` is given, a
 //   pencil to correct it here (the change goes to the audit trail).
 // - AdminEditedChip: the subtle edited mark (a grey history icon); its
-//   tooltip says who changed it, when, and what it was.
+//   tooltip lists every change — who, when, and from what to what —
+//   newest first, so changes pile up rather than replace each other.
 // ----------------------------------------------------------------------
 
-export type AdminCellEdit = { by: string; at: string; from: string };
+export type AdminCellChange = { by: string; at: string; from: string; to: string };
+/** The latest change, plus every change to the field (newest first) when known. */
+export type AdminCellEdit = { by: string; at: string; from: string; history?: AdminCellChange[] };
 
 const cellSx = {
   width: 1,
@@ -45,13 +48,33 @@ const when = (iso: string) =>
 
 // Subtle on purpose: a small grey history icon (amber on hover); the
 // tooltip carries who changed it, when, and what it was.
+function EditHistory({ edit }: { edit: AdminCellEdit }) {
+  const changes = edit.history?.length ? edit.history : [{ ...edit, to: '' }];
+  return (
+    <Box sx={{ py: 0.25, maxWidth: 320 }}>
+      <Box sx={{ fontSize: 11, fontWeight: 700, opacity: 0.7, mb: 0.75 }}>
+        {changes.length === 1 ? 'Edited once' : `Edited ${changes.length} times`} · newest first
+      </Box>
+      {changes.map((change, index) => (
+        <Box key={`${change.at}-${index}`} sx={{ fontSize: 11.5, lineHeight: 1.45, '& + &': { mt: 0.75, pt: 0.75, borderTop: '1px solid rgba(255,255,255,0.16)' } }}>
+          <Box sx={{ fontWeight: 700 }}>{change.by}</Box>
+          <Box sx={{ opacity: 0.75 }}>{when(change.at)}</Box>
+          <Box>
+            “{change.from || '—'}”{change.to ? ` → “${change.to}”` : ''}
+          </Box>
+        </Box>
+      ))}
+    </Box>
+  );
+}
+
 export function AdminEditedChip({ edit, title }: { edit: AdminCellEdit; title?: string }) {
   return (
-    <Tooltip title={title ?? `Edited by ${edit.by} · ${when(edit.at)} · was “${edit.from || '—'}”`}>
+    <Tooltip title={title ?? <EditHistory edit={edit} />}>
       <Box
         component="span"
         tabIndex={0}
-        aria-label="Edited"
+        aria-label={edit.history && edit.history.length > 1 ? `Edited ${edit.history.length} times` : 'Edited'}
         sx={{
           display: 'inline-flex',
           flexShrink: 0,
