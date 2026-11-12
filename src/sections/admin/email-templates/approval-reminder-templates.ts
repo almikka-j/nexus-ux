@@ -25,11 +25,14 @@ export type ReminderApplication = {
 };
 
 export type SingleReminderData = ReminderApplication & {
+  /** Absolute URL of the PNG logo (email clients don't show SVG). */
+  logoUrl: string;
   headName: string;
   thresholdDays: string;
 };
 
 export type DigestReminderData = {
+  logoUrl: string;
   headName: string;
   thresholdDays: string;
   totalPending: string;
@@ -57,8 +60,9 @@ function escapeHtml(value: string) {
     .replace(/"/g, '&quot;');
 }
 
-// The shared frame: preheader, PG Finance header bar, white body, footer.
-function frame(preheader: string, body: string) {
+// The shared frame: preheader, white header with the PG Finance logo (navy
+// top rule), white body, footer.
+function frame(preheader: string, logoUrl: string, body: string) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -71,9 +75,11 @@ function frame(preheader: string, body: string) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${SOFT};">
 <tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#FFFFFF;border:1px solid ${LINE};border-radius:12px;">
-<tr><td style="background:${NAVY};padding:18px 28px;border-radius:12px 12px 0 0;font-family:${FONT};">
-<span style="display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;border-radius:7px;background:rgba(255,255,255,0.14);color:#FFFFFF;font-size:11px;font-weight:bold;">PG</span>
-<span style="padding-left:8px;color:#FFFFFF;font-size:14px;font-weight:bold;vertical-align:middle;">PG Finance · Loan Management System</span>
+<tr><td style="padding:20px 28px 18px;border-top:4px solid ${NAVY};border-bottom:1px solid ${LINE};border-radius:12px 12px 0 0;font-family:${FONT};">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td><img src="${escapeHtml(logoUrl)}" width="168" height="32" alt="PG Finance" style="display:block;border:0;height:32px;width:168px;"></td>
+<td align="right" style="font-size:12px;color:${MUTED};">Loan Management System</td>
+</tr></table>
 </td></tr>
 <tr><td style="padding:28px;font-family:${FONT};color:${TEXT};font-size:14px;line-height:1.6;">
 ${body}
@@ -123,7 +129,7 @@ ${detailRow('Pending for', `${data.daysPending} days`, true)}
 </table>
 ${button('Review Application', data.reviewUrl)}
 <p style="margin:16px 0 0;font-size:12px;color:${MUTED};">You receive this reminder because an approval assigned to you has been pending for more than ${escapeHtml(data.thresholdDays)} days.</p>`;
-  return { subject, preheader, html: frame(preheader, body) };
+  return { subject, preheader, html: frame(preheader, data.logoUrl, body) };
 }
 
 /** Template 2 — one email listing every application waiting too long. */
@@ -166,7 +172,7 @@ ${stat('Oldest pending', `${data.oldestDays} days`, true)}
 ${rows}
 </table>
 ${button('Open Report Approvals', data.approvalsUrl)}`;
-  return { subject, preheader, html: frame(preheader, body) };
+  return { subject, preheader, html: frame(preheader, data.logoUrl, body) };
 }
 
 // ----------------------------------------------------------------------
@@ -185,13 +191,18 @@ const sampleApplication = (overrides: Partial<ReminderApplication>): ReminderApp
   ...overrides,
 });
 
+// The app's own copy for the preview; real emails need the hosted, absolute URL.
+const SAMPLE_LOGO_URL = '/logo/logo-full.png';
+
 export const SINGLE_REMINDER_SAMPLE: SingleReminderData = {
   ...sampleApplication({}),
+  logoUrl: SAMPLE_LOGO_URL,
   headName: 'Jaime Reyes',
   thresholdDays: '3',
 };
 
 export const DIGEST_REMINDER_SAMPLE: DigestReminderData = {
+  logoUrl: SAMPLE_LOGO_URL,
   headName: 'Jaime Reyes',
   thresholdDays: '3',
   totalPending: '4',
@@ -221,12 +232,14 @@ const taggedApplication: ReminderApplication = {
 
 export const SINGLE_REMINDER_TAGS: SingleReminderData = {
   ...taggedApplication,
+  logoUrl: tag('logo_url'),
   headName: tag('head_name'),
   thresholdDays: tag('threshold_days'),
 };
 
 // The digest's rows repeat per application — one tagged row stands for the loop.
 export const DIGEST_REMINDER_TAGS: DigestReminderData = {
+  logoUrl: tag('logo_url'),
   headName: tag('head_name'),
   thresholdDays: tag('threshold_days'),
   totalPending: tag('total_pending'),

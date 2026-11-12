@@ -33,7 +33,7 @@ Subject, Preheader), then the merge tags.
 (`buildSingleReminderEmail`, `buildDigestReminderEmail`), so the preview
 (`*_SAMPLE`) and the copyable source (`*_TAGS`) come from the same code.
 Email-safe HTML: 600px tables, inline styles, Arial, no images or external
-CSS; the PG Finance navy header bar and a confidentiality footer (Data
+CSS; a white header with the **PG Finance logo** (`public/logo/logo-full.png`, extracted from `logo-full.svg` — email clients don't render SVG; `{{logo_url}}` must be the hosted, absolute URL) under a navy top rule, and a confidentiality footer (Data
 Privacy Act of 2012, do-not-reply). Values are HTML-escaped.
 
 1. **Approval reminder — per application.** One application whose

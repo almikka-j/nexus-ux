@@ -19,6 +19,8 @@ test('per-application reminder names the application, the wait and the review li
   assert.match(email.html, /Hi Jaime Reyes/);
   assert.match(email.html, /href="https:\/\/lms\.pgfinance\.example\/admin\/report-approvals"/);
   assert.match(email.html, /Data Privacy Act of 2012/);
+  // The real PG Finance logo (PNG — email clients don't show SVG) in a white header.
+  assert.match(email.html, /<img src="\/logo\/logo-full\.png" width="168" height="32" alt="PG Finance"/);
 });
 
 test('grouped reminder lists every application with its own review link', () => {
