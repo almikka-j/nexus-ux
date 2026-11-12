@@ -26,7 +26,7 @@ that section). **A fusion of the report page and the Borrower Profile**
 (Variant A, chosen 2026-11-13 from a mockup; it first copied the staging
 app's tabs, then briefly used the Sections-nav layout):
 
-1. The report shell — navy `ResultPageHeader` (logo + "Updated {last change}", not "Generated") ("Application Profile",
+1. The report shell — navy `ResultPageHeader` in **compact** mode: one row, logo · "Application Profile" · "Updated {last change}" (not "Generated"), Download at the right; the applicant, App No. and Officer move into the identity header below ("Application Profile",
    applicant, App No., Officer) with the white sheet attached below.
 2. The Borrower (Applicant) Profile's identity header — `AdminAvatar`,
    name, email · mobile, and badges (Currently at {step}, loan type).

@@ -19,6 +19,7 @@ import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
+import { getLoanNumber } from 'src/utils/get-loan-number';
 import {
   FieldTable,
   AdminAvatar,
@@ -247,7 +248,7 @@ export function ApplicationProfileView() {
   const residentialAddress = personal
     ? [personal.address, personal.barangay, personal.city, personal.province, personal.zipCode].filter(Boolean).join(', ')
     : '';
-  const fullName = `${signUpData.firstName} ${signUpData.lastName}`;
+  const fullName = [signUpData.firstName, signUpData.middleName, signUpData.lastName].filter(Boolean).join(' ');
   const missingKeys = new Set(status.missing.map((item) => item.key));
   const missingIn = (tab: ProfileTab) => status.missing.filter((item) => item.tab === tab).length;
   const isBusiness = status.context.isBusinessLoan;
@@ -569,8 +570,8 @@ export function ApplicationProfileView() {
         hideBack
         // A record, not a generated report: when it was last changed.
         stamp={{ label: 'Updated', at: lastChange ?? application.submittedAt ?? null }}
+        compact
         title="Application Profile"
-        meta={`Officer: ${application.assignedOfficer ?? '—'}`}
         action={
           // Same place and look as the report pages' export button — this one works.
           <Tooltip title="Download PDF">
@@ -599,6 +600,9 @@ export function ApplicationProfileView() {
           <AdminAvatar seed={signUpData.email} name={signUpData.firstName} size={52} />
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography sx={adminTypographySx.cardTitle}>{fullName}</Typography>
+            <Typography sx={adminTypographySx.denseSubtitle}>
+              App No. <b>{getLoanNumber(signUpData.email)}</b> · Officer: <b>{application.assignedOfficer ?? '—'}</b>
+            </Typography>
             <Typography sx={adminTypographySx.denseSubtitle}>
               {signUpData.email}
               {signUpData.mobile ? ` · +63 ${signUpData.mobile}` : ''}

@@ -37,6 +37,7 @@ export function ResultPageHeader({
   backHref,
   hideBack = false,
   stamp,
+  compact = false,
 }: {
   title: string;
   /** Another applicant than the live one (e.g. a sample application). */
@@ -47,6 +48,8 @@ export function ResultPageHeader({
   hideBack?: boolean;
   /** Replaces "Generated {now}" — e.g. a record page's "Updated {last change}"; at: null hides it. */
   stamp?: { label: string; at: string | null };
+  /** One row: logo · title · stamp — the page shows the applicant itself (Application Profile). */
+  compact?: boolean;
   /** Optional extra detail shown after App No. in the banner (e.g. the officer). The generated date/time is shown by the header itself. */
   meta?: string;
   /** Optional trailing control (e.g. a PDF export button), right-aligned in the banner's title row. */
@@ -125,8 +128,14 @@ export function ResultPageHeader({
           spacing={{ xs: 0.75, sm: 2 }}
         >
           {/* The PG Finance logo (white, for the navy banner) + when this report was generated. */}
-          <Stack direction="row" spacing={1.5} alignItems="center">
+          <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
             <Box component="img" src="/logo/logo-full-white.png" alt="PG Finance" sx={{ display: 'block', height: 22, width: 'auto' }} />
+            {compact && (
+              <>
+                <Box sx={{ width: '1px', height: 16, bgcolor: 'rgba(255,255,255,0.3)' }} />
+                <Typography sx={{ fontSize: 16, fontWeight: 800, color: 'common.white', whiteSpace: 'nowrap' }}>{title}</Typography>
+              </>
+            )}
             {generatedAt && (
               <>
                 <Box sx={{ width: '1px', height: 16, bgcolor: 'rgba(255,255,255,0.3)' }} />
@@ -139,6 +148,7 @@ export function ResultPageHeader({
           {action && <Box sx={{ flexShrink: 0 }}>{action}</Box>}
         </Stack>
 
+        {!compact && (
         <Box sx={{ mt: 1.25 }}>
           <Typography sx={{ fontSize: { xs: 19, sm: 22 }, fontWeight: 800, color: 'common.white', lineHeight: 1.2 }}>
             {title}
@@ -162,6 +172,7 @@ export function ResultPageHeader({
             )}
           </Stack>
         </Box>
+        )}
       </Box>
     </Stack>
   );

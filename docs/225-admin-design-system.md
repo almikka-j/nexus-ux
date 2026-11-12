@@ -1164,7 +1164,7 @@ any of these change:
   line, then a divider and "Generated {date · time}" — when the page was
   opened/generated, set after mount (the "Credit and Collection" label was
   dropped; the Initial Credit Checking Result's own "Report generated" meta
-  was removed so it isn't shown twice). A record page passes `stamp` instead — the Application Profile shows "Updated {last change}" (latest audit entry, else the application's submission).
+  was removed so it isn't shown twice). `compact` puts the title beside the logo on one row and drops the applicant line (the page shows it — Application Profile). A record page passes `stamp` instead — the Application Profile shows "Updated {last change}" (latest audit entry, else the application's submission).
 
 - **2026-11-12** — added `AdminFileDropzone` (G32) and
   `AdminDecisionHistory` (G33) for Initial Credit Checking's Failed →

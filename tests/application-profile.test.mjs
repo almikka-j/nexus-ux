@@ -71,6 +71,9 @@ test('every step shows the profile progress; Credit Scoring blocks Set for Appro
 test('the profile page is the report shell with the borrower identity header and editable report tables', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.match(view, /<ResultPageHeader\s+hideBack[\s\S]*?stamp=\{\{ label: 'Updated'[\s\S]*?title="Application Profile"/);
+  // Compact header (logo · title); applicant, App No. and Officer sit inside the sheet.
+  assert.match(view, /compact\s+title="Application Profile"/);
+  assert.match(view, /App No\. <b>\{getLoanNumber\(signUpData\.email\)\}<\/b> · Officer:/);
   // Back sits above the columns so they line up.
   assert.ok(view.indexOf("Back\n      </Button>") < view.indexOf("<AdminSectionNav"));
   assert.match(view, /<AdminAvatar seed=\{signUpData\.email\}/);
