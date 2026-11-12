@@ -297,6 +297,21 @@ export type BureauUpload = {
 
 export type LoandexUpload = BureauUpload;
 
+// One recorded decision on the application, with its remarks and proof —
+// shown as the Decision History (AdminDecisionHistory). Appended, never
+// overwritten, so every round stays visible.
+export type DecisionHistoryKind = 'sales-reject' | 'reconsideration';
+export type DecisionHistoryEntry = {
+  id: string;
+  kind: DecisionHistoryKind;
+  /** e.g. 'Initial Credit Checking' */
+  step: string;
+  at: string;
+  by: string;
+  remarks: string;
+  files: { fileName: string; fileData: string }[];
+};
+
 export type Reconsideration = {
   notes: string;
   decision: CreditCheckDecision;
@@ -2013,6 +2028,7 @@ export type ApplicationReview = {
   // src/sections/admin/financial-report-approvals.ts.
   financialReportApprovals: FinancialReportApprovals;
   stepTimestamps: StepTimestamps;
+  decisionHistory: DecisionHistoryEntry[];
 };
 
 type AdminState = {
@@ -2053,6 +2069,7 @@ type AdminContextValue = AdminState & {
     pgfcExposureRecords: PgfcExposureRecord[];
   };
   setReconsideration: (data: Partial<Reconsideration>) => void;
+  addDecisionHistory: (entry: Omit<DecisionHistoryEntry, 'id' | 'at'>) => void;
   setNegativeCreditReport: (
     data: Partial<Pick<NegativeCreditReport, 'thru' | 'negativeRecordText' | 'recommendationRemarks' | 'submitted'>>
   ) => void;
@@ -3586,6 +3603,7 @@ function createInitialReview(): ApplicationReview {
     creditApproval: createInitialCreditApproval(),
     financialReportApprovals: createInitialFinancialReportApprovals(),
     stepTimestamps: {},
+    decisionHistory: [],
   };
 }
 
@@ -3630,6 +3648,7 @@ function readStoredState(): AdminState {
             ? storedReview.cibiForm.reportFiles
             : [],
         },
+        decisionHistory: Array.isArray(storedReview.decisionHistory) ? storedReview.decisionHistory : [],
         loandexFiles: Array.isArray(storedReview.loandexFiles) ? storedReview.loandexFiles : [],
         cicFiles: Array.isArray(storedReview.cicFiles) ? storedReview.cicFiles : [],
         cmapFiles: Array.isArray(storedReview.cmapFiles) ? storedReview.cmapFiles : [],
@@ -3986,6 +4005,17 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           review: updateBureauFiles(prev.review, kind, (existing) =>
             existing.filter((entry) => entry.id !== id)
           ),
+        })),
+      addDecisionHistory: (entry) =>
+        setState((prev) => ({
+          ...prev,
+          review: {
+            ...prev.review,
+            decisionHistory: [
+              ...prev.review.decisionHistory,
+              { ...entry, id: crypto.randomUUID(), at: new Date().toISOString() },
+            ],
+          },
         })),
       setReconsideration: (data) =>
         setState((prev) => ({

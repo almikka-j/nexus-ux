@@ -89,7 +89,10 @@ renders `CallReportResultContent`
 same read-only section-by-section body that `CallReportResultModal`
 wraps for Call Report's own page, Requirement Checklist's "View Call
 Report" action, and Application Details. The approver reads it directly
-on the page, then decides below it.
+on the page, then decides below it. When the application was Sales
+Rejected and reconsidered at Initial Credit Checking, a **Decision
+history** card (`AdminDecisionHistory`) follows the report, with the
+remarks and proof files (added 2026-11-12).
 
 When `callReportApprovalStatus === 'pending-approval'`, it shows
 **"Approve Call Report"** / **"Revise"** / **"Decline"**:

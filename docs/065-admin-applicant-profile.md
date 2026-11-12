@@ -186,6 +186,16 @@ history.
   releases.
 - **Release numbers:** `{application no.}-R{n}`.
 
+## Decision history
+
+Below Application History (added 2026-11-12): a **Decision history** card
+(`AdminDecisionHistory`) — Sales Reject and Reconsideration on the current
+application, each with step, officer, time, remarks and proof files
+(**View** opens the file). Live applicant: `review.decisionHistory`;
+sample: `SAMPLE_APPLICATIONS[].history`. Samples Maricel Dela Rosa
+(Failed Initial Credit Checking) and Liza Villanueva (reconsidered, two
+proof files) show it.
+
 ## Document preview pattern
 
 `DocumentPreview`/`BusinessDocumentPreview` (now only in

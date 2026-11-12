@@ -24,6 +24,7 @@ import {
   adminTypographySx,
   adminPageSx,
   AdminDecisionCard,
+  AdminDecisionHistory,
   AdminApprovalHeaderCard,
 } from 'src/components/admin-ui';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
@@ -198,6 +199,16 @@ export function CallReportApprovalBundleView() {
 
           <CallReportResultContent />
         </Box>
+
+        {review.decisionHistory.length > 0 && (
+          <Box sx={adminCardSx}>
+            <Typography sx={adminTypographySx.cardTitle}>Decision history</Typography>
+            <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>
+              Sales Reject and Reconsideration at Initial Credit Checking, with the remarks and proof files.
+            </Typography>
+            <AdminDecisionHistory items={review.decisionHistory} />
+          </Box>
+        )}
 
         <AdminDecisionCard
           title="Your Decision"

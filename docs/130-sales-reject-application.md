@@ -11,6 +11,13 @@
 
 ## What this is
 
+> **2026-11-12:** Initial Credit Checking's Sales Reject no longer routes
+> here — it leaves the application as *Failed Initial Credit Checking* on
+> the listing, reconsidered on that page with remarks + proof files (see
+> `docs/070-account-solicitation-initial-credit-checking.md`, Decision
+> gate). This page is still reached from the Call Report's Sales Reject
+> and the Call Report Approval's Decline.
+
 The rejected-track flow for an application not approved on Initial
 Credit Checking — two connected screens, deliberately separate from the
 main forward-moving pipeline (Initial Credit Checking → ... → Financial

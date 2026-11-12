@@ -454,7 +454,21 @@ uploaded.
   **required** along with the remarks. Confirming resets the Call Report
   status to `'not-submitted'` and routes to the Call Report. See
   `docs/080-account-solicitation-call-report.md`.
-- **Disapprove** → opens a reason dialog (`ConfirmDialog`), on confirm sets
+- **Sales Reject → Failed Initial Credit Checking** (since 2026-11-12):
+  the reason dialog sets `decision: 'rejected'` + `decisionReason`,
+  records a `sales-reject` entry in `review.decisionHistory`, and returns
+  to the **listing** (`paths.admin.accountSolicitation`) — no longer to
+  Reconsideration. The live Initial Credit Checking row reads **Failed
+  Initial Credit Checking** (error). Reopening the page shows a "Failed"
+  header and notice with the reason, and the decision becomes one button,
+  **Reconsider & Proceed to Call Report**: a dialog with **Remarks** and
+  **Proof file** (`AdminFileDropzone`, one or more) — both required.
+  Confirming records a `reconsideration` entry (remarks + files as data
+  URLs, officer, time) and proceeds to the Call Report. The remarks and
+  proof files are shown in the **Decision history** (`AdminDecisionHistory`)
+  on the Application Details card (collapsed), the Applicant Profile and
+  the Call Report Approval.
+- *(Before 2026-11-12)* **Disapprove** → opens a reason dialog (`ConfirmDialog`), on confirm sets
   `decision: 'rejected'` + the typed reason, routes to Reconsideration.
 
 `allBureauReportsUploaded` still independently gates the Fill/Remove Sample

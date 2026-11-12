@@ -1,4 +1,5 @@
-import type { ReviewStep } from 'src/auth/admin-context';
+import type { SemanticTone } from 'src/components/admin-ui';
+import type { ReviewStep, DecisionHistoryEntry } from 'src/auth/admin-context';
 import type { RegistrationState } from 'src/auth/registration-context';
 
 // ----------------------------------------------------------------------
@@ -45,6 +46,22 @@ function svgSelfiePhoto(label: string) {
   );
 }
 
+function svgProofDoc(label: string) {
+  return (
+    'data:image/svg+xml;utf8,' +
+    encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="560" viewBox="0 0 420 560">
+        <rect width="420" height="560" fill="#FFFFFF" stroke="#C7CCDA"/>
+        <rect x="32" y="40" width="220" height="16" rx="4" fill="#8891A6"/>
+        <rect x="32" y="80" width="356" height="10" rx="4" fill="#D2D6E0"/>
+        <rect x="32" y="100" width="320" height="10" rx="4" fill="#D2D6E0"/>
+        <rect x="32" y="120" width="340" height="10" rx="4" fill="#D2D6E0"/>
+        <text x="210" y="300" font-family="sans-serif" font-size="15" fill="#8891A6" text-anchor="middle">${label}</text>
+      </svg>`
+    )
+  );
+}
+
 function hoursAgo(hours: number) {
   return new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
 }
@@ -53,6 +70,10 @@ export type SampleApplicationEntry = {
   registration: RegistrationState;
   /** Which review step this sample is parked at, for the per-step filtered list views. */
   step: ReviewStep;
+  /** Replaces the step label in the Status column (e.g. Failed Initial Credit Checking). */
+  statusOverride?: { label: string; tone: SemanticTone };
+  /** Recorded decisions (Sales Reject, Reconsideration) shown on the Applicant Profile. */
+  history?: DecisionHistoryEntry[];
 };
 
 // ----------------------------------------------------------------------
@@ -405,6 +426,142 @@ export const SAMPLE_APPLICATIONS: SampleApplicationEntry[] = [
         selfiePhoto: svgSelfiePhoto('Selfie with ID (sample)'),
         submittedAt: hoursAgo(76),
         assignedOfficer: 'Ramon Cruz',
+      },
+    },
+  },
+  {
+    step: 'creditChecking',
+    statusOverride: { label: 'Failed Initial Credit Checking', tone: 'error' },
+    history: [
+      {
+        id: 'sample-failed-sales-reject',
+        kind: 'sales-reject',
+        step: 'Initial Credit Checking',
+        at: hoursAgo(20),
+        by: 'Ramon Cruz',
+        remarks: 'Adverse bureau finding — Unpaid credit card account flagged in CIC (2024).',
+        files: [],
+      },
+    ],
+    registration: {
+      signUpData: {
+        firstName: 'Maricel',
+        middleName: 'Santos',
+        lastName: 'Dela Rosa',
+        extensionName: '',
+        email: 'maricel.delarosa@example.com',
+        mobile: '9184567321',
+        password: 'Password123',
+        marketingConsent: true,
+        termsAccepted: true,
+      },
+      verified: true,
+      preliminaryStatus: 'qualified',
+      onboardingStep: 2,
+      application: {
+        loanType: 'personal',
+        financialInfo: {
+          desiredLoanAmount: 60000,
+          loanTermMonths: 12,
+          employmentStatus: 'Employed',
+          monthlyIncome: 32000,
+          loanPurpose: 'Home Improvement',
+          hasCollateral: 'no',
+        },
+        personalInfo: {
+          idType: 'UMID',
+          idNumber: '0111-2233445-6',
+          idFile: svgIdPhoto('UMID (sample) — Front'),
+          idFileBack: svgIdPhoto('UMID (sample) — Back'),
+          birthday: '1990-04-18',
+          address: '45 Rizal Avenue',
+          province: 'Laguna',
+          city: 'Santa Rosa',
+          barangay: 'Balibago',
+          zipCode: '4026',
+          civilStatus: 'Married',
+          gender: 'Female',
+          tinNumber: '234-567-890-000',
+          referralSource: 'Walk-in',
+        },
+        selfieVerified: true,
+        selfiePhoto: svgSelfiePhoto('Selfie with ID (sample)'),
+        submittedAt: hoursAgo(26),
+        assignedOfficer: 'Ramon Cruz',
+      },
+    },
+  },
+  {
+    step: 'callReport',
+    history: [
+      {
+        id: 'sample-recon-sales-reject',
+        kind: 'sales-reject',
+        step: 'Initial Credit Checking',
+        at: hoursAgo(70),
+        by: 'Grace Uy',
+        remarks: 'Adverse bureau finding — Past-due loan account reported in LOANDEX.',
+        files: [],
+      },
+      {
+        id: 'sample-recon-reconsideration',
+        kind: 'reconsideration',
+        step: 'Initial Credit Checking',
+        at: hoursAgo(46),
+        by: 'Grace Uy',
+        remarks:
+          'Borrower settled the past-due account in full; certificate of full payment and updated LOANDEX printout attached.',
+        files: [
+          { fileName: 'certificate-of-full-payment.svg', fileData: svgProofDoc('Certificate of Full Payment (sample)') },
+          { fileName: 'loandex-updated-printout.svg', fileData: svgProofDoc('Updated LOANDEX Printout (sample)') },
+        ],
+      },
+    ],
+    registration: {
+      signUpData: {
+        firstName: 'Liza',
+        middleName: 'Gomez',
+        lastName: 'Villanueva',
+        extensionName: '',
+        email: 'liza.villanueva@example.com',
+        mobile: '9198765123',
+        password: 'Password123',
+        marketingConsent: true,
+        termsAccepted: true,
+      },
+      verified: true,
+      preliminaryStatus: 'qualified',
+      onboardingStep: 2,
+      application: {
+        loanType: 'personal',
+        financialInfo: {
+          desiredLoanAmount: 120000,
+          loanTermMonths: 24,
+          employmentStatus: 'Self-Employed',
+          monthlyIncome: 45000,
+          loanPurpose: 'Business Capital',
+          hasCollateral: 'no',
+        },
+        personalInfo: {
+          idType: 'UMID',
+          idNumber: '0111-2233445-6',
+          idFile: svgIdPhoto('UMID (sample) — Front'),
+          idFileBack: svgIdPhoto('UMID (sample) — Back'),
+          birthday: '1990-04-18',
+          address: '45 Rizal Avenue',
+          province: 'Laguna',
+          city: 'Santa Rosa',
+          barangay: 'Balibago',
+          zipCode: '4026',
+          civilStatus: 'Married',
+          gender: 'Female',
+          tinNumber: '234-567-890-000',
+          referralSource: 'Walk-in',
+        },
+        selfieVerified: true,
+        selfiePhoto: svgSelfiePhoto('Selfie with ID (sample)'),
+        submittedAt: hoursAgo(80),
+        assignedOfficer: 'Grace Uy',
       },
     },
   },

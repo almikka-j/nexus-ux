@@ -44,7 +44,7 @@ import { getLoanNumber } from 'src/utils/get-loan-number';
 import { fCurrency } from 'src/utils/format-number';
 
 import { SAMPLE_APPLICATION } from './sample-application';
-import { SAMPLE_APPLICATIONS } from './sample-applications';
+import { SAMPLE_APPLICATIONS, type SampleApplicationEntry } from './sample-applications';
 
 import type { ReviewStep } from 'src/auth/admin-context';
 import type { RegistrationState, FinancialInfo } from 'src/auth/registration-context';
@@ -109,6 +109,8 @@ type ListRow = {
   step: ReviewStep;
   /** Only the row matching the application's actual current step is clickable. */
   isActionable: boolean;
+  /** A sample row's own status (e.g. Failed Initial Credit Checking). */
+  statusOverride?: SampleApplicationEntry['statusOverride'];
 };
 
 function renderOptionalColumnValue(
@@ -143,6 +145,8 @@ export function ApplicationListView({ accountSolicitation = false }: Application
   const { review, resetReview } = useAdmin();
   // Sent back from the Call Report (Revise) — its Initial Credit Checking row says so.
   const forRevision = review.callReport.callReportApprovalStatus === 'for-revision';
+  // Sales Rejected at Initial Credit Checking — its row says Failed until reconsidered.
+  const failedCreditChecking = review.creditChecking.decision === 'rejected';
   const [sampleOfficerAssignments, setSampleOfficerAssignments] = useState<Record<string, string>>(
     () => {
       if (typeof window === 'undefined') return {};
@@ -233,6 +237,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
     registration: entry.registration,
     step: entry.step,
     isActionable: false,
+    statusOverride: entry.statusOverride,
   }));
 
   const rows: ListRow[] = [...liveRows, ...sampleRows];
@@ -708,8 +713,12 @@ export function ApplicationListView({ accountSolicitation = false }: Application
                       </TableCell>
 
                       <TableCell>
-                        {row.isLive && row.step === 'creditChecking' && forRevision ? (
+                        {row.isLive && row.step === 'creditChecking' && failedCreditChecking ? (
+                          <StatusBadge tone="error" label="Failed Initial Credit Checking" dot />
+                        ) : row.isLive && row.step === 'creditChecking' && forRevision ? (
                           <StatusBadge tone="error" label="For Revision" dot />
+                        ) : row.statusOverride ? (
+                          <StatusBadge tone={row.statusOverride.tone} label={row.statusOverride.label} dot />
                         ) : (
                           <StatusBadge tone={STEP_TONE[row.step]} label={STEP_LABELS[row.step]} dot />
                         )}

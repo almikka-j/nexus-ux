@@ -33,6 +33,7 @@ import {
   AdminPreviewCard,
   AdminNotice,
   AdminDecisionCard,
+  AdminFileDropzone,
 } from 'src/components/admin-ui';
 
 import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
@@ -126,6 +127,7 @@ export function InitialCreditCheckingView() {
     adminUser,
     setCreditChecking,
     setCallReport,
+    addDecisionHistory,
     setCibiForm,
     addBureauReportFiles,
     removeBureauReportFile,
@@ -137,6 +139,12 @@ export function InitialCreditCheckingView() {
   const [disapproveDialogOpen, setDisapproveDialogOpen] = useState(false);
   const [reasonCategory, setReasonCategory] = useState('');
   const [reasonRemarks, setReasonRemarks] = useState('');
+  // A Sales Reject leaves the application as Failed Initial Credit Checking
+  // (back on the listing); it can be reconsidered and proceed to the Call
+  // Report with remarks and proof files.
+  const [reconsiderOpen, setReconsiderOpen] = useState(false);
+  const [reconsiderRemarks, setReconsiderRemarks] = useState('');
+  const [reconsiderFiles, setReconsiderFiles] = useState<File[]>([]);
   // When the bureau finding came back negative, proceeding still requires a
   // written justification (and optionally a supporting document) — captured
   // here, appended to Officer Notes, and stored on
@@ -411,6 +419,8 @@ export function InitialCreditCheckingView() {
   // Sent back from the Call Report (Revise): proceeding again needs a
   // justification — supporting file and remarks both required.
   const forRevision = review.callReport.callReportApprovalStatus === 'for-revision';
+  const failed = creditChecking.decision === 'rejected';
+  const officerName = adminUser ? `${adminUser.firstName} ${adminUser.lastName}` : 'Credit Officer';
   const needsJustification = forRevision || creditChecking.bureauFindingStatus === 'negative';
 
   const handleApprove = () => {
@@ -466,7 +476,25 @@ export function InitialCreditCheckingView() {
       decision: 'rejected',
       decisionReason,
     });
-    router.push(paths.admin.reconsideration(encodeURIComponent(signUpData.email)));
+    addDecisionHistory({ kind: 'sales-reject', step: 'Initial Credit Checking', by: officerName, remarks: decisionReason, files: [] });
+    router.push(paths.admin.accountSolicitation);
+  };
+
+  const closeReconsider = () => {
+    setReconsiderOpen(false);
+    setReconsiderRemarks('');
+    setReconsiderFiles([]);
+  };
+
+  const confirmReconsider = async () => {
+    const remarks = reconsiderRemarks.trim();
+    if (!remarks || !reconsiderFiles.length) return;
+    const files = await Promise.all(
+      reconsiderFiles.map(async (file) => ({ fileName: file.name, fileData: await fileToDataUrl(file) }))
+    );
+    addDecisionHistory({ kind: 'reconsideration', step: 'Initial Credit Checking', by: officerName, remarks, files });
+    closeReconsider();
+    handleApprove();
   };
 
   const handleAddNote = () => {
@@ -569,11 +597,15 @@ export function InitialCreditCheckingView() {
         <AdminDecisionCard
           title="Approved?"
           subtitle="Based on the AI review above, decide whether this application proceeds. Bureau reports are supporting evidence, not required to make a decision."
-          primary={{
-            label: needsJustification ? 'Proceed with Justification' : 'Proceed to Call Report',
-            onClick: needsJustification ? () => setJustifyDialogOpen(true) : handleApprove,
-          }}
-          secondary={{ label: 'Sales Reject', onClick: () => setDisapproveDialogOpen(true) }}
+          primary={
+            failed
+              ? { label: 'Reconsider & Proceed to Call Report', onClick: () => setReconsiderOpen(true) }
+              : {
+                  label: needsJustification ? 'Proceed with Justification' : 'Proceed to Call Report',
+                  onClick: needsJustification ? () => setJustifyDialogOpen(true) : handleApprove,
+                }
+          }
+          secondary={failed ? undefined : { label: 'Sales Reject', onClick: () => setDisapproveDialogOpen(true) }}
         />
     </Stack>
   );
@@ -581,10 +613,24 @@ export function InitialCreditCheckingView() {
   return (
     <Container maxWidth={isSplitLayout ? 'xl' : 'lg'} sx={adminPageSx}>
       <ApplicationReviewHeader
-        step={forRevision ? 'Step 1 · Initial Credit Checking · For Revision' : 'Step 1 · Initial Credit Checking'}
+        step={
+          failed
+            ? 'Step 1 · Initial Credit Checking · Failed'
+            : forRevision
+              ? 'Step 1 · Initial Credit Checking · For Revision'
+              : 'Step 1 · Initial Credit Checking'
+        }
         reviewStep="creditChecking"
         hideApplicationCard
       />
+
+      {failed && (
+        <Box sx={{ mb: ADMIN_CARD_STACK_SPACING }}>
+          <AdminNotice tone="error" title="Failed Initial Credit Checking — Sales Reject">
+            {creditChecking.decisionReason} — to reconsider, proceed to the Call Report with remarks and proof files.
+          </AdminNotice>
+        </Box>
+      )}
 
       {forRevision && (
         <Box sx={{ mb: ADMIN_CARD_STACK_SPACING }}>
@@ -705,6 +751,41 @@ export function InitialCreditCheckingView() {
               bgcolor: '#12B76A',
               '&:hover': { bgcolor: '#0C8A4F' },
             }}
+          >
+            Confirm &amp; Proceed
+          </Button>
+        }
+      />
+
+      <ConfirmDialog
+        open={reconsiderOpen}
+        onClose={closeReconsider}
+        title="Reconsider — proceed to Call Report"
+        content={
+          <Stack spacing={2} sx={{ mt: 1 }}>
+            <TextField
+              autoFocus
+              fullWidth
+              multiline
+              minRows={3}
+              label="Remarks"
+              placeholder="Why this application is reconsidered…"
+              value={reconsiderRemarks}
+              onChange={(event) => setReconsiderRemarks(event.target.value)}
+              sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
+            />
+            <Box>
+              <Typography sx={{ ...adminTypographySx.fieldLabel, mb: 0.75 }}>Proof file</Typography>
+              <AdminFileDropzone files={reconsiderFiles} onChange={setReconsiderFiles} />
+            </Box>
+          </Stack>
+        }
+        action={
+          <Button
+            variant="contained"
+            disabled={!reconsiderRemarks.trim() || !reconsiderFiles.length}
+            onClick={confirmReconsider}
+            sx={{ bgcolor: '#12B76A', '&:hover': { bgcolor: '#0C8A4F' } }}
           >
             Confirm &amp; Proceed
           </Button>

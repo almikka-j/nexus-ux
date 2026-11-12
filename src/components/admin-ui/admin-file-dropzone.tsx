@@ -1,0 +1,79 @@
+'use client';
+
+import { useDropzone } from 'react-dropzone';
+
+import Box from '@mui/material/Box';
+import Stack from '@mui/material/Stack';
+import IconButton from '@mui/material/IconButton';
+import Typography from '@mui/material/Typography';
+
+import { Iconify } from 'src/components/iconify';
+import { FileThumbnail } from 'src/components/file-thumbnail';
+
+import { adminTypographySx } from './admin-tokens';
+
+// ----------------------------------------------------------------------
+// A compact drag-and-drop upload for one or several files (G32): the
+// picked files listed above a dashed "Choose files" row, each removable.
+// Images and PDFs. First used by Initial Credit Checking's Reconsider
+// dialog (proof files).
+// ----------------------------------------------------------------------
+
+export function AdminFileDropzone({
+  files,
+  onChange,
+  label = 'Choose files — images or PDF',
+}: {
+  files: File[];
+  onChange: (files: File[]) => void;
+  label?: string;
+}) {
+  const { getRootProps, getInputProps } = useDropzone({
+    multiple: true,
+    accept: { 'image/*': [], 'application/pdf': [] },
+    onDrop: (accepted) => onChange([...files, ...accepted]),
+  });
+
+  return (
+    <Stack spacing={1}>
+      {files.map((file, index) => (
+        <Stack
+          key={`${file.name}-${index}`}
+          direction="row"
+          spacing={1.25}
+          alignItems="center"
+          sx={{ px: 1.25, py: 0.75, borderRadius: '10px', border: '1px solid #EEF0F5', bgcolor: '#F9FAFC' }}
+        >
+          <FileThumbnail file={file} sx={{ width: 28, height: 28 }} />
+          <Typography noWrap sx={{ ...adminTypographySx.fieldLabel, color: '#344054', flex: 1, minWidth: 0 }}>
+            {file.name}
+          </Typography>
+          <IconButton size="small" aria-label={`Remove ${file.name}`} onClick={() => onChange(files.filter((_, i) => i !== index))}>
+            <Iconify icon="mingcute:close-line" width={16} />
+          </IconButton>
+        </Stack>
+      ))}
+      <Box
+        {...getRootProps()}
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1.25,
+          minHeight: 44,
+          px: 1.25,
+          borderRadius: '10px',
+          cursor: 'pointer',
+          border: '1.5px dashed #B0B8CC',
+          bgcolor: '#EEF1FE',
+          '&:hover': { borderColor: '#1C2A6E', bgcolor: '#E4E9FD' },
+        }}
+      >
+        <input {...getInputProps()} />
+        <Iconify icon="solar:upload-minimalistic-bold-duotone" width={18} sx={{ color: '#1C2A6E' }} />
+        <Typography sx={{ ...adminTypographySx.fieldLabel, color: '#1C2A6E' }}>
+          {files.length ? 'Add more files' : label}
+        </Typography>
+      </Box>
+    </Stack>
+  );
+}

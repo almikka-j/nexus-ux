@@ -641,6 +641,15 @@ these instead of re-typing the pattern.
   otherwise (no greyed-out MUI checkboxes; e.g. Credit Approval's Decision); `row` lays the
   boxes on one wrapping line instead of the two-column grid. First used by
   Credit Approval's Legal Documents.
+- **`AdminFileDropzone({ files, onChange, label? })`** *(G32,
+  2026-11-12)*: compact multi-file upload — picked files listed (each
+  removable) above a dashed "Choose files" row; images and PDF. First
+  used by Initial Credit Checking's Reconsider dialog.
+- **`AdminDecisionHistory({ items })`** *(G33, 2026-11-12)*: the
+  Decision history list — per entry a toned badge (Sales Reject / Reconsidered — Proceed),
+  step · officer · time, Remarks, and Proof files as buttons that open the
+  file. Used on the Application Details card, Applicant Profile and Call
+  Report Approval.
 - **`AdminScrollAcceptDialog({ open, title, acceptLabel?, onAccept, onClose, children })`**
   *(G30, 2026-11-06)*: a terms-and-conditions dialog — the text in a gray
   scrolling box (max 320px), "Scroll to the end to accept." under it, and
@@ -1110,6 +1119,10 @@ any of these change:
   `docs/230-project-overview.md` (Theming)
 
 ## 16. Change History
+
+- **2026-11-12** — added `AdminFileDropzone` (G32) and
+  `AdminDecisionHistory` (G33) for Initial Credit Checking's Failed →
+  Reconsider flow.
 
 - **2026-11-09** — added `AdminFormTable` (G31) and the `adminFieldSx`
   token; `AdminLabeledField` gained `helper` / `badge`, `AdminChoiceTabs`

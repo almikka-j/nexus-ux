@@ -10,3 +10,5 @@ export * from './admin-cards';
 export * from './admin-data-grid';
 export * from './admin-section-nav';
 export * from './admin-scroll-accept-dialog';
+export * from './admin-file-dropzone';
+export * from './admin-decision-history';
