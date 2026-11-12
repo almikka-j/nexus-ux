@@ -24,6 +24,8 @@ export type AdminDecisionHistoryItem = {
   step: string;
   at: string;
   by: string;
+  /** Shown above the Remarks when given (e.g. the Sales Reject reason). */
+  reason?: string;
   remarks: string;
   files: { fileName: string; fileData: string }[];
 };
@@ -55,9 +57,19 @@ export function AdminDecisionHistory({ items }: { items: AdminDecisionHistoryIte
             <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
               <StatusBadge tone={copy.tone} label={copy.label} />
               <Typography sx={{ fontSize: 12, color: '#8891A6' }}>
-                {item.step} · {item.by} · {new Date(item.at).toLocaleString()}
+                {[item.step, item.by, item.at ? new Date(item.at).toLocaleString() : ''].filter(Boolean).join(' · ')}
               </Typography>
             </Stack>
+            {item.reason !== undefined && (
+              <>
+                <Typography sx={{ mt: 1, fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#98A1B3' }}>
+                  Reason
+                </Typography>
+                <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A', lineHeight: 1.5 }}>
+                  {item.reason || '—'}
+                </Typography>
+              </>
+            )}
             <Typography sx={{ mt: 1, fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#98A1B3' }}>
               Remarks
             </Typography>

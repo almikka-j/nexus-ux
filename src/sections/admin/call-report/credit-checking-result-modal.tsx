@@ -34,8 +34,6 @@ import {
   formatSignOffDate,
   AdminReportSignOff,
   AiReviewBox,
-  aiReviewTextSx,
-  aiReviewLabelSx,
   AdminDecisionHistory,
 } from 'src/components/admin-ui';
 
@@ -595,20 +593,21 @@ export function CreditCheckingResultContent({
           {failure && (
             <Stack spacing={1.25}>
               <NumberedSectionHeader>Reason for Failure</NumberedSectionHeader>
-              {/* Same look as the AI Review blocks (AiReviewBox). */}
-              <AiReviewBox title="Reason">
-                <Typography sx={{ ...aiReviewTextSx, fontWeight: 700, color: '#14172A', mb: 1.5 }}>
-                  {failure.reason || '—'}
-                </Typography>
-                <Divider sx={{ borderColor: '#EEF0F5', mb: 1.5 }} />
-                <Typography sx={{ ...aiReviewLabelSx, mb: 0.75 }}>Remarks</Typography>
-                <Typography sx={{ ...aiReviewTextSx, whiteSpace: 'pre-wrap', mb: 1.5 }}>{failure.remarks || '—'}</Typography>
-                <Divider sx={{ borderColor: '#EEF0F5', mb: 1.25 }} />
-                <Typography sx={{ fontSize: 12, color: '#8891A6' }}>
-                  Sales Rejected by <b>{failure.by || '—'}</b>
-                  {failure.at ? ` · ${formatSignOffDate(failure.at)}` : ''}
-                </Typography>
-              </AiReviewBox>
+              {/* Same layout as the Reconsideration section below. */}
+              <AdminDecisionHistory
+                items={[
+                  {
+                    id: 'reason-for-failure',
+                    kind: 'sales-reject',
+                    step: rejectedAtCallReport ? 'Call Report' : 'Initial Credit Checking',
+                    at: failure.at ?? '',
+                    by: failure.by,
+                    reason: failure.reason,
+                    remarks: failure.remarks,
+                    files: [],
+                  },
+                ]}
+              />
             </Stack>
           )}
 
