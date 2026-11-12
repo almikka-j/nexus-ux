@@ -25,7 +25,7 @@ test('a Failed application opens Reconsideration; Proceed to Call Report asks fo
   const page = read('src/sections/admin/reconsideration-view.tsx');
   assert.match(page, /label: 'Proceed to Call Report', onClick: \(\) => setProceedOpen\(true\)/);
   // The report it failed on is shown on the page, the Reconsideration decision below it.
-  assert.ok(page.indexOf('<CreditCheckingResultContent hideHeader sample={sample} />') < page.indexOf('<AdminDecisionCard'));
+  assert.ok(page.indexOf('<CreditCheckingResultContent hideHeader sample={sample} showCallReportReject />') < page.indexOf('<AdminDecisionCard'));
   assert.doesNotMatch(page, /AdminPreviewCard/);
   // Laid out like the report page (navy report header), Reconsideration below.
   assert.match(page, /<ResultPageHeader\s+title="Initial Credit Checking Result"/);
@@ -64,6 +64,9 @@ test('sample rows at Initial Credit Checking open its report, with the Sales Rej
   assert.match(view, /<CreditCheckingResultContent hideHeader sample=\{sample\} \/>/);
   const report = read('src/sections/admin/call-report/credit-checking-result-modal.tsx');
   assert.match(report, /Failed Initial Credit Checking — Sales Reject/);
+  assert.match(report, /<NumberedSectionHeader>Reason for Failure<\/NumberedSectionHeader>/);
+  assert.match(report, /\['Reason', failure\.reason \|\| '—'\]/);
+  assert.match(report, /\['Remarks', failure\.remarks \|\| '—'\]/);
   assert.match(report, /review\.decisionHistory\.some\(\(entry\) => entry\.kind !== 'sales-reject'\)/);
   assert.match(report, /<NumberedSectionHeader>Reconsideration<\/NumberedSectionHeader>/);
   assert.match(report, /<AdminDecisionHistory items=\{review\.decisionHistory\} \/>/);

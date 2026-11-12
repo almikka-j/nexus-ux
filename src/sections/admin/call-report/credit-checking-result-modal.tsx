@@ -283,10 +283,24 @@ function sampleReview(sample: SampleApplicationEntry) {
   };
 }
 
+// "{reason} — {remarks}" (the Sales Reject dialog's format) → its two parts.
+function splitDecisionReason(value: string) {
+  const index = value.indexOf(' — ');
+  return index < 0
+    ? { reason: value, remarks: '' }
+    : { reason: value.slice(0, index), remarks: value.slice(index + 3) };
+}
+
 export function CreditCheckingResultContent({
   hideHeader,
   sample,
-}: { hideHeader?: boolean; sample?: SampleApplicationEntry } = {}) {
+  showCallReportReject,
+}: {
+  hideHeader?: boolean;
+  sample?: SampleApplicationEntry;
+  /** Also show a Sales Reject / Decline from the Call Report (Reconsideration page). */
+  showCallReportReject?: boolean;
+} = {}) {
   const live = useRegistration();
   const admin = useAdmin();
   const { signUpData, application } = sample ? sample.registration : live;
@@ -346,6 +360,23 @@ export function CreditCheckingResultContent({
   });
   const { riskLevel } = creditCheckingResult;
 
+  // Why it failed: the Sales Reject at Initial Credit Checking (or, on the
+  // Reconsideration page, the Call Report's Sales Reject / Decline).
+  const lastReject = [...review.decisionHistory].reverse().find((entry) => entry.kind === 'sales-reject');
+  const rejectedAtCallReport =
+    showCallReportReject && creditChecking.decision !== 'rejected' && !!review.callReport.decisionReason;
+  const failure =
+    creditChecking.decision === 'rejected' || rejectedAtCallReport
+      ? {
+          title: rejectedAtCallReport
+            ? 'Sales Rejected at the Call Report'
+            : 'Failed Initial Credit Checking — Sales Reject',
+          ...splitDecisionReason(rejectedAtCallReport ? review.callReport.decisionReason : creditChecking.decisionReason),
+          by: rejectedAtCallReport ? '' : lastReject?.by ?? '',
+          at: rejectedAtCallReport ? null : lastReject?.at ?? null,
+        }
+      : null;
+
   const isCleared = riskLevel === 'low' && allBureauReportsUploaded;
 
   // Only when the simulated bureau review actually came back negative AND
@@ -370,16 +401,26 @@ export function CreditCheckingResultContent({
           </Typography>
         </Box>
       )}
-      {creditChecking.decision === 'rejected' && (
-        <Stack direction="row" spacing={1.5} alignItems="flex-start" sx={{ p: 2, borderRadius: '11px', bgcolor: '#FDE2DF' }}>
-          <Iconify icon="solar:close-circle-bold" width={20} sx={{ color: '#B32C22', mt: 0.25 }} />
-          <Stack spacing={0.25}>
-            <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#B32C22' }}>
-              Failed Initial Credit Checking — Sales Reject
-            </Typography>
-            <Typography sx={{ fontSize: 13, color: '#7A1D17' }}>{creditChecking.decisionReason || '—'}</Typography>
+      {failure && (
+        <>
+          <Stack direction="row" spacing={1.5} alignItems="center" sx={{ p: 2, borderRadius: '11px', bgcolor: '#FDE2DF' }}>
+            <Iconify icon="solar:close-circle-bold" width={20} sx={{ color: '#B32C22' }} />
+            <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#B32C22' }}>{failure.title}</Typography>
           </Stack>
-        </Stack>
+          <Stack spacing={1.25}>
+            <NumberedSectionHeader>Reason for Failure</NumberedSectionHeader>
+            <FieldTable>
+              <FieldTableRow pairs={[['Reason', failure.reason || '—']]} />
+              <FieldTableRow pairs={[['Remarks', failure.remarks || '—']]} />
+              <FieldTableRow
+                pairs={[
+                  ['Sales Rejected by', failure.by || '—'],
+                  ['Date', failure.at ? formatSignOffDate(failure.at) : '—'],
+                ]}
+              />
+            </FieldTable>
+          </Stack>
+        </>
       )}
       {isCleared && creditChecking.decision !== 'rejected' && (
             <Stack

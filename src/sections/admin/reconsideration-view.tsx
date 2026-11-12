@@ -196,7 +196,7 @@ export function ReconsiderationView() {
           mb: ADMIN_CARD_STACK_SPACING,
         }}
       >
-        <CreditCheckingResultContent hideHeader sample={sample} />
+        <CreditCheckingResultContent hideHeader sample={sample} showCallReportReject />
       </Box>
 
       <Box id="reconsideration-decision" sx={{ mb: 4 }}>
