@@ -749,7 +749,7 @@ everything above." with an outlined-navy **Preview Report** button — the
 same row shape as Appraisal's "Preview Appraisal Report" and Initial
 Credit Checking's result footer. The button is disabled (and the text
 asks for a type) until `report.type` is picked. It opens a `maxWidth="md"`
-`Dialog` (header: "CI Report" + type and applicant-name pills) containing
+`Dialog` (header: "Credit Investigation Report" + type and applicant-name pills) containing
 `CiReportPreview` (`credit-investigation/ci-report-preview.tsx`) — a
 plain, always-expanded, read-only renderer modeled on
 `appraisal-report-preview.tsx` (local `SectionCard`/`FieldRow`/
