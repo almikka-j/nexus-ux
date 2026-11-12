@@ -16,9 +16,10 @@
 > listing; clicking that row opens this **Reconsideration** page (also
 > still reached from the Call Report's Sales Reject and the Call Report
 > Approval's Decline). The page (`reconsideration-view.tsx`, rebuilt):
-> back link, an `AdminApprovalHeaderCard` (status Failed Initial Credit
-> Checking, Started / Completed), then the **Initial Credit Checking
-> Result report shown in full on the page** (`CreditCheckingResultContent`
+> **laid out like the report page** — the navy `ResultPageHeader`
+> ("Initial Credit Checking Result", applicant, App No., status ·
+> Reconsideration started · Completed; Back returns to the listing), then
+> the **Initial Credit Checking Result report in full** (`CreditCheckingResultContent`
 > — its Failed banner carries the reason and its Sales Reject &
 > Reconsideration section the history), then the decision below it —
 > **Proceed to Call Report** opens a dialog with **Remarks** and

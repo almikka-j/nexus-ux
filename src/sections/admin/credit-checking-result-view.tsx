@@ -37,6 +37,14 @@ export function CreditCheckingResultView() {
       <ResultPageHeader
         title="Initial Credit Checking Result"
         meta={generatedLabel}
+        applicant={
+          sample?.registration.signUpData
+            ? {
+                name: `${sample.registration.signUpData.firstName} ${sample.registration.signUpData.lastName}`,
+                email: sample.registration.signUpData.email,
+              }
+            : undefined
+        }
         action={
           <Tooltip title="PDF export coming soon">
             <span>

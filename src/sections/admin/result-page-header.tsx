@@ -32,8 +32,14 @@ export function ResultPageHeader({
   title,
   meta,
   action,
+  applicant,
+  backHref,
 }: {
   title: string;
+  /** Another applicant than the live one (e.g. a sample application). */
+  applicant?: { name: string; email: string };
+  /** Back goes here (same-tab pages) instead of closing the tab. */
+  backHref?: string;
   /** Optional extra detail shown after App No. in the banner, e.g. "Report generated Oct 20, 2026 · 12:50 AM". */
   meta?: string;
   /** Optional trailing control (e.g. a PDF export button), right-aligned in the banner's title row. */
@@ -42,11 +48,18 @@ export function ResultPageHeader({
   const router = useRouter();
   const { signUpData } = useRegistration();
 
-  if (!signUpData) return null;
+  if (!signUpData && !applicant) return null;
 
-  const fullName = `${signUpData.prefix ? `${signUpData.prefix} ` : ''}${signUpData.firstName}${signUpData.middleName ? ` ${signUpData.middleName}` : ''} ${signUpData.lastName}${signUpData.extensionName ? ` ${signUpData.extensionName}` : ''}`;
+  const fullName = applicant
+    ? applicant.name
+    : `${signUpData!.prefix ? `${signUpData!.prefix} ` : ''}${signUpData!.firstName}${signUpData!.middleName ? ` ${signUpData!.middleName}` : ''} ${signUpData!.lastName}${signUpData!.extensionName ? ` ${signUpData!.extensionName}` : ''}`;
+  const email = applicant ? applicant.email : signUpData!.email;
 
   const handleBack = () => {
+    if (backHref) {
+      router.push(backHref);
+      return;
+    }
     window.close();
     // If the tab is still open after close() (browsers refuse to close a
     // tab the page itself didn't open), fall back to browser history.
@@ -120,7 +133,7 @@ export function ResultPageHeader({
             <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: 'common.white' }}>{fullName}</Typography>
             <Box sx={{ width: 3, height: 3, borderRadius: '50%', bgcolor: 'rgba(255,255,255,0.4)' }} />
             <Typography sx={{ fontSize: 12.5, color: 'rgba(255,255,255,0.75)' }}>
-              App No. <Box component="span" sx={{ fontWeight: 700, color: 'common.white' }}>{getLoanNumber(signUpData.email)}</Box>
+              App No. <Box component="span" sx={{ fontWeight: 700, color: 'common.white' }}>{getLoanNumber(email)}</Box>
             </Typography>
             {meta && (
               <>

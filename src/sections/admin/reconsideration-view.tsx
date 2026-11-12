@@ -19,7 +19,6 @@ import { useRegistration } from 'src/auth/registration-context';
 import { Iconify } from 'src/components/iconify';
 import { fileToDataUrl } from 'src/utils/file-to-data-url';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
-import { getLoanNumber } from 'src/utils/get-loan-number';
 import {
   TONE_COLORS,
   adminCardSx,
@@ -27,13 +26,12 @@ import {
   adminFieldSx,
   AdminDecisionCard,
   AdminFileDropzone,
-  adminTypographySx,
   AdminLabeledField,
-  AdminApprovalHeaderCard,
   ADMIN_CARD_STACK_SPACING,
 } from 'src/components/admin-ui';
 
 import { useSampleApplications, saveSampleReconsideration } from './sample-reconsiderations';
+import { ResultPageHeader } from './result-page-header';
 import { CreditCheckingResultContent } from './call-report/credit-checking-result-modal';
 
 // ----------------------------------------------------------------------
@@ -95,7 +93,6 @@ export function ReconsiderationView() {
   const fullName = `${signUpData.firstName} ${signUpData.lastName}`;
   const encodedId = encodeURIComponent(signUpData.email);
   const history = isLive ? review.decisionHistory : sample?.history ?? [];
-  const lastReject = [...history].reverse().find((entry) => entry.kind === 'sales-reject');
   const alreadyReconsidered = !isLive && sample?.step !== 'creditChecking';
   const rejected = isLive
     ? review.reconsideration.decision === 'rejected'
@@ -169,53 +166,40 @@ export function ReconsiderationView() {
     );
   }
 
+  const status = alreadyReconsidered
+    ? 'Reconsidered — Call Report'
+    : rejected
+      ? 'Rejected on Reconsideration'
+      : 'Failed Initial Credit Checking';
+  const completed = isLive
+    ? stamp(review.stepCompletedAt.reconsideration, 'In progress')
+    : decided
+      ? stamp(history[history.length - 1]?.at)
+      : 'In progress';
+
+  // Laid out like the report page: the Initial Credit Checking Result it
+  // failed on, then the Reconsideration decision below it.
   return (
-    <Container maxWidth="md" sx={adminPageSx}>
-      <Stack spacing={ADMIN_CARD_STACK_SPACING}>
-        <Box>
-          <Button
-            href={paths.admin.accountSolicitation}
-            startIcon={<Iconify icon="eva:arrow-ios-back-fill" width={18} />}
-            sx={{ color: '#5A6273', fontWeight: 600, fontSize: 13, px: 0.5 }}
-          >
-            Back to Account Solicitation
-          </Button>
-        </Box>
+    <Container maxWidth="lg" sx={adminPageSx}>
+      <ResultPageHeader
+        title="Initial Credit Checking Result"
+        meta={`${status} · Reconsideration started ${isLive ? stamp(review.stepTimestamps.reconsideration) : '—'} · Completed ${completed}`}
+        applicant={{ name: fullName, email: signUpData.email }}
+        backHref={paths.admin.accountSolicitation}
+      />
+      <Box
+        sx={{
+          ...adminCardSx,
+          p: { xs: 2.5, sm: 3.5, md: 4.5 },
+          borderRadius: '0 0 16px 16px',
+          borderTop: 'none',
+          mb: ADMIN_CARD_STACK_SPACING,
+        }}
+      >
+        <CreditCheckingResultContent hideHeader sample={sample} />
+      </Box>
 
-        <AdminApprovalHeaderCard
-          title={fullName}
-          subtitle={`App No. ${getLoanNumber(signUpData.email)} · ${signUpData.email}`}
-          status={
-            alreadyReconsidered
-              ? { tone: 'success', label: 'Reconsidered — Call Report' }
-              : rejected
-                ? { tone: 'error', label: 'Rejected on Reconsideration' }
-                : { tone: 'error', label: 'Failed Initial Credit Checking' }
-          }
-          chips={[
-            { label: 'Amount', value: application.financialInfo ? `₱${Number(application.financialInfo.desiredLoanAmount).toLocaleString()}` : '—' },
-            { label: 'Purpose', value: application.financialInfo?.loanPurpose || '—' },
-            { label: 'Officer', value: application.assignedOfficer ?? '—' },
-            { label: 'Sales Rejected', value: lastReject ? stamp(lastReject.at) : '—' },
-            { label: 'Started', value: isLive ? stamp(review.stepTimestamps.reconsideration) : '—' },
-            {
-              label: 'Completed',
-              value: isLive
-                ? stamp(review.stepCompletedAt.reconsideration, 'In progress')
-                : alreadyReconsidered
-                  ? stamp([...history].reverse().find((entry) => entry.kind === 'reconsideration')?.at)
-                  : 'In progress',
-            },
-          ]}
-        />
-
-        {/* The Initial Credit Checking report it failed on — reason, bureaus,
-            AI review, Sales Reject & Reconsideration — then the decision. */}
-        <Box sx={{ ...adminCardSx, p: { xs: 2.5, md: 3.5 } }}>
-          <Typography sx={{ ...adminTypographySx.cardTitle, mb: 2 }}>Initial Credit Checking Result</Typography>
-          <CreditCheckingResultContent hideHeader sample={sample} />
-        </Box>
-
+      <Box id="reconsideration-decision" sx={{ mb: 4 }}>
         <AdminDecisionCard
           title="Reconsideration"
           subtitle="Proceed to the Call Report — you'll add the remarks and supporting files — or reject it."
@@ -233,7 +217,7 @@ export function ReconsiderationView() {
                 : undefined
           }
         />
-      </Stack>
+      </Box>
 
       <ConfirmDialog
         open={rejectOpen}

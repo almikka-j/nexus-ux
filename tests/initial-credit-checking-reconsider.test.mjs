@@ -27,6 +27,9 @@ test('a Failed application opens Reconsideration; Proceed to Call Report asks fo
   // The report it failed on is shown on the page, the Reconsideration decision below it.
   assert.ok(page.indexOf('<CreditCheckingResultContent hideHeader sample={sample} />') < page.indexOf('<AdminDecisionCard'));
   assert.doesNotMatch(page, /AdminPreviewCard/);
+  // Laid out like the report page (navy report header), Reconsideration below.
+  assert.match(page, /<ResultPageHeader\s+title="Initial Credit Checking Result"/);
+  assert.doesNotMatch(page, /AdminApprovalHeaderCard/);
   assert.match(page, /<AdminLabeledField label="Remarks">/);
   assert.match(page, /<AdminLabeledField label="Supporting files">\s*<AdminFileDropzone/);
   assert.match(page, /const canProceed = !!remarks\.trim\(\) && files\.length > 0/);
