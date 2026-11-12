@@ -657,6 +657,10 @@ these instead of re-typing the pattern.
   hairline, grey icon, dark title) and an optional `action` (a button at the right,
   under the text on xs) — first used by the Call Report's Reconsidered
   note.
+- **`AdminTabs({ value, tabs, onChange, flags? })`** *(G34, 2026-11-13)*:
+  underlined page tabs (navy indicator, 13px labels, scroll when they
+  don't fit); `flags` adds a red dot to tabs with something missing. First
+  used by the Application Profile.
 - **`AdminFileDropzone({ files, onChange, label? })`** *(G32,
   2026-11-12)*: compact multi-file upload — picked files listed (each
   removable) above a dashed "Choose files" row; images and PDF. First
