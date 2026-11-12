@@ -247,8 +247,10 @@ calls `setCallReport({ decisionReason })` then routes to
 Since 2026-11-13: when the application came here through Reconsideration
 (a `reconsideration` entry in `review.decisionHistory`), a grey
 `AdminNotice tone="neutral"` sits at the top of the page — "Reconsidered
-after Failed Initial Credit Checking", Reason · Reconsidered by · date, and
-a **View Initial Credit Checking Result** button (new tab). That report
+after Failed Initial Credit Checking" — showing on the page itself the
+Sales Reject **Reason** and **Remarks**, the **Reconsideration remarks**,
+the **Supporting files** (each opens via `openAdminFile`) and Reconsidered
+by · date — plus a **View Initial Credit Checking Result** button (new tab). That report
 shows the Reason for Failure and the Reconsideration remarks and
 supporting files. It informs only; it does not gate the Call Report. An older reconsideration (before the decision history — only `review.reconsideration.decision === 'approved'`) shows the note too, without officer/date; the report then shows its saved notes under Reconsideration.
 

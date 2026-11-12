@@ -34,7 +34,8 @@ const KIND_COPY: Record<AdminDecisionHistoryItem['kind'], { label: string; tone:
   rejected: { label: 'Rejected on Reconsideration', tone: 'error' },
 };
 
-function openFile(file: { fileName: string; fileData: string }) {
+/** Opens an uploaded file (stored as a data URL) in a new tab. */
+export function openAdminFile(file: { fileName: string; fileData: string }) {
   // Data URLs can't be opened directly in a new tab, so open a blob.
   fetch(file.fileData)
     .then((response) => response.blob())
@@ -74,7 +75,7 @@ export function AdminDecisionHistory({ items }: { items: AdminDecisionHistoryIte
                       key={file.fileName}
                       size="small"
                       variant="outlined"
-                      onClick={() => openFile(file)}
+                      onClick={() => openAdminFile(file)}
                       startIcon={<Iconify icon="solar:file-text-bold-duotone" width={16} />}
                       sx={{ borderRadius: '8px', color: '#1C2A6E', borderColor: '#C7CEEA', textTransform: 'none', fontSize: 12 }}
                     >

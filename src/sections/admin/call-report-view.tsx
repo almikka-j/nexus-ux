@@ -19,6 +19,7 @@ import { ConfirmDialog } from 'src/components/custom-dialog';
 import { Iconify } from 'src/components/iconify';
 import {
   AdminNotice,
+  openAdminFile,
   adminPageSx,
   AdminPreviewCard,
   AdminDecisionCard,
@@ -62,7 +63,17 @@ export function CallReportView() {
   // review.reconsideration — they count too.
   const reconsideredEntry = [...review.decisionHistory].reverse().find((entry) => entry.kind === 'reconsideration');
   const reconsidered =
-    reconsideredEntry ?? (review.reconsideration.decision === 'approved' ? { by: '', at: '' } : undefined);
+    reconsideredEntry ??
+    (review.reconsideration.decision === 'approved'
+      ? { by: '', at: '', remarks: review.reconsideration.notes, files: [] }
+      : undefined);
+  // "{reason} — {remarks}" from the Sales Reject dialog.
+  const rejectText = review.creditChecking.decisionReason || review.callReport.decisionReason || '';
+  const splitAt = rejectText.indexOf(' — ');
+  const failedReason =
+    splitAt < 0
+      ? { reason: rejectText, remarks: '' }
+      : { reason: rejectText.slice(0, splitAt), remarks: rejectText.slice(splitAt + 3) };
 
   const canProceed = !!callReport.interactionType && !!callReport.identityStatus && !!callReport.callDisposition;
 
@@ -263,10 +274,43 @@ export function CallReportView() {
               </Button>
             }
           >
-            Reason: {review.creditChecking.decisionReason || review.callReport.decisionReason || '—'}
-            {reconsidered.by && ` · Reconsidered by ${reconsidered.by}`}
-            {reconsidered.at &&
-              ` · ${new Date(reconsidered.at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}`}
+            {/* Why it failed and why it was reconsidered, right here on the page. */}
+            <Stack spacing={0.75} sx={{ mt: 0.5 }}>
+              <Box>
+                <b>Reason:</b> {failedReason.reason || '—'}
+              </Box>
+              {failedReason.remarks && (
+                <Box>
+                  <b>Remarks:</b> {failedReason.remarks}
+                </Box>
+              )}
+              <Box>
+                <b>Reconsideration remarks:</b> {reconsidered.remarks || '—'}
+              </Box>
+              {reconsidered.files.length > 0 && (
+                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap alignItems="center">
+                  <b>Supporting files:</b>
+                  {reconsidered.files.map((file) => (
+                    <Button
+                      key={file.fileName}
+                      size="small"
+                      onClick={() => openAdminFile(file)}
+                      startIcon={<Iconify icon="solar:paperclip-bold" width={14} />}
+                      sx={{ p: 0.25, minWidth: 0, fontSize: 12.5, textTransform: 'none', color: '#1C2A6E' }}
+                    >
+                      {file.fileName}
+                    </Button>
+                  ))}
+                </Stack>
+              )}
+              {(reconsidered.by || reconsidered.at) && (
+                <Box sx={{ color: '#8891A6' }}>
+                  Reconsidered{reconsidered.by && ` by ${reconsidered.by}`}
+                  {reconsidered.at &&
+                    ` · ${new Date(reconsidered.at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}`}
+                </Box>
+              )}
+            </Stack>
           </AdminNotice>
         )}
 

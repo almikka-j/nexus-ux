@@ -46,7 +46,7 @@ test('the remarks and proof files show in the Decision History on the details ca
   assert.match(read('src/sections/admin/call-report-approval-bundle-view.tsx'), /<AdminDecisionHistory items=\{review\.decisionHistory\} \/>/);
   const history = read('src/components/admin-ui/admin-decision-history.tsx');
   assert.match(history, /Proof files/);
-  assert.match(history, /onClick=\{\(\) => openFile\(file\)\}/);
+  assert.match(history, /onClick=\{\(\) => openAdminFile\(file\)\}/);
 });
 
 test('samples include a Failed Initial Credit Checking and a reconsidered application with proof files', () => {
@@ -94,4 +94,11 @@ test('the Call Report shows a grey Reconsidered note linking to the Initial Cred
   assert.match(page, /paths\.admin\.creditCheckingResult\(/);
   assert.match(page, /entry\.kind === 'reconsideration'/);
   assert.match(read('src/components/admin-ui/admin-cards.tsx'), /tone: 'neutral' \| 'info' \| 'warning' \| 'success' \| 'error'/);
+});
+
+test('the Call Report note itself shows the reason, remarks, reconsideration remarks and supporting files', () => {
+  const page = read('src/sections/admin/call-report-view.tsx');
+  assert.match(page, /<b>Reason:<\/b> \{failedReason\.reason \|\| '—'\}/);
+  assert.match(page, /<b>Reconsideration remarks:<\/b> \{reconsidered\.remarks \|\| '—'\}/);
+  assert.match(page, /onClick=\{\(\) => openAdminFile\(file\)\}/);
 });
