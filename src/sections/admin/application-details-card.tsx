@@ -7,6 +7,7 @@ import Button from '@mui/material/Button';
 import Menu from '@mui/material/Menu';
 import Stack from '@mui/material/Stack';
 import Divider from '@mui/material/Divider';
+import LinearProgress from '@mui/material/LinearProgress';
 import IconButton from '@mui/material/IconButton';
 import MenuItem from '@mui/material/MenuItem';
 import Typography from '@mui/material/Typography';
@@ -15,12 +16,14 @@ import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
 import { useAdmin } from 'src/auth/admin-context';
+import type { ReviewStep } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 import type { PersonalInfo, FinancialInfo } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
 import { FileThumbnail } from 'src/components/file-thumbnail';
 import {
+  AdminNotice,
   StatusBadge,
   FieldTable,
   FieldTableRow,
@@ -31,6 +34,7 @@ import {
 import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import { OfficerNotesDialog } from './officer-notes-history';
+import { useApplicationProfileStatus } from './application-profile/use-application-profile-status';
 
 // ----------------------------------------------------------------------
 
@@ -418,18 +422,33 @@ export function ApplicationFullDetails() {
   );
 }
 
+const PIPELINE_ORDER: ReviewStep[] = [
+  'creditChecking',
+  'callReport',
+  'requirementChecklist',
+  'creditInvestigation',
+  'appraisal',
+  'financialEvaluation',
+  'creditScoring',
+  'creditApproval',
+];
+
 export function ApplicationDetailsCard({
   collapsible = false,
   showCreditCheckingResultAction = false,
   showCallReportAction = false,
   officerNotesProcess,
+  profileStage,
 }: {
   collapsible?: boolean;
   showCreditCheckingResultAction?: boolean;
   showCallReportAction?: boolean;
   officerNotesProcess?: string;
+  /** The step this card sits on — shows the Application Profile fields due by now. */
+  profileStage?: ReviewStep;
 }) {
   const { signUpData, application } = useRegistration();
+  const profileStatus = useApplicationProfileStatus();
   const { review } = useAdmin();
   // "View full application", "Initial credit checking result", and "View
   // call report" each open their own dedicated page in a new tab (so the
@@ -442,6 +461,12 @@ export function ApplicationDetailsCard({
   if (!signUpData) return null;
 
   const creditCheckingNotes = review.creditChecking.notes;
+  // Fields due at this step or an earlier one.
+  const dueNow = profileStage
+    ? profileStatus.missing.filter(
+        (item) => PIPELINE_ORDER.indexOf(item.stage) <= PIPELINE_ORDER.indexOf(profileStage)
+      )
+    : [];
 
   const { loanType, financialInfo, personalInfo } = application;
 
@@ -544,6 +569,41 @@ export function ApplicationDetailsCard({
             <FactChip label="Purpose" value={financialInfo?.loanPurpose} />
             <FactChip label="Gross monthly income" value={financialInfo ? `₱${Number(financialInfo.monthlyIncome).toLocaleString()}` : '—'} />
             <FactChip label="Date filed" value={applicationDate} />
+          </Stack>
+
+          {/* Application Profile progress — visible on every step. */}
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems={{ sm: 'center' }} sx={{ mt: 2 }}>
+            <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#14172A', whiteSpace: 'nowrap' }}>
+              Application Profile
+            </Typography>
+            {profileStatus.missing.length === 0 ? (
+              <StatusBadge tone="success" label="Complete" />
+            ) : (
+              <>
+                <LinearProgress
+                  variant="determinate"
+                  value={profileStatus.percent}
+                  sx={{ flex: 1, maxWidth: 260, height: 6, borderRadius: 999, bgcolor: '#EEF0F5', '& .MuiLinearProgress-bar': { bgcolor: '#1C2A6E' } }}
+                />
+                <Typography sx={{ fontSize: 12.5, color: '#5A6273', whiteSpace: 'nowrap' }}>
+                  <b>{profileStatus.percent}%</b> · {profileStatus.missing.length} missing
+                </Typography>
+              </>
+            )}
+            <Button
+              size="small"
+              onClick={() =>
+                window.open(
+                  paths.admin.applicationProfile(encodeURIComponent(signUpData.email), profileStatus.missing[0]?.tab),
+                  '_blank',
+                  'noopener,noreferrer'
+                )
+              }
+              sx={{ ...outlinedNavyButtonSx, whiteSpace: 'nowrap', alignSelf: { xs: 'flex-start', sm: 'center' } }}
+              variant="outlined"
+            >
+              {profileStatus.missing.length ? 'Complete Profile' : 'View Profile'}
+            </Button>
           </Stack>
 
           <Divider sx={{ my: 2.5, borderColor: '#EEF0F5' }} />
@@ -652,6 +712,32 @@ export function ApplicationDetailsCard({
             </MenuItem>
           </Menu>
         </Box>
+
+        {/* The profile fields due by this step, while any are missing. */}
+        {dueNow.length > 0 && (
+          <AdminNotice
+            tone="info"
+            title="For this stage, add to the Application Profile"
+            action={
+              <Button
+                size="small"
+                variant="outlined"
+                onClick={() =>
+                  window.open(
+                    paths.admin.applicationProfile(encodeURIComponent(signUpData.email), dueNow[0].tab),
+                    '_blank',
+                    'noopener,noreferrer'
+                  )
+                }
+                sx={{ ...outlinedNavyButtonSx, whiteSpace: 'nowrap' }}
+              >
+                Complete Profile
+              </Button>
+            }
+          >
+            {dueNow.map((item) => item.label).join(', ')}
+          </AdminNotice>
+        )}
 
         <OfficerNotesDialog
           open={notesOpen}

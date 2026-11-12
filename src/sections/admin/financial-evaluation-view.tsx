@@ -156,7 +156,7 @@ export function FinancialEvaluationView() {
       />
 
       <Stack spacing={ADMIN_CARD_STACK_SPACING}>
-        <ApplicationDetailsCard collapsible officerNotesProcess="Financial Evaluation" />
+        <ApplicationDetailsCard collapsible officerNotesProcess="Financial Evaluation" profileStage="financialEvaluation" />
 
         <Box sx={adminCardSx}>
           <CollapsibleSection

@@ -32,6 +32,7 @@ import { RiskOverlayCard } from './risk-overlay-card';
 import { FinalClassificationCard } from './final-classification-card';
 import { CreditScoringPreviewDialog } from './credit-scoring-preview-dialog';
 import { CreditScoringSectionNav } from './credit-scoring-section-nav';
+import { useApplicationProfileStatus } from '../application-profile/use-application-profile-status';
 
 export function CreditScoringView() {
   const { signUpData, application } = useRegistration();
@@ -56,6 +57,7 @@ export function CreditScoringView() {
   const draft = review.creditScoring;
   const computed = useMemo(() => calculateCreditScoring(draft), [draft]);
   const readOnly = isCreditScoringLocked(draft);
+  const profileStatus = useApplicationProfileStatus();
 
   const buildSourceDraft = () => buildCreditScoringPrefill({
     borrowerName: signUpData ? `${signUpData.firstName} ${signUpData.lastName}` : '',
@@ -129,6 +131,13 @@ export function CreditScoringView() {
     reloadCreditScoringFromSource(buildSourceDraft());
   };
   const handleSubmit = () => {
+    // The Application Profile must be complete before scoring is set for approval.
+    if (profileStatus.missing.length) {
+      setValidationMessage(
+        `Complete the Application Profile first: ${profileStatus.missing.map((item) => item.label).join(', ')}.`
+      );
+      return;
+    }
     if (!draft.profile.product) { setValidationMessage('Select a Product before submission.'); scrollTo('credit-profile'); return; }
     if (draft.redFlags.some((flag) => flag.result === 'pending')) { setValidationMessage('Resolve all pending mandatory screening items.'); scrollTo('credit-hard-stop'); return; }
     if (!computed.finalAssessment.attested) { setValidationMessage('Complete the credit officer attestation.'); scrollTo('credit-final-classification'); return; }
@@ -148,7 +157,7 @@ export function CreditScoringView() {
         {draft.approvalStatus === 'pending-approval' && <Alert severity="info" icon={<Iconify icon="solar:lock-keyhole-bold-duotone" />}>Submitted for approval{draft.submittedAt ? ` on ${new Date(draft.submittedAt).toLocaleString()}` : ''}. The submitted scorecard is locked.</Alert>}
         {draft.approvalStatus === 'approved' && <Alert severity="success" icon={<Iconify icon="solar:check-circle-bold" />}>Approved{draft.decidedBy ? ` by ${draft.decidedBy}` : ''}{draft.decidedAt ? ` on ${new Date(draft.decidedAt).toLocaleString()}` : ''}. The scorecard is locked.</Alert>}
         {draft.approvalStatus === 'declined' && <Alert severity="error" icon={<Iconify icon="solar:danger-triangle-bold" />}>Declined: {draft.declineReason || 'no reason given'}. Revise the scorecard and set it for approval again.</Alert>}
-        <ApplicationDetailsCard collapsible showCreditCheckingResultAction showCallReportAction />
+        <ApplicationDetailsCard collapsible showCreditCheckingResultAction showCallReportAction profileStage="creditScoring" />
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5} alignItems="flex-start">
           <Box sx={{ width: { xs: 1, md: 220 }, flexShrink: 0, position: { md: 'sticky' }, top: { md: 92 }, order: { xs: -1, md: 0 } }}>
             <CreditScoringSectionNav />
@@ -172,8 +181,16 @@ export function CreditScoringView() {
                 <AdminDecisionCard
                   title="Draft actions"
                   subtitle="Edits are tracked locally. Save All persists the current draft; Set for Approval locks the scorecard for review."
-                  notice={validationMessage ? <AdminNotice tone="warning">{validationMessage}</AdminNotice> : undefined}
-                  primary={{ label: 'Set for Approval', onClick: handleSubmit }}
+                  notice={
+                    profileStatus.missing.length > 0 ? (
+                      <AdminNotice tone="warning" title="Complete the Application Profile before scoring">
+                        Missing: {profileStatus.missing.map((item) => item.label).join(', ')}.
+                      </AdminNotice>
+                    ) : validationMessage ? (
+                      <AdminNotice tone="warning">{validationMessage}</AdminNotice>
+                    ) : undefined
+                  }
+                  primary={{ label: 'Set for Approval', onClick: handleSubmit, disabled: profileStatus.missing.length > 0 }}
                   more={[
                     { label: 'Reload from Source', onClick: handleReload },
                     { label: 'Save All', onClick: () => setSavedOpen(true) },

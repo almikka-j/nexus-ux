@@ -8,7 +8,7 @@ import ButtonBase from '@mui/material/ButtonBase';
 import Typography from '@mui/material/Typography';
 
 const SECTION_ITEMS = [
-  { id: 'credit-profile', label: 'Application Profile' },
+  { id: 'credit-profile', label: 'Scoring Inputs' },
   { id: 'credit-hard-stop', label: 'Hard-Stop Screening' },
   { id: 'credit-objective-score', label: 'Objective Score' },
   { id: 'credit-risk-overlay', label: 'Risk / Policy Overlay' },

@@ -72,7 +72,8 @@ test('draft action card follows the shared workflow action hierarchy', () => {
   const view = read(`${base}credit-scoring-view.tsx`);
   const card = view.slice(view.indexOf('<AdminDecisionCard'), view.indexOf('/>', view.indexOf('more={[')));
   // Set for Approval is the green primary; Reload then Save All follow as outlined actions.
-  assert.match(card, /primary=\{\{ label: 'Set for Approval', onClick: handleSubmit \}\}/);
+  // Disabled until the Application Profile is complete.
+  assert.match(card, /primary=\{\{ label: 'Set for Approval', onClick: handleSubmit, disabled: profileStatus\.missing\.length > 0 \}\}/);
   assert.ok(card.indexOf('handleReload') < card.indexOf('setSavedOpen(true)'));
 });
 
@@ -84,7 +85,7 @@ test('scorecard uses a CI-style side section navigator and unnumbered card heade
   assert.match(view, /width: \{ xs: 1, md: 220 \}/);
   assert.match(nav, /IntersectionObserver/);
   assert.match(nav, /scrollIntoView\(\{ behavior: 'smooth', block: 'start' \}\)/);
-  assert.match(nav, /Application Profile/);
+  assert.match(nav, /Scoring Inputs/);
   assert.match(nav, /Final Classification/);
 
   for (const file of [

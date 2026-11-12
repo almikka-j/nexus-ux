@@ -277,6 +277,7 @@ export function CallReportView() {
           collapsible
           showCreditCheckingResultAction
           officerNotesProcess="Call Report"
+          profileStage="callReport"
         />
 
         {/* Short alert — the reason, remarks and files are in the report. */}

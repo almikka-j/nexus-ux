@@ -180,6 +180,7 @@ function SuccessState({
           showCreditCheckingResultAction
           showCallReportAction
           officerNotesProcess="Requirement Checklist"
+          profileStage="requirementChecklist"
         />
       </Box>
 
@@ -862,6 +863,7 @@ export function RequirementChecklistView() {
           showCreditCheckingResultAction
           showCallReportAction
           officerNotesProcess="Requirement Checklist"
+          profileStage="requirementChecklist"
         />
 
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5} alignItems="flex-start">

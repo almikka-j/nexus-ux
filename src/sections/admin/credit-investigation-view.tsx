@@ -499,6 +499,7 @@ export function CreditInvestigationView() {
           showCreditCheckingResultAction
           showCallReportAction
           officerNotesProcess="Credit Investigation"
+          profileStage="creditInvestigation"
         />
 
         <Box sx={adminCardSx}>

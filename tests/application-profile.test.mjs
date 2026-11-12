@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import ts from 'typescript';
+
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+
+function load() {
+  const exports = {};
+  runInNewContext(
+    ts.transpileModule(read('src/sections/admin/application-profile/application-profile.ts'), {
+      compilerOptions: { module: ts.ModuleKind.CommonJS },
+    }).outputText,
+    { exports }
+  );
+  return exports;
+}
+
+test('a personal, no-collateral application needs the info fields and a trade reference', () => {
+  const { createApplicationProfile, profileCompleteness } = load();
+  const status = profileCompleteness(createApplicationProfile(), { isBusinessLoan: false, hasCollateral: false });
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(status.missing.map((item) => item.key))),
+    ['branch', 'industryType', 'tradeReferences', 'aveSalesIncome', 'otherSourceOfFunds']
+  );
+  assert.equal(status.percent, 0);
+});
+
+test('business loans also need business + representative; collateral when offered', () => {
+  const { createApplicationProfile, profileCompleteness } = load();
+  const keys = profileCompleteness(createApplicationProfile(), { isBusinessLoan: true, hasCollateral: true }).missing.map((item) => item.key);
+  for (const key of ['businessName', 'businessAddress', 'yearsInOperation', 'representativeName', 'collaterals']) assert.ok(keys.includes(key), key);
+});
+
+test('filled fields count as done', () => {
+  const { createApplicationProfile, profileCompleteness } = load();
+  const profile = {
+    ...createApplicationProfile(),
+    branch: 'Head Office',
+    industryType: 'Manufacturing',
+    aveSalesIncome: '50000',
+    otherSourceOfFunds: 'Rental',
+    tradeReferences: [{ id: '1', name: 'ABC Trading', relationship: 'Supplier', contactNumber: '' }],
+  };
+  const status = profileCompleteness(profile, { isBusinessLoan: false, hasCollateral: false });
+  assert.equal(status.missing.length, 0);
+  assert.equal(status.percent, 100);
+});
+
+test('every step shows the profile progress; Credit Scoring blocks Set for Approval until complete', () => {
+  const card = read('src/sections/admin/application-details-card.tsx');
+  assert.match(card, /Application Profile\s*<\/Typography>/);
+  assert.match(card, /title="For this stage, add to the Application Profile"/);
+  for (const [file, stage] of [
+    ['src/sections/admin/call-report-view.tsx', 'callReport'],
+    ['src/sections/admin/financial-evaluation-view.tsx', 'financialEvaluation'],
+    ['src/sections/admin/credit-scoring/credit-scoring-view.tsx', 'creditScoring'],
+  ]) {
+    assert.match(read(file), new RegExp(`profileStage="${stage}"`));
+  }
+  const scoring = read('src/sections/admin/credit-scoring/credit-scoring-view.tsx');
+  assert.match(scoring, /title="Complete the Application Profile before scoring"/);
+});

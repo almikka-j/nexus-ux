@@ -114,7 +114,7 @@ export function CreditApprovalView() {
           </AdminNotice>
         )}
 
-        <ApplicationDetailsCard collapsible officerNotesProcess="Credit Approval" />
+        <ApplicationDetailsCard collapsible officerNotesProcess="Credit Approval" profileStage="creditApproval" />
 
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5} alignItems="flex-start">
           <Box

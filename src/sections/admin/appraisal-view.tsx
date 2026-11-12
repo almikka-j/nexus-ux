@@ -109,7 +109,7 @@ export function AppraisalView() {
       <ApplicationReviewHeader step="Step 5 · Appraisal" reviewStep="appraisal" hideApplicationCard />
 
       <Stack spacing={ADMIN_CARD_STACK_SPACING}>
-        <ApplicationDetailsCard collapsible officerNotesProcess="Appraisal" />
+        <ApplicationDetailsCard collapsible officerNotesProcess="Appraisal" profileStage="appraisal" />
 
         {appraisalNotApplicable ? (
           <Box sx={adminCardSx}>

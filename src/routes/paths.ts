@@ -130,6 +130,8 @@ export const paths = {
     emailTemplates: '/admin/email-templates',
     creditChecking: (id: string) => `/admin/applications/${id}/credit-checking`,
     creditCheckingResult: (id: string) => `/admin/applications/${id}/credit-checking/result`,
+    applicationProfile: (id: string, tab?: string) =>
+      `/admin/applications/${id}/application-profile${tab ? `?tab=${tab}` : ''}`,
     reconsideration: (id: string) => `/admin/applications/${id}/reconsideration`,
     callReport: (id: string) => `/admin/applications/${id}/call-report`,
     callReportResult: (id: string) => `/admin/applications/${id}/call-report/result`,

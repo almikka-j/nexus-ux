@@ -49,7 +49,7 @@ export function ApplicationProfileCard({ profile, original, hints = {}, disabled
   return (
     <Box id="credit-profile" sx={{ ...adminCardSx, scrollMarginTop: 96 }}>
       <CreditScoringCardHeading
-        title="Application Profile"
+        title="Scoring Inputs"
         subtitle={
           <>
             Editable scoring inputs; source changes are clearly marked.

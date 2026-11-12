@@ -9,6 +9,13 @@ import {
   type FinancialStatementDetails,
 } from 'src/auth/financial-statement-details';
 import { syncStepCompletion } from 'src/auth/step-completion';
+import {
+  createBorrowerProfile,
+  createApplicationProfile,
+  hydrateApplicationProfile,
+  type BorrowerProfile,
+  type ApplicationProfile,
+} from 'src/sections/admin/application-profile/application-profile';
 import type { RequirementDocStatus } from 'src/sections/admin/requirement-checklist-docs';
 import { REQUIREMENT_DOC_META, APPRAISAL_DOC_META } from 'src/sections/admin/requirement-checklist-docs';
 import { buildSampleCreditScoring } from 'src/sections/admin/credit-scoring/sample-credit-scoring';
@@ -2032,6 +2039,9 @@ export type ApplicationReview = {
   /** When each step was completed — see src/auth/step-completion.ts. */
   stepCompletedAt: StepTimestamps;
   decisionHistory: DecisionHistoryEntry[];
+  /** The per-application file — src/sections/admin/application-profile. */
+  applicationProfile: ApplicationProfile;
+  borrowerProfile: BorrowerProfile;
 };
 
 type AdminState = {
@@ -2073,6 +2083,8 @@ type AdminContextValue = AdminState & {
   };
   setReconsideration: (data: Partial<Reconsideration>) => void;
   addDecisionHistory: (entry: Omit<DecisionHistoryEntry, 'id' | 'at'>) => void;
+  setApplicationProfile: (update: (profile: ApplicationProfile) => ApplicationProfile) => void;
+  setBorrowerProfile: (data: Partial<BorrowerProfile>) => void;
   /** Replaces the whole history (e.g. sample data in / out). */
   setDecisionHistory: (update: (entries: DecisionHistoryEntry[]) => DecisionHistoryEntry[]) => void;
   setNegativeCreditReport: (
@@ -3610,6 +3622,8 @@ export function createInitialReview(): ApplicationReview {
     stepTimestamps: {},
     stepCompletedAt: {},
     decisionHistory: [],
+    applicationProfile: createApplicationProfile(),
+    borrowerProfile: createBorrowerProfile(),
   };
 }
 
@@ -3656,6 +3670,8 @@ function readStoredState(): AdminState {
         },
         decisionHistory: Array.isArray(storedReview.decisionHistory) ? storedReview.decisionHistory : [],
         stepCompletedAt: storedReview.stepCompletedAt ?? {},
+        applicationProfile: hydrateApplicationProfile(storedReview.applicationProfile),
+        borrowerProfile: { ...createBorrowerProfile(), ...storedReview.borrowerProfile },
         loandexFiles: Array.isArray(storedReview.loandexFiles) ? storedReview.loandexFiles : [],
         cicFiles: Array.isArray(storedReview.cicFiles) ? storedReview.cicFiles : [],
         cmapFiles: Array.isArray(storedReview.cmapFiles) ? storedReview.cmapFiles : [],
@@ -4021,6 +4037,16 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           review: updateBureauFiles(prev.review, kind, (existing) =>
             existing.filter((entry) => entry.id !== id)
           ),
+        })),
+      setApplicationProfile: (update) =>
+        setState((prev) => ({
+          ...prev,
+          review: { ...prev.review, applicationProfile: update(prev.review.applicationProfile) },
+        })),
+      setBorrowerProfile: (data) =>
+        setState((prev) => ({
+          ...prev,
+          review: { ...prev.review, borrowerProfile: { ...prev.review.borrowerProfile, ...data } },
         })),
       setDecisionHistory: (update) =>
         setState((prev) => ({
