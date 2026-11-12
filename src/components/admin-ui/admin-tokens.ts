@@ -44,6 +44,8 @@ export const adminCardSx = {
 // Call Report's fieldSx, shared so other forms stop redefining it.
 export const adminFieldSx = {
   '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13, bgcolor: 'common.white' },
+  // A select's text sat ~1.5px higher than a text input's; fill its line box.
+  '& .MuiSelect-select': { lineHeight: '1.4375em' },
 } as const;
 
 export const adminTypographySx = {

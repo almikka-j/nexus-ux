@@ -74,8 +74,9 @@ export function AdminInlineEdit({
   children: ReactNode;
 }) {
   return (
-    // Extra top padding: the fields' outlined labels sit above their border.
-    <Box sx={{ p: 2, pt: 3, borderRadius: '12px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
+    // Even 20px padding; the top gets 8px more because the fields' outlined
+    // labels sit above their border.
+    <Box sx={{ p: 2.5, pt: 3.5, borderRadius: '12px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
       {children}
       {/* Actions spaced like the Credit Investigation's "Add document" form. */}
       <Stack direction="row" spacing={1} justifyContent="flex-end" sx={{ mt: 1.5 }}>

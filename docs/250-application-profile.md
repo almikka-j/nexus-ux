@@ -183,7 +183,7 @@ Address, Presented IDs and the spouse groups (`groupHeading(group, title)`);
 single-group sections (Application Info, Work Info, Business,
 Representative, the business Borrower Profile) keep the Edit in the section
 header. Edit turns **only that group** into a form **in place** — no modal —
-inside `AdminInlineEdit` (G38): outlined-label fields in two columns, then
+inside `AdminInlineEdit` (G38): outlined-label fields in **three columns** on desktop (two on tablets, one on phones; 16px column / 24px row gaps; full-width fields such as addresses go last so the rows above stay whole; a list entry puts all its fields in one row), then
 Cancel / "Save Contact Details". One group is open at a time (`editing`);
 its Edit button hides while open. Fields register themselves per group
 while the tables render (`fieldsFor(group)`), so the table and its form

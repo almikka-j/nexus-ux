@@ -221,6 +221,15 @@ type FieldDef = {
   required?: boolean;
 };
 type Pair = [ReactNode, ReactNode];
+// Edit forms: 3 columns on desktop (a list entry: all its fields in one row),
+// 2 on tablets, 1 on phones; even 16px gaps — the outlined labels need the
+// extra row gap.
+const editGridSx = (columns: number) => ({
+  display: 'grid',
+  gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: `repeat(${Math.min(columns, 4)}, minmax(0, 1fr))` },
+  columnGap: 2,
+  rowGap: 3,
+});
 type InputSpec = Partial<Pick<FieldDef, 'kind' | 'options' | 'placeholder' | 'suffix' | 'wide'>>;
 
 export function ApplicationProfileView() {
@@ -619,8 +628,9 @@ export function ApplicationProfileView() {
           setEditing(null);
         }}
       >
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, columnGap: 2, rowGap: 2.5 }}>
-          {(registry[group] ?? []).map((def) => (
+        <Box sx={editGridSx(3)}>
+          {/* Full-width fields (addresses) go last so the columns above stay whole. */}
+          {[...(registry[group] ?? [])].sort((a, b) => Number(!!a.wide) - Number(!!b.wide)).map((def) => (
             <Box key={def.id} sx={def.wide ? { gridColumn: '1 / -1' } : undefined}>
               {fieldInput(def, label(def.label, def.required ? String(def.id) : undefined), draft[def.id] ?? '', (next) =>
                 setDraft((current) => ({ ...current, [def.id]: next }))
@@ -650,7 +660,7 @@ export function ApplicationProfileView() {
               label={`${LISTS[key].entry} ${index + 1}`}
               onRemove={() => setListDraft((current) => current.filter((item) => item.id !== entry.id))}
             >
-              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, columnGap: 2, rowGap: 2.5, pt: 1 }}>
+              <Box sx={{ ...editGridSx(LISTS[key].fields.length), pt: 1.5 }}>
                 {LISTS[key].fields.map((field) => (
                   <Box key={field.key}>
                     {fieldInput({ kind: field.money ? 'money' : 'text' }, field.label, entry[field.key] ?? '', (next) =>

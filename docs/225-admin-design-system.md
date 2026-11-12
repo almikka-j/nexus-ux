@@ -450,7 +450,7 @@ MUI default breakpoints, **not overridden**: `xs 0` / `sm 600` / `md 900`
 - **Screens:** `RequirementDocRow` "Add/Edit remarks",
   `AdditionalFinancialFilesCard` "Add/Edit remarks".
 - **Status:** extracted on 2026-11-13 as **`AdminEditDialog({ open, title, saveLabel, onClose, onSave, children, maxWidth? })`** *(G37, `admin-edit-dialog.tsx`)* — `md` for a section with many fields; first used by the Application Profile's section Edit buttons.
-- **In-place variant:** **`AdminInlineEdit({ saveLabel, onCancel, onSave, children })`** *(G38, same file)* — the same fields and actions without the modal: the standard gray box (`#FAFBFD`, `#EEF0F5` hairline, 12px radius — same as `AdminEntryCard` and the AI Review box) under the group heading, small grey **Cancel** + small navy **Save {group}** (10px radius), 12px under the fields — the Credit Investigation "Add document" form's actions. Use when only one small group is edited and the reader should keep the surrounding report in view (Application Profile groups — Contact Details, Residential Address …). Its fields carry their name on the border (outlined label), like the Call Report's Interaction Record. **Open item:** the admin has two label styles — outlined label (Call Report, Application Profile) and label-above `AdminLabeledField` (G28 — Credit Scoring, Proposed Loan Package, Credit Approval); pick one as the standard.
+- **In-place variant:** **`AdminInlineEdit({ saveLabel, onCancel, onSave, children })`** *(G38, same file)* — the same fields and actions without the modal: the standard gray box (`#FAFBFD`, `#EEF0F5` hairline, 12px radius — same as `AdminEntryCard` and the AI Review box) under the group heading, 20px padding (28px on top for the outlined labels), small grey **Cancel** + small navy **Save {group}** (10px radius), 12px under the fields — the Credit Investigation "Add document" form's actions. Use when only one small group is edited and the reader should keep the surrounding report in view (Application Profile groups — Contact Details, Residential Address …). Its fields carry their name on the border (outlined label), like the Call Report's Interaction Record. **Open item:** the admin has two label styles — outlined label (Call Report, Application Profile) and label-above `AdminLabeledField` (G28 — Credit Scoring, Proposed Loan Package, Credit Approval); pick one as the standard.
 
 ### Form fields (pattern, not a component)
 
@@ -714,7 +714,7 @@ these instead of re-typing the pattern.
   Optional `helper` (11.5px grey note under the field, e.g. where the value
   came from) and `badge` (right of the label, e.g. "Changed" / "Override")
   — added 2026-11-09 for Credit Scoring. Style the field itself with the
-  shared **`adminFieldSx`** token (10px radius, 13px text, white).
+  shared **`adminFieldSx`** token (10px radius, 13px text, white; a select's text is centered like a text input's — `lineHeight: 1.4375em` on `.MuiSelect-select`, 2026-11-13).
 - **`AdminFormTable({ columns, template, rows, numbered? })`** *(G31,
   2026-11-09)*: an editable form table — uppercase grey column titles,
   then hairline-ruled rows of fields (`rows: { key, cells }[]`, `template`
