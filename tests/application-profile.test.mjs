@@ -246,3 +246,20 @@ test('editing is per group, in place: an Edit per group, one group open at a tim
   const inline = read('src/components/admin-ui/admin-edit-dialog.tsx');
   assert.match(inline, /export function AdminInlineEdit/);
 });
+
+test('edit fields take the same format as elsewhere: ₱ NumericFormat, +63 mobile, TIN, dates, shared pick lists', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.match(view, /<NumericFormat[\s\S]*thousandSeparator=","[\s\S]*TONE_COLORS\.info\.solid/);
+  assert.match(view, /startAdornment: <InputAdornment position="start">\+63<\/InputAdornment>/);
+  assert.match(view, /placeholder="000-000-000-000"/);
+  assert.match(view, /'civil-status'[^\n]*\{ kind: 'select', options: CIVIL_STATUSES \}/);
+  assert.match(view, /'birthday'[^\n]*\{ kind: 'date' \}/);
+  assert.match(view, /'yearsEmployed'[^\n]*\{ kind: 'integer', suffix: 'years' \}/);
+  // List rows use the same inputs.
+  assert.match(view, /fieldInput\(\{ kind: field\.money \? 'money' : 'text' \}/);
+  // One source for the pick lists — borrower onboarding and the profile.
+  const options = read('src/utils/borrower-options.ts');
+  for (const name of ['ID_TYPES', 'CIVIL_STATUSES', 'GENDERS', 'REFERRAL_SOURCES', 'EMPLOYMENT_STATUSES']) assert.match(options, new RegExp(`export const ${name} =`));
+  assert.match(read('src/sections/auth/onboarding/step-personal-info.tsx'), /from 'src\/utils\/borrower-options'/);
+  assert.match(read('src/sections/auth/onboarding/step-financial-info.tsx'), /from 'src\/utils\/borrower-options'/);
+});

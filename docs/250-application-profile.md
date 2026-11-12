@@ -197,6 +197,17 @@ entry → 2 entries"). Loan details from the application / Call Report,
 Email and Gross Monthly Income are not editable here. (Replaces the
 per-section `AdminEditDialog` and, before it, inline cell editing.)
 
+**Field formats** — each field takes the same format it has elsewhere
+(borrower forms and docs/225 "Form fields"): amounts as `NumericFormat`
+with separators and the bold info-blue ₱ (lists too), Mobile Number with
+the `+63` prefix (stored `+63 9…`), TIN as `000-000-000-000`, native date
+fields (Birthday, ID expiry, SEC dates), integers with a unit (Years
+Employed / in Operation → "years", also shown in the table), addresses
+across both columns, and pick lists — Civil Status, Gender, Discovery,
+ID Type, Employment Status — from `src/utils/borrower-options.ts`, the
+same lists the borrower's onboarding uses. A stored value no longer in a
+list stays selectable.
+
 ## Values from earlier steps, corrections and the audit trail
 
 - A value that came from the application or the Call Report shows as the

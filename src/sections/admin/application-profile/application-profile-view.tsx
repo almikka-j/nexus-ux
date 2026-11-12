@@ -16,6 +16,7 @@ import Typography from '@mui/material/Typography';
 import InputAdornment from '@mui/material/InputAdornment';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
+import { NumericFormat } from 'react-number-format';
 import LinearProgress from '@mui/material/LinearProgress';
 
 import { useAdmin } from 'src/auth/admin-context';
@@ -24,6 +25,7 @@ import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
 import { getLoanNumber } from 'src/utils/get-loan-number';
+import { GENDERS, ID_TYPES, CIVIL_STATUSES, REFERRAL_SOURCES, EMPLOYMENT_STATUSES } from 'src/utils/borrower-options';
 import {
   FieldTable,
   StatusBadge,
@@ -207,13 +209,20 @@ type FieldTarget = { app: keyof ApplicationProfile } | { borrower: BorrowerTextK
 type FieldDef = {
   id: string;
   label: string;
-  kind: 'text' | 'select' | 'money' | 'date';
+  /** Input format — matches the same field elsewhere (borrower forms, design system). */
+  kind: 'text' | 'select' | 'money' | 'date' | 'mobile' | 'tin' | 'integer' | 'email';
   options?: readonly string[];
+  placeholder?: string;
+  /** End adornment for an integer, e.g. "years". */
+  suffix?: string;
+  /** Spans both columns (addresses). */
+  wide?: boolean;
   value: string;
   target: FieldTarget;
   required?: boolean;
 };
 type Pair = [ReactNode, ReactNode];
+type InputSpec = Partial<Pick<FieldDef, 'kind' | 'options' | 'placeholder' | 'suffix' | 'wide'>>;
 
 export function ApplicationProfileView() {
   const router = useRouter();
@@ -395,9 +404,9 @@ export function ApplicationProfileView() {
       if (!registry[section].some((item) => item.id === def.id)) registry[section].push(def);
     };
     return {
-      auto: (field: string, text: string, original: string, source: string, editable = true): Pair => {
+      auto: (field: string, text: string, original: string, source: string, editable = true, input: InputSpec = {}): Pair => {
         const value = corrected(field, original);
-        if (editable) register({ id: field, label: text, kind: 'text', value, target: { override: field, original } });
+        if (editable) register({ id: field, label: text, kind: 'text', ...input, value, target: { override: field, original } });
         return [
           text,
           <AdminCellAuto
@@ -410,12 +419,16 @@ export function ApplicationProfileView() {
           />,
         ];
       },
-      cell: (key: keyof ApplicationProfile, text: string, money = false): Pair => {
+      cell: (key: keyof ApplicationProfile, text: string, money = false, input: InputSpec = {}): Pair => {
         const value = profile[key] as string;
-        register({ id: key, label: text, kind: money ? 'money' : 'text', value, target: { app: key }, required: missingKeys.has(key) });
+        register({ id: key, label: text, kind: money ? 'money' : 'text', ...input, value, target: { app: key }, required: missingKeys.has(key) });
         return [
           label(text, key),
-          <AdminCellValue key="value" value={money && value ? `₱${Number(value).toLocaleString()}` : value} edit={lastEdit(key)} />,
+          <AdminCellValue
+            key="value"
+            value={money && value ? `₱${Number(value).toLocaleString()}` : input.suffix && value ? `${value} ${input.suffix}` : value}
+            edit={lastEdit(key)}
+          />,
         ];
       },
       selectCell: (key: keyof ApplicationProfile, text: string, options: readonly string[]): Pair => {
@@ -423,8 +436,9 @@ export function ApplicationProfileView() {
         register({ id: key, label: text, kind: 'select', options, value, target: { app: key }, required: missingKeys.has(key) });
         return [label(text, key), <AdminCellValue key="value" value={value} edit={lastEdit(key)} />];
       },
-      borrowerCell: (key: BorrowerTextKey, text: string, kind: 'text' | 'date' = 'text'): Pair => {
-        register({ id: `borrower.${key}`, label: text, kind, value: borrower[key], target: { borrower: key } });
+      borrowerCell: (key: BorrowerTextKey, text: string, input: InputSpec | 'date' = {}): Pair => {
+        const spec = input === 'date' ? { kind: 'date' as const } : input;
+        register({ id: `borrower.${key}`, label: text, kind: 'text', ...spec, value: borrower[key], target: { borrower: key } });
         return [text, <AdminCellValue key="value" value={borrower[key]} edit={lastEdit(`borrower.${key}`)} />];
       },
       borrowerSelect: (key: BorrowerTextKey, text: string, options: readonly string[]): Pair => {
@@ -492,30 +506,93 @@ export function ApplicationProfileView() {
     }
     setEditing(null);
   };
-  const fieldInput = (def: FieldDef) => (
-    <TextField
-      fullWidth
-      size="small"
-      select={def.kind === 'select'}
-      type={def.kind === 'date' ? 'date' : 'text'}
-      value={draft[def.id] ?? ''}
-      onChange={(event) => setDraft((current) => ({ ...current, [def.id]: event.target.value }))}
-      InputProps={def.kind === 'money' ? { startAdornment: <InputAdornment position="start">₱</InputAdornment> } : undefined}
-      SelectProps={def.kind === 'select' ? { displayEmpty: true } : undefined}
-      sx={adminFieldSx}
-    >
-      {def.kind === 'select' && [
-        <MenuItem key="" value="">
-          <em>Select…</em>
-        </MenuItem>,
-        ...(def.options ?? []).map((option) => (
-          <MenuItem key={option} value={option}>
-            {option}
+  // Each field takes the format the same field has elsewhere — the borrower
+  // forms and the design system (docs/225 "Form fields"): ₱ amounts with
+  // separators, +63 mobile, 000-000-000-000 TIN, native dates, pick lists.
+  const fieldInput = (def: InputSpec & { kind: FieldDef['kind'] }, value: string, set: (next: string) => void) => {
+    const common = { fullWidth: true, size: 'small' as const, placeholder: def.placeholder, sx: adminFieldSx };
+    if (def.kind === 'money' || def.kind === 'integer')
+      return (
+        <NumericFormat
+          {...common}
+          customInput={TextField}
+          placeholder={def.placeholder ?? (def.kind === 'money' ? '0.00' : '0')}
+          value={value}
+          onValueChange={({ value: next }) => set(next)}
+          thousandSeparator=","
+          decimalScale={def.kind === 'money' ? 2 : 0}
+          allowNegative={false}
+          valueIsNumericString
+          InputProps={
+            def.kind === 'money'
+              ? {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <Typography sx={{ fontSize: 14, fontWeight: 700, color: TONE_COLORS.info.solid }}>₱</Typography>
+                    </InputAdornment>
+                  ),
+                }
+              : def.suffix
+                ? { endAdornment: <InputAdornment position="end">{def.suffix}</InputAdornment> }
+                : undefined
+          }
+        />
+      );
+    if (def.kind === 'mobile')
+      return (
+        <TextField
+          {...common}
+          placeholder={def.placeholder ?? '9171234567'}
+          value={value.replace(/^\+63\s*/, '').replace(/\D/g, '')}
+          onChange={(event) => {
+            const digits = event.target.value.replace(/\D/g, '').slice(0, 10);
+            set(digits ? `+63 ${digits}` : '');
+          }}
+          InputProps={{ startAdornment: <InputAdornment position="start">+63</InputAdornment> }}
+        />
+      );
+    if (def.kind === 'tin')
+      return (
+        <TextField
+          {...common}
+          placeholder="000-000-000-000"
+          value={value}
+          onChange={(event) =>
+            set(
+              event.target.value
+                .replace(/\D/g, '')
+                .slice(0, 12)
+                .replace(/(\d{3})(?=\d)/g, '$1-')
+            )
+          }
+        />
+      );
+    if (def.kind === 'select') {
+      // Keep a value the list doesn't have (filed before the list changed).
+      const options = value && !(def.options ?? []).includes(value) ? [value, ...(def.options ?? [])] : (def.options ?? []);
+      return (
+        <TextField {...common} select value={value} onChange={(event) => set(event.target.value)} SelectProps={{ displayEmpty: true }}>
+          <MenuItem value="">
+            <em>Select…</em>
           </MenuItem>
-        )),
-      ]}
-    </TextField>
-  );
+          {options.map((option) => (
+            <MenuItem key={option} value={option}>
+              {option}
+            </MenuItem>
+          ))}
+        </TextField>
+      );
+    }
+    return (
+      <TextField
+        {...common}
+        type={def.kind === 'date' ? 'date' : def.kind === 'email' ? 'email' : 'text'}
+        InputLabelProps={def.kind === 'date' ? { shrink: true } : undefined}
+        value={value}
+        onChange={(event) => set(event.target.value)}
+      />
+    );
+  };
 
   // A group shows its read-only table, or — while it's being edited — its
   // fields in place with Cancel / Save. `read` is built first, which
@@ -532,9 +609,11 @@ export function ApplicationProfileView() {
       >
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 2 }}>
           {(registry[group] ?? []).map((def) => (
-            <AdminLabeledField key={def.id} label={label(def.label, def.required ? String(def.id) : undefined)}>
-              {fieldInput(def)}
-            </AdminLabeledField>
+            <Box key={def.id} sx={def.wide ? { gridColumn: '1 / -1' } : undefined}>
+              <AdminLabeledField label={label(def.label, def.required ? String(def.id) : undefined)}>
+                {fieldInput(def, draft[def.id] ?? '', (next) => setDraft((current) => ({ ...current, [def.id]: next })))}
+              </AdminLabeledField>
+            </Box>
           ))}
         </Box>
       </AdminInlineEdit>
@@ -562,18 +641,9 @@ export function ApplicationProfileView() {
               <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 2 }}>
                 {LISTS[key].fields.map((field) => (
                   <AdminLabeledField key={field.key} label={field.label}>
-                    <TextField
-                      fullWidth
-                      size="small"
-                      value={entry[field.key] ?? ''}
-                      onChange={(event) =>
-                        setListDraft((current) =>
-                          current.map((item) => (item.id === entry.id ? { ...item, [field.key]: event.target.value } : item))
-                        )
-                      }
-                      InputProps={field.money ? { startAdornment: <InputAdornment position="start">₱</InputAdornment> } : undefined}
-                      sx={adminFieldSx}
-                    />
+                    {fieldInput({ kind: field.money ? 'money' : 'text' }, entry[field.key] ?? '', (next) =>
+                      setListDraft((current) => current.map((item) => (item.id === entry.id ? { ...item, [field.key]: next } : item)))
+                    )}
                   </AdminLabeledField>
                 ))}
               </Box>
@@ -942,9 +1012,9 @@ export function ApplicationProfileView() {
               'borrower',
               'Borrower Profile',
               <FieldTable>
-                <FieldTableRow pairs={[fBorrowerBiz.borrowerCell('cisNo', 'CIS No.'), fBorrowerBiz.borrowerCell('companyWebsite', 'Company Website')]} />
+                <FieldTableRow pairs={[fBorrowerBiz.borrowerCell('cisNo', 'CIS No.'), fBorrowerBiz.borrowerCell('companyWebsite', 'Company Website', { placeholder: 'www.example.com' })]} />
                 <FieldTableRow pairs={[fBorrowerBiz.auto('business-type', 'Business Type', fin?.businessType ?? '', 'application'), fBorrowerBiz.borrowerCell('sssUmidNo', 'Business SSS / UMID No.')]} />
-                <FieldTableRow pairs={[fBorrowerBiz.auto('business-tin', 'Business TIN', personal?.tinNumber ?? '', 'application'), fBorrowerBiz.auto('discovery', 'Discovery', personal?.referralSource ?? '', 'application')]} />
+                <FieldTableRow pairs={[fBorrowerBiz.auto('business-tin', 'Business TIN', personal?.tinNumber ?? '', 'application', true, { kind: 'tin' }), fBorrowerBiz.auto('discovery', 'Discovery', personal?.referralSource ?? '', 'application', true, { kind: 'select', options: REFERRAL_SOURCES })]} />
                 <FieldTableRow pairs={[fBorrowerBiz.borrowerCell('secDtiRegNo', 'SEC / DTI Registration No.'), fBorrowerBiz.borrowerCell('secDateRegistered', 'SEC Date Registered', 'date')]} />
                 <FieldTableRow pairs={[fBorrowerBiz.borrowerCell('secDateExpiration', 'SEC Date Expiration', 'date')]} />
               </FieldTable>
@@ -960,10 +1030,10 @@ export function ApplicationProfileView() {
               'Personal Information',
               <FieldTable>
                 <FieldTableRow pairs={[['Name', <AdminCellAuto key="value" ariaLabel="Name" value={fullName} source="application" sourceUrl={paths.admin.fullApplication(id)} />], fPersonal.borrowerCell('cisNo', 'CIS No.')]} />
-                <FieldTableRow pairs={[fPersonal.auto('birthday', 'Birthday', personal?.birthday ?? '', 'application'), fPersonal.borrowerCell('birthplace', 'Birthplace')]} />
-                <FieldTableRow pairs={[fPersonal.auto('civil-status', 'Civil Status', personal?.civilStatus ?? '', 'application'), fPersonal.borrowerCell('citizenship', 'Citizenship')]} />
-                <FieldTableRow pairs={[fPersonal.auto('gender', 'Gender', personal?.gender ?? '', 'application'), fPersonal.borrowerCell('mothersMaidenName', "Mother's Maiden Name")]} />
-                <FieldTableRow pairs={[fPersonal.auto('tin', 'TIN', personal?.tinNumber ?? '', 'application')]} />
+                <FieldTableRow pairs={[fPersonal.auto('birthday', 'Birthday', personal?.birthday ?? '', 'application', true, { kind: 'date' }), fPersonal.borrowerCell('birthplace', 'Birthplace')]} />
+                <FieldTableRow pairs={[fPersonal.auto('civil-status', 'Civil Status', personal?.civilStatus ?? '', 'application', true, { kind: 'select', options: CIVIL_STATUSES }), fPersonal.borrowerCell('citizenship', 'Citizenship')]} />
+                <FieldTableRow pairs={[fPersonal.auto('gender', 'Gender', personal?.gender ?? '', 'application', true, { kind: 'select', options: GENDERS }), fPersonal.borrowerCell('mothersMaidenName', "Mother's Maiden Name")]} />
+                <FieldTableRow pairs={[fPersonal.auto('tin', 'TIN', personal?.tinNumber ?? '', 'application', true, { kind: 'tin' })]} />
               </FieldTable>
             )}
 
@@ -973,8 +1043,8 @@ export function ApplicationProfileView() {
               'contact',
               'Contact Details',
               <FieldTable>
-                <FieldTableRow pairs={[fContact.auto('mobile-no', 'Mobile Number', signUpData.mobile ? `+63 ${signUpData.mobile}` : '', 'application'), fContact.borrowerCell('landlineNo', 'Tel. Number')]} />
-                <FieldTableRow pairs={[fContact.auto('email-address', 'Email Address', signUpData.email, 'application', false), fContact.auto('discovery', 'Discovery', personal?.referralSource ?? '', 'application')]} />
+                <FieldTableRow pairs={[fContact.auto('mobile-no', 'Mobile Number', signUpData.mobile ? `+63 ${signUpData.mobile}` : '', 'application', true, { kind: 'mobile' }), fContact.borrowerCell('landlineNo', 'Tel. Number', { placeholder: '(02) 8123 4567' })]} />
+                <FieldTableRow pairs={[fContact.auto('email-address', 'Email Address', signUpData.email, 'application', false), fContact.auto('discovery', 'Discovery', personal?.referralSource ?? '', 'application', true, { kind: 'select', options: REFERRAL_SOURCES })]} />
               </FieldTable>
             )}
 
@@ -984,7 +1054,7 @@ export function ApplicationProfileView() {
               'residential',
               'Residential Address',
               <FieldTable>
-                <FieldTableRow pairs={[fResidential.auto('residential-address', 'Residential Address', residentialAddress, 'application')]} />
+                <FieldTableRow pairs={[fResidential.auto('residential-address', 'Residential Address', residentialAddress, 'application', true, { wide: true })]} />
                 <FieldTableRow pairs={[fResidential.borrowerSelect('residentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fResidential.borrowerSelect('residentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
               </FieldTable>
             )}
@@ -993,7 +1063,7 @@ export function ApplicationProfileView() {
               'permanent',
               'Permanent Address',
               <FieldTable>
-                <FieldTableRow pairs={[fPermanent.borrowerCell('permanentAddress', 'Permanent Address')]} />
+                <FieldTableRow pairs={[fPermanent.borrowerCell('permanentAddress', 'Permanent Address', { wide: true })]} />
                 <FieldTableRow pairs={[fPermanent.borrowerSelect('permanentAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fPermanent.borrowerSelect('permanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
               </FieldTable>
             )}
@@ -1009,13 +1079,13 @@ export function ApplicationProfileView() {
                 rows={[
                   [
                     'Primary',
-                    fIds.auto('primary-id', 'Primary ID Type', personal?.idType ?? '', 'application')[1],
+                    fIds.auto('primary-id', 'Primary ID Type', personal?.idType ?? '', 'application', true, { kind: 'select', options: ID_TYPES })[1],
                     fIds.auto('primary-id-no', 'Primary ID No.', personal?.idNumber ?? '', 'application')[1],
                     fIds.borrowerCell('primaryIdExpiry', 'Primary ID Expiry', 'date')[1],
                   ],
                   [
                     'Secondary',
-                    fIds.borrowerCell('secondaryIdType', 'Secondary ID Type')[1],
+                    fIds.borrowerCell('secondaryIdType', 'Secondary ID Type', { kind: 'select', options: ID_TYPES })[1],
                     fIds.borrowerCell('secondaryIdNo', 'Secondary ID No.')[1],
                     fIds.borrowerCell('secondaryIdExpiry', 'Secondary ID Expiry', 'date')[1],
                   ],
@@ -1031,7 +1101,7 @@ export function ApplicationProfileView() {
                   'spouse',
                   "Spouse's Information",
                   <FieldTable>
-                    <FieldTableRow pairs={[fSpouse.auto('spouse', "Spouse's Name", spouseName, 'application'), fSpouse.auto('spouse-birthday', 'Birth Date', personal?.spouseBirthday ?? '', 'application')]} />
+                    <FieldTableRow pairs={[fSpouse.auto('spouse', "Spouse's Name", spouseName, 'application'), fSpouse.auto('spouse-birthday', 'Birth Date', personal?.spouseBirthday ?? '', 'application', true, { kind: 'date' })]} />
                     <FieldTableRow pairs={[fSpouse.borrowerCell('spouseBirthplace', 'Birthplace'), fSpouse.borrowerCell('spouseCitizenship', 'Citizenship')]} />
                     <FieldTableRow pairs={[fSpouse.borrowerCell('spouseMothersMaidenName', "Mother's Maiden Name")]} />
                   </FieldTable>
@@ -1041,8 +1111,8 @@ export function ApplicationProfileView() {
                   'spouse-contact',
                   "Spouse's Contact Details",
                   <FieldTable>
-                    <FieldTableRow pairs={[fSpouseContact.borrowerCell('spouseMobile', 'Mobile Number'), fSpouseContact.borrowerCell('spouseTel', 'Tel. Number')]} />
-                    <FieldTableRow pairs={[fSpouseContact.borrowerCell('spouseEmail', 'Email Address')]} />
+                    <FieldTableRow pairs={[fSpouseContact.borrowerCell('spouseMobile', 'Mobile Number', { kind: 'mobile' }), fSpouseContact.borrowerCell('spouseTel', 'Tel. Number', { placeholder: '(02) 8123 4567' })]} />
+                    <FieldTableRow pairs={[fSpouseContact.borrowerCell('spouseEmail', 'Email Address', { kind: 'email', placeholder: 'name@example.com' })]} />
                   </FieldTable>
                 )}
                 {groupHeading('spouse-addresses', 'Spouse — Addresses')}
@@ -1050,9 +1120,9 @@ export function ApplicationProfileView() {
                   'spouse-addresses',
                   "Spouse's Addresses",
                   <FieldTable>
-                    <FieldTableRow pairs={[fSpouseAddress.auto('spouse-address', 'Residential Address', personal?.spouseAddress ?? '', 'application')]} />
+                    <FieldTableRow pairs={[fSpouseAddress.auto('spouse-address', 'Residential Address', personal?.spouseAddress ?? '', 'application', true, { wide: true })]} />
                     <FieldTableRow pairs={[fSpouseAddress.borrowerSelect('spouseResidentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fSpouseAddress.borrowerSelect('spouseResidentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
-                    <FieldTableRow pairs={[fSpouseAddress.borrowerCell('spousePermanentAddress', 'Permanent Address')]} />
+                    <FieldTableRow pairs={[fSpouseAddress.borrowerCell('spousePermanentAddress', 'Permanent Address', { wide: true })]} />
                     <FieldTableRow pairs={[fSpouseAddress.borrowerSelect('spousePermanentAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS), fSpouseAddress.borrowerSelect('spousePermanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS)]} />
                   </FieldTable>
                 )}
@@ -1100,8 +1170,8 @@ export function ApplicationProfileView() {
                 'business',
                 'Business',
                 <FieldTable>
-                  <FieldTableRow pairs={[fBusiness.cell('businessName', 'Business Name'), fBusiness.cell('yearsInOperation', 'Years in Operation')]} />
-                  <FieldTableRow pairs={[fBusiness.cell('businessAddress', 'Business Address')]} />
+                  <FieldTableRow pairs={[fBusiness.cell('businessName', 'Business Name'), fBusiness.cell('yearsInOperation', 'Years in Operation', false, { kind: 'integer', suffix: 'years' })]} />
+                  <FieldTableRow pairs={[fBusiness.cell('businessAddress', 'Business Address', false, { wide: true })]} />
                 </FieldTable>
               )}
             </Section>
@@ -1112,7 +1182,7 @@ export function ApplicationProfileView() {
                 'Representative',
                 <FieldTable>
                   <FieldTableRow pairs={[fRep.cell('representativeName', 'Name'), fRep.cell('representativePosition', 'Position')]} />
-                  <FieldTableRow pairs={[fRep.cell('representativeContact', 'Contact Number')]} />
+                  <FieldTableRow pairs={[fRep.cell('representativeContact', 'Contact Number', false, { placeholder: '+63 917 123 4567' })]} />
                 </FieldTable>
               )}
             </Section>
@@ -1127,10 +1197,10 @@ export function ApplicationProfileView() {
               'work-info',
               'Work Info',
               <FieldTable>
-                <FieldTableRow pairs={[fWork.auto('employment-status', 'Employment Status', fin?.employmentStatus ?? '', 'application'), fWork.cell('employerName', 'Employer / Company')]} />
-                <FieldTableRow pairs={[fWork.cell('position', 'Position'), fWork.cell('yearsEmployed', 'Years Employed')]} />
-                <FieldTableRow pairs={[fWork.cell('employerAddress', 'Employer Address')]} />
-                <FieldTableRow pairs={[fWork.cell('employerContact', 'Employer Contact'), fWork.auto('gross-monthly-income', 'Gross Monthly Income', fin ? `₱${Number(fin.monthlyIncome).toLocaleString()}` : '', 'application', false)]} />
+                <FieldTableRow pairs={[fWork.auto('employment-status', 'Employment Status', fin?.employmentStatus ?? '', 'application', true, { kind: 'select', options: EMPLOYMENT_STATUSES }), fWork.cell('employerName', 'Employer / Company')]} />
+                <FieldTableRow pairs={[fWork.cell('position', 'Position'), fWork.cell('yearsEmployed', 'Years Employed', false, { kind: 'integer', suffix: 'years' })]} />
+                <FieldTableRow pairs={[fWork.cell('employerAddress', 'Employer Address', false, { wide: true })]} />
+                <FieldTableRow pairs={[fWork.cell('employerContact', 'Employer Contact', false, { placeholder: '(02) 8123 4567' }), fWork.auto('gross-monthly-income', 'Gross Monthly Income', fin ? `₱${Number(fin.monthlyIncome).toLocaleString()}` : '', 'application', false)]} />
               </FieldTable>
             )}
           </Section>

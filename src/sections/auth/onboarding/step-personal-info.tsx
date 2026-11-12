@@ -23,6 +23,7 @@ import { Iconify } from 'src/components/iconify';
 
 import { fileToDataUrl } from 'src/utils/file-to-data-url';
 import { PROVINCES, ZIP_LOCATIONS } from 'src/utils/ph-address';
+import { GENDERS, ID_TYPES, CIVIL_STATUSES, REFERRAL_SOURCES } from 'src/utils/borrower-options';
 
 import { authFieldSx, authFieldLabelSx, authPrimaryButtonSx } from '../auth-input-styles';
 
@@ -72,8 +73,6 @@ const compactMenuProps = {
 // re-editable on this screen.
 // ----------------------------------------------------------------------
 
-const ID_TYPES = ['PhilSys / National ID', 'Philippine Passport', "Driver's License", 'UMID', 'SSS ID', 'PhilHealth ID'];
-
 // Physical card IDs carry different information on each side and require
 // both; PhilSys/National ID's back is blank/QR-only and Passport is a
 // booklet page, so those two stay single-upload.
@@ -81,19 +80,6 @@ const ID_TYPES_REQUIRING_BACK = new Set(["Driver's License", 'UMID', 'SSS ID', '
 
 // PROVINCES/ZIP_LOCATIONS live in src/utils/ph-address.ts, shared with
 // the admin CI Report's own Residence/Neighborhood address fields.
-
-const CIVIL_STATUSES = ['Single', 'Married', 'Widowed', 'Separated', 'Divorced'];
-
-const GENDERS = ['Male', 'Female'];
-
-const REFERRAL_SOURCES = [
-  'Social Media',
-  'Search Engine',
-  'Referral from a Friend',
-  'Advertisement',
-  'Existing Customer',
-  'Agent',
-];
 
 // Placeholder-style values auto-filled the instant an ID is uploaded —
 // there's no real OCR/AI service anywhere in this codebase, so this is

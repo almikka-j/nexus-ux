@@ -15,6 +15,8 @@ import InputAdornment from '@mui/material/InputAdornment';
 import { Form, Field } from 'src/components/hook-form';
 import { Iconify } from 'src/components/iconify';
 
+import { EMPLOYMENT_STATUSES } from 'src/utils/borrower-options';
+
 import { authFieldSx, authFieldLabelSx, authPrimaryButtonSx } from '../auth-input-styles';
 
 import type { FinancialInfo } from 'src/auth/registration-context';
@@ -52,8 +54,6 @@ const compactMenuProps = {
 };
 
 const LOAN_TERMS = [6, 12, 18, 24, 36];
-
-const EMPLOYMENT_STATUSES = ['Employed', 'Self-Employed', 'Business Owner', 'OFW'];
 
 const LOAN_PURPOSES = [
   'Working Capital',
