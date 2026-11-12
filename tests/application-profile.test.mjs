@@ -147,8 +147,14 @@ test('the profile page has Officer Notes, Download, Reports and Activity Log; th
   // Download sits in the report header, like the report pages' export button.
   assert.match(view, /<Tooltip title="Download PDF">[\s\S]*paths\.admin\.applicationProfilePrint\(id\)/);
   assert.ok(view.indexOf('Download PDF') < view.indexOf('Officer Notes'));
-  assert.match(view, /title="Reports"/);
-  assert.match(view, /title="Activity Log"/);
+  // Layout 1: Reports + Activity Log in a right column; Layout 2: buttons that open them.
+  assert.match(view, /sideCaption\('Reports'\)/);
+  assert.match(view, /sideCaption\('Activity Log'\)/);
+  assert.match(view, /layout === '2' && \(/);
+  assert.match(view, /<DialogTitle>Reports<\/DialogTitle>/);
+  assert.match(view, /key: 'application-profile-layout'/);
+  assert.match(view, /<AdminSectionNav items=\{navItems\} \/>/);
+  assert.match(read('src/components/admin-ui/admin-section-nav.tsx'), /flag\?: boolean/);
   const print = read('src/sections/admin/application-profile/application-profile-print-view.tsx');
   for (const bar of ['CLIENT DETAILS', 'LOAN DETAILS', 'SPOUSE INFORMATION', 'CLIENT PRESENTED ID', 'EXISTING LOANS', 'BANK DEPOSITS', 'CREDIT CARD', 'CO-MAKER DETAILS', 'TERMS &amp; CONDITIONS'])
     assert.ok(print.includes(bar), bar);

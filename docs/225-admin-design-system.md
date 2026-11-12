@@ -743,7 +743,7 @@ these instead of re-typing the pattern.
   process pages — white 14px-radius card, uppercase "SECTIONS" caption,
   one jump link per `{ id, label }` (smooth-scrolls to `#id`), the one in
   view (IntersectionObserver) highlighted with a navy left bar on
-  `#F5F7FF`. Place it in a `md: 220px` sticky column (`top: 92`). **Picker mode** (2026-11-13): pass `value` + `onSelect` and a click selects the item instead of scrolling (`title` replaces "Sections") — Email Templates uses it to show one template card at a time. First
+  `#F5F7FF`. Place it in a `md: 220px` sticky column (`top: 92`). **Picker mode** (2026-11-13): pass `value` + `onSelect` and a click selects the item instead of scrolling (`title` replaces "Sections") — Email Templates uses it to show one template card at a time. Items may carry `flag: true` for a red dot (a section with something missing — Application Profile). First
   used by Credit Approval; the Call Report, Credit Scoring and Requirement
   Checklist navs are identical file-local copies — candidates to adopt it.
 

@@ -9,7 +9,11 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
+import Dialog from '@mui/material/Dialog';
 import Tooltip from '@mui/material/Tooltip';
+import ButtonBase from '@mui/material/ButtonBase';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import LinearProgress from '@mui/material/LinearProgress';
@@ -32,6 +36,7 @@ import {
   adminTypographySx,
   AdminAddEntryButton,
   TONE_COLORS,
+  AdminSectionNav,
   outlinedNavyButtonSx,
   AdminNumberedSectionHeader,
 } from 'src/components/admin-ui';
@@ -67,6 +72,7 @@ import type { ProfileTab, ApplicationProfile } from './application-profile';
 // ----------------------------------------------------------------------
 
 const sectionId = (tab: ProfileTab | 'borrower') => `profile-${tab}`;
+const LAYOUT_KEY = 'hhc-lms-application-profile-layout';
 
 type ListKey = 'collaterals' | 'tradeReferences' | 'loans' | 'deposits' | 'creditCards';
 type ListField = { key: string; label: string; money?: boolean };
@@ -131,7 +137,7 @@ const STEP_LABELS: Record<string, string> = {
 
 function Section({ id, title, badge, children }: { id: string; title: string; badge?: ReactNode; children: ReactNode }) {
   return (
-    <Stack id={id} spacing={1.25} sx={{ scrollMarginTop: 24 }}>
+    <Stack id={id} spacing={1.25} sx={{ scrollMarginTop: 96 }}>
       <AdminNumberedSectionHeader title={title} action={badge} />
       {children}
     </Stack>
@@ -144,6 +150,27 @@ export function ApplicationProfileView() {
   const { review, hydrated, setApplicationProfile, setBorrowerProfile } = useAdmin();
   const status = useApplicationProfileStatus();
   const [notesOpen, setNotesOpen] = useState(false);
+  const [reportsOpen, setReportsOpen] = useState(false);
+  const [activityOpen, setActivityOpen] = useState(false);
+  const [showAllActivity, setShowAllActivity] = useState(false);
+  // Layout 1: Reports + Activity Log in a right column; Layout 2: as buttons.
+  // A per-viewer preference, kept in this browser.
+  const [layout, setLayout] = useState<'1' | '2'>('1');
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(LAYOUT_KEY) === '2') setLayout('2');
+    } catch {
+      /* storage unavailable — keep Layout 1 */
+    }
+  }, []);
+  const switchLayout = (next: '1' | '2') => {
+    setLayout(next);
+    try {
+      window.localStorage.setItem(LAYOUT_KEY, next);
+    } catch {
+      /* storage unavailable */
+    }
+  };
 
   // Sample data matching the sample application — filled once when the
   // profile is first opened empty, and by Fill with Sample Data.
@@ -182,9 +209,15 @@ export function ApplicationProfileView() {
           icon: 'solar:magic-stick-3-bold-duotone',
           onClick: profileEmpty ? fillSample : clearSample,
         },
+        {
+          key: 'application-profile-layout',
+          label: layout === '1' ? 'Layout 2: Reports & Activity as buttons' : 'Layout 1: Reports & Activity at the side',
+          icon: 'solar:widget-5-bold-duotone',
+          onClick: () => switchLayout(layout === '1' ? '2' : '1'),
+        },
       ],
       // eslint-disable-next-line react-hooks/exhaustive-deps
-      [profileEmpty]
+      [profileEmpty, layout]
     )
   );
 
@@ -363,10 +396,94 @@ export function ApplicationProfileView() {
   const stamp = (iso: string) =>
     `${new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · ${new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
 
+  // Reports and Activity Log — at the side (Layout 1) or in dialogs (Layout 2).
+  const reportsList = (
+    <Stack spacing={0.25}>
+      {reports.map((report) => (
+        <ButtonBase
+          key={report.label}
+          disabled={!report.ready}
+          onClick={() => open(report.url)}
+          sx={{ justifyContent: 'space-between', gap: 1, px: 1.25, py: 0.9, borderRadius: '9px', textAlign: 'left', '&:hover': { bgcolor: '#FAFBFD' } }}
+        >
+          <Typography sx={{ fontSize: 13, fontWeight: 600, color: report.ready ? '#14172A' : '#98A1B3' }}>{report.label}</Typography>
+          <Typography sx={{ fontSize: report.ready ? 12.5 : 11.5, fontWeight: report.ready ? 700 : 600, color: report.ready ? '#1C2A6E' : '#98A1B3', whiteSpace: 'nowrap' }}>
+            {report.ready ? 'View ›' : 'Not yet'}
+          </Typography>
+        </ButtonBase>
+      ))}
+    </Stack>
+  );
+  const activityList = (limit?: number) =>
+    activity.length ? (
+      <Stack>
+        {(limit ? activity.slice(0, limit) : activity).map((entry, index) => (
+          <Stack key={`${entry.at}-${index}`} direction="row" spacing={1.25} sx={{ py: 1, borderBottom: '1px solid #EEF0F5', '&:last-of-type': { borderBottom: 0 } }}>
+            <Box sx={{ width: 8, height: 8, mt: 0.7, borderRadius: '50%', flexShrink: 0, bgcolor: TONE_COLORS[entry.tone].text }} />
+            <Box sx={{ minWidth: 0 }}>
+              <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#14172A' }}>{entry.title}</Typography>
+              <Typography sx={{ fontSize: 12, color: '#8891A6' }}>
+                {[entry.detail, stamp(entry.at)].filter(Boolean).join(' · ')}
+              </Typography>
+            </Box>
+          </Stack>
+        ))}
+      </Stack>
+    ) : (
+      <Typography sx={{ fontSize: 13, color: '#98A1B3' }}>No activity yet.</Typography>
+    );
+  const sideCaption = (text: string) => (
+    <Typography sx={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#8891A6', mb: 1 }}>
+      {text}
+    </Typography>
+  );
+
+  const flagged = (tab: ProfileTab) => requiredTabs.has(tab) && missingIn(tab) > 0;
+  const navItems = [
+    { id: sectionId('borrower'), label: 'Borrower Profile' },
+    { id: sectionId('application-info'), label: 'Application Info', flag: flagged('application-info') },
+    { id: sectionId('collateral'), label: 'Offered Collateral', flag: flagged('collateral') },
+    ...(isBusiness
+      ? [
+          { id: sectionId('business'), label: 'Business', flag: flagged('business') },
+          { id: sectionId('representative'), label: 'Representative', flag: flagged('representative') },
+          { id: sectionId('trade-references'), label: 'Trade References', flag: flagged('trade-references') },
+        ]
+      : [
+          { id: sectionId('personal-info'), label: 'Personal Info' },
+          { id: sectionId('work-info'), label: 'Work Info', flag: flagged('work-info') },
+        ]),
+    { id: sectionId('loans'), label: 'Loans' },
+    ...(isBusiness ? [] : [{ id: sectionId('credit-cards'), label: 'Credit Cards' }]),
+    { id: sectionId('deposits'), label: 'Deposits' },
+    ...(isBusiness ? [] : [{ id: sectionId('co-maker'), label: 'Co-Maker' }]),
+    { id: sectionId('documents'), label: 'Documents' },
+    { id: sectionId('promissory-notes'), label: 'Promissory Notes' },
+  ];
+
   const scroll = (tab: ProfileTab) => document.getElementById(sectionId(tab))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   return (
-    <Container maxWidth="lg" sx={adminPageSx}>
+    <Container maxWidth={false} sx={{ ...adminPageSx, px: { xs: 2, md: 4 } }}>
+      <Box
+        sx={{
+          display: 'grid',
+          gap: 2.5,
+          alignItems: 'start',
+          gridTemplateColumns: {
+            xs: 'minmax(0, 1fr)',
+            md: '200px minmax(0, 1fr)',
+            lg: layout === '1' ? '210px minmax(0, 1fr) 300px' : '210px minmax(0, 1fr)',
+          },
+        }}
+      >
+      {/* Left — Sections (a red dot marks a section with something missing). */}
+      <Box sx={{ position: { md: 'sticky' }, top: { md: 92 } }}>
+        <AdminSectionNav items={navItems} />
+      </Box>
+
+      {/* Centre — the report-style profile. */}
+      <Box sx={{ minWidth: 0 }}>
       <ResultPageHeader
         title="Application Profile"
         meta={`Officer: ${application.assignedOfficer ?? '—'}`}
@@ -417,6 +534,28 @@ export function ApplicationProfileView() {
             >
               Officer Notes
             </Button>
+            {layout === '2' && (
+              <>
+                <Button
+                  size="small"
+                  variant="outlined"
+                  onClick={() => setReportsOpen(true)}
+                  startIcon={<Iconify icon="solar:documents-bold-duotone" width={16} />}
+                  sx={outlinedNavyButtonSx}
+                >
+                  Reports
+                </Button>
+                <Button
+                  size="small"
+                  variant="outlined"
+                  onClick={() => setActivityOpen(true)}
+                  startIcon={<Iconify icon="solar:history-bold-duotone" width={16} />}
+                  sx={outlinedNavyButtonSx}
+                >
+                  Activity Log
+                </Button>
+              </>
+            )}
           </Stack>
         </Stack>
 
@@ -617,47 +756,6 @@ export function ApplicationProfileView() {
           </Section>
         )}
 
-        <Section id="profile-reports" title="Reports" badge={<StatusBadge tone="neutral" label={`${reports.filter((report) => report.ready).length} available`} />}>
-          <FieldColumnTable
-            columns={['Report', 'Status', '']}
-            template="minmax(0, 2fr) minmax(0, 1fr) 96px"
-            hideHeader
-            rows={reports.map((report) => [
-              report.label,
-              report.ready ? <StatusBadge key="status" tone="success" label="Available" /> : <StatusBadge key="status" tone="neutral" label="Not yet" />,
-              <Button
-                key="view"
-                size="small"
-                disabled={!report.ready}
-                onClick={() => open(report.url)}
-                sx={{ ...outlinedNavyButtonSx, minWidth: 0 }}
-                variant="outlined"
-              >
-                View
-              </Button>,
-            ])}
-          />
-        </Section>
-
-        <Section id="profile-activity" title="Activity Log" badge={<StatusBadge tone="neutral" label={`${activity.length} events`} />}>
-          {activity.length ? (
-            <Stack sx={{ px: 0.5 }}>
-              {activity.map((entry, index) => (
-                <Stack key={`${entry.at}-${index}`} direction="row" spacing={1.5} sx={{ py: 1, borderBottom: '1px solid #EEF0F5' }}>
-                  <Box sx={{ width: 8, height: 8, mt: 0.75, borderRadius: '50%', flexShrink: 0, bgcolor: TONE_COLORS[entry.tone].text }} />
-                  <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#14172A' }}>{entry.title}</Typography>
-                    {entry.detail && <Typography sx={{ fontSize: 12.5, color: '#5A6273' }}>{entry.detail}</Typography>}
-                  </Box>
-                  <Typography sx={{ fontSize: 12, color: '#8891A6', whiteSpace: 'nowrap' }}>{stamp(entry.at)}</Typography>
-                </Stack>
-              ))}
-            </Stack>
-          ) : (
-            <Typography sx={{ fontSize: 13, color: '#98A1B3', px: 0.5 }}>No activity yet.</Typography>
-          )}
-        </Section>
-
         <Section id={sectionId('documents')} title="Documents" badge={<StatusBadge tone="neutral" label={`${documents.length} files`} />}>
           {documents.length ? (
             <Stack spacing={0.75} sx={{ px: 0.5 }}>
@@ -677,8 +775,39 @@ export function ApplicationProfileView() {
           <Typography sx={{ fontSize: 13, color: '#98A1B3', px: 0.5 }}>No promissory notes yet.</Typography>
         </Section>
       </Stack>
+      </Box>
+
+      {/* Right — Reports and Activity Log (Layout 1). On narrower screens they sit under the profile. */}
+      {layout === '1' && (
+        <Stack spacing={2} sx={{ position: { lg: 'sticky' }, top: { lg: 92 }, gridColumn: { md: '2', lg: 'auto' } }}>
+          <Box sx={{ ...adminCardSx, p: 2 }}>
+            {sideCaption('Reports')}
+            {reportsList}
+          </Box>
+          <Box sx={{ ...adminCardSx, p: 2 }}>
+            {sideCaption('Activity Log')}
+            {activityList(showAllActivity ? undefined : 5)}
+            {activity.length > 5 && (
+              <Button size="small" onClick={() => setShowAllActivity((all) => !all)} sx={{ mt: 1, px: 0, minWidth: 0, color: '#1C2A6E', fontWeight: 700, textTransform: 'none' }}>
+                {showAllActivity ? 'Show less' : `Show all (${activity.length})`}
+              </Button>
+            )}
+          </Box>
+        </Stack>
+      )}
+      </Box>
 
       <OfficerNotesDialog open={notesOpen} onClose={() => setNotesOpen(false)} notes={review.creditChecking.notes} />
+
+      {/* Layout 2 — Reports and Activity Log open here. */}
+      <Dialog open={reportsOpen} onClose={() => setReportsOpen(false)} fullWidth maxWidth="xs">
+        <DialogTitle>Reports</DialogTitle>
+        <DialogContent>{reportsList}</DialogContent>
+      </Dialog>
+      <Dialog open={activityOpen} onClose={() => setActivityOpen(false)} fullWidth maxWidth="sm">
+        <DialogTitle>Activity Log</DialogTitle>
+        <DialogContent>{activityList()}</DialogContent>
+      </Dialog>
     </Container>
   );
 }

@@ -11,7 +11,8 @@ import Typography from '@mui/material/Typography';
 // to the page's sections, the one in view highlighted. Same look as the
 // Call Report / Credit Scoring / Requirement Checklist copies.
 
-export type AdminSectionNavItem = { id: string; label: string };
+/** `flag` puts a red dot on a section that still has something missing. */
+export type AdminSectionNavItem = { id: string; label: string; flag?: boolean };
 
 export function AdminSectionNav({
   items,
@@ -91,8 +92,9 @@ export function AdminSectionNav({
               onClick={() => jumpTo(item.id)}
               sx={{
                 position: 'relative',
-                justifyContent: 'flex-start',
                 textAlign: 'left',
+                justifyContent: 'space-between',
+                gap: 1,
                 pl: 1.75,
                 pr: 1.25,
                 py: 0.85,
@@ -121,6 +123,9 @@ export function AdminSectionNav({
               >
                 {item.label}
               </Typography>
+              {item.flag && (
+                <Box component="span" aria-label="missing" sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: '#F04438', flexShrink: 0 }} />
+              )}
             </ButtonBase>
           );
         })}

@@ -95,15 +95,29 @@ application's yes/no).
    input card was renamed **Scoring Inputs** to avoid two "Application
    Profile"s.
 
+## Layouts (floating settings)
+
+Full width, with the **Sections** nav (`AdminSectionNav`, sticky) on the
+left — a red dot (`flag`) marks a section with required fields missing —
+and the report-style profile in the centre. Two layouts, switched from the
+floating settings button ("Layout 1 / Layout 2"), remembered per viewer in
+localStorage (`hhc-lms-application-profile-layout`):
+
+- **Layout 1** (default): a sticky right column with **Reports** (links,
+  "View ›" / "Not yet") and **Activity Log** (latest 5, Show all). Below
+  `lg` it drops under the profile.
+- **Layout 2**: no right column; **Reports** and **Activity Log** are
+  buttons beside Officer Notes that open them in dialogs.
+
 ## Officer Notes, Reports, Activity Log, Download
 
 - **Officer Notes** (button by the name) opens the officer-notes history.
-- **Reports** — every report of the application with **View** (new tab):
+- **Reports** (right column or dialog, by layout) — every report of the application with **View** (new tab):
   Full Application, Initial Credit Checking Result, Call Report, Credit
   Investigation, Financial Evaluation (available once the step has started),
   Credit Scoring and Credit Approval (once submitted); "Not yet" otherwise.
   Appraisal reports (per bundle) are not listed yet.
-- **Activity Log** — newest first, built by `buildActivityLog`
+- **Activity Log** (right column or dialog) — newest first, built by `buildActivityLog`
   (`application-activity.ts`) from what the review already records:
   application submitted, each step started / completed, Call Report
   submitted / approved (by), Credit Scoring and Credit Approval submitted /
