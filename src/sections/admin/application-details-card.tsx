@@ -680,10 +680,8 @@ export function ApplicationDetailsCard({
           {/* Application Profile progress — a thin strip at the foot of the card, on every step. */}
           <Stack
             direction="row"
-            flexWrap="wrap"
             alignItems="center"
-            columnGap={1.75}
-            rowGap={0.75}
+            spacing={1.75}
             sx={{
               mt: 2.5,
               mx: { xs: -2, md: -2.5 },
@@ -695,18 +693,7 @@ export function ApplicationDetailsCard({
               borderRadius: '0 0 16px 16px',
             }}
           >
-            <LinearProgress
-              variant="determinate"
-              value={profileStatus.percent}
-              sx={{
-                width: 180,
-                height: 4,
-                borderRadius: 999,
-                bgcolor: '#EEF0F5',
-                '& .MuiLinearProgress-bar': { bgcolor: profileStatus.missing.length ? '#1C2A6E' : '#12B76A' },
-              }}
-            />
-            <Typography sx={{ fontSize: 12, color: '#8891A6' }}>
+            <Typography sx={{ fontSize: 12, color: '#8891A6', whiteSpace: 'nowrap' }}>
               Application Profile{' '}
               {profileStatus.missing.length ? (
                 <>
@@ -721,6 +708,18 @@ export function ApplicationDetailsCard({
                 </Box>
               )}
             </Typography>
+            <LinearProgress
+              variant="determinate"
+              value={profileStatus.percent}
+              sx={{
+                flex: 1,
+                minWidth: 60,
+                height: 4,
+                borderRadius: 999,
+                bgcolor: '#EEF0F5',
+                '& .MuiLinearProgress-bar': { bgcolor: profileStatus.missing.length ? '#1C2A6E' : '#12B76A' },
+              }}
+            />
             <Button
               size="small"
               onClick={() =>

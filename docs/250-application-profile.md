@@ -62,8 +62,8 @@ application's yes/no).
 
 1. **Progress on every step** — a thin grey strip along the foot of the
    Application Details card (top of every process page; chosen from five
-   layouts, 2026-11-13): a slim progress bar, "Application Profile 40% · 3
-   missing" and **Complete ›** (opens the profile at the first missing tab
+   layouts, 2026-11-13): full width — "Application Profile 40% · 3 missing" on
+   the left, a slim progress bar filling the middle, **Complete ›** on the right (opens the profile at the first missing tab
    in a new tab); "Complete" + View › once done.
 2. **Due at this stage** — pages pass `profileStage`; an info notice under
    the card lists the missing fields due at this step or earlier, with
