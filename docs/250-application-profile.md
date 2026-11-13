@@ -217,6 +217,11 @@ text in Street, so nothing is lost. An address's Address Type and Address
 is Insured are edited inside its block, right under Street / Zip
 (`partOf`).
 
+**Presented IDs images** — under the IDs table, the borrower's uploaded
+images as `AdminDocumentThumb`s (G39): Primary ID (front / back when two
+sides were uploaded) and Selfie with ID; click one to open it full size.
+No secondary-ID image is collected yet.
+
 **Form order** (`FORM_ORDER`, by field id) — related fields side by side:
 Personal Information = Birthday, Birthplace, Gender · Civil Status,
 Citizenship, Mother's Maiden Name · CIS No., TIN; the business Borrower

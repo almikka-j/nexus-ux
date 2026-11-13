@@ -15,3 +15,4 @@ export * from './admin-decision-history';
 export * from './admin-side-panel';
 export * from './admin-cells';
 export * from './admin-edit-dialog';
+export * from './admin-document-thumb';

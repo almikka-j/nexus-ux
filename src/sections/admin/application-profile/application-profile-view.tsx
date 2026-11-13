@@ -36,6 +36,7 @@ import {
   AdminCellAuto,
   AdminCellValue,
   AdminInlineEdit,
+  AdminDocumentThumb,
   AdminEntryCard,
   adminFieldSx,
   FieldColumnTable,
@@ -1213,6 +1214,17 @@ export function ApplicationProfileView() {
                 ]}
               />
             )}
+            {/* The ID images the borrower uploaded — click one to open it full size. */}
+            <Stack direction="row" flexWrap="wrap" sx={{ gap: 2, px: 0.5 }}>
+              <AdminDocumentThumb
+                label={personal?.idFileBack ? 'Primary ID — Front' : 'Primary ID'}
+                src={typeof personal?.idFile === 'string' ? personal.idFile : null}
+              />
+              {!!personal?.idFileBack && (
+                <AdminDocumentThumb label="Primary ID — Back" src={typeof personal.idFileBack === 'string' ? personal.idFileBack : null} />
+              )}
+              <AdminDocumentThumb label="Selfie with ID" src={application.selfiePhoto ?? null} placeholderIcon="solar:user-rounded-bold-duotone" />
+            </Stack>
 
             <Box id={sectionId('spouse')} sx={{ scrollMarginTop: 96 }} />
             {hasSpouse ? (

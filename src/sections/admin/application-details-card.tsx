@@ -23,6 +23,8 @@ import type { PersonalInfo, FinancialInfo } from 'src/auth/registration-context'
 import { Iconify } from 'src/components/iconify';
 import { FileThumbnail } from 'src/components/file-thumbnail';
 import {
+  ADMIN_THUMB_SIZE,
+  AdminDocumentThumb,
   AdminNotice,
   AdminEditedChip,
   StatusBadge,
@@ -41,61 +43,9 @@ import type { ProfileCorrection } from './application-profile/use-profile-correc
 
 // ----------------------------------------------------------------------
 
-const THUMB_SIZE = 76;
+const THUMB_SIZE = ADMIN_THUMB_SIZE;
 
-function DocumentPreview({
-  label,
-  src,
-  placeholderIcon,
-}: {
-  label: string;
-  src: string | null;
-  placeholderIcon: string;
-}) {
-  return (
-    <Stack direction="row" spacing={1.25} alignItems="center">
-      {src ? (
-        <Box
-          sx={{
-            width: THUMB_SIZE,
-            height: THUMB_SIZE,
-            flexShrink: 0,
-            borderRadius: '10px',
-            overflow: 'hidden',
-            border: '1px solid #E1E4ED',
-            bgcolor: '#F5F6FA',
-          }}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={src} alt={label} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-        </Box>
-      ) : (
-        <Stack
-          alignItems="center"
-          justifyContent="center"
-          sx={{
-            width: THUMB_SIZE,
-            height: THUMB_SIZE,
-            flexShrink: 0,
-            borderRadius: '10px',
-            border: '1.5px dashed #E1E4ED',
-            bgcolor: '#FAFBFD',
-          }}
-        >
-          <Iconify icon={placeholderIcon} width={30} sx={{ color: '#C7CCDA' }} />
-        </Stack>
-      )}
-      <Stack spacing={0.25}>
-        <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#14172A' }}>{label}</Typography>
-        <Typography sx={{ fontSize: 11.5, color: src ? '#12B76A' : '#8891A6' }}>
-          {src ? 'Provided' : 'Not provided'}
-        </Typography>
-      </Stack>
-    </Stack>
-  );
-}
-
-// Separate from DocumentPreview (which assumes an image) since the business
+// Separate from AdminDocumentThumb (which assumes an image) since the business
 // registration document can be a PDF — see CompactDropzone's
 // `accept: { 'image/*': [], 'application/pdf': [] }` on Preliminary
 // Application. FileThumbnail already handles the image-or-non-image case.
@@ -322,19 +272,19 @@ export function UploadedDocumentsSection({
   return (
     <DetailSection icon="solar:gallery-bold-duotone" title="Uploaded documents">
       <Stack direction="row" flexWrap="wrap" sx={{ gap: 2 }}>
-        <DocumentPreview
+        <AdminDocumentThumb
           label={personalInfo.idFileBack ? 'Uploaded ID — Front' : 'Uploaded ID'}
           src={typeof personalInfo.idFile === 'string' ? personalInfo.idFile : null}
           placeholderIcon="solar:card-2-bold-duotone"
         />
         {!!personalInfo.idFileBack && (
-          <DocumentPreview
+          <AdminDocumentThumb
             label="Uploaded ID — Back"
             src={typeof personalInfo.idFileBack === 'string' ? personalInfo.idFileBack : null}
             placeholderIcon="solar:card-2-bold-duotone"
           />
         )}
-        <DocumentPreview
+        <AdminDocumentThumb
           label="Selfie with ID"
           src={selfiePhoto}
           placeholderIcon="solar:user-rounded-bold-duotone"

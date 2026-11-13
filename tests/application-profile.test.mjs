@@ -271,6 +271,18 @@ test('edit forms follow a set order; an address type / insured are edited inside
   assert.doesNotMatch(view, /Address Type: sample list until the official one is set/);
 });
 
+test('presented IDs show the uploaded ID images with the shared document thumbnail', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.match(view, /<AdminDocumentThumb\s+label=\{personal\?\.idFileBack \? 'Primary ID — Front' : 'Primary ID'\}/);
+  assert.match(view, /label="Selfie with ID" src=\{application\.selfiePhoto/);
+  const thumb = read('src/components/admin-ui/admin-document-thumb.tsx');
+  assert.match(thumb, /export function AdminDocumentThumb/);
+  assert.match(thumb, /openAdminFile\(\{ fileName: label, fileData: src \}\)/);
+  const card = read('src/sections/admin/application-details-card.tsx');
+  assert.doesNotMatch(card, /function DocumentPreview/);
+  assert.match(card, /<AdminDocumentThumb/);
+});
+
 test('editing is per group, in place: an Edit per group, one group open at a time, no dialog', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.doesNotMatch(view, /AdminCellInput|AdminCellSelect|AdminEditDialog/);
