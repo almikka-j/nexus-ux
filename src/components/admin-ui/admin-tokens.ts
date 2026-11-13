@@ -46,6 +46,10 @@ export const adminFieldSx = {
   '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13, bgcolor: 'common.white' },
   // A select's text sat ~1.5px higher than a text input's; fill its line box.
   '& .MuiSelect-select': { lineHeight: '1.4375em' },
+  // The input is 13px, so MUI's notch (legend at 0.75em) came out 9.75px wide-text while the
+  // floating label is 12px (16px × 0.75) — the border line ran into the label's end.
+  // Size the notch text like the label so the gap fits it exactly.
+  '& .MuiOutlinedInput-notchedOutline legend': { fontSize: 12 },
 } as const;
 
 export const adminTypographySx = {

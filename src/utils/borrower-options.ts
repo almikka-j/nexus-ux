@@ -20,3 +20,10 @@ export const REFERRAL_SOURCES = [
 ];
 
 export const EMPLOYMENT_STATUSES = ['Employed', 'Self-Employed', 'Business Owner', 'OFW'];
+
+// Address Type — the CI Report's labels (ci-report-consumer-sections.tsx
+// ADDRESS_TYPE_OPTIONS own / rent / rent-free); kept in sync manually.
+export const ADDRESS_TYPES = ['Own', 'Rent', 'Rent-free'];
+
+// Other source of income / funds — the CI Report's Other Source of Income types.
+export const INCOME_SOURCE_TYPES = ['Business Income', 'Rental Income', 'Freelance/Commission', 'Pension', 'Other'];

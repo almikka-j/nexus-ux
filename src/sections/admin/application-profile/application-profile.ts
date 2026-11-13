@@ -259,8 +259,6 @@ export function hydrateBorrowerProfile(stored: Partial<BorrowerProfile> | undefi
   return merged;
 }
 
-// Sample list — not the official one (pending from Operations).
-export const SAMPLE_ADDRESS_TYPE_OPTIONS = ['Owned', 'Rented', 'Living with Relatives', 'Company-provided', 'Mortgaged'];
 export const YES_NO_OPTIONS = ['Yes', 'No'];
 
 /** Fills gaps in a stored profile (older sessions, added fields). */
@@ -394,7 +392,7 @@ export function buildSampleApplicationProfile(source: SampleProfileSource): Appl
     branch,
     industryType: source.isBusinessLoan ? 'Wholesale and Retail Trade' : 'Employed / Salaried',
     aveSalesIncome: String(source.monthlyIncome || 45000),
-    otherSourceOfFunds: 'Rental income from a family-owned unit',
+    otherSourceOfFunds: 'Rental Income',
     ...(source.isBusinessLoan
       ? {
           businessName: 'Santos General Merchandise',
@@ -465,10 +463,10 @@ export function buildSampleApplicationProfile(source: SampleProfileSource): Appl
         balance: '48000',
         terms: '36',
         maturityDate: '2027-06-15',
-        collateral: 'Vehicle (chattel mortgage)',
+        collateral: 'Vehicle',
       },
     ],
-    deposits: [{ id: 'sample-deposit-1', bank: 'BPI', accountType: 'Savings', balance: '85000' }],
+    deposits: [{ id: 'sample-deposit-1', bank: 'BPI (Bank of the Philippine Islands)', accountType: 'Savings', balance: '85000' }],
   };
 }
 
@@ -482,10 +480,10 @@ export function buildSampleBorrowerProfile(isBusinessLoan: boolean, hasSpouse = 
     citizenship: 'Filipino',
     mothersMaidenName: 'Lourdes Dela Cruz',
     landlineNo: '(02) 8555 0142',
-    residentialAddressType: 'Owned',
+    residentialAddressType: 'Own',
     residentialAddressInsured: 'No',
     permanentAddress: composeAddress(permanentAddress),
-    permanentAddressType: 'Owned',
+    permanentAddressType: 'Own',
     permanentAddressInsured: 'No',
     primaryIdExpiry: '2030-04-18',
     secondaryIdType: isBusinessLoan ? '' : 'SSS ID',
@@ -497,7 +495,7 @@ export function buildSampleBorrowerProfile(isBusinessLoan: boolean, hasSpouse = 
           spouseMothersMaidenName: 'Rosa Villanueva',
           spouseMobile: '+63 917 555 0199',
           spouseEmail: 'marco.santos@example.com',
-          spouseResidentialAddressType: 'Owned',
+          spouseResidentialAddressType: 'Own',
           spouseResidentialAddressInsured: 'No',
         }
       : {}),

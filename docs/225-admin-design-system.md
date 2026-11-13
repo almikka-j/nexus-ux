@@ -718,7 +718,7 @@ these instead of re-typing the pattern.
   Optional `helper` (11.5px grey note under the field, e.g. where the value
   came from) and `badge` (right of the label, e.g. "Changed" / "Override")
   — added 2026-11-09 for Credit Scoring. Style the field itself with the
-  shared **`adminFieldSx`** token (10px radius, 13px text, white; a select's text is centered like a text input's — `lineHeight: 1.4375em` on `.MuiSelect-select`, 2026-11-13).
+  shared **`adminFieldSx`** token (10px radius, 13px text, white; a select's text is centered like a text input's — `lineHeight: 1.4375em` on `.MuiSelect-select`, 2026-11-13; the outline's notch text is 12px like the floating label, so the border line no longer runs into a field title's end — it was 9.75px from the 13px input, 2026-11-14).
 - **`AdminFormTable({ columns, template, rows, numbered? })`** *(G31,
   2026-11-09)*: an editable form table — uppercase grey column titles,
   then hairline-ruled rows of fields (`rows: { key, cells }[]`, `template`

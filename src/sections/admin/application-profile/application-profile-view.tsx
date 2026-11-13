@@ -27,7 +27,9 @@ import { Iconify } from 'src/components/iconify';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 import { fileToDataUrl } from 'src/utils/file-to-data-url';
 import { PROVINCES, ZIP_LOCATIONS, PROVINCE_CITIES, barangaysFor } from 'src/utils/ph-address';
-import { GENDERS, ID_TYPES, CIVIL_STATUSES, REFERRAL_SOURCES, EMPLOYMENT_STATUSES } from 'src/utils/borrower-options';
+import { GENDERS, ID_TYPES, CIVIL_STATUSES, ADDRESS_TYPES, REFERRAL_SOURCES, EMPLOYMENT_STATUSES, INCOME_SOURCE_TYPES } from 'src/utils/borrower-options';
+import { PHILIPPINE_BANKS } from 'src/sections/admin/bank-statement';
+import { COLLATERAL_DECLARATION_OPTIONS } from 'src/sections/admin/call-report/call-report-types';
 import {
   FieldTable,
   StatusBadge,
@@ -70,7 +72,6 @@ import {
   SAMPLE_BRANCH_OPTIONS,
   YES_NO_OPTIONS,
   SAMPLE_INDUSTRY_OPTIONS,
-  SAMPLE_ADDRESS_TYPE_OPTIONS,
   createBorrowerProfile,
   createApplicationProfile,
   buildSampleBorrowerProfile,
@@ -174,7 +175,8 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
       { key: 'balance', label: 'Loan Balance', column: 'Balance', money: true, span: 4, width: 112 },
       { key: 'terms', label: 'Loan Terms', column: 'Terms', kind: 'integer', suffix: 'months', span: 4, width: 104 },
       { key: 'maturityDate', label: 'Maturity Date', column: 'Maturity', kind: 'date', span: 4, width: 112 },
-      { key: 'collateral', label: 'Loan Collateral', column: 'Collateral', span: 12 },
+      // Loan Collateral — the Call Report's collateral list (COLLATERAL_DECLARATION_OPTIONS).
+      { key: 'collateral', label: 'Loan Collateral', column: 'Collateral', options: COLLATERAL_DECLARATION_OPTIONS.map((option) => option.label), span: 12 },
     ],
   },
   creditCards: {
@@ -193,7 +195,8 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
     icon: 'solar:safe-square-linear',
     empty: 'No deposits added yet',
     fields: [
-      { key: 'bank', label: 'Bank' },
+      // Bank — the Bank Statement's bank list (PHILIPPINE_BANKS).
+      { key: 'bank', label: 'Bank', options: [...PHILIPPINE_BANKS] },
       { key: 'accountType', label: 'Account Type' },
       { key: 'balance', label: 'Balance', money: true },
     ],
@@ -1392,7 +1395,7 @@ export function ApplicationProfileView() {
               <FieldTableRow labelWidth={labelWidth} pairs={[fInfo.selectCell('branch', 'Branch', SAMPLE_BRANCH_OPTIONS), fInfo.selectCell('industryType', 'Industry Type', SAMPLE_INDUSTRY_OPTIONS)]} />
               <FieldTableRow labelWidth={labelWidth} pairs={[fInfo.auto('loan-facility', 'Loan Facility', facility, 'Call Report', false), fInfo.auto('desired-loan-amount', 'Desired Loan Amount', fin ? `₱${Number(fin.desiredLoanAmount).toLocaleString()}` : '', 'application', false)]} />
               <FieldTableRow labelWidth={labelWidth} pairs={[fInfo.auto('desired-terms', 'Desired Terms', fin ? `${fin.loanTermMonths} months` : '', 'application', false), fInfo.auto('loan-purpose', 'Loan Purpose', fin?.loanPurpose ?? '', 'application', false)]} />
-              <FieldTableRow labelWidth={labelWidth} pairs={[fInfo.cell('aveSalesIncome', 'Ave. Sales Income', true), fInfo.cell('otherSourceOfFunds', 'Other Source of Funds')]} />
+              <FieldTableRow labelWidth={labelWidth} pairs={[fInfo.cell('aveSalesIncome', 'Ave. Sales Income', true), fInfo.selectCell('otherSourceOfFunds', 'Other Source of Funds', INCOME_SOURCE_TYPES)]} />
             </FieldTable>
           )}
 
@@ -1459,9 +1462,9 @@ export function ApplicationProfileView() {
               'Addresses',
               <FieldTable>
                 <FieldTableRow labelWidth={labelWidth} pairs={[fAddresses.auto('residential-address', 'Residential Address', residentialAddress, 'application', true, { kind: 'address', wide: true })]} />
-                <FieldTableRow labelWidth={labelWidth} pairs={[fAddresses.borrowerSelect('residentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS, { partOf: 'residential-address' }), fAddresses.borrowerSelect('residentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'residential-address' })]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fAddresses.borrowerSelect('residentialAddressType', 'Address Type', ADDRESS_TYPES, { partOf: 'residential-address' }), fAddresses.borrowerSelect('residentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'residential-address' })]} />
                 <FieldTableRow labelWidth={labelWidth} pairs={[fAddresses.borrowerCell('permanentAddress', 'Permanent Address', { kind: 'address', wide: true })]} />
-                <FieldTableRow labelWidth={labelWidth} pairs={[fAddresses.borrowerSelect('permanentAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS, { partOf: 'borrower.permanentAddress' }), fAddresses.borrowerSelect('permanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'borrower.permanentAddress' })]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fAddresses.borrowerSelect('permanentAddressType', 'Address Type', ADDRESS_TYPES, { partOf: 'borrower.permanentAddress' }), fAddresses.borrowerSelect('permanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'borrower.permanentAddress' })]} />
               </FieldTable>
             )}
 
@@ -1508,9 +1511,9 @@ export function ApplicationProfileView() {
                     <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerCell('spouseMothersMaidenName', "Mother's Maiden Name"), fSpouse.borrowerCell('spouseMobile', 'Mobile Number', { kind: 'mobile' })]} />
                     <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerCell('spouseTel', 'Tel. Number', { placeholder: '(02) 8123 4567' }), fSpouse.borrowerCell('spouseEmail', 'Email Address', { kind: 'email', placeholder: 'name@example.com' })]} />
                     <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.auto('spouse-address', 'Residential Address', personal?.spouseAddress ?? '', 'application', true, { kind: 'address', wide: true })]} />
-                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerSelect('spouseResidentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS, { partOf: 'spouse-address' }), fSpouse.borrowerSelect('spouseResidentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'spouse-address' })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerSelect('spouseResidentialAddressType', 'Address Type', ADDRESS_TYPES, { partOf: 'spouse-address' }), fSpouse.borrowerSelect('spouseResidentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'spouse-address' })]} />
                     <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerCell('spousePermanentAddress', 'Permanent Address', { kind: 'address', wide: true })]} />
-                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerSelect('spousePermanentAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS, { partOf: 'borrower.spousePermanentAddress' }), fSpouse.borrowerSelect('spousePermanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'borrower.spousePermanentAddress' })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerSelect('spousePermanentAddressType', 'Address Type', ADDRESS_TYPES, { partOf: 'borrower.spousePermanentAddress' }), fSpouse.borrowerSelect('spousePermanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'borrower.spousePermanentAddress' })]} />
                   </FieldTable>
                 )}
               </>

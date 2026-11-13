@@ -30,6 +30,7 @@ import type {
   CiIncomeSourceEntry,
   CiConsumerDocumentEntry,
 } from 'src/auth/admin-context';
+import { INCOME_SOURCE_TYPES } from 'src/utils/borrower-options';
 
 // ----------------------------------------------------------------------
 // Consumer-type CI Report sections, mirroring the Commercial branch's own
@@ -635,7 +636,8 @@ function EmploymentSection({
   );
 }
 
-const INCOME_TYPE_OPTIONS = ['Business Income', 'Rental Income', 'Freelance/Commission', 'Pension', 'Other'];
+// One list with the Application Profile's Other Source of Funds.
+const INCOME_TYPE_OPTIONS = INCOME_SOURCE_TYPES;
 
 function OtherIncomeSection({
   entries,

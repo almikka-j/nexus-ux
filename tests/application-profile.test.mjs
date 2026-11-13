@@ -266,7 +266,7 @@ test('addresses are edited in parts (Province, City, Barangay, Street, Zip) and 
 test('edit forms follow a set order; an address type / insured are edited inside its block', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.match(view, /personal: \['birthday', 'borrower\.birthplace', 'gender', 'civil-status'/);
-  assert.match(view, /borrowerSelect\('residentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS, \{ partOf: 'residential-address' \}\)/);
+  assert.match(view, /borrowerSelect\('residentialAddressType', 'Address Type', ADDRESS_TYPES, \{ partOf: 'residential-address' \}\)/);
   assert.match(view, /\.filter\(\(related\) => related\.partOf === def\.id\)/);
   assert.doesNotMatch(view, /Address Type: sample list until the official one is set/);
 });
@@ -419,4 +419,16 @@ test('every empty table / list in the profile uses the shared compact empty stat
   for (const title of ['No spouse on the application', 'No co-maker yet', 'No documents uploaded yet', 'No promissory notes yet'])
     assert.ok(view.includes(`title="${title}"`), title);
   assert.ok((view.match(/<AdminTableEmptyState\s+compact/g) ?? []).length >= 6);
+});
+
+test('profile fields use the same pick lists as the other pages', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  const options = read('src/utils/borrower-options.ts');
+  assert.match(options, /export const ADDRESS_TYPES = \['Own', 'Rent', 'Rent-free'\]/);
+  assert.match(options, /export const INCOME_SOURCE_TYPES = \['Business Income', 'Rental Income', 'Freelance\/Commission', 'Pension', 'Other'\]/);
+  assert.match(read('src/sections/admin/credit-investigation/ci-report-consumer-sections.tsx'), /const INCOME_TYPE_OPTIONS = INCOME_SOURCE_TYPES;/);
+  assert.match(view, /fInfo\.selectCell\('otherSourceOfFunds', 'Other Source of Funds', INCOME_SOURCE_TYPES\)/);
+  assert.match(view, /key: 'collateral', label: 'Loan Collateral', column: 'Collateral', options: COLLATERAL_DECLARATION_OPTIONS\.map/);
+  assert.match(view, /key: 'bank', label: 'Bank', options: \[\.\.\.PHILIPPINE_BANKS\]/);
+  assert.doesNotMatch(view, /SAMPLE_ADDRESS_TYPE_OPTIONS/);
 });
