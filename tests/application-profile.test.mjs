@@ -404,11 +404,19 @@ test('Work Info: borrower and spouse work like the staging tab, then References'
 
 test('Loans: the staging form — institution, facility, approved amount, balance, terms, maturity, collateral', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
-  assert.match(view, /\{ key: 'institution', label: 'Financial Institution', column: 'Institution', span: 12 \}/);
-  assert.match(view, /\{ key: 'terms', label: 'Loan Terms', column: 'Terms', kind: 'integer', suffix: 'months', span: 6, width: \d+ \}/);
-  assert.match(view, /\{ key: 'maturityDate', label: 'Maturity Date', column: 'Maturity', kind: 'date', span: 6, width: \d+ \}/);
+  assert.match(view, /\{ key: 'institution', label: 'Financial Institution', column: 'Institution', span: 4 \}/);
+  assert.match(view, /\{ key: 'terms', label: 'Loan Terms', column: 'Terms', kind: 'integer', suffix: 'months', span: 4, width: \d+ \}/);
+  assert.match(view, /\{ key: 'maturityDate', label: 'Maturity Date', column: 'Maturity', kind: 'date', span: 4, width: \d+ \}/);
   assert.match(view, /gridColumn: \{ md: `span \$\{field\.span \?\? 12 \/ perRow\}` \}/);
   const { buildSampleApplicationProfile } = load();
   const [loan] = buildSampleApplicationProfile({ monthlyIncome: 45000, city: 'Makati', isBusinessLoan: false, hasCollateral: false }).loans;
   assert.deepEqual(Object.keys(loan), ['id', 'institution', 'facility', 'amount', 'balance', 'terms', 'maturityDate', 'collateral']);
+});
+
+test('every empty table / list in the profile uses the shared compact empty state', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.doesNotMatch(view, /color: '#98A1B3', px: 0\.5 \}\}>No /);
+  for (const title of ['No spouse on the application', 'No co-maker yet', 'No documents uploaded yet', 'No promissory notes yet'])
+    assert.ok(view.includes(`title="${title}"`), title);
+  assert.ok((view.match(/<AdminTableEmptyState\s+compact/g) ?? []).length >= 6);
 });

@@ -164,16 +164,17 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
     icon: 'solar:wallet-money-linear',
     empty: 'No loans added yet',
     fields: [
-      // The staging app's Loans form: Financial Institution on its own row, then pairs.
+      // The staging app's Loans fields, three per row to save space: Institution · Facility ·
+      // Approved Amount → Balance · Terms · Maturity → Collateral (whole row).
       // Table: short columns fixed to their longest value ("Approved Amount", "₱10,000,000",
       // "120 months", "2027-06-15"); Institution / Facility / Collateral share the rest.
-      { key: 'institution', label: 'Financial Institution', column: 'Institution', span: 12 },
-      { key: 'facility', label: 'Loan Facility', column: 'Facility', placeholder: 'e.g. Personal Loan', span: 6 },
-      { key: 'amount', label: 'Approved Loan Amount', column: 'Approved Amount', money: true, span: 6, width: 148 },
-      { key: 'balance', label: 'Loan Balance', column: 'Balance', money: true, span: 6, width: 112 },
-      { key: 'terms', label: 'Loan Terms', column: 'Terms', kind: 'integer', suffix: 'months', span: 6, width: 104 },
-      { key: 'maturityDate', label: 'Maturity Date', column: 'Maturity', kind: 'date', span: 6, width: 112 },
-      { key: 'collateral', label: 'Loan Collateral', column: 'Collateral', span: 6 },
+      { key: 'institution', label: 'Financial Institution', column: 'Institution', span: 4 },
+      { key: 'facility', label: 'Loan Facility', column: 'Facility', placeholder: 'e.g. Personal Loan', span: 4 },
+      { key: 'amount', label: 'Approved Loan Amount', column: 'Approved Amount', money: true, span: 4, width: 148 },
+      { key: 'balance', label: 'Loan Balance', column: 'Balance', money: true, span: 4, width: 112 },
+      { key: 'terms', label: 'Loan Terms', column: 'Terms', kind: 'integer', suffix: 'months', span: 4, width: 104 },
+      { key: 'maturityDate', label: 'Maturity Date', column: 'Maturity', kind: 'date', span: 4, width: 112 },
+      { key: 'collateral', label: 'Loan Collateral', column: 'Collateral', span: 12 },
     ],
   },
   creditCards: {
@@ -1516,7 +1517,7 @@ export function ApplicationProfileView() {
             ) : (
               <>
                 <SubHeading>Spouse&apos;s Information</SubHeading>
-                <Typography sx={{ fontSize: 13, color: '#98A1B3', px: 0.5 }}>No spouse on the application.</Typography>
+                <AdminTableEmptyState compact icon="solar:users-group-two-rounded-linear" title="No spouse on the application" description="Spouse details show here when the application lists a spouse." />
               </>
             )}
           </Section>
@@ -1591,7 +1592,7 @@ export function ApplicationProfileView() {
             ) : (
               <>
                 <SubHeading>Spouse&apos;s Work Information</SubHeading>
-                <Typography sx={{ fontSize: 13, color: '#98A1B3', px: 0.5 }}>No spouse on the application.</Typography>
+                <AdminTableEmptyState compact icon="solar:case-minimalistic-linear" title="No spouse on the application" description="The spouse's work details show here when the application lists a spouse." />
               </>
             )}
 
@@ -1634,7 +1635,7 @@ export function ApplicationProfileView() {
                 ])}
               />
             ) : (
-              <Typography sx={{ fontSize: 13, color: '#98A1B3', px: 0.5 }}>No co-maker on the Call Report.</Typography>
+              <AdminTableEmptyState compact icon="solar:user-plus-linear" title="No co-maker yet" description="Co-makers come from the Call Report." />
             )}
           </Section>
         )}
@@ -1650,12 +1651,12 @@ export function ApplicationProfileView() {
               ))}
             </Stack>
           ) : (
-            <Typography sx={{ fontSize: 13, color: '#98A1B3', px: 0.5 }}>No documents uploaded yet.</Typography>
+            <AdminTableEmptyState compact icon="solar:file-text-linear" title="No documents uploaded yet" description="Files the borrower uploads show here." />
           )}
         </Section>
 
         <Section id={sectionId('promissory-notes')} title="Promissory Notes" badge={<StatusBadge tone="neutral" label="After release" />}>
-          <Typography sx={{ fontSize: 13, color: '#98A1B3', px: 0.5 }}>No promissory notes yet.</Typography>
+          <AdminTableEmptyState compact icon="solar:document-text-linear" title="No promissory notes yet" description="Promissory notes show here after the loan is released." />
         </Section>
       </Stack>
       </Box>
