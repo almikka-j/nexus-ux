@@ -643,3 +643,11 @@ test('Deposits table: bank over branch, contact person over number', () => {
   assert.match(view, /\{ key: 'contactPerson', label: 'Contact Person', span: 6, sub: \(entry\) => entry\.contactNumber \}/);
   assert.match(view, /\{ key: 'branch', label: 'Branch', span: 4, inTable: false \}/);
 });
+
+test('tables lead with the field that identifies an entry (tableOrder), separate from the form order', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.match(view, /tableOrder: \['refNo', 'type', 'marketValue', 'location'\]/);
+  assert.match(view, /tableOrder: \['bank', 'accountNumber', 'accountName', 'accountType', 'contactPerson'\]/);
+  assert.match(view, /tableOrder: \['name', 'relation', 'civilStatus', 'birthday', 'birthplace', 'citizenship'\]/);
+  assert.match(view, /order \? \[\.\.\.shown\]\.sort\(\(a, b\) => order\.indexOf\(a\.key\) - order\.indexOf\(b\.key\)\) : shown/);
+});

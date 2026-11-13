@@ -148,10 +148,13 @@ type ListField = {
 };
 
 // `icon` / `empty` feed the list's empty state (AdminTableEmptyState, G3).
-const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; fields: ListField[] }> = {
+// `tableOrder`: the table's column order when it differs from the form's — the field that
+// identifies an entry first, then how it relates, then the details.
+const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; fields: ListField[]; tableOrder?: string[] }> = {
   collaterals: {
     entry: 'Collateral',
     icon: 'solar:home-2-linear',
+    tableOrder: ['refNo', 'type', 'marketValue', 'location'],
     empty: 'No collateral added yet',
     fields: [
       // Widths fit the longest value each can hold — "Machineries",
@@ -221,6 +224,7 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
   comakers: {
     entry: 'Co-Maker',
     icon: 'solar:user-plus-linear',
+    tableOrder: ['name', 'relation', 'civilStatus', 'birthday', 'birthplace', 'citizenship'],
     empty: 'No co-makers added yet',
     fields: [
       { key: 'name', label: 'Name', inForm: false, width: 210, derive: (entry) => comakerName(entry as unknown as ProfileComaker) },
@@ -239,6 +243,7 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
   deposits: {
     entry: 'Deposit',
     icon: 'solar:safe-square-linear',
+    tableOrder: ['bank', 'accountNumber', 'accountName', 'accountType', 'contactPerson'],
     empty: 'No deposits added yet',
     fields: [
       // The staging Deposit fields in the system format, three per row (the contact pair as halves).
@@ -1196,7 +1201,9 @@ export function ApplicationProfileView() {
   // A list as a read-only report column table; its section's Edit opens the rows.
   const listTable = (key: ListKey, emptyText = 'Use Add to record one.') => {
     const config = LISTS[key];
-    const fields = config.fields.filter((field) => field.inTable !== false);
+    const shown = config.fields.filter((field) => field.inTable !== false);
+    const order = config.tableOrder;
+    const fields = order ? [...shown].sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key)) : shown;
     const entries = profile[key] as unknown as Record<string, string>[];
     return entries.length ? (
       <FieldColumnTable
