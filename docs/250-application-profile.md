@@ -157,9 +157,9 @@ staging app's single tab) with the staging groups as sub-headings:
   Email (application, not editable here) on its own line.
 - **Addresses** — Residential (address from the application + Address Type
   + Address is Insured) and Permanent (address, type, insured) — one table,
-  one Edit ("Save Addresses"), labels say which address. Every field table on the page
-  uses a 230px label column (`LABEL_WIDTH`) so the longest label stays on
-  one line and the columns align. Address
+  one Edit ("Save Addresses"). Each address's Type / Insured
+  row sits right under it (labels "Address Type" / "Address is Insured",
+  short enough for one line; the same in Spouse's Information). Address
   Type uses a sample list (`SAMPLE_ADDRESS_TYPE_OPTIONS`) until the official
   one is set.
 - **Presented IDs** — Primary (type / no. from the application + Expiry) and

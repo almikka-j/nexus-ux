@@ -85,7 +85,7 @@ test('the profile page is the report shell with the borrower identity header and
   // The identity uses the Application Details card's clipboard icon tile.
   assert.match(view, /icon="solar:clipboard-list-bold-duotone"/);
   assert.match(view, /<AdminNumberedSectionHeader\s+title=\{title\}/);
-  assert.match(view, /<FieldTableRow labelWidth={LABEL_WIDTH} pairs=\{\[fInfo\.selectCell\('branch'/);
+  assert.match(view, /<FieldTableRow pairs=\{\[fInfo\.selectCell\('branch'/);
   assert.match(view, /<FieldColumnTable/);
   const cells = read('src/components/admin-ui/admin-cells.tsx');
   assert.match(cells, /export function AdminCellInput/);
@@ -120,7 +120,7 @@ test('a personal borrower gets the staging Personal Info sections; business keep
   assert.ok(view.includes('title="Personal Info"'));
   for (const [group, title] of [['contact', 'Contact Details'], ['addresses', 'Addresses'], ['ids', 'Presented IDs'], ['spouse', "Spouse's Information"]])
     assert.ok(view.includes(`groupHeading('${group}', ${title.includes("'") ? `"${title}"` : `'${title}'`})`), group);
-  for (const field of ["'birthplace', 'Birthplace'", "'citizenship', 'Citizenship'", "'mothersMaidenName', \"Mother's Maiden Name\"", "'landlineNo', 'Tel. Number'", "'residentialAddressType', 'Residential Address Type'", "'permanentAddress', 'Permanent Address'", "'secondaryIdExpiry'"])
+  for (const field of ["'birthplace', 'Birthplace'", "'citizenship', 'Citizenship'", "'mothersMaidenName', \"Mother's Maiden Name\"", "'landlineNo', 'Tel. Number'", "'residentialAddressType', 'Address Type'", "'permanentAddress', 'Permanent Address'", "'secondaryIdExpiry'"])
     assert.ok(view.includes(field), field);
   assert.match(view, /isBusiness \? \(\s*<Section\s+id=\{sectionId\('borrower'\)\}\s+title="Borrower Profile"/);
   assert.match(view, /title="Work Info"/);
@@ -266,7 +266,7 @@ test('addresses are edited in parts (Province, City, Barangay, Street, Zip) and 
 test('edit forms follow a set order; an address type / insured are edited inside its block', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.match(view, /personal: \['birthday', 'borrower\.birthplace', 'gender', 'civil-status'/);
-  assert.match(view, /borrowerSelect\('residentialAddressType', 'Residential Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS, \{ partOf: 'residential-address' \}\)/);
+  assert.match(view, /borrowerSelect\('residentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS, \{ partOf: 'residential-address' \}\)/);
   assert.match(view, /\.filter\(\(related\) => related\.partOf === def\.id\)/);
   assert.doesNotMatch(view, /Address Type: sample list until the official one is set/);
 });
