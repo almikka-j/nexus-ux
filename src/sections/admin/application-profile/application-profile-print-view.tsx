@@ -18,7 +18,7 @@ import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import { LOAN_FACILITY_OPTIONS } from '../call-report/call-report-types';
 import { useApplicationProfileStatus } from './use-application-profile-status';
-import { formatProfileDate } from './application-profile';
+import { comakerName, formatProfileDate } from './application-profile';
 
 // ----------------------------------------------------------------------
 // The downloadable Application Profile (docs/250-application-profile.md) —
@@ -197,7 +197,7 @@ export function ApplicationProfilePrintView() {
             <Row cells={[['Client', fullName]]} />
             <Row cells={[['Email Address', signUpData.email], ['Mobile Number', fixed('mobile-no', signUpData.mobile ? `+63 ${signUpData.mobile}` : '')], ['Landline Number', borrower.landlineNo]]} />
             <Row cells={[['Client Address', address]]} />
-            <Row cells={[['Date Of Birth', fixed('birthday', personal?.birthday ?? '')], ['Place of Birth', borrower.birthplace], ['Civil Status', fixed('civil-status', personal?.civilStatus ?? '')], ['Citizenship', borrower.citizenship]]} />
+            <Row cells={[['Birthdate', fixed('birthday', personal?.birthday ?? '')], ['Place of Birth', borrower.birthplace], ['Civil Status', fixed('civil-status', personal?.civilStatus ?? '')], ['Citizenship', borrower.citizenship]]} />
             <Row cells={[["Mother's Maiden Name", borrower.mothersMaidenName]]} />
             <Row cells={[['TIN', fixed('tin', personal?.tinNumber ?? '')], ['Average Monthly Income', peso(fin?.monthlyIncome)]]} />
             <Row cells={[['Other Source of Fund', profile.otherSourceOfFunds], ['Industry Type', profile.industryType]]} />
@@ -212,7 +212,7 @@ export function ApplicationProfilePrintView() {
 
             <Bar>SPOUSE INFORMATION</Bar>
             <Row cells={[["Spouse's Name", fixed('spouse', spouse)]]} />
-            <Row cells={[['Date Of Birth', fixed('spouse-birthday', personal?.spouseBirthday || 'N/A')], ['Place Of Birth', borrower.spouseBirthplace || 'N/A'], ['Citizenship', borrower.spouseCitizenship || 'N/A']]} />
+            <Row cells={[['Birthdate', fixed('spouse-birthday', personal?.spouseBirthday || 'N/A')], ['Place Of Birth', borrower.spouseBirthplace || 'N/A'], ['Citizenship', borrower.spouseCitizenship || 'N/A']]} />
             <Row cells={[['Email Address', borrower.spouseEmail], ['Mobile Number', borrower.spouseMobile], ['Landline Number', borrower.spouseTel]]} />
             <Row cells={[['Address', fixed('spouse-address', personal?.spouseAddress || 'N/A')]]} />
             <Row cells={[["Mother's Maiden Name", borrower.spouseMothersMaidenName || 'N/A']]} />
@@ -276,8 +276,20 @@ export function ApplicationProfilePrintView() {
 
             <Bar>CO-MAKER DETAILS</Bar>
             <ListTable
-              columns={['Name', 'Relationship', 'Contact', 'Occupation / Employer']}
-              rows={comakers.map((item) => [item.completeName, item.relationshipToBorrower, item.contactNumber, item.occupationEmployerName])}
+              columns={['Name', 'Relationship', 'Birthdate', 'Civil Status', 'Citizenship', 'Contact', 'Occupation / Employer']}
+              // Co-makers added on the profile, then the Call Report's.
+              rows={[
+                ...profile.comakers.map((item) => [
+                  comakerName(item),
+                  item.relation,
+                  formatProfileDate(item.birthday),
+                  item.civilStatus,
+                  item.citizenship,
+                  '',
+                  '',
+                ]),
+                ...comakers.map((item) => [item.completeName, item.relationshipToBorrower, '', '', '', item.contactNumber, item.occupationEmployerName]),
+              ]}
             />
           </Box>
 

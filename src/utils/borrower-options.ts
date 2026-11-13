@@ -10,6 +10,9 @@ export const CIVIL_STATUSES = ['Single', 'Married', 'Widowed', 'Separated', 'Div
 
 export const GENDERS = ['Male', 'Female'];
 
+// Name prefixes — the borrower's preliminary application and the profile's co-makers.
+export const PREFIXES = ['Mr.', 'Ms.', 'Mrs.', 'Dr.', 'Engr.', 'Atty.'];
+
 export const REFERRAL_SOURCES = [
   'Social Media',
   'Search Engine',

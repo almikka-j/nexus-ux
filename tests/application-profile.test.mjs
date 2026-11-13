@@ -321,7 +321,7 @@ test('editing is per group, in place: an Edit per group, one group open at a tim
   assert.match(view, /groupHeading\('application-info', 'Loan Information'\)[\s\S]*editable\(\s*'application-info'/);
   assert.match(view, /<SubHeading>Offered Collateral<\/SubHeading>[\s\S]*startListEdit\('collaterals'\)/);
   assert.doesNotMatch(view, /<Section id=\{sectionId\('collateral'\)\}/);
-  assert.match(view, /onEdit=\{editing === 'list:loans' \? undefined : \(\) => startListEdit\('loans'\)\}/);
+  assert.match(view, /onEdit=\{listEdit\('loans'\)\}/);
   assert.match(view, /useState<string \| null>\(null\)/);
   assert.match(view, /<AdminInlineEdit/);
   const inline = read('src/components/admin-ui/admin-edit-dialog.tsx');
@@ -415,9 +415,9 @@ test('Loans: the staging form — institution, facility, approved amount, balanc
 test('every empty table / list in the profile uses the shared compact empty state', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.doesNotMatch(view, /color: '#98A1B3', px: 0\.5 \}\}>No /);
-  for (const title of ['No spouse on the application', 'No co-maker yet', 'No documents uploaded yet', 'No promissory notes yet'])
+  for (const title of ['No spouse on the application', 'No documents uploaded yet', 'No promissory notes yet'])
     assert.ok(view.includes(`title="${title}"`), title);
-  assert.ok((view.match(/<AdminTableEmptyState\s+compact/g) ?? []).length >= 6);
+  assert.ok((view.match(/<AdminTableEmptyState\s+compact/g) ?? []).length >= 5);
 });
 
 test('profile fields use the same pick lists as the other pages', () => {
@@ -464,4 +464,36 @@ test('Deposits: the staging fields in the system format', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.match(view, /\{ key: 'dateOpened', label: 'Date Opened', kind: 'date', span: 4, width: \d+ \}/);
   assert.match(view, /\{ key: 'contactNumber', label: 'Contact Number', placeholder: '\(02\) 8123 4567', span: 6, inTable: false \}/);
+});
+
+test('Co-Maker: added on the profile with the staging fields (no Age); Call Report co-makers still shown', () => {
+  const { comakerName, buildSampleApplicationProfile, hydrateApplicationProfile } = load();
+  assert.equal(comakerName({ prefix: 'Mr.', firstName: 'Jose', middleName: '', lastName: 'Santos', suffix: 'Jr.' }), 'Mr. Jose Santos Jr.');
+  assert.deepEqual([...hydrateApplicationProfile({}).comakers], []);
+  assert.equal(buildSampleApplicationProfile({ monthlyIncome: 45000, city: 'Makati', isBusinessLoan: false, hasCollateral: false }).comakers.length, 1);
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.match(view, /\{ key: 'prefix', label: 'Prefix', options: PREFIXES, span: 2, inTable: false \}/);
+  assert.doesNotMatch(view, /key: 'age'/);
+  assert.match(view, /\{ key: 'birthday', label: 'Birthdate', kind: 'date', span: 4, width: \d+ \}/);
+  assert.match(view, /\{ key: 'civilStatus', label: 'Civil Status', options: CIVIL_STATUSES, span: 6 \}/);
+  // Every birthday field is labelled Birthdate.
+  assert.doesNotMatch(view, /'Birthday'|'Birth Date'/);
+  assert.match(view, /editableList\('comakers', 'Co-Makers'/);
+  assert.match(view, /<SubHeading>From the Call Report<\/SubHeading>/);
+  // One prefix list for the preliminary application and the profile.
+  assert.match(read('src/utils/borrower-options.ts'), /export const PREFIXES = \['Mr\.', 'Ms\.', 'Mrs\.', 'Dr\.', 'Engr\.', 'Atty\.'\]/);
+  assert.doesNotMatch(read('src/sections/auth/preliminary-application-view.tsx'), /const PREFIXES = /);
+});
+
+test('an empty list shows only its empty state Add — no Edit button', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.match(view, /const listEdit = \(key: ListKey\) =>\s*editing === `list:\$\{key\}` \|\| !\(profile\[key\] as unknown\[\]\)\.length \? undefined/);
+  for (const key of ['tradeReferences', 'loans', 'creditCards', 'deposits', 'comakers']) assert.ok(view.includes(`onEdit={listEdit('${key}')}`), key);
+  for (const key of ['collaterals', 'references']) assert.ok(view.includes(`{listEdit('${key}') && <EditButton`), key);
+});
+
+test('optional sections carry no "Optional" badge', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.doesNotMatch(view, /label="Optional"/);
+  assert.match(view, /if \(!required\.length\) return null;/);
 });

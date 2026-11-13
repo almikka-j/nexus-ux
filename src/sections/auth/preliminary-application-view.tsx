@@ -34,6 +34,7 @@ import { LogoFull } from 'src/components/logo/logo-full';
 
 import { AuthBrandPanel } from './auth-brand-panel';
 import { authFieldSx, authFieldLabelSx, authPrimaryButtonSx } from './auth-input-styles';
+import { PREFIXES } from 'src/utils/borrower-options';
 
 // ----------------------------------------------------------------------
 // Denser field sizing for this form specifically — it packs more fields
@@ -79,7 +80,6 @@ const compactFieldLabelSx = {
 
 const MINIMUM_LOAN_AMOUNT = 150000;
 
-const PREFIXES = ['Mr.', 'Ms.', 'Mrs.', 'Dr.', 'Engr.', 'Atty.'];
 
 const LOAN_TERMS = [6, 12, 18, 24, 36];
 

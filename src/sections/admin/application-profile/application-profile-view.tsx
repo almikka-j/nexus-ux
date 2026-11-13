@@ -27,7 +27,7 @@ import { Iconify } from 'src/components/iconify';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 import { fileToDataUrl } from 'src/utils/file-to-data-url';
 import { PROVINCES, ZIP_LOCATIONS, PROVINCE_CITIES, barangaysFor } from 'src/utils/ph-address';
-import { GENDERS, ID_TYPES, CIVIL_STATUSES, ADDRESS_TYPES, REFERRAL_SOURCES, EMPLOYMENT_STATUSES, INCOME_SOURCE_TYPES } from 'src/utils/borrower-options';
+import { GENDERS, ID_TYPES, PREFIXES, CIVIL_STATUSES, ADDRESS_TYPES, REFERRAL_SOURCES, EMPLOYMENT_STATUSES, INCOME_SOURCE_TYPES } from 'src/utils/borrower-options';
 import { PHILIPPINE_BANKS } from 'src/sections/admin/bank-statement';
 import { COLLATERAL_DECLARATION_OPTIONS } from 'src/sections/admin/call-report/call-report-types';
 import {
@@ -79,13 +79,14 @@ import {
   buildSampleApplicationProfile,
   EMPTY_ADDRESS,
   COLLATERAL_TYPES,
+  comakerName,
   formatProfileDate,
   EMPLOYMENT_TYPES,
   ID_IMAGE_SLOTS,
   composeAddress,
 } from './application-profile';
 
-import type { ProfileTab, IdImageSlot, AddressParts, BorrowerProfile, ApplicationProfile } from './application-profile';
+import type { ProfileTab, IdImageSlot, AddressParts, BorrowerProfile, ProfileComaker, ApplicationProfile } from './application-profile';
 
 // ----------------------------------------------------------------------
 // Application Profile page (docs/250-application-profile.md) — the report
@@ -103,7 +104,7 @@ const LAYOUT_KEY = 'hhc-lms-application-profile-layout-v2';
 // Borrower Profile fields that are plain text.
 type BorrowerTextKey = Exclude<keyof BorrowerProfile, 'overrides' | 'audit' | 'addressParts' | 'idImages'>;
 
-type ListKey = 'collaterals' | 'tradeReferences' | 'references' | 'loans' | 'deposits' | 'creditCards';
+type ListKey = 'collaterals' | 'tradeReferences' | 'references' | 'loans' | 'deposits' | 'creditCards' | 'comakers';
 type ListField = {
   key: string;
   label: string;
@@ -120,11 +121,15 @@ type ListField = {
   suffix?: string;
   placeholder?: string;
   /** Width in the edit form, in twelfths of a row; by default the row is shared equally. */
-  span?: 3 | 4 | 6 | 12;
+  span?: number;
   /** A shorter column title for the table. */
   column?: string;
   /** Left out of the read-only table (still in the edit form and the printable form). */
   inTable?: false;
+  /** Table only — a column built from other fields (e.g. a full name). */
+  inForm?: false;
+  /** Worked out from the entry, not typed: shown disabled in the form and as a column. */
+  derive?: (entry: Record<string, string>) => string;
 };
 
 // `icon` / `empty` feed the list's empty state (AdminTableEmptyState, G3).
@@ -193,6 +198,27 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
       { key: 'creditLimit', label: 'Credit Limit', money: true, span: 4, width: 148 },
       { key: 'balance', label: 'Outstanding Balance', money: true, span: 4, width: 168 },
       { key: 'expiryDate', label: 'Expiry Date', column: 'Expiry', kind: 'date', span: 4, width: 128 },
+    ],
+  },
+  // The staging Co-Maker form: the name on one row (Prefix · First · Middle · Last · Suffix),
+  // then Birthdate · Birthplace · Citizenship, then Relation · Civil Status as halves (no gaps).
+  // The table shows the full name; no Age — the birthdate already tells it.
+  comakers: {
+    entry: 'Co-Maker',
+    icon: 'solar:user-plus-linear',
+    empty: 'No co-makers added yet',
+    fields: [
+      { key: 'name', label: 'Name', inForm: false, width: 210, derive: (entry) => comakerName(entry as unknown as ProfileComaker) },
+      { key: 'prefix', label: 'Prefix', options: PREFIXES, span: 2, inTable: false },
+      { key: 'firstName', label: 'First Name', span: 3, inTable: false },
+      { key: 'middleName', label: 'Middle Name', span: 2, inTable: false },
+      { key: 'lastName', label: 'Last Name', span: 3, inTable: false },
+      { key: 'suffix', label: 'Suffix', placeholder: 'Sr., Jr., III', span: 2, inTable: false },
+      { key: 'birthday', label: 'Birthdate', kind: 'date', span: 4, width: 112 },
+      { key: 'birthplace', label: 'Birthplace', span: 4 },
+      { key: 'citizenship', label: 'Citizenship', span: 4 },
+      { key: 'relation', label: 'Relation to Borrower', column: 'Relation', span: 6 },
+      { key: 'civilStatus', label: 'Civil Status', options: CIVIL_STATUSES, span: 6 },
     ],
   },
   deposits: {
@@ -470,7 +496,8 @@ export function ApplicationProfileView() {
   // Offered Collateral) counts what is missing across the required ones.
   const badgeFor = (tab: ProfileTab | ProfileTab[]) => {
     const required = (Array.isArray(tab) ? tab : [tab]).filter((each) => requiredTabs.has(each));
-    if (!required.length) return <StatusBadge tone="neutral" label="Optional" />;
+    // Optional sections carry no badge (only "N missing" / "Complete" on required ones).
+    if (!required.length) return null;
     const count = required.reduce((sum, each) => sum + missingIn(each), 0);
     return count ? <StatusBadge tone="warning" label={`${count} missing`} /> : <StatusBadge tone="success" label="Complete" />;
   };
@@ -650,7 +677,7 @@ export function ApplicationProfileView() {
   };
   const blankEntry = (key: ListKey): Record<string, string> => ({
     id: crypto.randomUUID(),
-    ...Object.fromEntries(LISTS[key].fields.map((field) => [field.key, ''])),
+    ...Object.fromEntries(LISTS[key].fields.filter((field) => !field.derive).map((field) => [field.key, ''])),
   });
   // `withBlank` opens the rows with a new empty entry (the empty list's Add button).
   const startListEdit = (key: ListKey, withBlank = false) => {
@@ -991,6 +1018,10 @@ export function ApplicationProfileView() {
       {editing !== group && <EditButton onClick={() => startEdit(group)} />}
     </Stack>
   );
+  // A list's Edit — only when it has entries and isn't open; an empty list has its
+  // empty state's Add button instead.
+  const listEdit = (key: ListKey) =>
+    editing === `list:${key}` || !(profile[key] as unknown[]).length ? undefined : () => startListEdit(key);
   // A list: its read-only table, or its rows in place with Add / Remove.
   const editableList = (key: ListKey, title: string, emptyText?: string) =>
     editing === `list:${key}` ? (
@@ -1004,7 +1035,7 @@ export function ApplicationProfileView() {
             >
               {/* 12 tracks on desktop: a field's `span`, else the row shared equally (up to 4 per row). */}
               <Box sx={{ ...editGridSx(3), gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(12, minmax(0, 1fr))' }, pt: 1 }}>
-                {LISTS[key].fields.map((field) => {
+                {LISTS[key].fields.filter((field) => field.inForm !== false).map((field) => {
                   const setValue = (next: string) =>
                     setListDraft((current) => current.map((item) => (item.id === entry.id ? { ...item, [field.key]: next } : item)));
                   if (field.address)
@@ -1020,10 +1051,22 @@ export function ApplicationProfileView() {
                   // The collateral number's example follows the type, like the Requirement Checklist's.
                   const placeholder =
                     key === 'collaterals' && field.key === 'refNo' ? (entry.type === 'Real Estate' || !entry.type ? 'e.g. TCT-2024-00981' : 'e.g. Plate / Serial No.') : field.placeholder;
-                  const perRow = Math.min(LISTS[key].fields.filter((each) => !each.address).length, 4);
+                  const perRow = Math.min(LISTS[key].fields.filter((each) => !each.address && each.inForm !== false).length, 4);
                   return (
                     <Box key={field.key} sx={{ gridColumn: { md: `span ${field.span ?? 12 / perRow}` } }}>
-                      {fieldInput(
+                      {field.derive ? (
+                        // Worked out from the other fields (e.g. Age from Birthday) — shown, not typed.
+                        <TextField
+                          fullWidth
+                          disabled
+                          size="small"
+                          label={field.label}
+                          value={field.derive(entry)}
+                          placeholder="—"
+                          InputLabelProps={{ shrink: true }}
+                          sx={adminFieldSx}
+                        />
+                      ) : fieldInput(
                         field.options
                           ? { kind: 'select', options: field.options }
                           : { kind: field.money ? 'money' : (field.kind ?? 'text'), placeholder, suffix: field.suffix },
@@ -1066,7 +1109,7 @@ export function ApplicationProfileView() {
           .join(' ')}
         rows={entries.map((entry) =>
           fields.map((field) => {
-            const value = entry[field.key] ?? '';
+            const value = field.derive ? field.derive(entry) : (entry[field.key] ?? '');
             if (!value) return '—';
             if (field.money) return `₱${Number(value).toLocaleString()}`;
             if (field.kind === 'date') return formatProfileDate(value);
@@ -1425,7 +1468,7 @@ export function ApplicationProfileView() {
           <Box id={sectionId('collateral')} sx={{ scrollMarginTop: 96 }} />
           <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
             <SubHeading>Offered Collateral</SubHeading>
-            {editing !== 'list:collaterals' && <EditButton onClick={() => startListEdit('collaterals')} />}
+            {listEdit('collaterals') && <EditButton onClick={() => startListEdit('collaterals')} />}
           </Stack>
           {editableList('collaterals', 'Offered Collateral', status.context.hasCollateral ? undefined : 'No collateral was offered on this application. Use Add to record one.')}
         </Section>
@@ -1434,7 +1477,6 @@ export function ApplicationProfileView() {
           <Section
             id={sectionId('borrower')}
             title="Borrower Profile"
-            badge={<StatusBadge tone="neutral" label="Optional" />}
             onEdit={editing === 'borrower' ? undefined : () => startEdit('borrower')}
           >
             {editable(
@@ -1459,7 +1501,7 @@ export function ApplicationProfileView() {
               'Personal Information',
               <FieldTable>
                 <FieldTableRow labelWidth={labelWidth} pairs={[['Name', <AdminCellAuto key="value" ariaLabel="Name" value={fullName} source="application" sourceUrl={paths.admin.fullApplication(id)} />], fPersonal.borrowerCell('cisNo', 'CIS No.')]} />
-                <FieldTableRow labelWidth={labelWidth} pairs={[fPersonal.auto('birthday', 'Birthday', personal?.birthday ?? '', 'application', true, { kind: 'date' }), fPersonal.borrowerCell('birthplace', 'Birthplace')]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fPersonal.auto('birthday', 'Birthdate', personal?.birthday ?? '', 'application', true, { kind: 'date' }), fPersonal.borrowerCell('birthplace', 'Birthplace')]} />
                 <FieldTableRow labelWidth={labelWidth} pairs={[fPersonal.auto('civil-status', 'Civil Status', personal?.civilStatus ?? '', 'application', true, { kind: 'select', options: CIVIL_STATUSES }), fPersonal.borrowerCell('citizenship', 'Citizenship')]} />
                 <FieldTableRow labelWidth={labelWidth} pairs={[fPersonal.auto('gender', 'Gender', personal?.gender ?? '', 'application', true, { kind: 'select', options: GENDERS }), fPersonal.borrowerCell('mothersMaidenName', "Mother's Maiden Name")]} />
                 <FieldTableRow labelWidth={labelWidth} pairs={[fPersonal.auto('tin', 'TIN', personal?.tinNumber ?? '', 'application', true, { kind: 'tin' }), fPersonal.auto('discovery', 'Discovery', personal?.referralSource ?? '', 'application', true, { kind: 'select', options: REFERRAL_SOURCES })]} />
@@ -1529,7 +1571,7 @@ export function ApplicationProfileView() {
                   'spouse',
                   "Spouse's Information",
                   <FieldTable>
-                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.auto('spouse', "Spouse's Name", spouseName, 'application'), fSpouse.auto('spouse-birthday', 'Birth Date', personal?.spouseBirthday ?? '', 'application', true, { kind: 'date' })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.auto('spouse', "Spouse's Name", spouseName, 'application'), fSpouse.auto('spouse-birthday', 'Birthdate', personal?.spouseBirthday ?? '', 'application', true, { kind: 'date' })]} />
                     <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerCell('spouseBirthplace', 'Birthplace'), fSpouse.borrowerCell('spouseCitizenship', 'Citizenship')]} />
                     <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerCell('spouseMothersMaidenName', "Mother's Maiden Name"), fSpouse.borrowerCell('spouseMobile', 'Mobile Number', { kind: 'mobile' })]} />
                     <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerCell('spouseTel', 'Tel. Number', { placeholder: '(02) 8123 4567' }), fSpouse.borrowerCell('spouseEmail', 'Email Address', { kind: 'email', placeholder: 'name@example.com' })]} />
@@ -1574,7 +1616,7 @@ export function ApplicationProfileView() {
               )}
             </Section>
 
-            <Section id={sectionId('trade-references')} title="Trade References" badge={badgeFor('trade-references')} onEdit={editing === 'list:tradeReferences' ? undefined : () => startListEdit('tradeReferences')}>
+            <Section id={sectionId('trade-references')} title="Trade References" badge={badgeFor('trade-references')} onEdit={listEdit('tradeReferences')}>
               {editableList('tradeReferences', 'Trade References')}
             </Section>
           </>
@@ -1624,44 +1666,47 @@ export function ApplicationProfileView() {
 
             <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
               <SubHeading>References</SubHeading>
-              {editing !== 'list:references' && <EditButton onClick={() => startListEdit('references')} />}
+              {listEdit('references') && <EditButton onClick={() => startListEdit('references')} />}
             </Stack>
             {editableList('references', 'References')}
           </Section>
         )}
 
-        <Section id={sectionId('loans')} title="Loans" onEdit={editing === 'list:loans' ? undefined : () => startListEdit('loans')} badge={badgeFor('loans')}>
+        <Section id={sectionId('loans')} title="Loans" onEdit={listEdit('loans')} badge={badgeFor('loans')}>
           {editableList('loans', 'Loans')}
         </Section>
 
         {!isBusiness && (
-          <Section id={sectionId('credit-cards')} title="Credit Cards" onEdit={editing === 'list:creditCards' ? undefined : () => startListEdit('creditCards')} badge={badgeFor('credit-cards')}>
+          <Section id={sectionId('credit-cards')} title="Credit Cards" onEdit={listEdit('creditCards')} badge={badgeFor('credit-cards')}>
             {editableList('creditCards', 'Credit Cards')}
           </Section>
         )}
 
-        <Section id={sectionId('deposits')} title="Deposits" onEdit={editing === 'list:deposits' ? undefined : () => startListEdit('deposits')} badge={badgeFor('deposits')}>
+        <Section id={sectionId('deposits')} title="Deposits" onEdit={listEdit('deposits')} badge={badgeFor('deposits')}>
           {editableList('deposits', 'Deposits')}
         </Section>
 
         {!isBusiness && (
+          // Co-makers added here (the staging Co-Maker form), plus any the Call Report recorded.
           <Section
             id={sectionId('co-maker')}
             title="Co-Maker"
-            badge={<StatusBadge tone="neutral" label="From the Call Report" />}
+            onEdit={listEdit('comakers')}
           >
-            {comakers.length ? (
-              <FieldColumnTable
-                columns={['Name', 'Relationship', 'Contact', 'Occupation / Employer']}
-                rows={comakers.map((comaker) => [
-                  comaker.completeName,
-                  comaker.relationshipToBorrower || '—',
-                  comaker.contactNumber || '—',
-                  comaker.occupationEmployerName || '—',
-                ])}
-              />
-            ) : (
-              <AdminTableEmptyState compact icon="solar:user-plus-linear" title="No co-maker yet" description="Co-makers come from the Call Report." />
+            {editableList('comakers', 'Co-Makers', 'Use Add to record a co-maker for this application.')}
+            {!!comakers.length && (
+              <>
+                <SubHeading>From the Call Report</SubHeading>
+                <FieldColumnTable
+                  columns={['Name', 'Relationship', 'Contact', 'Occupation / Employer']}
+                  rows={comakers.map((comaker) => [
+                    comaker.completeName,
+                    comaker.relationshipToBorrower || '—',
+                    comaker.contactNumber || '—',
+                    comaker.occupationEmployerName || '—',
+                  ])}
+                />
+              </>
             )}
           </Section>
         )}

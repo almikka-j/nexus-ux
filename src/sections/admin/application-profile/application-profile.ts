@@ -55,6 +55,26 @@ export type ProfileDeposit = {
 /** One change to a profile field — who, when, from what to what. */
 export type ProfileAuditEntry = { id: string; field: string; label: string; from: string; to: string; by: string; at: string };
 
+/** A co-maker added on the profile — the staging app's Co-Maker form (no Age: the birthdate tells it). */
+export type ProfileComaker = {
+  id: string;
+  prefix: string;
+  firstName: string;
+  middleName: string;
+  lastName: string;
+  suffix: string;
+  birthday: string;
+  birthplace: string;
+  relation: string;
+  civilStatus: string;
+  citizenship: string;
+};
+
+/** "Mr. Jose Reyes Santos Jr." */
+export function comakerName(comaker: Pick<ProfileComaker, 'prefix' | 'firstName' | 'middleName' | 'lastName' | 'suffix'>): string {
+  return [comaker.prefix, comaker.firstName, comaker.middleName, comaker.lastName, comaker.suffix].map((part) => (part ?? '').trim()).filter(Boolean).join(' ');
+}
+
 /** A credit card — the staging app's Credit Card form (Card Issuer, Credit Limit, Outstanding Balance, Expiry Date). */
 export type ProfileCreditCard = { id: string; issuer: string; creditLimit: string; balance: string; expiryDate: string };
 
@@ -101,6 +121,8 @@ export type ApplicationProfile = {
   loans: ProfileLoan[];
   deposits: ProfileDeposit[];
   creditCards: ProfileCreditCard[];
+  /** Co-makers added on the profile (the Call Report's own co-makers are shown beside them). */
+  comakers: ProfileComaker[];
   /** Corrections to values that came from earlier steps, by field key. */
   overrides: Record<string, string>;
   /** An address's parts (street … zip), by field key; the field itself keeps the full address. */
@@ -222,6 +244,7 @@ export function createApplicationProfile(): ApplicationProfile {
     loans: [],
     deposits: [],
     creditCards: [],
+    comakers: [],
     overrides: {},
     addressParts: {},
     audit: [],
@@ -285,7 +308,7 @@ export function hydrateApplicationProfile(stored: Partial<ApplicationProfile> | 
   const merged = { ...base, ...stored };
   if (!merged.overrides || typeof merged.overrides !== 'object') merged.overrides = {};
   if (!merged.addressParts || typeof merged.addressParts !== 'object') merged.addressParts = {};
-  (['collaterals', 'tradeReferences', 'references', 'loans', 'deposits', 'creditCards', 'audit'] as const).forEach((key) => {
+  (['collaterals', 'tradeReferences', 'references', 'loans', 'deposits', 'creditCards', 'comakers', 'audit'] as const).forEach((key) => {
     if (!Array.isArray(merged[key])) (merged as Record<string, unknown>)[key] = [];
   });
   return merged;
@@ -471,6 +494,21 @@ export function buildSampleApplicationProfile(source: SampleProfileSource): Appl
           { id: 'sample-ref-2', name: 'Juan Dela Cruz', relationship: 'Customer', contactNumber: '+63 917 555 0123' },
         ]
       : [],
+    comakers: [
+      {
+        id: 'sample-comaker-1',
+        prefix: 'Mr.',
+        firstName: 'Jose',
+        middleName: 'Reyes',
+        lastName: 'Santos',
+        suffix: '',
+        birthday: '1988-04-10',
+        birthplace: 'Makati City',
+        relation: 'Brother',
+        civilStatus: 'Married',
+        citizenship: 'Filipino',
+      },
+    ],
     creditCards: [{ id: 'sample-card-1', issuer: 'BPI', creditLimit: '100000', balance: '12500', expiryDate: '2028-09-30' }],
     loans: [
       {

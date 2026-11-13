@@ -58,7 +58,7 @@ sample):
 | Loans | The staging Loans fields, three per row to save space: Financial Institution · Loan Facility · Approved Loan Amount (₱) → Loan Balance (₱) · Loan Terms (months) · Maturity Date → Loan Collateral (whole row; a pick list — the Call Report's `COLLATERAL_DECLARATION_OPTIONS`). List fields can set `kind` (integer / date), `suffix`, `placeholder`, `span` (twelfths of the form row) and a shorter table `column` title; the table fixes the short columns' widths (Approved Amount 148, Balance 112, Terms 104, Maturity 112px). Status was dropped (not on the staging form) | same |
 | Credit Cards | The staging Credit Card fields in the system format: Card Issuer (whole row) → Credit Limit (₱) · Outstanding Balance (₱) · Expiry Date (date). Status dropped (not on the staging form). Table widths fixed for the short columns (148 / 168 / 128px) | — |
 | Deposits | The staging Deposit fields in the system format, three per row: Bank (pick list — the Bank Statement's `PHILIPPINE_BANKS`) · Branch · Account Name → Account Type · Account Number · Date Opened → Contact Person ½ · Contact Number ½. Balance dropped (not on the staging form). The table leaves out the contact pair (`inTable: false` — still in Edit and the printable form) and fits Bank to the longest bank name (260px min) | same |
-| Co-Maker | From the Call Report's co-makers (read-only) | — |
+| Co-Maker | Co-makers added on the profile (list Edit, `comakers`) with the staging Co-Maker fields in the system format: Prefix (`PREFIXES`, shared with the preliminary application) · First · Middle · Last · Suffix on one row → Birthdate · Birthplace · Citizenship → Relation to Borrower ½ · Civil Status ½ (`CIVIL_STATUSES`). No Age — the birthdate tells it. The table shows the full name (`comakerName`, a table-only `derive` column) then Birthdate, Birthplace, Citizenship, Relation, Civil Status; the Call Report's co-makers stay listed below under "From the Call Report". The printable form lists both | — |
 | Documents | What was uploaded — read-only |
 | Promissory Notes | Placeholder until the loan is released |
 
@@ -258,6 +258,8 @@ Income ½ · Length of Service / Operation ½ (spouse: thirds, + Shipname) →
 No. of Reg. · Contr. Employees · Unionized? (thirds). The read-only tables
 use the same order. The borrower's Annual Gross Income starts as the
 application's monthly income × 12 and can now be corrected (an override).
+
+**Section headers** — no "Optional" badge (only "N missing" / "Complete" on required sections). An empty list shows only its empty state's **Add** button; the list's **Edit** appears once it has entries (`listEdit`). Every birthday field is labelled **Birthdate**.
 
 **Table display** — dates read MM/DD/YYYY everywhere in the profile's tables and the printable form (`formatProfileDate`; stored as yyyy-mm-dd). A list table's column `width` is a *minimum* (`minmax(width, 1fr)`) and the spare room is shared equally, so columns stay evenly spaced; only a list with an address (Offered Collateral) keeps its other columns at their fixed width and gives the address the rest.
 
