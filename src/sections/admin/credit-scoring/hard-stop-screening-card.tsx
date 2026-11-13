@@ -43,7 +43,7 @@ export function HardStopScreeningCard({ answers, disabled, onChange }: Props) {
           return {
             key: definition.id,
             cells: [
-              <Typography key="label" sx={{ fontSize: 12.5, lineHeight: 1.4, color: '#344054' }}>
+              <Typography key="label" sx={{ fontSize: 12.5, lineHeight: 1.4, color: '#3B4256' }}>
                 {definition.label}
               </Typography>,
               <AdminChoiceTabs

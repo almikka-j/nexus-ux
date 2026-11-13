@@ -202,7 +202,7 @@ export function CallReportResultContent({ hideHeader }: { hideHeader?: boolean }
               direction="row"
               spacing={1.5}
               alignItems="flex-start"
-              sx={{ p: 2, borderRadius: '11px', bgcolor: '#E7F8F0' }}
+              sx={{ p: 2, borderRadius: '12px', bgcolor: '#E7F8F0' }}
             >
               <Iconify icon="solar:check-circle-bold" width={20} sx={{ color: '#0C8A4F', mt: 0.25 }} />
               <Stack spacing={0.25}>

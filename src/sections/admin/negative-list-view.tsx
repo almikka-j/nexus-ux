@@ -22,7 +22,7 @@ export function NegativeListView() {
           <Typography sx={{ fontSize: 30, fontWeight: 800, color: '#14172A', letterSpacing: '-0.02em' }}>
             Negative List
           </Typography>
-          <Typography sx={{ fontSize: 14, color: '#667085', mt: 0.5 }}>
+          <Typography sx={{ fontSize: 14, color: '#5A6273', mt: 0.5 }}>
             Applicants notified after not being approved on reconsideration are recorded here.
           </Typography>
         </Box>
@@ -40,7 +40,7 @@ export function NegativeListView() {
                       width: 42,
                       height: 42,
                       flexShrink: 0,
-                      borderRadius: '11px',
+                      borderRadius: '12px',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',

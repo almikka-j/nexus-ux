@@ -92,7 +92,7 @@ export function RequirementChecklistSectionNav({
   return (
     <Box
       sx={{
-        borderRadius: '14px',
+        borderRadius: '16px',
         bgcolor: 'common.white',
         border: '1px solid #EBEDF3',
         boxShadow: stuck ? '0 8px 20px rgba(20,23,42,0.08)' : '0 1px 2px rgba(20,23,42,0.04)',
@@ -150,7 +150,7 @@ export function RequirementChecklistSectionNav({
                 pl: 1.75,
                 pr: 1.25,
                 py: 0.85,
-                borderRadius: '9px',
+                borderRadius: '10px',
                 bgcolor: isActive ? '#F5F7FF' : 'transparent',
                 transition: 'background-color 0.15s ease',
                 '&:hover': { bgcolor: isActive ? '#F5F7FF' : '#FAFBFD' },

@@ -98,7 +98,7 @@ function AppraiserTypeOption({
         sx={{
           width: 34,
           height: 34,
-          borderRadius: '9px',
+          borderRadius: '10px',
           flexShrink: 0,
           display: 'grid',
           placeItems: 'center',
@@ -488,7 +488,7 @@ export function AppraisalTctTable({ applicantName }: { applicantName: string }) 
             <Select
               value={newCollateralType}
               onChange={(event) => setNewCollateralType(event.target.value as AppraisalCollateralType)}
-              sx={{ minHeight: 38, borderRadius: '9px', bgcolor: 'common.white', fontSize: 13.5 }}
+              sx={{ minHeight: 38, borderRadius: '10px', bgcolor: 'common.white', fontSize: 13.5 }}
             >
               <MenuItem value="real-estate">Real Estate</MenuItem>
               <MenuItem value="chattel">Chattel</MenuItem>
@@ -510,7 +510,7 @@ export function AppraisalTctTable({ applicantName }: { applicantName: string }) 
             sx={{
               flex: 1,
               maxWidth: { sm: 320 },
-              '& .MuiOutlinedInput-root': { minHeight: 38, borderRadius: '9px', bgcolor: 'common.white', fontSize: 13.5 },
+              '& .MuiOutlinedInput-root': { minHeight: 38, borderRadius: '10px', bgcolor: 'common.white', fontSize: 13.5 },
               '& .MuiFormHelperText-root': { mx: 0, fontSize: 11 },
             }}
           />

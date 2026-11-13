@@ -94,7 +94,7 @@ export function HeadApprovalCard() {
               Simulate: Head Declines
             </Button>
           </Stack>
-          <Typography sx={{ fontSize: 11.5, color: '#A0A7B5' }}>
+          <Typography sx={{ fontSize: 11.5, color: '#8891A6' }}>
             There’s no real Head login in this prototype — approving or declining here simulates
             your review.
           </Typography>

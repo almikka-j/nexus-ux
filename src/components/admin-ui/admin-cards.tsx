@@ -339,7 +339,7 @@ export function AdminApprovalHeaderCard({
               width: 42,
               height: 42,
               flexShrink: 0,
-              borderRadius: '11px',
+              borderRadius: '12px',
               display: 'grid',
               placeItems: 'center',
               bgcolor: TONE_COLORS.info.bg,
@@ -390,7 +390,7 @@ export function AdminSignOff({
               mt: 0.5,
               fontSize: 13,
               fontWeight: entry.pending ? 600 : 700,
-              color: entry.pending ? '#98A1B3' : '#14172A',
+              color: entry.pending ? '#8891A6' : '#14172A',
             }}
           >
             {entry.pending ? 'Pending review' : entry.name}
@@ -615,7 +615,7 @@ export function AdminLabeledField({
         {badge}
       </Stack>
       {children}
-      {helper && <Typography sx={{ mt: 0.5, fontSize: 11.5, color: '#98A1B3', lineHeight: 1.4 }}>{helper}</Typography>}
+      {helper && <Typography sx={{ mt: 0.5, fontSize: 11.5, color: '#8891A6', lineHeight: 1.4 }}>{helper}</Typography>}
     </Box>
   );
 }
@@ -649,7 +649,7 @@ export function AdminFormTable({
               fontWeight: 700,
               letterSpacing: '0.04em',
               textTransform: 'uppercase',
-              color: '#98A1B3',
+              color: '#8891A6',
               pl: numbered && index === 0 ? 3 : 0,
             }}
           >
@@ -662,7 +662,7 @@ export function AdminFormTable({
           {row.cells.map((cell, cellIndex) =>
             numbered && cellIndex === 0 ? (
               <Stack key={cellIndex} direction="row" spacing={1} sx={{ minWidth: 0 }}>
-                <Typography sx={{ fontSize: 12, color: '#98A1B3', minWidth: 16 }}>{rowIndex + 1}.</Typography>
+                <Typography sx={{ fontSize: 12, color: '#8891A6', minWidth: 16 }}>{rowIndex + 1}.</Typography>
                 <Box sx={{ minWidth: 0, flex: 1 }}>{cell}</Box>
               </Stack>
             ) : (

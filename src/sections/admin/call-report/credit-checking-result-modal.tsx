@@ -119,7 +119,7 @@ function BureauResultSection({
   const toneStyle = {
     clear: { label: 'AI: Clear', bg: '#E7F8F0', color: '#0C8A4F', icon: 'solar:check-circle-bold' },
     review: { label: 'AI: Needs review', bg: '#FDE2DF', color: '#B32C22', icon: 'solar:danger-triangle-bold' },
-    pending: { label: 'Not uploaded', bg: '#F5F6FA', color: '#667085', icon: 'solar:file-remove-bold' },
+    pending: { label: 'Not uploaded', bg: '#F5F6FA', color: '#5A6273', icon: 'solar:file-remove-bold' },
   }[tone];
   const fmtDate = (iso: string) =>
     new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
@@ -127,7 +127,7 @@ function BureauResultSection({
   return (
     <Stack
       spacing={1.25}
-      sx={{ p: 1.5, borderRadius: '11px', bgcolor: '#F9FAFC', border: '1px solid #EEF0F5' }}
+      sx={{ p: 1.5, borderRadius: '12px', bgcolor: '#F9FAFC', border: '1px solid #EEF0F5' }}
     >
       <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1.5}>
         <Box sx={{ minWidth: 0 }}>
@@ -171,7 +171,7 @@ function BureauResultSection({
             </Stack>
             {renderTable(file)}
 
-            <Box sx={{ mt: 1.25, p: 2.25, borderRadius: '14px', bgcolor: riskStyle.bg }}>
+            <Box sx={{ mt: 1.25, p: 2.25, borderRadius: '16px', bgcolor: riskStyle.bg }}>
               <Stack
                 direction="row"
                 alignItems="center"
@@ -409,7 +409,7 @@ export function CreditCheckingResultContent({
         </Box>
       )}
       {failure && stillFailed && (
-        <Stack direction="row" spacing={1.5} alignItems="flex-start" sx={{ p: 2, borderRadius: '11px', bgcolor: '#FDE2DF' }}>
+        <Stack direction="row" spacing={1.5} alignItems="flex-start" sx={{ p: 2, borderRadius: '12px', bgcolor: '#FDE2DF' }}>
           <Iconify icon="solar:close-circle-bold" width={20} sx={{ color: '#B32C22', mt: 0.25 }} />
           <Stack spacing={0.25}>
             <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#B32C22' }}>{failure.title}</Typography>
@@ -429,7 +429,7 @@ export function CreditCheckingResultContent({
               direction="row"
               spacing={1.5}
               alignItems="flex-start"
-              sx={{ p: 2, borderRadius: '11px', bgcolor: '#E7F8F0' }}
+              sx={{ p: 2, borderRadius: '12px', bgcolor: '#E7F8F0' }}
             >
               <Iconify
                 icon="solar:check-circle-bold"
@@ -630,13 +630,13 @@ export function CreditCheckingResultContent({
           )}
 
           {(!!creditChecking.justificationText.trim() || !!creditChecking.justificationDocument) && (
-            <Box sx={{ p: 2.5, borderRadius: '14px', border: '1px solid #EEF0F5' }}>
+            <Box sx={{ p: 2.5, borderRadius: '16px', border: '1px solid #EEF0F5' }}>
               <Typography sx={{ fontSize: 15, fontWeight: 700, color: '#14172A', mb: 1.5 }}>
                 Remarks
               </Typography>
               <Stack
                 spacing={1}
-                sx={{ p: 1.75, borderRadius: '11px', bgcolor: '#FEF0D6' }}
+                sx={{ p: 1.75, borderRadius: '12px', bgcolor: '#FEF0D6' }}
               >
                 <Stack direction="row" spacing={1} alignItems="center">
                   <Iconify icon="solar:shield-warning-bold" width={16} sx={{ color: '#B36A05' }} />

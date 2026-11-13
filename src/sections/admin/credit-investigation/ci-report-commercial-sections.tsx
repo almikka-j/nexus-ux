@@ -81,7 +81,7 @@ function CommercialTradeCheckingSection({
       <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#14172A' }}>{title}</Typography>
       <Stack spacing={1.25}>
         {entries.map((entry, index) => (
-          <Box key={entry.id} sx={{ p: 1.5, borderRadius: '11px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
+          <Box key={entry.id} sx={{ p: 1.5, borderRadius: '12px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
             <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
               <Chip
                 label={`${title.slice(0, -1)} ${index + 1}`}
@@ -238,7 +238,7 @@ function ManagementSection({
       <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#14172A' }}>Management</Typography>
       <Stack spacing={1.25}>
         {entries.map((entry, index) => (
-          <Box key={entry.id} sx={{ p: 1.5, borderRadius: '11px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
+          <Box key={entry.id} sx={{ p: 1.5, borderRadius: '12px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
             <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
               <Chip
                 label={`Manager ${index + 1}`}
@@ -418,7 +418,7 @@ function TrusteesSection({
       <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#14172A' }}>Board of Trustees</Typography>
       <Stack spacing={1.25}>
         {entries.map((entry, index) => (
-          <Box key={entry.id} sx={{ p: 1.5, borderRadius: '11px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
+          <Box key={entry.id} sx={{ p: 1.5, borderRadius: '12px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
             <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
               <Chip
                 label={`Trustee ${index + 1}`}
@@ -556,7 +556,7 @@ function StockholdersSection({
       <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#14172A' }}>Stockholders</Typography>
       <Stack spacing={1.25}>
         {entries.map((entry, index) => (
-          <Box key={entry.id} sx={{ p: 1.5, borderRadius: '11px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
+          <Box key={entry.id} sx={{ p: 1.5, borderRadius: '12px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
             <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
               <Chip
                 label={`Stockholder ${index + 1}`}
@@ -823,7 +823,7 @@ function CommercialBankVerificationSection({
   return (
     <Stack spacing={1.25}>
       {entries.map((entry, index) => (
-        <Box key={entry.id} sx={{ p: 1.5, borderRadius: '11px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
+        <Box key={entry.id} sx={{ p: 1.5, borderRadius: '12px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
         <Stack spacing={1.25}>
           <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.5 }}>
             <Chip

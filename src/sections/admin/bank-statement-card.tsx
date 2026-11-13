@@ -86,7 +86,7 @@ function BankStatementRow({
               width: 34,
               height: 34,
               flexShrink: 0,
-              borderRadius: '9px',
+              borderRadius: '10px',
               bgcolor: '#EEF1FB',
               color: '#1C2A6E',
               display: 'grid',
@@ -101,7 +101,7 @@ function BankStatementRow({
             <Typography noWrap sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>
               {statement.depositoryBank.trim() || 'Untitled bank'}
             </Typography>
-            <Typography noWrap sx={{ fontSize: 11.5, color: '#A0A7B5', mt: 0.25 }}>
+            <Typography noWrap sx={{ fontSize: 11.5, color: '#8891A6', mt: 0.25 }}>
               {metaLine || ' '}
             </Typography>
           </Box>
@@ -119,7 +119,7 @@ function BankStatementRow({
               component="span"
               sx={{
                 fontSize: 10.5,
-                color: '#A0A7B5',
+                color: '#8891A6',
                 border: '1px dashed #E1E4ED',
                 borderRadius: 20,
                 px: 1.25,

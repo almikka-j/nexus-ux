@@ -449,7 +449,7 @@ export function AppraisalAppraiserView() {
             <Typography sx={{ fontSize: 30, fontWeight: 800, color: '#14172A', letterSpacing: '-0.02em' }}>
               My Assignments
             </Typography>
-            <Typography sx={{ fontSize: 14, color: '#667085', mt: 0.5 }}>
+            <Typography sx={{ fontSize: 14, color: '#5A6273', mt: 0.5 }}>
               Request your fee and submit the report for each property assigned to you, once the
               client has paid.
             </Typography>

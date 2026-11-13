@@ -158,7 +158,7 @@ export function AppraisalSectionNav<K extends string>({
   return (
     <Box
       sx={{
-        borderRadius: '14px',
+        borderRadius: '16px',
         bgcolor: 'common.white',
         border: '1px solid #EBEDF3',
         boxShadow: '0 1px 2px rgba(20,23,42,0.04)',
@@ -186,7 +186,7 @@ export function AppraisalSectionNav<K extends string>({
                 pl: 1.75,
                 pr: 1.25,
                 py: 0.85,
-                borderRadius: '9px',
+                borderRadius: '10px',
                 bgcolor: isActive ? '#F5F7FF' : 'transparent',
                 transition: 'background-color 0.15s ease',
                 '&:hover': { bgcolor: isActive ? '#F5F7FF' : '#FAFBFD' },
@@ -325,7 +325,7 @@ function ReportFileDropzone({
           ) : (
             <AdminFileTypeBadge fileName={displayName} />
           )}
-          <Typography noWrap sx={{ fontSize: 13, fontWeight: 600, color: '#344054', flex: 1, minWidth: 0 }}>
+          <Typography noWrap sx={{ fontSize: 13, fontWeight: 600, color: '#3B4256', flex: 1, minWidth: 0 }}>
             {displayName}
           </Typography>
           {!disabled && (

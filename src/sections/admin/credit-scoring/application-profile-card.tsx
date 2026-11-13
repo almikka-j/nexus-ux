@@ -53,7 +53,7 @@ export function ApplicationProfileCard({ profile, original, hints = {}, disabled
         subtitle={
           <>
             Editable scoring inputs; source changes are clearly marked.
-            <Typography component="span" sx={{ display: 'block', fontSize: 11, color: '#98A1B3', mt: 0.25 }}>
+            <Typography component="span" sx={{ display: 'block', fontSize: 11, color: '#8891A6', mt: 0.25 }}>
               CHANGED = differs from the prefilled value
             </Typography>
           </>

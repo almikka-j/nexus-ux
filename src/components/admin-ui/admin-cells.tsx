@@ -40,7 +40,7 @@ const cellSx = {
   py: 0.25,
   '&:hover': { borderColor: '#EEF0F5' },
   '&.Mui-focused': { borderColor: '#3448B0', bgcolor: 'common.white' },
-  '& input::placeholder': { color: '#98A1B3', fontWeight: 400, opacity: 1 },
+  '& input::placeholder': { color: '#8891A6', fontWeight: 400, opacity: 1 },
 } as const;
 
 const when = (iso: string) =>
@@ -261,7 +261,7 @@ export function AdminCellAuto({
 export function AdminCellValue({ value, edit }: { value: string; edit?: AdminCellEdit }) {
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, width: 1, minWidth: 0, px: 1 }}>
-      <Box component="span" sx={{ fontSize: 13, fontWeight: 600, color: value ? '#14172A' : '#98A1B3', minWidth: 0, wordBreak: 'break-word' }}>
+      <Box component="span" sx={{ fontSize: 13, fontWeight: 600, color: value ? '#14172A' : '#8891A6', minWidth: 0, wordBreak: 'break-word' }}>
         {value || '—'}
       </Box>
       {edit && <AdminEditedChip edit={edit} />}

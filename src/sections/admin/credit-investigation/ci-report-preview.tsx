@@ -113,7 +113,7 @@ function RichTextBlock({ label, html }: { label: string; html: string }) {
     <Box sx={{ p: 2, borderRadius: '12px', border: '1px solid #EEF0F5' }}>
       <Typography sx={{ fontSize: 11.5, fontWeight: 700, color: '#8891A6', mb: 0.75 }}>{label}</Typography>
       {isEmptyHtml(html) ? (
-        <Typography sx={{ fontSize: 13.5, color: '#A0A7B5' }}>—</Typography>
+        <Typography sx={{ fontSize: 13.5, color: '#8891A6' }}>—</Typography>
       ) : (
         <Box
           sx={{
@@ -235,14 +235,14 @@ function TranscriptLine({ report, aiSummary }: { report: CiReport; aiSummary: st
             {report.transcriptFileName ?? 'No transcript uploaded'}
           </Typography>
           {report.transcriptFileName && report.transcriptUploadedAt && (
-            <Typography sx={{ fontSize: 11.5, color: '#A0A7B5' }}>
+            <Typography sx={{ fontSize: 11.5, color: '#8891A6' }}>
               Uploaded {formatDate(report.transcriptUploadedAt)}
             </Typography>
           )}
         </Box>
       </Stack>
       {aiSummary && (
-        <Box sx={{ p: 2, borderRadius: '11px', bgcolor: '#EEF1FE', border: '1px solid #DCE1F7' }}>
+        <Box sx={{ p: 2, borderRadius: '12px', bgcolor: '#EEF1FE', border: '1px solid #DCE1F7' }}>
           <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#3448B0', mb: 0.75 }}>AI Summary</Typography>
           <Typography sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.6 }}>{aiSummary}</Typography>
         </Box>
@@ -277,7 +277,7 @@ function DocumentList({ entries }: { entries: (CiCommercialDocumentEntry | CiCon
             <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A', wordBreak: 'break-word' }}>
               {entry.label || entry.fileName}
             </Typography>
-            <Typography sx={{ fontSize: 11.5, color: '#A0A7B5', wordBreak: 'break-word' }}>
+            <Typography sx={{ fontSize: 11.5, color: '#8891A6', wordBreak: 'break-word' }}>
               {entry.label ? `${entry.fileName} · ` : ''}Uploaded {formatDate(entry.uploadedAt)}
             </Typography>
           </Box>

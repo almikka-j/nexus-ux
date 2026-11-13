@@ -208,7 +208,7 @@ export function FeeApprovalsView() {
           <Typography sx={{ fontSize: 30, fontWeight: 800, color: '#14172A', letterSpacing: '-0.02em' }}>
             Fee Approvals
           </Typography>
-          <Typography sx={{ fontSize: 14, color: '#667085', mt: 0.5 }}>
+          <Typography sx={{ fontSize: 14, color: '#5A6273', mt: 0.5 }}>
             Credit Investigation and Appraisal fee requests from the officer, past and present.
           </Typography>
         </Box>

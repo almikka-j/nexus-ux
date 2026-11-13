@@ -151,7 +151,7 @@ export function AdminLoginView() {
               sx={{
                 width: 52,
                 height: 52,
-                borderRadius: '14px',
+                borderRadius: '16px',
                 bgcolor: '#EEF1FE',
                 display: 'flex',
                 alignItems: 'center',
@@ -164,7 +164,7 @@ export function AdminLoginView() {
             <Typography sx={{ fontSize: 22, fontWeight: 800, color: '#14172A', letterSpacing: '-0.02em' }}>
               Admin Portal
             </Typography>
-            <Typography sx={{ fontSize: 13.5, color: '#667085' }}>
+            <Typography sx={{ fontSize: 13.5, color: '#5A6273' }}>
               Sign in to access the LMS admin portal.
             </Typography>
           </Stack>

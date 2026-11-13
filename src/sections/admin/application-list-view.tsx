@@ -386,7 +386,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
             <Typography sx={{ fontSize: 30, fontWeight: 800, color: '#14172A', letterSpacing: '-0.02em' }}>
               {pageTitle}
             </Typography>
-            <Typography sx={{ fontSize: 14, color: '#667085', mt: 0.5 }}>
+            <Typography sx={{ fontSize: 14, color: '#5A6273', mt: 0.5 }}>
               {accountSolicitation
                 ? 'Applications across Initial Credit Checking, Call Report, and Requirement Checklist.'
                 : `Applications currently at ${pageTitle}.`}
@@ -442,7 +442,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
               minWidth: { sm: 260 },
               '& .MuiOutlinedInput-root': {
                 height: 36,
-                borderRadius: '9px',
+                borderRadius: '10px',
                 fontSize: 13.5,
                 bgcolor: 'common.white',
                 '& fieldset': { borderColor: '#E1E4ED' },
@@ -458,7 +458,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
             onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)}
             sx={{
               height: 36,
-              borderRadius: '9px',
+              borderRadius: '10px',
               fontSize: 13.5,
               bgcolor: 'common.white',
               minWidth: 148,
@@ -479,7 +479,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
             onChange={(event) => setTypeFilter(event.target.value as typeof typeFilter)}
             sx={{
               height: 36,
-              borderRadius: '9px',
+              borderRadius: '10px',
               fontSize: 13.5,
               bgcolor: 'common.white',
               minWidth: 148,
@@ -497,7 +497,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
             onChange={(event) => setOfficerFilter(event.target.value)}
             sx={{
               height: 36,
-              borderRadius: '9px',
+              borderRadius: '10px',
               fontSize: 13.5,
               bgcolor: 'common.white',
               minWidth: 168,
@@ -520,7 +520,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
             sx={{
               ...outlinedNavyButtonSx,
               height: 36,
-              borderRadius: '9px',
+              borderRadius: '10px',
               px: 1.5,
               fontSize: 13,
               fontWeight: 700,
@@ -716,7 +716,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
                             sx={{
                               fontSize: 12.5,
                               fontWeight: 600,
-                              color: assignedOfficer ? '#14172A' : '#98A1B3',
+                              color: assignedOfficer ? '#14172A' : '#8891A6',
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
                               whiteSpace: 'nowrap',
@@ -727,7 +727,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
                           <Iconify
                             icon="eva:chevron-down-fill"
                             width={14}
-                            sx={{ color: '#98A1B3', flexShrink: 0 }}
+                            sx={{ color: '#8891A6', flexShrink: 0 }}
                           />
                         </Box>
                       </TableCell>
@@ -824,7 +824,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
                   />
                 ),
               }}
-              sx={{ '& .MuiOutlinedInput-root': { borderRadius: '9px', fontSize: 13.5 } }}
+              sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13.5 } }}
             />
           </Box>
           <Box sx={{ py: 0.75, maxHeight: 240, overflowY: 'auto' }}>

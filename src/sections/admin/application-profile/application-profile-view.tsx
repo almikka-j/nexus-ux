@@ -990,7 +990,7 @@ export function ApplicationProfileView() {
     const front = idImage(`${id}Front`);
     const back = idImage(`${id}Back`);
     const name = id === 'primary' ? 'Primary ID' : 'Secondary ID';
-    if (!front && !back) return <Typography sx={{ fontSize: 13, color: '#98A1B3' }}>Not provided</Typography>;
+    if (!front && !back) return <Typography sx={{ fontSize: 13, color: '#8891A6' }}>Not provided</Typography>;
     const edit = lastEdit(`borrower.idImage.${id}Front`) ?? lastEdit(`borrower.idImage.${id}Back`);
     return (
       <Stack direction="row" alignItems="center" spacing={0.25}>
@@ -1003,7 +1003,7 @@ export function ApplicationProfileView() {
   const selfieLink = application.selfiePhoto ? (
     viewLink(application.selfiePhoto, 'Selfie with ID', 'View')
   ) : (
-    <Typography sx={{ fontSize: 13, color: '#98A1B3' }}>Not provided</Typography>
+    <Typography sx={{ fontSize: 13, color: '#8891A6' }}>Not provided</Typography>
   );
 
   // In the Presented IDs form: each ID image slot — its name, View for the
@@ -1038,7 +1038,7 @@ export function ApplicationProfileView() {
                   {current ? (
                     viewLink(current, imageLabel, 'View current')
                   ) : (
-                    <Typography sx={{ fontSize: 11.5, color: '#98A1B3' }}>No image yet</Typography>
+                    <Typography sx={{ fontSize: 11.5, color: '#8891A6' }}>No image yet</Typography>
                   )}
                 </Stack>
                 <AdminFileDropzone
@@ -1460,10 +1460,10 @@ export function ApplicationProfileView() {
           key={report.label}
           disabled={!report.ready}
           onClick={() => open(report.url)}
-          sx={{ justifyContent: 'space-between', gap: 1, px: 1.25, py: 0.9, borderRadius: '9px', textAlign: 'left', '&:hover': { bgcolor: '#FAFBFD' } }}
+          sx={{ justifyContent: 'space-between', gap: 1, px: 1.25, py: 0.9, borderRadius: '10px', textAlign: 'left', '&:hover': { bgcolor: '#FAFBFD' } }}
         >
-          <Typography sx={{ fontSize: 13, fontWeight: 600, color: report.ready ? '#14172A' : '#98A1B3' }}>{report.label}</Typography>
-          <Typography sx={{ fontSize: report.ready ? 12.5 : 11.5, fontWeight: report.ready ? 700 : 600, color: report.ready ? '#1C2A6E' : '#98A1B3', whiteSpace: 'nowrap' }}>
+          <Typography sx={{ fontSize: 13, fontWeight: 600, color: report.ready ? '#14172A' : '#8891A6' }}>{report.label}</Typography>
+          <Typography sx={{ fontSize: report.ready ? 12.5 : 11.5, fontWeight: report.ready ? 700 : 600, color: report.ready ? '#1C2A6E' : '#8891A6', whiteSpace: 'nowrap' }}>
             {report.ready ? 'View ›' : 'Not yet'}
           </Typography>
         </ButtonBase>
@@ -1486,7 +1486,7 @@ export function ApplicationProfileView() {
         ))}
       </Stack>
     ) : (
-      <Typography sx={{ fontSize: 13, color: '#98A1B3' }}>No activity yet.</Typography>
+      <Typography sx={{ fontSize: 13, color: '#8891A6' }}>No activity yet.</Typography>
     );
   const sideCaption = (text: string) => (
     <Typography sx={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#8891A6', mb: 1 }}>
@@ -1536,7 +1536,7 @@ export function ApplicationProfileView() {
           router.back();
         }}
         startIcon={<Iconify icon="eva:arrow-ios-back-fill" width={16} />}
-        sx={{ mb: 1.25, fontSize: 13, fontWeight: 600, color: '#667085', px: 0, minHeight: 'auto', py: 0.25, '&:hover': { color: '#1C2A6E', bgcolor: 'transparent' } }}
+        sx={{ mb: 1.25, fontSize: 13, fontWeight: 600, color: '#5A6273', px: 0, minHeight: 'auto', py: 0.25, '&:hover': { color: '#1C2A6E', bgcolor: 'transparent' } }}
       >
         Back
       </Button>
@@ -1595,7 +1595,7 @@ export function ApplicationProfileView() {
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems={{ md: 'center' }}>
           <Stack direction="row" spacing={1.5} alignItems="center" sx={{ flex: 1, minWidth: 0 }}>
             {/* Same icon tile as the Application Details card (Initial Credit Checking). */}
-            <Box sx={{ width: 52, height: 52, borderRadius: '14px', bgcolor: '#EEF1FE', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+            <Box sx={{ width: 52, height: 52, borderRadius: '16px', bgcolor: '#EEF1FE', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
               <Iconify icon="solar:clipboard-list-bold-duotone" width={25} sx={{ color: '#3448B0' }} />
             </Box>
             <Box sx={{ minWidth: 0 }}>
@@ -1712,7 +1712,7 @@ export function ApplicationProfileView() {
           )}
           <Stack direction="row" spacing={0.75} alignItems="center" sx={{ mt: 1.25 }}>
             <Iconify icon="solar:link-round-bold" width={14} sx={{ color: '#B0B8CC' }} />
-            <Typography sx={{ fontSize: 11.5, color: '#98A1B3' }}>
+            <Typography sx={{ fontSize: 11.5, color: '#8891A6' }}>
               Filled from an earlier step — hover to see where, click to open it. Use Edit on a section to change its
               details; every change is kept with who made it and when.
             </Typography>
@@ -2053,7 +2053,7 @@ export function ApplicationProfileView() {
                 placeholder="Search a document, file name or remark…"
                 value={documentQuery}
                 onChange={(event) => setDocumentQuery(event.target.value)}
-                InputProps={{ startAdornment: <InputAdornment position="start"><Iconify icon="eva:search-fill" width={18} sx={{ color: '#98A1B3' }} /></InputAdornment> }}
+                InputProps={{ startAdornment: <InputAdornment position="start"><Iconify icon="eva:search-fill" width={18} sx={{ color: '#8891A6' }} /></InputAdornment> }}
                 sx={adminFieldSx}
               />
               {/* One collapsible card per step (closed until opened, except what was added here);

@@ -13,7 +13,7 @@ export const TONE_COLORS: Record<SemanticTone, { bg: string; text: string; borde
   success: { bg: '#E7F8F0', text: '#0C8A4F', border: '#C7EDDA', solid: '#12B76A', solidHover: '#0C8A4F' },
   warning: { bg: '#FEF0D6', text: '#B36A05', border: '#F4DBA3', solid: '#F79009', solidHover: '#B36A05' },
   error: { bg: '#FDE2DF', text: '#B32C22', border: '#F3C4BE', solid: '#F04438', solidHover: '#B32C22' },
-  neutral: { bg: '#F5F6FA', text: '#8891A6', border: '#E1E4ED', solid: '#8891A6', solidHover: '#667085' },
+  neutral: { bg: '#F5F6FA', text: '#8891A6', border: '#E1E4ED', solid: '#8891A6', solidHover: '#5A6273' },
   info: { bg: '#EEF1FE', text: '#3448B0', border: '#D6DCFA', solid: '#1C2A6E', solidHover: '#14205A' },
 };
 
@@ -30,6 +30,20 @@ export const ADMIN_CARD_HEADING_GAP = 0;
 
 // Standard white card container shared by every top-level section box
 // across the admin app (Document Checklist, CI Fee, AI Summary, etc.).
+// Text greys — the four the admin uses (2026-11-14; #98A1B3 / #A0A7B5 → muted,
+// #667085 → secondary, #344054 → body). Use these, not a new grey.
+export const ADMIN_TEXT = {
+  strong: '#14172A',
+  body: '#3B4256',
+  secondary: '#5A6273',
+  muted: '#8891A6',
+  disabled: '#B0B6C3',
+} as const;
+
+// Corner radii — four steps: 8 small (chips, thumbnails), 10 controls (fields,
+// buttons), 12 boxes / tables inside a card, 16 cards, side navs and dialogs.
+export const ADMIN_RADIUS = { small: '8px', control: '10px', box: '12px', card: '16px' } as const;
+
 export const adminCardSx = {
   p: { xs: 2, md: 2.5 },
   borderRadius: '16px',
@@ -61,7 +75,7 @@ export const adminTypographySx = {
   },
   pageSubtitle: {
     fontSize: 14,
-    color: '#667085',
+    color: '#5A6273',
   },
   cardTitle: {
     fontSize: 16,
@@ -102,7 +116,7 @@ export const adminTypographySx = {
   },
   meta: {
     fontSize: 11.5,
-    color: '#98A1B3',
+    color: '#8891A6',
   },
 } as const;
 

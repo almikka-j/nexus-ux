@@ -202,7 +202,7 @@ function BureauFilePanel({
           <Typography noWrap sx={{ fontSize: 12.75, fontWeight: 700, color: '#14172A' }}>
             {file.fileName}
           </Typography>
-          <Typography sx={{ fontSize: 11, color: '#A0A7B5', mt: 0.25 }}>
+          <Typography sx={{ fontSize: 11, color: '#8891A6', mt: 0.25 }}>
             {file.rows.length} {file.rows.length === 1 ? 'row' : 'rows'} · Uploaded{' '}
             {formatUploadedAt(file.uploadedAt) ?? 'date unavailable'}
           </Typography>
@@ -264,7 +264,7 @@ function BureauFilePanel({
       </Stack>
       <Collapse in={open} timeout="auto" unmountOnExit>
         <Box sx={{ px: 1.5, pb: 1.5, pt: 0.5 }}>
-          <Typography sx={{ fontSize: 11, color: '#A0A7B5', mb: 1 }}>
+          <Typography sx={{ fontSize: 11, color: '#8891A6', mb: 1 }}>
             {bureauTitle} results extracted from {file.fileName}
           </Typography>
           {renderTable(file)}
@@ -451,7 +451,7 @@ function BureauFileList({
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>{title}</Typography>
             {hasFiles ? (
-              <Typography sx={{ fontSize: 11, color: '#A0A7B5', mt: 0.25 }}>
+              <Typography sx={{ fontSize: 11, color: '#8891A6', mt: 0.25 }}>
                 {files.length} {files.length === 1 ? 'file' : 'files'} uploaded
               </Typography>
             ) : (

@@ -111,7 +111,7 @@ const CFS_SECTION_BG = '#F1F3F8';
 
 const cellFieldSx = {
   width: '100%',
-  '& .MuiOutlinedInput-root': { borderRadius: '9px', fontSize: 13, bgcolor: 'common.white' },
+  '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13, bgcolor: 'common.white' },
   '& input': { textAlign: 'right' },
 };
 

@@ -44,7 +44,7 @@ const headerSx = {
   fontWeight: 700,
   letterSpacing: '0.04em',
   textTransform: 'uppercase',
-  color: '#98A1B3',
+  color: '#8891A6',
 } as const;
 
 // "Credit Bureau: Pending; CMAP: not entered" — what each criterion holds now.
@@ -133,7 +133,7 @@ export function ObjectiveScoreCard({ draft, computed, disabled, onChange }: Prop
                   ? `${result.weight ? Math.round((result.score / result.weight) * 100) : 0}% of factor`
                   : 'Not applicable to this product'}
               </Typography>
-              <Typography sx={{ fontSize: 12.5, color: '#98A1B3' }}>{expanded ? '' : '—'}</Typography>
+              <Typography sx={{ fontSize: 12.5, color: '#8891A6' }}>{expanded ? '' : '—'}</Typography>
               <Typography sx={{ fontSize: 12.5, fontWeight: 800, color: '#14172A' }}>{result.score.toFixed(2)}</Typography>
               <Box>
                 <StatusBadge tone={status.tone} label={status.label} />
@@ -195,7 +195,7 @@ export function ObjectiveScoreCard({ draft, computed, disabled, onChange }: Prop
         <SummaryMetric label="Aggregate exposure" value={`₱${computed.aggregateExposure.toLocaleString()}`} />
         <SummaryMetric label="Actual LTV" value={computed.actualLtv == null ? '—' : `${computed.actualLtv.toFixed(2)}%`} />
       </Box>
-      <Typography sx={{ mt: 1, fontSize: 11.5, color: '#98A1B3' }}>
+      <Typography sx={{ mt: 1, fontSize: 11.5, color: '#8891A6' }}>
         Preliminary only. Product RAC, policy deviations, legal/compliance findings and residual risk may require a
         higher classification.
       </Typography>

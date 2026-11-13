@@ -144,7 +144,7 @@ function ChildrenSection({
       <SectionLabel>Children</SectionLabel>
       <Stack spacing={1.25}>
         {entries.map((entry, index) => (
-          <Box key={entry.id} sx={{ p: 1.5, borderRadius: '11px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
+          <Box key={entry.id} sx={{ p: 1.5, borderRadius: '12px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
             <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
               <Chip
                 label={`Child ${index + 1}`}
@@ -645,7 +645,7 @@ function OtherIncomeSection({
       <SectionLabel>Other Source of Income</SectionLabel>
       <Stack spacing={1.25}>
         {entries.map((entry, index) => (
-          <Box key={entry.id} sx={{ p: 1.5, borderRadius: '11px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
+          <Box key={entry.id} sx={{ p: 1.5, borderRadius: '12px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
             <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
               <Chip
                 label={`Source ${index + 1}`}
@@ -747,7 +747,7 @@ function BankVerificationSection({
   return (
     <Stack spacing={1.25}>
       {entries.map((entry, index) => (
-        <Box key={entry.id} sx={{ p: 1.5, borderRadius: '11px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
+        <Box key={entry.id} sx={{ p: 1.5, borderRadius: '12px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
           <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
             <Chip
               label={`Account ${index + 1}`}
@@ -809,7 +809,7 @@ function ComakerSection({ comakers }: { comakers: CiComakerEntry[] }) {
   return (
     <Stack spacing={1.25}>
       {comakers.length === 0 ? (
-        <Box sx={{ p: 1.5, borderRadius: '11px', border: '1px dashed #DDE1EA', bgcolor: '#FAFBFD' }}>
+        <Box sx={{ p: 1.5, borderRadius: '12px', border: '1px dashed #DDE1EA', bgcolor: '#FAFBFD' }}>
           <Typography sx={{ fontSize: 13, color: '#8891A6' }}>
             No data found. Please add comaker information on Call Report.
           </Typography>
@@ -817,7 +817,7 @@ function ComakerSection({ comakers }: { comakers: CiComakerEntry[] }) {
       ) : (
         <Stack spacing={1.25}>
           {comakers.map((comaker) => (
-            <Box key={comaker.id} sx={{ p: 1.5, borderRadius: '11px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
+            <Box key={comaker.id} sx={{ p: 1.5, borderRadius: '12px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}>
               <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>
                 {comaker.name || 'Unnamed comaker'}
               </Typography>

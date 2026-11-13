@@ -80,11 +80,11 @@ export function ReadOnlyRequirementDocRow({
               {label}
             </Typography>
             {status !== 'missing' && doc?.aiNote && (
-              <Typography sx={{ fontSize: 12, color: '#667085', lineHeight: 1.45, mt: 0.35 }}>
+              <Typography sx={{ fontSize: 12, color: '#5A6273', lineHeight: 1.45, mt: 0.35 }}>
                 {`The ${label} for ${applicantName} was reviewed. ${doc.aiNote}`}
               </Typography>
             )}
-            <Typography sx={{ fontSize: 11.5, color: '#A0A7B5', mt: 0.35 }}>
+            <Typography sx={{ fontSize: 11.5, color: '#8891A6', mt: 0.35 }}>
               {doc?.fileName ? `${doc.fileName} · from Requirement Checklist` : 'Not yet uploaded in Requirement Checklist'}
             </Typography>
           </Box>

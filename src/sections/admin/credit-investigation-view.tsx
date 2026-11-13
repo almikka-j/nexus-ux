@@ -119,7 +119,7 @@ function AddDocFileDropzone({ value, onChange }: { value: File | null; onChange:
       {value ? (
         <>
           <AdminFileTypeBadge fileName={value.name} />
-          <Typography noWrap sx={{ fontSize: 12.5, fontWeight: 600, color: '#344054', flex: 1, minWidth: 0 }}>
+          <Typography noWrap sx={{ fontSize: 12.5, fontWeight: 600, color: '#3B4256', flex: 1, minWidth: 0 }}>
             {value.name}
           </Typography>
           <IconButton size="small" onClick={() => onChange(null)}>

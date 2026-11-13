@@ -83,7 +83,7 @@ export function ApplicationReviewHeader({
             gap: 0.5,
             fontSize: 13.5,
             fontWeight: 600,
-            color: '#667085',
+            color: '#5A6273',
             width: 'fit-content',
             '&:hover': { color: '#1C2A6E' },
           }}
@@ -128,11 +128,11 @@ export function ApplicationReviewHeader({
             {stepEnteredAt && (
               <>
                 <Box sx={{ width: 3, height: 3, borderRadius: '50%', bgcolor: '#D2D6E0' }} />
-                <Typography sx={{ fontSize: 12, color: '#667085' }}>
+                <Typography sx={{ fontSize: 12, color: '#5A6273' }}>
                   Started: <strong>{formatStepStamp(stepEnteredAt)}</strong>
                 </Typography>
                 <Box sx={{ width: 3, height: 3, borderRadius: '50%', bgcolor: '#D2D6E0' }} />
-                <Typography sx={{ fontSize: 12, color: '#667085' }}>
+                <Typography sx={{ fontSize: 12, color: '#5A6273' }}>
                   {stepCompletedAt ? (
                     <>
                       Completed: <strong>{formatStepStamp(stepCompletedAt)}</strong>
@@ -216,7 +216,7 @@ export function ApplicationReviewHeader({
                 width: 42,
                 height: 42,
                 flexShrink: 0,
-                borderRadius: '11px',
+                borderRadius: '12px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -244,7 +244,7 @@ export function ApplicationReviewHeader({
             {application.assignedOfficer && (
               <Stack direction="row" spacing={0.75} alignItems="center">
                 <Iconify icon="solar:user-id-bold-duotone" width={15} sx={{ color: '#8891A6' }} />
-                <Typography sx={{ fontSize: 12.5, color: '#667085' }}>
+                <Typography sx={{ fontSize: 12.5, color: '#5A6273' }}>
                   Officer: <strong>{application.assignedOfficer}</strong>
                 </Typography>
               </Stack>

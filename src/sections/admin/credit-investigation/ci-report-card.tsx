@@ -117,7 +117,7 @@ function CiSectionNav<K extends string>({
   return (
     <Box
       sx={{
-        borderRadius: '14px',
+        borderRadius: '16px',
         bgcolor: 'common.white',
         border: '1px solid #EBEDF3',
         boxShadow: '0 1px 2px rgba(20,23,42,0.04)',
@@ -145,7 +145,7 @@ function CiSectionNav<K extends string>({
                 pl: 1.75,
                 pr: 1.25,
                 py: 0.85,
-                borderRadius: '9px',
+                borderRadius: '10px',
                 bgcolor: isActive ? '#F5F7FF' : 'transparent',
                 transition: 'background-color 0.15s ease',
                 '&:hover': { bgcolor: isActive ? '#F5F7FF' : '#FAFBFD' },
@@ -743,7 +743,7 @@ export function CiReportCard({ footer }: { footer?: React.ReactNode } = {}) {
             direction="row"
             alignItems="center"
             spacing={1.5}
-            sx={{ p: 2, mb: 2.5, borderRadius: '11px', bgcolor: '#F9FAFC', border: '1px solid #EEF0F5' }}
+            sx={{ p: 2, mb: 2.5, borderRadius: '12px', bgcolor: '#F9FAFC', border: '1px solid #EEF0F5' }}
           >
             <input ref={inputRef} type="file" accept=".txt,.doc,.docx,.pdf" hidden onChange={handleTranscriptUpload} />
             <Iconify icon="solar:mic-bold-duotone" width={20} sx={{ color: '#5A6273', flexShrink: 0 }} />
@@ -752,7 +752,7 @@ export function CiReportCard({ footer }: { footer?: React.ReactNode } = {}) {
                 {report.transcriptFileName ?? 'No transcript uploaded'}
               </Typography>
               {report.transcriptFileName && (
-                <Typography sx={{ fontSize: 11.5, color: '#A0A7B5' }}>
+                <Typography sx={{ fontSize: 11.5, color: '#8891A6' }}>
                   Uploaded {formatAdminDate(report.transcriptUploadedAt)}
                 </Typography>
               )}
@@ -779,7 +779,7 @@ export function CiReportCard({ footer }: { footer?: React.ReactNode } = {}) {
           </Stack>
 
           {aiSummary && (
-            <Box sx={{ p: 2, mb: 2.5, borderRadius: '11px', bgcolor: '#EEF1FE', border: '1px solid #DCE1F7' }}>
+            <Box sx={{ p: 2, mb: 2.5, borderRadius: '12px', bgcolor: '#EEF1FE', border: '1px solid #DCE1F7' }}>
               <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#3448B0', mb: 0.75 }}>
                 AI Summary
               </Typography>

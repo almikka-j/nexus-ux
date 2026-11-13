@@ -481,7 +481,7 @@ export function ApplicationDetailsCard({
               sx={{
                 width: 52,
                 height: 52,
-                borderRadius: '14px',
+                borderRadius: '16px',
                 bgcolor: '#EEF1FE',
                 display: 'grid',
                 placeItems: 'center',
@@ -521,7 +521,7 @@ export function ApplicationDetailsCard({
                   sx={{ flexShrink: 0, px: 1.25, py: 0.75, borderRadius: '10px', bgcolor: '#F5F6FA' }}
                 >
                   <Iconify icon="solar:user-id-bold-duotone" width={15} sx={{ color: '#8891A6' }} />
-                  <Typography sx={{ fontSize: 12.5, color: '#667085', whiteSpace: 'nowrap' }}>
+                  <Typography sx={{ fontSize: 12.5, color: '#5A6273', whiteSpace: 'nowrap' }}>
                     Officer: <strong>{application.assignedOfficer}</strong>
                   </Typography>
                 </Stack>

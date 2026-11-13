@@ -102,7 +102,7 @@ export function ResultPageHeader({
           alignSelf: 'flex-start',
           fontSize: 13,
           fontWeight: 600,
-          color: '#667085',
+          color: '#5A6273',
           px: 0,
           minHeight: 'auto',
           py: 0.25,

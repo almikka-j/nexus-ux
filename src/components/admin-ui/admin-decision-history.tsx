@@ -46,7 +46,7 @@ export function openAdminFile(file: { fileName: string; fileData: string }) {
 
 export function AdminDecisionHistory({ items }: { items: AdminDecisionHistoryItem[] }) {
   if (!items.length) {
-    return <Typography sx={{ fontSize: 12.5, color: '#98A1B3' }}>No decisions recorded yet.</Typography>;
+    return <Typography sx={{ fontSize: 12.5, color: '#8891A6' }}>No decisions recorded yet.</Typography>;
   }
   return (
     <Stack spacing={1.25}>
@@ -62,7 +62,7 @@ export function AdminDecisionHistory({ items }: { items: AdminDecisionHistoryIte
             </Stack>
             {item.reason !== undefined && (
               <>
-                <Typography sx={{ mt: 1, fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#98A1B3' }}>
+                <Typography sx={{ mt: 1, fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#8891A6' }}>
                   Reason
                 </Typography>
                 <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A', lineHeight: 1.5 }}>
@@ -70,7 +70,7 @@ export function AdminDecisionHistory({ items }: { items: AdminDecisionHistoryIte
                 </Typography>
               </>
             )}
-            <Typography sx={{ mt: 1, fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#98A1B3' }}>
+            <Typography sx={{ mt: 1, fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#8891A6' }}>
               Remarks
             </Typography>
             <Typography sx={{ fontSize: 13, color: '#3B4256', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>
@@ -78,7 +78,7 @@ export function AdminDecisionHistory({ items }: { items: AdminDecisionHistoryIte
             </Typography>
             {item.files.length > 0 && (
               <>
-                <Typography sx={{ mt: 1, fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#98A1B3' }}>
+                <Typography sx={{ mt: 1, fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#8891A6' }}>
                   Proof files
                 </Typography>
                 <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 0.5 }}>

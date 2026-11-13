@@ -317,3 +317,16 @@ test('the primary navy button is one token (primaryNavyButtonSx), not hand-repea
   for (const file of ['requirement-checklist-view.tsx', 'bank-statement-card.tsx', 'credit-investigation-view.tsx', 'initial-credit-checking-view.tsx'])
     assert.match(readFileSync(new URL(`../src/sections/admin/${file}`, import.meta.url), 'utf8'), /\.\.\.primaryNavyButtonSx/, file);
 });
+
+test('greys and radii use the admin scale (no #98A1B3 / #A0A7B5 / #667085 / #344054, no 9 / 11 / 14px radius)', async () => {
+  const { readdirSync, statSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const roots = ['../src/sections/admin/', '../src/components/admin-ui/'].map((p) => fileURLToPath(new URL(p, import.meta.url)));
+  const walk = (dir) => readdirSync(dir).flatMap((name) => { const path = join(dir, name); return statSync(path).isDirectory() ? walk(path) : /\.tsx?$/.test(path) ? [path] : []; });
+  const offenders = roots.flatMap(walk).filter((path) => !path.endsWith('design-system-view.tsx')).filter((path) => {
+    const source = readFileSync(path, 'utf8');
+    return /#(98A1B3|A0A7B5|667085|344054)\b/i.test(source) || /borderRadius: '(9|11|14)px'/.test(source);
+  });
+  assert.deepEqual(offenders, []);
+});

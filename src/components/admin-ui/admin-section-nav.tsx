@@ -63,7 +63,7 @@ export function AdminSectionNav({
   return (
     <Box
       sx={{
-        borderRadius: '14px',
+        borderRadius: '16px',
         bgcolor: 'common.white',
         border: '1px solid #EBEDF3',
         boxShadow: '0 1px 2px rgba(20,23,42,0.04)',
@@ -98,7 +98,7 @@ export function AdminSectionNav({
                 pl: 1.75,
                 pr: 1.25,
                 py: 0.85,
-                borderRadius: '9px',
+                borderRadius: '10px',
                 bgcolor: active ? '#F5F7FF' : 'transparent',
                 '&:hover': { bgcolor: active ? '#F5F7FF' : '#FAFBFD' },
                 '&::before': {

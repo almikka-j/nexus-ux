@@ -827,7 +827,7 @@ export function AppraisalAppraiserBundleView({ bundleId }: { bundleId: string })
                   width: 42,
                   height: 42,
                   flexShrink: 0,
-                  borderRadius: '11px',
+                  borderRadius: '12px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',

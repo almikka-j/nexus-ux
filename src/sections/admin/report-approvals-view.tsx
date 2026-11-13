@@ -139,7 +139,7 @@ export function ReportApprovalsView() {
           <Typography sx={{ fontSize: 30, fontWeight: 800, color: '#14172A', letterSpacing: '-0.02em' }}>
             Report Approvals
           </Typography>
-          <Typography sx={{ fontSize: 14, color: '#667085', mt: 0.5 }}>
+          <Typography sx={{ fontSize: 14, color: '#5A6273', mt: 0.5 }}>
             Call Report, Appraisal Report, Credit Scoring, and Financial Report submissions from the officer, past and present.
           </Typography>
         </Box>

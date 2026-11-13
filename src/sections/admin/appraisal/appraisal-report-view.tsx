@@ -831,7 +831,7 @@ export function AppraisalReportView({
           sx={{ p: 1.5, borderRadius: '10px', border: '1px solid #EBEDF3' }}
         >
           <Iconify icon="solar:file-check-bold-duotone" width={22} sx={{ color: '#1C2A6E' }} />
-          <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#344054', flex: 1, minWidth: 0 }} noWrap>
+          <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#3B4256', flex: 1, minWidth: 0 }} noWrap>
             {externalReport.fileName}
           </Typography>
           {externalReport.fileUrl && (
@@ -847,7 +847,7 @@ export function AppraisalReportView({
                 gap: 0.75,
                 px: 1.5,
                 py: 0.75,
-                borderRadius: '9px',
+                borderRadius: '10px',
                 border: '1px solid',
                 fontSize: 13,
                 fontWeight: 700,

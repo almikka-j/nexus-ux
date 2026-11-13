@@ -71,7 +71,7 @@ export function AdminDashboardView() {
     <Container maxWidth="lg" sx={adminPageSx}>
       <Stack spacing={4}>
         <Box sx={{ px: 1 }}>
-          <Typography sx={{ fontSize: 15, color: '#667085' }}>Welcome back</Typography>
+          <Typography sx={{ fontSize: 15, color: '#5A6273' }}>Welcome back</Typography>
           <Typography
             sx={{
               fontSize: 30,

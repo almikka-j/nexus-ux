@@ -266,7 +266,7 @@ export function NegativeCreditReportCard() {
             onClick={() => setNegativeCreditReport({ submitted: false })}
             size="small"
             variant="outlined"
-            sx={{ borderColor: TONE_COLORS.success.text, color: TONE_COLORS.success.text, borderRadius: '9px', flexShrink: 0 }}
+            sx={{ borderColor: TONE_COLORS.success.text, color: TONE_COLORS.success.text, borderRadius: '10px', flexShrink: 0 }}
           >
             Edit
           </Button>

@@ -224,7 +224,7 @@ export function BankStatementModal({ open, statementId, onClose }: BankStatement
                 direction="row"
                 alignItems="center"
                 spacing={1.5}
-                sx={{ p: 2, borderRadius: '11px', bgcolor: '#F9FAFC', border: '1px solid #EEF0F5' }}
+                sx={{ p: 2, borderRadius: '12px', bgcolor: '#F9FAFC', border: '1px solid #EEF0F5' }}
               >
                 <input ref={fileInputRef} type="file" accept="image/*,.pdf" hidden onChange={handleUploadFile} />
                 <Iconify icon="solar:bill-list-bold-duotone" width={20} sx={{ color: '#5A6273', flexShrink: 0 }} />
@@ -233,7 +233,7 @@ export function BankStatementModal({ open, statementId, onClose }: BankStatement
                     {statement.statementFileName ?? 'No bank statement uploaded'}
                   </Typography>
                   {statement.statementFileName && (
-                    <Typography sx={{ fontSize: 11.5, color: '#A0A7B5' }}>
+                    <Typography sx={{ fontSize: 11.5, color: '#8891A6' }}>
                       Uploaded {formatAdminDate(statement.statementUploadedAt)}
                     </Typography>
                   )}

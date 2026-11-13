@@ -131,7 +131,7 @@ function ApplicationHistoryTable({ entries }: { entries: ApplicationHistoryEntry
                     {hasReleases ? (
                       entry.releases.length
                     ) : (
-                      <Typography component="span" sx={{ fontSize: 12, color: '#98A1B3' }}>
+                      <Typography component="span" sx={{ fontSize: 12, color: '#8891A6' }}>
                         {entry.isCurrent ? 'No loan releases yet' : '—'}
                       </Typography>
                     )}
@@ -257,7 +257,7 @@ export function ApplicantProfileView({ email }: ApplicantProfileViewProps) {
             gap: 0.5,
             fontSize: 13.5,
             fontWeight: 600,
-            color: '#667085',
+            color: '#5A6273',
             width: 'fit-content',
             '&:hover': { color: '#1C2A6E' },
           }}

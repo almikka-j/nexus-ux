@@ -125,7 +125,7 @@ export function RequestDocumentsDrawer({
 
         <Stack spacing={1.5} sx={{ flex: 1, minHeight: 0, overflowY: 'auto', p: 2.5 }}>
           {missingDocLabels.length > 0 && (
-            <Box sx={{ p: 1.75, borderRadius: '11px', bgcolor: '#FEF0D6', border: '1px solid #F7DFA8' }}>
+            <Box sx={{ p: 1.75, borderRadius: '12px', bgcolor: '#FEF0D6', border: '1px solid #F7DFA8' }}>
               <Typography sx={{ fontSize: 12, fontWeight: 700, color: '#B36A05', mb: 0.75 }}>
                 Still outstanding ({missingDocLabels.length})
               </Typography>

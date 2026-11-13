@@ -51,7 +51,7 @@ export function AdminFileDropzone({
           sx={{ px: 1.25, py: 0.75, borderRadius: '10px', border: '1px solid #EEF0F5', bgcolor: '#F9FAFC' }}
         >
           <AdminFileTypeBadge fileName={file.name} />
-          <Typography noWrap sx={{ ...adminTypographySx.fieldLabel, color: '#344054', flex: 1, minWidth: 0 }}>
+          <Typography noWrap sx={{ ...adminTypographySx.fieldLabel, color: '#3B4256', flex: 1, minWidth: 0 }}>
             {file.name}
           </Typography>
           <IconButton size="small" aria-label={`Remove ${file.name}`} onClick={() => onChange(files.filter((_, i) => i !== index))}>

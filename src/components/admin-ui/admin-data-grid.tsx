@@ -63,7 +63,7 @@ export function AdminDataGrid({
                 {column.sublabel && (
                   <Box
                     component="span"
-                    sx={{ ml: 0.75, fontSize: 10.5, fontWeight: 600, color: '#98A1B3', textTransform: 'none', letterSpacing: 0 }}
+                    sx={{ ml: 0.75, fontSize: 10.5, fontWeight: 600, color: '#8891A6', textTransform: 'none', letterSpacing: 0 }}
                   >
                     {column.sublabel}
                   </Box>

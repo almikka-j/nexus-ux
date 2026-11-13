@@ -148,7 +148,7 @@ function ReportFileDropzone({
       {value ? (
         <>
           <AdminFileTypeBadge fileName={typeof value === 'string' ? value : value.name} />
-          <Typography noWrap sx={{ fontSize: 13, fontWeight: 600, color: '#344054', flex: 1, minWidth: 0 }}>
+          <Typography noWrap sx={{ fontSize: 13, fontWeight: 600, color: '#3B4256', flex: 1, minWidth: 0 }}>
             {value.name}
           </Typography>
           {!disabled && (
@@ -277,7 +277,7 @@ export function PaymentDetailView({ kind, bundleId }: { kind: PaymentKind; bundl
                   width: 42,
                   height: 42,
                   flexShrink: 0,
-                  borderRadius: '11px',
+                  borderRadius: '12px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',

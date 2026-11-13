@@ -906,7 +906,7 @@ export function RequirementChecklistView() {
                     sx={{
                       width: 42,
                       height: 42,
-                      borderRadius: '11px',
+                      borderRadius: '12px',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -953,7 +953,7 @@ export function RequirementChecklistView() {
                         of {totalRequiredCount}
                       </Typography>
                     </Stack>
-                    <Typography sx={{ fontSize: 12, color: '#667085', mt: 0.75 }}>
+                    <Typography sx={{ fontSize: 12, color: '#5A6273', mt: 0.75 }}>
                       Required documents received
                     </Typography>
                   </Box>
@@ -1002,7 +1002,7 @@ export function RequirementChecklistView() {
                     width: '100%',
                     justifyContent: 'flex-start',
                     textAlign: 'left',
-                    color: '#667085',
+                    color: '#5A6273',
                     '&:hover': { color: '#1C2A6E' },
                   }}
                 >
@@ -1169,7 +1169,7 @@ export function RequirementChecklistView() {
                   direction="row"
                   alignItems="center"
                   spacing={1.5}
-                  sx={{ p: 2, borderRadius: '11px', bgcolor: '#F5F6FA', border: '1px solid #EEF0F5' }}
+                  sx={{ p: 2, borderRadius: '12px', bgcolor: '#F5F6FA', border: '1px solid #EEF0F5' }}
                 >
                   <Iconify icon="solar:check-circle-bold" width={20} sx={{ color: '#8891A6', flexShrink: 0 }} />
                   <Typography sx={{ fontSize: 13.5, color: '#5A6273' }}>
@@ -1550,7 +1550,7 @@ export function RequirementChecklistView() {
         onClose={() => setAppraisalNotApplicableConfirmOpen(false)}
         title="Mark Appraisal as not applicable?"
         content={
-          <Typography sx={{ fontSize: 13, color: '#667085', lineHeight: 1.6 }}>
+          <Typography sx={{ fontSize: 13, color: '#5A6273', lineHeight: 1.6 }}>
             The current property records and uploaded documents will be preserved. They will appear
             again if Appraisal is marked applicable later.
           </Typography>

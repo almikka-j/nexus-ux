@@ -131,7 +131,7 @@ export function PaymentView() {
             <Typography sx={{ fontSize: 30, fontWeight: 800, color: '#14172A', letterSpacing: '-0.02em' }}>
               Payment
             </Typography>
-            <Typography sx={{ fontSize: 14, color: '#667085', mt: 0.5 }}>
+            <Typography sx={{ fontSize: 14, color: '#5A6273', mt: 0.5 }}>
               Every approved Credit Investigation Fee and Appraisal Fee request, in one place, ready to be paid.
             </Typography>
           </Box>

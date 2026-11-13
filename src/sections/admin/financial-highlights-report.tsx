@@ -108,7 +108,7 @@ export function FinancialHighlightsReport({
                   sx={{ ...cellSx, fontWeight: 800, color: '#14172A', textAlign: 'center', borderLeft: '1px solid #D6DCFA' }}
                 >
                   {FINANCIAL_PERIOD_LABELS[p]}
-                  <Typography component="span" sx={{ display: 'block', fontSize: 9.5, color: '#667085', fontWeight: 600 }}>
+                  <Typography component="span" sx={{ display: 'block', fontSize: 9.5, color: '#5A6273', fontWeight: 600 }}>
                     12 Mos.
                   </Typography>
                 </Box>

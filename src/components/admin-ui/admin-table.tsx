@@ -49,7 +49,7 @@ export function adminTableBodyRowSx({ clickable = false }: { clickable?: boolean
 // Search + filter bar above a table (Account Solicitation's toolbar).
 export const adminTableToolbarSx = {
   p: 1,
-  borderRadius: '14px',
+  borderRadius: '16px',
   bgcolor: '#F7F8FB',
   border: '1px solid #EEF0F5',
 } as const;
@@ -156,7 +156,7 @@ export function AdminTablePrimaryCell({
           {badge}
         </Stack>
         {subtitle && (
-          <Typography sx={{ fontSize: 11.5, color: '#98A1B3', fontVariantNumeric: 'tabular-nums' }}>
+          <Typography sx={{ fontSize: 11.5, color: '#8891A6', fontVariantNumeric: 'tabular-nums' }}>
             {subtitle}
           </Typography>
         )}

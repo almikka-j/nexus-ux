@@ -87,7 +87,7 @@ function FileRow({
           <Typography noWrap sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>
             {file.fileName}
           </Typography>
-          <Typography sx={{ fontSize: 11, color: '#A0A7B5', mt: 0.25 }}>
+          <Typography sx={{ fontSize: 11, color: '#8891A6', mt: 0.25 }}>
             Uploaded {formatUploadedAt(file.uploadedAt)}
           </Typography>
           {remarks && (

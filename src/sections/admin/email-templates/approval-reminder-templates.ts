@@ -46,7 +46,7 @@ export type EmailTemplateOutput = { subject: string; preheader: string; html: st
 
 const NAVY = '#1C2A6E';
 const TEXT = '#14172A';
-const MUTED = '#667085';
+const MUTED = '#5A6273';
 const LINE = '#EEF0F5';
 const SOFT = '#F5F6FA';
 const PAGE = '#F7F8FA';
@@ -54,7 +54,7 @@ const ALERT_BG = '#FEF0D6';
 const ALERT_TEXT = '#B36A05';
 // Inter like the sample PGFC letter; clients without it fall back to system sans.
 const FONT = "Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif";
-const BODY = '#344054';
+const BODY = '#3B4256';
 
 function escapeHtml(value: string) {
   return value
@@ -93,9 +93,9 @@ ${body}
 </td></tr>
 <tr><td style="padding:28px 40px 36px;border-top:1px solid ${LINE};border-radius:0 0 16px 16px;font-family:${FONT};">
 <img src="${escapeHtml(brand.logoUrl)}" width="96" height="18" alt="PG Finance" style="display:block;border:0;height:18px;width:96px;">
-<p style="margin:12px 0 14px;font-size:13px;color:#98A1B3;">&copy; ${escapeHtml(brand.year)} PG Finance. All rights reserved.</p>
-<p style="margin:0 0 10px;font-size:11.5px;line-height:1.6;color:#98A1B3;">This is an automated reminder from the PG Finance Loan Management System. Please do not reply to this email. CONFIDENTIAL: this message contains borrower information intended only for authorized PG Finance personnel, handled under the Data Privacy Act of 2012. If you received it in error, delete it and notify the sender.</p>
-<p style="margin:0;font-size:11.5px;line-height:1.6;color:#98A1B3;">PG Finance puts the security of the client at a high priority. Therefore, we have put efforts into ensuring that the message is error and virus-free. Unfortunately, full security of the email cannot be ensured as, despite our efforts, the data included in emails could be infected, intercepted, or corrupted. Therefore, the recipient should check the email for threats with proper software, as the sender does not accept liability for any damage inflicted by viewing the content of this email.</p>
+<p style="margin:12px 0 14px;font-size:13px;color:#8891A6;">&copy; ${escapeHtml(brand.year)} PG Finance. All rights reserved.</p>
+<p style="margin:0 0 10px;font-size:11.5px;line-height:1.6;color:#8891A6;">This is an automated reminder from the PG Finance Loan Management System. Please do not reply to this email. CONFIDENTIAL: this message contains borrower information intended only for authorized PG Finance personnel, handled under the Data Privacy Act of 2012. If you received it in error, delete it and notify the sender.</p>
+<p style="margin:0;font-size:11.5px;line-height:1.6;color:#8891A6;">PG Finance puts the security of the client at a high priority. Therefore, we have put efforts into ensuring that the message is error and virus-free. Unfortunately, full security of the email cannot be ensured as, despite our efforts, the data included in emails could be infected, intercepted, or corrupted. Therefore, the recipient should check the email for threats with proper software, as the sender does not accept liability for any damage inflicted by viewing the content of this email.</p>
 </td></tr>
 </table>
 </td></tr>
