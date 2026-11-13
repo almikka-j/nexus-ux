@@ -20,6 +20,7 @@ import {
   adminTypographySx,
   outlinedNavyButtonSx,
   type SemanticTone,
+  primaryNavyButtonSx,
 } from './admin-tokens';
 import { StatusBadge } from './status-badge';
 
@@ -83,7 +84,7 @@ export type AdminDecisionAction = {
 
 const CONTAINED_TONES = {
   success: { bgcolor: '#12B76A', '&:hover': { bgcolor: '#0C8A4F' } },
-  primary: { bgcolor: '#1C2A6E', '&:hover': { bgcolor: '#14205A' } },
+  primary: primaryNavyButtonSx,
 } as const;
 
 const OUTLINED_TONES = {

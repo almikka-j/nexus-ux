@@ -22,7 +22,7 @@ import { fCurrency } from 'src/utils/format-number';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import { Iconify } from 'src/components/iconify';
-import { adminCardSx, StatusBadge, adminTypographySx, adminPageSx, AdminFileTypeBadge } from 'src/components/admin-ui';
+import { adminCardSx, StatusBadge, adminTypographySx, adminPageSx, AdminFileTypeBadge, primaryNavyButtonSx } from 'src/components/admin-ui';
 
 import type { PaymentDetails, PaymentMethod } from 'src/auth/admin-context';
 import { PAYMENT_METHOD_OPTIONS, DEPOSITED_TO_ROSTER } from 'src/auth/admin-context';
@@ -490,7 +490,7 @@ export function PaymentDetailView({ kind, bundleId }: { kind: PaymentKind; bundl
               disabled={!canMarkPaid}
               variant="contained"
               startIcon={<Iconify icon="solar:check-circle-bold" width={18} />}
-              sx={{ mt: 3, bgcolor: '#1C2A6E', borderRadius: '10px', px: 2.5, '&:hover': { bgcolor: '#14205A' } }}
+              sx={{ mt: 3, ...primaryNavyButtonSx, px: 2.5 }}
             >
               Mark as Paid
             </Button>

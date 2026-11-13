@@ -7,7 +7,7 @@ import Typography from '@mui/material/Typography';
 import { useAdmin } from 'src/auth/admin-context';
 
 import { Iconify } from 'src/components/iconify';
-import { StatusBadge, TONE_COLORS, APPROVAL_STATUS_COPY } from 'src/components/admin-ui';
+import { StatusBadge, TONE_COLORS, APPROVAL_STATUS_COPY, primaryNavyButtonSx } from 'src/components/admin-ui';
 
 import { isFinancialReportPartFilled } from './financial-report-approvals';
 
@@ -71,11 +71,7 @@ export function FinancialReportSubmitButton({ part }: { part: FinancialReportPar
         px: 1.5,
         fontSize: 12.5,
         fontWeight: 700,
-        borderRadius: '9px',
-        bgcolor: '#1C2A6E',
-        boxShadow: 'none',
-        whiteSpace: 'nowrap',
-        '&:hover': { bgcolor: '#14205A', boxShadow: 'none' },
+        ...primaryNavyButtonSx, whiteSpace: 'nowrap',
       }}
     >
       Submit for Approval

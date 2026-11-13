@@ -25,6 +25,7 @@ import {
   adminTypographySx,
   adminPageSx,
   outlinedNavyButtonSx,
+  primaryNavyButtonSx,
 } from 'src/components/admin-ui';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
 import { getLoanNumber } from 'src/utils/get-loan-number';
@@ -310,7 +311,7 @@ export function CiFeeApprovalBundleView() {
                   onClick={() => setConfirmOpen(true)}
                   variant="contained"
                   startIcon={<Iconify icon="solar:check-circle-bold" width={18} />}
-                  sx={{ bgcolor: '#1C2A6E', borderRadius: '10px', px: 2.5, '&:hover': { bgcolor: '#14205A' } }}
+                  sx={{ ...primaryNavyButtonSx, px: 2.5 }}
                 >
                   Approve Credit Investigation Fee
                 </Button>

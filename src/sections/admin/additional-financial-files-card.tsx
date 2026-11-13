@@ -21,7 +21,7 @@ import { fileToDataUrl } from 'src/utils/file-to-data-url';
 
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
-import { adminCardSx, outlinedNavyButtonSx, iconButtonBorderedSx, AdminTableEmptyState } from 'src/components/admin-ui';
+import { adminCardSx, outlinedNavyButtonSx, iconButtonBorderedSx, AdminTableEmptyState, primaryNavyButtonSx } from 'src/components/admin-ui';
 import { CollapsibleSection } from 'src/components/collapsible-section';
 
 // ----------------------------------------------------------------------
@@ -176,7 +176,7 @@ function FileRow({
             onClick={saveRemarks}
             variant="contained"
             disabled={!remarksDraft.trim()}
-            sx={{ bgcolor: '#1C2A6E', '&:hover': { bgcolor: '#14205A' } }}
+            sx={{ ...primaryNavyButtonSx }}
           >
             Save Remarks
           </Button>
@@ -243,12 +243,8 @@ export function AdditionalFinancialFilesCard() {
             startIcon={<Iconify icon="solar:upload-bold-duotone" width={16} />}
             sx={{
               flexShrink: 0,
-              bgcolor: '#1C2A6E',
-              borderRadius: '10px',
-              px: 2,
-              boxShadow: 'none',
+              ...primaryNavyButtonSx, px: 2,
               fontWeight: 700,
-              '&:hover': { bgcolor: '#14205A', boxShadow: 'none' },
             }}
           >
             Upload files

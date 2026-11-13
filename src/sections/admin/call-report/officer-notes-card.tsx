@@ -14,6 +14,7 @@ import { Iconify } from 'src/components/iconify';
 
 import { cardSx } from './call-report-types';
 import { OfficerNotesDialog, buildOfficerNoteEntry } from '../officer-notes-history';
+import { primaryNavyButtonSx } from 'src/components/admin-ui';
 
 // ----------------------------------------------------------------------
 
@@ -79,7 +80,7 @@ export function OfficerNotesCard() {
             startIcon={<Iconify icon="solar:add-circle-bold" width={18} />}
             disabled={!noteDraft.trim()}
             onClick={handleAddNote}
-            sx={{ bgcolor: '#1C2A6E', borderRadius: '10px', px: 2.25, '&:hover': { bgcolor: '#14205A' } }}
+            sx={{ ...primaryNavyButtonSx, px: 2.25 }}
           >
             Add note
           </Button>

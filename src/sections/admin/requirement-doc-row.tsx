@@ -18,7 +18,7 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 
 import { Iconify } from 'src/components/iconify';
-import { StatusBadge, iconButtonBorderedSx, outlinedNavyButtonSx, type SemanticTone, formatAdminDate } from 'src/components/admin-ui';
+import { StatusBadge, iconButtonBorderedSx, outlinedNavyButtonSx, type SemanticTone, formatAdminDate, primaryNavyButtonSx } from 'src/components/admin-ui';
 
 import type { RequirementDoc } from 'src/auth/admin-context';
 import type { RequirementDocMeta, AppraisalDocMeta } from './requirement-checklist-docs';
@@ -212,7 +212,7 @@ export function RequirementDocRow({
                 onClick={() => inputRef.current?.click()}
                 variant="contained"
                 size="small"
-                sx={{ bgcolor: '#1C2A6E', borderRadius: '9px', px: 2, '&:hover': { bgcolor: '#14205A' } }}
+                sx={{ ...primaryNavyButtonSx, px: 2 }}
               >
                 Upload
               </Button>
@@ -293,7 +293,7 @@ export function RequirementDocRow({
             onClick={saveRemarks}
             variant="contained"
             disabled={!remarksDraft.trim()}
-            sx={{ bgcolor: '#1C2A6E', '&:hover': { bgcolor: '#14205A' } }}
+            sx={{ ...primaryNavyButtonSx }}
           >
             Save Remarks
           </Button>

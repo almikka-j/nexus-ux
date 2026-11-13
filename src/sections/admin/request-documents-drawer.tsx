@@ -13,7 +13,7 @@ import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 
 import { Iconify } from 'src/components/iconify';
-import { adminTypographySx } from 'src/components/admin-ui';
+import { adminTypographySx, primaryNavyButtonSx } from 'src/components/admin-ui';
 
 import type { OutreachChannel, OutreachMessage } from 'src/auth/admin-context';
 
@@ -231,10 +231,7 @@ export function RequestDocumentsDrawer({
               sx={{
                 width: 40,
                 height: 40,
-                borderRadius: '11px',
-                bgcolor: '#1C2A6E',
-                color: 'common.white',
-                '&:hover': { bgcolor: '#14205A' },
+                ...primaryNavyButtonSx, color: 'common.white',
                 '&.Mui-disabled': { bgcolor: '#E7EAF1', color: '#98A2B3' },
               }}
             >

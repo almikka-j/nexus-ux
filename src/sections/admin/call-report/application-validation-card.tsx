@@ -11,7 +11,7 @@ import ButtonGroup from '@mui/material/ButtonGroup';
 import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 import type { ValidationItemKey, ValidationStatus } from 'src/auth/admin-context';
-import { AdminEntryCard, AdminAddEntryButton } from 'src/components/admin-ui';
+import { AdminEntryCard, AdminAddEntryButton, primaryNavyButtonSx } from 'src/components/admin-ui';
 
 import {
   cardSx,
@@ -61,7 +61,7 @@ function StatusControl({
           variant={value === option.value ? 'contained' : 'outlined'}
           sx={
             value === option.value
-              ? { bgcolor: '#1C2A6E', borderColor: '#1C2A6E', '&:hover': { bgcolor: '#14205A' } }
+              ? { ...primaryNavyButtonSx, borderColor: '#1C2A6E',  }
               : { color: '#5A6273', borderColor: '#D2D6E0' }
           }
         >

@@ -37,6 +37,7 @@ import {
   TONE_COLORS,
   adminTypographySx,
   adminTableHeadRowSx,
+  primaryNavyButtonSx,
 } from 'src/components/admin-ui';
 
 import { APPRAISAL_DOC_META } from '../requirement-checklist-docs';
@@ -519,7 +520,7 @@ export function AppraisalTctTable({ applicantName }: { applicantName: string }) 
               disabled={!newTctNumber.trim() || isDuplicateTctNumber}
               variant="contained"
               size="small"
-              sx={{ minHeight: 38, borderRadius: '9px', px: 1.75, bgcolor: '#1C2A6E', boxShadow: 'none', fontWeight: 700, '&:hover': { bgcolor: '#14205A', boxShadow: 'none' } }}
+              sx={{ minHeight: 38, px: 1.75, ...primaryNavyButtonSx, fontWeight: 700 }}
             >
               Add
             </Button>
@@ -776,7 +777,7 @@ export function AppraisalTctTable({ applicantName }: { applicantName: string }) 
               variant="contained"
               size="small"
               startIcon={<Iconify icon="solar:user-plus-rounded-bold-duotone" width={16} />}
-              sx={{ bgcolor: '#1C2A6E', borderRadius: '10px', px: 2, boxShadow: 'none', '&:hover': { bgcolor: '#14205A', boxShadow: 'none' } }}
+              sx={{ ...primaryNavyButtonSx, px: 2 }}
             >
               Assign appraiser
             </Button>
@@ -879,7 +880,7 @@ export function AppraisalTctTable({ applicantName }: { applicantName: string }) 
             disabled={!assignAppraiserName.trim()}
             fullWidth
             variant="contained"
-            sx={{ bgcolor: '#1C2A6E', borderRadius: '10px', boxShadow: 'none', '&:hover': { bgcolor: '#14205A', boxShadow: 'none' } }}
+            sx={{ ...primaryNavyButtonSx }}
           >
             Assign appraiser
           </Button>
@@ -1063,7 +1064,7 @@ export function AppraisalTctTable({ applicantName }: { applicantName: string }) 
               onClick={() => setRequestDocOpen(false)}
               fullWidth
               variant="contained"
-              sx={{ bgcolor: '#1C2A6E', borderRadius: '10px', boxShadow: 'none', '&:hover': { bgcolor: '#14205A', boxShadow: 'none' } }}
+              sx={{ ...primaryNavyButtonSx }}
             >
               Done
             </Button>
@@ -1074,7 +1075,7 @@ export function AppraisalTctTable({ applicantName }: { applicantName: string }) 
                 disabled={!requestTctGroupId || requestDocKeys.length === 0}
                 fullWidth
                 variant="contained"
-                sx={{ bgcolor: '#1C2A6E', borderRadius: '10px', boxShadow: 'none', '&:hover': { bgcolor: '#14205A', boxShadow: 'none' } }}
+                sx={{ ...primaryNavyButtonSx }}
               >
                 Send
               </Button>

@@ -11,6 +11,7 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 
 import { confirmDialogActionToneSx } from 'src/components/custom-dialog';
+import { primaryNavyButtonSx } from './admin-tokens';
 
 // ----------------------------------------------------------------------
 // The "Small edit dialog" pattern as a component (G37): Dialog fullWidth,
@@ -91,7 +92,7 @@ export function AdminInlineEdit({
           variant="contained"
           onClick={onSave}
           disabled={saveDisabled}
-          sx={{ bgcolor: '#1C2A6E', borderRadius: '10px', px: 2, boxShadow: 'none', fontWeight: 700, '&:hover': { bgcolor: '#14205A', boxShadow: 'none' } }}
+          sx={{ ...primaryNavyButtonSx, px: 2, fontWeight: 700 }}
         >
           {saveLabel}
         </Button>

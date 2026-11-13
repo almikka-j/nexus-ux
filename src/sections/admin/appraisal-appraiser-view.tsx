@@ -40,6 +40,7 @@ import {
   adminTableHeadRowSx,
   adminTableBodyRowSx,
   AdminTableCard,
+  primaryNavyButtonSx,
 } from 'src/components/admin-ui';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 import { getAppraisalNumber } from 'src/utils/get-appraisal-number';
@@ -612,7 +613,7 @@ export function AppraisalAppraiserView() {
                       onClick={() => setAdviseClientOpen(true)}
                       variant="contained"
                       size="small"
-                      sx={{ bgcolor: '#1C2A6E', borderRadius: '10px', px: 2, whiteSpace: 'nowrap', boxShadow: 'none', '&:hover': { bgcolor: '#14205A', boxShadow: 'none' } }}
+                      sx={{ ...primaryNavyButtonSx, px: 2, whiteSpace: 'nowrap' }}
                     >
                       Advise Client
                     </Button>
@@ -746,7 +747,7 @@ export function AppraisalAppraiserView() {
               onClick={() => setAdviseClientOpen(false)}
               fullWidth
               variant="contained"
-              sx={{ bgcolor: '#1C2A6E', borderRadius: '10px', boxShadow: 'none', '&:hover': { bgcolor: '#14205A', boxShadow: 'none' } }}
+              sx={{ ...primaryNavyButtonSx }}
             >
               Done
             </Button>
@@ -756,7 +757,7 @@ export function AppraisalAppraiserView() {
                 onClick={confirmAdviseClient}
                 fullWidth
                 variant="contained"
-                sx={{ bgcolor: '#1C2A6E', borderRadius: '10px', boxShadow: 'none', '&:hover': { bgcolor: '#14205A', boxShadow: 'none' } }}
+                sx={{ ...primaryNavyButtonSx }}
               >
                 Send
               </Button>

@@ -36,6 +36,7 @@ import {
   AdminDecisionCard,
   formatAdminDate,
   AdminTableEmptyState,
+  primaryNavyButtonSx,
 } from 'src/components/admin-ui';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
 import { CollapsibleSection, CollapsibleSectionBadge } from 'src/components/collapsible-section';
@@ -204,7 +205,7 @@ function SuccessState({
             component="a"
             href={forwardHref}
             variant="contained"
-            sx={{ bgcolor: '#1C2A6E', borderRadius: '10px', mt: 1, '&:hover': { bgcolor: '#14205A' } }}
+            sx={{ ...primaryNavyButtonSx, mt: 1 }}
           >
             {forwardLabel}
           </Button>
@@ -216,7 +217,7 @@ function SuccessState({
           sx={
             forwardHref
               ? { color: '#5A6273', borderColor: '#C7CCDA', borderRadius: '10px', mt: 0.5 }
-              : { bgcolor: '#1C2A6E', borderRadius: '10px', mt: 1, '&:hover': { bgcolor: '#14205A' } }
+              : { ...primaryNavyButtonSx, mt: 1,  }
           }
         >
           Back to Application List
@@ -1268,14 +1269,10 @@ export function RequirementChecklistView() {
                         sx={{
                           minHeight: 40,
                           minWidth: { sm: 148 },
-                          borderRadius: '10px',
                           px: 2.25,
                           flexShrink: 0,
-                          bgcolor: '#1C2A6E',
-                          boxShadow: 'none',
-                          fontWeight: 700,
+                          ...primaryNavyButtonSx, fontWeight: 700,
                           fontSize: 13,
-                          '&:hover': { bgcolor: '#14205A', boxShadow: 'none' },
                         }}
                       >
                         Add Collateral

@@ -111,8 +111,18 @@ export const adminTypographySx = {
 export const outlinedNavyButtonSx = {
   color: '#1C2A6E',
   borderColor: '#C7CEEA',
-  borderRadius: '9px',
+  borderRadius: '10px',
   '&:hover': { borderColor: '#1C2A6E', bgcolor: 'rgba(28,42,110,0.04)' },
+} as const;
+
+// Primary navy contained button (2026-11-14) — was hand-repeated in ~37
+// places with 9px / 10px radii and with or without a shadow. Spread it and add
+// only the button's own spacing: sx={{ ...primaryNavyButtonSx, px: 2.5 }}.
+export const primaryNavyButtonSx = {
+  bgcolor: '#1C2A6E',
+  borderRadius: '10px',
+  boxShadow: 'none',
+  '&:hover': { bgcolor: '#14205A', boxShadow: 'none' },
 } as const;
 
 // Bordered gray icon button ("⋮" more-actions trigger), with the hover
@@ -120,7 +130,7 @@ export const outlinedNavyButtonSx = {
 export const iconButtonBorderedSx = {
   color: '#5A6273',
   border: '1px solid #E1E4ED',
-  borderRadius: '9px',
+  borderRadius: '10px',
   '&:hover': { borderColor: '#1C2A6E', bgcolor: 'rgba(28,42,110,0.04)' },
 } as const;
 

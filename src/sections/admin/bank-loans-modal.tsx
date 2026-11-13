@@ -31,6 +31,7 @@ import {
   AdminFormGroupLabel,
   AdminAddEntryButton,
   ADMIN_CARD_STACK_SPACING,
+  primaryNavyButtonSx,
 } from 'src/components/admin-ui';
 
 import { BankLoanReportContent } from './bank-loan-report';
@@ -115,11 +116,7 @@ const pairGridSx = { display: 'grid', gap: 1, gridTemplateColumns: 'repeat(2, mi
 const insetSx = { p: 1.5, borderRadius: '12px', bgcolor: '#F9FAFC', border: '1px solid #EEF0F5' };
 
 const navyButtonSx = {
-  bgcolor: '#1C2A6E',
-  borderRadius: '10px',
-  px: 2.5,
-  boxShadow: 'none',
-  '&:hover': { bgcolor: '#14205A', boxShadow: 'none' },
+  ...primaryNavyButtonSx, px: 2.5,
 };
 
 function InputField({

@@ -16,7 +16,7 @@ import { useAdmin, GENERIC_NEGATIVE_RECORD_TEXT } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
-import { StatusBadge, TONE_COLORS, adminCardSx, outlinedNavyButtonSx } from 'src/components/admin-ui';
+import { StatusBadge, TONE_COLORS, adminCardSx, outlinedNavyButtonSx, primaryNavyButtonSx } from 'src/components/admin-ui';
 
 import type { NegativeReportEntry, NegativeReportEntryListKey } from 'src/auth/admin-context';
 
@@ -437,7 +437,7 @@ export function NegativeCreditReportCard() {
             disabled={!canSubmit}
             variant="contained"
             startIcon={<Iconify icon="solar:diskette-bold" width={18} />}
-            sx={{ bgcolor: '#1C2A6E', borderRadius: '10px', px: 2.5, '&:hover': { bgcolor: '#14205A' } }}
+            sx={{ ...primaryNavyButtonSx, px: 2.5 }}
           >
             Submit
           </Button>

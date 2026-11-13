@@ -31,6 +31,7 @@ import {
   type SemanticTone,
   adminTypographySx,
   adminPageSx,
+  primaryNavyButtonSx,
 } from 'src/components/admin-ui';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 import { getAppraisalNumber } from 'src/utils/get-appraisal-number';
@@ -918,7 +919,7 @@ export function AppraisalAppraiserBundleView({ bundleId }: { bundleId: string })
               startIcon={<Iconify icon="solar:wallet-money-bold-duotone" width={16} />}
               sx={
                 feeEditable
-                  ? { bgcolor: '#1C2A6E', borderRadius: '10px', px: 2, whiteSpace: 'nowrap', boxShadow: 'none', flexShrink: 0, '&:hover': { bgcolor: '#14205A', boxShadow: 'none' } }
+                  ? { ...primaryNavyButtonSx, px: 2, whiteSpace: 'nowrap', flexShrink: 0,  }
                   : { borderRadius: '10px', px: 2, whiteSpace: 'nowrap', flexShrink: 0 }
               }
             >
@@ -1153,7 +1154,7 @@ export function AppraisalAppraiserBundleView({ bundleId }: { bundleId: string })
               fullWidth
               variant="contained"
               startIcon={<Iconify icon="solar:send-square-bold" width={16} />}
-              sx={{ bgcolor: '#1C2A6E', borderRadius: '10px', boxShadow: 'none', '&:hover': { bgcolor: '#14205A', boxShadow: 'none' } }}
+              sx={{ ...primaryNavyButtonSx }}
             >
               Submit Fee for Approval
             </Button>

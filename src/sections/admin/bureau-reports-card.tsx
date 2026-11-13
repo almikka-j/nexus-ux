@@ -30,6 +30,7 @@ import {
   outlinedNavyButtonSx,
   iconButtonBorderedSx,
   formatAdminDate,
+  primaryNavyButtonSx,
 } from 'src/components/admin-ui';
 
 import { computeInstallment } from './cibi-form-card';
@@ -479,7 +480,7 @@ function BureauFileList({
               onClick={() => addInputRef.current?.click()}
               variant="contained"
               size="small"
-              sx={{ bgcolor: '#1C2A6E', borderRadius: '9px', px: 2, '&:hover': { bgcolor: '#14205A' } }}
+              sx={{ ...primaryNavyButtonSx, px: 2 }}
             >
               Upload report
             </Button>
@@ -603,7 +604,7 @@ function CibiRow() {
           }}
         />
       }
-      sx={{ bgcolor: '#1C2A6E', borderRadius: '9px', px: 2, '&:hover': { bgcolor: '#14205A' } }}
+      sx={{ ...primaryNavyButtonSx, px: 2 }}
     >
       Create Report
     </Button>
@@ -842,7 +843,7 @@ function CibiRow() {
                 onClick={handleSubmit}
                 variant="contained"
                 startIcon={<Iconify icon="solar:letter-bold" width={18} />}
-                sx={{ bgcolor: '#1C2A6E', borderRadius: '10px', px: 2.5, '&:hover': { bgcolor: '#14205A' } }}
+                sx={{ ...primaryNavyButtonSx, px: 2.5 }}
               >
                 Submit to CIBI
               </Button>

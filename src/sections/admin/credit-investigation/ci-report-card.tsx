@@ -31,6 +31,7 @@ import {
   outlinedNavyButtonSx,
   ADMIN_CARD_STACK_SPACING,
   formatAdminDate,
+  primaryNavyButtonSx,
 } from 'src/components/admin-ui';
 
 import { buildTranscriptAutoFill } from '../credit-investigation-transcript';
@@ -720,9 +721,7 @@ export function CiReportCard({ footer }: { footer?: React.ReactNode } = {}) {
               borderColor: '#DDE1EA',
               color: '#5A6273',
               '&.Mui-selected': {
-                bgcolor: '#1C2A6E',
-                color: 'common.white',
-                '&:hover': { bgcolor: '#14205A' },
+                ...primaryNavyButtonSx, color: 'common.white',
               },
             },
           }}

@@ -21,7 +21,7 @@ import {
 import { fCurrency } from 'src/utils/format-number';
 
 import { Iconify } from 'src/components/iconify';
-import { adminTypographySx } from 'src/components/admin-ui';
+import { adminTypographySx, primaryNavyButtonSx } from 'src/components/admin-ui';
 import { RichTextField } from 'src/components/rich-text-field';
 
 import { parseNum, fRatio, fPct, deriveHighlightsRow } from './financial-summary-calcs';
@@ -148,12 +148,8 @@ export function FinancialHighlightsModal({ open, onClose }: { open: boolean; onC
           }}
           variant="contained"
           sx={{
-            bgcolor: '#1C2A6E',
-            borderRadius: '10px',
-            px: 3,
+            ...primaryNavyButtonSx, px: 3,
             fontWeight: 700,
-            boxShadow: 'none',
-            '&:hover': { bgcolor: '#14205A', boxShadow: 'none' },
           }}
         >
           Save Record

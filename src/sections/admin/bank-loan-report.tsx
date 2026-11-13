@@ -18,7 +18,7 @@ import type { BankLoanRow } from 'src/auth/admin-context';
 import { fCurrency } from 'src/utils/format-number';
 
 import { Iconify } from 'src/components/iconify';
-import { AdminFactChip, AdminFactChipRow, adminTypographySx } from 'src/components/admin-ui';
+import { AdminFactChip, AdminFactChipRow, adminTypographySx, primaryNavyButtonSx } from 'src/components/admin-ui';
 
 import { parseNum, fRatio, computeDscr, computeBankLoanTotals } from './financial-summary-calcs';
 
@@ -360,12 +360,8 @@ export function BankLoanReport({ open, onClose }: { open: boolean; onClose: () =
           onClick={onClose}
           variant="contained"
           sx={{
-            bgcolor: '#1C2A6E',
-            borderRadius: '10px',
-            px: 3,
+            ...primaryNavyButtonSx, px: 3,
             fontWeight: 700,
-            boxShadow: 'none',
-            '&:hover': { bgcolor: '#14205A', boxShadow: 'none' },
           }}
         >
           Close

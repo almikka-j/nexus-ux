@@ -28,6 +28,7 @@ import {
   type SemanticTone,
   adminTypographySx,
   adminPageSx,
+  primaryNavyButtonSx,
 } from 'src/components/admin-ui';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
 import { fCurrency } from 'src/utils/format-number';
@@ -315,7 +316,7 @@ export function AppraisalFeeApprovalBundleView({ bundleId }: { bundleId: string 
                   onClick={() => setConfirmOpen(true)}
                   variant="contained"
                   startIcon={<Iconify icon="solar:check-circle-bold" width={18} />}
-                  sx={{ bgcolor: '#1C2A6E', borderRadius: '10px', px: 2.5, '&:hover': { bgcolor: '#14205A' } }}
+                  sx={{ ...primaryNavyButtonSx, px: 2.5 }}
                 >
                   Approve Appraisal Fee
                 </Button>

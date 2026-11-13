@@ -19,6 +19,7 @@ import { getLoanNumber } from 'src/utils/get-loan-number';
 import { LOAN_FACILITY_OPTIONS } from '../call-report/call-report-types';
 import { useApplicationProfileStatus } from './use-application-profile-status';
 import { comakerName, formatProfileDate } from './application-profile';
+import { primaryNavyButtonSx } from 'src/components/admin-ui';
 
 // ----------------------------------------------------------------------
 // The downloadable Application Profile (docs/250-application-profile.md) —
@@ -179,7 +180,7 @@ export function ApplicationProfilePrintView() {
             variant="contained"
             onClick={() => window.print()}
             startIcon={<Iconify icon="solar:download-minimalistic-bold" width={16} />}
-            sx={{ bgcolor: '#1C2A6E', '&:hover': { bgcolor: '#14205A' } }}
+            sx={{ ...primaryNavyButtonSx }}
           >
             Download PDF
           </Button>

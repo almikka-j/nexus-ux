@@ -310,3 +310,10 @@ test('empty lists use the shared AdminTableEmptyState, not a hand-made dashed bo
     assert.match(source, /<AdminTableEmptyState/, file);
   }
 });
+
+test('the primary navy button is one token (primaryNavyButtonSx), not hand-repeated', () => {
+  const tokens = readFileSync(new URL('../src/components/admin-ui/admin-tokens.ts', import.meta.url), 'utf8');
+  assert.match(tokens, /export const primaryNavyButtonSx = \{\s*bgcolor: '#1C2A6E',\s*borderRadius: '10px',\s*boxShadow: 'none',/);
+  for (const file of ['requirement-checklist-view.tsx', 'bank-statement-card.tsx', 'credit-investigation-view.tsx', 'initial-credit-checking-view.tsx'])
+    assert.match(readFileSync(new URL(`../src/sections/admin/${file}`, import.meta.url), 'utf8'), /\.\.\.primaryNavyButtonSx/, file);
+});

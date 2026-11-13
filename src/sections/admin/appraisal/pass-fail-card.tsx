@@ -16,7 +16,7 @@ import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
-import { adminCardSx, outlinedNavyButtonSx, adminTypographySx } from 'src/components/admin-ui';
+import { adminCardSx, outlinedNavyButtonSx, adminTypographySx, primaryNavyButtonSx } from 'src/components/admin-ui';
 
 // ----------------------------------------------------------------------
 // Manual Pass/Fail judgment call, gated on Head Approval
@@ -88,7 +88,7 @@ export function PassFailCard({ onFailed }: { onFailed: (reason: string) => void 
           onClick={proceedToCreditScoring}
           variant="contained"
           startIcon={<Iconify icon="solar:arrow-right-bold" width={18} />}
-          sx={{ bgcolor: '#1C2A6E', borderRadius: '10px', px: 2.5, '&:hover': { bgcolor: '#14205A' } }}
+          sx={{ ...primaryNavyButtonSx, px: 2.5 }}
         >
           Proceed to Credit Scoring
         </Button>

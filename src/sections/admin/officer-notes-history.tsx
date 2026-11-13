@@ -13,6 +13,7 @@ import Typography from '@mui/material/Typography';
 
 import { Iconify } from 'src/components/iconify';
 import { useAdmin } from 'src/auth/admin-context';
+import { primaryNavyButtonSx } from 'src/components/admin-ui';
 
 type OfficerNoteView = {
   officer: string;
@@ -296,10 +297,7 @@ export function OfficerNotesDialog({
                 sx={{
                   width: 44,
                   height: 44,
-                  borderRadius: '11px',
-                  bgcolor: '#1C2A6E',
-                  color: 'common.white',
-                  '&:hover': { bgcolor: '#14205A' },
+                  ...primaryNavyButtonSx, color: 'common.white',
                   '&.Mui-disabled': { bgcolor: '#E7EAF1', color: '#98A2B3' },
                 }}
               >

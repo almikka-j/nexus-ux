@@ -15,7 +15,7 @@ import { fCurrency } from 'src/utils/format-number';
 
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
-import { adminCardSx, iconButtonBorderedSx, AdminTableEmptyState } from 'src/components/admin-ui';
+import { adminCardSx, iconButtonBorderedSx, AdminTableEmptyState, primaryNavyButtonSx } from 'src/components/admin-ui';
 import { CollapsibleSection } from 'src/components/collapsible-section';
 
 import { BankStatementModal } from './bank-statement-modal';
@@ -237,12 +237,8 @@ export function BankStatementCard() {
             startIcon={<Iconify icon="solar:add-circle-bold" width={16} />}
             sx={{
               flexShrink: 0,
-              bgcolor: '#1C2A6E',
-              borderRadius: '10px',
-              px: 2,
-              boxShadow: 'none',
+              ...primaryNavyButtonSx, px: 2,
               fontWeight: 700,
-              '&:hover': { bgcolor: '#14205A', boxShadow: 'none' },
             }}
           >
             Add bank statement

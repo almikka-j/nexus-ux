@@ -26,7 +26,7 @@ import type { CashFlowComputationType } from 'src/auth/admin-context';
 import { fCurrency } from 'src/utils/format-number';
 
 import { Iconify } from 'src/components/iconify';
-import { StatusBadge, TONE_COLORS, adminCardSx, outlinedNavyButtonSx, adminTypographySx, formatSignOffDate, AdminReportSignOff } from 'src/components/admin-ui';
+import { StatusBadge, TONE_COLORS, adminCardSx, outlinedNavyButtonSx, adminTypographySx, formatSignOffDate, AdminReportSignOff, primaryNavyButtonSx } from 'src/components/admin-ui';
 import { CollapsibleSection } from 'src/components/collapsible-section';
 
 import {
@@ -739,12 +739,8 @@ export function CashFlowStatementModal({ open, onClose }: { open: boolean; onClo
           onClick={onClose}
           variant="contained"
           sx={{
-            bgcolor: '#1C2A6E',
-            borderRadius: '10px',
-            px: 3,
+            ...primaryNavyButtonSx, px: 3,
             fontWeight: 700,
-            boxShadow: 'none',
-            '&:hover': { bgcolor: '#14205A', boxShadow: 'none' },
           }}
         >
           Done
@@ -1052,12 +1048,8 @@ export function CashFlowStatementReport({
           onClick={onClose}
           variant="contained"
           sx={{
-            bgcolor: '#1C2A6E',
-            borderRadius: '10px',
-            px: 3,
+            ...primaryNavyButtonSx, px: 3,
             fontWeight: 700,
-            boxShadow: 'none',
-            '&:hover': { bgcolor: '#14205A', boxShadow: 'none' },
           }}
         >
           Close

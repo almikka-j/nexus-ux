@@ -36,6 +36,7 @@ import {
   adminTypographySx,
   ADMIN_CARD_STACK_SPACING,
   AdminFileTypeBadge,
+  primaryNavyButtonSx,
 } from 'src/components/admin-ui';
 import { CollapsibleSection } from 'src/components/collapsible-section';
 
@@ -2460,7 +2461,7 @@ export function AppraisalReportSubmitCard({ bundleId }: { bundleId: string }) {
           onClick={submitInhouseReport}
           variant="contained"
           disabled={!ready}
-          sx={{ alignSelf: 'flex-start', bgcolor: '#1C2A6E', borderRadius: '10px', px: 2.5, boxShadow: 'none', '&:hover': { bgcolor: '#14205A', boxShadow: 'none' } }}
+          sx={{ alignSelf: 'flex-start', ...primaryNavyButtonSx, px: 2.5 }}
         >
           Submit Appraisal Report
         </Button>

@@ -18,7 +18,7 @@ import { useAdmin } from 'src/auth/admin-context';
 import { fCurrency } from 'src/utils/format-number';
 
 import { Iconify } from 'src/components/iconify';
-import { adminCardSx, StatusBadge, adminTypographySx, type SemanticTone } from 'src/components/admin-ui';
+import { adminCardSx, StatusBadge, adminTypographySx, type SemanticTone, primaryNavyButtonSx } from 'src/components/admin-ui';
 
 // ----------------------------------------------------------------------
 // CI Fee request/approval gate. Not every application has a CI Fee — the
@@ -180,7 +180,7 @@ export function CiFeeCard() {
           startIcon={<Iconify icon="solar:wallet-money-bold-duotone" width={16} />}
           sx={
             feeEditable
-              ? { bgcolor: '#1C2A6E', borderRadius: '10px', px: 2, whiteSpace: 'nowrap', boxShadow: 'none', flexShrink: 0, '&:hover': { bgcolor: '#14205A', boxShadow: 'none' } }
+              ? { ...primaryNavyButtonSx, px: 2, whiteSpace: 'nowrap', flexShrink: 0,  }
               : { borderRadius: '10px', px: 2, whiteSpace: 'nowrap', flexShrink: 0 }
           }
         >
@@ -323,7 +323,7 @@ export function CiFeeCard() {
               fullWidth
               variant="contained"
               startIcon={<Iconify icon="solar:send-square-bold" width={16} />}
-              sx={{ bgcolor: '#1C2A6E', borderRadius: '10px', boxShadow: 'none', '&:hover': { bgcolor: '#14205A', boxShadow: 'none' } }}
+              sx={{ ...primaryNavyButtonSx }}
             >
               Send Request
             </Button>

@@ -19,6 +19,7 @@ import {
   AdminChoiceTabs,
   AdminSectionNav,
   adminTypographySx,
+  primaryNavyButtonSx,
 } from 'src/components/admin-ui';
 
 import {
@@ -135,7 +136,7 @@ function TemplateCard({ template }: { template: TemplateDef }) {
               variant="contained"
               onClick={copy}
               startIcon={<Iconify icon={copied ? 'solar:check-circle-bold' : 'solar:copy-bold-duotone'} width={16} />}
-              sx={{ position: 'absolute', top: 10, right: 10, bgcolor: '#1C2A6E', '&:hover': { bgcolor: '#14205A' } }}
+              sx={{ position: 'absolute', top: 10, right: 10, ...primaryNavyButtonSx }}
             >
               {copied ? 'Copied' : 'Copy HTML'}
             </Button>

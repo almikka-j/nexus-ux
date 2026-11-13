@@ -13,7 +13,7 @@ import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
-import { adminCardSx, adminTypographySx, adminPageSx } from 'src/components/admin-ui';
+import { adminCardSx, adminTypographySx, adminPageSx, primaryNavyButtonSx } from 'src/components/admin-ui';
 import { getAgingLevel } from 'src/utils/format-aging';
 
 // ----------------------------------------------------------------------
@@ -129,10 +129,7 @@ export function AdminDashboardView() {
               variant="contained"
               endIcon={<Iconify icon="eva:arrow-ios-forward-fill" />}
               sx={{
-                bgcolor: '#1C2A6E',
-                borderRadius: '10px',
-                px: 2.5,
-                '&:hover': { bgcolor: '#14205A' },
+                ...primaryNavyButtonSx, px: 2.5,
               }}
             >
               View Application List
