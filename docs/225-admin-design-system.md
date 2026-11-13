@@ -541,6 +541,9 @@ MUI default breakpoints, **not overridden**: `xs 0` / `sm 600` / `md 900`
   one empty state for a table that has no rows. It is an `adminCardSx`
   card with a 48px `#C7CCDA` icon and a `cardTitle`. *(G3: replaces the
   dashed-box variant.)*
+  `compact` (2026-11-13): a smaller box for a sub-list inside a section —
+  20px padding, 32px icon, 14px title, 13px note (the Application Profile's
+  empty lists, with an Add button as `action`).
 - **`AdminTableExpandableRow({ cells, colSpan, expanded, onToggle, detail, disabled? })`:**
   a row with a leading chevron cell that reveals a full-width detail row
   (`#FAFBFD`, `px: 2, py: 1.5`, MUI `Collapse`). A `disabled` row has no

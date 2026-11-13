@@ -942,6 +942,7 @@ export function ApplicationProfileView() {
       />
     ) : (
       <AdminTableEmptyState
+        compact
         icon={config.icon}
         title={config.empty}
         description={emptyText}
