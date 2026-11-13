@@ -634,3 +634,8 @@ test('the Delete icon in the file lists is the same colour as View / Download (t
   assert.match(view, /onClick=\{\(\) => onDelete\(doc\.id\)\}>/);
   assert.doesNotMatch(view, /onDelete\(doc\.id\)\} sx=\{\{ color: '#D92D20' \}\}/);
 });
+
+test('Deposits table shows every detail — the contact pair in one Contact column', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.match(view, /\{ key: 'contact', label: 'Contact', inForm: false, derive: \(entry\) => \[entry\.contactPerson, entry\.contactNumber\]/);
+});

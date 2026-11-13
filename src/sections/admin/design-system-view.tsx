@@ -11,6 +11,8 @@ import Divider from '@mui/material/Divider';
 import Container from '@mui/material/Container';
 import TableRow from '@mui/material/TableRow';
 import TextField from '@mui/material/TextField';
+import Tooltip from '@mui/material/Tooltip';
+import Autocomplete from '@mui/material/Autocomplete';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
 import TableHead from '@mui/material/TableHead';
@@ -35,6 +37,17 @@ import {
   iconButtonBorderedSx,
   type SemanticTone,
   adminTableHeadRowSx,
+  adminFieldSx,
+  FieldTable,
+  FieldTableRow,
+  FieldColumnTable,
+  AdminEntryCard,
+  AdminAddEntryButton,
+  AdminInlineEdit,
+  AdminFileDropzone,
+  AdminFileTypeBadge,
+  AdminTableEmptyState,
+  useAdminToast,
 } from 'src/components/admin-ui';
 import { CollapsibleSection, CollapsibleSectionBadge } from 'src/components/collapsible-section';
 
@@ -130,6 +143,270 @@ const SOURCE_MAP: { component: string; source: string; token: string; doc: strin
   { component: 'Admin table (recipe)', source: 'sections/admin/bureau-results-tables.tsx (BureauTable)', token: 'structural hex', doc: '070, 225', screens: 'Application List, Loan History, Bureau results' },
 ];
 
+// Every G-numbered shared component (docs/225), where it lives and which screens use it —
+// the audit trace. Generated from the code on 2026-11-14; update it with each new global.
+const COMPONENT_REGISTRY: { g: string; name: string; purpose: string; source: string; usedIn: string }[] = [
+  {
+    g: "G2",
+    name: "adminTableToolbarSx",
+    purpose: "Search / filter bar above a table",
+    source: "components/admin-ui/admin-table.tsx",
+    usedIn: "application-list-view"
+  },
+  {
+    g: "G3",
+    name: "AdminTableEmptyState",
+    purpose: "Empty state for a table / list (compact for sub-lists)",
+    source: "components/admin-ui/admin-table.tsx",
+    usedIn: "application-list-view, application-profile-view, appraisal-approver-bundle-view, credit-approval-approval-detail-view, credit-scoring-approval-detail-view, financial-report-approval-view"
+  },
+  {
+    g: "G4",
+    name: "AdminAvatar",
+    purpose: "Initial avatar on a per-seed palette",
+    source: "components/admin-ui/admin-table.tsx",
+    usedIn: "applicant-profile-view"
+  },
+  {
+    g: "G5",
+    name: "AdminTypePill",
+    purpose: "Pill for a kind (status stays StatusBadge)",
+    source: "components/admin-ui/admin-table.tsx",
+    usedIn: "application-list-view, fee-approvals-view, report-approvals-view"
+  },
+  {
+    g: "G6",
+    name: "AdminTableExpandableRow",
+    purpose: "Table row that reveals a detail row",
+    source: "components/admin-ui/admin-table.tsx",
+    usedIn: "applicant-profile-view"
+  },
+  {
+    g: "G7",
+    name: "AdminDataGridStatusRow",
+    purpose: "Data-grid status row",
+    source: "components/admin-ui/admin-data-grid.tsx",
+    usedIn: "financial-statement-modal"
+  },
+  {
+    g: "G9",
+    name: "AdminPreviewCard",
+    purpose: "Preview card — text + button",
+    source: "components/admin-ui/admin-cards.tsx",
+    usedIn: "call-report-view, credit-approval-view, credit-scoring-view, initial-credit-checking-view"
+  },
+  {
+    g: "G10",
+    name: "AdminDecisionCard",
+    purpose: "Decision card at the page end",
+    source: "components/admin-ui/admin-cards.tsx",
+    usedIn: "appraisal-approver-bundle-view, call-report-approval-bundle-view, call-report-view, credit-approval-approval-detail-view, credit-approval-view, credit-scoring-approval-detail-view, credit-scoring-view, financial-evaluation-view, financial-report-approval-view, initial-credit-checking-view, reconsideration-view, requirement-checklist-view"
+  },
+  {
+    g: "G11",
+    name: "AdminFactChipRow",
+    purpose: "FactChip summary strip",
+    source: "components/admin-ui/admin-cards.tsx",
+    usedIn: "bank-loan-report, bank-loans-modal, financial-statement-modal"
+  },
+  {
+    g: "G12",
+    name: "AdminNotice",
+    purpose: "Tinted inline notice",
+    source: "components/admin-ui/admin-cards.tsx",
+    usedIn: "application-details-card, application-profile-view, appraisal-approver-bundle-view, call-report-view, credit-approval-view, credit-scoring-view, email-templates-view, financial-evaluation-view, initial-credit-checking-view"
+  },
+  {
+    g: "G13",
+    name: "APPROVAL_STATUS_COPY",
+    purpose: "Approval-stage labels",
+    source: "components/admin-ui/admin-cards.tsx",
+    usedIn: "credit-scoring-approval-detail-view, financial-report-approval-line, financial-report-approval-view, report-approvals-view"
+  },
+  {
+    g: "G14",
+    name: "AdminApprovalHeaderCard",
+    purpose: "Approval header card",
+    source: "components/admin-ui/admin-cards.tsx",
+    usedIn: "appraisal-approver-bundle-view, call-report-approval-bundle-view, credit-approval-approval-detail-view, credit-scoring-approval-detail-view, financial-report-approval-view"
+  },
+  {
+    g: "G16",
+    name: "AdminSignOff",
+    purpose: "Sign-off row",
+    source: "components/admin-ui/admin-cards.tsx",
+    usedIn: "call-report-result-modal, credit-approval-report-content, financial-statement-modal"
+  },
+  {
+    g: "G18",
+    name: "AdminSegmentedControl",
+    purpose: "Segmented control",
+    source: "components/admin-ui/admin-cards.tsx",
+    usedIn: "credit-approval-approval-detail-view"
+  },
+  {
+    g: "G19",
+    name: "AdminFormGroupLabel",
+    purpose: "Form group label",
+    source: "components/admin-ui/admin-cards.tsx",
+    usedIn: "bank-loans-modal"
+  },
+  {
+    g: "G20",
+    name: "AdminEntryCard",
+    purpose: "Repeatable entry card (Remove is neutral) + AdminAddEntryButton",
+    source: "components/admin-ui/admin-cards.tsx",
+    usedIn: "application-profile-view, application-validation-card, bank-loans-modal"
+  },
+  {
+    g: "G21",
+    name: "AdminNumberedSectionHeader",
+    purpose: "Section header pill",
+    source: "components/admin-ui/admin-cards.tsx",
+    usedIn: "application-profile-view, credit-approval-report-content, financial-evaluation-result-view"
+  },
+  {
+    g: "G22",
+    name: "AdminChoiceRow",
+    purpose: "Choice row / tabs",
+    source: "components/admin-ui/admin-cards.tsx",
+    usedIn: "credit-approval-fields"
+  },
+  {
+    g: "G23",
+    name: "AdminChecklist",
+    purpose: "Checklist",
+    source: "components/admin-ui/admin-cards.tsx",
+    usedIn: "credit-approval-report-content"
+  },
+  {
+    g: "G24",
+    name: "AdminFieldRow",
+    purpose: "Field on one line",
+    source: "components/admin-ui/admin-cards.tsx",
+    usedIn: "credit-approval-fields"
+  },
+  {
+    g: "G25",
+    name: "AdminSectionNav",
+    purpose: "Sticky Sections nav",
+    source: "components/admin-ui/admin-section-nav.tsx",
+    usedIn: "application-profile-view, credit-approval-view, email-templates-view"
+  },
+  {
+    g: "G26",
+    name: "FieldColumnTable",
+    purpose: "Report table with column titles (labelColumn / dashed options)",
+    source: "components/admin-ui/report-field.tsx",
+    usedIn: "application-profile-view, credit-approval-report-content"
+  },
+  {
+    g: "G27",
+    name: "AdminReportSignOff",
+    purpose: "Report sign-off",
+    source: "components/admin-ui/admin-cards.tsx",
+    usedIn: "appraisal-report-result-view, cash-flow-statement-card, ci-report-preview, credit-checking-result-modal, credit-scoring-report, financial-highlights-report, financial-statement-report"
+  },
+  {
+    g: "G28",
+    name: "AdminLabeledField",
+    purpose: "Label-above field",
+    source: "components/admin-ui/admin-cards.tsx",
+    usedIn: "application-profile-card, credit-approval-fields, credit-approval-report-content, final-classification-card, proposed-loan-package-card, reconsideration-view"
+  },
+  {
+    g: "G29",
+    name: "AiReviewBox",
+    purpose: "AI review box + control statement",
+    source: "components/admin-ui/ai-review-box.tsx",
+    usedIn: "call-report-result-modal, credit-checking-result-modal, system-validation-card"
+  },
+  {
+    g: "G30",
+    name: "AdminScrollAcceptDialog",
+    purpose: "Scroll-to-accept terms dialog",
+    source: "components/admin-ui/admin-scroll-accept-dialog.tsx",
+    usedIn: "endorsement-declaration-card"
+  },
+  {
+    g: "G31",
+    name: "AdminFormTable",
+    purpose: "Form table",
+    source: "components/admin-ui/admin-cards.tsx",
+    usedIn: "hard-stop-screening-card, risk-overlay-card"
+  },
+  {
+    g: "G32",
+    name: "AdminFileDropzone",
+    purpose: "Compact upload dropzone",
+    source: "components/admin-ui/admin-file-dropzone.tsx",
+    usedIn: "application-profile-view, reconsideration-view"
+  },
+  {
+    g: "G33",
+    name: "AdminDecisionHistory",
+    purpose: "Decision history list",
+    source: "components/admin-ui/admin-decision-history.tsx",
+    usedIn: "credit-checking-result-modal"
+  },
+  {
+    g: "G35",
+    name: "AdminCellAuto",
+    purpose: "Editable / auto-filled cells",
+    source: "components/admin-ui/admin-cells.tsx",
+    usedIn: "application-profile-view"
+  },
+  {
+    g: "G36",
+    name: "AdminSidePanel",
+    purpose: "Side panel drawer",
+    source: "components/admin-ui/admin-side-panel.tsx",
+    usedIn: "application-profile-view"
+  },
+  {
+    g: "G37",
+    name: "AdminEditDialog",
+    purpose: "Section edit dialog",
+    source: "components/admin-ui/admin-edit-dialog.tsx",
+    usedIn: "— (not used yet)"
+  },
+  {
+    g: "G38",
+    name: "AdminInlineEdit",
+    purpose: "In-place edit box (saveDisabled)",
+    source: "components/admin-ui/admin-edit-dialog.tsx",
+    usedIn: "application-profile-view"
+  },
+  {
+    g: "G39",
+    name: "AdminDocumentThumb",
+    purpose: "Uploaded image thumbnail",
+    source: "components/admin-ui/admin-document-thumb.tsx",
+    usedIn: "application-details-card"
+  },
+  {
+    g: "G40",
+    name: "AdminImagePreviewDialog",
+    purpose: "Image preview dialog",
+    source: "components/admin-ui/admin-document-thumb.tsx",
+    usedIn: "application-profile-view"
+  },
+  {
+    g: "G41",
+    name: "AdminFileTypeBadge",
+    purpose: "File-type badge (PDF / JPG …)",
+    source: "components/admin-ui/admin-file-type-badge.tsx",
+    usedIn: "application-profile-view"
+  },
+  {
+    g: "G42",
+    name: "useAdminToast",
+    purpose: "Floating Saved message (toast)",
+    source: "components/admin-ui/admin-toast.tsx",
+    usedIn: "application-profile-view, credit-scoring-view"
+  }
+];
+
 const KNOWN_EXCEPTIONS: string[] = [
   'ConfirmDialog declares a `tone` prop that is never used — colour comes from the `confirmDialogActionToneSx` spread instead. Do not pass `tone`. (Documented, not fixed.)',
   'ApplicationDetailsCard still uses p {xs:2.5, md:3}, slightly roomier than compact adminCardSx, pending its page migration pass.',
@@ -163,6 +440,20 @@ function SectionCard({ title, subtitle, children }: { title: string; subtitle?: 
       )}
       {!subtitle && <Box sx={{ mb: 2.5 }} />}
       {children}
+    </Box>
+  );
+}
+
+// The audit trace under a demo: what it is, where it lives, its exact specs, where it's used.
+function Spec({ rows }: { rows: [label: string, value: React.ReactNode][] }) {
+  return (
+    <Box sx={{ mt: 2, border: '1px dashed #E1E4ED', borderRadius: '10px', bgcolor: '#FAFBFD', px: 1.5, py: 1 }}>
+      {rows.map(([label, value]) => (
+        <Stack key={label} direction={{ xs: 'column', sm: 'row' }} spacing={{ xs: 0, sm: 1.5 }} sx={{ py: 0.4 }}>
+          <Typography sx={{ width: { sm: 110 }, flexShrink: 0, fontSize: 11.5, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#8891A6' }}>{label}</Typography>
+          <Typography component="div" sx={{ fontSize: 12.5, color: '#3B4256', minWidth: 0, wordBreak: 'break-word', '& code': { fontSize: 12, bgcolor: '#EEF1FE', color: '#1C2A6E', px: 0.5, borderRadius: '4px' } }}>{value}</Typography>
+        </Stack>
+      ))}
     </Box>
   );
 }
@@ -264,7 +555,11 @@ function FactChipRow({ children }: { children: React.ReactNode }) {
 export function DesignSystemView() {
   const [cardExpanded, setCardExpanded] = useState(true);
   const [aiExpanded, setAiExpanded] = useState(true);
-  const [confirmTone, setConfirmTone] = useState<'default' | 'destructive' | null>(null);
+  const [confirmTone, setConfirmTone] = useState<'default' | 'destructive' | 'delete' | null>(null);
+  const { showToast, toastElement } = useAdminToast();
+  const [demoFiles, setDemoFiles] = useState<File[]>([]);
+  const [demoInline, setDemoInline] = useState<{ name: string; remarks: string } | null>(null);
+  const [demoEntries, setDemoEntries] = useState(['Entry A']);
   const [demoText, setDemoText] = useState('');
   const [demoAmount, setDemoAmount] = useState('');
 
@@ -764,7 +1059,7 @@ export function DesignSystemView() {
         {/* Alerts / feedback ------------------------------------- */}
         <SectionCard
           title="Alerts & feedback"
-          subtitle="Tinted callout boxes for AI/summary/warnings. No toasts in admin flows. No spinners."
+          subtitle="Tinted callout boxes for AI/summary/warnings; the floating Saved toast after a save / add / delete (G42). No spinners."
         >
           <Stack spacing={1.5}>
             {SEMANTIC_TONES.map((tone) => (
@@ -773,13 +1068,39 @@ export function DesignSystemView() {
               </CalloutBox>
             ))}
             <EmptyStateBox label="No files uploaded yet." />
+            <SubHeading>Toast — the floating Saved message</SubHeading>
+            <Stack direction="row" flexWrap="wrap" gap={1.5}>
+              <Button variant="contained" onClick={() => showToast('Loans saved')} sx={{ bgcolor: '#1C2A6E', borderRadius: '10px', px: 2.5, '&:hover': { bgcolor: '#14205A' } }}>
+                Show “Loans saved”
+              </Button>
+              <Button variant="outlined" onClick={() => showToast('Document deleted', 'deleted')} sx={outlinedNavyButtonSx}>
+                Show “Document deleted”
+              </Button>
+            </Stack>
+            <Spec
+              rows={[
+                ['Component', <span key="value"><code>useAdminToast()</code> → <code>{'{ showToast(message, tone?), toastElement }'}</code> · G42</span>],
+                ['Source', <code key="value">components/admin-ui/admin-toast.tsx</code>],
+                ['Specs', 'MUI Snackbar, bottom-centre, auto-hide 2500ms · navy #1C2A6E pill, radius 10px, px 16 / py 9, shadow 0 8 24 rgba(20,23,42,.18) · 13/600 white text · icon 18px: check #6CE9A6 (success) / trash #C9D1F5 (deleted — never red) · a new message replaces the last'],
+                ['Copy', 'Short, past tense: “{Group} saved”, “Document added”, “Document deleted”, “Promissory note added”'],
+                ['Used in', 'application-profile-view (every group / list save, Add / Delete), credit-scoring-view (Save All)'],
+              ]}
+            />
+            <Spec
+              rows={[
+                ['Component', <span key="value"><code>AdminTableEmptyState</code> (<code>compact</code> for a sub-list) · G3</span>],
+                ['Source', <code key="value">components/admin-ui/admin-table.tsx</code>],
+                ['Specs', 'adminCardSx box · compact: p 20px, icon 32px #C7CCDA, title 14/700 #14172A, note 13px #8891A6, optional action (AdminAddEntryButton) · full: icon 48px, cardTitle, note 14px'],
+                ['Rule', 'Every empty table / list / block uses it (never plain grey text); an empty list shows only its Add — no Edit'],
+              ]}
+            />
           </Stack>
         </SectionCard>
 
         {/* Dialogs & modals ------------------------------------- */}
         <SectionCard
           title="Dialogs & modals"
-          subtitle="ConfirmDialog — tone via confirmDialogActionToneSx: default (navy) for approve/proceed, destructive (red) for reject/delete."
+          subtitle="ConfirmDialog — tone via confirmDialogActionToneSx: default (navy) for approve / proceed and delete / remove; destructive (red) for disapprove / reject / decline only. Delete is never red."
         >
           <Stack direction="row" flexWrap="wrap" gap={1.5}>
             <Button
@@ -796,11 +1117,227 @@ export function DesignSystemView() {
             >
               Open destructive confirm
             </Button>
+            <Button variant="outlined" onClick={() => setConfirmTone('delete')} sx={outlinedNavyButtonSx}>
+              Open delete confirm
+            </Button>
           </Stack>
+          <Spec
+            rows={[
+              ['Component', <span key="value"><code>ConfirmDialog</code> + <code>confirmDialogActionToneSx</code></span>],
+              ['Source', <code key="value">components/custom-dialog/confirm-dialog.tsx</code>],
+              ['Tones', 'default = navy (approve / proceed / delete / remove) · destructive = red (disapprove / reject / decline only)'],
+              ['Rule', 'Delete is never red (2026-11-14) — confirm, trash icons, Remove buttons and the deleted toast stay neutral #5A6273 / navy'],
+              ['Used in', 'every Proceed / Disapprove / Decline; delete confirms in application-profile-view, bank-statement-card, additional-financial-files-card'],
+            ]}
+          />
           <ShowcaseNote>
             These triggers change no application state. `ConfirmDialog` also declares an unused `tone`
             prop — see Known exceptions.
           </ShowcaseNote>
+        </SectionCard>
+
+        {/* Report & list tables (G26) ---------------------------- */}
+        <SectionCard
+          title="Report & list tables"
+          subtitle="FieldTable for label → value details; FieldColumnTable for columns. A list (no row labels) uses labelColumn={false} and dashed row lines."
+        >
+          <Stack spacing={2}>
+            <SubHeading>FieldTable / FieldTableRow — label → value</SubHeading>
+            <FieldTable>
+              <FieldTableRow labelWidth={{ sm: 172 }} pairs={[['Branch', 'Makati Branch'], ['Industry Type', 'Employed / Salaried']]} />
+              <FieldTableRow labelWidth={{ sm: 172 }} pairs={[['Address', '6750 Ayala Avenue, Barangay San Lorenzo, Makati, Metro Manila, 1200']]} />
+            </FieldTable>
+            <Spec
+              rows={[
+                ['Component', <span key="value"><code>FieldTable</code> + <code>FieldTableRow({'{ pairs, labelWidth? }'})</code></span>],
+                ['Source', <code key="value">components/admin-ui/report-field.tsx</code>],
+                ['Specs', 'frame 1px #EEF0F5, radius 12px · label cell #F5F6FA, 13px #8891A6, width = longest label (labelWidth) · value 13.5/700 #14172A · solid #EEF0F5 row lines · stacks on xs'],
+                ['Used in', 'application-profile-view (Personal / Work / Loan Information), credit-checking-result-modal, report pages'],
+              ]}
+            />
+            <SubHeading>FieldColumnTable — a list (labelColumn={'{false}'}, dashed)</SubHeading>
+            <FieldColumnTable
+              labelColumn={false}
+              dashed
+              columns={['Institution', 'Facility', 'Approved Amount', 'Maturity']}
+              template="minmax(0, 1fr) minmax(0, 1fr) minmax(148px, 1fr) minmax(112px, 1fr)"
+              rows={[
+                ['BDO Unibank', 'Auto Loan', '₱200,000', '06/15/2027'],
+                ['BPI', 'Salary Loan', '₱80,000', '01/30/2026'],
+              ]}
+            />
+            <SubHeading>FieldColumnTable — default (row-label first column)</SubHeading>
+            <FieldColumnTable
+              columns={['Indicator', 'Result', 'Policy']}
+              rows={[
+                ['DSR', '32%', '≤ 40%'],
+                ['Years employed', '5 years', '≥ 2 years'],
+              ]}
+            />
+            <Spec
+              rows={[
+                ['Component', <span key="value"><code>FieldColumnTable({'{ columns, rows, template?, hideHeader?, labelColumn?, dashed? }'})</code> · G26</span>],
+                ['Source', <code key="value">components/admin-ui/report-field.tsx</code>],
+                ['Specs', 'header #F5F6FA, 12.5/700 #8891A6 (hidden on xs) · cells 13/700 #14172A · labelColumn (default true): first cell #FAFBFD 13/600 #3B4256 · dashed: row lines 1px dashed #EEF0F5 (else solid) · a column width is a minimum: minmax(width, 1fr), spare room shared'],
+                ['Dates', 'Shown MM/DD/YYYY (formatProfileDate); stored yyyy-mm-dd'],
+                ['Used in', 'credit-approval-report-content (default), application-profile-view (labelColumn={false} dashed — every list)'],
+              ]}
+            />
+          </Stack>
+        </SectionCard>
+
+        {/* Uploads & files (G32, G41) ---------------------------- */}
+        <SectionCard
+          title="Uploads & files"
+          subtitle="One dropzone, one file badge, one file-list row. View / Download / Delete are neutral icons; Delete only for what was added on the page."
+        >
+          <Stack spacing={2}>
+            <SubHeading>AdminFileTypeBadge</SubHeading>
+            <Stack direction="row" spacing={1.5} alignItems="center">
+              {['note.pdf', 'id-front.jpg', 'scan.png', 'notes.docx', 'file'].map((name) => (
+                <Stack key={name} direction="row" spacing={0.75} alignItems="center">
+                  <AdminFileTypeBadge fileName={name} />
+                  <Typography sx={{ fontSize: 12.5, color: '#5A6273' }}>{name}</Typography>
+                </Stack>
+              ))}
+            </Stack>
+            <Spec
+              rows={[
+                ['Component', <span key="value"><code>AdminFileTypeBadge({'{ fileName, href? }'})</code> + <code>adminFileType()</code> · G41</span>],
+                ['Source', <code key="value">components/admin-ui/admin-file-type-badge.tsx</code>],
+                ['Specs', '18×22px page, radius 3/6/3/3, folded corner 6px #D5DCF7 · fill #EEF1FE, border 1px #D5DCF7 · type 6/800 #1C2A6E (extension, else a data URL’s type; FILE when unknown)'],
+                ['Used in', 'AdminFileDropzone (picked files), application-profile-view (Documents, Promissory Notes)'],
+              ]}
+            />
+            <SubHeading>AdminFileDropzone</SubHeading>
+            <Box sx={{ maxWidth: 520 }}>
+              <AdminFileDropzone single files={demoFiles} onChange={setDemoFiles} label="Choose a file — image or PDF" />
+            </Box>
+            <Spec
+              rows={[
+                ['Component', <span key="value"><code>AdminFileDropzone({'{ files, onChange, label?, single?, imagesOnly? }'})</code> · G32</span>],
+                ['Source', <code key="value">components/admin-ui/admin-file-dropzone.tsx</code>],
+                ['Specs', 'picked file row: #F9FAFC, 1px #EEF0F5, radius 10px, file badge + name (fieldLabel, #344054) + ✕ · drop row: 1.5px dashed #B0B8CC, #EEF1FE, radius 10px, min-height 44, upload icon + navy label; hover border #1C2A6E'],
+                ['Stored as', 'data URL (fileToDataUrl) — no real upload in the prototype'],
+                ['Used in', 'reconsideration-view, application-profile-view (ID images, Add Document, Add Promissory Note)'],
+              ]}
+            />
+            <SubHeading>File-list row (Documents / Promissory Notes)</SubHeading>
+            <Box sx={{ border: '1px solid #EEF0F5', borderRadius: '12px', bgcolor: 'common.white', overflow: 'hidden' }}>
+              {[
+                { name: 'Certificate of Employment', file: 'coe.pdf', meta: 'coe.pdf · 11/14/2026 · Ramon Cruz', remark: 'Issued by Accenture HR, Oct 2026.', added: true },
+                { name: 'CIC Check', file: 'sample-local-pdf.pdf', meta: 'sample-local-pdf.pdf · 11/12/2026 · Ramon Cruz', remark: '', added: false },
+              ].map((row) => (
+                <Stack key={row.name} direction="row" spacing={1.5} alignItems="center" sx={{ px: 1.5, py: 1.1, '&:not(:last-of-type)': { borderBottom: '1px dashed #EEF0F5' } }}>
+                  <AdminFileTypeBadge fileName={row.file} />
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>{row.name}</Typography>
+                    <Typography sx={{ fontSize: 12.5, color: '#8891A6' }}>{row.meta}</Typography>
+                    {row.remark && <Typography sx={{ fontSize: 12.5, color: '#3B4256', fontStyle: 'italic', mt: 0.25 }}>“{row.remark}”</Typography>}
+                  </Box>
+                  <Stack direction="row" spacing={0.25}>
+                    <Tooltip title="View"><IconButton size="small"><Iconify icon="solar:eye-bold" width={18} /></IconButton></Tooltip>
+                    <Tooltip title="Download"><IconButton size="small"><Iconify icon="solar:download-minimalistic-bold" width={18} /></IconButton></Tooltip>
+                    <Tooltip title={row.added ? 'Delete' : 'Kept by its step — delete it there'}>
+                      <span>
+                        <IconButton size="small" disabled={!row.added}><Iconify icon="solar:trash-bin-trash-bold" width={18} /></IconButton>
+                      </span>
+                    </Tooltip>
+                  </Stack>
+                </Stack>
+              ))}
+            </Box>
+            <Spec
+              rows={[
+                ['Pattern', 'File-list row (inline in application-profile-view: documentTable) — pending extraction'],
+                ['Specs', 'row px 12 / py 9, dashed 1px #EEF0F5 between rows, hover #FAFBFD · badge (G41) · name 13/700 #14172A · meta 12.5 #8891A6 “file · MM/DD/YYYY · uploader” · remark 12.5 italic #3B4256 · actions: small IconButtons 18px, default grey — View (image → AdminImagePreviewDialog G40, PDF → new tab), Download (downloadAdminFile), Delete (only added items; ConfirmDialog default tone)'],
+                ['Used in', 'application-profile-view — Documents (grouped by step in CollapsibleSection cards, search), Promissory Notes'],
+              ]}
+            />
+          </Stack>
+        </SectionCard>
+
+        {/* In-place editing & fields (G20, G38) ------------------ */}
+        <SectionCard
+          title="In-place editing & fields"
+          subtitle="Outlined fields (adminFieldSx) in a 12-track grid, three per row with no gaps; Save disabled until the required inputs are in; a type-ahead where the app already knows the values."
+        >
+          <Stack spacing={2}>
+            {demoInline ? (
+              <AdminInlineEdit
+                saveLabel="Save Document"
+                saveDisabled={!demoInline.name.trim()}
+                onCancel={() => setDemoInline(null)}
+                onSave={() => {
+                  setDemoInline(null);
+                  showToast('Document added');
+                }}
+              >
+                <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' } }}>
+                  <Autocomplete
+                    freeSolo
+                    size="small"
+                    options={['Certificate of Employment', 'Income Tax Return', 'Proof of Billing', 'Statement of Account']}
+                    inputValue={demoInline.name}
+                    onInputChange={(_, value) => setDemoInline((current) => current && { ...current, name: value })}
+                    renderInput={(params) => <TextField {...params} label="Document Name" placeholder="Type to search" InputLabelProps={{ ...params.InputLabelProps, shrink: true }} sx={adminFieldSx} />}
+                  />
+                  <TextField size="small" label="Remarks" placeholder="Optional" value={demoInline.remarks} onChange={(event) => setDemoInline((current) => current && { ...current, remarks: event.target.value })} InputLabelProps={{ shrink: true }} sx={adminFieldSx} />
+                </Box>
+              </AdminInlineEdit>
+            ) : (
+              <Box>
+                <Button variant="outlined" onClick={() => setDemoInline({ name: '', remarks: '' })} sx={outlinedNavyButtonSx}>
+                  Open an in-place edit
+                </Button>
+              </Box>
+            )}
+            <Spec
+              rows={[
+                ['Component', <span key="value"><code>AdminInlineEdit({'{ saveLabel, onCancel, onSave, saveDisabled?, children }'})</code> · G38</span>],
+                ['Source', <code key="value">components/admin-ui/admin-edit-dialog.tsx</code>],
+                ['Specs', 'box #FAFBFD, 1px #EEF0F5, radius 12px, p 12 (top 20) · Cancel small grey #5A6273 · Save small navy #1C2A6E, radius 10px, disabled until valid (saveDisabled)'],
+                ['Fields', <span key="value"><code>adminFieldSx</code>: outlined label on the border (notch = 12px label), radius 10px, 13px text, white · 12-track grid: a field spans 3 / 4 (default) / 6 / 12 · three per row, a leftover spans the row · the same type and pick list as the field on other pages</span>],
+                ['Type-ahead', <span key="value"><code>Autocomplete freeSolo</code> + <code>adminFieldSx</code>: suggests known values, accepts a new one</span>],
+                ['Used in', 'application-profile-view (every group, Add Document, Add Promissory Note)'],
+              ]}
+            />
+            <SubHeading>AdminEntryCard + AdminAddEntryButton — repeatable entries</SubHeading>
+            <Stack spacing={1.5}>
+              {demoEntries.map((entry, index) => (
+                <AdminEntryCard key={entry} label={`Loan ${index + 1}`} onRemove={() => setDemoEntries((current) => current.filter((item) => item !== entry))}>
+                  <Typography sx={{ fontSize: 13, color: '#5A6273' }}>Fields of {entry} go here.</Typography>
+                </AdminEntryCard>
+              ))}
+              <Box>
+                <AdminAddEntryButton label="Add Loan" onClick={() => setDemoEntries((current) => [...current, `Entry ${String.fromCharCode(65 + current.length)}`])} />
+              </Box>
+            </Stack>
+            <Spec
+              rows={[
+                ['Component', <span key="value"><code>AdminEntryCard({'{ label, title?, onRemove?, children }'})</code> + <code>AdminAddEntryButton</code> · G20</span>],
+                ['Source', <code key="value">components/admin-ui/admin-cards.tsx</code>],
+                ['Specs', 'card #FAFBFD, 1px #EEF0F5, radius 12px, p 16 · info badge label · Remove: small text button + trash, neutral #5A6273, hover #F5F6FA (never red)'],
+                ['Used in', 'bank-loans-modal, application-validation-card, application-profile-view (list editors)'],
+              ]}
+            />
+            <AdminTableEmptyState compact icon="solar:document-text-linear" title="No promissory notes yet" description="Upload the signed promissory note with remarks." action={<AdminAddEntryButton label="Add Promissory Note" onClick={() => showToast('Promissory note added')} />} />
+          </Stack>
+        </SectionCard>
+
+        {/* Component registry ------------------------------------ */}
+        <SectionCard
+          title="Component registry — G2 to G42"
+          subtitle="Every shared admin component with its G-number (docs/225), its source file and the screens that use it. Start a UI audit here."
+        >
+          <FieldColumnTable
+            labelColumn={false}
+            dashed
+            columns={['G', 'Component', 'Purpose', 'Source', 'Used in']}
+            template="56px minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.2fr) minmax(0, 1.6fr)"
+            rows={COMPONENT_REGISTRY.map((item) => [item.g, item.name, item.purpose, item.source, item.usedIn])}
+          />
+          <ShowcaseNote>G1, G8 and G15 are not used in docs/225; G34 (AdminTabs) was added and removed on 2026-11-13. The Sticky modal header (G17) is a pattern, not a component.</ShowcaseNote>
         </SectionCard>
 
         {/* Navigation & workflow ------------------------------------- */}
@@ -988,14 +1525,17 @@ export function DesignSystemView() {
         </Typography>
       </Stack>
 
+      {toastElement}
       <ConfirmDialog
         open={confirmTone !== null}
         onClose={() => setConfirmTone(null)}
-        title={confirmTone === 'destructive' ? 'Disapprove this application?' : 'Approve this request?'}
+        title={confirmTone === 'destructive' ? 'Disapprove this application?' : confirmTone === 'delete' ? 'Delete this document?' : 'Approve this request?'}
         content={
           confirmTone === 'destructive'
             ? 'This routes the application to Reconsideration. (Showcase — nothing happens.)'
-            : 'This advances the application to the next step. (Showcase — nothing happens.)'
+            : confirmTone === 'delete'
+              ? 'It is removed from the application’s documents. Delete is navy, never red. (Showcase — nothing happens.)'
+              : 'This advances the application to the next step. (Showcase — nothing happens.)'
         }
         action={
           <Button

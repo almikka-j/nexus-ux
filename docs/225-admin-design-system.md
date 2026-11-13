@@ -875,6 +875,10 @@ User details card and `ApplicationDetailsCard`'s collapsible header. Added
   `BankStatementCard`, each bureau results table.
 - **Status:** copied per file — **pending component extraction.**
 
+### The showcase page (`/admin/design-system`, `design-system-view.tsx`)
+
+Every demo carries a **Spec** block (dashed `#E1E4ED` box): Component (+ G-number), Source file, exact Specs (sizes, colours, spacing), rules, and the screens that use it — so a UI audit can trace any element on screen back to its component and file. The **Component registry** section lists G2–G42 with purpose, source and every screen that imports it (generated from the code on 2026-11-14 — add a row with each new global). Sections added 2026-11-14: Report & list tables (G26 options), Uploads & files (G32, G41, the file-list row), In-place editing & fields (G38 `saveDisabled`, type-ahead, G20 neutral Remove), the toast (G42) and the navy delete confirm.
+
 ### Not present in the admin portal
 
 `Tabs`, breadcrumbs, stepper components, loading spinners/skeletons. Do

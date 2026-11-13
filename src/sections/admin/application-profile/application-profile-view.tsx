@@ -241,8 +241,8 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
     fields: [
       // The staging Deposit fields in the system format, three per row (the contact pair as halves).
       // Bank — the Bank Statement's bank list (PHILIPPINE_BANKS); the rest free text like the CI Report's bank checks.
-      // Table: Bank fits the longest bank name; the contact pair is in Edit and the printable form only.
-      { key: 'bank', label: 'Bank', options: [...PHILIPPINE_BANKS], span: 4, width: 260 },
+      // Table: every detail — Bank (min width for the longest bank name) … Date Opened, then Contact.
+      { key: 'bank', label: 'Bank', options: [...PHILIPPINE_BANKS], span: 4, width: 230 },
       { key: 'branch', label: 'Branch', span: 4 },
       { key: 'accountName', label: 'Account Name', span: 4 },
       { key: 'accountType', label: 'Account Type', placeholder: 'e.g. Savings', span: 4 },
@@ -250,6 +250,8 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
       { key: 'dateOpened', label: 'Date Opened', kind: 'date', span: 4, width: 112 },
       { key: 'contactPerson', label: 'Contact Person', span: 6, inTable: false },
       { key: 'contactNumber', label: 'Contact Number', placeholder: '(02) 8123 4567', span: 6, inTable: false },
+      // The table shows the contact pair in one column: "Liza Mendoza · (02) 8555 0133".
+      { key: 'contact', label: 'Contact', inForm: false, derive: (entry) => [entry.contactPerson, entry.contactNumber].filter(Boolean).join(' · ') },
     ],
   },
 };
