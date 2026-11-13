@@ -291,7 +291,7 @@ export function BankStatementCard() {
         title="Remove this bank statement?"
         content="Its deposits and daily balances will be removed."
         action={
-          <Button variant="contained" onClick={confirmDelete} sx={confirmDialogActionToneSx.destructive}>
+          <Button variant="contained" onClick={confirmDelete} sx={confirmDialogActionToneSx.default}>
             Remove
           </Button>
         }

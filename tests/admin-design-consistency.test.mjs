@@ -276,3 +276,23 @@ test('no user-visible "CI Fee" copy remains', async () => {
   });
   assert.deepEqual(offenders.map((path) => path.slice(root.length)), []);
 });
+
+test('delete / remove is never red (icons, Remove buttons, delete confirms)', () => {
+  const files = [
+    'src/components/admin-ui/admin-cards.tsx',
+    'src/sections/admin/negative-credit-report-card.tsx',
+    'src/sections/admin/credit-investigation/ci-report-card.tsx',
+    'src/sections/admin/bank-statement-modal.tsx',
+    'src/sections/admin/bureau-reports-card.tsx',
+    'src/sections/admin/bank-statement-card.tsx',
+    'src/sections/admin/additional-financial-files-card.tsx',
+    'src/sections/admin/application-profile/application-profile-view.tsx',
+  ];
+  for (const file of files) {
+    const source = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+    assert.doesNotMatch(source, /onClick=\{onRemove\}[\s\S]{0,200}TONE_COLORS\.error/, file);
+    assert.doesNotMatch(source, /trash-bin[^\n]*\n[^\n]*color: '#(F04438|D92D20|B32C22)'/, file);
+  }
+  for (const file of ['src/sections/admin/bank-statement-card.tsx', 'src/sections/admin/additional-financial-files-card.tsx', 'src/sections/admin/application-profile/application-profile-view.tsx'])
+    assert.doesNotMatch(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'), /confirmDialogActionToneSx\.destructive/, file);
+});

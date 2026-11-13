@@ -1299,7 +1299,7 @@ export function ApplicationProfileView() {
             </Tooltip>
             <Tooltip title={doc.added ? 'Delete' : `Kept by ${doc.step} — delete it there`}>
               <span>
-                <IconButton size="small" disabled={!doc.added} aria-label={`Delete ${doc.label}`} onClick={() => onDelete(doc.id)} sx={{ color: '#D92D20' }}>
+                <IconButton size="small" disabled={!doc.added} aria-label={`Delete ${doc.label}`} onClick={() => onDelete(doc.id)}>
                   <Iconify icon="solar:trash-bin-trash-bold" width={18} />
                 </IconButton>
               </span>
@@ -2092,7 +2092,7 @@ export function ApplicationProfileView() {
           action={
             <Button
               variant="contained"
-              sx={confirmDialogActionToneSx.destructive}
+              sx={confirmDialogActionToneSx.default}
               onClick={() => {
                 if (documentToDelete) deleteDocument(documentToDelete);
                 setDocumentToDelete(null);
@@ -2159,7 +2159,7 @@ export function ApplicationProfileView() {
           action={
             <Button
               variant="contained"
-              sx={confirmDialogActionToneSx.destructive}
+              sx={confirmDialogActionToneSx.default}
               onClick={() => {
                 if (noteToDelete) deleteNote(noteToDelete);
                 setNoteToDelete(null);

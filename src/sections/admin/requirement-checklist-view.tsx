@@ -1398,7 +1398,7 @@ export function RequirementChecklistView() {
                                   onClick={() => handleRemoveAppraisalGroup(group.id)}
                                   aria-label={`Remove property ${group.tctNumber}`}
                                   size="small"
-                                  sx={{ color: '#B0B6C3', '&:hover': { color: '#F04438', bgcolor: 'rgba(240,68,56,0.06)' } }}
+                                  sx={{ color: '#B0B6C3', '&:hover': { color: '#5A6273', bgcolor: '#F5F6FA' } }}
                                 >
                                   <Iconify icon="solar:trash-bin-trash-bold" width={18} />
                                 </IconButton>

@@ -628,3 +628,9 @@ test('Documents: "Added on the profile" is the first group, newest first', () =>
   assert.ok(block.indexOf('profile.addedDocuments') < block.indexOf('...stepDocuments'));
   assert.match(block, /\.slice\(\)\s*\.reverse\(\)/);
 });
+
+test('the Delete icon in the file lists is the same colour as View / Download (the confirm button stays red)', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.match(view, /onClick=\{\(\) => onDelete\(doc\.id\)\}>/);
+  assert.doesNotMatch(view, /onDelete\(doc\.id\)\} sx=\{\{ color: '#D92D20' \}\}/);
+});

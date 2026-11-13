@@ -256,7 +256,7 @@ export function BankStatementModal({ open, statementId, onClose }: BankStatement
                     onClick={handleRemoveFile}
                     size="small"
                     startIcon={<Iconify icon="solar:trash-bin-trash-bold" width={16} />}
-                    sx={{ color: '#F04438', flexShrink: 0 }}
+                    sx={{ color: '#5A6273', '&:hover': { bgcolor: '#F5F6FA' }, flexShrink: 0 }}
                   >
                     Remove
                   </Button>

@@ -262,7 +262,7 @@ function BureauFilePanel({
                 setMenuAnchor(null);
                 onDelete();
               }}
-              sx={{ fontSize: 13.5, color: '#B32C22', '&:hover': { bgcolor: TONE_COLORS.error.bg } }}
+              sx={{ fontSize: 13.5, color: '#5A6273', '&:hover': { bgcolor: '#F5F6FA' } }}
             >
               <Iconify icon="solar:trash-bin-trash-bold-duotone" width={17} sx={{ mr: 1.25 }} />
               Delete file

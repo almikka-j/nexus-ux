@@ -427,8 +427,11 @@ MUI default breakpoints, **not overridden**: `xs 0` / `sm 600` / `md 900`
   `action: ReactNode` (your primary `<Button>`), `size?` (`'xs'` default).
   Supplies its own **Cancel** button.
 - **Action colour:** spread `confirmDialogActionToneSx.default` (navy — for
-  approve / confirm / proceed) or `confirmDialogActionToneSx.destructive`
-  (red — for disapprove / reject / delete) onto your action `<Button>`.
+  approve / confirm / proceed **and delete / remove**) or
+  `confirmDialogActionToneSx.destructive` (red — for disapprove / reject /
+  decline only). **Delete is never red** (2026-11-14, user rule): delete
+  confirms, trash icons, `AdminEntryCard`'s Remove and the "deleted" toast
+  use the neutral grey `#5A6273` (hover `#F5F6FA`) / navy.
 - **Known exception:** `ConfirmDialogProps` also declares a `tone?:
   'default' | 'destructive'` prop, and the component destructures it as
   `tone: _tone` — but **it is never used** (there is no `renderAction`
@@ -898,7 +901,7 @@ application state?**
 | **Rejected / disapproved** | click Disapprove → type a reason → Confirm | `decision: 'rejected'` + reason stored, routes to Reconsideration | yes |
 | **Confirmation** | any destructive/forward action | `ConfirmDialog` opens; action button is navy (`default`) or red (`destructive`) | not until Confirm |
 | **Cancel** | Cancel in a dialog / "Try Again" on a terminal screen | dialog closes / returns to the form with values retained | no |
-| **Destructive** | "Remove this…" / "Delete file" | `ConfirmDialog` with `confirmDialogActionToneSx.destructive`; on Confirm the item is removed | yes |
+| **Destructive** | "Remove this…" / "Delete file" | `ConfirmDialog` with `confirmDialogActionToneSx.default` (delete is never red); on Confirm the item is removed | yes |
 | **Saved** | click "Save Record" on a form | a `savedAt` timestamp is stamped; a `StatusBadge tone="success" "Saved"` appears in the card header | yes (the timestamp — the fields already persisted per keystroke) |
 
 ## 8. Forms and Validation

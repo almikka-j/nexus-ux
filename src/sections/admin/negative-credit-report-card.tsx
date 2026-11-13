@@ -87,10 +87,7 @@ function EntryCard({
           onClick={onRemove}
           size="small"
           startIcon={<Iconify icon="solar:trash-bin-trash-bold" width={15} />}
-          sx={{
-            color: TONE_COLORS.error.text,
-            '&:hover': { bgcolor: TONE_COLORS.error.bg },
-          }}
+          sx={{ color: '#5A6273', '&:hover': { bgcolor: '#F5F6FA' } }}
         >
           Remove
         </Button>

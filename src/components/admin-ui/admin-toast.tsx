@@ -11,7 +11,7 @@ import { Iconify } from 'src/components/iconify';
 // ----------------------------------------------------------------------
 // The floating "Saved" message (G42, 2026-11-14): a short confirmation
 // after a save / add / delete — navy pill at the bottom centre, a check (or
-// a trash for a delete), gone after 2.5s. Each page renders the element
+// a trash for a delete — never red), gone after 2.5s. Each page renders the element
 // once and calls `showToast(message)`; a new message replaces the last.
 // First used by the Application Profile (every group / list save, Add
 // Document, Delete) and Credit Scoring's Save All.
@@ -37,7 +37,7 @@ export function useAdminToast() {
         alignItems="center"
         sx={{ px: 2, py: 1.1, borderRadius: '10px', bgcolor: '#1C2A6E', color: 'common.white', boxShadow: '0 8px 24px rgba(20, 23, 42, 0.18)' }}
       >
-        <Iconify icon={toast?.tone === 'deleted' ? 'solar:trash-bin-trash-bold' : 'solar:check-circle-bold'} width={18} sx={{ color: toast?.tone === 'deleted' ? '#FDA29B' : '#6CE9A6' }} />
+        <Iconify icon={toast?.tone === 'deleted' ? 'solar:trash-bin-trash-bold' : 'solar:check-circle-bold'} width={18} sx={{ color: toast?.tone === 'deleted' ? '#C9D1F5' : '#6CE9A6' }} />
         <Typography sx={{ fontSize: 13, fontWeight: 600 }}>{toast?.message}</Typography>
       </Stack>
     </Snackbar>

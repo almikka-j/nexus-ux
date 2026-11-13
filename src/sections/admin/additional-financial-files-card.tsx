@@ -293,7 +293,7 @@ export function AdditionalFinancialFilesCard() {
         title="Remove this file?"
         content="The uploaded file and its remarks will be removed."
         action={
-          <Button variant="contained" onClick={confirmDelete} sx={confirmDialogActionToneSx.destructive}>
+          <Button variant="contained" onClick={confirmDelete} sx={confirmDialogActionToneSx.default}>
             Remove
           </Button>
         }
