@@ -1233,10 +1233,12 @@ export function ApplicationProfileView() {
 
   // Every file uploaded in the steps, then the documents added here (Documents section).
   const stepDocuments = collectStepDocuments(application, review);
+  // Added on the profile comes first (newest first), then the steps' files in the steps' order.
   const allDocuments: (StepDocument & { added: boolean })[] = [
-    ...stepDocuments.map((doc) => ({ ...doc, added: false })),
     ...profile.addedDocuments
       .filter((doc) => doc.file)
+      .slice()
+      .reverse()
       .map((doc) => ({
         id: doc.id,
         step: 'Added on the profile',
@@ -1248,6 +1250,7 @@ export function ApplicationProfileView() {
         remarks: doc.remarks,
         added: true,
       })),
+    ...stepDocuments.map((doc) => ({ ...doc, added: false })),
   ];
   // Documents filtered by the search, then grouped by step (in the steps' order).
   const documentMatches = (doc: (typeof allDocuments)[number]) =>

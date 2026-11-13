@@ -621,3 +621,10 @@ test('profile tables: no shaded first column, dashed lines between rows', () => 
   assert.match(field, /borderBottom: `1px \$\{dashed \? 'dashed' : 'solid'\} #EEF0F5`/);
   assert.match(field, /bgcolor: labelColumn && cellIndex === 0 \? '#FAFBFD' : 'transparent'/);
 });
+
+test('Documents: "Added on the profile" is the first group, newest first', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  const block = view.slice(view.indexOf('const allDocuments'), view.indexOf('const documentMatches'));
+  assert.ok(block.indexOf('profile.addedDocuments') < block.indexOf('...stepDocuments'));
+  assert.match(block, /\.slice\(\)\s*\.reverse\(\)/);
+});
