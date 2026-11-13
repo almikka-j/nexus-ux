@@ -432,3 +432,13 @@ test('profile fields use the same pick lists as the other pages', () => {
   assert.match(view, /key: 'bank', label: 'Bank', options: \[\.\.\.PHILIPPINE_BANKS\]/);
   assert.doesNotMatch(view, /SAMPLE_ADDRESS_TYPE_OPTIONS/);
 });
+
+test('Credit Cards: the staging fields in the system format — issuer, ₱ limit / balance, expiry date', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.match(view, /\{ key: 'issuer', label: 'Card Issuer', span: 12 \}/);
+  assert.match(view, /\{ key: 'balance', label: 'Outstanding Balance', money: true, span: 4, width: \d+ \}/);
+  assert.match(view, /\{ key: 'expiryDate', label: 'Expiry Date', column: 'Expiry', kind: 'date', span: 4, width: \d+ \}/);
+  const { buildSampleApplicationProfile } = load();
+  const [card] = buildSampleApplicationProfile({ monthlyIncome: 45000, city: 'Makati', isBusinessLoan: false, hasCollateral: false }).creditCards;
+  assert.deepEqual(Object.keys(card), ['id', 'issuer', 'creditLimit', 'balance', 'expiryDate']);
+});

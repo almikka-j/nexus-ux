@@ -184,10 +184,12 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
     icon: 'solar:card-linear',
     empty: 'No credit cards added yet',
     fields: [
-      { key: 'issuer', label: 'Issuer' },
-      { key: 'creditLimit', label: 'Credit Limit', money: true },
-      { key: 'balance', label: 'Balance', money: true },
-      { key: 'status', label: 'Status' },
+      // The staging Credit Card fields: Card Issuer on its own row, then three per row.
+      // Table: short columns fixed to their longest value ("₱10,000,000", "Outstanding Balance", "2028-09-30").
+      { key: 'issuer', label: 'Card Issuer', span: 12 },
+      { key: 'creditLimit', label: 'Credit Limit', money: true, span: 4, width: 148 },
+      { key: 'balance', label: 'Outstanding Balance', money: true, span: 4, width: 168 },
+      { key: 'expiryDate', label: 'Expiry Date', column: 'Expiry', kind: 'date', span: 4, width: 128 },
     ],
   },
   deposits: {

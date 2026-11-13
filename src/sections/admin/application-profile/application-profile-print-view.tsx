@@ -269,8 +269,8 @@ export function ApplicationProfilePrintView() {
 
             <Bar>CREDIT CARD</Bar>
             <ListTable
-              columns={['Issuer', 'Limit', 'O/S Balance', 'Status']}
-              rows={profile.creditCards.map((item) => [item.issuer, peso(item.creditLimit), peso(item.balance), item.status])}
+              columns={['Card Issuer', 'Credit Limit', 'O/S Balance', 'Expiry Date']}
+              rows={profile.creditCards.map((item) => [item.issuer, peso(item.creditLimit), peso(item.balance), item.expiryDate])}
             />
 
             <Bar>CO-MAKER DETAILS</Bar>

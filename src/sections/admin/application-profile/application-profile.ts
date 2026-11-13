@@ -44,7 +44,8 @@ export type ProfileDeposit = { id: string; bank: string; accountType: string; ba
 /** One change to a profile field — who, when, from what to what. */
 export type ProfileAuditEntry = { id: string; field: string; label: string; from: string; to: string; by: string; at: string };
 
-export type ProfileCreditCard = { id: string; issuer: string; creditLimit: string; balance: string; status: string };
+/** A credit card — the staging app's Credit Card form (Card Issuer, Credit Limit, Outstanding Balance, Expiry Date). */
+export type ProfileCreditCard = { id: string; issuer: string; creditLimit: string; balance: string; expiryDate: string };
 
 export type ApplicationProfile = {
   branch: string;
@@ -453,7 +454,7 @@ export function buildSampleApplicationProfile(source: SampleProfileSource): Appl
           { id: 'sample-ref-2', name: 'Juan Dela Cruz', relationship: 'Customer', contactNumber: '+63 917 555 0123' },
         ]
       : [],
-    creditCards: [{ id: 'sample-card-1', issuer: 'BPI', creditLimit: '100000', balance: '12500', status: 'Current' }],
+    creditCards: [{ id: 'sample-card-1', issuer: 'BPI', creditLimit: '100000', balance: '12500', expiryDate: '2028-09-30' }],
     loans: [
       {
         id: 'sample-loan-1',
