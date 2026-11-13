@@ -348,18 +348,18 @@ export function buildSampleApplicationProfile(source: SampleProfileSource): Appl
           representativeContact: '+63 917 555 0199',
         }
       : {}),
-    collaterals: source.hasCollateral
-      ? [
-          {
-            id: 'sample-collateral-1',
-            type: 'Real Estate',
-            refNo: 'TCT-2024-00981',
-            marketValue: '1200000',
-            location: composeAddress(sampleMakati('Lot 5 Block 2, Mabini Street', 'Barangay Poblacion')),
-            locationParts: sampleMakati('Lot 5 Block 2, Mabini Street', 'Barangay Poblacion'),
-          },
-        ]
-      : [],
+    // One sample collateral always, so the Offered Collateral table has a row
+    // to look at without typing (optional when none was offered).
+    collaterals: [
+      {
+        id: 'sample-collateral-1',
+        type: 'Real Estate',
+        refNo: 'TCT-2024-00981',
+        marketValue: '1200000',
+        location: composeAddress(sampleMakati('Lot 5 Block 2, Mabini Street', 'Barangay Poblacion')),
+        locationParts: sampleMakati('Lot 5 Block 2, Mabini Street', 'Barangay Poblacion'),
+      },
+    ],
     ...(source.isBusinessLoan
       ? {}
       : {

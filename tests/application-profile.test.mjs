@@ -92,14 +92,14 @@ test('the profile page is the report shell with the borrower identity header and
   assert.match(cells, /export function AdminCellSelect/);
 });
 
-test('sample profile matches the application: personal / no collateral fills only what applies, and is complete', () => {
+test('sample profile matches the application: personal / no collateral fills only what applies (plus one sample collateral), and is complete', () => {
   const { buildSampleApplicationProfile, profileCompleteness, isProfileEmpty, createApplicationProfile } = load();
   const context = { isBusinessLoan: false, hasCollateral: false };
   const sample = buildSampleApplicationProfile({ monthlyIncome: 45000, city: 'Makati', ...context });
   assert.equal(sample.branch, 'Makati Branch');
   assert.equal(sample.aveSalesIncome, '45000');
   assert.equal(sample.businessName, '');
-  assert.equal(sample.collaterals.length, 0);
+  assert.equal(sample.collaterals.length, 1); // one sample row even when none was offered
   assert.equal(profileCompleteness(sample, context).missing.length, 0);
   assert.equal(isProfileEmpty(createApplicationProfile()), true);
   assert.equal(isProfileEmpty(sample), false);
