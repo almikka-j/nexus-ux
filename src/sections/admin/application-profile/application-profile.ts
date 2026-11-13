@@ -76,10 +76,10 @@ export function comakerName(comaker: Pick<ProfileComaker, 'prefix' | 'firstName'
 }
 
 /** A document added on the profile (beside the files uploaded in the steps) — name, the file, remarks. */
-export type ProfileDocument = { id: string; name: string; file: string; fileName: string; uploadedAt: string; remarks: string };
+export type ProfileDocument = { id: string; name: string; file: string; fileName: string; uploadedAt: string; uploadedBy?: string; remarks: string };
 
 /** A promissory note on file — the signed note uploaded (a data URL in this prototype) with remarks. */
-export type ProfilePromissoryNote = { id: string; file: string; fileName: string; uploadedAt: string; remarks: string };
+export type ProfilePromissoryNote = { id: string; file: string; fileName: string; uploadedAt: string; uploadedBy?: string; remarks: string };
 
 /** A credit card — the staging app's Credit Card form (Card Issuer, Credit Limit, Outstanding Balance, Expiry Date). */
 export type ProfileCreditCard = { id: string; issuer: string; creditLimit: string; balance: string; expiryDate: string };

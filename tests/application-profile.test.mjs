@@ -498,18 +498,17 @@ test('optional sections carry no "Optional" badge', () => {
   assert.match(view, /if \(!required\.length\) return null;/);
 });
 
-test('Promissory Notes: Add, upload the signed note (image or PDF), remarks; the table shows the file, remarks and upload date', () => {
+test('Promissory Notes: Add (file + remarks) above the list, shown like the Documents list, delete with confirm', () => {
   const { hydrateApplicationProfile } = load();
   assert.deepEqual([...hydrateApplicationProfile({}).promissoryNotes], []);
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
-  assert.match(view, /\{ key: 'file', label: 'Promissory Note File', column: 'File', file: true, span: 6, width: \d+ \}/);
-  assert.match(view, /\{ key: 'remarks', label: 'Remarks', multiline: true, span: 6 \}/);
-  assert.match(view, /empty: 'No promissory notes yet'/);
-  assert.match(view, /onEdit=\{listEdit\('promissoryNotes'\)\}/);
-  assert.match(view, /editableList\('promissoryNotes', 'Promissory Notes'/);
-  // The upload is the design system's dropzone; the file is kept as a data URL.
-  assert.match(view, /<AdminFileDropzone\s+single\s+files=\{listFiles\[/);
-  assert.match(view, /await fileToDataUrl\(picked\)/);
+  assert.match(view, /action=\{!newNote && !!promissoryRows\.length && <AddButton label="Add Promissory Note" onClick=\{openAddNote\} \/>\}/);
+  assert.match(view, /saveLabel="Save Promissory Note" saveDisabled=\{!newNote\.file\}/);
+  assert.match(view, /documentTable\(promissoryRows, setNoteToDelete\)/);
+  assert.match(view, /title="Delete this promissory note\?"/);
+  assert.match(view, /showToast\('Promissory note added'\);/);
+  // Who uploaded is kept, like the steps' files.
+  assert.match(view, /uploadedAt: new Date\(\)\.toISOString\(\), uploadedBy: officer \};\n    setApplicationProfile\(\(current\) => \(\{\n      \.\.\.current,\n      promissoryNotes/);
 });
 
 function loadDocuments() {

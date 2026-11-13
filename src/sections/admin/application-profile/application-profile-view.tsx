@@ -113,7 +113,7 @@ const LAYOUT_KEY = 'hhc-lms-application-profile-layout-v2';
 // Borrower Profile fields that are plain text.
 type BorrowerTextKey = Exclude<keyof BorrowerProfile, 'overrides' | 'audit' | 'addressParts' | 'idImages'>;
 
-type ListKey = 'collaterals' | 'tradeReferences' | 'references' | 'loans' | 'deposits' | 'creditCards' | 'comakers' | 'promissoryNotes';
+type ListKey = 'collaterals' | 'tradeReferences' | 'references' | 'loans' | 'deposits' | 'creditCards' | 'comakers';
 type ListField = {
   key: string;
   label: string;
@@ -232,20 +232,6 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
       { key: 'citizenship', label: 'Citizenship', span: 4 },
       { key: 'relation', label: 'Relation to Borrower', column: 'Relation', span: 6 },
       { key: 'civilStatus', label: 'Civil Status', options: CIVIL_STATUSES, span: 6 },
-    ],
-  },
-  // A promissory note on file: the signed note uploaded, with remarks; the table shows
-  // the file (View), the remarks and when it was uploaded.
-  promissoryNotes: {
-    entry: 'Promissory Note',
-    icon: 'solar:document-text-linear',
-    empty: 'No promissory notes yet',
-    fields: [
-      { key: 'file', label: 'Promissory Note File', column: 'File', file: true, span: 6, width: 220 },
-      { key: 'remarks', label: 'Remarks', multiline: true, span: 6 },
-      { key: 'uploadedAt', label: 'Uploaded', inForm: false, width: 112, derive: (entry) =>
-          // The local day it was uploaded (not the UTC one), MM/DD/YYYY.
-          entry.uploadedAt ? new Date(entry.uploadedAt).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }) : '' },
     ],
   },
   deposits: {
@@ -421,6 +407,10 @@ export function ApplicationProfileView() {
   // Files picked in a list's edit form, by `${entryId}.${fieldKey}` (shown in its dropzone).
   const [listFiles, setListFiles] = useState<Record<string, File[]>>({});
   const [documentToDelete, setDocumentToDelete] = useState<string | null>(null);
+  // Promissory Notes: one new note at a time (file + remarks) above the list, and the one to delete.
+  const [newNote, setNewNote] = useState<{ remarks: string; file: string; fileName: string } | null>(null);
+  const [newNoteFiles, setNewNoteFiles] = useState<File[]>([]);
+  const [noteToDelete, setNoteToDelete] = useState<string | null>(null);
   // The floating "Saved" message after every save / add / delete (AdminToast, G42).
   const { showToast, toastElement } = useAdminToast();
   // Add Document: one new document at a time, above the list (which stays in view).
@@ -1251,6 +1241,7 @@ export function ApplicationProfileView() {
         fileName: doc.fileName,
         href: doc.file,
         uploadedAt: doc.uploadedAt,
+        uploadedBy: doc.uploadedBy,
         remarks: doc.remarks,
         added: true,
       })),
@@ -1267,7 +1258,7 @@ export function ApplicationProfileView() {
   const shortDate = (at: string) => new Date(at).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
   // Option 1 — a file list: type icon, the document name, then file · date · who, the remark
   // under it when there is one; View / Download / Delete on the right.
-  const documentTable = (rows: typeof allDocuments) => (
+  const documentTable = (rows: typeof allDocuments, onDelete: (id: string) => void = setDocumentToDelete) => (
     <Box sx={{ border: '1px solid #EEF0F5', borderRadius: '12px', bgcolor: 'common.white', overflow: 'hidden' }}>
       {rows.map((doc) => (
         <Stack
@@ -1281,7 +1272,7 @@ export function ApplicationProfileView() {
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A', wordBreak: 'break-word' }}>{doc.label}</Typography>
             <Typography sx={{ fontSize: 12.5, color: '#8891A6', wordBreak: 'break-word' }}>
-              {[doc.fileName, doc.uploadedAt ? shortDate(doc.uploadedAt) : null, doc.uploadedBy, doc.added ? 'added on the profile' : null].filter(Boolean).join(' · ')}
+              {[doc.fileName, doc.uploadedAt ? shortDate(doc.uploadedAt) : null, doc.uploadedBy].filter(Boolean).join(' · ')}
             </Typography>
             {doc.remarks && <Typography sx={{ fontSize: 12.5, color: '#3B4256', fontStyle: 'italic', mt: 0.25, wordBreak: 'break-word' }}>“{doc.remarks}”</Typography>}
           </Box>
@@ -1302,7 +1293,7 @@ export function ApplicationProfileView() {
             </Tooltip>
             <Tooltip title={doc.added ? 'Delete' : `Kept by ${doc.step} — delete it there`}>
               <span>
-                <IconButton size="small" disabled={!doc.added} aria-label={`Delete ${doc.label}`} onClick={() => setDocumentToDelete(doc.id)} sx={{ color: '#D92D20' }}>
+                <IconButton size="small" disabled={!doc.added} aria-label={`Delete ${doc.label}`} onClick={() => onDelete(doc.id)} sx={{ color: '#D92D20' }}>
                   <Iconify icon="solar:trash-bin-trash-bold" width={18} />
                 </IconButton>
               </span>
@@ -1321,7 +1312,7 @@ export function ApplicationProfileView() {
   };
   const saveNewDocument = () => {
     if (!newDocument?.name.trim() || !newDocument.file) return;
-    const added = { id: crypto.randomUUID(), ...newDocument, name: newDocument.name.trim(), uploadedAt: new Date().toISOString() };
+    const added = { id: crypto.randomUUID(), ...newDocument, name: newDocument.name.trim(), uploadedAt: new Date().toISOString(), uploadedBy: officer };
     setApplicationProfile((current) => ({
       ...current,
       addedDocuments: [...current.addedDocuments, added],
@@ -1340,6 +1331,45 @@ export function ApplicationProfileView() {
       audit: [...current.audit, auditEntry('addedDocuments', 'Document deleted', target.name || target.fileName, '')],
     }));
     showToast('Document deleted', 'deleted');
+  };
+
+  // Promissory notes on file — shown like the Documents list.
+  const promissoryRows: (StepDocument & { added: boolean })[] = profile.promissoryNotes.map((note, index) => ({
+    id: note.id,
+    step: 'Promissory Notes',
+    label: `Promissory Note ${index + 1}`,
+    fileName: note.fileName,
+    href: note.file || null,
+    uploadedAt: note.uploadedAt || null,
+    uploadedBy: note.uploadedBy,
+    remarks: note.remarks,
+    added: true,
+  }));
+  const openAddNote = () => {
+    setNewNote({ remarks: '', file: '', fileName: '' });
+    setNewNoteFiles([]);
+  };
+  const saveNewNote = () => {
+    if (!newNote?.file) return;
+    const added = { id: crypto.randomUUID(), ...newNote, remarks: newNote.remarks.trim(), uploadedAt: new Date().toISOString(), uploadedBy: officer };
+    setApplicationProfile((current) => ({
+      ...current,
+      promissoryNotes: [...current.promissoryNotes, added],
+      audit: [...current.audit, auditEntry('promissoryNotes', 'Promissory note added', '', added.fileName)],
+    }));
+    setNewNote(null);
+    setNewNoteFiles([]);
+    showToast('Promissory note added');
+  };
+  const deleteNote = (noteId: string) => {
+    const target = profile.promissoryNotes.find((note) => note.id === noteId);
+    if (!target) return;
+    setApplicationProfile((current) => ({
+      ...current,
+      promissoryNotes: current.promissoryNotes.filter((note) => note.id !== noteId),
+      audit: [...current.audit, auditEntry('promissoryNotes', 'Promissory note deleted', target.fileName, '')],
+    }));
+    showToast('Promissory note deleted', 'deleted');
   };
 
   const comakers = review.callReport.comakerChanges.filter((comaker) => comaker.completeName.trim());
@@ -2063,10 +2093,72 @@ export function ApplicationProfileView() {
           }
         />
 
-        {/* Promissory notes on file: upload the signed note, with remarks. */}
-        <Section id={sectionId('promissory-notes')} title="Promissory Notes" onEdit={listEdit('promissoryNotes')}>
-          {editableList('promissoryNotes', 'Promissory Notes', 'Use Add to upload a signed promissory note with remarks.')}
+        {/* Promissory notes on file: Add (file + remarks) above the list; the list like the Documents'. */}
+        <Section
+          id={sectionId('promissory-notes')}
+          title="Promissory Notes"
+          badge={promissoryRows.length ? <StatusBadge tone="neutral" label={`${promissoryRows.length} ${promissoryRows.length === 1 ? 'file' : 'files'}`} /> : undefined}
+          action={!newNote && !!promissoryRows.length && <AddButton label="Add Promissory Note" onClick={openAddNote} />}
+        >
+          {newNote && (
+            <AdminInlineEdit saveLabel="Save Promissory Note" saveDisabled={!newNote.file} onCancel={() => setNewNote(null)} onSave={saveNewNote}>
+              <Stack spacing={1.5}>
+                <AdminFileDropzone
+                  single
+                  files={newNoteFiles}
+                  label="Choose the signed promissory note — image or PDF"
+                  onChange={async (files) => {
+                    setNewNoteFiles(files);
+                    const [picked] = files;
+                    const data = picked ? await fileToDataUrl(picked) : '';
+                    setNewNote((current) => current && { ...current, file: data, fileName: picked?.name ?? '' });
+                  }}
+                />
+                <TextField
+                  fullWidth
+                  multiline
+                  minRows={2}
+                  size="small"
+                  label="Remarks"
+                  placeholder="Optional — e.g. signed at the Makati branch; original in the vault"
+                  value={newNote.remarks}
+                  onChange={(event) => setNewNote((current) => current && { ...current, remarks: event.target.value })}
+                  InputLabelProps={{ shrink: true }}
+                  sx={adminFieldSx}
+                />
+              </Stack>
+            </AdminInlineEdit>
+          )}
+          {promissoryRows.length
+            ? documentTable(promissoryRows, setNoteToDelete)
+            : !newNote && (
+                <AdminTableEmptyState
+                  compact
+                  icon="solar:document-text-linear"
+                  title="No promissory notes yet"
+                  description="Upload the signed promissory note with remarks."
+                  action={<AdminAddEntryButton label="Add Promissory Note" onClick={openAddNote} />}
+                />
+              )}
         </Section>
+        <ConfirmDialog
+          open={!!noteToDelete}
+          onClose={() => setNoteToDelete(null)}
+          title="Delete this promissory note?"
+          content="It is removed from the application's promissory notes. The change is kept in the Activity Log."
+          action={
+            <Button
+              variant="contained"
+              sx={confirmDialogActionToneSx.destructive}
+              onClick={() => {
+                if (noteToDelete) deleteNote(noteToDelete);
+                setNoteToDelete(null);
+              }}
+            >
+              Delete
+            </Button>
+          }
+        />
       </Stack>
       </Box>
 
