@@ -434,7 +434,7 @@ test('profile fields use the same pick lists as the other pages', () => {
 
 test('Credit Cards: the staging fields in the system format — issuer, ₱ limit / balance, expiry date', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
-  assert.match(view, /\{ key: 'issuer', label: 'Card Issuer', span: 12 \}/);
+  assert.match(view, /\{ key: 'issuer', label: 'Card Issuer', options: \[\.\.\.PHILIPPINE_BANKS\], span: 12, width: 270 \}/);
   assert.match(view, /\{ key: 'balance', label: 'Outstanding Balance', money: true, span: 4, width: \d+ \}/);
   assert.match(view, /\{ key: 'expiryDate', label: 'Expiry Date', column: 'Expiry', kind: 'date', span: 4, width: \d+ \}/);
   const { buildSampleApplicationProfile } = load();

@@ -533,7 +533,7 @@ export function buildSampleApplicationProfile(source: SampleProfileSource): Appl
         citizenship: 'Filipino',
       },
     ],
-    creditCards: [{ id: 'sample-card-1', issuer: 'BPI', creditLimit: '100000', balance: '12500', expiryDate: '2028-09-30' }],
+    creditCards: [{ id: 'sample-card-1', issuer: 'BPI (Bank of the Philippine Islands)', creditLimit: '100000', balance: '12500', expiryDate: '2028-09-30' }],
     loans: [
       {
         id: 'sample-loan-1',

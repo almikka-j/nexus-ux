@@ -212,7 +212,8 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
     fields: [
       // The staging Credit Card fields: Card Issuer on its own row, then three per row.
       // Table: short columns fixed to their longest value ("₱10,000,000", "Outstanding Balance", "2028-09-30").
-      { key: 'issuer', label: 'Card Issuer', span: 12 },
+      // Card Issuer — the same bank list as the Deposits' Bank (PHILIPPINE_BANKS), same table width.
+      { key: 'issuer', label: 'Card Issuer', options: [...PHILIPPINE_BANKS], span: 12, width: 270 },
       { key: 'creditLimit', label: 'Credit Limit', money: true, span: 4, width: 148 },
       { key: 'balance', label: 'Outstanding Balance', money: true, span: 4, width: 168 },
       { key: 'expiryDate', label: 'Expiry Date', column: 'Expiry', kind: 'date', span: 4, width: 128 },
