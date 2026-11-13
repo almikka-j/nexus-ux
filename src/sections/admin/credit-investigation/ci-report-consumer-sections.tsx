@@ -16,7 +16,7 @@ import FormControlLabel from '@mui/material/FormControlLabel';
 
 import { Iconify } from 'src/components/iconify';
 import { RichTextField } from 'src/components/rich-text-field';
-import { outlinedNavyButtonSx, AdminFileTypeBadge } from 'src/components/admin-ui';
+import { outlinedNavyButtonSx, AdminFileTypeBadge, AdminCurrencyField } from 'src/components/admin-ui';
 import { PROVINCES, PROVINCE_CITIES, barangaysFor } from 'src/utils/ph-address';
 
 import { fieldSx, SectionLabel, YES_NO_OPTIONS, requiredLabel, FactChip, FactChipRow } from './ci-report-card';
@@ -538,22 +538,8 @@ function EmploymentSection({
         />
       </Stack>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
-        <TextField
-          size="small"
-          label="Salary"
-          type="number"
-          value={report.salary}
-          onChange={(event) => onChange({ salary: event.target.value })}
-          sx={{ ...fieldSx, flex: 1 }}
-        />
-        <TextField
-          size="small"
-          label="Annual Income"
-          type="number"
-          value={report.annualIncome}
-          onChange={(event) => onChange({ annualIncome: event.target.value })}
-          sx={{ ...fieldSx, flex: 1 }}
-        />
+        <AdminCurrencyField label="Salary" value={report.salary} onChange={(value) => onChange({ salary: value })} sx={{ ...fieldSx, flex: 1 }} />
+        <AdminCurrencyField label="Annual Income" value={report.annualIncome} onChange={(value) => onChange({ annualIncome: value })} sx={{ ...fieldSx, flex: 1 }} />
         <TextField
           size="small"
           label="Length of Service"
@@ -796,12 +782,10 @@ function BankVerificationSection({
                 onChange={(event) => update(entry.id, { accountNumber: event.target.value })}
                 sx={{ ...fieldSx, flex: 1 }}
               />
-              <TextField
-                size="small"
+              <AdminCurrencyField
                 label="Average Monthly Balance"
-                type="number"
                 value={entry.averageMonthlyBalance}
-                onChange={(event) => update(entry.id, { averageMonthlyBalance: event.target.value })}
+                onChange={(value) => update(entry.id, { averageMonthlyBalance: value })}
                 sx={{ ...fieldSx, flex: 1 }}
               />
             </Stack>

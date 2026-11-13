@@ -18,7 +18,7 @@ import InputAdornment from '@mui/material/InputAdornment';
 
 import { Iconify } from 'src/components/iconify';
 import { RichTextField } from 'src/components/rich-text-field';
-import { TONE_COLORS, outlinedNavyButtonSx, iconButtonBorderedSx, AdminFileTypeBadge } from 'src/components/admin-ui';
+import { TONE_COLORS, outlinedNavyButtonSx, iconButtonBorderedSx, AdminFileTypeBadge, AdminCurrencyField } from 'src/components/admin-ui';
 
 import { fieldSx, SectionLabel, YES_NO_OPTIONS, requiredLabel } from './ci-report-card';
 
@@ -359,36 +359,9 @@ function ManagementSection({
 // Shared currency/percentage input look for Trustees/Stockholders money
 // fields — NumericFormat + a ₱ adornment, same convention as the Design
 // System page's own "Currency field" showcase.
-function CurrencyField({
-  label,
-  value,
-  onChange,
-}: {
-  label: React.ReactNode;
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <NumericFormat
-      label={label}
-      customInput={TextField}
-      size="small"
-      value={value}
-      onValueChange={({ value: nextValue }) => onChange(nextValue)}
-      thousandSeparator=","
-      decimalScale={2}
-      allowNegative={false}
-      valueIsNumericString
-      InputProps={{
-        startAdornment: (
-          <InputAdornment position="start">
-            <Typography sx={{ fontSize: 14, fontWeight: 700, color: TONE_COLORS.info.solid }}>₱</Typography>
-          </InputAdornment>
-        ),
-      }}
-      sx={{ ...fieldSx, flex: 1 }}
-    />
-  );
+// The shared ₱ input (AdminCurrencyField) with this report's field look.
+function CurrencyField({ label, value, onChange }: { label: React.ReactNode; value: string; onChange: (value: string) => void }) {
+  return <AdminCurrencyField label={label} value={value} onChange={onChange} sx={{ ...fieldSx, flex: 1 }} />;
 }
 
 function PercentageField({
