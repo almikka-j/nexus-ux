@@ -23,6 +23,12 @@ import { openAdminFile } from './admin-decision-history';
 
 export const ADMIN_THUMB_SIZE = 76;
 
+/** Opens an uploaded image / file full size in a new tab (data URL or link). */
+export function openAdminDocument(src: string, label: string) {
+  if (src.startsWith('data:')) openAdminFile({ fileName: label, fileData: src });
+  else window.open(src, '_blank', 'noopener,noreferrer');
+}
+
 export function AdminDocumentThumb({
   label,
   src,
@@ -39,9 +45,7 @@ export function AdminDocumentThumb({
   action?: ReactNode;
 }) {
   const open = () => {
-    if (!src) return;
-    if (src.startsWith('data:')) openAdminFile({ fileName: label, fileData: src });
-    else window.open(src, '_blank', 'noopener,noreferrer');
+    if (src) openAdminDocument(src, label);
   };
 
   return (

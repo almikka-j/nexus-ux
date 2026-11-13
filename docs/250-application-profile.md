@@ -217,10 +217,11 @@ text in Street, so nothing is lost. An address's Address Type and Address
 is Insured are edited inside its block, right under Street / Zip
 (`partOf`).
 
-**Presented IDs images** — under the IDs table, the ID images as
-`AdminDocumentThumb`s (G39): Primary ID front (and back when there is one),
-Secondary ID front once a secondary ID is recorded, and Selfie with ID;
-click one to open it full size. **When the ID changes**, the officer
+**Presented IDs images** — in the IDs table itself: an **Image** column
+with **View** (or **Front** · **Back** when both sides exist) that opens
+the image full size (`openAdminDocument`), "Not provided" when there is
+none, and a **Selfie with ID** row; a replaced image carries the edited
+mark with its history. **When the ID changes**, the officer
 replaces its image in the same Edit: the form lists the four ID image
 slots (Primary / Secondary × Front / Back) with Upload / Replace (Undo
 before saving), and warns when an ID's type or number changed without a

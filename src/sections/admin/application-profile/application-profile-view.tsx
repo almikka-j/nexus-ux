@@ -38,6 +38,8 @@ import {
   AdminCellValue,
   AdminInlineEdit,
   AdminDocumentThumb,
+  AdminEditedChip,
+  openAdminDocument,
   AdminNotice,
   AdminEntryCard,
   adminFieldSx,
@@ -749,6 +751,39 @@ export function ApplicationProfileView() {
     };
     input.click();
   };
+  // The Image column of the Presented IDs table: View (front / back) opens
+  // the image full size; a replaced image carries the edited mark with its history.
+  const viewLink = (src: string, name: string, text: string) => (
+    <Button
+      key={name}
+      size="small"
+      onClick={() => openAdminDocument(src, name)}
+      startIcon={<Iconify icon="solar:eye-bold" width={14} />}
+      sx={{ minWidth: 0, px: 0.75, py: 0, fontSize: 12.5, fontWeight: 700, color: '#1C2A6E', textTransform: 'none' }}
+    >
+      {text}
+    </Button>
+  );
+  const idImageLinks = (id: 'primary' | 'secondary') => {
+    const front = idImage(`${id}Front`);
+    const back = idImage(`${id}Back`);
+    const name = id === 'primary' ? 'Primary ID' : 'Secondary ID';
+    if (!front && !back) return <Typography sx={{ fontSize: 13, color: '#98A1B3' }}>Not provided</Typography>;
+    const edit = lastEdit(`borrower.idImage.${id}Front`) ?? lastEdit(`borrower.idImage.${id}Back`);
+    return (
+      <Stack direction="row" alignItems="center" spacing={0.25}>
+        {front && viewLink(front, `${name} — Front`, back ? 'Front' : 'View')}
+        {back && viewLink(back, `${name} — Back`, 'Back')}
+        {edit && <AdminEditedChip edit={edit} />}
+      </Stack>
+    );
+  };
+  const selfieLink = application.selfiePhoto ? (
+    viewLink(application.selfiePhoto, 'Selfie with ID', 'View')
+  ) : (
+    <Typography sx={{ fontSize: 13, color: '#98A1B3' }}>Not provided</Typography>
+  );
+
   // In the Presented IDs form: each ID image with Upload / Replace, and a
   // reminder when an ID's type or number changed but its image didn't.
   const idImagesEditor = () => {
@@ -1282,41 +1317,27 @@ export function ApplicationProfileView() {
               'ids',
               'Presented IDs',
               <FieldColumnTable
-                columns={['Category', 'ID Type', 'ID No.', 'Expiry']}
+                columns={['Category', 'ID Type', 'ID No.', 'Expiry', 'Image']}
                 rows={[
                   [
                     'Primary',
                     fIds.auto('primary-id', 'Primary ID Type', personal?.idType ?? '', 'application', true, { kind: 'select', options: ID_TYPES })[1],
                     fIds.auto('primary-id-no', 'Primary ID No.', personal?.idNumber ?? '', 'application')[1],
                     fIds.borrowerCell('primaryIdExpiry', 'Primary ID Expiry', 'date')[1],
+                    idImageLinks('primary'),
                   ],
                   [
                     'Secondary',
                     fIds.borrowerCell('secondaryIdType', 'Secondary ID Type', { kind: 'select', options: ID_TYPES })[1],
                     fIds.borrowerCell('secondaryIdNo', 'Secondary ID No.')[1],
                     fIds.borrowerCell('secondaryIdExpiry', 'Secondary ID Expiry', 'date')[1],
+                    idImageLinks('secondary'),
                   ],
+                  ['Selfie with ID', '—', '—', '—', selfieLink],
                 ]}
               />,
               idImagesEditor()
             )}
-            {/* The ID images — the profile's when replaced, else the application's; click to open full size. */}
-            {editing !== 'ids' && (
-              <Stack direction="row" flexWrap="wrap" sx={{ gap: 2, px: 0.5 }}>
-                {ID_IMAGE_SLOTS.filter(
-                  ({ slot }) => idImage(slot) || slot === 'primaryFront' || (slot === 'secondaryFront' && !!borrower.secondaryIdType)
-                ).map(({ slot, label: imageLabel }) => (
-                  <AdminDocumentThumb
-                    key={slot}
-                    label={imageLabel}
-                    src={idImage(slot)}
-                    caption={borrower.idImages[slot] ? 'Updated on the profile' : undefined}
-                  />
-                ))}
-                <AdminDocumentThumb label="Selfie with ID" src={application.selfiePhoto ?? null} placeholderIcon="solar:user-rounded-bold-duotone" />
-              </Stack>
-            )}
-
             <Box id={sectionId('spouse')} sx={{ scrollMarginTop: 96 }} />
             {hasSpouse ? (
               <>

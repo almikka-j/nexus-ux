@@ -271,10 +271,13 @@ test('edit forms follow a set order; an address type / insured are edited inside
   assert.doesNotMatch(view, /Address Type: sample list until the official one is set/);
 });
 
-test('presented IDs show the uploaded ID images with the shared document thumbnail', () => {
+test('presented IDs show the ID images in the table (View) and use the shared document thumbnail in the edit', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
-  assert.match(view, /ID_IMAGE_SLOTS\.filter\([\s\S]*?<AdminDocumentThumb[\s\S]*?src=\{idImage\(slot\)\}/);
-  assert.match(view, /label="Selfie with ID" src=\{application\.selfiePhoto/);
+  // In the table: an Image column — View (front / back) opens it full size.
+  assert.match(view, /columns=\{\['Category', 'ID Type', 'ID No\.', 'Expiry', 'Image'\]\}/);
+  assert.match(view, /idImageLinks\('primary'\)/);
+  assert.match(view, /\['Selfie with ID', '—', '—', '—', selfieLink\]/);
+  assert.match(view, /onClick=\{\(\) => openAdminDocument\(src, name\)\}/);
   const thumb = read('src/components/admin-ui/admin-document-thumb.tsx');
   assert.match(thumb, /export function AdminDocumentThumb/);
   assert.match(thumb, /openAdminFile\(\{ fileName: label, fileData: src \}\)/);
