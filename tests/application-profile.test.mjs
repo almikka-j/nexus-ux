@@ -85,7 +85,7 @@ test('the profile page is the report shell with the borrower identity header and
   // The identity uses the Application Details card's clipboard icon tile.
   assert.match(view, /icon="solar:clipboard-list-bold-duotone"/);
   assert.match(view, /<AdminNumberedSectionHeader\s+title=\{title\}/);
-  assert.match(view, /<FieldTableRow pairs=\{\[fInfo\.selectCell\('branch'/);
+  assert.match(view, /<FieldTableRow labelWidth={LABEL_WIDTH} pairs=\{\[fInfo\.selectCell\('branch'/);
   assert.match(view, /<FieldColumnTable/);
   const cells = read('src/components/admin-ui/admin-cells.tsx');
   assert.match(cells, /export function AdminCellInput/);
