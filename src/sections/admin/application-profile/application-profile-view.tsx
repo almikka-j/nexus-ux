@@ -63,6 +63,7 @@ import {
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
+import { FileThumbnail } from 'src/components/file-thumbnail';
 import { CollapsibleSection } from 'src/components/collapsible-section';
 
 import { ResultPageHeader } from '../result-page-header';
@@ -1259,40 +1260,59 @@ export function ApplicationProfileView() {
     .filter((step, index, steps) => steps.indexOf(step) === index)
     .map((step) => ({ step, docs: shownDocuments.filter((doc) => doc.step === step) }));
   const shortDate = (at: string) => new Date(at).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
+  // A file's type for its icon — from the name, else from a data URL's type (e.g. the ID images).
+  const iconSource = (doc: (typeof allDocuments)[number]) => {
+    if (/\.[a-z0-9]{2,5}$/i.test(doc.fileName)) return doc.fileName;
+    if (doc.href?.startsWith('data:image')) return `${doc.fileName}.jpg`;
+    if (doc.href?.startsWith('data:application/pdf')) return `${doc.fileName}.pdf`;
+    return doc.fileName;
+  };
+  // Option 1 — a file list: type icon, the document name, then file · date · who, the remark
+  // under it when there is one; View / Download / Delete on the right.
   const documentTable = (rows: typeof allDocuments) => (
-    <FieldColumnTable
-      columns={['Document', 'File', 'Uploaded', 'Remarks', 'Actions']}
-      template="minmax(0, 1.5fr) minmax(0, 1.3fr) 104px minmax(0, 1.4fr) 112px"
-      rows={rows.map((doc) => [
-        doc.label,
-        doc.fileName,
-        doc.uploadedAt ? shortDate(doc.uploadedAt) : '—',
-        doc.remarks || '—',
-        <Stack key="actions" direction="row" spacing={0.25}>
-          <Tooltip title={doc.href ? 'View' : 'Only the file name was kept'}>
-            <span>
-              <IconButton size="small" disabled={!doc.href} aria-label={`View ${doc.label}`} onClick={() => doc.href && (doc.href.startsWith('data:image') ? setImagePreview({ src: doc.href, name: doc.label }) : openAdminDocument(doc.href, doc.fileName))}>
-                <Iconify icon="solar:eye-bold" width={18} />
-              </IconButton>
-            </span>
-          </Tooltip>
-          <Tooltip title={doc.href ? 'Download' : 'Only the file name was kept'}>
-            <span>
-              <IconButton size="small" disabled={!doc.href} aria-label={`Download ${doc.label}`} onClick={() => doc.href && downloadAdminFile(doc.href, doc.fileName)}>
-                <Iconify icon="solar:download-minimalistic-bold" width={18} />
-              </IconButton>
-            </span>
-          </Tooltip>
-          <Tooltip title={doc.added ? 'Delete' : `Kept by ${doc.step} — delete it there`}>
-            <span>
-              <IconButton size="small" disabled={!doc.added} aria-label={`Delete ${doc.label}`} onClick={() => setDocumentToDelete(doc.id)} sx={{ color: '#D92D20' }}>
-                <Iconify icon="solar:trash-bin-trash-bold" width={18} />
-              </IconButton>
-            </span>
-          </Tooltip>
-        </Stack>,
-      ])}
-    />
+    <Box sx={{ border: '1px solid #EEF0F5', borderRadius: '12px', bgcolor: 'common.white', overflow: 'hidden' }}>
+      {rows.map((doc) => (
+        <Stack
+          key={doc.id}
+          direction="row"
+          spacing={1.5}
+          alignItems="center"
+          sx={{ px: 1.5, py: 1.1, '&:not(:last-of-type)': { borderBottom: '1px solid #EEF0F5' }, '&:hover': { bgcolor: '#FAFBFD' } }}
+        >
+          <FileThumbnail file={iconSource(doc)} sx={{ width: 32, height: 32 }} />
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A', wordBreak: 'break-word' }}>{doc.label}</Typography>
+            <Typography sx={{ fontSize: 12.5, color: '#8891A6', wordBreak: 'break-word' }}>
+              {[doc.fileName, doc.uploadedAt ? shortDate(doc.uploadedAt) : null, doc.uploadedBy, doc.added ? 'added on the profile' : null].filter(Boolean).join(' · ')}
+            </Typography>
+            {doc.remarks && <Typography sx={{ fontSize: 12.5, color: '#3B4256', fontStyle: 'italic', mt: 0.25, wordBreak: 'break-word' }}>“{doc.remarks}”</Typography>}
+          </Box>
+          <Stack direction="row" spacing={0.25} sx={{ flexShrink: 0 }}>
+            <Tooltip title={doc.href ? 'View' : 'Only the file name was kept'}>
+              <span>
+                <IconButton size="small" disabled={!doc.href} aria-label={`View ${doc.label}`} onClick={() => doc.href && (doc.href.startsWith('data:image') ? setImagePreview({ src: doc.href, name: doc.label }) : openAdminDocument(doc.href, doc.fileName))}>
+                  <Iconify icon="solar:eye-bold" width={18} />
+                </IconButton>
+              </span>
+            </Tooltip>
+            <Tooltip title={doc.href ? 'Download' : 'Only the file name was kept'}>
+              <span>
+                <IconButton size="small" disabled={!doc.href} aria-label={`Download ${doc.label}`} onClick={() => doc.href && downloadAdminFile(doc.href, doc.fileName)}>
+                  <Iconify icon="solar:download-minimalistic-bold" width={18} />
+                </IconButton>
+              </span>
+            </Tooltip>
+            <Tooltip title={doc.added ? 'Delete' : `Kept by ${doc.step} — delete it there`}>
+              <span>
+                <IconButton size="small" disabled={!doc.added} aria-label={`Delete ${doc.label}`} onClick={() => setDocumentToDelete(doc.id)} sx={{ color: '#D92D20' }}>
+                  <Iconify icon="solar:trash-bin-trash-bold" width={18} />
+                </IconButton>
+              </span>
+            </Tooltip>
+          </Stack>
+        </Stack>
+      ))}
+    </Box>
   );
   const documentNameOptions = [...DOCUMENT_NAME_SUGGESTIONS, ...profile.addedDocuments.map((doc) => doc.name)]
     .filter((name, index, names) => name && names.indexOf(name) === index)

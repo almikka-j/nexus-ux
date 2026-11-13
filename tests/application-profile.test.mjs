@@ -562,7 +562,9 @@ test('Documents collects every file uploaded in the steps, with what can be open
 test('Documents section: every file grouped by step, View / Download, Delete for added ones, Add with remarks', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.match(view, /const stepDocuments = collectStepDocuments\(application, review\);/);
-  assert.match(view, /columns=\{\['Document', 'File', 'Uploaded', 'Remarks', 'Actions'\]\}/);
+  // Option 1 — a file list (not a table): type icon, name, file · date · who, the remark when present.
+  assert.match(view, /<FileThumbnail file=\{iconSource\(doc\)\}/);
+  assert.match(view, /\[doc\.fileName, doc\.uploadedAt \? shortDate\(doc\.uploadedAt\) : null, doc\.uploadedBy/);
   // Option A: one collapsible card per step (closed except "Added on the profile"), groups inside
   // (Main documents / each collateral), and a search that opens the matching groups.
   assert.match(view, /const open = documentQuery \? true : \(openDocumentGroups\[step\] \?\? step === 'Added on the profile'\);/);
