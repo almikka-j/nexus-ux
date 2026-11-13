@@ -21,6 +21,8 @@ function loadModule(relativePath, modules, globals = {}) {
     ...globals,
     require(name) {
       if (name.startsWith('@mui/material/')) return { default: name.split('/').at(-1) };
+      // admin-cards now imports react (cloneElement for the outlined-label field).
+      if (name === 'react' && !(name in modules)) return { cloneElement: (element, props) => ({ ...element, props: { ...element.props, ...props } }), isValidElement: (value) => !!value && typeof value === 'object' && 'type' in value };
       assert.ok(name in modules, `Unexpected import: ${name}`);
       return modules[name];
     },

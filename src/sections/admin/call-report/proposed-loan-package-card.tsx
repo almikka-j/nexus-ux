@@ -46,6 +46,8 @@ import type { Option } from './call-report-types';
 const gridSx = { display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } };
 
 function SelectField({
+  label,
+  InputLabelProps,
   value,
   placeholder,
   options,
@@ -55,10 +57,15 @@ function SelectField({
   placeholder: string;
   options: Option<string>[];
   onChange: (value: string) => void;
+  /** Set by AdminLabeledField: the name on the border. */
+  label?: React.ReactNode;
+  InputLabelProps?: object;
 }) {
   return (
     <TextField
       select
+      label={label}
+      InputLabelProps={InputLabelProps}
       fullWidth
       value={value}
       onChange={(event) => onChange(event.target.value)}
@@ -76,6 +83,8 @@ function SelectField({
     </TextField>
   );
 }
+// AdminLabeledField puts the label on this field's border.
+SelectField.outlinedLabel = true;
 
 function RadioOptions({
   value,

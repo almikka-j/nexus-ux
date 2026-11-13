@@ -24,6 +24,7 @@ function loadCards() {
     exports,
     require(name) {
       if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
+      if (name === 'react') return { cloneElement: (element, props) => ({ ...element, props: { ...element.props, ...props } }), isValidElement: (value) => !!value && typeof value === 'object' && 'type' in value };
       if (name.startsWith('@mui/material/')) return { default: name.split('/').at(-1) };
       if (name === 'src/components/iconify') return { Iconify: 'Iconify' };
       if (name === './admin-tokens') {

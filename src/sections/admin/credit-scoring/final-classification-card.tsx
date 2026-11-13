@@ -31,6 +31,8 @@ const outcomeConfig = [
 ] as const;
 
 function SelectField({
+  label,
+  InputLabelProps,
   value,
   options,
   disabled,
@@ -40,10 +42,15 @@ function SelectField({
   options: readonly string[];
   disabled?: boolean;
   onChange: (value: string) => void;
+  /** Set by AdminLabeledField: the name on the border. */
+  label?: React.ReactNode;
+  InputLabelProps?: object;
 }) {
   return (
     <TextField
       select
+      label={label}
+      InputLabelProps={InputLabelProps}
       fullWidth
       size="small"
       value={value}
@@ -63,6 +70,8 @@ function SelectField({
     </TextField>
   );
 }
+// AdminLabeledField puts the label on this field's border.
+SelectField.outlinedLabel = true;
 
 export function FinalClassificationCard({ assessment, computed, disabled, onChange }: Props) {
   const updateOutcome = (key: OutcomeKey, selected: string) => {

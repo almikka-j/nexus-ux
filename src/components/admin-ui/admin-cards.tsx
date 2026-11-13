@@ -2,10 +2,13 @@
 
 import type { ReactNode } from 'react';
 
+import { cloneElement, isValidElement } from 'react';
+
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import Checkbox from '@mui/material/Checkbox';
+import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import ButtonGroup from '@mui/material/ButtonGroup';
 import FormControlLabel from '@mui/material/FormControlLabel';
@@ -608,6 +611,32 @@ export function AdminLabeledField({
   /** Shown at the right of the label (e.g. a "Changed" / "Override" badge). */
   badge?: ReactNode;
 }) {
+  // One label style (2026-11-14): a text / select field carries its name on the
+  // border (outlined label), like the Application Profile and the Call Report.
+  // Group controls (radios, checklists, an upload) keep the label above.
+  const outlined =
+    isValidElement(children) &&
+    (children.type === TextField || (children.type as { outlinedLabel?: boolean }).outlinedLabel === true);
+  if (outlined) {
+    const field = children as React.ReactElement<{ label?: ReactNode; InputLabelProps?: object; sx?: unknown }>;
+    const ownSx = field.props.sx;
+    return (
+      <Box sx={{ minWidth: 0 }}>
+        {badge && (
+          <Stack direction="row" justifyContent="flex-end" sx={{ mb: 0.5 }}>
+            {badge}
+          </Stack>
+        )}
+        {cloneElement(field, {
+          label,
+          InputLabelProps: { ...field.props.InputLabelProps, shrink: true },
+          // The notch fits the 12px floating label (as adminFieldSx does).
+          sx: [{ '& .MuiOutlinedInput-notchedOutline legend': { fontSize: 12 } }, ...(Array.isArray(ownSx) ? ownSx : [ownSx])],
+        })}
+        {helper && <Typography sx={{ mt: 0.5, fontSize: 11.5, color: '#8891A6', lineHeight: 1.4 }}>{helper}</Typography>}
+      </Box>
+    );
+  }
   return (
     <Box sx={{ minWidth: 0 }}>
       <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1} sx={{ mb: 0.75 }}>
