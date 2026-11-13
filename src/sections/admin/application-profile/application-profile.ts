@@ -294,9 +294,9 @@ export type ProfileTab =
   | 'promissory-notes';
 
 export const PROFILE_TABS: { value: ProfileTab; label: string }[] = [
-  { value: 'application-info', label: 'Application Info' },
-  { value: 'personal-info', label: 'Personal Info' },
-  { value: 'work-info', label: 'Work Info' },
+  { value: 'application-info', label: 'Application Information' },
+  { value: 'personal-info', label: 'Personal Information' },
+  { value: 'work-info', label: 'Work Information' },
   { value: 'credit-cards', label: 'Credit Cards' },
   { value: 'co-maker', label: 'Co-Maker' },
   { value: 'collateral', label: 'Collateral' },

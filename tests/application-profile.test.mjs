@@ -372,7 +372,7 @@ test('collateral edit: Type is the shared pick list, Location a complete address
 test('Application Information comes before Personal Information; the sample-list note is gone', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.ok(view.indexOf('title="Application Information"') < view.indexOf('title="Personal Information"'));
-  assert.ok(view.indexOf("label: 'Application Info'") < view.indexOf("label: 'Personal Info'"));
+  assert.ok(view.indexOf("label: 'Application Information'") < view.indexOf("label: 'Personal Information' }"));
   assert.doesNotMatch(view, /sample lists until the official ones are set/);
 });
 

@@ -1128,11 +1128,11 @@ export function ApplicationProfileView() {
 
   const flagged = (tab: ProfileTab) => requiredTabs.has(tab) && missingIn(tab) > 0;
   const navItems = [
-    { id: sectionId('application-info'), label: 'Application Info', flag: flagged('application-info') || flagged('collateral') },
+    { id: sectionId('application-info'), label: 'Application Information', flag: flagged('application-info') || flagged('collateral') },
     ...(isBusiness
       ? [{ id: sectionId('borrower'), label: 'Borrower Profile' }]
       : [
-          { id: sectionId('borrower'), label: 'Personal Info' },
+          { id: sectionId('borrower'), label: 'Personal Information' },
         ]),
     ...(isBusiness
       ? [
@@ -1141,7 +1141,7 @@ export function ApplicationProfileView() {
           { id: sectionId('trade-references'), label: 'Trade References', flag: flagged('trade-references') },
         ]
       : [
-          { id: sectionId('work-info'), label: 'Work Info', flag: flagged('work-info') },
+          { id: sectionId('work-info'), label: 'Work Information', flag: flagged('work-info') },
         ]),
     { id: sectionId('loans'), label: 'Loans' },
     ...(isBusiness ? [] : [{ id: sectionId('credit-cards'), label: 'Credit Cards' }]),

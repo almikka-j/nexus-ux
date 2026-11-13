@@ -146,10 +146,10 @@ Personal Info is the **borrower's**, not one application's: editing it
 updates the **Borrower Profile** (`review.borrowerProfile` — the person's
 master record in this prototype), so later applications use it, while the
 submitted application stays as filed (flagged as corrected). For a personal
-loan it is **one section headed "Personal Information"** (nav entry
-"Personal Info", like the staging app's single tab) with the staging groups
-as sub-headings. **Order:** the **Application Information** section (nav
-"Application Info") comes first, then Personal Information (Borrower Profile
+loan it is **one section headed "Personal Information"** (like the staging
+app's single tab) with the staging groups as sub-headings. The Sections nav
+uses the same names as the headers — Application Information, Personal
+Information, Work Information, … **Order:** the **Application Information** section comes first, then Personal Information (Borrower Profile
 for business), in both the page and the Sections nav. Loan Information has no
 sample-list note under it anymore (Branch / Industry lists are still samples
 until the official ones are set).
