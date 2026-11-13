@@ -24,6 +24,10 @@ export type ProfileCollateral = {
 // and the Appraiser's "Add Collateral" (COLLATERAL_TYPE_LABEL) — kept in sync manually.
 export const COLLATERAL_TYPES = ['Real Estate', 'Chattel', 'Machineries'];
 export type ProfileTradeReference = { id: string; name: string; relationship: string; contactNumber: string };
+/** A personal borrower's reference (Work Info → References). */
+export type ProfileReference = { id: string; details: string; relation: string; contact: string };
+// Same Direct / Agency / Self-Employed labels as the CI Report's Employment Type — kept in sync manually.
+export const EMPLOYMENT_TYPES = ['Direct', 'Agency', 'Self-Employed'];
 export type ProfileLoan = { id: string; institution: string; amount: string; balance: string; status: string };
 export type ProfileDeposit = { id: string; bank: string; accountType: string; balance: string };
 /** One change to a profile field — who, when, from what to what. */
@@ -42,12 +46,33 @@ export type ApplicationProfile = {
   representativeName: string;
   representativePosition: string;
   representativeContact: string;
-  // Work Info — personal loans.
+  // Work Info — personal loans. Borrower's work (position = Department & Job
+  // Title, employerContact = Office Landline No., yearsEmployed = Length of Service).
   employerName: string;
   employerAddress: string;
   employerContact: string;
   position: string;
   yearsEmployed: string;
+  officeEmail: string;
+  employmentType: string;
+  regEmployees: string;
+  contrEmployees: string;
+  unionized: string;
+  // Spouse's work — when the borrower has a spouse.
+  spouseJobTitle: string;
+  spouseEmployer: string;
+  spouseEmployerAddress: string;
+  spouseAnnualIncome: string;
+  spouseLengthOfService: string;
+  spouseOfficeLandline: string;
+  spouseOfficeEmail: string;
+  spouseEmploymentStatus: string;
+  spouseEmploymentType: string;
+  spouseShipName: string;
+  spouseRegEmployees: string;
+  spouseContrEmployees: string;
+  spouseUnionized: string;
+  references: ProfileReference[];
   collaterals: ProfileCollateral[];
   tradeReferences: ProfileTradeReference[];
   loans: ProfileLoan[];
@@ -144,6 +169,25 @@ export function createApplicationProfile(): ApplicationProfile {
     employerContact: '',
     position: '',
     yearsEmployed: '',
+    officeEmail: '',
+    employmentType: '',
+    regEmployees: '',
+    contrEmployees: '',
+    unionized: '',
+    spouseJobTitle: '',
+    spouseEmployer: '',
+    spouseEmployerAddress: '',
+    spouseAnnualIncome: '',
+    spouseLengthOfService: '',
+    spouseOfficeLandline: '',
+    spouseOfficeEmail: '',
+    spouseEmploymentStatus: '',
+    spouseEmploymentType: '',
+    spouseShipName: '',
+    spouseRegEmployees: '',
+    spouseContrEmployees: '',
+    spouseUnionized: '',
+    references: [],
     collaterals: [],
     tradeReferences: [],
     loans: [],
@@ -214,7 +258,7 @@ export function hydrateApplicationProfile(stored: Partial<ApplicationProfile> | 
   const merged = { ...base, ...stored };
   if (!merged.overrides || typeof merged.overrides !== 'object') merged.overrides = {};
   if (!merged.addressParts || typeof merged.addressParts !== 'object') merged.addressParts = {};
-  (['collaterals', 'tradeReferences', 'loans', 'deposits', 'creditCards', 'audit'] as const).forEach((key) => {
+  (['collaterals', 'tradeReferences', 'references', 'loans', 'deposits', 'creditCards', 'audit'] as const).forEach((key) => {
     if (!Array.isArray(merged[key])) (merged as Record<string, unknown>)[key] = [];
   });
   return merged;
@@ -284,9 +328,9 @@ const text = (key: keyof ApplicationProfile) => (profile: ApplicationProfile) =>
 export const PROFILE_REQUIREMENTS: Requirement[] = [
   { key: 'branch', label: 'Branch', tab: 'application-info', stage: 'callReport', applies: always, filled: text('branch') },
   { key: 'industryType', label: 'Industry Type', tab: 'application-info', stage: 'callReport', applies: always, filled: text('industryType') },
-  { key: 'employerName', label: 'Employer / Company', tab: 'work-info', stage: 'callReport', applies: (c) => !c.isBusinessLoan, filled: text('employerName') },
-  { key: 'position', label: 'Position', tab: 'work-info', stage: 'callReport', applies: (c) => !c.isBusinessLoan, filled: text('position') },
-  { key: 'yearsEmployed', label: 'Years Employed', tab: 'work-info', stage: 'callReport', applies: (c) => !c.isBusinessLoan, filled: text('yearsEmployed') },
+  { key: 'employerName', label: 'Employer', tab: 'work-info', stage: 'callReport', applies: (c) => !c.isBusinessLoan, filled: text('employerName') },
+  { key: 'position', label: 'Department & Job Title', tab: 'work-info', stage: 'callReport', applies: (c) => !c.isBusinessLoan, filled: text('position') },
+  { key: 'yearsEmployed', label: 'Length of Service', tab: 'work-info', stage: 'callReport', applies: (c) => !c.isBusinessLoan, filled: text('yearsEmployed') },
   { key: 'tradeReferences', label: 'Trade Reference', tab: 'trade-references', stage: 'callReport', applies: (c) => c.isBusinessLoan, filled: (p) => p.tradeReferences.some((r) => r.name.trim()) },
   { key: 'businessName', label: 'Business Name', tab: 'business', stage: 'callReport', applies: (c) => c.isBusinessLoan, filled: text('businessName') },
   { key: 'businessAddress', label: 'Business Address', tab: 'business', stage: 'callReport', applies: (c) => c.isBusinessLoan, filled: text('businessAddress') },
@@ -322,6 +366,8 @@ export type SampleProfileSource = {
   isBusinessLoan: boolean;
   hasCollateral: boolean;
   businessType?: string;
+  /** Fills the Spouse's Work Information too. */
+  hasSpouse?: boolean;
 };
 
 // Sample addresses in parts (Makati is in the sample zip list).
@@ -331,9 +377,10 @@ export function buildSampleApplicationProfile(source: SampleProfileSource): Appl
   const branch = SAMPLE_BRANCH_OPTIONS.find((option) => option.startsWith(source.city)) ?? 'Head Office';
   const businessAddress = sampleMakati('12 Rizal Street', 'Barangay Poblacion');
   const employerAddress = sampleMakati('6750 Ayala Avenue', 'Barangay San Lorenzo');
+  const spouseEmployerAddress = sampleMakati('2 Amorsolo Street', 'Barangay San Lorenzo');
   return {
     ...createApplicationProfile(),
-    addressParts: source.isBusinessLoan ? { businessAddress } : { employerAddress },
+    addressParts: source.isBusinessLoan ? { businessAddress } : { employerAddress, ...(source.hasSpouse ? { spouseEmployerAddress } : {}) },
     branch,
     industryType: source.isBusinessLoan ? 'Wholesale and Retail Trade' : 'Employed / Salaried',
     aveSalesIncome: String(source.monthlyIncome || 45000),
@@ -368,6 +415,29 @@ export function buildSampleApplicationProfile(source: SampleProfileSource): Appl
           employerContact: '(02) 8555 0100',
           position: 'Senior Analyst',
           yearsEmployed: '5',
+          officeEmail: 'msantos@example.com',
+          employmentType: 'Direct',
+          regEmployees: '120',
+          contrEmployees: '15',
+          unionized: 'No',
+          ...(source.hasSpouse
+            ? {
+                spouseJobTitle: 'Nursing — Head Nurse',
+                spouseEmployer: 'Makati Medical Center',
+                spouseEmployerAddress: composeAddress(spouseEmployerAddress),
+                spouseAnnualIncome: '420000',
+                spouseLengthOfService: '3',
+                spouseOfficeLandline: '(02) 8555 0177',
+                spouseOfficeEmail: 'msantos.rn@example.com',
+                spouseEmploymentStatus: 'Employed',
+                spouseEmploymentType: 'Direct',
+                spouseUnionized: 'No',
+              }
+            : {}),
+          references: [
+            { id: 'sample-reference-1', details: 'Ana Villanueva — Makati City', relation: 'Former Supervisor', contact: '+63 917 555 0111' },
+            { id: 'sample-reference-2', details: 'Jose Ramirez — Quezon City', relation: 'Friend', contact: '+63 918 555 0122' },
+          ],
         }),
     tradeReferences: source.isBusinessLoan
       ? [

@@ -78,6 +78,7 @@ import {
   buildSampleApplicationProfile,
   EMPTY_ADDRESS,
   COLLATERAL_TYPES,
+  EMPLOYMENT_TYPES,
   ID_IMAGE_SLOTS,
   composeAddress,
 } from './application-profile';
@@ -100,7 +101,7 @@ const LAYOUT_KEY = 'hhc-lms-application-profile-layout-v2';
 // Borrower Profile fields that are plain text.
 type BorrowerTextKey = Exclude<keyof BorrowerProfile, 'overrides' | 'audit' | 'addressParts' | 'idImages'>;
 
-type ListKey = 'collaterals' | 'tradeReferences' | 'loans' | 'deposits' | 'creditCards';
+type ListKey = 'collaterals' | 'tradeReferences' | 'references' | 'loans' | 'deposits' | 'creditCards';
 type ListField = {
   key: string;
   label: string;
@@ -136,6 +137,17 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
       { key: 'name', label: 'Name' },
       { key: 'relationship', label: 'Relationship' },
       { key: 'contactNumber', label: 'Contact Number' },
+    ],
+  },
+  // A personal borrower's references (Work Info), like the staging app's References table.
+  references: {
+    entry: 'Reference',
+    icon: 'solar:users-group-rounded-linear',
+    empty: 'No references added yet',
+    fields: [
+      { key: 'details', label: 'Reference Details' },
+      { key: 'relation', label: 'Relation' },
+      { key: 'contact', label: 'Contact' },
     ],
   },
   loans: {
@@ -273,7 +285,8 @@ const FORM_ORDER: Record<string, string[]> = {
   addresses: ['residential-address', 'borrower.permanentAddress'],
   borrower: ['business-type', 'business-tin', 'borrower.sssUmidNo', 'borrower.secDtiRegNo', 'borrower.secDateRegistered', 'borrower.secDateExpiration', 'borrower.cisNo', 'borrower.companyWebsite', 'discovery'],
   spouse: ['spouse', 'spouse-birthday', 'borrower.spouseBirthplace', 'borrower.spouseCitizenship', 'borrower.spouseMothersMaidenName', 'borrower.spouseMobile', 'borrower.spouseTel', 'borrower.spouseEmail', 'spouse-address', 'borrower.spousePermanentAddress'],
-  'work-info': ['employment-status', 'employerName', 'position', 'yearsEmployed', 'employerContact', 'employerAddress'],
+  'work-info': ['position', 'employerName', 'annual-gross-income', 'yearsEmployed', 'employerContact', 'officeEmail', 'employment-status', 'employmentType', 'regEmployees', 'contrEmployees', 'unionized', 'employerAddress'],
+  'spouse-work': ['spouseJobTitle', 'spouseEmployer', 'spouseAnnualIncome', 'spouseLengthOfService', 'spouseOfficeLandline', 'spouseOfficeEmail', 'spouseEmploymentStatus', 'spouseEmploymentType', 'spouseShipName', 'spouseRegEmployees', 'spouseContrEmployees', 'spouseUnionized', 'spouseEmployerAddress'],
   'application-info': ['branch', 'industryType', 'aveSalesIncome', 'otherSourceOfFunds'],
 };
 type InputSpec = Partial<Pick<FieldDef, 'kind' | 'options' | 'placeholder' | 'suffix' | 'wide' | 'partOf'>>;
@@ -329,6 +342,7 @@ export function ApplicationProfileView() {
       isBusinessLoan: status.context.isBusinessLoan,
       hasCollateral: status.context.hasCollateral,
       businessType: fin?.businessType,
+      hasSpouse: !!info?.spouseFirstName || info?.civilStatus === 'Married',
     });
     const corrections = buildSampleCorrections({
       originalAddress: info ? [info.address, info.barangay, info.city, info.province, info.zipCode].filter(Boolean).join(', ') : '',
@@ -403,8 +417,8 @@ export function ApplicationProfileView() {
   const missingIn = (tab: ProfileTab) => status.missing.filter((item) => item.tab === tab).length;
   const isBusiness = status.context.isBusinessLoan;
   // Label column fits the longest label on the page (+ 12px padding each side, a little slack):
-  // personal — "Mother's Maiden Name"; business — "SEC / DTI Registration No.".
-  const labelWidth = { sm: isBusiness ? 188 : 172 };
+  // personal — "No. of Contr. Employees" (Work Info); business — "SEC / DTI Registration No.".
+  const labelWidth = { sm: 188 };
   const requiredTabs = new Set<ProfileTab>(['application-info']);
   if (isBusiness) {
     requiredTabs.add('business');
@@ -528,6 +542,7 @@ export function ApplicationProfileView() {
   const fBusiness = fieldsFor('business');
   const fRep = fieldsFor('representative');
   const fWork = fieldsFor('work-info');
+  const fSpouseWork = fieldsFor('spouse-work');
 
   // Saving a section: every changed field is written where it belongs and
   // audited — application fields on the application, the rest on the borrower.
@@ -1510,17 +1525,53 @@ export function ApplicationProfileView() {
             </Section>
           </>
         ) : (
-          <Section id={sectionId('work-info')} title="Work Info" badge={badgeFor('work-info')} onEdit={editing === 'work-info' ? undefined : () => startEdit('work-info')}>
+          // Like the staging app's Work Info tab: the borrower's work, the
+          // spouse's work, then References — each group with its own Edit.
+          <Section id={sectionId('work-info')} title="Work Information" badge={badgeFor('work-info')}>
+            {groupHeading('work-info', "Borrower's Work Information")}
             {editable(
               'work-info',
-              'Work Info',
+              "Borrower's Work Information",
               <FieldTable>
-                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.auto('employment-status', 'Employment Status', fin?.employmentStatus ?? '', 'application', true, { kind: 'select', options: EMPLOYMENT_STATUSES }), fWork.cell('employerName', 'Employer / Company')]} />
-                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.cell('position', 'Position'), fWork.cell('yearsEmployed', 'Years Employed', false, { kind: 'integer', suffix: 'years' })]} />
-                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.cell('employerAddress', 'Employer Address', false, { kind: 'address', wide: true })]} />
-                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.cell('employerContact', 'Employer Contact', false, { placeholder: '(02) 8123 4567' }), fWork.auto('gross-monthly-income', 'Gross Monthly Income', fin ? `₱${Number(fin.monthlyIncome).toLocaleString()}` : '', 'application', false)]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.cell('position', 'Department & Job Title'), fWork.cell('employerName', 'Employer')]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.cell('employerAddress', 'Address', false, { kind: 'address', wide: true })]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.auto('annual-gross-income', 'Annual Gross Income', fin ? `₱${(Number(fin.monthlyIncome) * 12).toLocaleString()}` : '', 'application', false), fWork.cell('yearsEmployed', 'Length of Service', false, { kind: 'integer', suffix: 'years' })]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.cell('employerContact', 'Office Landline No.', false, { placeholder: '(02) 8123 4567' }), fWork.cell('officeEmail', 'Office E-mail', false, { kind: 'email', placeholder: 'name@company.com' })]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.auto('employment-status', 'Employment Status', fin?.employmentStatus ?? '', 'application', true, { kind: 'select', options: EMPLOYMENT_STATUSES }), fWork.selectCell('employmentType', 'Employment Type', EMPLOYMENT_TYPES)]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.cell('regEmployees', 'No. of Reg. Employees', false, { kind: 'integer' }), fWork.cell('contrEmployees', 'No. of Contr. Employees', false, { kind: 'integer' })]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.selectCell('unionized', 'Unionized?', YES_NO_OPTIONS)]} />
               </FieldTable>
             )}
+
+            {hasSpouse ? (
+              <>
+                {groupHeading('spouse-work', "Spouse's Work Information")}
+                {editable(
+                  'spouse-work',
+                  "Spouse's Work Information",
+                  <FieldTable>
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseJobTitle', 'Department & Job Title'), fSpouseWork.cell('spouseEmployer', 'Employer')]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseEmployerAddress', 'Address', false, { kind: 'address', wide: true })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseAnnualIncome', 'Annual Gross Income', true), fSpouseWork.cell('spouseLengthOfService', 'Length of Service', false, { kind: 'integer', suffix: 'years' })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseOfficeLandline', 'Office Landline No.', false, { placeholder: '(02) 8123 4567' }), fSpouseWork.cell('spouseOfficeEmail', 'Office E-mail', false, { kind: 'email', placeholder: 'name@company.com' })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.selectCell('spouseEmploymentStatus', 'Employment Status', EMPLOYMENT_STATUSES), fSpouseWork.selectCell('spouseEmploymentType', 'Employment Type', EMPLOYMENT_TYPES)]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseRegEmployees', 'No. of Reg. Employees', false, { kind: 'integer' }), fSpouseWork.cell('spouseContrEmployees', 'No. of Contr. Employees', false, { kind: 'integer' })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.selectCell('spouseUnionized', 'Unionized?', YES_NO_OPTIONS), fSpouseWork.cell('spouseShipName', 'Shipname (if seafarer)')]} />
+                  </FieldTable>
+                )}
+              </>
+            ) : (
+              <>
+                <SubHeading>Spouse&apos;s Work Information</SubHeading>
+                <Typography sx={{ fontSize: 13, color: '#98A1B3', px: 0.5 }}>No spouse on the application.</Typography>
+              </>
+            )}
+
+            <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
+              <SubHeading>References</SubHeading>
+              {editing !== 'list:references' && <EditButton onClick={() => startListEdit('references')} />}
+            </Stack>
+            {editableList('references', 'References')}
           </Section>
         )}
 

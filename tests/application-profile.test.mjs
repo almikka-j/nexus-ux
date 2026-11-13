@@ -123,7 +123,7 @@ test('a personal borrower gets the staging Personal Info sections; business keep
   for (const field of ["'birthplace', 'Birthplace'", "'citizenship', 'Citizenship'", "'mothersMaidenName', \"Mother's Maiden Name\"", "'landlineNo', 'Tel. Number'", "'residentialAddressType', 'Address Type'", "'permanentAddress', 'Permanent Address'", "'secondaryIdExpiry'"])
     assert.ok(view.includes(field), field);
   assert.match(view, /isBusiness \? \(\s*<Section\s+id=\{sectionId\('borrower'\)\}\s+title="Borrower Profile"/);
-  assert.match(view, /title="Work Info"/);
+  assert.match(view, /title="Work Information"/);
 });
 
 function loadActivity() {
@@ -252,7 +252,7 @@ test('addresses are edited in parts (Province, City, Barangay, Street, Zip) and 
   assert.deepEqual(JSON.parse(JSON.stringify(hydrateBorrowerProfile({}).addressParts)), {});
   assert.deepEqual(JSON.parse(JSON.stringify(hydrateApplicationProfile({}).addressParts)), {});
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
-  for (const call of ["residentialAddress, 'application', true, { kind: 'address'", "'permanentAddress', 'Permanent Address', { kind: 'address'", "'businessAddress', 'Business Address', false, { kind: 'address'", "'employerAddress', 'Employer Address', false, { kind: 'address'"])
+  for (const call of ["residentialAddress, 'application', true, { kind: 'address'", "'permanentAddress', 'Permanent Address', { kind: 'address'", "'businessAddress', 'Business Address', false, { kind: 'address'", "'employerAddress', 'Address', false, { kind: 'address'"])
     assert.ok(view.includes(call), call);
   // Province → City → Barangay from the shared sample lists; a known zip fills Province and City.
   assert.match(view, /pick\('Province', parts\.province, PROVINCES/);
@@ -374,4 +374,21 @@ test('Application Information comes before Personal Information; the sample-list
   assert.ok(view.indexOf('title="Application Information"') < view.indexOf('title="Personal Information"'));
   assert.ok(view.indexOf("label: 'Application Info'") < view.indexOf("label: 'Personal Info'"));
   assert.doesNotMatch(view, /sample lists until the official ones are set/);
+});
+
+test('Work Info: borrower and spouse work like the staging tab, then References', () => {
+  const { createApplicationProfile, hydrateApplicationProfile, buildSampleApplicationProfile, EMPLOYMENT_TYPES } = load();
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  for (const heading of ["groupHeading('work-info', \"Borrower's Work Information\")", "groupHeading('spouse-work', \"Spouse's Work Information\")", '<SubHeading>References</SubHeading>'])
+    assert.ok(view.includes(heading), heading);
+  for (const text of ['Department & Job Title', 'Annual Gross Income', 'Length of Service', 'Office Landline No.', 'Office E-mail', 'Employment Type', 'No. of Reg. Employees', 'No. of Contr. Employees', 'Unionized?', 'Shipname (if seafarer)'])
+    assert.ok(view.includes(`'${text}'`), text);
+  assert.deepEqual([...EMPLOYMENT_TYPES], ['Direct', 'Agency', 'Self-Employed']);
+  assert.match(view, /editableList\('references', 'References'\)/);
+  // New fields and the References list exist on old sessions too.
+  assert.equal(createApplicationProfile().spouseShipName, '');
+  assert.deepEqual([...hydrateApplicationProfile({}).references], []);
+  const sample = buildSampleApplicationProfile({ monthlyIncome: 45000, city: 'Makati', isBusinessLoan: false, hasCollateral: false, hasSpouse: true });
+  assert.equal(sample.references.length, 2);
+  assert.ok(sample.spouseEmployer && sample.employmentType);
 });

@@ -228,17 +228,31 @@ export function ApplicationProfilePrintView() {
               </>
             ) : (
               <>
-                <Bar>WORK INFORMATION</Bar>
-                <Row cells={[['Employment Status', fixed('employment-status', fin?.employmentStatus ?? '')], ['Employer / Company', profile.employerName], ['Position', profile.position]]} />
-                <Row cells={[['Years Employed', profile.yearsEmployed], ['Employer Contact', profile.employerContact]]} />
-                <Row cells={[['Employer Address', profile.employerAddress]]} />
+                <Bar>BORROWER&apos;S WORK INFORMATION</Bar>
+                <Row cells={[['Department & Job Title', profile.position], ['Employer', profile.employerName], ['Length of Service', profile.yearsEmployed ? `${profile.yearsEmployed} years` : '']]} />
+                <Row cells={[['Address', profile.employerAddress]]} />
+                <Row cells={[['Annual Gross Income', fin ? peso(Number(fin.monthlyIncome) * 12) : ''], ['Office Landline No.', profile.employerContact], ['Office E-mail', profile.officeEmail]]} />
+                <Row cells={[['Employment Status', fixed('employment-status', fin?.employmentStatus ?? '')], ['Employment Type', profile.employmentType], ['Unionized?', profile.unionized]]} />
+                <Row cells={[['No. of Reg. Employees', profile.regEmployees], ['No. of Contr. Employees', profile.contrEmployees]]} />
+
+                <Bar>SPOUSE&apos;S WORK INFORMATION</Bar>
+                <Row cells={[['Department & Job Title', profile.spouseJobTitle], ['Employer', profile.spouseEmployer], ['Length of Service', profile.spouseLengthOfService ? `${profile.spouseLengthOfService} years` : '']]} />
+                <Row cells={[['Address', profile.spouseEmployerAddress]]} />
+                <Row cells={[['Annual Gross Income', profile.spouseAnnualIncome ? peso(profile.spouseAnnualIncome) : ''], ['Office Landline No.', profile.spouseOfficeLandline], ['Office E-mail', profile.spouseOfficeEmail]]} />
+                <Row cells={[['Employment Status', profile.spouseEmploymentStatus], ['Employment Type', profile.spouseEmploymentType], ['Shipname (if seafarer)', profile.spouseShipName]]} />
+                <Row cells={[['No. of Reg. Employees', profile.spouseRegEmployees], ['No. of Contr. Employees', profile.spouseContrEmployees], ['Unionized?', profile.spouseUnionized]]} />
               </>
             )}
 
             <Bar>REFERENCES</Bar>
             <ListTable
               columns={['Name', 'Relation', 'Contact']}
-              rows={profile.tradeReferences.map((item) => [item.name, item.relationship, item.contactNumber])}
+              // A business's trade references; a personal borrower's references (Work Info).
+              rows={
+                isBusiness
+                  ? profile.tradeReferences.map((item) => [item.name, item.relationship, item.contactNumber])
+                  : profile.references.map((item) => [item.details, item.relation, item.contact])
+              }
             />
 
             <Bar>EXISTING LOANS</Bar>
