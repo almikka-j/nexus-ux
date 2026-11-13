@@ -362,7 +362,6 @@ test('collateral edit: Type is the shared pick list, Location a complete address
   assert.match(view, /\{ key: 'type', label: 'Type', options: COLLATERAL_TYPES, width: \d+ \}/);
   assert.match(view, /\{ key: 'location', label: 'Location', address: true \}/);
   // Fixed widths for the short columns; Location takes the rest.
-  assert.match(view, /template=\{config\.fields\.map\(\(field\) => \(field\.width \? `\$\{field\.width\}px` : 'minmax\(0, 1fr\)'\)\)/);
   // A list entry's address uses the same parts editor as the profile's addresses; parts saved as locationParts.
   assert.match(view, /addressParts\(listParts\[entry\.id\]\?\.\[field\.key\] \?\? EMPTY_ADDRESS/);
   assert.match(view, /\[`\$\{field\}Parts`, listParts\[entry\.id\]\?\.\[field\] \?\? EMPTY_ADDRESS\]/);
@@ -441,4 +440,19 @@ test('Credit Cards: the staging fields in the system format — issuer, ₱ limi
   const { buildSampleApplicationProfile } = load();
   const [card] = buildSampleApplicationProfile({ monthlyIncome: 45000, city: 'Makati', isBusinessLoan: false, hasCollateral: false }).creditCards;
   assert.deepEqual(Object.keys(card), ['id', 'issuer', 'creditLimit', 'balance', 'expiryDate']);
+});
+
+test('list tables: a column width is a minimum and spare room is shared; an address list gives the address the rest', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.match(view, /config\.fields\.some\(\(each\) => each\.address\) \? `\$\{field\.width\}px` : `minmax\(\$\{field\.width\}px, 1fr\)`/);
+});
+
+test('dates in the profile tables read MM/DD/YYYY', () => {
+  const { formatProfileDate } = load();
+  assert.equal(formatProfileDate('2027-06-15'), '06/15/2027');
+  assert.equal(formatProfileDate(''), '');
+  assert.equal(formatProfileDate('June 2027'), 'June 2027');
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.match(view, /if \(field\.kind === 'date'\) return formatProfileDate\(value\);/);
+  assert.match(view, /spec\.kind === 'date' \? formatProfileDate\(borrower\[key\]\)/);
 });

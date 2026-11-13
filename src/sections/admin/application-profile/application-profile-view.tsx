@@ -79,6 +79,7 @@ import {
   buildSampleApplicationProfile,
   EMPTY_ADDRESS,
   COLLATERAL_TYPES,
+  formatProfileDate,
   EMPLOYMENT_TYPES,
   ID_IMAGE_SLOTS,
   composeAddress,
@@ -523,7 +524,7 @@ export function ApplicationProfileView() {
           <AdminCellAuto
             key="value"
             ariaLabel={text}
-            value={input.kind === 'money' && value ? `₱${Number(value).toLocaleString()}` : value}
+            value={input.kind === 'money' && value ? `₱${Number(value).toLocaleString()}` : input.kind === 'date' ? formatProfileDate(value) : value}
             source={source}
             sourceUrl={source === 'Call Report' ? paths.admin.callReportResult(id) : paths.admin.fullApplication(id)}
             edit={lastEdit(field)}
@@ -550,7 +551,8 @@ export function ApplicationProfileView() {
       borrowerCell: (key: BorrowerTextKey, text: string, input: InputSpec | 'date' = {}): Pair => {
         const spec = input === 'date' ? { kind: 'date' as const } : input;
         register({ id: `borrower.${key}`, label: text, kind: 'text', ...spec, value: borrower[key], target: { borrower: key } });
-        return [text, <AdminCellValue key="value" value={borrower[key]} edit={lastEdit(`borrower.${key}`)} />];
+        const shown = spec.kind === 'date' ? formatProfileDate(borrower[key]) : borrower[key];
+        return [text, <AdminCellValue key="value" value={shown} edit={lastEdit(`borrower.${key}`)} />];
       },
       borrowerSelect: (key: BorrowerTextKey, text: string, options: readonly string[], input: InputSpec = {}): Pair => {
         register({ id: `borrower.${key}`, label: text, kind: 'select', options, ...input, value: borrower[key], target: { borrower: key } });
@@ -1043,12 +1045,21 @@ export function ApplicationProfileView() {
     return entries.length ? (
       <FieldColumnTable
         columns={config.fields.map((field) => field.column ?? field.label)}
-        template={config.fields.map((field) => (field.width ? `${field.width}px` : 'minmax(0, 1fr)')).join(' ')}
+        // A column's `width` is its minimum, and the spare room is shared equally, so the
+        // columns stay evenly spaced; a list with an address keeps the others at their width
+        // and gives the address the rest (it is the long one).
+        template={config.fields
+          .map((field) => {
+            if (!field.width) return 'minmax(0, 1fr)';
+            return config.fields.some((each) => each.address) ? `${field.width}px` : `minmax(${field.width}px, 1fr)`;
+          })
+          .join(' ')}
         rows={entries.map((entry) =>
           config.fields.map((field) => {
             const value = entry[field.key] ?? '';
             if (!value) return '—';
             if (field.money) return `₱${Number(value).toLocaleString()}`;
+            if (field.kind === 'date') return formatProfileDate(value);
             return field.suffix ? `${value} ${field.suffix}` : value;
           })
         )}

@@ -18,6 +18,7 @@ import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import { LOAN_FACILITY_OPTIONS } from '../call-report/call-report-types';
 import { useApplicationProfileStatus } from './use-application-profile-status';
+import { formatProfileDate } from './application-profile';
 
 // ----------------------------------------------------------------------
 // The downloadable Application Profile (docs/250-application-profile.md) —
@@ -258,7 +259,7 @@ export function ApplicationProfilePrintView() {
             <Bar>EXISTING LOANS</Bar>
             <ListTable
               columns={['Financial Institution', 'Loan Facility', 'Approved Amount', 'O/S Balance', 'Terms', 'Maturity', 'Collateral']}
-              rows={profile.loans.map((item) => [item.institution, item.facility, peso(item.amount), peso(item.balance), item.terms ? `${item.terms} months` : '', item.maturityDate, item.collateral])}
+              rows={profile.loans.map((item) => [item.institution, item.facility, peso(item.amount), peso(item.balance), item.terms ? `${item.terms} months` : '', formatProfileDate(item.maturityDate), item.collateral])}
             />
 
             <Bar>BANK DEPOSITS</Bar>
@@ -270,7 +271,7 @@ export function ApplicationProfilePrintView() {
             <Bar>CREDIT CARD</Bar>
             <ListTable
               columns={['Card Issuer', 'Credit Limit', 'O/S Balance', 'Expiry Date']}
-              rows={profile.creditCards.map((item) => [item.issuer, peso(item.creditLimit), peso(item.balance), item.expiryDate])}
+              rows={profile.creditCards.map((item) => [item.issuer, peso(item.creditLimit), peso(item.balance), formatProfileDate(item.expiryDate)])}
             />
 
             <Bar>CO-MAKER DETAILS</Bar>

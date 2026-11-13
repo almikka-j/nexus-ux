@@ -110,6 +110,12 @@ export const ID_IMAGE_SLOTS: { slot: IdImageSlot; label: string }[] = [
 export type AddressParts = { street: string; barangay: string; city: string; province: string; zip: string };
 export const EMPTY_ADDRESS: AddressParts = { street: '', barangay: '', city: '', province: '', zip: '' };
 /** "12 Rizal St., Barangay Poblacion, Makati, Metro Manila, 1200" — the same order as the application's address. */
+/** A stored date (yyyy-mm-dd) as the tables show it: MM/DD/YYYY. Anything else is shown as is. */
+export function formatProfileDate(value: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  return match ? `${match[2]}/${match[3]}/${match[1]}` : value;
+}
+
 export function composeAddress(parts: AddressParts): string {
   return [parts.street, parts.barangay, parts.city, parts.province, parts.zip].map((part) => part.trim()).filter(Boolean).join(', ');
 }
