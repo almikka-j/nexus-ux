@@ -139,6 +139,8 @@ type ListField = {
   inForm?: false;
   /** Worked out from the entry, not typed: shown disabled in the form and as a column. */
   derive?: (entry: Record<string, string>) => string;
+  /** A second, muted line under the value in the table (e.g. the bank's branch). */
+  sub?: (entry: Record<string, string>) => string;
   /** One uploaded file (image or PDF, AdminFileDropzone): the data URL in the field, its name in `${key}Name`. */
   file?: true;
   /** Longer text (e.g. remarks) — a multi-line field. */
@@ -241,17 +243,16 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
     fields: [
       // The staging Deposit fields in the system format, three per row (the contact pair as halves).
       // Bank — the Bank Statement's bank list (PHILIPPINE_BANKS); the rest free text like the CI Report's bank checks.
-      // Table: every detail — Bank (min width for the longest bank name) … Date Opened, then Contact.
-      { key: 'bank', label: 'Bank', options: [...PHILIPPINE_BANKS], span: 4, width: 230 },
-      { key: 'branch', label: 'Branch', span: 4 },
-      { key: 'accountName', label: 'Account Name', span: 4 },
-      { key: 'accountType', label: 'Account Type', placeholder: 'e.g. Savings', span: 4 },
+      // Table: Bank with its branch under it · Account Name · Account Type with the date opened
+      // under it · Account No. · Contact Person with the number under it.
+      { key: 'bank', label: 'Bank', options: [...PHILIPPINE_BANKS], span: 4, width: 270, sub: (entry) => entry.branch },
+      { key: 'branch', label: 'Branch', span: 4, inTable: false },
+      { key: 'accountName', label: 'Account Name', span: 4, width: 150 },
+      { key: 'accountType', label: 'Account Type', placeholder: 'e.g. Savings', span: 4, sub: (entry) => formatProfileDate(entry.dateOpened ?? '') },
       { key: 'accountNumber', label: 'Account Number', column: 'Account No.', span: 4, width: 120 },
-      { key: 'dateOpened', label: 'Date Opened', kind: 'date', span: 4, width: 112 },
-      { key: 'contactPerson', label: 'Contact Person', span: 6, inTable: false },
+      { key: 'dateOpened', label: 'Date Opened', kind: 'date', span: 4, inTable: false },
+      { key: 'contactPerson', label: 'Contact Person', span: 6, sub: (entry) => entry.contactNumber },
       { key: 'contactNumber', label: 'Contact Number', placeholder: '(02) 8123 4567', span: 6, inTable: false },
-      // The table shows the contact pair in one column: "Liza Mendoza · (02) 8555 0133".
-      { key: 'contact', label: 'Contact', inForm: false, derive: (entry) => [entry.contactPerson, entry.contactNumber].filter(Boolean).join(' · ') },
     ],
   },
 };
@@ -1215,6 +1216,14 @@ export function ApplicationProfileView() {
           fields.map((field) => {
             if (field.file) return entry[field.key] ? fileLink(entry[field.key], entry[`${field.key}Name`] || field.label, entry[`${field.key}Name`] || 'View file') : '—';
             const value = field.derive ? field.derive(entry) : (entry[field.key] ?? '');
+            const subLine = field.sub?.(entry);
+            if (field.sub)
+              return (
+                <Box key={field.key}>
+                  {value || '—'}
+                  {subLine && <Typography sx={{ fontSize: 12.5, fontWeight: 500, color: '#8891A6' }}>{subLine}</Typography>}
+                </Box>
+              );
             if (!value) return '—';
             if (field.money) return `₱${Number(value).toLocaleString()}`;
             if (field.kind === 'date') return formatProfileDate(value);

@@ -462,7 +462,8 @@ test('Deposits: the staging fields in the system format', () => {
   const [deposit] = buildSampleApplicationProfile({ monthlyIncome: 45000, city: 'Makati', isBusinessLoan: false, hasCollateral: false }).deposits;
   assert.deepEqual(Object.keys(deposit), ['id', 'bank', 'branch', 'accountName', 'accountType', 'accountNumber', 'dateOpened', 'contactPerson', 'contactNumber']);
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
-  assert.match(view, /\{ key: 'dateOpened', label: 'Date Opened', kind: 'date', span: 4, width: \d+ \}/);
+  assert.match(view, /\{ key: 'dateOpened', label: 'Date Opened', kind: 'date', span: 4, inTable: false \}/);
+  assert.match(view, /key: 'accountType', label: 'Account Type', placeholder: 'e\.g\. Savings', span: 4, sub: \(entry\) => formatProfileDate\(entry\.dateOpened/);
   assert.match(view, /\{ key: 'contactNumber', label: 'Contact Number', placeholder: '\(02\) 8123 4567', span: 6, inTable: false \}/);
 });
 
@@ -635,7 +636,10 @@ test('the Delete icon in the file lists is the same colour as View / Download (t
   assert.doesNotMatch(view, /onDelete\(doc\.id\)\} sx=\{\{ color: '#D92D20' \}\}/);
 });
 
-test('Deposits table shows every detail — the contact pair in one Contact column', () => {
+test('Deposits table: bank over branch, contact person over number', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
-  assert.match(view, /\{ key: 'contact', label: 'Contact', inForm: false, derive: \(entry\) => \[entry\.contactPerson, entry\.contactNumber\]/);
+  // Bank with the branch under it; Contact Person with the number under it.
+  assert.match(view, /key: 'bank', label: 'Bank', options: \[\.\.\.PHILIPPINE_BANKS\], span: 4, width: \d+, sub: \(entry\) => entry\.branch \}/);
+  assert.match(view, /\{ key: 'contactPerson', label: 'Contact Person', span: 6, sub: \(entry\) => entry\.contactNumber \}/);
+  assert.match(view, /\{ key: 'branch', label: 'Branch', span: 4, inTable: false \}/);
 });
