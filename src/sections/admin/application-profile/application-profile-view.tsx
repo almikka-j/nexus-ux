@@ -60,6 +60,7 @@ import {
   AdminSidePanel,
   outlinedNavyButtonSx,
   AdminNumberedSectionHeader,
+  formatAdminDate,
 } from 'src/components/admin-ui';
 
 import { paths } from 'src/routes/paths';
@@ -1450,7 +1451,7 @@ export function ApplicationProfileView() {
     edits: [...profile.audit, ...borrower.audit],
   });
   const stamp = (iso: string) =>
-    `${new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · ${new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
+    `${formatAdminDate(iso)} · ${new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
 
   // Reports and Activity Log — in dialogs (Layout 1) or at the side (Layout 2).
   const reportsList = (

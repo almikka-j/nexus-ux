@@ -41,7 +41,7 @@ function render(part, { filled, status, declineReason = null }) {
         useAdmin: () => ({ review, submitFinancialReportForApproval: (p) => submitted.push(p) }),
       },
       'src/components/iconify': { Iconify: 'Iconify' },
-      'src/components/admin-ui': {
+      'src/components/admin-ui': { formatAdminDate: (value) => String(value ?? ''),
         StatusBadge: 'StatusBadge',
         APPROVAL_STATUS_COPY: {
           'not-submitted': { label: 'Not Submitted', tone: 'neutral' },

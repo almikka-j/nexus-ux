@@ -4,7 +4,7 @@ import Box from '@mui/material/Box';
 import Container from '@mui/material/Container';
 
 import { useAdmin } from 'src/auth/admin-context';
-import { adminCardSx, adminPageSx } from 'src/components/admin-ui';
+import { adminCardSx, adminPageSx, formatAdminDate } from 'src/components/admin-ui';
 
 import { ResultPageHeader } from '../result-page-header';
 import { creditApprovalStatus } from './credit-approval-state';
@@ -18,7 +18,7 @@ export function CreditApprovalResultView() {
   const draft = review.creditApproval;
   const status = CREDIT_APPROVAL_STATUS_COPY[creditApprovalStatus(draft)].label;
   const meta = draft.submittedAt
-    ? `${status} · Submitted ${new Date(draft.submittedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}`
+    ? `${status} · Submitted ${formatAdminDate(draft.submittedAt)}`
     : 'Live preview — not yet submitted';
 
   return (

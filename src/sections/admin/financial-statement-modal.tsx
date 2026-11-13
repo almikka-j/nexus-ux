@@ -34,6 +34,7 @@ import {
   ADMIN_CARD_STACK_SPACING,
   AdminDataGridSectionRow,
   AdminDataGridComputedRow,
+  formatAdminDate,
 } from 'src/components/admin-ui';
 import type { AdminDataGridColumn } from 'src/components/admin-ui';
 
@@ -162,7 +163,7 @@ function formatRatio(value: number | null, format: RatioFormat) {
 
 function formatDateTime(iso: string | null) {
   return iso
-    ? new Date(iso).toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+    ? formatAdminDate(iso, { time: true })
     : undefined;
 }
 

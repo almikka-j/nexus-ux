@@ -29,6 +29,7 @@ import {
   APPROVAL_STATUS_COPY,
   ADMIN_CARD_STACK_SPACING,
   AdminApprovalHeaderCard,
+  formatAdminDate,
 } from 'src/components/admin-ui';
 
 import { CashFlowStatementReportContent } from './cash-flow-statement-card';
@@ -58,7 +59,7 @@ const REPORT_CONTENT: Record<FinancialReportPart, () => JSX.Element> = {
 };
 
 function formatDate(iso: string | null) {
-  return iso ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+  return iso ? formatAdminDate(iso) : '—';
 }
 
 export function FinancialReportApprovalView() {

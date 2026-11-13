@@ -13,7 +13,7 @@ import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 
 import { Iconify } from 'src/components/iconify';
-import { adminTypographySx, primaryNavyButtonSx } from 'src/components/admin-ui';
+import { adminTypographySx, primaryNavyButtonSx, formatAdminDate } from 'src/components/admin-ui';
 
 import type { OutreachChannel, OutreachMessage } from 'src/auth/admin-context';
 
@@ -172,12 +172,7 @@ export function RequestDocumentsDrawer({
                     {message.text}
                   </Typography>
                   <Typography sx={{ fontSize: 10.5, color: 'rgba(255,255,255,0.55)', mt: 0.5 }}>
-                    {new Date(message.sentAt).toLocaleString('en-PH', {
-                      month: 'short',
-                      day: 'numeric',
-                      hour: 'numeric',
-                      minute: '2-digit',
-                    })}
+                    {formatAdminDate(message.sentAt, { time: true })}
                   </Typography>
                 </Box>
               );

@@ -4,7 +4,7 @@ import Box from '@mui/material/Box';
 import Container from '@mui/material/Container';
 
 import { useAdmin } from 'src/auth/admin-context';
-import { adminCardSx, adminPageSx } from 'src/components/admin-ui';
+import { adminCardSx, adminPageSx, formatAdminDate } from 'src/components/admin-ui';
 
 import { ResultPageHeader } from '../result-page-header';
 import { CreditScoringReport } from './credit-scoring-report';
@@ -18,7 +18,7 @@ export function CreditScoringResultView() {
   const draft = review.creditScoring;
   const snapshot = draft.submittedSnapshot;
   const meta = snapshot
-    ? `Submitted ${new Date(snapshot.submittedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}`
+    ? `Submitted ${formatAdminDate(snapshot.submittedAt)}`
     : 'Live preview — not yet submitted';
 
   return (

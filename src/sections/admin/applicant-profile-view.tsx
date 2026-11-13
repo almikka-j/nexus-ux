@@ -36,6 +36,7 @@ import {
   AdminTableExpandableRow,
   AdminAvatar,
   STEP_TONE,
+  formatAdminDate,
 } from 'src/components/admin-ui';
 
 import { useSampleApplications } from './sample-reconsiderations';
@@ -73,7 +74,7 @@ const STEP_LABELS: Record<ReviewStep, string> = {
 
 function formatDate(iso: string | null) {
   return iso
-    ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+    ? formatAdminDate(iso)
     : '—';
 }
 

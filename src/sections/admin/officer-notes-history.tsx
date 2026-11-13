@@ -13,7 +13,7 @@ import Typography from '@mui/material/Typography';
 
 import { Iconify } from 'src/components/iconify';
 import { useAdmin } from 'src/auth/admin-context';
-import { primaryNavyButtonSx } from 'src/components/admin-ui';
+import { primaryNavyButtonSx, formatAdminDate } from 'src/components/admin-ui';
 
 type OfficerNoteView = {
   officer: string;
@@ -31,13 +31,7 @@ export function buildOfficerNoteEntry({
   process: string;
   note: string;
 }) {
-  const dateTime = new Date().toLocaleString(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  const dateTime = formatAdminDate(new Date(), { time: true });
 
   return `Officer: ${officer}\nDate & time: ${dateTime}\nProcess: ${process}\nNote:\n${note.trim()}`;
 }

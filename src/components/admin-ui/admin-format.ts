@@ -5,12 +5,12 @@
 // paper form (Credit Approval, CI Report preview) keep their long dates.
 // ----------------------------------------------------------------------
 
-export function formatAdminDate(value: string | null | undefined, options: { time?: boolean } = {}): string {
+export function formatAdminDate(value: string | Date | null | undefined, options: { time?: boolean } = {}): string {
   if (!value) return '';
-  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  const dateOnly = typeof value === 'string' ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(value) : null;
   if (dateOnly) return `${dateOnly[2]}/${dateOnly[3]}/${dateOnly[1]}`;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
+  const date = typeof value === 'string' ? new Date(value) : value;
+  if (Number.isNaN(date.getTime())) return typeof value === 'string' ? value : '';
   const day = date.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
   if (!options.time) return day;
   return `${day} · ${date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;

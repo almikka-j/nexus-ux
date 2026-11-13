@@ -35,6 +35,7 @@ import {
   AdminReportSignOff,
   AiReviewBox,
   AdminDecisionHistory,
+  formatAdminDate,
 } from 'src/components/admin-ui';
 
 import { buildInitialCreditCheckingResult } from '../initial-credit-checking-risk';
@@ -122,7 +123,7 @@ function BureauResultSection({
     pending: { label: 'Not uploaded', bg: '#F5F6FA', color: '#5A6273', icon: 'solar:file-remove-bold' },
   }[tone];
   const fmtDate = (iso: string) =>
-    new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    formatAdminDate(iso);
 
   return (
     <Stack
@@ -326,14 +327,10 @@ export function CreditCheckingResultContent({
     ? new Date(review.stepTimestamps.creditChecking)
     : null;
   const generatedLabel = generatedAt
-    ? `${generatedAt.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · ${generatedAt.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`
+    ? `${formatAdminDate(generatedAt, { time: true })}`
     : '—';
   const applicationDateLabel = application.submittedAt
-    ? new Date(application.submittedAt).toLocaleDateString(undefined, {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-      })
+    ? formatAdminDate(application.submittedAt)
     : '—';
 
   const allBureauReportsUploaded =
@@ -456,7 +453,7 @@ export function CreditCheckingResultContent({
                   [
                     'Date',
                     generatedAt
-                      ? generatedAt.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+                      ? formatAdminDate(generatedAt)
                       : '—',
                   ],
                 ]}

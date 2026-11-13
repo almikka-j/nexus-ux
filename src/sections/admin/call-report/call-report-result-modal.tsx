@@ -20,6 +20,7 @@ import {
   FieldTableRow,
   formatSignOffDate,
   AiControlStatement,
+  formatAdminDate,
 } from 'src/components/admin-ui';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 
@@ -125,7 +126,7 @@ export function CallReportResultContent({ hideHeader }: { hideHeader?: boolean }
   const accountOfficer = application.assignedOfficer || '—';
   const generatedAt = review.stepTimestamps.callReport ? new Date(review.stepTimestamps.callReport) : null;
   const generatedLabel = generatedAt
-    ? `${generatedAt.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · ${generatedAt.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`
+    ? `${formatAdminDate(generatedAt, { time: true })}`
     : '—';
 
   // Approved By / Approval Date only appear once the report is actually
@@ -141,13 +142,7 @@ export function CallReportResultContent({ hideHeader }: { hideHeader?: boolean }
   const approvedByLabel = callReport.callReportApprovedBy || '—';
   const approvedAtLabel = isApproved
     ? callReport.callReportApprovedAt
-      ? new Date(callReport.callReportApprovedAt).toLocaleString(undefined, {
-          year: 'numeric',
-          month: 'short',
-          day: 'numeric',
-          hour: 'numeric',
-          minute: '2-digit',
-        })
+      ? formatAdminDate(callReport.callReportApprovedAt, { time: true })
       : '—'
     : generatedLabel;
 

@@ -38,6 +38,7 @@ import {
   outlinedNavyButtonSx,
   AdminTableEmptyState,
   AdminTablePrimaryCell,
+  formatAdminDate,
 } from 'src/components/admin-ui';
 import { AGING_LEVEL_COLORS, formatAging, getAgingLevel } from 'src/utils/format-aging';
 import { getLoanNumber } from 'src/utils/get-loan-number';
@@ -670,11 +671,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
                           }}
                         >
                           {rowApplication.submittedAt
-                            ? new Date(rowApplication.submittedAt).toLocaleDateString('en-US', {
-                                month: 'short',
-                                day: 'numeric',
-                                year: 'numeric',
-                              })
+                            ? formatAdminDate(rowApplication.submittedAt)
                             : '—'}
                         </Typography>
                       </TableCell>

@@ -86,7 +86,7 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true, op
       useRegistration: () => ({ signUpData: { email: 'maria@x.com' }, application: { assignedOfficer: 'Ramon Cruz' } }),
     },
     'src/components/iconify': { Iconify: 'Iconify' },
-    'src/components/admin-ui': {
+    'src/components/admin-ui': { formatAdminDate: (value) => String(value ?? ''),
       FieldTable: 'FieldTable', formatSignOffDate: (iso) => (iso ? 'DATE' : '—'), StatusBadge: 'StatusBadge', AdminSignOff: 'AdminSignOff', FieldTableRow: 'FieldTableRow', FieldColumnTable: 'FieldColumnTable',
       AdminDecisionCard: 'AdminDecisionCard', AdminSegmentedControl: 'AdminSegmentedControl', AdminChoiceRow: 'AdminChoiceRow', AdminChecklist: 'AdminChecklist', AdminFieldRow: 'AdminFieldRow', AdminLabeledField: 'AdminLabeledField', AdminChoiceTabs: 'AdminChoiceTabs', AdminSectionNav: 'AdminSectionNav', AdminFormGroupLabel: 'AdminFormGroupLabel',
       AdminNumberedSectionHeader: 'AdminNumberedSectionHeader', AdminNotice: 'AdminNotice',

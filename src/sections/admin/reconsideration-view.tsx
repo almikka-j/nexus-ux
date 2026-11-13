@@ -28,6 +28,7 @@ import {
   AdminFileDropzone,
   AdminLabeledField,
   ADMIN_CARD_STACK_SPACING,
+  formatAdminDate,
 } from 'src/components/admin-ui';
 
 import { useSampleApplications, saveSampleReconsideration } from './sample-reconsiderations';
@@ -47,7 +48,7 @@ import { CreditCheckingResultContent } from './call-report/credit-checking-resul
 function stamp(iso: string | null | undefined, empty = '—') {
   if (!iso) return empty;
   const date = new Date(iso);
-  return `${date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · ${date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
+  return `${formatAdminDate(date, { time: true })}`;
 }
 
 export function ReconsiderationView() {

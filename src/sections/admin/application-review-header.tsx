@@ -17,7 +17,7 @@ import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
-import { TONE_COLORS, adminCardSx, STEP_TONE, adminTypographySx } from 'src/components/admin-ui';
+import { TONE_COLORS, adminCardSx, STEP_TONE, adminTypographySx, formatAdminDate } from 'src/components/admin-ui';
 import { AGING_LEVEL_COLORS, formatAging, getAgingLevel } from 'src/utils/format-aging';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 
@@ -37,7 +37,7 @@ type ApplicationReviewHeaderProps = {
 // "Nov 12, 2026 · 09:05 AM" — when this step was started / completed.
 function formatStepStamp(iso: string) {
   const date = new Date(iso);
-  return `${date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · ${date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
+  return `${formatAdminDate(date, { time: true })}`;
 }
 
 export function ApplicationReviewHeader({

@@ -16,7 +16,7 @@ import { useAdmin, GENERIC_NEGATIVE_RECORD_TEXT } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
-import { StatusBadge, TONE_COLORS, adminCardSx, outlinedNavyButtonSx, primaryNavyButtonSx } from 'src/components/admin-ui';
+import { StatusBadge, TONE_COLORS, adminCardSx, outlinedNavyButtonSx, primaryNavyButtonSx, formatAdminDate } from 'src/components/admin-ui';
 
 import type { NegativeReportEntry, NegativeReportEntryListKey } from 'src/auth/admin-context';
 
@@ -225,11 +225,7 @@ export function NegativeCreditReportCard() {
   if (!signUpData) return null;
 
   const fullName = `${signUpData.firstName} ${signUpData.lastName}`;
-  const today = new Date().toLocaleDateString(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
+  const today = formatAdminDate(new Date());
   const subject = `${fullName} - BAP NFIS/ CMAP/ CIC`;
   const canSubmit = !!negativeCreditReport.recommendationRemarks.trim();
 

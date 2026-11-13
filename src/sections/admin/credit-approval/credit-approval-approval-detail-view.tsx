@@ -24,6 +24,7 @@ import {
   AdminSegmentedControl,
   AdminApprovalHeaderCard,
   ADMIN_CARD_STACK_SPACING,
+  formatAdminDate,
 } from 'src/components/admin-ui';
 
 import { withFacilityEdits } from './credit-approval-report';
@@ -51,7 +52,7 @@ const APPROVER_NAME = 'Jaime Reyes';
 const fieldSx = { '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13, bgcolor: 'common.white' } };
 
 function formatDate(iso: string | null) {
-  return iso ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+  return iso ? formatAdminDate(iso) : '—';
 }
 
 export function CreditApprovalApprovalDetailView() {

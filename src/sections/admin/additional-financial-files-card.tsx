@@ -21,7 +21,7 @@ import { fileToDataUrl } from 'src/utils/file-to-data-url';
 
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
-import { adminCardSx, outlinedNavyButtonSx, iconButtonBorderedSx, AdminTableEmptyState, primaryNavyButtonSx } from 'src/components/admin-ui';
+import { adminCardSx, outlinedNavyButtonSx, iconButtonBorderedSx, AdminTableEmptyState, primaryNavyButtonSx, formatAdminDate } from 'src/components/admin-ui';
 import { CollapsibleSection } from 'src/components/collapsible-section';
 
 // ----------------------------------------------------------------------
@@ -34,13 +34,7 @@ import { CollapsibleSection } from 'src/components/collapsible-section';
 // ----------------------------------------------------------------------
 
 function formatUploadedAt(iso: string) {
-  return new Date(iso).toLocaleString('en-PH', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
+  return formatAdminDate(iso, { time: true });
 }
 
 function FileRow({

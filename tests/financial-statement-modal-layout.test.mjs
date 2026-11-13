@@ -82,7 +82,7 @@ function render({ status = 'not-submitted', filled = true, productLine = 'Retail
     'src/utils/format-number': { fCurrency: (value) => `₱${value}` },
     'src/components/iconify': { Iconify: 'Iconify' },
     'src/components/rich-text-field': { RichTextField: 'RichTextField' },
-    'src/components/admin-ui': {
+    'src/components/admin-ui': { formatAdminDate: (value) => String(value ?? ''),
       adminCardSx: { marker: 'card' },
       adminTypographySx: { cardTitle: { marker: 'card-title' }, denseSubtitle: { marker: 'dense' } },
       ADMIN_CARD_STACK_SPACING: 2,

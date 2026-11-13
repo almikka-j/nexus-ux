@@ -33,6 +33,7 @@ import {
   adminCardSx,
   adminTypographySx,
   outlinedNavyButtonSx,
+  formatAdminDate,
 } from 'src/components/admin-ui';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 
@@ -205,7 +206,7 @@ function rowsOf2(pairs: [label: string, value: React.ReactNode][]) {
 function withCorrection(value: React.ReactNode, correction?: ProfileCorrection) {
   if (!correction) return value;
   const date = new Date(correction.at);
-  const when = `${date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · ${date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
+  const when = `${formatAdminDate(date, { time: true })}`;
   return (
     <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap' }}>
       {value}

@@ -7,7 +7,7 @@ import Typography from '@mui/material/Typography';
 import { useAdmin } from 'src/auth/admin-context';
 
 import { Iconify } from 'src/components/iconify';
-import { StatusBadge, TONE_COLORS, APPROVAL_STATUS_COPY, primaryNavyButtonSx } from 'src/components/admin-ui';
+import { StatusBadge, TONE_COLORS, APPROVAL_STATUS_COPY, primaryNavyButtonSx, formatAdminDate } from 'src/components/admin-ui';
 
 import { isFinancialReportPartFilled } from './financial-report-approvals';
 
@@ -21,7 +21,7 @@ import type { FinancialReportPart } from './financial-report-approvals';
 // ----------------------------------------------------------------------
 
 function formatDate(iso: string | null) {
-  return iso ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '';
+  return iso ? formatAdminDate(iso) : '';
 }
 
 export function FinancialReportApprovalStatus({ part }: { part: FinancialReportPart }) {

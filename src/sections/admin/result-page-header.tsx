@@ -14,6 +14,7 @@ import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
 import { getLoanNumber } from 'src/utils/get-loan-number';
+import { formatAdminDate } from 'src/components/admin-ui';
 
 // ----------------------------------------------------------------------
 
@@ -69,7 +70,7 @@ export function ResultPageHeader({
     }
     const date = new Date(at);
     setGeneratedAt(
-      `${stampLabel} ${date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · ${date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`
+      `${stampLabel} ${formatAdminDate(date, { time: true })}`
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stampLabel, stampAt]);

@@ -53,7 +53,7 @@ function renderDetail({ part, status }) {
     'src/utils/get-loan-number': { getLoanNumber: () => 'PGFC-000001' },
     'src/components/iconify': { Iconify: 'Iconify' },
     'src/components/custom-dialog': { ConfirmDialog: 'ConfirmDialog', confirmDialogActionToneSx: { destructive: {} } },
-    'src/components/admin-ui': {
+    'src/components/admin-ui': { formatAdminDate: (value) => String(value ?? ''),
       StatusBadge: 'StatusBadge',
       AdminApprovalHeaderCard: 'AdminApprovalHeaderCard',
       AdminFactChip: 'AdminFactChip',
