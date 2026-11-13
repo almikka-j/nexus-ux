@@ -158,6 +158,8 @@ export function FieldColumnTable({
   rows,
   template,
   hideHeader,
+  labelColumn = true,
+  dashed = false,
 }: {
   columns: string[];
   rows: React.ReactNode[][];
@@ -165,6 +167,10 @@ export function FieldColumnTable({
   template?: string;
   /** Drops the column-title row (the columns still set the cells). */
   hideHeader?: boolean;
+  /** The first column is a shaded row label (Credit Approval); false = every cell is a value (a list). */
+  labelColumn?: boolean;
+  /** Dashed hairlines between rows (like Credit Scoring's rows) instead of solid ones. */
+  dashed?: boolean;
 }) {
   const gridTemplateColumns = { xs: '1fr', sm: template ?? `repeat(${columns.length}, minmax(0, 1fr))` };
   const cellSx = { px: 1.5, py: 0.75, minWidth: 0, display: 'flex', alignItems: 'center' };
@@ -186,14 +192,14 @@ export function FieldColumnTable({
         <Box
           key={rowIndex}
           data-row={rowIndex}
-          sx={{ display: 'grid', gridTemplateColumns, '&:not(:last-of-type)': { borderBottom: '1px solid #EEF0F5' } }}
+          sx={{ display: 'grid', gridTemplateColumns, '&:not(:last-of-type)': { borderBottom: `1px ${dashed ? 'dashed' : 'solid'} #EEF0F5` } }}
         >
           {row.map((cell, cellIndex) => (
             <Box
               key={columns[cellIndex]}
               sx={{
                 ...cellSx,
-                bgcolor: cellIndex === 0 ? '#FAFBFD' : 'transparent',
+                bgcolor: labelColumn && cellIndex === 0 ? '#FAFBFD' : 'transparent',
                 // A short row's last cell takes the remaining columns.
                 gridColumn:
                   cellIndex === row.length - 1 && row.length < columns.length
@@ -205,8 +211,8 @@ export function FieldColumnTable({
                 component="div"
                 sx={{
                   fontSize: 13,
-                  fontWeight: cellIndex === 0 ? 600 : 700,
-                  color: cellIndex === 0 ? '#3B4256' : '#14172A',
+                  fontWeight: labelColumn && cellIndex === 0 ? 600 : 700,
+                  color: labelColumn && cellIndex === 0 ? '#3B4256' : '#14172A',
                   minWidth: 0,
                   width: 1,
                   wordBreak: 'break-word',

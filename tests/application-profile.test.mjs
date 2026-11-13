@@ -613,3 +613,11 @@ test('sample data includes a signed promissory note (the app sample PDF)', () =>
   assert.equal(note.uploadedBy, 'Ramon Cruz');
   assert.ok(note.remarks);
 });
+
+test('profile tables: no shaded first column, dashed lines between rows', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.equal((view.match(/<FieldColumnTable\s+labelColumn=\{false\}\s+dashed/g) ?? []).length, (view.match(/<FieldColumnTable/g) ?? []).length);
+  const field = read('src/components/admin-ui/report-field.tsx');
+  assert.match(field, /borderBottom: `1px \$\{dashed \? 'dashed' : 'solid'\} #EEF0F5`/);
+  assert.match(field, /bgcolor: labelColumn && cellIndex === 0 \? '#FAFBFD' : 'transparent'/);
+});

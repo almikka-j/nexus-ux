@@ -750,7 +750,10 @@ these instead of re-typing the pattern.
   columns (equal by default); a row with fewer cells than columns
   stretches its last cell over the remaining columns; `hideHeader` drops
   the column-title row. First used by Credit Approval (Key Credit
-  Indicators; Risks | Mitigants; Policy Review).
+  Indicators; Risks | Mitigants; Policy Review). `labelColumn={false}` (2026-11-14) drops the
+  shaded row-label first column — every cell a 13/700 value, for a list —
+  and `dashed` rules the rows with `1px dashed #EEF0F5` (Credit Scoring's
+  row line); the Application Profile's tables use both.
 - **`AdminFieldRow({ label, children })`** *(G24, 2026-11-05)*: any form
   field on one line — 13/700 `#14172A` label (35% on sm+, top-aligned with
   the input) left, the field right, `1px #EEF0F5` divider below; stacks on

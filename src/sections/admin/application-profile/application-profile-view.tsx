@@ -1197,6 +1197,8 @@ export function ApplicationProfileView() {
     const entries = profile[key] as unknown as Record<string, string>[];
     return entries.length ? (
       <FieldColumnTable
+        labelColumn={false}
+        dashed
         columns={fields.map((field) => field.column ?? field.label)}
         // A column's `width` is its minimum, and the spare room is shared equally, so the
         // columns stay evenly spaced; a list with an address keeps the others at their width
@@ -1267,7 +1269,7 @@ export function ApplicationProfileView() {
           direction="row"
           spacing={1.5}
           alignItems="center"
-          sx={{ px: 1.5, py: 1.1, '&:not(:last-of-type)': { borderBottom: '1px solid #EEF0F5' }, '&:hover': { bgcolor: '#FAFBFD' } }}
+          sx={{ px: 1.5, py: 1.1, '&:not(:last-of-type)': { borderBottom: '1px dashed #EEF0F5' }, '&:hover': { bgcolor: '#FAFBFD' } }}
         >
           <AdminFileTypeBadge fileName={doc.fileName} href={doc.href} />
           <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -1777,6 +1779,8 @@ export function ApplicationProfileView() {
               'ids',
               'Presented IDs',
               <FieldColumnTable
+        labelColumn={false}
+        dashed
                 columns={['Category', 'ID Type', 'ID No.', 'Expiry', 'Image']}
                 // ID Type gets the room so "PhilSys / National ID" stays on one line.
                 template="minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1.2fr) minmax(0, 0.9fr) minmax(0, 0.9fr)"
@@ -1936,6 +1940,8 @@ export function ApplicationProfileView() {
               <>
                 <SubHeading>From the Call Report</SubHeading>
                 <FieldColumnTable
+        labelColumn={false}
+        dashed
                   columns={['Name', 'Relationship', 'Contact', 'Occupation / Employer']}
                   rows={comakers.map((comaker) => [
                     comaker.completeName,
