@@ -51,8 +51,7 @@ sample):
 | Section | Personal loan | Business loan |
 |---|---|---|
 | Borrower Profile | CIS No., Landline No., Secondary ID + No. (editable); Mobile, Residential Address, Email, Primary ID + No., Discovery (application) | CIS No., Company Website, Business SSS/UMID No., SEC/DTI No., SEC dates (editable); Business Type, Business TIN, Discovery (application) |
-| Offered Collateral | Type, TCT/Ref No., Market Value, Location. Shown before Application Info. Required only when collateral was offered; otherwise it says none was offered and **Add Collateral** opens the rows with a blank entry (any empty list has the same Add button) | same |
-| Application Info | Branch, Industry Type (sample lists), Loan Facility (Call Report), Desired Loan Amount / Terms / Purpose (application), Ave. Sales Income, Other Source of Funds | same |
+| Application Info | **Loan Information** (group Edit): Branch, Industry Type (sample lists), Loan Facility (Call Report), Desired Loan Amount / Terms / Purpose (application), Ave. Sales Income, Other Source of Funds. **Offered Collateral** (list Edit, inside the same section like the staging tab): Type, TCT/Ref No., Market Value, Location — required only when collateral was offered; otherwise it says none was offered and **Add Collateral** opens a blank entry (any empty list has the same Add button). One badge for both | same |
 | Personal Info | Birthday, Gender, Civil Status, TIN, Spouse (application, read-only) | — |
 | Work Info | Employment Status, Gross Monthly Income (application); Employer / Company, Position, Years Employed, Employer Address, Employer Contact | — |
 | Business / Representative / Trade References | — | Business Name, Years in Operation, Address / Name, Position, Contact / list |
@@ -159,7 +158,10 @@ staging app's single tab) with the staging groups as sub-headings:
   + Address is Insured) and Permanent (address, type, insured) — one table,
   one Edit ("Save Addresses"). Each address's Type / Insured
   row sits right under it (labels "Address Type" / "Address is Insured",
-  short enough for one line; the same in Spouse's Information). Address
+  short enough for one line; the same in Spouse's Information). Every
+  field table's label column fits the page's longest label (`labelWidth`:
+  172px personal — "Mother's Maiden Name"; 188px business — "SEC / DTI
+  Registration No."). Address
   Type uses a sample list (`SAMPLE_ADDRESS_TYPE_OPTIONS`) until the official
   one is set.
 - **Presented IDs** — Primary (type / no. from the application + Expiry) and
