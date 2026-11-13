@@ -40,7 +40,18 @@ export type ProfileLoan = {
   maturityDate: string;
   collateral: string;
 };
-export type ProfileDeposit = { id: string; bank: string; accountType: string; balance: string };
+/** A bank deposit — the staging app's Deposit form. */
+export type ProfileDeposit = {
+  id: string;
+  bank: string;
+  branch: string;
+  accountName: string;
+  accountType: string;
+  accountNumber: string;
+  dateOpened: string;
+  contactPerson: string;
+  contactNumber: string;
+};
 /** One change to a profile field — who, when, from what to what. */
 export type ProfileAuditEntry = { id: string; field: string; label: string; from: string; to: string; by: string; at: string };
 
@@ -473,7 +484,19 @@ export function buildSampleApplicationProfile(source: SampleProfileSource): Appl
         collateral: 'Vehicle',
       },
     ],
-    deposits: [{ id: 'sample-deposit-1', bank: 'BPI (Bank of the Philippine Islands)', accountType: 'Savings', balance: '85000' }],
+    deposits: [
+      {
+        id: 'sample-deposit-1',
+        bank: 'BPI (Bank of the Philippine Islands)',
+        branch: 'Ayala Avenue',
+        accountName: 'Maria Reyes Santos',
+        accountType: 'Savings',
+        accountNumber: '1234-5678-90',
+        dateOpened: '2019-03-12',
+        contactPerson: 'Liza Mendoza',
+        contactNumber: '(02) 8555 0133',
+      },
+    ],
   };
 }
 

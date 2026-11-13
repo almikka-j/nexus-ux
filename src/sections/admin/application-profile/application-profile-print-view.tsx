@@ -264,8 +264,8 @@ export function ApplicationProfilePrintView() {
 
             <Bar>BANK DEPOSITS</Bar>
             <ListTable
-              columns={['Bank', 'Account Type', 'Balance']}
-              rows={profile.deposits.map((item) => [item.bank, item.accountType, peso(item.balance)])}
+              columns={['Bank', 'Branch', 'Account Name', 'Account Type', 'Account No.', 'Date Opened', 'Contact Person', 'Contact No.']}
+              rows={profile.deposits.map((item) => [item.bank, item.branch, item.accountName, item.accountType, item.accountNumber, formatProfileDate(item.dateOpened), item.contactPerson, item.contactNumber])}
             />
 
             <Bar>CREDIT CARD</Bar>

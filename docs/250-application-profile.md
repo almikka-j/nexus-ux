@@ -57,7 +57,7 @@ sample):
 | Business / Representative / Trade References | — | Business Name, Years in Operation, Address / Name, Position, Contact / list |
 | Loans | The staging Loans fields, three per row to save space: Financial Institution · Loan Facility · Approved Loan Amount (₱) → Loan Balance (₱) · Loan Terms (months) · Maturity Date → Loan Collateral (whole row; a pick list — the Call Report's `COLLATERAL_DECLARATION_OPTIONS`). List fields can set `kind` (integer / date), `suffix`, `placeholder`, `span` (twelfths of the form row) and a shorter table `column` title; the table fixes the short columns' widths (Approved Amount 148, Balance 112, Terms 104, Maturity 112px). Status was dropped (not on the staging form) | same |
 | Credit Cards | The staging Credit Card fields in the system format: Card Issuer (whole row) → Credit Limit (₱) · Outstanding Balance (₱) · Expiry Date (date). Status dropped (not on the staging form). Table widths fixed for the short columns (148 / 168 / 128px) | — |
-| Deposits | Bank (pick list — the Bank Statement's `PHILIPPINE_BANKS`), Account Type, Balance (₱) | same |
+| Deposits | The staging Deposit fields in the system format, three per row: Bank (pick list — the Bank Statement's `PHILIPPINE_BANKS`) · Branch · Account Name → Account Type · Account Number · Date Opened → Contact Person ½ · Contact Number ½. Balance dropped (not on the staging form). The table leaves out the contact pair (`inTable: false` — still in Edit and the printable form) and fits Bank to the longest bank name (260px min) | same |
 | Co-Maker | From the Call Report's co-makers (read-only) | — |
 | Documents | What was uploaded — read-only |
 | Promissory Notes | Placeholder until the loan is released |

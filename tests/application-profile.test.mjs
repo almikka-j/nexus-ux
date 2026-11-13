@@ -428,7 +428,7 @@ test('profile fields use the same pick lists as the other pages', () => {
   assert.match(read('src/sections/admin/credit-investigation/ci-report-consumer-sections.tsx'), /const INCOME_TYPE_OPTIONS = INCOME_SOURCE_TYPES;/);
   assert.match(view, /fInfo\.selectCell\('otherSourceOfFunds', 'Other Source of Funds', INCOME_SOURCE_TYPES\)/);
   assert.match(view, /key: 'collateral', label: 'Loan Collateral', column: 'Collateral', options: COLLATERAL_DECLARATION_OPTIONS\.map/);
-  assert.match(view, /key: 'bank', label: 'Bank', options: \[\.\.\.PHILIPPINE_BANKS\]/);
+  assert.match(view, /key: 'bank', label: 'Bank', options: \[\.\.\.PHILIPPINE_BANKS\], span: 4, width: \d+/);
   assert.doesNotMatch(view, /SAMPLE_ADDRESS_TYPE_OPTIONS/);
 });
 
@@ -444,7 +444,7 @@ test('Credit Cards: the staging fields in the system format — issuer, ₱ limi
 
 test('list tables: a column width is a minimum and spare room is shared; an address list gives the address the rest', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
-  assert.match(view, /config\.fields\.some\(\(each\) => each\.address\) \? `\$\{field\.width\}px` : `minmax\(\$\{field\.width\}px, 1fr\)`/);
+  assert.match(view, /fields\.some\(\(each\) => each\.address\) \? `\$\{field\.width\}px` : `minmax\(\$\{field\.width\}px, 1fr\)`/);
 });
 
 test('dates in the profile tables read MM/DD/YYYY', () => {
@@ -455,4 +455,13 @@ test('dates in the profile tables read MM/DD/YYYY', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.match(view, /if \(field\.kind === 'date'\) return formatProfileDate\(value\);/);
   assert.match(view, /spec\.kind === 'date' \? formatProfileDate\(borrower\[key\]\)/);
+});
+
+test('Deposits: the staging fields in the system format', () => {
+  const { buildSampleApplicationProfile } = load();
+  const [deposit] = buildSampleApplicationProfile({ monthlyIncome: 45000, city: 'Makati', isBusinessLoan: false, hasCollateral: false }).deposits;
+  assert.deepEqual(Object.keys(deposit), ['id', 'bank', 'branch', 'accountName', 'accountType', 'accountNumber', 'dateOpened', 'contactPerson', 'contactNumber']);
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.match(view, /\{ key: 'dateOpened', label: 'Date Opened', kind: 'date', span: 4, width: \d+ \}/);
+  assert.match(view, /\{ key: 'contactNumber', label: 'Contact Number', placeholder: '\(02\) 8123 4567', span: 6, inTable: false \}/);
 });

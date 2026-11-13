@@ -123,6 +123,8 @@ type ListField = {
   span?: 3 | 4 | 6 | 12;
   /** A shorter column title for the table. */
   column?: string;
+  /** Left out of the read-only table (still in the edit form and the printable form). */
+  inTable?: false;
 };
 
 // `icon` / `empty` feed the list's empty state (AdminTableEmptyState, G3).
@@ -198,10 +200,17 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
     icon: 'solar:safe-square-linear',
     empty: 'No deposits added yet',
     fields: [
-      // Bank — the Bank Statement's bank list (PHILIPPINE_BANKS).
-      { key: 'bank', label: 'Bank', options: [...PHILIPPINE_BANKS] },
-      { key: 'accountType', label: 'Account Type' },
-      { key: 'balance', label: 'Balance', money: true },
+      // The staging Deposit fields in the system format, three per row (the contact pair as halves).
+      // Bank — the Bank Statement's bank list (PHILIPPINE_BANKS); the rest free text like the CI Report's bank checks.
+      // Table: Bank fits the longest bank name; the contact pair is in Edit and the printable form only.
+      { key: 'bank', label: 'Bank', options: [...PHILIPPINE_BANKS], span: 4, width: 260 },
+      { key: 'branch', label: 'Branch', span: 4 },
+      { key: 'accountName', label: 'Account Name', span: 4 },
+      { key: 'accountType', label: 'Account Type', placeholder: 'e.g. Savings', span: 4 },
+      { key: 'accountNumber', label: 'Account Number', column: 'Account No.', span: 4, width: 120 },
+      { key: 'dateOpened', label: 'Date Opened', kind: 'date', span: 4, width: 112 },
+      { key: 'contactPerson', label: 'Contact Person', span: 6, inTable: false },
+      { key: 'contactNumber', label: 'Contact Number', placeholder: '(02) 8123 4567', span: 6, inTable: false },
     ],
   },
 };
@@ -1041,21 +1050,22 @@ export function ApplicationProfileView() {
   // A list as a read-only report column table; its section's Edit opens the rows.
   const listTable = (key: ListKey, emptyText = 'Use Add to record one.') => {
     const config = LISTS[key];
+    const fields = config.fields.filter((field) => field.inTable !== false);
     const entries = profile[key] as unknown as Record<string, string>[];
     return entries.length ? (
       <FieldColumnTable
-        columns={config.fields.map((field) => field.column ?? field.label)}
+        columns={fields.map((field) => field.column ?? field.label)}
         // A column's `width` is its minimum, and the spare room is shared equally, so the
         // columns stay evenly spaced; a list with an address keeps the others at their width
         // and gives the address the rest (it is the long one).
-        template={config.fields
+        template={fields
           .map((field) => {
             if (!field.width) return 'minmax(0, 1fr)';
-            return config.fields.some((each) => each.address) ? `${field.width}px` : `minmax(${field.width}px, 1fr)`;
+            return fields.some((each) => each.address) ? `${field.width}px` : `minmax(${field.width}px, 1fr)`;
           })
           .join(' ')}
         rows={entries.map((entry) =>
-          config.fields.map((field) => {
+          fields.map((field) => {
             const value = entry[field.key] ?? '';
             if (!value) return '—';
             if (field.money) return `₱${Number(value).toLocaleString()}`;
