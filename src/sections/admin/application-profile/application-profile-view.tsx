@@ -120,11 +120,12 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
     icon: 'solar:home-2-linear',
     empty: 'No collateral added yet',
     fields: [
-      // Shares sized so a full Location fits on one line in the profile.
-      { key: 'type', label: 'Type', options: COLLATERAL_TYPES, grow: 0.75 },
-      { key: 'refNo', label: 'TCT / Ref. No.' },
-      { key: 'marketValue', label: 'Market Value', money: true, grow: 0.8 },
-      { key: 'location', label: 'Location', address: true, grow: 3.75 },
+      // Location gets the widest share; the others keep room so a longer
+      // ref. no. or amount stays on one line (a long address may wrap).
+      { key: 'type', label: 'Type', options: COLLATERAL_TYPES, grow: 0.9 },
+      { key: 'refNo', label: 'TCT / Ref. No.', grow: 1.2 },
+      { key: 'marketValue', label: 'Market Value', money: true },
+      { key: 'location', label: 'Location', address: true, grow: 3 },
     ],
   },
   tradeReferences: {
