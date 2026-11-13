@@ -415,9 +415,9 @@ test('Loans: the staging form — institution, facility, approved amount, balanc
 test('every empty table / list in the profile uses the shared compact empty state', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.doesNotMatch(view, /color: '#98A1B3', px: 0\.5 \}\}>No /);
-  for (const title of ['No spouse on the application', 'No documents uploaded yet'])
+  for (const title of ['No spouse on the application'])
     assert.ok(view.includes(`title="${title}"`), title);
-  assert.ok((view.match(/<AdminTableEmptyState\s+compact/g) ?? []).length >= 4);
+  assert.ok((view.match(/<AdminTableEmptyState\s+compact/g) ?? []).length >= 3);
 });
 
 test('profile fields use the same pick lists as the other pages', () => {
@@ -510,4 +510,62 @@ test('Promissory Notes: Add, upload the signed note (image or PDF), remarks; the
   // The upload is the design system's dropzone; the file is kept as a data URL.
   assert.match(view, /<AdminFileDropzone\s+single\s+files=\{listFiles\[/);
   assert.match(view, /await fileToDataUrl\(picked\)/);
+});
+
+function loadDocuments() {
+  const exports = {};
+  const require = () => ({ APPRAISAL_DOC_META: [], FINANCIAL_EVALUATION_DOC_META: [], CREDIT_INVESTIGATION_DOC_META: [{ key: 'cic-check', label: 'CIC Check' }] });
+  runInNewContext(
+    ts.transpileModule(read('src/sections/admin/application-profile/application-documents.ts'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText,
+    { exports, require }
+  );
+  return exports;
+}
+
+test('Documents collects every file uploaded in the steps, with what can be opened', () => {
+  const { collectStepDocuments } = loadDocuments();
+  const doc = (over) => ({ key: 'cic-check', status: 'verified', aiNote: '', fileName: null, fileUrl: null, uploadedAt: null, uploadedBy: null, remarks: '', reviewed: false, ...over });
+  const payment = (over) => ({ paymentMethod: null, depositedTo: null, orNumber: '', orDate: '', attachmentFileName: null, attachmentFileUrl: null, remarks: '', paidAt: null, ...over });
+  const rows = collectStepDocuments(
+    { personalInfo: { idFile: 'data:image/png;base64,AA', idFileBack: null }, selfiePhoto: 'data:image/png;base64,BB', financialInfo: null, submittedAt: '2026-11-11T02:00:00Z' },
+    {
+      creditChecking: { justificationDocument: { fileName: 'why.pdf', fileData: 'data:application/pdf;base64,CC' }, justificationText: 'Cleared' },
+      cibiForm: { reportFiles: [{ id: 'cibi-1', fileName: 'cibi.pdf', fileData: 'data:x', uploadedAt: '2026-11-12T00:00:00Z', rows: [] }] },
+      loandexFiles: [], cicFiles: [], cmapFiles: [], nfisBapFiles: [], pgfcExposureFiles: [],
+      decisionHistory: [{ kind: 'reconsideration', step: 'Initial Credit Checking', at: '2026-11-12T00:00:00Z', by: 'Ramon Cruz', remarks: 'Proof', files: [{ fileName: 'proof.jpg', fileData: 'data:image/jpeg;base64,DD' }] }],
+      requirementChecklist: { documents: [doc({ fileName: 'cic.pdf', fileUrl: '/assets/documents/sample-local-pdf.pdf', uploadedAt: new Date(0).toISOString() }), doc({ key: 'unused' })], appraisalGroups: [] },
+      creditInvestigation: { documents: [], report: { consumerDocuments: [], commercialDocuments: [], transcriptFileName: 'ci.txt', transcriptUploadedAt: null }, ciFeePayment: payment({ attachmentFileName: 'or.jpg', attachmentFileUrl: 'blob:x', paidAt: '2026-11-13T00:00:00Z' }) },
+      appraisal: { reportBundles: [] },
+      bankStatements: [{ statementFileName: 'bpi-oct.pdf', statementUploadedAt: '2026-11-13T00:00:00Z' }],
+      additionalFinancialFiles: [{ id: 'f1', fileName: 'itr.pdf', fileData: 'data:y', remarks: '2025 ITR', uploadedAt: '2026-11-13T00:00:00Z' }],
+    }
+  );
+  const labels = [...rows].map((row) => `${row.step} | ${row.label}`);
+  assert.deepEqual(labels, [
+    'Borrower Application | Valid ID — front',
+    'Borrower Application | Selfie with ID',
+    'Initial Credit Checking | Justification document',
+    'Initial Credit Checking | CIBI report',
+    'Initial Credit Checking | Decision proof',
+    'Requirement Checklist | CIC Check',
+    'Credit Investigation | CI transcript',
+    'Credit Investigation | CI fee — proof of payment',
+    'Financial Evaluation | Bank statement',
+    'Financial Evaluation | Additional financial file',
+  ]);
+  // A name-only file has nothing to open; a placeholder (epoch) time reads as unknown.
+  assert.equal(rows.find((row) => row.label === 'Bank statement').href, null);
+  assert.equal(rows.find((row) => row.label === 'CIC Check').uploadedAt, null);
+  assert.equal(rows.find((row) => row.label === 'Additional financial file').remarks, '2025 ITR');
+});
+
+test('Documents section: every file grouped by step, View / Download, Delete for added ones, Add with remarks', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.match(view, /const stepDocuments = collectStepDocuments\(application, review\);/);
+  assert.match(view, /columns=\{\['Document', 'File', 'Uploaded', 'Remarks', 'Actions'\]\}/);
+  assert.match(view, /downloadAdminFile\(doc\.href, doc\.fileName\)/);
+  assert.match(view, /disabled=\{!doc\.added\}/);
+  assert.match(view, /title="Delete this document\?"/);
+  assert.match(view, /\{ key: 'name', label: 'Document Name', placeholder: 'e\.g\. Certificate of Employment', span: 6 \}/);
+  assert.match(read('src/components/admin-ui/admin-document-thumb.tsx'), /export function downloadAdminFile\(src: string, fileName: string\)/);
 });

@@ -43,6 +43,7 @@ import {
   AdminEditedChip,
   AdminImagePreviewDialog,
   openAdminDocument,
+  downloadAdminFile,
   AdminNotice,
   AdminEntryCard,
   adminFieldSx,
@@ -60,8 +61,10 @@ import {
 
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
+import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
 
 import { ResultPageHeader } from '../result-page-header';
+import { collectStepDocuments } from './application-documents';
 import { OfficerNotesDialog } from '../officer-notes-history';
 import { buildActivityLog } from './application-activity';
 import { LOAN_FACILITY_OPTIONS } from '../call-report/call-report-types';
@@ -105,7 +108,7 @@ const LAYOUT_KEY = 'hhc-lms-application-profile-layout-v2';
 // Borrower Profile fields that are plain text.
 type BorrowerTextKey = Exclude<keyof BorrowerProfile, 'overrides' | 'audit' | 'addressParts' | 'idImages'>;
 
-type ListKey = 'collaterals' | 'tradeReferences' | 'references' | 'loans' | 'deposits' | 'creditCards' | 'comakers' | 'promissoryNotes';
+type ListKey = 'collaterals' | 'tradeReferences' | 'references' | 'loans' | 'deposits' | 'creditCards' | 'comakers' | 'promissoryNotes' | 'addedDocuments';
 type ListField = {
   key: string;
   label: string;
@@ -224,6 +227,18 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
       { key: 'citizenship', label: 'Citizenship', span: 4 },
       { key: 'relation', label: 'Relation to Borrower', column: 'Relation', span: 6 },
       { key: 'civilStatus', label: 'Civil Status', options: CIVIL_STATUSES, span: 6 },
+    ],
+  },
+  // A document added on the profile: its name, the file, remarks (the steps' uploads are
+  // listed beside these in the Documents table).
+  addedDocuments: {
+    entry: 'Document',
+    icon: 'solar:folder-with-files-linear',
+    empty: 'No documents yet',
+    fields: [
+      { key: 'name', label: 'Document Name', placeholder: 'e.g. Certificate of Employment', span: 6 },
+      { key: 'file', label: 'File', file: true, span: 6 },
+      { key: 'remarks', label: 'Remarks', multiline: true, span: 12 },
     ],
   },
   // A promissory note on file: the signed note uploaded, with remarks; the table shows
@@ -394,6 +409,7 @@ export function ApplicationProfileView() {
   const [listParts, setListParts] = useState<Record<string, Record<string, AddressParts>>>({});
   // Files picked in a list's edit form, by `${entryId}.${fieldKey}` (shown in its dropzone).
   const [listFiles, setListFiles] = useState<Record<string, File[]>>({});
+  const [documentToDelete, setDocumentToDelete] = useState<string | null>(null);
   // Layout 1 ('buttons', default): Reports + Activity Log as buttons that
   // open dialogs, on a narrower centred page. Layout 2 ('side'): a right column.
   // A per-viewer preference, kept in this browser.
@@ -1201,13 +1217,32 @@ export function ApplicationProfileView() {
     );
   };
 
-  const documents = [
-    application.personalInfo?.idFile && 'Valid ID — front',
-    application.personalInfo?.idFileBack && 'Valid ID — back',
-    application.selfiePhoto && 'Selfie with ID',
-    fin?.businessDocument && 'Business document',
-    ...review.bankStatements.map((statement) => statement.statementFileName && `Bank statement — ${statement.statementFileName}`),
-  ].filter(Boolean) as string[];
+  // Every file uploaded in the steps, then the documents added here (Documents section).
+  const stepDocuments = collectStepDocuments(application, review);
+  const allDocuments = [
+    ...stepDocuments.map((doc) => ({ ...doc, added: false })),
+    ...profile.addedDocuments
+      .filter((doc) => doc.file)
+      .map((doc) => ({
+        id: doc.id,
+        step: 'Added on the profile',
+        label: doc.name || 'Document',
+        fileName: doc.fileName,
+        href: doc.file,
+        uploadedAt: doc.uploadedAt,
+        remarks: doc.remarks,
+        added: true,
+      })),
+  ];
+  const deleteDocument = (docId: string) => {
+    const target = profile.addedDocuments.find((doc) => doc.id === docId);
+    if (!target) return;
+    setApplicationProfile((current) => ({
+      ...current,
+      addedDocuments: current.addedDocuments.filter((doc) => doc.id !== docId),
+      audit: [...current.audit, auditEntry('addedDocuments', 'Document deleted', target.name || target.fileName, '')],
+    }));
+  };
 
   const comakers = review.callReport.comakerChanges.filter((comaker) => comaker.completeName.trim());
   const facility = LOAN_FACILITY_OPTIONS.find((option) => option.value === review.callReport.proposedFacilityProduct)?.label ?? '';
@@ -1784,20 +1819,88 @@ export function ApplicationProfileView() {
           </Section>
         )}
 
-        <Section id={sectionId('documents')} title="Documents" badge={<StatusBadge tone="neutral" label={`${documents.length} files`} />}>
-          {documents.length ? (
-            <Stack spacing={0.75} sx={{ px: 0.5 }}>
-              {documents.map((document) => (
-                <Stack key={document} direction="row" spacing={1} alignItems="center">
-                  <Iconify icon="solar:file-text-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
-                  <Typography sx={{ fontSize: 13, color: '#3B4256' }}>{document}</Typography>
-                </Stack>
-              ))}
+        {/* Every file uploaded in the steps (read-only here — kept by its step) plus documents added
+            on the profile (name, file, remarks). Each can be viewed and downloaded; an added one deleted. */}
+        <Section
+          id={sectionId('documents')}
+          title="Documents"
+          badge={<StatusBadge tone="neutral" label={`${allDocuments.length} ${allDocuments.length === 1 ? 'file' : 'files'}`} />}
+          onEdit={listEdit('addedDocuments')}
+        >
+          {editing === 'list:addedDocuments' ? (
+            editableList('addedDocuments', 'Documents')
+          ) : allDocuments.length ? (
+            <Stack spacing={1.25}>
+              {/* Grouped by the step the files came from, in the order of the steps. */}
+              {allDocuments.map((doc) => doc.step).filter((step, index, steps) => steps.indexOf(step) === index).map((step) => {
+                const group = allDocuments.filter((doc) => doc.step === step);
+                return (
+                  <Stack key={step} spacing={0.75}>
+                    <SubHeading>
+                      {step} · {group.length}
+                    </SubHeading>
+                    <FieldColumnTable
+                      columns={['Document', 'File', 'Uploaded', 'Remarks', 'Actions']}
+                      template="minmax(0, 1.5fr) minmax(0, 1.3fr) 104px minmax(0, 1.4fr) 112px"
+                      rows={group.map((doc) => [
+                        doc.label,
+                        doc.fileName,
+                        doc.uploadedAt ? new Date(doc.uploadedAt).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }) : '—',
+                        doc.remarks || '—',
+                        <Stack key="actions" direction="row" spacing={0.25}>
+                          <Tooltip title={doc.href ? 'View' : 'Only the file name was kept'}>
+                            <span>
+                              <IconButton size="small" disabled={!doc.href} aria-label={`View ${doc.label}`} onClick={() => doc.href && (doc.href.startsWith('data:image') ? setImagePreview({ src: doc.href, name: doc.label }) : openAdminDocument(doc.href, doc.fileName))}>
+                                <Iconify icon="solar:eye-bold" width={18} />
+                              </IconButton>
+                            </span>
+                          </Tooltip>
+                          <Tooltip title={doc.href ? 'Download' : 'Only the file name was kept'}>
+                            <span>
+                              <IconButton size="small" disabled={!doc.href} aria-label={`Download ${doc.label}`} onClick={() => doc.href && downloadAdminFile(doc.href, doc.fileName)}>
+                                <Iconify icon="solar:download-minimalistic-bold" width={18} />
+                              </IconButton>
+                            </span>
+                          </Tooltip>
+                          <Tooltip title={doc.added ? 'Delete' : `Kept by ${doc.step} — delete it there`}>
+                            <span>
+                              <IconButton size="small" disabled={!doc.added} aria-label={`Delete ${doc.label}`} onClick={() => setDocumentToDelete(doc.id)} sx={{ color: '#D92D20' }}>
+                                <Iconify icon="solar:trash-bin-trash-bold" width={18} />
+                              </IconButton>
+                            </span>
+                          </Tooltip>
+                        </Stack>,
+                      ])}
+                    />
+                  </Stack>
+                );
+              })}
+              <Box>
+                <AdminAddEntryButton label="Add Document" onClick={() => startListEdit('addedDocuments', true)} />
+              </Box>
             </Stack>
           ) : (
-            <AdminTableEmptyState compact icon="solar:file-text-linear" title="No documents uploaded yet" description="Files the borrower uploads show here." />
+            listTable('addedDocuments', 'Files uploaded in the steps show here. Use Add to upload another document with remarks.')
           )}
         </Section>
+        <ConfirmDialog
+          open={!!documentToDelete}
+          onClose={() => setDocumentToDelete(null)}
+          title="Delete this document?"
+          content="It is removed from the application's documents. The change is kept in the Activity Log."
+          action={
+            <Button
+              variant="contained"
+              sx={confirmDialogActionToneSx.destructive}
+              onClick={() => {
+                if (documentToDelete) deleteDocument(documentToDelete);
+                setDocumentToDelete(null);
+              }}
+            >
+              Delete
+            </Button>
+          }
+        />
 
         {/* Promissory notes on file: upload the signed note, with remarks. */}
         <Section id={sectionId('promissory-notes')} title="Promissory Notes" onEdit={listEdit('promissoryNotes')}>

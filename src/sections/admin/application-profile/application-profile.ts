@@ -75,6 +75,9 @@ export function comakerName(comaker: Pick<ProfileComaker, 'prefix' | 'firstName'
   return [comaker.prefix, comaker.firstName, comaker.middleName, comaker.lastName, comaker.suffix].map((part) => (part ?? '').trim()).filter(Boolean).join(' ');
 }
 
+/** A document added on the profile (beside the files uploaded in the steps) — name, the file, remarks. */
+export type ProfileDocument = { id: string; name: string; file: string; fileName: string; uploadedAt: string; remarks: string };
+
 /** A promissory note on file — the signed note uploaded (a data URL in this prototype) with remarks. */
 export type ProfilePromissoryNote = { id: string; file: string; fileName: string; uploadedAt: string; remarks: string };
 
@@ -127,6 +130,8 @@ export type ApplicationProfile = {
   /** Co-makers added on the profile (the Call Report's own co-makers are shown beside them). */
   comakers: ProfileComaker[];
   promissoryNotes: ProfilePromissoryNote[];
+  /** Documents added on the profile; the steps' own uploads are listed with them. */
+  addedDocuments: ProfileDocument[];
   /** Corrections to values that came from earlier steps, by field key. */
   overrides: Record<string, string>;
   /** An address's parts (street … zip), by field key; the field itself keeps the full address. */
@@ -250,6 +255,7 @@ export function createApplicationProfile(): ApplicationProfile {
     creditCards: [],
     comakers: [],
     promissoryNotes: [],
+    addedDocuments: [],
     overrides: {},
     addressParts: {},
     audit: [],
@@ -313,7 +319,7 @@ export function hydrateApplicationProfile(stored: Partial<ApplicationProfile> | 
   const merged = { ...base, ...stored };
   if (!merged.overrides || typeof merged.overrides !== 'object') merged.overrides = {};
   if (!merged.addressParts || typeof merged.addressParts !== 'object') merged.addressParts = {};
-  (['collaterals', 'tradeReferences', 'references', 'loans', 'deposits', 'creditCards', 'comakers', 'promissoryNotes', 'audit'] as const).forEach((key) => {
+  (['collaterals', 'tradeReferences', 'references', 'loans', 'deposits', 'creditCards', 'comakers', 'promissoryNotes', 'addedDocuments', 'audit'] as const).forEach((key) => {
     if (!Array.isArray(merged[key])) (merged as Record<string, unknown>)[key] = [];
   });
   return merged;

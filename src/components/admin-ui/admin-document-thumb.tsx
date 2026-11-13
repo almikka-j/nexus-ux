@@ -75,6 +75,18 @@ export function openAdminDocument(src: string, label: string) {
   else window.open(src, '_blank', 'noopener,noreferrer');
 }
 
+// Saves an uploaded file (a data URL or a URL) under its file name — the
+// Download beside a View (e.g. the Application Profile's Documents).
+export function downloadAdminFile(src: string, fileName: string) {
+  const link = document.createElement('a');
+  link.href = src;
+  link.download = fileName || 'document';
+  link.rel = 'noopener';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
 export function AdminDocumentThumb({
   label,
   src,
