@@ -41,7 +41,8 @@ export function adminTableBodyRowSx({ clickable = false }: { clickable?: boolean
     cursor: clickable ? 'pointer' : 'default',
     transition: 'background-color 0.12s ease',
     '&:last-of-type td': { borderBottom: 0 },
-    '& td': { borderColor: '#EEF0F5', py: 1.375, px: 2 },
+    // Rows are ruled with a dashed hairline; the header and frame stay solid (2026-11-14).
+    '& td': { borderBottom: '1px dashed #EEF0F5', py: 1.375, px: 2 },
     '&:hover': clickable ? { bgcolor: '#FAFBFF' } : undefined,
   } as const;
 }

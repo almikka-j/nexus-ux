@@ -96,7 +96,8 @@ export function FieldTableRow({
       sx={{
         display: 'flex',
         flexDirection: { xs: 'column', sm: 'row' },
-        '&:not(:last-of-type)': { borderBottom: '1px solid #EEF0F5' },
+        // Rows inside a table are ruled with a dashed hairline; the frame stays solid (2026-11-14).
+        '&:not(:last-of-type)': { borderBottom: '1px dashed #EEF0F5' },
         '& > div': { flex: 1, minWidth: 0 },
         '& > div:not(:last-of-type)': {
           borderBottom: { xs: '1px solid #EEF0F5', sm: 'none' },
@@ -159,7 +160,7 @@ export function FieldColumnTable({
   template,
   hideHeader,
   labelColumn = true,
-  dashed = false,
+  dashed = true,
 }: {
   columns: string[];
   rows: React.ReactNode[][];
@@ -169,7 +170,7 @@ export function FieldColumnTable({
   hideHeader?: boolean;
   /** The first column is a shaded row label (Credit Approval); false = every cell is a value (a list). */
   labelColumn?: boolean;
-  /** Dashed hairlines between rows (like Credit Scoring's rows) instead of solid ones. */
+  /** Dashed hairlines between rows (the admin default since 2026-11-14); false = solid. */
   dashed?: boolean;
 }) {
   const gridTemplateColumns = { xs: '1fr', sm: template ?? `repeat(${columns.length}, minmax(0, 1fr))` };

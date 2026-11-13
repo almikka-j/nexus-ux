@@ -73,7 +73,7 @@ test('clickable body row gets hover and pointer; static row gets neither', () =>
   for (const row of [clickable, staticRow]) {
     assert.equal(row['& td'].py, 1.375);
     assert.equal(row['& td'].px, 2);
-    assert.equal(row['& td'].borderColor, '#EEF0F5');
+    assert.equal(row['& td'].borderBottom, '1px dashed #EEF0F5');
     assert.equal(row['&:last-of-type td'].borderBottom, 0);
   }
 });
