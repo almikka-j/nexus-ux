@@ -243,8 +243,8 @@ const editGridSx = (columns: number) => ({
 // identifiers together, addresses (with their type / insured) at the end;
 // a field not listed keeps the table's order after these.
 const FORM_ORDER: Record<string, string[]> = {
-  personal: ['birthday', 'borrower.birthplace', 'gender', 'civil-status', 'borrower.citizenship', 'borrower.mothersMaidenName', 'borrower.cisNo', 'tin'],
-  contact: ['mobile-no', 'borrower.landlineNo', 'discovery'],
+  personal: ['birthday', 'borrower.birthplace', 'gender', 'civil-status', 'borrower.citizenship', 'borrower.mothersMaidenName', 'borrower.cisNo', 'tin', 'discovery'],
+  contact: ['mobile-no', 'borrower.landlineNo'],
   borrower: ['business-type', 'business-tin', 'borrower.sssUmidNo', 'borrower.secDtiRegNo', 'borrower.secDateRegistered', 'borrower.secDateExpiration', 'borrower.cisNo', 'borrower.companyWebsite', 'discovery'],
   spouse: ['spouse', 'spouse-birthday', 'borrower.spouseBirthplace', 'borrower.spouseCitizenship', 'borrower.spouseMothersMaidenName', 'borrower.spouseMobile', 'borrower.spouseTel', 'borrower.spouseEmail', 'spouse-address', 'borrower.spousePermanentAddress'],
   'work-info': ['employment-status', 'employerName', 'position', 'yearsEmployed', 'employerContact', 'employerAddress'],
@@ -563,8 +563,14 @@ export function ApplicationProfileView() {
     setDraftImages({});
     setEditing(group);
   };
-  const startListEdit = (key: ListKey) => {
-    setListDraft((profile[key] as unknown as Record<string, string>[]).map((entry) => ({ ...entry })));
+  const blankEntry = (key: ListKey): Record<string, string> => ({
+    id: crypto.randomUUID(),
+    ...Object.fromEntries(LISTS[key].fields.map((field) => [field.key, ''])),
+  });
+  // `withBlank` opens the rows with a new empty entry (the empty list's Add button).
+  const startListEdit = (key: ListKey, withBlank = false) => {
+    const entries = (profile[key] as unknown as Record<string, string>[]).map((entry) => ({ ...entry }));
+    setListDraft(withBlank ? [...entries, blankEntry(key)] : entries);
     setEditing(`list:${key}`);
   };
   const saveList = (key: ListKey, title: string) => {
@@ -871,7 +877,7 @@ export function ApplicationProfileView() {
     </Stack>
   );
   // A list: its read-only table, or its rows in place with Add / Remove.
-  const editableList = (key: ListKey, title: string) =>
+  const editableList = (key: ListKey, title: string, emptyText?: string) =>
     editing === `list:${key}` ? (
       <AdminInlineEdit saveLabel={`Save ${title}`} onCancel={() => setEditing(null)} onSave={() => saveList(key, title)}>
         <Stack spacing={1.5}>
@@ -894,21 +900,16 @@ export function ApplicationProfileView() {
           ))}
           <AdminAddEntryButton
             label={`Add ${LISTS[key].entry}`}
-            onClick={() =>
-              setListDraft((current) => [
-                ...current,
-                { id: crypto.randomUUID(), ...Object.fromEntries(LISTS[key].fields.map((field) => [field.key, ''])) },
-              ])
-            }
+            onClick={() => setListDraft((current) => [...current, blankEntry(key)])}
           />
         </Stack>
       </AdminInlineEdit>
     ) : (
-      listTable(key)
+      listTable(key, emptyText)
     );
 
   // A list as a read-only report column table; its section's Edit opens the rows.
-  const listTable = (key: ListKey) => {
+  const listTable = (key: ListKey, emptyText = 'None added yet.') => {
     const config = LISTS[key];
     const entries = profile[key] as unknown as Record<string, string>[];
     return entries.length ? (
@@ -922,7 +923,10 @@ export function ApplicationProfileView() {
         )}
       />
     ) : (
-      <Typography sx={{ fontSize: 13, color: '#98A1B3', px: 0.5 }}>None added yet.</Typography>
+      <Stack spacing={1.5}>
+        <Typography sx={{ fontSize: 13, color: '#98A1B3', px: 0.5 }}>{emptyText}</Typography>
+        <AdminAddEntryButton label={`Add ${config.entry}`} onClick={() => startListEdit(key, true)} />
+      </Stack>
     );
   };
 
@@ -1028,8 +1032,8 @@ export function ApplicationProfileView() {
       : [
           { id: sectionId('borrower'), label: 'Personal Info' },
         ]),
-    { id: sectionId('application-info'), label: 'Application Info', flag: flagged('application-info') },
     { id: sectionId('collateral'), label: 'Offered Collateral', flag: flagged('collateral') },
+    { id: sectionId('application-info'), label: 'Application Info', flag: flagged('application-info') },
     ...(isBusiness
       ? [
           { id: sectionId('business'), label: 'Business', flag: flagged('business') },
@@ -1278,7 +1282,7 @@ export function ApplicationProfileView() {
                 <FieldTableRow pairs={[fPersonal.auto('birthday', 'Birthday', personal?.birthday ?? '', 'application', true, { kind: 'date' }), fPersonal.borrowerCell('birthplace', 'Birthplace')]} />
                 <FieldTableRow pairs={[fPersonal.auto('civil-status', 'Civil Status', personal?.civilStatus ?? '', 'application', true, { kind: 'select', options: CIVIL_STATUSES }), fPersonal.borrowerCell('citizenship', 'Citizenship')]} />
                 <FieldTableRow pairs={[fPersonal.auto('gender', 'Gender', personal?.gender ?? '', 'application', true, { kind: 'select', options: GENDERS }), fPersonal.borrowerCell('mothersMaidenName', "Mother's Maiden Name")]} />
-                <FieldTableRow pairs={[fPersonal.auto('tin', 'TIN', personal?.tinNumber ?? '', 'application', true, { kind: 'tin' })]} />
+                <FieldTableRow pairs={[fPersonal.auto('tin', 'TIN', personal?.tinNumber ?? '', 'application', true, { kind: 'tin' }), fPersonal.auto('discovery', 'Discovery', personal?.referralSource ?? '', 'application', true, { kind: 'select', options: REFERRAL_SOURCES })]} />
               </FieldTable>
             )}
 
@@ -1289,7 +1293,7 @@ export function ApplicationProfileView() {
               'Contact Details',
               <FieldTable>
                 <FieldTableRow pairs={[fContact.auto('mobile-no', 'Mobile Number', signUpData.mobile ? `+63 ${signUpData.mobile}` : '', 'application', true, { kind: 'mobile' }), fContact.borrowerCell('landlineNo', 'Tel. Number', { placeholder: '(02) 8123 4567' })]} />
-                <FieldTableRow pairs={[fContact.auto('email-address', 'Email Address', signUpData.email, 'application', false), fContact.auto('discovery', 'Discovery', personal?.referralSource ?? '', 'application', true, { kind: 'select', options: REFERRAL_SOURCES })]} />
+                <FieldTableRow pairs={[fContact.auto('email-address', 'Email Address', signUpData.email, 'application', false)]} />
               </FieldTable>
             )}
 
@@ -1371,6 +1375,10 @@ export function ApplicationProfileView() {
           </Section>
         )}
 
+        <Section id={sectionId('collateral')} title="Offered Collateral" onEdit={editing !== 'list:collaterals' ? () => startListEdit('collaterals') : undefined} badge={badgeFor('collateral')}>
+          {editableList('collaterals', 'Offered Collateral', status.context.hasCollateral ? undefined : 'No collateral was offered on this application.')}
+        </Section>
+
         <Section
           id={sectionId('application-info')}
           title="Application Info"
@@ -1388,14 +1396,6 @@ export function ApplicationProfileView() {
             </FieldTable>
           )}
           <Typography sx={{ fontSize: 11.5, color: '#98A1B3', px: 0.5 }}>Branch and Industry Type: sample lists until the official ones are set.</Typography>
-        </Section>
-
-        <Section id={sectionId('collateral')} title="Offered Collateral" onEdit={status.context.hasCollateral && editing !== 'list:collaterals' ? () => startListEdit('collaterals') : undefined} badge={badgeFor('collateral')}>
-          {status.context.hasCollateral ? (
-            editableList('collaterals', 'Offered Collateral')
-          ) : (
-            <Typography sx={{ fontSize: 13, color: '#98A1B3', px: 0.5 }}>No collateral was offered on this application.</Typography>
-          )}
         </Section>
 
         {isBusiness ? (

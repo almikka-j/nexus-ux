@@ -51,8 +51,8 @@ sample):
 | Section | Personal loan | Business loan |
 |---|---|---|
 | Borrower Profile | CIS No., Landline No., Secondary ID + No. (editable); Mobile, Residential Address, Email, Primary ID + No., Discovery (application) | CIS No., Company Website, Business SSS/UMID No., SEC/DTI No., SEC dates (editable); Business Type, Business TIN, Discovery (application) |
+| Offered Collateral | Type, TCT/Ref No., Market Value, Location. Shown before Application Info. Required only when collateral was offered; otherwise it says none was offered and **Add Collateral** opens the rows with a blank entry (any empty list has the same Add button) | same |
 | Application Info | Branch, Industry Type (sample lists), Loan Facility (Call Report), Desired Loan Amount / Terms / Purpose (application), Ave. Sales Income, Other Source of Funds | same |
-| Offered Collateral | Type, TCT/Ref No., Market Value, Location (only when collateral was offered) | same |
 | Personal Info | Birthday, Gender, Civil Status, TIN, Spouse (application, read-only) | — |
 | Work Info | Employment Status, Gross Monthly Income (application); Employer / Company, Position, Years Employed, Employer Address, Employer Contact | — |
 | Business / Representative / Trade References | — | Business Name, Years in Operation, Address / Name, Position, Contact / list |
@@ -151,9 +151,10 @@ loan it is **one "Personal Info" section** (one Sections-nav entry, like the
 staging app's single tab) with the staging groups as sub-headings:
 
 - **Personal Information** — Name (application), CIS No., Birthday,
-  Birthplace, Civil Status, Citizenship, Gender, Mother's Maiden Name, TIN.
-- **Contact Details** — Mobile (application), Tel. Number, Email
-  (application, not editable here), Discovery.
+  Birthplace, Civil Status, Citizenship, Gender, Mother's Maiden Name, TIN,
+  Discovery (beside TIN, so the row is full).
+- **Contact Details** — Mobile (application) and Tel. Number on one line,
+  Email (application, not editable here) on its own line.
 - **Addresses** — Residential (address from the application + Address Type
   + Address is Insured) and Permanent (address, type, insured). Address
   Type uses a sample list (`SAMPLE_ADDRESS_TYPE_OPTIONS`) until the official
