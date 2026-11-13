@@ -47,6 +47,7 @@ import {
   downloadAdminFile,
   AdminFileTypeBadge,
   useAdminToast,
+  AdminSubHeading,
   AdminNotice,
   AdminEntryCard,
   adminFieldSx,
@@ -315,13 +316,9 @@ function stackedCell(value: ReactNode, sub?: ReactNode) {
   );
 }
 
-// A group heading inside a section (e.g. Contact Details inside Personal Info).
+// A group heading inside a section (e.g. Contact Details inside Personal Info) — the shared AdminSubHeading.
 function SubHeading({ children }: { children: ReactNode }) {
-  return (
-    <Typography sx={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#8891A6', px: 0.5, pt: 0.5 }}>
-      {children}
-    </Typography>
-  );
+  return <AdminSubHeading sx={{ px: 0.5, pt: 0.5 }}>{children}</AdminSubHeading>;
 }
 
 function Section({

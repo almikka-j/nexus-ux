@@ -13,23 +13,23 @@ import Typography from '@mui/material/Typography';
 // submitted" screen instead of each one inventing its own.
 // ----------------------------------------------------------------------
 
-export function SectionLabel({ children }: { children: React.ReactNode }) {
+// The one sub-heading (2026-11-14): 11.5/700 uppercase #8891A6, 0.06em — a
+// group inside a section ("LOAN INFORMATION", "BORROWER'S WORK INFORMATION").
+// `divider` adds the hairline under it (the report pages' section labels).
+export function AdminSubHeading({ children, divider = false, sx }: { children: React.ReactNode; divider?: boolean; sx?: object }) {
   return (
-    <Box>
-      <Typography
-        sx={{
-          fontSize: 11.5,
-          fontWeight: 700,
-          letterSpacing: '0.06em',
-          textTransform: 'uppercase',
-          color: '#8891A6',
-        }}
-      >
+    <Box sx={sx}>
+      <Typography sx={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#8891A6' }}>
         {children}
       </Typography>
-      <Divider sx={{ mt: 0.75, borderColor: '#EEF0F5' }} />
+      {divider && <Divider sx={{ mt: 0.75, borderColor: '#EEF0F5' }} />}
     </Box>
   );
+}
+
+// A report section label — the sub-heading with its hairline.
+export function SectionLabel({ children }: { children: React.ReactNode }) {
+  return <AdminSubHeading divider>{children}</AdminSubHeading>;
 }
 
 // A single "form line" — label in small-caps above, value sitting directly
