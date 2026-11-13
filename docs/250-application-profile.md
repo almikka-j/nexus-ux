@@ -219,12 +219,13 @@ is Insured are edited inside its block, right under Street / Zip
 
 **Presented IDs images** — in the IDs table itself: an **Image** column
 with **View** (or **Front** · **Back** when both sides exist) that opens
-the image full size (`openAdminDocument`), "Not provided" when there is
+the image full size in a modal (`AdminImagePreviewDialog`, G40 — not a new tab), "Not provided" when there is
 none, and a **Selfie with ID** row; a replaced image carries the edited
 mark with its history. **When the ID changes**, the officer
 replaces its image in the same Edit: the form lists the four ID image
-slots (Primary / Secondary × Front / Back) with Upload / Replace (Undo
-before saving), and warns when an ID's type or number changed without a
+slots (Primary / Secondary × Front / Back), each with its name, **View
+current**, and the admin upload dropzone (`AdminFileDropzone single
+imagesOnly` — pick one image, ✕ to remove it before saving), and warns when an ID's type or number changed without a
 new image ("The Primary ID changed — upload the new ID's image…"). A new
 image is saved on the Borrower Profile (`borrowerProfile.idImages[slot]`,
 a data URL), shown "Updated on the profile", and audited ("Primary ID —

@@ -37,9 +37,9 @@ import {
   AdminCellAuto,
   AdminCellValue,
   AdminInlineEdit,
-  AdminDocumentThumb,
+  AdminFileDropzone,
   AdminEditedChip,
-  openAdminDocument,
+  AdminImagePreviewDialog,
   AdminNotice,
   AdminEntryCard,
   adminFieldSx,
@@ -266,7 +266,9 @@ export function ApplicationProfileView() {
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [draftParts, setDraftParts] = useState<Record<string, AddressParts>>({});
-  const [draftImages, setDraftImages] = useState<Partial<Record<IdImageSlot, string>>>({});
+  const [draftImages, setDraftImages] = useState<Partial<Record<IdImageSlot, File[]>>>({});
+  // The ID image being viewed (a modal, not a new tab).
+  const [imagePreview, setImagePreview] = useState<{ src: string; name: string } | null>(null);
   const [listDraft, setListDraft] = useState<Record<string, string>[]>([]);
   // Layout 1 ('buttons', default): Reports + Activity Log as buttons that
   // open dialogs, on a narrower centred page. Layout 2 ('side'): a right column.
@@ -738,19 +740,6 @@ export function ApplicationProfileView() {
     return typeof file === 'string' ? file : null;
   };
   const idImage = (slot: IdImageSlot) => borrower.idImages[slot] ?? filedIdImage(slot);
-  const pickImage = (slot: IdImageSlot) => {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'image/*';
-    input.onchange = async () => {
-      const file = input.files?.[0];
-      if (file) {
-        const data = await fileToDataUrl(file);
-        setDraftImages((current) => ({ ...current, [slot]: data }));
-      }
-    };
-    input.click();
-  };
   // A field cell in a column table: drop its own inset so the value lines up
   // with the column title (plain cells and titles share the table's padding).
   const flush = (node: ReactNode) => <Box sx={{ mx: -1, minWidth: 0 }}>{node}</Box>;
@@ -760,7 +749,7 @@ export function ApplicationProfileView() {
     <Button
       key={name}
       size="small"
-      onClick={() => openAdminDocument(src, name)}
+      onClick={() => setImagePreview({ src, name })}
       startIcon={<Iconify icon="solar:eye-bold" width={14} />}
       sx={{ minWidth: 0, px: 0.75, py: 0, fontSize: 12.5, fontWeight: 700, color: '#1C2A6E', textTransform: 'none' }}
     >
@@ -787,48 +776,49 @@ export function ApplicationProfileView() {
     <Typography sx={{ fontSize: 13, color: '#98A1B3' }}>Not provided</Typography>
   );
 
-  // In the Presented IDs form: each ID image with Upload / Replace, and a
-  // reminder when an ID's type or number changed but its image didn't.
+  // In the Presented IDs form: each ID image slot — its name, View for the
+  // current image, and the admin upload dropzone (AdminFileDropzone, one
+  // image) to replace it; a reminder when an ID's type or number changed
+  // but its image didn't.
   const idImagesEditor = () => {
-    const changed = (ids: string[]) => ids.some((key) => {
-      const def = (registry.ids ?? []).find((item) => item.id === key);
-      return def && (draft[key] ?? def.value) !== def.value;
-    });
+    const changed = (ids: string[]) =>
+      ids.some((key) => {
+        const def = (registry.ids ?? []).find((item) => item.id === key);
+        return def && (draft[key] ?? def.value) !== def.value;
+      });
     const stale = [
-      changed(['primary-id', 'primary-id-no']) && !draftImages.primaryFront && 'Primary',
-      changed(['borrower.secondaryIdType', 'borrower.secondaryIdNo']) && !draftImages.secondaryFront && 'Secondary',
+      changed(['primary-id', 'primary-id-no']) && !draftImages.primaryFront?.length && 'Primary',
+      changed(['borrower.secondaryIdType', 'borrower.secondaryIdNo']) && !draftImages.secondaryFront?.length && 'Secondary',
     ].filter(Boolean);
     return (
-      <Stack spacing={1.5} sx={{ mt: 2 }}>
+      <Stack spacing={1.5} sx={{ mt: 2.5 }}>
         <Typography sx={adminTypographySx.fieldLabel}>ID images</Typography>
         {stale.length > 0 && (
           <AdminNotice tone="warning" title={`The ${stale.join(' and ')} ID changed`}>
             Upload the new ID&apos;s image so the picture matches the ID details.
           </AdminNotice>
         )}
-        <Box sx={editGridSx(2)}>
+        <Box sx={{ ...editGridSx(2), rowGap: 2 }}>
           {ID_IMAGE_SLOTS.map(({ slot, label: imageLabel }) => {
-            const next = draftImages[slot];
-            const src = next ?? idImage(slot);
+            const current = idImage(slot);
             return (
-              <AdminDocumentThumb
-                key={slot}
-                label={imageLabel}
-                src={src}
-                caption={next ? 'New image — saved on Save' : src ? (borrower.idImages[slot] ? 'Updated on the profile' : 'From the application') : 'Not provided'}
-                action={
-                  <Stack direction="row" spacing={1}>
-                    <Button size="small" variant="outlined" onClick={() => pickImage(slot)} sx={{ ...outlinedNavyButtonSx, py: 0.25, fontSize: 12 }}>
-                      {src ? 'Replace' : 'Upload'}
-                    </Button>
-                    {next && (
-                      <Button size="small" onClick={() => setDraftImages((current) => ({ ...current, [slot]: undefined }))} sx={{ color: '#5A6273', py: 0.25, fontSize: 12 }}>
-                        Undo
-                      </Button>
-                    )}
-                  </Stack>
-                }
-              />
+              <Box key={slot}>
+                <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 0.75, minHeight: 24 }}>
+                  <Typography sx={adminTypographySx.fieldLabel}>{imageLabel}</Typography>
+                  {current ? (
+                    viewLink(current, imageLabel, 'View current')
+                  ) : (
+                    <Typography sx={{ fontSize: 11.5, color: '#98A1B3' }}>No image yet</Typography>
+                  )}
+                </Stack>
+                <AdminFileDropzone
+                  single
+                  imagesOnly
+                  files={draftImages[slot] ?? []}
+                  onChange={(files) => setDraftImages((value) => ({ ...value, [slot]: files }))}
+                  label={current ? 'Choose a new image to replace it' : 'Choose an image'}
+                />
+              </Box>
             );
           })}
         </Box>
@@ -844,8 +834,16 @@ export function ApplicationProfileView() {
       <AdminInlineEdit
         saveLabel={`Save ${title}`}
         onCancel={() => setEditing(null)}
-        onSave={() => {
-          saveFields(registry[group] ?? [], draft, draftParts, draftImages);
+        onSave={async () => {
+          // New ID images are read as data URLs before saving.
+          const images = Object.fromEntries(
+            await Promise.all(
+              Object.entries(draftImages)
+                .filter(([, files]) => files?.length)
+                .map(async ([slot, files]) => [slot, await fileToDataUrl((files as File[])[0])])
+            )
+          ) as Partial<Record<IdImageSlot, string>>;
+          saveFields(registry[group] ?? [], draft, draftParts, images);
           setEditing(null);
         }}
       >
@@ -1057,6 +1055,7 @@ export function ApplicationProfileView() {
       // Layout 1 has no side column, so it keeps a narrower, centred page.
       sx={{ ...adminPageSx, px: { xs: 2, md: 4 }, ...(layout === 'buttons' && { maxWidth: 1240, mx: 'auto' }) }}
     >
+      <AdminImagePreviewDialog open={!!imagePreview} onClose={() => setImagePreview(null)} src={imagePreview?.src ?? null} title={imagePreview?.name ?? ''} />
       {/* Back sits above the columns so Sections, the profile and the side column line up. */}
       <Button
         onClick={() => {

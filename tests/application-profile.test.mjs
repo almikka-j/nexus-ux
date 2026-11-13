@@ -280,10 +280,13 @@ test('presented IDs show the ID images in the table (View) and use the shared do
   assert.match(view, /template="minmax\(0, 1fr\) minmax\(0, 1\.7fr\)/);
   assert.match(view, /const flush = \(node: ReactNode\) => <Box sx=\{\{ mx: -1, minWidth: 0 \}\}>/);
   assert.match(view, /'Selfie with ID',[\s\S]{0,200}selfieLink/);
-  assert.match(view, /onClick=\{\(\) => openAdminDocument\(src, name\)\}/);
+  // View opens a modal, not a new tab.
+  assert.match(view, /onClick=\{\(\) => setImagePreview\(\{ src, name \}\)\}/);
+  assert.match(view, /<AdminImagePreviewDialog open=\{!!imagePreview\}/);
   const thumb = read('src/components/admin-ui/admin-document-thumb.tsx');
   assert.match(thumb, /export function AdminDocumentThumb/);
-  assert.match(thumb, /openAdminFile\(\{ fileName: label, fileData: src \}\)/);
+  assert.match(thumb, /export function AdminImagePreviewDialog/);
+  assert.match(thumb, /<AdminImagePreviewDialog open=\{previewOpen\}/);
   const card = read('src/sections/admin/application-details-card.tsx');
   assert.doesNotMatch(card, /function DocumentPreview/);
   assert.match(card, /<AdminDocumentThumb/);
@@ -295,10 +298,15 @@ test('a changed ID gets its new image: upload / replace in the IDs edit, warned 
   assert.deepEqual(JSON.parse(JSON.stringify(ID_IMAGE_SLOTS.map((item) => item.slot))), ['primaryFront', 'primaryBack', 'secondaryFront', 'secondaryBack']);
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.match(view, /const idImage = \(slot: IdImageSlot\) => borrower\.idImages\[slot\] \?\? filedIdImage\(slot\)/);
-  assert.match(view, /changed\(\['primary-id', 'primary-id-no'\]\) && !draftImages\.primaryFront && 'Primary'/);
+  assert.match(view, /changed\(\['primary-id', 'primary-id-no'\]\) && !draftImages\.primaryFront\?\.length && 'Primary'/);
   assert.match(view, /title=\{`The \$\{stale\.join\(' and '\)\} ID changed`\}/);
   assert.match(view, /auditEntry\(`borrower\.idImage\.\$\{slot\}`/);
   assert.match(view, /idImages: \{ \.\.\.borrower\.idImages, \.\.\.images \}/);
+  // Uploads use the admin dropzone (one image per slot), read as data URLs on Save.
+  assert.match(view, /<AdminFileDropzone\s+single\s+imagesOnly/);
+  assert.match(view, /await fileToDataUrl\(\(files as File\[\]\)\[0\]\)/);
+  const dropzone = read('src/components/admin-ui/admin-file-dropzone.tsx');
+  assert.match(dropzone, /onChange\(single \? accepted\.slice\(0, 1\) : \[\.\.\.files, \.\.\.accepted\]\)/);
 });
 
 test('editing is per group, in place: an Edit per group, one group open at a time, no dialog', () => {

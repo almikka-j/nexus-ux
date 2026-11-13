@@ -2,9 +2,16 @@
 
 import type { ReactNode } from 'react';
 
+import { useState } from 'react';
+
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
+import Dialog from '@mui/material/Dialog';
+import Button from '@mui/material/Button';
 import Tooltip from '@mui/material/Tooltip';
+import IconButton from '@mui/material/IconButton';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
 import ButtonBase from '@mui/material/ButtonBase';
 import Typography from '@mui/material/Typography';
 
@@ -16,12 +23,51 @@ import { openAdminFile } from './admin-decision-history';
 // A document thumbnail (G39) — extracted from the Application Details
 // card's "Uploaded documents": a 76px rounded image (or a dashed
 // placeholder with an icon when nothing was uploaded), the label, and
-// "Provided" / "Not provided". Click the image to open it full size in a
-// new tab. Used by the Application Details card and the Application
+// "Provided" / "Not provided". Click the image to view it full size in a
+// modal (AdminImagePreviewDialog). Used by the Application Details card and the Application
 // Profile's Presented IDs.
 // ----------------------------------------------------------------------
 
 export const ADMIN_THUMB_SIZE = 76;
+
+/**
+ * An uploaded image, full size, in a modal (G40) — the admin dialog shell
+ * (16/700 title, close icon, Close action) with the image centred on grey.
+ * Used for ID images and document thumbnails instead of a new tab.
+ */
+export function AdminImagePreviewDialog({
+  open,
+  onClose,
+  src,
+  title,
+}: {
+  open: boolean;
+  onClose: () => void;
+  src: string | null;
+  title: string;
+}) {
+  return (
+    <Dialog open={open && !!src} onClose={onClose} fullWidth maxWidth="md">
+      <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ px: 3, pt: 2.5, pb: 1.5 }}>
+        <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }}>{title}</Typography>
+        <IconButton onClick={onClose} aria-label="Close preview">
+          <Iconify icon="mingcute:close-line" width={20} />
+        </IconButton>
+      </Stack>
+      <DialogContent dividers sx={{ p: 2, bgcolor: '#F5F6FA', display: 'flex', justifyContent: 'center' }}>
+        {src && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={src} alt={title} style={{ maxWidth: '100%', maxHeight: '70vh', objectFit: 'contain', borderRadius: 10 }} />
+        )}
+      </DialogContent>
+      <DialogActions sx={{ px: 3, py: 2 }}>
+        <Button color="inherit" onClick={onClose}>
+          Close
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
 
 /** Opens an uploaded image / file full size in a new tab (data URL or link). */
 export function openAdminDocument(src: string, label: string) {
@@ -44,14 +90,15 @@ export function AdminDocumentThumb({
   /** e.g. an Upload / Replace button, under the caption. */
   action?: ReactNode;
 }) {
+  const [previewOpen, setPreviewOpen] = useState(false);
   const open = () => {
-    if (src) openAdminDocument(src, label);
+    if (src) setPreviewOpen(true);
   };
 
   return (
     <Stack direction="row" spacing={1.25} alignItems="center">
       {src ? (
-        <Tooltip title="Open full size">
+        <Tooltip title="View full size">
           <ButtonBase
             onClick={open}
             aria-label={`Open ${label}`}
@@ -86,6 +133,7 @@ export function AdminDocumentThumb({
           <Iconify icon={placeholderIcon} width={30} sx={{ color: '#C7CCDA' }} />
         </Stack>
       )}
+      <AdminImagePreviewDialog open={previewOpen} onClose={() => setPreviewOpen(false)} src={src} title={label} />
       <Box>
         <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#14172A' }}>{label}</Typography>
         <Typography sx={{ fontSize: 11.5, color: src ? '#12B76A' : '#8891A6', mt: 0.25 }}>

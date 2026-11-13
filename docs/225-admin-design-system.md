@@ -450,7 +450,7 @@ MUI default breakpoints, **not overridden**: `xs 0` / `sm 600` / `md 900`
 - **Screens:** `RequirementDocRow` "Add/Edit remarks",
   `AdditionalFinancialFilesCard` "Add/Edit remarks".
 - **Status:** extracted on 2026-11-13 as **`AdminEditDialog({ open, title, saveLabel, onClose, onSave, children, maxWidth? })`** *(G37, `admin-edit-dialog.tsx`)* — `md` for a section with many fields; first used by the Application Profile's section Edit buttons.
-- **`AdminDocumentThumb({ label, src, placeholderIcon?, caption? })`** *(G39, 2026-11-13, `admin-document-thumb.tsx`)*: an uploaded image as a 76px rounded thumbnail (`ADMIN_THUMB_SIZE`) beside its label and "Provided" (green) / "Not provided"; a dashed placeholder with an icon when nothing was uploaded. Click opens it full size in a new tab (`openAdminFile` for data URLs). `openAdminDocument(src, label)` opens any upload full size (used by table View links). Optional `caption` (replaces Provided / Not provided) and `action` (e.g. Upload / Replace buttons under the caption). Extracted from the Application Details card's "Uploaded documents"; also the Application Profile's Presented IDs (ID front / back, selfie with ID).
+- **`AdminDocumentThumb({ label, src, placeholderIcon?, caption? })`** *(G39, 2026-11-13, `admin-document-thumb.tsx`)*: an uploaded image as a 76px rounded thumbnail (`ADMIN_THUMB_SIZE`) beside its label and "Provided" (green) / "Not provided"; a dashed placeholder with an icon when nothing was uploaded. Click views it full size in a modal — **`AdminImagePreviewDialog({ open, onClose, src, title })`** *(G40, same file)*: the admin dialog shell (16/700 title, close icon, Close) with the image centred on grey, max 70vh; use it for any image View instead of a new tab. `openAdminDocument(src, label)` still opens a non-image file (PDF) in a new tab. Optional `caption` (replaces Provided / Not provided) and `action` (e.g. Upload / Replace buttons under the caption). Extracted from the Application Details card's "Uploaded documents"; also the Application Profile's Presented IDs (ID front / back, selfie with ID).
 - **In-place variant:** **`AdminInlineEdit({ saveLabel, onCancel, onSave, children })`** *(G38, same file)* — the same fields and actions without the modal: the standard gray box (`#FAFBFD`, `#EEF0F5` hairline, 12px radius — same as `AdminEntryCard` and the AI Review box) under the group heading, 12px padding like the CIBI form (20px on top for the outlined labels), 12px field gaps, small grey **Cancel** + small navy **Save {group}** (10px radius), 16px under the fields — the Credit Investigation "Add document" buttons. Use when only one small group is edited and the reader should keep the surrounding report in view (Application Profile groups — Contact Details, Residential Address …). Its fields carry their name on the border (outlined label), like the Call Report's Interaction Record. **Open item:** the admin has two label styles — outlined label (Call Report, Application Profile) and label-above `AdminLabeledField` (G28 — Credit Scoring, Proposed Loan Package, Credit Approval); pick one as the standard.
 
 ### Form fields (pattern, not a component)
@@ -680,7 +680,7 @@ these instead of re-typing the pattern.
   label (`bureau-reports-card.tsx`). `FieldTableRow` labels may be nodes and
   its cells are divs (so inputs fit); `AdminNumberedSectionHeader` has an
   `action` slot. First used by the Application Profile.
-- **`AdminFileDropzone({ files, onChange, label? })`** *(G32,
+- **`AdminFileDropzone({ files, onChange, label?, single?, imagesOnly? })`** *(G32,
   2026-11-12)*: compact multi-file upload — picked files listed (each
   removable) above a dashed "Choose files" row; images and PDF. First
   used by Initial Credit Checking's Reconsider dialog.
@@ -1159,6 +1159,7 @@ any of these change:
 
 ## 16. Change History
 
+- **2026-11-13** — added `AdminImagePreviewDialog` (G40): image View opens a modal, not a new tab (Presented IDs, document thumbnails). `AdminFileDropzone` gained `single` (one file, replaced on a new pick; the dropzone hides until removed) and `imagesOnly`.
 - **2026-11-13** — extracted `AdminDocumentThumb` (G39) from the Application Details card; the Application Profile's Presented IDs show the ID images with it.
 - **2026-11-13** — added `AdminInlineEdit` (G38): the Application Profile now edits per group in place (Contact Details, Residential Address …) instead of a section dialog.
 - **2026-11-13** — extracted the Small edit dialog as `AdminEditDialog` (G37) and added `AdminCellValue`; the Application Profile moved from inline cell editing to read-only sections with an Edit button that opens the whole section in the dialog.

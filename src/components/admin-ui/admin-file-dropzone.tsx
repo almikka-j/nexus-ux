@@ -16,22 +16,28 @@ import { adminTypographySx } from './admin-tokens';
 // A compact drag-and-drop upload for one or several files (G32): the
 // picked files listed above a dashed "Choose files" row, each removable.
 // Images and PDFs. First used by Initial Credit Checking's Reconsider
-// dialog (proof files).
+// dialog (proof files). `single`: one file — a new pick replaces it and
+// the dropzone hides until it's removed (like the CI's Add document);
+// `imagesOnly`: images only (e.g. an ID image).
 // ----------------------------------------------------------------------
 
 export function AdminFileDropzone({
   files,
   onChange,
   label = 'Choose files — images or PDF',
+  single = false,
+  imagesOnly = false,
 }: {
   files: File[];
   onChange: (files: File[]) => void;
   label?: string;
+  single?: boolean;
+  imagesOnly?: boolean;
 }) {
   const { getRootProps, getInputProps } = useDropzone({
-    multiple: true,
-    accept: { 'image/*': [], 'application/pdf': [] },
-    onDrop: (accepted) => onChange([...files, ...accepted]),
+    multiple: !single,
+    accept: imagesOnly ? { 'image/*': [] } : { 'image/*': [], 'application/pdf': [] },
+    onDrop: (accepted) => onChange(single ? accepted.slice(0, 1) : [...files, ...accepted]),
   });
 
   return (
@@ -53,27 +59,29 @@ export function AdminFileDropzone({
           </IconButton>
         </Stack>
       ))}
+      {!(single && files.length > 0) && (
       <Box
-        {...getRootProps()}
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 1.25,
-          minHeight: 44,
-          px: 1.25,
-          borderRadius: '10px',
-          cursor: 'pointer',
-          border: '1.5px dashed #B0B8CC',
-          bgcolor: '#EEF1FE',
-          '&:hover': { borderColor: '#1C2A6E', bgcolor: '#E4E9FD' },
-        }}
-      >
-        <input {...getInputProps()} />
-        <Iconify icon="solar:upload-minimalistic-bold-duotone" width={18} sx={{ color: '#1C2A6E' }} />
-        <Typography sx={{ ...adminTypographySx.fieldLabel, color: '#1C2A6E' }}>
-          {files.length ? 'Add more files' : label}
-        </Typography>
-      </Box>
+          {...getRootProps()}
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1.25,
+            minHeight: 44,
+            px: 1.25,
+            borderRadius: '10px',
+            cursor: 'pointer',
+            border: '1.5px dashed #B0B8CC',
+            bgcolor: '#EEF1FE',
+            '&:hover': { borderColor: '#1C2A6E', bgcolor: '#E4E9FD' },
+          }}
+        >
+          <input {...getInputProps()} />
+          <Iconify icon="solar:upload-minimalistic-bold-duotone" width={18} sx={{ color: '#1C2A6E' }} />
+          <Typography sx={{ ...adminTypographySx.fieldLabel, color: '#1C2A6E' }}>
+            {files.length ? 'Add more files' : label}
+          </Typography>
+        </Box>
+      )}
     </Stack>
   );
 }
