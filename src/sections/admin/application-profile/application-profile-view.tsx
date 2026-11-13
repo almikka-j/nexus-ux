@@ -42,6 +42,7 @@ import {
   AdminFileDropzone,
   AdminEditedChip,
   AdminImagePreviewDialog,
+  openAdminDocument,
   AdminNotice,
   AdminEntryCard,
   adminFieldSx,
@@ -104,7 +105,7 @@ const LAYOUT_KEY = 'hhc-lms-application-profile-layout-v2';
 // Borrower Profile fields that are plain text.
 type BorrowerTextKey = Exclude<keyof BorrowerProfile, 'overrides' | 'audit' | 'addressParts' | 'idImages'>;
 
-type ListKey = 'collaterals' | 'tradeReferences' | 'references' | 'loans' | 'deposits' | 'creditCards' | 'comakers';
+type ListKey = 'collaterals' | 'tradeReferences' | 'references' | 'loans' | 'deposits' | 'creditCards' | 'comakers' | 'promissoryNotes';
 type ListField = {
   key: string;
   label: string;
@@ -130,6 +131,10 @@ type ListField = {
   inForm?: false;
   /** Worked out from the entry, not typed: shown disabled in the form and as a column. */
   derive?: (entry: Record<string, string>) => string;
+  /** One uploaded file (image or PDF, AdminFileDropzone): the data URL in the field, its name in `${key}Name`. */
+  file?: true;
+  /** Longer text (e.g. remarks) — a multi-line field. */
+  multiline?: true;
 };
 
 // `icon` / `empty` feed the list's empty state (AdminTableEmptyState, G3).
@@ -219,6 +224,20 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
       { key: 'citizenship', label: 'Citizenship', span: 4 },
       { key: 'relation', label: 'Relation to Borrower', column: 'Relation', span: 6 },
       { key: 'civilStatus', label: 'Civil Status', options: CIVIL_STATUSES, span: 6 },
+    ],
+  },
+  // A promissory note on file: the signed note uploaded, with remarks; the table shows
+  // the file (View), the remarks and when it was uploaded.
+  promissoryNotes: {
+    entry: 'Promissory Note',
+    icon: 'solar:document-text-linear',
+    empty: 'No promissory notes yet',
+    fields: [
+      { key: 'file', label: 'Promissory Note File', column: 'File', file: true, span: 6, width: 220 },
+      { key: 'remarks', label: 'Remarks', multiline: true, span: 6 },
+      { key: 'uploadedAt', label: 'Uploaded', inForm: false, width: 112, derive: (entry) =>
+          // The local day it was uploaded (not the UTC one), MM/DD/YYYY.
+          entry.uploadedAt ? new Date(entry.uploadedAt).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }) : '' },
     ],
   },
   deposits: {
@@ -373,6 +392,8 @@ export function ApplicationProfileView() {
   const [listDraft, setListDraft] = useState<Record<string, string>[]>([]);
   // An address field's parts per list entry (entry id → field key → parts).
   const [listParts, setListParts] = useState<Record<string, Record<string, AddressParts>>>({});
+  // Files picked in a list's edit form, by `${entryId}.${fieldKey}` (shown in its dropzone).
+  const [listFiles, setListFiles] = useState<Record<string, File[]>>({});
   // Layout 1 ('buttons', default): Reports + Activity Log as buttons that
   // open dialogs, on a narrower centred page. Layout 2 ('side'): a right column.
   // A per-viewer preference, kept in this browser.
@@ -677,7 +698,7 @@ export function ApplicationProfileView() {
   };
   const blankEntry = (key: ListKey): Record<string, string> => ({
     id: crypto.randomUUID(),
-    ...Object.fromEntries(LISTS[key].fields.filter((field) => !field.derive).map((field) => [field.key, ''])),
+    ...Object.fromEntries(LISTS[key].fields.filter((field) => !field.derive).flatMap((field) => (field.file ? [[field.key, ''], [`${field.key}Name`, '']] : [[field.key, '']]))),
   });
   // `withBlank` opens the rows with a new empty entry (the empty list's Add button).
   const startListEdit = (key: ListKey, withBlank = false) => {
@@ -892,6 +913,21 @@ export function ApplicationProfileView() {
   const flush = (node: ReactNode) => <Box sx={{ mx: -1, minWidth: 0 }}>{node}</Box>;
   // The Image column of the Presented IDs table: View (front / back) opens
   // the image full size; a replaced image carries the edited mark with its history.
+  // A file's View: an image opens in the preview dialog, a PDF in a new tab.
+  const fileLink = (src: string, name: string, text: string) =>
+    src.startsWith('data:image') ? (
+      viewLink(src, name, text)
+    ) : (
+      <Button
+        key={name}
+        size="small"
+        onClick={() => openAdminDocument(src, name)}
+        startIcon={<Iconify icon="solar:eye-bold" width={14} />}
+        sx={{ minWidth: 0, px: 0.75, py: 0, fontSize: 12.5, fontWeight: 700, color: '#1C2A6E', textTransform: 'none' }}
+      >
+        {text}
+      </Button>
+    );
   const viewLink = (src: string, name: string, text: string) => (
     <Button
       key={name}
@@ -1054,7 +1090,43 @@ export function ApplicationProfileView() {
                   const perRow = Math.min(LISTS[key].fields.filter((each) => !each.address && each.inForm !== false).length, 4);
                   return (
                     <Box key={field.key} sx={{ gridColumn: { md: `span ${field.span ?? 12 / perRow}` } }}>
-                      {field.derive ? (
+                      {field.file ? (
+                        // One file — the admin dropzone; the chosen file is kept as a data URL.
+                        <Stack spacing={0.75}>
+                          <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ minHeight: 24 }}>
+                            <Typography sx={adminTypographySx.fieldLabel}>{field.label}</Typography>
+                            {entry[field.key] && fileLink(entry[field.key], entry[`${field.key}Name`] || field.label, 'View current')}
+                          </Stack>
+                          <AdminFileDropzone
+                            single
+                            files={listFiles[`${entry.id}.${field.key}`] ?? []}
+                            label={entry[field.key] ? 'Choose a file to replace it — image or PDF' : 'Choose a file — image or PDF'}
+                            onChange={async (files) => {
+                              setListFiles((current) => ({ ...current, [`${entry.id}.${field.key}`]: files }));
+                              const [picked] = files;
+                              const data = picked ? await fileToDataUrl(picked) : '';
+                              setListDraft((current) =>
+                                current.map((item) =>
+                                  item.id === entry.id
+                                    ? { ...item, [field.key]: data, [`${field.key}Name`]: picked?.name ?? '', uploadedAt: picked ? new Date().toISOString() : '' }
+                                    : item
+                                )
+                              );
+                            }}
+                          />
+                        </Stack>
+                      ) : field.multiline ? (
+                        <TextField
+                          fullWidth
+                          multiline
+                          minRows={3}
+                          size="small"
+                          label={field.label}
+                          value={entry[field.key] ?? ''}
+                          onChange={(event) => setValue(event.target.value)}
+                          sx={adminFieldSx}
+                        />
+                      ) : field.derive ? (
                         // Worked out from the other fields (e.g. Age from Birthday) — shown, not typed.
                         <TextField
                           fullWidth
@@ -1109,6 +1181,7 @@ export function ApplicationProfileView() {
           .join(' ')}
         rows={entries.map((entry) =>
           fields.map((field) => {
+            if (field.file) return entry[field.key] ? fileLink(entry[field.key], entry[`${field.key}Name`] || field.label, entry[`${field.key}Name`] || 'View file') : '—';
             const value = field.derive ? field.derive(entry) : (entry[field.key] ?? '');
             if (!value) return '—';
             if (field.money) return `₱${Number(value).toLocaleString()}`;
@@ -1726,8 +1799,9 @@ export function ApplicationProfileView() {
           )}
         </Section>
 
-        <Section id={sectionId('promissory-notes')} title="Promissory Notes" badge={<StatusBadge tone="neutral" label="After release" />}>
-          <AdminTableEmptyState compact icon="solar:document-text-linear" title="No promissory notes yet" description="Promissory notes show here after the loan is released." />
+        {/* Promissory notes on file: upload the signed note, with remarks. */}
+        <Section id={sectionId('promissory-notes')} title="Promissory Notes" onEdit={listEdit('promissoryNotes')}>
+          {editableList('promissoryNotes', 'Promissory Notes', 'Use Add to upload a signed promissory note with remarks.')}
         </Section>
       </Stack>
       </Box>

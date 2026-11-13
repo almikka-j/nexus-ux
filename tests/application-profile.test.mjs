@@ -415,9 +415,9 @@ test('Loans: the staging form — institution, facility, approved amount, balanc
 test('every empty table / list in the profile uses the shared compact empty state', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.doesNotMatch(view, /color: '#98A1B3', px: 0\.5 \}\}>No /);
-  for (const title of ['No spouse on the application', 'No documents uploaded yet', 'No promissory notes yet'])
+  for (const title of ['No spouse on the application', 'No documents uploaded yet'])
     assert.ok(view.includes(`title="${title}"`), title);
-  assert.ok((view.match(/<AdminTableEmptyState\s+compact/g) ?? []).length >= 5);
+  assert.ok((view.match(/<AdminTableEmptyState\s+compact/g) ?? []).length >= 4);
 });
 
 test('profile fields use the same pick lists as the other pages', () => {
@@ -496,4 +496,18 @@ test('optional sections carry no "Optional" badge', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.doesNotMatch(view, /label="Optional"/);
   assert.match(view, /if \(!required\.length\) return null;/);
+});
+
+test('Promissory Notes: Add, upload the signed note (image or PDF), remarks; the table shows the file, remarks and upload date', () => {
+  const { hydrateApplicationProfile } = load();
+  assert.deepEqual([...hydrateApplicationProfile({}).promissoryNotes], []);
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.match(view, /\{ key: 'file', label: 'Promissory Note File', column: 'File', file: true, span: 6, width: \d+ \}/);
+  assert.match(view, /\{ key: 'remarks', label: 'Remarks', multiline: true, span: 6 \}/);
+  assert.match(view, /empty: 'No promissory notes yet'/);
+  assert.match(view, /onEdit=\{listEdit\('promissoryNotes'\)\}/);
+  assert.match(view, /editableList\('promissoryNotes', 'Promissory Notes'/);
+  // The upload is the design system's dropzone; the file is kept as a data URL.
+  assert.match(view, /<AdminFileDropzone\s+single\s+files=\{listFiles\[/);
+  assert.match(view, /await fileToDataUrl\(picked\)/);
 });

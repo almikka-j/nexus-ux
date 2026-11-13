@@ -60,7 +60,7 @@ sample):
 | Deposits | The staging Deposit fields in the system format, three per row: Bank (pick list — the Bank Statement's `PHILIPPINE_BANKS`) · Branch · Account Name → Account Type · Account Number · Date Opened → Contact Person ½ · Contact Number ½. Balance dropped (not on the staging form). The table leaves out the contact pair (`inTable: false` — still in Edit and the printable form) and fits Bank to the longest bank name (260px min) | same |
 | Co-Maker | Co-makers added on the profile (list Edit, `comakers`) with the staging Co-Maker fields in the system format: Prefix (`PREFIXES`, shared with the preliminary application) · First · Middle · Last · Suffix on one row → Birthdate · Birthplace · Citizenship → Relation to Borrower ½ · Civil Status ½ (`CIVIL_STATUSES`). No Age — the birthdate tells it. The table shows the full name (`comakerName`, a table-only `derive` column) then Birthdate, Birthplace, Citizenship, Relation, Civil Status; the Call Report's co-makers stay listed below under "From the Call Report". The printable form lists both | — |
 | Documents | What was uploaded — read-only |
-| Promissory Notes | Placeholder until the loan is released |
+| Promissory Notes | Promissory notes on file (list Edit, `promissoryNotes`): **Add** → upload the signed note (one image or PDF, the design system's `AdminFileDropzone`; kept as a data URL with its file name) · Remarks (multi-line), halves. The table shows the file (View — an image opens in the preview dialog, a PDF in a new tab), the remarks and the local upload date (MM/DD/YYYY). List fields gained `file` and `multiline` |
 
 Required fields still missing show a red asterisk.
 
