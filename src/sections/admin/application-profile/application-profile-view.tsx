@@ -109,6 +109,8 @@ type ListField = {
   options?: string[];
   /** A complete address (Province / City / Barangay / Street / Zip), its parts kept in `${key}Parts`. */
   address?: boolean;
+  /** Column share in the table (1 by default). */
+  grow?: number;
 };
 
 // `icon` / `empty` feed the list's empty state (AdminTableEmptyState, G3).
@@ -118,10 +120,11 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
     icon: 'solar:home-2-linear',
     empty: 'No collateral added yet',
     fields: [
-      { key: 'type', label: 'Type', options: COLLATERAL_TYPES },
+      // Shares sized so a full Location fits on one line in the profile.
+      { key: 'type', label: 'Type', options: COLLATERAL_TYPES, grow: 0.75 },
       { key: 'refNo', label: 'TCT / Ref. No.' },
-      { key: 'marketValue', label: 'Market Value', money: true },
-      { key: 'location', label: 'Location', address: true },
+      { key: 'marketValue', label: 'Market Value', money: true, grow: 0.8 },
+      { key: 'location', label: 'Location', address: true, grow: 3.75 },
     ],
   },
   tradeReferences: {
@@ -993,6 +996,7 @@ export function ApplicationProfileView() {
     return entries.length ? (
       <FieldColumnTable
         columns={config.fields.map((field) => field.label)}
+        template={config.fields.map((field) => `minmax(0, ${field.grow ?? 1}fr)`).join(' ')}
         rows={entries.map((entry) =>
           config.fields.map((field) => {
             const value = entry[field.key] ?? '';
