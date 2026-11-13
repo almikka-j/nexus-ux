@@ -257,8 +257,8 @@ export function ApplicationProfilePrintView() {
 
             <Bar>EXISTING LOANS</Bar>
             <ListTable
-              columns={['Financial Institution', 'Approved Amount', 'O/S Balance', 'Status']}
-              rows={profile.loans.map((item) => [item.institution, peso(item.amount), peso(item.balance), item.status])}
+              columns={['Financial Institution', 'Loan Facility', 'Approved Amount', 'O/S Balance', 'Terms', 'Maturity', 'Collateral']}
+              rows={profile.loans.map((item) => [item.institution, item.facility, peso(item.amount), peso(item.balance), item.terms ? `${item.terms} months` : '', item.maturityDate, item.collateral])}
             />
 
             <Bar>BANK DEPOSITS</Bar>

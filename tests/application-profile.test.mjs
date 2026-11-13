@@ -340,7 +340,7 @@ test('edit fields take the same format as elsewhere: ₱ NumericFormat, +63 mobi
   assert.match(view, /const common = \{ fullWidth: true, size: 'small' as const, label: fieldLabel/);
   assert.doesNotMatch(view, /AdminLabeledField/);
   // List rows use the same inputs.
-  assert.match(view, /field\.options \? \{ kind: 'select', options: field\.options \} : \{ kind: field\.money \? 'money' : 'text', placeholder \}/);
+  assert.match(view, /field\.options\s*\? \{ kind: 'select', options: field\.options \}\s*: \{ kind: field\.money \? 'money' : \(field\.kind \?\? 'text'\), placeholder, suffix: field\.suffix \}/);
   // One source for the pick lists — borrower onboarding and the profile.
   const options = read('src/utils/borrower-options.ts');
   for (const name of ['ID_TYPES', 'CIVIL_STATUSES', 'GENDERS', 'REFERRAL_SOURCES', 'EMPLOYMENT_STATUSES']) assert.match(options, new RegExp(`export const ${name} =`));
@@ -400,4 +400,15 @@ test('Work Info: borrower and spouse work like the staging tab, then References'
   const sample = buildSampleApplicationProfile({ monthlyIncome: 45000, city: 'Makati', isBusinessLoan: false, hasCollateral: false, hasSpouse: true });
   assert.equal(sample.references.length, 2);
   assert.ok(sample.spouseEmployer && sample.employmentType);
+});
+
+test('Loans: the staging form — institution, facility, approved amount, balance, terms, maturity, collateral', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.match(view, /\{ key: 'institution', label: 'Financial Institution', column: 'Institution', span: 12 \}/);
+  assert.match(view, /\{ key: 'terms', label: 'Loan Terms', column: 'Terms', kind: 'integer', suffix: 'months', span: 6, width: \d+ \}/);
+  assert.match(view, /\{ key: 'maturityDate', label: 'Maturity Date', column: 'Maturity', kind: 'date', span: 6, width: \d+ \}/);
+  assert.match(view, /gridColumn: \{ md: `span \$\{field\.span \?\? 12 \/ perRow\}` \}/);
+  const { buildSampleApplicationProfile } = load();
+  const [loan] = buildSampleApplicationProfile({ monthlyIncome: 45000, city: 'Makati', isBusinessLoan: false, hasCollateral: false }).loans;
+  assert.deepEqual(Object.keys(loan), ['id', 'institution', 'facility', 'amount', 'balance', 'terms', 'maturityDate', 'collateral']);
 });

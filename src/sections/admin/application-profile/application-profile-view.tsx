@@ -112,6 +112,15 @@ type ListField = {
   address?: boolean;
   /** Fixed column width in px — sized to the longest value the field can hold. */
   width?: number;
+  /** Input format besides text / money / options. */
+  kind?: 'integer' | 'date';
+  /** After an integer, e.g. "months" (also shown in the table). */
+  suffix?: string;
+  placeholder?: string;
+  /** Width in the edit form, in twelfths of a row; by default the row is shared equally. */
+  span?: 3 | 4 | 6 | 12;
+  /** A shorter column title for the table. */
+  column?: string;
 };
 
 // `icon` / `empty` feed the list's empty state (AdminTableEmptyState, G3).
@@ -155,10 +164,16 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
     icon: 'solar:wallet-money-linear',
     empty: 'No loans added yet',
     fields: [
-      { key: 'institution', label: 'Institution' },
-      { key: 'amount', label: 'Loan Amount', money: true },
-      { key: 'balance', label: 'Balance', money: true },
-      { key: 'status', label: 'Status' },
+      // The staging app's Loans form: Financial Institution on its own row, then pairs.
+      // Table: short columns fixed to their longest value ("Approved Amount", "₱10,000,000",
+      // "120 months", "2027-06-15"); Institution / Facility / Collateral share the rest.
+      { key: 'institution', label: 'Financial Institution', column: 'Institution', span: 12 },
+      { key: 'facility', label: 'Loan Facility', column: 'Facility', placeholder: 'e.g. Personal Loan', span: 6 },
+      { key: 'amount', label: 'Approved Loan Amount', column: 'Approved Amount', money: true, span: 6, width: 148 },
+      { key: 'balance', label: 'Loan Balance', column: 'Balance', money: true, span: 6, width: 112 },
+      { key: 'terms', label: 'Loan Terms', column: 'Terms', kind: 'integer', suffix: 'months', span: 6, width: 104 },
+      { key: 'maturityDate', label: 'Maturity Date', column: 'Maturity', kind: 'date', span: 6, width: 112 },
+      { key: 'collateral', label: 'Loan Collateral', column: 'Collateral', span: 6 },
     ],
   },
   creditCards: {
@@ -970,7 +985,8 @@ export function ApplicationProfileView() {
               label={`${LISTS[key].entry} ${index + 1}`}
               onRemove={() => setListDraft((current) => current.filter((item) => item.id !== entry.id))}
             >
-              <Box sx={{ ...editGridSx(LISTS[key].fields.filter((field) => !field.address).length), pt: 1 }}>
+              {/* 12 tracks on desktop: a field's `span`, else the row shared equally (up to 4 per row). */}
+              <Box sx={{ ...editGridSx(3), gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(12, minmax(0, 1fr))' }, pt: 1 }}>
                 {LISTS[key].fields.map((field) => {
                   const setValue = (next: string) =>
                     setListDraft((current) => current.map((item) => (item.id === entry.id ? { ...item, [field.key]: next } : item)));
@@ -986,11 +1002,14 @@ export function ApplicationProfileView() {
                     );
                   // The collateral number's example follows the type, like the Requirement Checklist's.
                   const placeholder =
-                    key === 'collaterals' && field.key === 'refNo' ? (entry.type === 'Real Estate' || !entry.type ? 'e.g. TCT-2024-00981' : 'e.g. Plate / Serial No.') : undefined;
+                    key === 'collaterals' && field.key === 'refNo' ? (entry.type === 'Real Estate' || !entry.type ? 'e.g. TCT-2024-00981' : 'e.g. Plate / Serial No.') : field.placeholder;
+                  const perRow = Math.min(LISTS[key].fields.filter((each) => !each.address).length, 4);
                   return (
-                    <Box key={field.key}>
+                    <Box key={field.key} sx={{ gridColumn: { md: `span ${field.span ?? 12 / perRow}` } }}>
                       {fieldInput(
-                        field.options ? { kind: 'select', options: field.options } : { kind: field.money ? 'money' : 'text', placeholder },
+                        field.options
+                          ? { kind: 'select', options: field.options }
+                          : { kind: field.money ? 'money' : (field.kind ?? 'text'), placeholder, suffix: field.suffix },
                         field.label,
                         entry[field.key] ?? '',
                         setValue
@@ -1017,12 +1036,14 @@ export function ApplicationProfileView() {
     const entries = profile[key] as unknown as Record<string, string>[];
     return entries.length ? (
       <FieldColumnTable
-        columns={config.fields.map((field) => field.label)}
+        columns={config.fields.map((field) => field.column ?? field.label)}
         template={config.fields.map((field) => (field.width ? `${field.width}px` : 'minmax(0, 1fr)')).join(' ')}
         rows={entries.map((entry) =>
           config.fields.map((field) => {
             const value = entry[field.key] ?? '';
-            return field.money && value ? `₱${Number(value).toLocaleString()}` : value || '—';
+            if (!value) return '—';
+            if (field.money) return `₱${Number(value).toLocaleString()}`;
+            return field.suffix ? `${value} ${field.suffix}` : value;
           })
         )}
       />
@@ -1163,7 +1184,7 @@ export function ApplicationProfileView() {
     <Container
       maxWidth={false}
       // Layout 1 has no side column, so it keeps a narrower, centred page.
-      sx={{ ...adminPageSx, px: { xs: 2, md: 4 }, ...(layout === 'buttons' && { maxWidth: 1240, mx: 'auto' }) }}
+      sx={{ ...adminPageSx, px: { xs: 2, md: 4 }, ...(layout === 'buttons' && { maxWidth: 1360, mx: 'auto' }) }}
     >
       <AdminImagePreviewDialog open={!!imagePreview} onClose={() => setImagePreview(null)} src={imagePreview?.src ?? null} title={imagePreview?.name ?? ''} />
       {/* Back sits above the columns so Sections, the profile and the side column line up. */}

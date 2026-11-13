@@ -28,7 +28,18 @@ export type ProfileTradeReference = { id: string; name: string; relationship: st
 export type ProfileReference = { id: string; details: string; relation: string; contact: string };
 // Same Direct / Agency / Self-Employed labels as the CI Report's Employment Type — kept in sync manually.
 export const EMPLOYMENT_TYPES = ['Direct', 'Agency', 'Self-Employed'];
-export type ProfileLoan = { id: string; institution: string; amount: string; balance: string; status: string };
+/** An existing loan — the staging app's Loans form. */
+export type ProfileLoan = {
+  id: string;
+  institution: string;
+  facility: string;
+  amount: string;
+  balance: string;
+  /** Months. */
+  terms: string;
+  maturityDate: string;
+  collateral: string;
+};
 export type ProfileDeposit = { id: string; bank: string; accountType: string; balance: string };
 /** One change to a profile field — who, when, from what to what. */
 export type ProfileAuditEntry = { id: string; field: string; label: string; from: string; to: string; by: string; at: string };
@@ -445,7 +456,18 @@ export function buildSampleApplicationProfile(source: SampleProfileSource): Appl
         ]
       : [],
     creditCards: [{ id: 'sample-card-1', issuer: 'BPI', creditLimit: '100000', balance: '12500', status: 'Current' }],
-    loans: [{ id: 'sample-loan-1', institution: 'BDO Unibank', amount: '200000', balance: '48000', status: 'Current' }],
+    loans: [
+      {
+        id: 'sample-loan-1',
+        institution: 'BDO Unibank',
+        facility: 'Auto Loan',
+        amount: '200000',
+        balance: '48000',
+        terms: '36',
+        maturityDate: '2027-06-15',
+        collateral: 'Vehicle (chattel mortgage)',
+      },
+    ],
     deposits: [{ id: 'sample-deposit-1', bank: 'BPI', accountType: 'Savings', balance: '85000' }],
   };
 }
