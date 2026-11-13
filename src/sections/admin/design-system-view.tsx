@@ -364,13 +364,6 @@ const COMPONENT_REGISTRY: { g: string; name: string; purpose: string; source: st
     usedIn: "application-profile-view"
   },
   {
-    g: "G37",
-    name: "AdminEditDialog",
-    purpose: "Section edit dialog",
-    source: "components/admin-ui/admin-edit-dialog.tsx",
-    usedIn: "— (not used yet)"
-  },
-  {
     g: "G38",
     name: "AdminInlineEdit",
     purpose: "In-place edit box (saveDisabled)",
