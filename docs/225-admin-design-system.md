@@ -683,6 +683,7 @@ these instead of re-typing the pattern.
   label (`bureau-reports-card.tsx`). `FieldTableRow` labels may be nodes and
   its cells are divs (so inputs fit); `AdminNumberedSectionHeader` has an
   `action` slot. First used by the Application Profile.
+- **`AdminFileTypeBadge({ fileName, href? })`** *(G41, 2026-11-14, `admin-file-type-badge.tsx`)*: the one icon for an uploaded file — an 18×22 page with a folded corner and its type (PDF / JPG / PNG …, `adminFileType(fileName, href)`: the extension, else a data URL's type) in navy on `#EEF1FE` with a `#D5DCF7` edge. Used by `AdminFileDropzone`'s picked files and the Application Profile's Documents list (replaced the coloured `FileThumbnail` there).
 - **`AdminFileDropzone({ files, onChange, label?, single?, imagesOnly? })`** *(G32,
   2026-11-12)*: compact multi-file upload — picked files listed (each
   removable) above a dashed "Choose files" row; images and PDF. First

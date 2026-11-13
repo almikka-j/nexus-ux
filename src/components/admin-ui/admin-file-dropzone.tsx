@@ -8,9 +8,9 @@ import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 
 import { Iconify } from 'src/components/iconify';
-import { FileThumbnail } from 'src/components/file-thumbnail';
 
 import { adminTypographySx } from './admin-tokens';
+import { AdminFileTypeBadge } from './admin-file-type-badge';
 
 // ----------------------------------------------------------------------
 // A compact drag-and-drop upload for one or several files (G32): the
@@ -50,7 +50,7 @@ export function AdminFileDropzone({
           alignItems="center"
           sx={{ px: 1.25, py: 0.75, borderRadius: '10px', border: '1px solid #EEF0F5', bgcolor: '#F9FAFC' }}
         >
-          <FileThumbnail file={file} sx={{ width: 28, height: 28 }} />
+          <AdminFileTypeBadge fileName={file.name} />
           <Typography noWrap sx={{ ...adminTypographySx.fieldLabel, color: '#344054', flex: 1, minWidth: 0 }}>
             {file.name}
           </Typography>

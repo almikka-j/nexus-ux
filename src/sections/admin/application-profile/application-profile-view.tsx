@@ -45,6 +45,7 @@ import {
   AdminImagePreviewDialog,
   openAdminDocument,
   downloadAdminFile,
+  AdminFileTypeBadge,
   AdminNotice,
   AdminEntryCard,
   adminFieldSx,
@@ -1259,15 +1260,6 @@ export function ApplicationProfileView() {
     .filter((step, index, steps) => steps.indexOf(step) === index)
     .map((step) => ({ step, docs: shownDocuments.filter((doc) => doc.step === step) }));
   const shortDate = (at: string) => new Date(at).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
-  // A file's type for its badge — the extension, else a data URL's type (e.g. the ID images).
-  const fileType = (doc: (typeof allDocuments)[number]) => {
-    const extension = /\.([a-z0-9]{2,4})$/i.exec(doc.fileName)?.[1];
-    if (extension) return extension.toUpperCase().replace('JPEG', 'JPG');
-    if (doc.href?.startsWith('data:image/png')) return 'PNG';
-    if (doc.href?.startsWith('data:image')) return 'JPG';
-    if (doc.href?.startsWith('data:application/pdf')) return 'PDF';
-    return 'FILE';
-  };
   // Option 1 — a file list: type icon, the document name, then file · date · who, the remark
   // under it when there is one; View / Download / Delete on the right.
   const documentTable = (rows: typeof allDocuments) => (
@@ -1280,28 +1272,7 @@ export function ApplicationProfileView() {
           alignItems="center"
           sx={{ px: 1.5, py: 1.1, '&:not(:last-of-type)': { borderBottom: '1px solid #EEF0F5' }, '&:hover': { bgcolor: '#FAFBFD' } }}
         >
-          {/* A small file badge — a page with a folded corner and its type (PDF, JPG …), in the admin navy. */}
-          <Box
-            aria-hidden
-            sx={{
-              position: 'relative',
-              width: 18,
-              height: 22,
-              flexShrink: 0,
-              borderRadius: '3px 6px 3px 3px',
-              bgcolor: '#EEF1FE',
-              border: '1px solid #D5DCF7',
-              display: 'flex',
-              alignItems: 'flex-end',
-              justifyContent: 'center',
-              pb: '2px',
-              '&::before': { content: '""', position: 'absolute', top: -1, right: -1, width: 6, height: 6, bgcolor: '#D5DCF7', borderRadius: '0 6px 0 3px' },
-            }}
-          >
-            <Typography component="span" sx={{ fontSize: 6, fontWeight: 800, letterSpacing: '0.02em', color: '#1C2A6E', lineHeight: 1 }}>
-              {fileType(doc)}
-            </Typography>
-          </Box>
+          <AdminFileTypeBadge fileName={doc.fileName} href={doc.href} />
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A', wordBreak: 'break-word' }}>{doc.label}</Typography>
             <Typography sx={{ fontSize: 12.5, color: '#8891A6', wordBreak: 'break-word' }}>

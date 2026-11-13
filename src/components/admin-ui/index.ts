@@ -11,6 +11,7 @@ export * from './admin-data-grid';
 export * from './admin-section-nav';
 export * from './admin-scroll-accept-dialog';
 export * from './admin-file-dropzone';
+export * from './admin-file-type-badge';
 export * from './admin-decision-history';
 export * from './admin-side-panel';
 export * from './admin-cells';
