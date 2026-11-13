@@ -751,6 +751,9 @@ export function ApplicationProfileView() {
     };
     input.click();
   };
+  // A field cell in a column table: drop its own inset so the value lines up
+  // with the column title (plain cells and titles share the table's padding).
+  const flush = (node: ReactNode) => <Box sx={{ mx: -1, minWidth: 0 }}>{node}</Box>;
   // The Image column of the Presented IDs table: View (front / back) opens
   // the image full size; a replaced image carries the edited mark with its history.
   const viewLink = (src: string, name: string, text: string) => (
@@ -1318,22 +1321,24 @@ export function ApplicationProfileView() {
               'Presented IDs',
               <FieldColumnTable
                 columns={['Category', 'ID Type', 'ID No.', 'Expiry', 'Image']}
+                // ID Type gets the room so "PhilSys / National ID" stays on one line.
+                template="minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1.2fr) minmax(0, 0.9fr) minmax(0, 0.9fr)"
                 rows={[
                   [
                     'Primary',
-                    fIds.auto('primary-id', 'Primary ID Type', personal?.idType ?? '', 'application', true, { kind: 'select', options: ID_TYPES })[1],
-                    fIds.auto('primary-id-no', 'Primary ID No.', personal?.idNumber ?? '', 'application')[1],
-                    fIds.borrowerCell('primaryIdExpiry', 'Primary ID Expiry', 'date')[1],
+                    flush(fIds.auto('primary-id', 'Primary ID Type', personal?.idType ?? '', 'application', true, { kind: 'select', options: ID_TYPES })[1]),
+                    flush(fIds.auto('primary-id-no', 'Primary ID No.', personal?.idNumber ?? '', 'application')[1]),
+                    flush(fIds.borrowerCell('primaryIdExpiry', 'Primary ID Expiry', 'date')[1]),
                     idImageLinks('primary'),
                   ],
                   [
                     'Secondary',
-                    fIds.borrowerCell('secondaryIdType', 'Secondary ID Type', { kind: 'select', options: ID_TYPES })[1],
-                    fIds.borrowerCell('secondaryIdNo', 'Secondary ID No.')[1],
-                    fIds.borrowerCell('secondaryIdExpiry', 'Secondary ID Expiry', 'date')[1],
+                    flush(fIds.borrowerCell('secondaryIdType', 'Secondary ID Type', { kind: 'select', options: ID_TYPES })[1]),
+                    flush(fIds.borrowerCell('secondaryIdNo', 'Secondary ID No.')[1]),
+                    flush(fIds.borrowerCell('secondaryIdExpiry', 'Secondary ID Expiry', 'date')[1]),
                     idImageLinks('secondary'),
                   ],
-                  ['Selfie with ID', '—', '—', '—', selfieLink],
+                  ['Selfie with ID', flush(<AdminCellValue value="" />), flush(<AdminCellValue value="" />), flush(<AdminCellValue value="" />), selfieLink],
                 ]}
               />,
               idImagesEditor()

@@ -276,7 +276,10 @@ test('presented IDs show the ID images in the table (View) and use the shared do
   // In the table: an Image column — View (front / back) opens it full size.
   assert.match(view, /columns=\{\['Category', 'ID Type', 'ID No\.', 'Expiry', 'Image'\]\}/);
   assert.match(view, /idImageLinks\('primary'\)/);
-  assert.match(view, /\['Selfie with ID', '—', '—', '—', selfieLink\]/);
+  // One line per ID; values line up with the column titles.
+  assert.match(view, /template="minmax\(0, 1fr\) minmax\(0, 1\.7fr\)/);
+  assert.match(view, /const flush = \(node: ReactNode\) => <Box sx=\{\{ mx: -1, minWidth: 0 \}\}>/);
+  assert.match(view, /'Selfie with ID',[\s\S]{0,200}selfieLink/);
   assert.match(view, /onClick=\{\(\) => openAdminDocument\(src, name\)\}/);
   const thumb = read('src/components/admin-ui/admin-document-thumb.tsx');
   assert.match(thumb, /export function AdminDocumentThumb/);
