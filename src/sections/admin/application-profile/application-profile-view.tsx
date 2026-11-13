@@ -264,8 +264,8 @@ type FieldDef = {
   wide?: boolean;
   /** Edited inside that address's block (its Address Type / Insured). */
   partOf?: string;
-  /** Starts a new row in the edit form (keeps a related set of fields together). */
-  startsRow?: boolean;
+  /** Width in the edit form, in twelfths of a row (3 = quarter, 4 = third, 6 = half); a third by default. */
+  span?: 3 | 4 | 6;
   value: string;
   target: FieldTarget;
   required?: boolean;
@@ -287,13 +287,14 @@ const FORM_ORDER: Record<string, string[]> = {
   addresses: ['residential-address', 'borrower.permanentAddress'],
   borrower: ['business-type', 'business-tin', 'borrower.sssUmidNo', 'borrower.secDtiRegNo', 'borrower.secDateRegistered', 'borrower.secDateExpiration', 'borrower.cisNo', 'borrower.companyWebsite', 'discovery'],
   spouse: ['spouse', 'spouse-birthday', 'borrower.spouseBirthplace', 'borrower.spouseCitizenship', 'borrower.spouseMothersMaidenName', 'borrower.spouseMobile', 'borrower.spouseTel', 'borrower.spouseEmail', 'spouse-address', 'borrower.spousePermanentAddress'],
-  // Work: the job (employer, title, length) → the employment (status, type)
-  // → where (address) → office contact (and income) → the company (size, union).
-  'work-info': ['employerName', 'position', 'yearsEmployed', 'employment-status', 'employmentType', 'employerAddress', 'employerContact', 'officeEmail', 'regEmployees', 'contrEmployees', 'unionized'],
-  'spouse-work': ['spouseEmployer', 'spouseJobTitle', 'spouseLengthOfService', 'spouseEmploymentStatus', 'spouseEmploymentType', 'spouseShipName', 'spouseEmployerAddress', 'spouseAnnualIncome', 'spouseOfficeLandline', 'spouseOfficeEmail', 'spouseRegEmployees', 'spouseContrEmployees', 'spouseUnionized'],
+  // Work — the staging form's rows: Status ¼ · Type ¼ · Job Title ½ → Employer ½ ·
+  // Landline ¼ · E-mail ¼ → Address → Income · Length of Service (spouse: + Shipname)
+  // → Reg. · Contr. Employees · Unionized?
+  'work-info': ['employment-status', 'employmentType', 'position', 'employerName', 'employerContact', 'officeEmail', 'employerAddress', 'annual-gross-income', 'yearsEmployed', 'regEmployees', 'contrEmployees', 'unionized'],
+  'spouse-work': ['spouseEmploymentStatus', 'spouseEmploymentType', 'spouseJobTitle', 'spouseEmployer', 'spouseOfficeLandline', 'spouseOfficeEmail', 'spouseEmployerAddress', 'spouseAnnualIncome', 'spouseLengthOfService', 'spouseShipName', 'spouseRegEmployees', 'spouseContrEmployees', 'spouseUnionized'],
   'application-info': ['branch', 'industryType', 'aveSalesIncome', 'otherSourceOfFunds'],
 };
-type InputSpec = Partial<Pick<FieldDef, 'kind' | 'options' | 'placeholder' | 'suffix' | 'wide' | 'partOf' | 'startsRow'>>;
+type InputSpec = Partial<Pick<FieldDef, 'kind' | 'options' | 'placeholder' | 'suffix' | 'wide' | 'partOf' | 'span'>>;
 
 export function ApplicationProfileView() {
   const router = useRouter();
@@ -501,7 +502,7 @@ export function ApplicationProfileView() {
           <AdminCellAuto
             key="value"
             ariaLabel={text}
-            value={value}
+            value={input.kind === 'money' && value ? `₱${Number(value).toLocaleString()}` : value}
             source={source}
             sourceUrl={source === 'Call Report' ? paths.admin.callReportResult(id) : paths.admin.fullApplication(id)}
             edit={lastEdit(field)}
@@ -520,9 +521,9 @@ export function ApplicationProfileView() {
           />,
         ];
       },
-      selectCell: (key: keyof ApplicationProfile, text: string, options: readonly string[]): Pair => {
+      selectCell: (key: keyof ApplicationProfile, text: string, options: readonly string[], input: InputSpec = {}): Pair => {
         const value = profile[key] as string;
-        register({ id: key, label: text, kind: 'select', options, value, target: { app: key }, required: missingKeys.has(key) });
+        register({ id: key, label: text, kind: 'select', options, ...input, value, target: { app: key }, required: missingKeys.has(key) });
         return [label(text, key), <AdminCellValue key="value" value={value} edit={lastEdit(key)} />];
       },
       borrowerCell: (key: BorrowerTextKey, text: string, input: InputSpec | 'date' = {}): Pair => {
@@ -934,9 +935,10 @@ export function ApplicationProfileView() {
           setEditing(null);
         }}
       >
-        <Box sx={editGridSx(3)}>
+        {/* 12 tracks on desktop: a field takes a quarter, a third (default), a half or the whole row. */}
+        <Box sx={{ ...editGridSx(3), gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(12, minmax(0, 1fr))' } }}>
           {formFields(group).map((def) => (
-            <Box key={def.id} sx={def.wide ? { gridColumn: '1 / -1' } : def.startsRow ? { gridColumnStart: 1 } : undefined}>
+            <Box key={def.id} sx={{ gridColumn: def.wide ? '1 / -1' : { md: `span ${def.span ?? 4}` } }}>
               {def.kind === 'address'
                 ? addressInput(def)
                 : fieldInput(def, label(def.label, def.required ? String(def.id) : undefined), draft[def.id] ?? '', (next) =>
@@ -1537,12 +1539,13 @@ export function ApplicationProfileView() {
               'work-info',
               "Borrower's Work Information",
               <FieldTable>
-                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.cell('position', 'Department & Job Title'), fWork.cell('employerName', 'Employer')]} />
+                {/* Same order as the staging Work Info form; `span` sets each field's width in the edit form. */}
+                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.auto('employment-status', 'Employment Status', fin?.employmentStatus ?? '', 'application', true, { kind: 'select', options: EMPLOYMENT_STATUSES, span: 3 }), fWork.selectCell('employmentType', 'Employment Type', EMPLOYMENT_TYPES, { span: 3 })]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.cell('position', 'Department & Job Title', false, { span: 6 }), fWork.cell('employerName', 'Employer / Business Name', false, { span: 6 })]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.cell('employerContact', 'Office Landline No.', false, { placeholder: '(02) 8123 4567', span: 3 }), fWork.cell('officeEmail', 'Office E-mail', false, { kind: 'email', placeholder: 'name@company.com', span: 3 })]} />
                 <FieldTableRow labelWidth={labelWidth} pairs={[fWork.cell('employerAddress', 'Employer / Company Address', false, { wide: true })]} />
-                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.auto('annual-gross-income', 'Annual Gross Income', fin ? `₱${(Number(fin.monthlyIncome) * 12).toLocaleString()}` : '', 'application', false), fWork.cell('yearsEmployed', 'Length of Service', false, { kind: 'integer', suffix: 'years' })]} />
-                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.cell('employerContact', 'Office Landline No.', false, { placeholder: '(02) 8123 4567' }), fWork.cell('officeEmail', 'Office E-mail', false, { kind: 'email', placeholder: 'name@company.com' })]} />
-                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.auto('employment-status', 'Employment Status', fin?.employmentStatus ?? '', 'application', true, { kind: 'select', options: EMPLOYMENT_STATUSES }), fWork.selectCell('employmentType', 'Employment Type', EMPLOYMENT_TYPES)]} />
-                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.cell('regEmployees', 'No. of Reg. Employees', false, { kind: 'integer', startsRow: true }), fWork.cell('contrEmployees', 'No. of Contr. Employees', false, { kind: 'integer' })]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.auto('annual-gross-income', 'Annual Gross Income', fin ? String(Number(fin.monthlyIncome) * 12) : '', 'application', true, { kind: 'money', span: 6 }), fWork.cell('yearsEmployed', 'Length of Service / Operation', false, { kind: 'integer', suffix: 'years', span: 6 })]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.cell('regEmployees', 'No. of Reg. Employees', false, { kind: 'integer' }), fWork.cell('contrEmployees', 'No. of Contr. Employees', false, { kind: 'integer' })]} />
                 <FieldTableRow labelWidth={labelWidth} pairs={[fWork.selectCell('unionized', 'Unionized?', YES_NO_OPTIONS)]} />
               </FieldTable>
             )}
@@ -1554,13 +1557,13 @@ export function ApplicationProfileView() {
                   'spouse-work',
                   "Spouse's Work Information",
                   <FieldTable>
-                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseJobTitle', 'Department & Job Title'), fSpouseWork.cell('spouseEmployer', 'Employer')]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.selectCell('spouseEmploymentStatus', 'Employment Status', EMPLOYMENT_STATUSES, { span: 3 }), fSpouseWork.selectCell('spouseEmploymentType', 'Employment Type', EMPLOYMENT_TYPES, { span: 3 })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseJobTitle', 'Department & Job Title', false, { span: 6 }), fSpouseWork.cell('spouseEmployer', 'Employer / Business Name', false, { span: 6 })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseOfficeLandline', 'Office Landline No.', false, { placeholder: '(02) 8123 4567', span: 3 }), fSpouseWork.cell('spouseOfficeEmail', 'Office E-mail', false, { kind: 'email', placeholder: 'name@company.com', span: 3 })]} />
                     <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseEmployerAddress', 'Employer / Company Address', false, { wide: true })]} />
-                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseAnnualIncome', 'Annual Gross Income', true), fSpouseWork.cell('spouseLengthOfService', 'Length of Service', false, { kind: 'integer', suffix: 'years' })]} />
-                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseOfficeLandline', 'Office Landline No.', false, { placeholder: '(02) 8123 4567' }), fSpouseWork.cell('spouseOfficeEmail', 'Office E-mail', false, { kind: 'email', placeholder: 'name@company.com' })]} />
-                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.selectCell('spouseEmploymentStatus', 'Employment Status', EMPLOYMENT_STATUSES), fSpouseWork.selectCell('spouseEmploymentType', 'Employment Type', EMPLOYMENT_TYPES)]} />
-                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseRegEmployees', 'No. of Reg. Employees', false, { kind: 'integer' }), fSpouseWork.cell('spouseContrEmployees', 'No. of Contr. Employees', false, { kind: 'integer' })]} />
-                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.selectCell('spouseUnionized', 'Unionized?', YES_NO_OPTIONS), fSpouseWork.cell('spouseShipName', 'Shipname (if seafarer)')]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseAnnualIncome', 'Annual Gross Income', true), fSpouseWork.cell('spouseLengthOfService', 'Length of Service / Operation', false, { kind: 'integer', suffix: 'years' })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseShipName', 'Shipname (if seafarer)'), fSpouseWork.cell('spouseRegEmployees', 'No. of Reg. Employees', false, { kind: 'integer' })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseContrEmployees', 'No. of Contr. Employees', false, { kind: 'integer' }), fSpouseWork.selectCell('spouseUnionized', 'Unionized?', YES_NO_OPTIONS)]} />
                   </FieldTable>
                 )}
               </>

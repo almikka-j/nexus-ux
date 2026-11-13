@@ -229,14 +229,14 @@ export function ApplicationProfilePrintView() {
             ) : (
               <>
                 <Bar>BORROWER&apos;S WORK INFORMATION</Bar>
-                <Row cells={[['Department & Job Title', profile.position], ['Employer', profile.employerName], ['Length of Service', profile.yearsEmployed ? `${profile.yearsEmployed} years` : '']]} />
+                <Row cells={[['Department & Job Title', profile.position], ['Employer / Business Name', profile.employerName], ['Length of Service / Operation', profile.yearsEmployed ? `${profile.yearsEmployed} years` : '']]} />
                 <Row cells={[['Employer / Company Address', profile.employerAddress]]} />
-                <Row cells={[['Annual Gross Income', fin ? peso(Number(fin.monthlyIncome) * 12) : ''], ['Office Landline No.', profile.employerContact], ['Office E-mail', profile.officeEmail]]} />
+                <Row cells={[['Annual Gross Income', fin ? peso(fixed('annual-gross-income', String(Number(fin.monthlyIncome) * 12))) : ''], ['Office Landline No.', profile.employerContact], ['Office E-mail', profile.officeEmail]]} />
                 <Row cells={[['Employment Status', fixed('employment-status', fin?.employmentStatus ?? '')], ['Employment Type', profile.employmentType], ['Unionized?', profile.unionized]]} />
                 <Row cells={[['No. of Reg. Employees', profile.regEmployees], ['No. of Contr. Employees', profile.contrEmployees]]} />
 
                 <Bar>SPOUSE&apos;S WORK INFORMATION</Bar>
-                <Row cells={[['Department & Job Title', profile.spouseJobTitle], ['Employer', profile.spouseEmployer], ['Length of Service', profile.spouseLengthOfService ? `${profile.spouseLengthOfService} years` : '']]} />
+                <Row cells={[['Department & Job Title', profile.spouseJobTitle], ['Employer / Business Name', profile.spouseEmployer], ['Length of Service / Operation', profile.spouseLengthOfService ? `${profile.spouseLengthOfService} years` : '']]} />
                 <Row cells={[['Employer / Company Address', profile.spouseEmployerAddress]]} />
                 <Row cells={[['Annual Gross Income', profile.spouseAnnualIncome ? peso(profile.spouseAnnualIncome) : ''], ['Office Landline No.', profile.spouseOfficeLandline], ['Office E-mail', profile.spouseOfficeEmail]]} />
                 <Row cells={[['Employment Status', profile.spouseEmploymentStatus], ['Employment Type', profile.spouseEmploymentType], ['Shipname (if seafarer)', profile.spouseShipName]]} />

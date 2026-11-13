@@ -328,9 +328,9 @@ const text = (key: keyof ApplicationProfile) => (profile: ApplicationProfile) =>
 export const PROFILE_REQUIREMENTS: Requirement[] = [
   { key: 'branch', label: 'Branch', tab: 'application-info', stage: 'callReport', applies: always, filled: text('branch') },
   { key: 'industryType', label: 'Industry Type', tab: 'application-info', stage: 'callReport', applies: always, filled: text('industryType') },
-  { key: 'employerName', label: 'Employer', tab: 'work-info', stage: 'callReport', applies: (c) => !c.isBusinessLoan, filled: text('employerName') },
+  { key: 'employerName', label: 'Employer / Business Name', tab: 'work-info', stage: 'callReport', applies: (c) => !c.isBusinessLoan, filled: text('employerName') },
   { key: 'position', label: 'Department & Job Title', tab: 'work-info', stage: 'callReport', applies: (c) => !c.isBusinessLoan, filled: text('position') },
-  { key: 'yearsEmployed', label: 'Length of Service', tab: 'work-info', stage: 'callReport', applies: (c) => !c.isBusinessLoan, filled: text('yearsEmployed') },
+  { key: 'yearsEmployed', label: 'Length of Service / Operation', tab: 'work-info', stage: 'callReport', applies: (c) => !c.isBusinessLoan, filled: text('yearsEmployed') },
   { key: 'tradeReferences', label: 'Trade Reference', tab: 'trade-references', stage: 'callReport', applies: (c) => c.isBusinessLoan, filled: (p) => p.tradeReferences.some((r) => r.name.trim()) },
   { key: 'businessName', label: 'Business Name', tab: 'business', stage: 'callReport', applies: (c) => c.isBusinessLoan, filled: text('businessName') },
   { key: 'businessAddress', label: 'Business Address', tab: 'business', stage: 'callReport', applies: (c) => c.isBusinessLoan, filled: text('businessAddress') },

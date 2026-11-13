@@ -335,7 +335,7 @@ test('edit fields take the same format as elsewhere: ₱ NumericFormat, +63 mobi
   assert.match(view, /placeholder="000-000-000-000"/);
   assert.match(view, /'civil-status'[^\n]*\{ kind: 'select', options: CIVIL_STATUSES \}/);
   assert.match(view, /'birthday'[^\n]*\{ kind: 'date' \}/);
-  assert.match(view, /'yearsEmployed'[^\n]*\{ kind: 'integer', suffix: 'years' \}/);
+  assert.match(view, /'yearsEmployed'[^\n]*\{ kind: 'integer', suffix: 'years'/);
   // The field name sits on the field's border (outlined label), like the Call Report — not a separate label above.
   assert.match(view, /const common = \{ fullWidth: true, size: 'small' as const, label: fieldLabel/);
   assert.doesNotMatch(view, /AdminLabeledField/);
@@ -381,14 +381,16 @@ test('Work Info: borrower and spouse work like the staging tab, then References'
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   for (const heading of ["groupHeading('work-info', \"Borrower's Work Information\")", "groupHeading('spouse-work', \"Spouse's Work Information\")", '<SubHeading>References</SubHeading>'])
     assert.ok(view.includes(heading), heading);
-  for (const text of ['Department & Job Title', 'Annual Gross Income', 'Length of Service', 'Office Landline No.', 'Office E-mail', 'Employment Type', 'No. of Reg. Employees', 'No. of Contr. Employees', 'Unionized?', 'Shipname (if seafarer)'])
+  for (const text of ['Department & Job Title', 'Annual Gross Income', 'Length of Service / Operation', 'Employer / Business Name', 'Office Landline No.', 'Office E-mail', 'Employment Type', 'No. of Reg. Employees', 'No. of Contr. Employees', 'Unionized?', 'Shipname (if seafarer)'])
     assert.ok(view.includes(`'${text}'`), text);
   assert.deepEqual([...EMPLOYMENT_TYPES], ['Direct', 'Agency', 'Self-Employed']);
   assert.match(view, /editableList\('references', 'References'\)/);
-  // Work forms: job → employment → address → office contact → company; the company row starts its own row.
-  assert.match(view, /'work-info': \['employerName', 'position', 'yearsEmployed', 'employment-status', 'employmentType', 'employerAddress'/);
-  assert.match(view, /'regEmployees', 'No\. of Reg\. Employees', false, \{ kind: 'integer', startsRow: true \}/);
-  assert.match(view, /def\.startsRow \? \{ gridColumnStart: 1 \}/);
+  // Work forms: job → employment → address → office contact → company; a pair fills its row.
+  assert.match(view, /'work-info': \['employment-status', 'employmentType', 'position', 'employerName', 'employerContact', 'officeEmail', 'employerAddress'/);
+  // The staging form's widths: a 12-track grid, each field a quarter / third / half / whole row.
+  assert.match(view, /md: 'repeat\(12, minmax\(0, 1fr\)\)'/);
+  assert.match(view, /gridColumn: def\.wide \? '1 \/ -1' : \{ md: `span \$\{def\.span \?\? 4\}` \}/);
+  assert.match(view, /'Office E-mail', false, \{ kind: 'email', placeholder: 'name@company\.com', span: 3 \}/);
   // The work address is one plain field, not an address in parts.
   assert.ok(view.includes("fWork.cell('employerAddress', 'Employer / Company Address', false, { wide: true })"));
   assert.ok(view.includes("fSpouseWork.cell('spouseEmployerAddress', 'Employer / Company Address', false, { wide: true })"));
