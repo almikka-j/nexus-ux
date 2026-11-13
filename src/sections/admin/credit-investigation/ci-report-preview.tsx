@@ -11,8 +11,8 @@ import {
   FieldTableRow,
   formatSignOffDate,
   AdminReportSignOff,
+  AdminFileTypeBadge,
 } from 'src/components/admin-ui';
-import { FileThumbnail } from 'src/components/file-thumbnail';
 
 import { COMMERCIAL_SAMPLE_INFO } from './ci-report-card';
 import { resolveCommercialBusinessType } from './ci-report-commercial-sections';
@@ -271,7 +271,7 @@ function DocumentList({ entries }: { entries: (CiCommercialDocumentEntry | CiCon
               sx={{ width: 40, height: 40, flexShrink: 0, objectFit: 'cover', borderRadius: '8px', border: '1px solid #EEF0F5' }}
             />
           ) : (
-            <FileThumbnail file={entry.fileName} sx={{ width: 40, height: 40, flexShrink: 0 }} />
+            <AdminFileTypeBadge fileName={entry.fileName} />
           )}
           <Box sx={{ minWidth: 0 }}>
             <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A', wordBreak: 'break-word' }}>

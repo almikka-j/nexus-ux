@@ -15,9 +15,8 @@ import Checkbox from '@mui/material/Checkbox';
 import FormControlLabel from '@mui/material/FormControlLabel';
 
 import { Iconify } from 'src/components/iconify';
-import { FileThumbnail } from 'src/components/file-thumbnail';
 import { RichTextField } from 'src/components/rich-text-field';
-import { outlinedNavyButtonSx } from 'src/components/admin-ui';
+import { outlinedNavyButtonSx, AdminFileTypeBadge } from 'src/components/admin-ui';
 import { PROVINCES, PROVINCE_CITIES, barangaysFor } from 'src/utils/ph-address';
 
 import { fieldSx, SectionLabel, YES_NO_OPTIONS, requiredLabel, FactChip, FactChipRow } from './ci-report-card';
@@ -941,7 +940,7 @@ function AdditionalDocumentsSection({
                   }}
                 />
               ) : (
-                <FileThumbnail file={entry.fileName} sx={{ width: 40, height: 40, flexShrink: 0 }} />
+                <AdminFileTypeBadge fileName={entry.fileName} />
               )}
               <Stack spacing={0.25} sx={{ minWidth: 0, flexShrink: 0, width: { xs: 120, sm: 160 } }}>
                 <Typography sx={{ fontSize: 12.5, fontWeight: 600, color: '#14172A' }} noWrap>

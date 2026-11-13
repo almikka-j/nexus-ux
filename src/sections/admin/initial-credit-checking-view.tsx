@@ -21,7 +21,6 @@ import { useRegistration } from 'src/auth/registration-context';
 import { Iconify } from 'src/components/iconify';
 import { fileToDataUrl } from 'src/utils/file-to-data-url';
 import { ConfirmDialog } from 'src/components/custom-dialog';
-import { FileThumbnail } from 'src/components/file-thumbnail';
 import {
   AiReviewCard,
   adminCardSx,
@@ -33,6 +32,7 @@ import {
   AdminPreviewCard,
   AdminNotice,
   AdminDecisionCard,
+  AdminFileTypeBadge,
 } from 'src/components/admin-ui';
 
 import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
@@ -98,7 +98,7 @@ function JustificationDropzone({
 
       {value ? (
         <>
-          <FileThumbnail file={value} sx={{ width: 28, height: 28 }} />
+          <AdminFileTypeBadge fileName={value.name} />
           <Typography noWrap sx={{ ...adminTypographySx.fieldLabel, color: '#344054', flex: 1, minWidth: 0 }}>
             {value.name}
           </Typography>

@@ -20,7 +20,6 @@ import { useRegistration } from 'src/auth/registration-context';
 import type { CreditInvestigationDoc, RequirementDoc } from 'src/auth/admin-context';
 
 import { Iconify } from 'src/components/iconify';
-import { FileThumbnail } from 'src/components/file-thumbnail';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
 import { CollapsibleSection, CollapsibleSectionBadge } from 'src/components/collapsible-section';
 import {
@@ -31,6 +30,7 @@ import {
   AI_REVIEW_RISK_STYLES,
   outlinedNavyButtonSx,
   ADMIN_CARD_STACK_SPACING,
+  AdminFileTypeBadge,
 } from 'src/components/admin-ui';
 
 import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
@@ -117,7 +117,7 @@ function AddDocFileDropzone({ value, onChange }: { value: File | null; onChange:
 
       {value ? (
         <>
-          <FileThumbnail file={value} sx={{ width: 28, height: 28 }} />
+          <AdminFileTypeBadge fileName={value.name} />
           <Typography noWrap sx={{ fontSize: 12.5, fontWeight: 600, color: '#344054', flex: 1, minWidth: 0 }}>
             {value.name}
           </Typography>

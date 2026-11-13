@@ -35,6 +35,7 @@ import {
   outlinedNavyButtonSx,
   adminTypographySx,
   ADMIN_CARD_STACK_SPACING,
+  AdminFileTypeBadge,
 } from 'src/components/admin-ui';
 import { CollapsibleSection } from 'src/components/collapsible-section';
 
@@ -317,7 +318,12 @@ function ReportFileDropzone({
       {interactive && <input {...getInputProps()} />}
       {value ? (
         <>
-          <FileThumbnail file={value} imageView={imageView} sx={{ width: 30, height: 30 }} />
+          {imageView ? (
+            // A photo shows itself; any other file gets the shared file badge (G41).
+            <FileThumbnail file={value} imageView sx={{ width: 30, height: 30 }} />
+          ) : (
+            <AdminFileTypeBadge fileName={displayName} />
+          )}
           <Typography noWrap sx={{ fontSize: 13, fontWeight: 600, color: '#344054', flex: 1, minWidth: 0 }}>
             {displayName}
           </Typography>

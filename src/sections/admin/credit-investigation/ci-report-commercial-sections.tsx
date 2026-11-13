@@ -17,9 +17,8 @@ import Typography from '@mui/material/Typography';
 import InputAdornment from '@mui/material/InputAdornment';
 
 import { Iconify } from 'src/components/iconify';
-import { FileThumbnail } from 'src/components/file-thumbnail';
 import { RichTextField } from 'src/components/rich-text-field';
-import { TONE_COLORS, outlinedNavyButtonSx, iconButtonBorderedSx } from 'src/components/admin-ui';
+import { TONE_COLORS, outlinedNavyButtonSx, iconButtonBorderedSx, AdminFileTypeBadge } from 'src/components/admin-ui';
 
 import { fieldSx, SectionLabel, YES_NO_OPTIONS, requiredLabel } from './ci-report-card';
 
@@ -1051,10 +1050,7 @@ function AdditionalDocumentsSection({
                   }}
                 />
               ) : (
-                <FileThumbnail
-                  file={entry.fileName}
-                  sx={{ width: 40, height: 40, flexShrink: 0 }}
-                />
+                <AdminFileTypeBadge fileName={entry.fileName} />
               )}
               <Stack spacing={0.25} sx={{ minWidth: 0, flexShrink: 0, width: { xs: 120, sm: 160 } }}>
                 <Typography sx={{ fontSize: 12.5, fontWeight: 600, color: '#14172A' }} noWrap>

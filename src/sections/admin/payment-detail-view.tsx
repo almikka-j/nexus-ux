@@ -22,8 +22,7 @@ import { fCurrency } from 'src/utils/format-number';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import { Iconify } from 'src/components/iconify';
-import { FileThumbnail } from 'src/components/file-thumbnail';
-import { adminCardSx, StatusBadge, adminTypographySx, adminPageSx } from 'src/components/admin-ui';
+import { adminCardSx, StatusBadge, adminTypographySx, adminPageSx, AdminFileTypeBadge } from 'src/components/admin-ui';
 
 import type { PaymentDetails, PaymentMethod } from 'src/auth/admin-context';
 import { PAYMENT_METHOD_OPTIONS, DEPOSITED_TO_ROSTER } from 'src/auth/admin-context';
@@ -148,7 +147,7 @@ function ReportFileDropzone({
       {interactive && <input {...getInputProps()} />}
       {value ? (
         <>
-          <FileThumbnail file={value} sx={{ width: 30, height: 30 }} />
+          <AdminFileTypeBadge fileName={typeof value === 'string' ? value : value.name} />
           <Typography noWrap sx={{ fontSize: 13, fontWeight: 600, color: '#344054', flex: 1, minWidth: 0 }}>
             {value.name}
           </Typography>
