@@ -274,10 +274,10 @@ test('edit forms follow a set order; an address type / insured are edited inside
 test('presented IDs show the ID images in the table (View) and use the shared document thumbnail in the edit', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   // In the table: an Image column — View (front / back) opens it full size.
-  assert.match(view, /columns=\{\['Category', 'ID Type', 'ID No\.', 'Expiry', 'Image'\]\}/);
+  assert.match(view, /columns=\{\['Category', 'ID Type \/ No\.', 'Expiry', 'Image'\]\}/);
   assert.match(view, /idImageLinks\('primary'\)/);
   // One line per ID; values line up with the column titles.
-  assert.match(view, /template="minmax\(0, 1fr\) minmax\(0, 1\.7fr\)/);
+  assert.match(view, /template="minmax\(0, 1fr\) minmax\(0, 1\.9fr\)/);
   assert.match(view, /const flush = \(node: ReactNode\) => <Box sx=\{\{ mx: -1, minWidth: 0 \}\}>/);
   assert.match(view, /'Selfie with ID',[\s\S]{0,200}selfieLink/);
   // View opens a modal, not a new tab.
@@ -359,7 +359,7 @@ test('collateral edit: Type is the shared pick list, Location a complete address
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   const model = read('src/sections/admin/application-profile/application-profile.ts');
   assert.match(model, /export const COLLATERAL_TYPES = \['Real Estate', 'Chattel', 'Machineries'\]/);
-  assert.match(view, /\{ key: 'type', label: 'Type', options: COLLATERAL_TYPES, width: \d+ \}/);
+  assert.match(view, /\{ key: 'type', label: 'Type', options: COLLATERAL_TYPES, width: \d+, inTable: false \}/);
   assert.match(view, /\{ key: 'location', label: 'Location', address: true \}/);
   // Fixed widths for the short columns; Location takes the rest.
   // A list entry's address uses the same parts editor as the profile's addresses; parts saved as locationParts.
@@ -403,9 +403,9 @@ test('Work Info: borrower and spouse work like the staging tab, then References'
 
 test('Loans: the staging form — institution, facility, approved amount, balance, terms, maturity, collateral', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
-  assert.match(view, /\{ key: 'institution', label: 'Financial Institution', column: 'Institution', span: 4 \}/);
-  assert.match(view, /\{ key: 'terms', label: 'Loan Terms', column: 'Terms', kind: 'integer', suffix: 'months', span: 4, width: \d+ \}/);
-  assert.match(view, /\{ key: 'maturityDate', label: 'Maturity Date', column: 'Maturity', kind: 'date', span: 4, width: \d+ \}/);
+  assert.match(view, /\{ key: 'institution', label: 'Financial Institution', column: 'Institution \/ Facility', span: 4, sub: \(entry\) => entry\.facility \}/);
+  assert.match(view, /\{ key: 'terms', label: 'Loan Terms', column: 'Terms \/ Maturity', kind: 'integer', suffix: 'months', span: 4, width: \d+, sub:/);
+  assert.match(view, /\{ key: 'maturityDate', label: 'Maturity Date', column: 'Maturity', kind: 'date', span: 4, inTable: false \}/);
   assert.match(view, /gridColumn: \{ md: `span \$\{field\.span \?\? 12 \/ perRow\}` \}/);
   const { buildSampleApplicationProfile } = load();
   const [loan] = buildSampleApplicationProfile({ monthlyIncome: 45000, city: 'Makati', isBusinessLoan: false, hasCollateral: false }).loans;
@@ -428,15 +428,15 @@ test('profile fields use the same pick lists as the other pages', () => {
   assert.match(read('src/sections/admin/credit-investigation/ci-report-consumer-sections.tsx'), /const INCOME_TYPE_OPTIONS = INCOME_SOURCE_TYPES;/);
   assert.match(view, /fInfo\.selectCell\('otherSourceOfFunds', 'Other Source of Funds', INCOME_SOURCE_TYPES\)/);
   assert.match(view, /key: 'collateral', label: 'Loan Collateral', column: 'Collateral', options: COLLATERAL_DECLARATION_OPTIONS\.map/);
-  assert.match(view, /key: 'bank', label: 'Bank', options: \[\.\.\.PHILIPPINE_BANKS\], span: 4, width: \d+/);
+  assert.match(view, /key: 'bank', label: 'Bank', column: 'Bank \/ Branch', options: \[\.\.\.PHILIPPINE_BANKS\], span: 4, width: \d+/);
   assert.doesNotMatch(view, /SAMPLE_ADDRESS_TYPE_OPTIONS/);
 });
 
 test('Credit Cards: the staging fields in the system format — issuer, ₱ limit / balance, expiry date', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
-  assert.match(view, /\{ key: 'issuer', label: 'Card Issuer', options: \[\.\.\.PHILIPPINE_BANKS\], span: 12, width: 270 \}/);
+  assert.match(view, /\{ key: 'issuer', label: 'Card Issuer', column: 'Card Issuer \/ Expiry', options: \[\.\.\.PHILIPPINE_BANKS\], span: 12, width: 270, sub:/);
   assert.match(view, /\{ key: 'balance', label: 'Outstanding Balance', money: true, span: 4, width: \d+ \}/);
-  assert.match(view, /\{ key: 'expiryDate', label: 'Expiry Date', column: 'Expiry', kind: 'date', span: 4, width: \d+ \}/);
+  assert.match(view, /\{ key: 'expiryDate', label: 'Expiry Date', column: 'Expiry', kind: 'date', span: 4, inTable: false \}/);
   const { buildSampleApplicationProfile } = load();
   const [card] = buildSampleApplicationProfile({ monthlyIncome: 45000, city: 'Makati', isBusinessLoan: false, hasCollateral: false }).creditCards;
   assert.deepEqual(Object.keys(card), ['id', 'issuer', 'creditLimit', 'balance', 'expiryDate']);
@@ -453,7 +453,7 @@ test('dates in the profile tables read MM/DD/YYYY', () => {
   assert.equal(formatProfileDate(''), '');
   assert.equal(formatProfileDate('June 2027'), 'June 2027');
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
-  assert.match(view, /if \(field\.kind === 'date'\) return formatProfileDate\(value\);/);
+  assert.match(view, /field\.kind === 'date'\s*\? formatProfileDate\(value\)/);
   assert.match(view, /spec\.kind === 'date' \? formatProfileDate\(borrower\[key\]\)/);
 });
 
@@ -463,7 +463,7 @@ test('Deposits: the staging fields in the system format', () => {
   assert.deepEqual(Object.keys(deposit), ['id', 'bank', 'branch', 'accountName', 'accountType', 'accountNumber', 'dateOpened', 'contactPerson', 'contactNumber']);
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.match(view, /\{ key: 'dateOpened', label: 'Date Opened', kind: 'date', span: 4, inTable: false \}/);
-  assert.match(view, /key: 'accountType', label: 'Account Type', placeholder: 'e\.g\. Savings', span: 4, sub: \(entry\) => formatProfileDate\(entry\.dateOpened/);
+  assert.match(view, /key: 'accountType', label: 'Account Type', column: 'Account Type \/ Opened', placeholder: 'e\.g\. Savings', span: 4, sub: \(entry\) => \(entry\.dateOpened \? `Opened \$\{formatProfileDate\(entry\.dateOpened\)\}`/);
   assert.match(view, /\{ key: 'contactNumber', label: 'Contact Number', placeholder: '\(02\) 8123 4567', span: 6, inTable: false \}/);
 });
 
@@ -475,8 +475,8 @@ test('Co-Maker: added on the profile with the staging fields (no Age); Call Repo
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.match(view, /\{ key: 'prefix', label: 'Prefix', options: PREFIXES, span: 2, inTable: false \}/);
   assert.doesNotMatch(view, /key: 'age'/);
-  assert.match(view, /\{ key: 'birthday', label: 'Birthdate', kind: 'date', span: 4, width: \d+ \}/);
-  assert.match(view, /\{ key: 'civilStatus', label: 'Civil Status', options: CIVIL_STATUSES, span: 6 \}/);
+  assert.match(view, /\{ key: 'birthday', label: 'Birthdate', column: 'Birthdate \/ Birthplace', kind: 'date', span: 4, sub: \(entry\) => entry\.birthplace \}/);
+  assert.match(view, /\{ key: 'civilStatus', label: 'Civil Status', column: 'Civil Status \/ Citizenship', options: CIVIL_STATUSES, span: 6, sub: \(entry\) => entry\.citizenship \}/);
   // Every birthday field is labelled Birthdate.
   assert.doesNotMatch(view, /'Birthday'|'Birth Date'/);
   assert.match(view, /editableList\('comakers', 'Co-Makers'/);
@@ -639,15 +639,25 @@ test('the Delete icon in the file lists is the same colour as View / Download (t
 test('Deposits table: bank over branch, contact person over number', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   // Bank with the branch under it; Contact Person with the number under it.
-  assert.match(view, /key: 'bank', label: 'Bank', options: \[\.\.\.PHILIPPINE_BANKS\], span: 4, width: \d+, sub: \(entry\) => entry\.branch \}/);
-  assert.match(view, /\{ key: 'contactPerson', label: 'Contact Person', span: 6, sub: \(entry\) => entry\.contactNumber \}/);
+  assert.match(view, /key: 'bank', label: 'Bank', column: 'Bank \/ Branch', options: \[\.\.\.PHILIPPINE_BANKS\], span: 4, width: \d+, sub: \(entry\) => entry\.branch \}/);
+  assert.match(view, /\{ key: 'contactPerson', label: 'Contact Person', column: 'Contact Person \/ No\.', span: 6, sub: \(entry\) => entry\.contactNumber \}/);
   assert.match(view, /\{ key: 'branch', label: 'Branch', span: 4, inTable: false \}/);
 });
 
 test('tables lead with the field that identifies an entry (tableOrder), separate from the form order', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
-  assert.match(view, /tableOrder: \['refNo', 'type', 'marketValue', 'location'\]/);
-  assert.match(view, /tableOrder: \['bank', 'accountNumber', 'accountName', 'accountType', 'contactPerson'\]/);
-  assert.match(view, /tableOrder: \['name', 'relation', 'civilStatus', 'birthday', 'birthplace', 'citizenship'\]/);
+  assert.match(view, /tableOrder: \['refNo', 'marketValue', 'location'\]/);
+  assert.match(view, /tableOrder: \['bank', 'accountNumber', 'accountType', 'contactPerson'\]/);
+  assert.match(view, /tableOrder: \['name', 'birthday', 'civilStatus'\]/);
   assert.match(view, /order \? \[\.\.\.shown\]\.sort\(\(a, b\) => order\.indexOf\(a\.key\) - order\.indexOf\(b\.key\)\) : shown/);
+});
+
+test('tables pair a detail under what it belongs to (stackedCell), References keep their three columns', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.match(view, /function stackedCell\(value: ReactNode, sub\?: ReactNode\)/);
+  assert.match(view, /return field\.sub \? stackedCell\(shown, subLine\) : shown;/);
+  assert.match(view, /column: 'TCT \/ Ref\. No\. · Type'/);
+  assert.match(view, /column: 'Account No\. \/ Name'/);
+  assert.match(view, /columns=\{\['Name \/ Relationship', 'Contact', 'Occupation \/ Employer'\]\}/);
+  assert.match(view, /\{ key: 'details', label: 'Reference Details' \},\n      \{ key: 'relation', label: 'Relation' \},/);
 });

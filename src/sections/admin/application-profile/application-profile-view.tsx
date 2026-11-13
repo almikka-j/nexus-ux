@@ -154,13 +154,13 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
   collaterals: {
     entry: 'Collateral',
     icon: 'solar:home-2-linear',
-    tableOrder: ['refNo', 'type', 'marketValue', 'location'],
+    tableOrder: ['refNo', 'marketValue', 'location'],
     empty: 'No collateral added yet',
     fields: [
       // Widths fit the longest value each can hold — "Machineries",
       // "TCT-2024-0000981", "₱1,000,000,000" — plus padding; Location takes the rest.
-      { key: 'type', label: 'Type', options: COLLATERAL_TYPES, width: 112 },
-      { key: 'refNo', label: 'TCT / Ref. No.', width: 168 },
+      { key: 'type', label: 'Type', options: COLLATERAL_TYPES, width: 112, inTable: false },
+      { key: 'refNo', label: 'TCT / Ref. No.', column: 'TCT / Ref. No. · Type', width: 190, sub: (entry) => entry.type },
       { key: 'marketValue', label: 'Market Value', money: true, width: 148 },
       { key: 'location', label: 'Location', address: true },
     ],
@@ -195,12 +195,12 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
       // Approved Amount → Balance · Terms · Maturity → Collateral (whole row).
       // Table: short columns fixed to their longest value ("Approved Amount", "₱10,000,000",
       // "120 months", "2027-06-15"); Institution / Facility / Collateral share the rest.
-      { key: 'institution', label: 'Financial Institution', column: 'Institution', span: 4 },
-      { key: 'facility', label: 'Loan Facility', column: 'Facility', placeholder: 'e.g. Personal Loan', span: 4 },
+      { key: 'institution', label: 'Financial Institution', column: 'Institution / Facility', span: 4, sub: (entry) => entry.facility },
+      { key: 'facility', label: 'Loan Facility', column: 'Facility', placeholder: 'e.g. Personal Loan', span: 4, inTable: false },
       { key: 'amount', label: 'Approved Loan Amount', column: 'Approved Amount', money: true, span: 4, width: 148 },
       { key: 'balance', label: 'Loan Balance', column: 'Balance', money: true, span: 4, width: 112 },
-      { key: 'terms', label: 'Loan Terms', column: 'Terms', kind: 'integer', suffix: 'months', span: 4, width: 104 },
-      { key: 'maturityDate', label: 'Maturity Date', column: 'Maturity', kind: 'date', span: 4, width: 112 },
+      { key: 'terms', label: 'Loan Terms', column: 'Terms / Maturity', kind: 'integer', suffix: 'months', span: 4, width: 140, sub: (entry) => (entry.maturityDate ? `Matures ${formatProfileDate(entry.maturityDate)}` : '') },
+      { key: 'maturityDate', label: 'Maturity Date', column: 'Maturity', kind: 'date', span: 4, inTable: false },
       // Loan Collateral — the Call Report's collateral list (COLLATERAL_DECLARATION_OPTIONS).
       { key: 'collateral', label: 'Loan Collateral', column: 'Collateral', options: COLLATERAL_DECLARATION_OPTIONS.map((option) => option.label), span: 12 },
     ],
@@ -213,10 +213,10 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
       // The staging Credit Card fields: Card Issuer on its own row, then three per row.
       // Table: short columns fixed to their longest value ("₱10,000,000", "Outstanding Balance", "2028-09-30").
       // Card Issuer — the same bank list as the Deposits' Bank (PHILIPPINE_BANKS), same table width.
-      { key: 'issuer', label: 'Card Issuer', options: [...PHILIPPINE_BANKS], span: 12, width: 270 },
+      { key: 'issuer', label: 'Card Issuer', column: 'Card Issuer / Expiry', options: [...PHILIPPINE_BANKS], span: 12, width: 270, sub: (entry) => (entry.expiryDate ? `Expires ${formatProfileDate(entry.expiryDate)}` : '') },
       { key: 'creditLimit', label: 'Credit Limit', money: true, span: 4, width: 148 },
       { key: 'balance', label: 'Outstanding Balance', money: true, span: 4, width: 168 },
-      { key: 'expiryDate', label: 'Expiry Date', column: 'Expiry', kind: 'date', span: 4, width: 128 },
+      { key: 'expiryDate', label: 'Expiry Date', column: 'Expiry', kind: 'date', span: 4, inTable: false },
     ],
   },
   // The staging Co-Maker form: the name on one row (Prefix · First · Middle · Last · Suffix),
@@ -225,39 +225,39 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
   comakers: {
     entry: 'Co-Maker',
     icon: 'solar:user-plus-linear',
-    tableOrder: ['name', 'relation', 'civilStatus', 'birthday', 'birthplace', 'citizenship'],
+    tableOrder: ['name', 'birthday', 'civilStatus'],
     empty: 'No co-makers added yet',
     fields: [
-      { key: 'name', label: 'Name', inForm: false, width: 210, derive: (entry) => comakerName(entry as unknown as ProfileComaker) },
+      { key: 'name', label: 'Name', column: 'Name / Relation', inForm: false, width: 210, derive: (entry) => comakerName(entry as unknown as ProfileComaker), sub: (entry) => entry.relation },
       { key: 'prefix', label: 'Prefix', options: PREFIXES, span: 2, inTable: false },
       { key: 'firstName', label: 'First Name', span: 3, inTable: false },
       { key: 'middleName', label: 'Middle Name', span: 2, inTable: false },
       { key: 'lastName', label: 'Last Name', span: 3, inTable: false },
       { key: 'suffix', label: 'Suffix', placeholder: 'Sr., Jr., III', span: 2, inTable: false },
-      { key: 'birthday', label: 'Birthdate', kind: 'date', span: 4, width: 112 },
-      { key: 'birthplace', label: 'Birthplace', span: 4 },
-      { key: 'citizenship', label: 'Citizenship', span: 4 },
-      { key: 'relation', label: 'Relation to Borrower', column: 'Relation', span: 6 },
-      { key: 'civilStatus', label: 'Civil Status', options: CIVIL_STATUSES, span: 6 },
+      { key: 'birthday', label: 'Birthdate', column: 'Birthdate / Birthplace', kind: 'date', span: 4, sub: (entry) => entry.birthplace },
+      { key: 'birthplace', label: 'Birthplace', span: 4, inTable: false },
+      { key: 'citizenship', label: 'Citizenship', span: 4, inTable: false },
+      { key: 'relation', label: 'Relation to Borrower', column: 'Relation', span: 6, inTable: false },
+      { key: 'civilStatus', label: 'Civil Status', column: 'Civil Status / Citizenship', options: CIVIL_STATUSES, span: 6, sub: (entry) => entry.citizenship },
     ],
   },
   deposits: {
     entry: 'Deposit',
     icon: 'solar:safe-square-linear',
-    tableOrder: ['bank', 'accountNumber', 'accountName', 'accountType', 'contactPerson'],
+    tableOrder: ['bank', 'accountNumber', 'accountType', 'contactPerson'],
     empty: 'No deposits added yet',
     fields: [
       // The staging Deposit fields in the system format, three per row (the contact pair as halves).
       // Bank — the Bank Statement's bank list (PHILIPPINE_BANKS); the rest free text like the CI Report's bank checks.
       // Table: Bank with its branch under it · Account Name · Account Type with the date opened
       // under it · Account No. · Contact Person with the number under it.
-      { key: 'bank', label: 'Bank', options: [...PHILIPPINE_BANKS], span: 4, width: 270, sub: (entry) => entry.branch },
+      { key: 'bank', label: 'Bank', column: 'Bank / Branch', options: [...PHILIPPINE_BANKS], span: 4, width: 270, sub: (entry) => entry.branch },
       { key: 'branch', label: 'Branch', span: 4, inTable: false },
-      { key: 'accountName', label: 'Account Name', span: 4, width: 150 },
-      { key: 'accountType', label: 'Account Type', placeholder: 'e.g. Savings', span: 4, sub: (entry) => formatProfileDate(entry.dateOpened ?? '') },
-      { key: 'accountNumber', label: 'Account Number', column: 'Account No.', span: 4, width: 120 },
+      { key: 'accountName', label: 'Account Name', span: 4, inTable: false },
+      { key: 'accountType', label: 'Account Type', column: 'Account Type / Opened', placeholder: 'e.g. Savings', span: 4, sub: (entry) => (entry.dateOpened ? `Opened ${formatProfileDate(entry.dateOpened)}` : '') },
+      { key: 'accountNumber', label: 'Account Number', column: 'Account No. / Name', span: 4, sub: (entry) => entry.accountName },
       { key: 'dateOpened', label: 'Date Opened', kind: 'date', span: 4, inTable: false },
-      { key: 'contactPerson', label: 'Contact Person', span: 6, sub: (entry) => entry.contactNumber },
+      { key: 'contactPerson', label: 'Contact Person', column: 'Contact Person / No.', span: 6, sub: (entry) => entry.contactNumber },
       { key: 'contactNumber', label: 'Contact Number', placeholder: '(02) 8123 4567', span: 6, inTable: false },
     ],
   },
@@ -300,6 +300,17 @@ function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
     >
       {label}
     </Button>
+  );
+}
+
+// A table cell with a muted second line under the value (e.g. a bank over its branch) —
+// pairs a detail with what it belongs to so a table needs fewer columns.
+function stackedCell(value: ReactNode, sub?: ReactNode) {
+  return (
+    <Box>
+      {value}
+      {sub ? <Typography sx={{ fontSize: 12.5, fontWeight: 500, color: '#8891A6' }}>{sub}</Typography> : null}
+    </Box>
   );
 }
 
@@ -1224,18 +1235,17 @@ export function ApplicationProfileView() {
           fields.map((field) => {
             if (field.file) return entry[field.key] ? fileLink(entry[field.key], entry[`${field.key}Name`] || field.label, entry[`${field.key}Name`] || 'View file') : '—';
             const value = field.derive ? field.derive(entry) : (entry[field.key] ?? '');
+            const shown = !value
+              ? '—'
+              : field.money
+                ? `₱${Number(value).toLocaleString()}`
+                : field.kind === 'date'
+                  ? formatProfileDate(value)
+                  : field.suffix
+                    ? `${value} ${field.suffix}`
+                    : value;
             const subLine = field.sub?.(entry);
-            if (field.sub)
-              return (
-                <Box key={field.key}>
-                  {value || '—'}
-                  {subLine && <Typography sx={{ fontSize: 12.5, fontWeight: 500, color: '#8891A6' }}>{subLine}</Typography>}
-                </Box>
-              );
-            if (!value) return '—';
-            if (field.money) return `₱${Number(value).toLocaleString()}`;
-            if (field.kind === 'date') return formatProfileDate(value);
-            return field.suffix ? `${value} ${field.suffix}` : value;
+            return field.sub ? stackedCell(shown, subLine) : shown;
           })
         )}
       />
@@ -1803,25 +1813,29 @@ export function ApplicationProfileView() {
               <FieldColumnTable
         labelColumn={false}
         dashed
-                columns={['Category', 'ID Type', 'ID No.', 'Expiry', 'Image']}
-                // ID Type gets the room so "PhilSys / National ID" stays on one line.
-                template="minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1.2fr) minmax(0, 0.9fr) minmax(0, 0.9fr)"
+                // ID Type with its number under it; Type gets the room so "PhilSys / National ID" stays on one line.
+                columns={['Category', 'ID Type / No.', 'Expiry', 'Image']}
+                template="minmax(0, 1fr) minmax(0, 1.9fr) minmax(0, 0.9fr) minmax(0, 0.9fr)"
                 rows={[
                   [
                     'Primary',
-                    flush(fIds.auto('primary-id', 'Primary ID Type', personal?.idType ?? '', 'application', true, { kind: 'select', options: ID_TYPES })[1]),
-                    flush(fIds.auto('primary-id-no', 'Primary ID No.', personal?.idNumber ?? '', 'application')[1]),
+                    <Stack key="id" spacing={0.25}>
+                      {flush(fIds.auto('primary-id', 'Primary ID Type', personal?.idType ?? '', 'application', true, { kind: 'select', options: ID_TYPES })[1])}
+                      {flush(fIds.auto('primary-id-no', 'Primary ID No.', personal?.idNumber ?? '', 'application')[1])}
+                    </Stack>,
                     flush(fIds.borrowerCell('primaryIdExpiry', 'Primary ID Expiry', 'date')[1]),
                     idImageLinks('primary'),
                   ],
                   [
                     'Secondary',
-                    flush(fIds.borrowerCell('secondaryIdType', 'Secondary ID Type', { kind: 'select', options: ID_TYPES })[1]),
-                    flush(fIds.borrowerCell('secondaryIdNo', 'Secondary ID No.')[1]),
+                    <Stack key="id" spacing={0.25}>
+                      {flush(fIds.borrowerCell('secondaryIdType', 'Secondary ID Type', { kind: 'select', options: ID_TYPES })[1])}
+                      {flush(fIds.borrowerCell('secondaryIdNo', 'Secondary ID No.')[1])}
+                    </Stack>,
                     flush(fIds.borrowerCell('secondaryIdExpiry', 'Secondary ID Expiry', 'date')[1]),
                     idImageLinks('secondary'),
                   ],
-                  ['Selfie with ID', flush(<AdminCellValue value="" />), flush(<AdminCellValue value="" />), flush(<AdminCellValue value="" />), selfieLink],
+                  ['Selfie with ID', flush(<AdminCellValue value="" />), flush(<AdminCellValue value="" />), selfieLink],
                 ]}
               />,
               idImagesEditor()
@@ -1964,10 +1978,9 @@ export function ApplicationProfileView() {
                 <FieldColumnTable
         labelColumn={false}
         dashed
-                  columns={['Name', 'Relationship', 'Contact', 'Occupation / Employer']}
+                  columns={['Name / Relationship', 'Contact', 'Occupation / Employer']}
                   rows={comakers.map((comaker) => [
-                    comaker.completeName,
-                    comaker.relationshipToBorrower || '—',
+                    stackedCell(comaker.completeName, comaker.relationshipToBorrower),
                     comaker.contactNumber || '—',
                     comaker.occupationEmployerName || '—',
                   ])}
