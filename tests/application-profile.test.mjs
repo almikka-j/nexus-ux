@@ -605,3 +605,11 @@ test('every save / add / delete shows the floating Saved message (AdminToast)', 
   assert.match(view, /showToast\('Document deleted', 'deleted'\);/);
   assert.match(read('src/components/admin-ui/admin-toast.tsx'), /autoHideDuration=\{2500\}/);
 });
+
+test('sample data includes a signed promissory note (the app sample PDF)', () => {
+  const { buildSampleApplicationProfile } = load();
+  const [note] = buildSampleApplicationProfile({ monthlyIncome: 45000, city: 'Makati', isBusinessLoan: false, hasCollateral: false, officer: 'Ramon Cruz' }).promissoryNotes;
+  assert.equal(note.file, '/assets/documents/sample-local-pdf.pdf');
+  assert.equal(note.uploadedBy, 'Ramon Cruz');
+  assert.ok(note.remarks);
+});

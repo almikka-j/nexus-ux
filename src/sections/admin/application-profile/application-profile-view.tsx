@@ -451,6 +451,7 @@ export function ApplicationProfileView() {
       hasCollateral: status.context.hasCollateral,
       businessType: fin?.businessType,
       hasSpouse: !!info?.spouseFirstName || info?.civilStatus === 'Married',
+      officer: application.assignedOfficer ?? (adminUser ? `${adminUser.firstName} ${adminUser.lastName}` : 'Credit Officer'),
     });
     const corrections = buildSampleCorrections({
       originalAddress: info ? [info.address, info.barangay, info.city, info.province, info.zipCode].filter(Boolean).join(', ') : '',

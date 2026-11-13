@@ -429,6 +429,8 @@ export type SampleProfileSource = {
   businessType?: string;
   /** Fills the Spouse's Work Information too. */
   hasSpouse?: boolean;
+  /** Who the sample files were uploaded by (the assigned officer). */
+  officer?: string;
 };
 
 // Sample addresses in parts (Makati is in the sample zip list).
@@ -505,6 +507,17 @@ export function buildSampleApplicationProfile(source: SampleProfileSource): Appl
           { id: 'sample-ref-2', name: 'Juan Dela Cruz', relationship: 'Customer', contactNumber: '+63 917 555 0123' },
         ]
       : [],
+    // A signed promissory note on file — the app's sample PDF, uploaded a day ago.
+    promissoryNotes: [
+      {
+        id: 'sample-promissory-1',
+        file: '/assets/documents/sample-local-pdf.pdf',
+        fileName: 'promissory-note-signed.pdf',
+        uploadedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+        uploadedBy: source.officer,
+        remarks: 'Signed by the borrower at the branch; original kept in the vault.',
+      },
+    ],
     comakers: [
       {
         id: 'sample-comaker-1',

@@ -316,7 +316,7 @@ Opening the page with an empty profile fills sample data once
 (`buildSampleApplicationProfile` / `buildSampleBorrowerProfile`), matching
 the sample application: Branch from the applicant's city (else Head
 Office), Industry Type by loan type, Ave. Sales Income = the application's
-monthly income, two trade references, one existing loan, one deposit, a CIS
+monthly income, two trade references, one existing loan, one deposit, one signed promissory note (the app's sample PDF, uploaded a day earlier by the assigned officer), a CIS
 No., one Offered Collateral (Real Estate, TCT-2024-00981, ₱1,200,000, a
 Makati location in parts — always, so the table has a row without typing;
 optional when none was offered); business, representative and SEC/DTI rows
