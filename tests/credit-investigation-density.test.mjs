@@ -31,6 +31,7 @@ function loadModule(relativePath, modules, globals = {}) {
 const creditInvestigationDocs = loadModule('../src/sections/admin/credit-investigation-docs.ts', {});
 
 const layoutTokens = {
+  formatAdminDate: (value) => value ?? '',
   adminCardSx: { marker: 'compact-card' },
   adminPageSx: { marker: 'compact-page' },
   ADMIN_CARD_STACK_SPACING: 2,

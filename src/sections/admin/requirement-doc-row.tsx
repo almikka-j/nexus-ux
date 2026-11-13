@@ -18,7 +18,7 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 
 import { Iconify } from 'src/components/iconify';
-import { StatusBadge, iconButtonBorderedSx, outlinedNavyButtonSx, type SemanticTone } from 'src/components/admin-ui';
+import { StatusBadge, iconButtonBorderedSx, outlinedNavyButtonSx, type SemanticTone, formatAdminDate } from 'src/components/admin-ui';
 
 import type { RequirementDoc } from 'src/auth/admin-context';
 import type { RequirementDocMeta, AppraisalDocMeta } from './requirement-checklist-docs';
@@ -73,11 +73,7 @@ const STATUS_STYLES: Record<
 
 function formatUploadedAt(uploadedAt: string | null) {
   if (!uploadedAt) return null;
-  return new Date(uploadedAt).toLocaleDateString('en-PH', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
+  return formatAdminDate(uploadedAt);
 }
 
 type RequirementDocRowProps = {

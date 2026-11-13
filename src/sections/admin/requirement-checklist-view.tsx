@@ -34,6 +34,7 @@ import {
   outlinedNavyButtonSx,
   ADMIN_CARD_STACK_SPACING,
   AdminDecisionCard,
+  formatAdminDate,
 } from 'src/components/admin-ui';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
 import { CollapsibleSection, CollapsibleSectionBadge } from 'src/components/collapsible-section';
@@ -1006,11 +1007,7 @@ export function RequirementChecklistView() {
                   <Iconify icon="solar:history-bold-duotone" width={16} sx={{ flexShrink: 0 }} />
                   <Typography sx={{ fontSize: 11.5 }}>
                     Last request:{' '}
-                    {new Date(lastOutreachMessage.sentAt).toLocaleDateString('en-PH', {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric',
-                    })}{' '}
+                    {formatAdminDate(lastOutreachMessage.sentAt)}{' '}
                     via {lastOutreachMessage.channel} · {outreachMessages.length} sent
                   </Typography>
                 </Stack>

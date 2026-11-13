@@ -29,6 +29,7 @@ import {
   ADMIN_CARD_HEADING_GAP,
   outlinedNavyButtonSx,
   iconButtonBorderedSx,
+  formatAdminDate,
 } from 'src/components/admin-ui';
 
 import { computeInstallment } from './cibi-form-card';
@@ -81,17 +82,7 @@ const CONTACT_TYPES = ['Mobile', 'Landline'];
 
 function formatUploadedAt(uploadedAt: string | null) {
   if (!uploadedAt) return null;
-  const date = new Date(uploadedAt);
-  const datePart = date.toLocaleDateString('en-PH', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
-  const timePart = date.toLocaleTimeString('en-PH', {
-    hour: 'numeric',
-    minute: '2-digit',
-  });
-  return `${datePart}, ${timePart}`;
+  return formatAdminDate(uploadedAt, { time: true });
 }
 
 const fieldSx = {

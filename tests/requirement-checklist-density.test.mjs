@@ -49,6 +49,7 @@ function loadAdminCards(tokens) {
 }
 
 const layoutTokens = {
+  formatAdminDate: (value) => value ?? '',
   adminCardSx: { marker: 'compact-card' },
   adminPageSx: { marker: 'compact-page' },
   ADMIN_CARD_STACK_SPACING: 2,

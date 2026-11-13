@@ -296,3 +296,10 @@ test('delete / remove is never red (icons, Remove buttons, delete confirms)', ()
   for (const file of ['src/sections/admin/bank-statement-card.tsx', 'src/sections/admin/additional-financial-files-card.tsx', 'src/sections/admin/application-profile/application-profile-view.tsx'])
     assert.doesNotMatch(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'), /confirmDialogActionToneSx\.destructive/, file);
 });
+
+test('admin UI dates use the one formatter (MM/DD/YYYY)', () => {
+  const format = readFileSync(new URL('../src/components/admin-ui/admin-format.ts', import.meta.url), 'utf8');
+  assert.match(format, /export function formatAdminDate/);
+  for (const file of ['bureau-reports-card.tsx', 'requirement-checklist-view.tsx', 'bank-statement-modal.tsx', 'requirement-doc-row.tsx', 'credit-investigation/ci-report-card.tsx'])
+    assert.doesNotMatch(readFileSync(new URL(`../src/sections/admin/${file}`, import.meta.url), 'utf8'), /toLocaleDateString\('en-PH'/, file);
+});

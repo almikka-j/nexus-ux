@@ -18,3 +18,4 @@ export * from './admin-side-panel';
 export * from './admin-cells';
 export * from './admin-edit-dialog';
 export * from './admin-document-thumb';
+export * from './admin-format';

@@ -23,7 +23,7 @@ import { useAdmin } from 'src/auth/admin-context';
 import { fCurrency } from 'src/utils/format-number';
 
 import { Iconify } from 'src/components/iconify';
-import { TONE_COLORS, outlinedNavyButtonSx, adminTypographySx } from 'src/components/admin-ui';
+import { TONE_COLORS, outlinedNavyButtonSx, adminTypographySx, formatAdminDate } from 'src/components/admin-ui';
 
 import {
   MONTHS,
@@ -234,11 +234,7 @@ export function BankStatementModal({ open, statementId, onClose }: BankStatement
                   </Typography>
                   {statement.statementFileName && (
                     <Typography sx={{ fontSize: 11.5, color: '#A0A7B5' }}>
-                      Uploaded {new Date(statement.statementUploadedAt!).toLocaleDateString('en-PH', {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric',
-                      })}
+                      Uploaded {formatAdminDate(statement.statementUploadedAt)}
                     </Typography>
                   )}
                 </Box>

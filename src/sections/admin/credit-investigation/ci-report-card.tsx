@@ -30,6 +30,7 @@ import {
   adminTypographySx,
   outlinedNavyButtonSx,
   ADMIN_CARD_STACK_SPACING,
+  formatAdminDate,
 } from 'src/components/admin-ui';
 
 import { buildTranscriptAutoFill } from '../credit-investigation-transcript';
@@ -753,11 +754,7 @@ export function CiReportCard({ footer }: { footer?: React.ReactNode } = {}) {
               </Typography>
               {report.transcriptFileName && (
                 <Typography sx={{ fontSize: 11.5, color: '#A0A7B5' }}>
-                  Uploaded {new Date(report.transcriptUploadedAt!).toLocaleDateString('en-PH', {
-                    year: 'numeric',
-                    month: 'short',
-                    day: 'numeric',
-                  })}
+                  Uploaded {formatAdminDate(report.transcriptUploadedAt)}
                 </Typography>
               )}
             </Box>
