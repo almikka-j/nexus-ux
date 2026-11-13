@@ -245,6 +245,7 @@ const editGridSx = (columns: number) => ({
 const FORM_ORDER: Record<string, string[]> = {
   personal: ['birthday', 'borrower.birthplace', 'gender', 'civil-status', 'borrower.citizenship', 'borrower.mothersMaidenName', 'borrower.cisNo', 'tin', 'discovery'],
   contact: ['mobile-no', 'borrower.landlineNo'],
+  addresses: ['residential-address', 'borrower.permanentAddress'],
   borrower: ['business-type', 'business-tin', 'borrower.sssUmidNo', 'borrower.secDtiRegNo', 'borrower.secDateRegistered', 'borrower.secDateExpiration', 'borrower.cisNo', 'borrower.companyWebsite', 'discovery'],
   spouse: ['spouse', 'spouse-birthday', 'borrower.spouseBirthplace', 'borrower.spouseCitizenship', 'borrower.spouseMothersMaidenName', 'borrower.spouseMobile', 'borrower.spouseTel', 'borrower.spouseEmail', 'spouse-address', 'borrower.spousePermanentAddress'],
   'work-info': ['employment-status', 'employerName', 'position', 'yearsEmployed', 'employerContact', 'employerAddress'],
@@ -487,8 +488,7 @@ export function ApplicationProfileView() {
   const fBorrowerBiz = fieldsFor('borrower');
   const fPersonal = fieldsFor('personal');
   const fContact = fieldsFor('contact');
-  const fResidential = fieldsFor('residential');
-  const fPermanent = fieldsFor('permanent');
+  const fAddresses = fieldsFor('addresses');
   const fIds = fieldsFor('ids');
   const fSpouse = fieldsFor('spouse');
   const fInfo = fieldsFor('application-info');
@@ -1298,22 +1298,16 @@ export function ApplicationProfileView() {
             )}
 
             <Box id={sectionId('addresses')} sx={{ scrollMarginTop: 96 }} />
-            {groupHeading('residential', 'Residential Address')}
+            {/* Residential and Permanent Address — one group, one Edit (like the Spouse's addresses). */}
+            {groupHeading('addresses', 'Addresses')}
             {editable(
-              'residential',
-              'Residential Address',
+              'addresses',
+              'Addresses',
               <FieldTable>
-                <FieldTableRow pairs={[fResidential.auto('residential-address', 'Residential Address', residentialAddress, 'application', true, { kind: 'address', wide: true })]} />
-                <FieldTableRow pairs={[fResidential.borrowerSelect('residentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS, { partOf: 'residential-address' }), fResidential.borrowerSelect('residentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'residential-address' })]} />
-              </FieldTable>
-            )}
-            {groupHeading('permanent', 'Permanent Address')}
-            {editable(
-              'permanent',
-              'Permanent Address',
-              <FieldTable>
-                <FieldTableRow pairs={[fPermanent.borrowerCell('permanentAddress', 'Permanent Address', { kind: 'address', wide: true })]} />
-                <FieldTableRow pairs={[fPermanent.borrowerSelect('permanentAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS, { partOf: 'borrower.permanentAddress' }), fPermanent.borrowerSelect('permanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'borrower.permanentAddress' })]} />
+                <FieldTableRow pairs={[fAddresses.auto('residential-address', 'Residential Address', residentialAddress, 'application', true, { kind: 'address', wide: true })]} />
+                <FieldTableRow pairs={[fAddresses.borrowerSelect('residentialAddressType', 'Residential Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS, { partOf: 'residential-address' }), fAddresses.borrowerSelect('residentialAddressInsured', 'Residential Address is Insured', YES_NO_OPTIONS, { partOf: 'residential-address' })]} />
+                <FieldTableRow pairs={[fAddresses.borrowerCell('permanentAddress', 'Permanent Address', { kind: 'address', wide: true })]} />
+                <FieldTableRow pairs={[fAddresses.borrowerSelect('permanentAddressType', 'Permanent Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS, { partOf: 'borrower.permanentAddress' }), fAddresses.borrowerSelect('permanentAddressInsured', 'Permanent Address is Insured', YES_NO_OPTIONS, { partOf: 'borrower.permanentAddress' })]} />
               </FieldTable>
             )}
 

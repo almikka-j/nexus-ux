@@ -156,7 +156,8 @@ staging app's single tab) with the staging groups as sub-headings:
 - **Contact Details** — Mobile (application) and Tel. Number on one line,
   Email (application, not editable here) on its own line.
 - **Addresses** — Residential (address from the application + Address Type
-  + Address is Insured) and Permanent (address, type, insured). Address
+  + Address is Insured) and Permanent (address, type, insured) — one table,
+  one Edit ("Save Addresses"), labels say which address. Address
   Type uses a sample list (`SAMPLE_ADDRESS_TYPE_OPTIONS`) until the official
   one is set.
 - **Presented IDs** — Primary (type / no. from the application + Expiry) and
@@ -179,8 +180,8 @@ Details card's clipboard icon tile (not an avatar).
 
 Sections are **read-only** report tables (`AdminCellValue`, `AdminCellAuto`
 cells). Each **group** has its own **Edit** — inside Personal Info that is
-Personal Information, Contact Details, Residential Address, Permanent
-Address, Presented IDs and Spouse's Information — one group for all the spouse's details, contact and addresses (`groupHeading(group, title)`);
+Personal Information, Contact Details, Addresses (Residential and Permanent
+together), Presented IDs and Spouse's Information — one group for all the spouse's details, contact and addresses (`groupHeading(group, title)`);
 single-group sections (Application Info, Work Info, Business,
 Representative, the business Borrower Profile) keep the Edit in the section
 header. Edit turns **only that group** into a form **in place** — no modal —
