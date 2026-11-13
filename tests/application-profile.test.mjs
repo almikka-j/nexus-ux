@@ -117,7 +117,7 @@ test('a business application with collateral gets business, representative and c
 test('a personal borrower gets the staging Personal Info sections; business keeps the Borrower Profile', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   // One Personal Info section; the staging groups are sub-headings inside it.
-  assert.ok(view.includes('title="Personal Info"'));
+  assert.ok(view.includes('title="Personal Information"'));
   for (const [group, title] of [['contact', 'Contact Details'], ['addresses', 'Addresses'], ['ids', 'Presented IDs'], ['spouse', "Spouse's Information"]])
     assert.ok(view.includes(`groupHeading('${group}', ${title.includes("'") ? `"${title}"` : `'${title}'`})`), group);
   for (const field of ["'birthplace', 'Birthplace'", "'citizenship', 'Citizenship'", "'mothersMaidenName', \"Mother's Maiden Name\"", "'landlineNo', 'Tel. Number'", "'residentialAddressType', 'Address Type'", "'permanentAddress', 'Permanent Address'", "'secondaryIdExpiry'"])
@@ -367,4 +367,11 @@ test('collateral edit: Type is the shared pick list, Location a complete address
   assert.match(view, /addressParts\(listParts\[entry\.id\]\?\.\[field\.key\] \?\? EMPTY_ADDRESS/);
   assert.match(view, /\[`\$\{field\}Parts`, listParts\[entry\.id\]\?\.\[field\] \?\? EMPTY_ADDRESS\]/);
   assert.match(model, /locationParts\?: AddressParts/);
+});
+
+test('Application Information comes before Personal Information; the sample-list note is gone', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.ok(view.indexOf('title="Application Information"') < view.indexOf('title="Personal Information"'));
+  assert.ok(view.indexOf("label: 'Application Info'") < view.indexOf("label: 'Personal Info'"));
+  assert.doesNotMatch(view, /sample lists until the official ones are set/);
 });

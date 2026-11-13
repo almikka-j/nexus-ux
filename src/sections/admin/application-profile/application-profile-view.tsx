@@ -1113,12 +1113,12 @@ export function ApplicationProfileView() {
 
   const flagged = (tab: ProfileTab) => requiredTabs.has(tab) && missingIn(tab) > 0;
   const navItems = [
+    { id: sectionId('application-info'), label: 'Application Info', flag: flagged('application-info') || flagged('collateral') },
     ...(isBusiness
       ? [{ id: sectionId('borrower'), label: 'Borrower Profile' }]
       : [
           { id: sectionId('borrower'), label: 'Personal Info' },
         ]),
-    { id: sectionId('application-info'), label: 'Application Info', flag: flagged('application-info') || flagged('collateral') },
     ...(isBusiness
       ? [
           { id: sectionId('business'), label: 'Business', flag: flagged('business') },
@@ -1335,6 +1335,32 @@ export function ApplicationProfileView() {
           </Stack>
         </Box>
 
+        <Section
+          id={sectionId('application-info')}
+          title="Application Information"
+          badge={badgeFor(['application-info', 'collateral'])}
+        >
+          {/* Like the staging app's Application Info tab: Loan Information, then Offered Collateral. */}
+          {groupHeading('application-info', 'Loan Information')}
+          {editable(
+            'application-info',
+            'Loan Information',
+            <FieldTable>
+              <FieldTableRow labelWidth={labelWidth} pairs={[fInfo.selectCell('branch', 'Branch', SAMPLE_BRANCH_OPTIONS), fInfo.selectCell('industryType', 'Industry Type', SAMPLE_INDUSTRY_OPTIONS)]} />
+              <FieldTableRow labelWidth={labelWidth} pairs={[fInfo.auto('loan-facility', 'Loan Facility', facility, 'Call Report', false), fInfo.auto('desired-loan-amount', 'Desired Loan Amount', fin ? `₱${Number(fin.desiredLoanAmount).toLocaleString()}` : '', 'application', false)]} />
+              <FieldTableRow labelWidth={labelWidth} pairs={[fInfo.auto('desired-terms', 'Desired Terms', fin ? `${fin.loanTermMonths} months` : '', 'application', false), fInfo.auto('loan-purpose', 'Loan Purpose', fin?.loanPurpose ?? '', 'application', false)]} />
+              <FieldTableRow labelWidth={labelWidth} pairs={[fInfo.cell('aveSalesIncome', 'Ave. Sales Income', true), fInfo.cell('otherSourceOfFunds', 'Other Source of Funds')]} />
+            </FieldTable>
+          )}
+
+          <Box id={sectionId('collateral')} sx={{ scrollMarginTop: 96 }} />
+          <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
+            <SubHeading>Offered Collateral</SubHeading>
+            {editing !== 'list:collaterals' && <EditButton onClick={() => startListEdit('collaterals')} />}
+          </Stack>
+          {editableList('collaterals', 'Offered Collateral', status.context.hasCollateral ? undefined : 'No collateral was offered on this application. Use Add to record one.')}
+        </Section>
+
         {isBusiness ? (
           <Section
             id={sectionId('borrower')}
@@ -1357,7 +1383,7 @@ export function ApplicationProfileView() {
         ) : (
           // The borrower's own details (Borrower Profile) — kept with the person
           // across applications; each group has its own Edit, in place.
-          <Section id={sectionId('borrower')} title="Personal Info" badge={<StatusBadge tone="neutral" label="Borrower" />}>
+          <Section id={sectionId('borrower')} title="Personal Information" badge={<StatusBadge tone="neutral" label="Borrower" />}>
             {groupHeading('personal', 'Personal Information')}
             {editable(
               'personal',
@@ -1454,32 +1480,6 @@ export function ApplicationProfileView() {
           </Section>
         )}
 
-        <Section
-          id={sectionId('application-info')}
-          title="Application Info"
-          badge={badgeFor(['application-info', 'collateral'])}
-        >
-          {/* Like the staging app's Application Info tab: Loan Information, then Offered Collateral. */}
-          {groupHeading('application-info', 'Loan Information')}
-          {editable(
-            'application-info',
-            'Loan Information',
-            <FieldTable>
-              <FieldTableRow labelWidth={labelWidth} pairs={[fInfo.selectCell('branch', 'Branch', SAMPLE_BRANCH_OPTIONS), fInfo.selectCell('industryType', 'Industry Type', SAMPLE_INDUSTRY_OPTIONS)]} />
-              <FieldTableRow labelWidth={labelWidth} pairs={[fInfo.auto('loan-facility', 'Loan Facility', facility, 'Call Report', false), fInfo.auto('desired-loan-amount', 'Desired Loan Amount', fin ? `₱${Number(fin.desiredLoanAmount).toLocaleString()}` : '', 'application', false)]} />
-              <FieldTableRow labelWidth={labelWidth} pairs={[fInfo.auto('desired-terms', 'Desired Terms', fin ? `${fin.loanTermMonths} months` : '', 'application', false), fInfo.auto('loan-purpose', 'Loan Purpose', fin?.loanPurpose ?? '', 'application', false)]} />
-              <FieldTableRow labelWidth={labelWidth} pairs={[fInfo.cell('aveSalesIncome', 'Ave. Sales Income', true), fInfo.cell('otherSourceOfFunds', 'Other Source of Funds')]} />
-            </FieldTable>
-          )}
-          <Typography sx={{ fontSize: 11.5, color: '#98A1B3', px: 0.5 }}>Branch and Industry Type: sample lists until the official ones are set.</Typography>
-
-          <Box id={sectionId('collateral')} sx={{ scrollMarginTop: 96 }} />
-          <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
-            <SubHeading>Offered Collateral</SubHeading>
-            {editing !== 'list:collaterals' && <EditButton onClick={() => startListEdit('collaterals')} />}
-          </Stack>
-          {editableList('collaterals', 'Offered Collateral', status.context.hasCollateral ? undefined : 'No collateral was offered on this application. Use Add to record one.')}
-        </Section>
 
         {isBusiness ? (
           <>
