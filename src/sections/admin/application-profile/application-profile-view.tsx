@@ -109,8 +109,8 @@ type ListField = {
   options?: string[];
   /** A complete address (Province / City / Barangay / Street / Zip), its parts kept in `${key}Parts`. */
   address?: boolean;
-  /** Column share in the table (1 by default). */
-  grow?: number;
+  /** Fixed column width in px — sized to the longest value the field can hold. */
+  width?: number;
 };
 
 // `icon` / `empty` feed the list's empty state (AdminTableEmptyState, G3).
@@ -120,12 +120,12 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
     icon: 'solar:home-2-linear',
     empty: 'No collateral added yet',
     fields: [
-      // Location gets the widest share; the others keep room so a longer
-      // ref. no. or amount stays on one line (a long address may wrap).
-      { key: 'type', label: 'Type', options: COLLATERAL_TYPES, grow: 0.9 },
-      { key: 'refNo', label: 'TCT / Ref. No.', grow: 1.2 },
-      { key: 'marketValue', label: 'Market Value', money: true },
-      { key: 'location', label: 'Location', address: true, grow: 3 },
+      // Widths fit the longest value each can hold — "Machineries",
+      // "TCT-2024-0000981", "₱1,000,000,000" — plus padding; Location takes the rest.
+      { key: 'type', label: 'Type', options: COLLATERAL_TYPES, width: 112 },
+      { key: 'refNo', label: 'TCT / Ref. No.', width: 168 },
+      { key: 'marketValue', label: 'Market Value', money: true, width: 148 },
+      { key: 'location', label: 'Location', address: true },
     ],
   },
   tradeReferences: {
@@ -997,7 +997,7 @@ export function ApplicationProfileView() {
     return entries.length ? (
       <FieldColumnTable
         columns={config.fields.map((field) => field.label)}
-        template={config.fields.map((field) => `minmax(0, ${field.grow ?? 1}fr)`).join(' ')}
+        template={config.fields.map((field) => (field.width ? `${field.width}px` : 'minmax(0, 1fr)')).join(' ')}
         rows={entries.map((entry) =>
           config.fields.map((field) => {
             const value = entry[field.key] ?? '';

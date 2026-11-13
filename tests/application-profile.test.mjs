@@ -359,10 +359,10 @@ test('collateral edit: Type is the shared pick list, Location a complete address
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   const model = read('src/sections/admin/application-profile/application-profile.ts');
   assert.match(model, /export const COLLATERAL_TYPES = \['Real Estate', 'Chattel', 'Machineries'\]/);
-  assert.match(view, /\{ key: 'type', label: 'Type', options: COLLATERAL_TYPES, grow: [\d.]+ \}/);
-  assert.match(view, /\{ key: 'location', label: 'Location', address: true, grow: [\d.]+ \}/);
-  // Location gets the widest column share.
-  assert.match(view, /template=\{config\.fields\.map\(\(field\) => `minmax\(0, \$\{field\.grow \?\? 1\}fr\)`\)/);
+  assert.match(view, /\{ key: 'type', label: 'Type', options: COLLATERAL_TYPES, width: \d+ \}/);
+  assert.match(view, /\{ key: 'location', label: 'Location', address: true \}/);
+  // Fixed widths for the short columns; Location takes the rest.
+  assert.match(view, /template=\{config\.fields\.map\(\(field\) => \(field\.width \? `\$\{field\.width\}px` : 'minmax\(0, 1fr\)'\)\)/);
   // A list entry's address uses the same parts editor as the profile's addresses; parts saved as locationParts.
   assert.match(view, /addressParts\(listParts\[entry\.id\]\?\.\[field\.key\] \?\? EMPTY_ADDRESS/);
   assert.match(view, /\[`\$\{field\}Parts`, listParts\[entry\.id\]\?\.\[field\] \?\? EMPTY_ADDRESS\]/);
