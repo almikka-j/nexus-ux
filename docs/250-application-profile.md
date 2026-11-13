@@ -53,7 +53,7 @@ sample):
 | Borrower Profile | CIS No., Landline No., Secondary ID + No. (editable); Mobile, Residential Address, Email, Primary ID + No., Discovery (application) | CIS No., Company Website, Business SSS/UMID No., SEC/DTI No., SEC dates (editable); Business Type, Business TIN, Discovery (application) |
 | Application Info | **Loan Information** (group Edit): Branch, Industry Type (sample lists), Loan Facility (Call Report), Desired Loan Amount / Terms / Purpose (application), Ave. Sales Income, Other Source of Funds. **Offered Collateral** (list Edit, inside the same section like the staging tab): Type (pick list Real Estate / Chattel / Machineries — `COLLATERAL_TYPES`, the same labels as the Requirement Checklist's and Appraiser's Add Collateral), TCT/Ref No. (example follows the type), Market Value (₱), Location as a complete address in parts (Province → City → Barangay, Street, Zip — the profile's address editor; parts kept in `locationParts`, a location saved as one line opens in the Street field); in the table Location takes the widest column — Type / TCT / Market Value have fixed `width`s sized to the longest value each can hold ("Machineries" 112px, "TCT-2024-0000981" 168px, "₱1,000,000,000" 148px, incl. padding) and Location takes the rest (a long address may wrap) — required only when collateral was offered; an empty list shows the shared table empty state (`AdminTableEmptyState compact`, G3: icon, "No collateral added yet", "No collateral was offered on this application. Use Add to record one.") with **Add Collateral**, which opens a blank entry — every empty profile list (Loans, Credit Cards, Deposits, Trade References) uses the same empty state with its own Add button. One badge for both | same |
 | Personal Info | Birthday, Gender, Civil Status, TIN, Spouse (application, read-only) | — |
-| Work Info | Section "Work Information", like the staging app's Work Info tab, three groups each with its own Edit. **Borrower's Work Information:** Department & Job Title, Employer, Address (in parts), Annual Gross Income (application's monthly income × 12, read-only), Length of Service (years), Office Landline No., Office E-mail, Employment Status (application), Employment Type (Direct / Agency / Self-Employed — `EMPLOYMENT_TYPES`, the CI Report's labels), No. of Reg. / Contr. Employees, Unionized?. **Spouse's Work Information** (only with a spouse; else "No spouse on the application."): the same fields entered here, plus Shipname (if seafarer). **References** (list Edit): Reference Details, Relation, Contact (`references`, optional). Required stays Employer, Department & Job Title, Length of Service (provisional). The printable form shows both work groups and, for a personal loan, these References | — |
+| Work Info | Section "Work Information", like the staging app's Work Info tab, three groups each with its own Edit. **Borrower's Work Information:** Department & Job Title, Employer, Employer / Company Address (one plain text field, not in parts), Annual Gross Income (application's monthly income × 12, read-only), Length of Service (years), Office Landline No., Office E-mail, Employment Status (application), Employment Type (Direct / Agency / Self-Employed — `EMPLOYMENT_TYPES`, the CI Report's labels), No. of Reg. / Contr. Employees, Unionized?. **Spouse's Work Information** (only with a spouse; else "No spouse on the application."): the same fields entered here, plus Shipname (if seafarer). **References** (list Edit): Reference Details, Relation, Contact (`references`, optional). Required stays Employer, Department & Job Title, Length of Service (provisional). The printable form shows both work groups and, for a personal loan, these References | — |
 | Business / Representative / Trade References | — | Business Name, Years in Operation, Address / Name, Position, Contact / list |
 | Loans | Institution, Amount, Balance, Status | same |
 | Credit Cards | Issuer, Credit Limit, Balance, Status | — |
@@ -165,8 +165,8 @@ until the official ones are set).
   row sits right under it (labels "Address Type" / "Address is Insured",
   short enough for one line; the same in Spouse's Information). Every
   field table's label column fits the page's longest label (`labelWidth`:
-  188px — personal "No. of Contr. Employees" (Work Info), business "SEC / DTI
-  Registration No."). Address
+  216px personal — "Employer / Company Address" (Work Info); 188px business —
+  "SEC / DTI Registration No."). Address
   Type uses a sample list (`SAMPLE_ADDRESS_TYPE_OPTIONS`) until the official
   one is set.
 - **Presented IDs** — Primary (type / no. from the application + Expiry) and
@@ -249,9 +249,11 @@ Citizenship, Mother's Maiden Name · CIS No., TIN; the business Borrower
 Profile = Business Type, Business TIN, SSS / UMID · SEC / DTI No. and dates
 · CIS No., Website, Discovery; Spouse = name, birth date, birthplace,
 citizenship, mother's maiden name, contact, then the two addresses; Work
-Info (borrower's and spouse's) = job title, employer, income, length of
-service, landline, e-mail, status, type, employees, unionized (spouse:
-shipname), then the address.
+Info (borrower's and spouse's), in 3-column rows: Employer · Department &
+Job Title · Length of Service → Employment Status · Type (spouse: ·
+Shipname) → Employer / Company Address (full width) → (spouse: Annual Gross
+Income ·) Office Landline · Office E-mail → No. of Reg. · Contr. Employees ·
+Unionized? (a field can `startsRow` so a related set stays on one row).
 
 **Field formats** — each field takes the same format it has elsewhere
 (borrower forms and docs/225 "Form fields"): amounts as `NumericFormat`

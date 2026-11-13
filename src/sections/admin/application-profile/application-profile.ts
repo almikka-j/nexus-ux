@@ -377,10 +377,9 @@ export function buildSampleApplicationProfile(source: SampleProfileSource): Appl
   const branch = SAMPLE_BRANCH_OPTIONS.find((option) => option.startsWith(source.city)) ?? 'Head Office';
   const businessAddress = sampleMakati('12 Rizal Street', 'Barangay Poblacion');
   const employerAddress = sampleMakati('6750 Ayala Avenue', 'Barangay San Lorenzo');
-  const spouseEmployerAddress = sampleMakati('2 Amorsolo Street', 'Barangay San Lorenzo');
   return {
     ...createApplicationProfile(),
-    addressParts: source.isBusinessLoan ? { businessAddress } : { employerAddress, ...(source.hasSpouse ? { spouseEmployerAddress } : {}) },
+    addressParts: source.isBusinessLoan ? { businessAddress } : {},
     branch,
     industryType: source.isBusinessLoan ? 'Wholesale and Retail Trade' : 'Employed / Salaried',
     aveSalesIncome: String(source.monthlyIncome || 45000),
@@ -424,7 +423,7 @@ export function buildSampleApplicationProfile(source: SampleProfileSource): Appl
             ? {
                 spouseJobTitle: 'Nursing — Head Nurse',
                 spouseEmployer: 'Makati Medical Center',
-                spouseEmployerAddress: composeAddress(spouseEmployerAddress),
+                spouseEmployerAddress: '2 Amorsolo Street, Legaspi Village, Makati City',
                 spouseAnnualIncome: '420000',
                 spouseLengthOfService: '3',
                 spouseOfficeLandline: '(02) 8555 0177',

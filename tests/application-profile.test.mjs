@@ -252,7 +252,7 @@ test('addresses are edited in parts (Province, City, Barangay, Street, Zip) and 
   assert.deepEqual(JSON.parse(JSON.stringify(hydrateBorrowerProfile({}).addressParts)), {});
   assert.deepEqual(JSON.parse(JSON.stringify(hydrateApplicationProfile({}).addressParts)), {});
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
-  for (const call of ["residentialAddress, 'application', true, { kind: 'address'", "'permanentAddress', 'Permanent Address', { kind: 'address'", "'businessAddress', 'Business Address', false, { kind: 'address'", "'employerAddress', 'Address', false, { kind: 'address'"])
+  for (const call of ["residentialAddress, 'application', true, { kind: 'address'", "'permanentAddress', 'Permanent Address', { kind: 'address'", "'businessAddress', 'Business Address', false, { kind: 'address'"])
     assert.ok(view.includes(call), call);
   // Province → City → Barangay from the shared sample lists; a known zip fills Province and City.
   assert.match(view, /pick\('Province', parts\.province, PROVINCES/);
@@ -385,6 +385,13 @@ test('Work Info: borrower and spouse work like the staging tab, then References'
     assert.ok(view.includes(`'${text}'`), text);
   assert.deepEqual([...EMPLOYMENT_TYPES], ['Direct', 'Agency', 'Self-Employed']);
   assert.match(view, /editableList\('references', 'References'\)/);
+  // Work forms: job → employment → address → office contact → company; the company row starts its own row.
+  assert.match(view, /'work-info': \['employerName', 'position', 'yearsEmployed', 'employment-status', 'employmentType', 'employerAddress'/);
+  assert.match(view, /'regEmployees', 'No\. of Reg\. Employees', false, \{ kind: 'integer', startsRow: true \}/);
+  assert.match(view, /def\.startsRow \? \{ gridColumnStart: 1 \}/);
+  // The work address is one plain field, not an address in parts.
+  assert.ok(view.includes("fWork.cell('employerAddress', 'Employer / Company Address', false, { wide: true })"));
+  assert.ok(view.includes("fSpouseWork.cell('spouseEmployerAddress', 'Employer / Company Address', false, { wide: true })"));
   // New fields and the References list exist on old sessions too.
   assert.equal(createApplicationProfile().spouseShipName, '');
   assert.deepEqual([...hydrateApplicationProfile({}).references], []);
