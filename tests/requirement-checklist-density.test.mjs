@@ -742,7 +742,8 @@ test('Add Collateral controls use the 40px / 13px control rhythm', () => {
 test('dynamic Appraisal states survive the layout wrappers', () => {
   const noGroups = { ...makeChecklist('complete'), appraisalGroups: [] };
   const empty = findAppraisal(renderView({ checklist: noGroups }).tree);
-  assert.ok(findText(empty, 'No collateral added yet.'));
+  // The empty state is the shared AdminTableEmptyState (title prop).
+  assert.ok(JSON.stringify(empty).includes('No collateral added yet'));
   assert.equal(propertyCards(empty).length, 0);
 
   const oneGroup = findAppraisal(renderView({ kind: 'complete' }).tree);

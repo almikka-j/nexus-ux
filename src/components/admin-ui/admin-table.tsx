@@ -197,7 +197,7 @@ export function AdminTableEmptyState({
 }: {
   icon: string;
   title: string;
-  description: ReactNode;
+  description?: ReactNode;
   action?: ReactNode;
   /** A smaller box for a sub-list inside a section (e.g. the Application Profile's lists). */
   compact?: boolean;
@@ -206,7 +206,11 @@ export function AdminTableEmptyState({
     <Box sx={{ ...adminCardSx, p: compact ? 2.5 : { xs: 4, md: 6 }, textAlign: 'center' }}>
       <Iconify icon={icon} width={compact ? 32 : 48} sx={{ color: '#C7CCDA', mb: compact ? 1 : 2 }} />
       <Typography sx={compact ? { fontSize: 14, fontWeight: 700, color: '#14172A' } : adminTypographySx.cardTitle}>{title}</Typography>
-      <Typography sx={{ fontSize: compact ? 13 : 14, color: '#8891A6', mb: action ? (compact ? 1.5 : 2.5) : 0 }}>{description}</Typography>
+      {description ? (
+        <Typography sx={{ fontSize: compact ? 13 : 14, color: '#8891A6', mb: action ? (compact ? 1.5 : 2.5) : 0 }}>{description}</Typography>
+      ) : (
+        action && <Box sx={{ mb: compact ? 1.5 : 2.5 }} />
+      )}
       {action}
     </Box>
   );

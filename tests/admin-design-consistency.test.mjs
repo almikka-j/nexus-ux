@@ -303,3 +303,10 @@ test('admin UI dates use the one formatter (MM/DD/YYYY)', () => {
   for (const file of ['bureau-reports-card.tsx', 'requirement-checklist-view.tsx', 'bank-statement-modal.tsx', 'requirement-doc-row.tsx', 'credit-investigation/ci-report-card.tsx'])
     assert.doesNotMatch(readFileSync(new URL(`../src/sections/admin/${file}`, import.meta.url), 'utf8'), /toLocaleDateString\('en-PH'/, file);
 });
+
+test('empty lists use the shared AdminTableEmptyState, not a hand-made dashed box', () => {
+  for (const file of ['bureau-results-tables.tsx', 'additional-financial-files-card.tsx', 'requirement-checklist-view.tsx', 'bank-statement-card.tsx']) {
+    const source = readFileSync(new URL(`../src/sections/admin/${file}`, import.meta.url), 'utf8');
+    assert.match(source, /<AdminTableEmptyState/, file);
+  }
+});

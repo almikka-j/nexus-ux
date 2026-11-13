@@ -35,6 +35,7 @@ import {
   ADMIN_CARD_STACK_SPACING,
   AdminDecisionCard,
   formatAdminDate,
+  AdminTableEmptyState,
 } from 'src/components/admin-ui';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
 import { CollapsibleSection, CollapsibleSectionBadge } from 'src/components/collapsible-section';
@@ -1284,21 +1285,12 @@ export function RequirementChecklistView() {
                   </Box>
 
                   {appraisalGroups.length === 0 ? (
-                    <Stack
-                      alignItems="center"
-                      textAlign="center"
-                      spacing={1}
-                      sx={{ py: 4, borderRadius: '11px', border: '1px dashed #E1E4ED' }}
-                    >
-                      <Iconify icon="solar:home-2-bold-duotone" width={26} sx={{ color: '#C7CCDA' }} />
-                      <Typography sx={{ fontSize: 13.5, color: '#8891A6' }}>
-                        No collateral added yet.
-                      </Typography>
-                      <Typography sx={{ fontSize: 12.5, color: '#B0B6C3' }}>
-                        Add a collateral above, or mark this application as not applicable if there
-                        is no collateral.
-                      </Typography>
-                    </Stack>
+                    <AdminTableEmptyState
+                      compact
+                      icon="solar:home-2-linear"
+                      title="No collateral added yet"
+                      description="Add a collateral above, or mark this application as not applicable if there is no collateral."
+                    />
                   ) : (
                     <Stack spacing={2}>
                       {appraisalGroups.map((group) => {

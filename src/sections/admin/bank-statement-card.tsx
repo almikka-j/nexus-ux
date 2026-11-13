@@ -15,7 +15,7 @@ import { fCurrency } from 'src/utils/format-number';
 
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
-import { adminCardSx, iconButtonBorderedSx } from 'src/components/admin-ui';
+import { adminCardSx, iconButtonBorderedSx, AdminTableEmptyState } from 'src/components/admin-ui';
 import { CollapsibleSection } from 'src/components/collapsible-section';
 
 import { BankStatementModal } from './bank-statement-modal';
@@ -251,19 +251,7 @@ export function BankStatementCard() {
       >
         <Stack spacing={1.5}>
           {statements.length === 0 ? (
-            <Box
-              sx={{
-                py: 3,
-                px: 2,
-                textAlign: 'center',
-                borderRadius: '11px',
-                border: '1px dashed #E1E4ED',
-              }}
-            >
-              <Typography sx={{ fontSize: 12.5, color: '#8891A6' }}>
-                No bank statements added yet.
-              </Typography>
-            </Box>
+            <AdminTableEmptyState compact icon="solar:card-linear" title="No bank statements added yet" />
           ) : (
             <Stack spacing={1}>
               {statements.map((statement) => (

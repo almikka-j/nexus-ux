@@ -21,7 +21,7 @@ import { fileToDataUrl } from 'src/utils/file-to-data-url';
 
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
-import { adminCardSx, outlinedNavyButtonSx, iconButtonBorderedSx } from 'src/components/admin-ui';
+import { adminCardSx, outlinedNavyButtonSx, iconButtonBorderedSx, AdminTableEmptyState } from 'src/components/admin-ui';
 import { CollapsibleSection } from 'src/components/collapsible-section';
 
 // ----------------------------------------------------------------------
@@ -259,17 +259,7 @@ export function AdditionalFinancialFilesCard() {
 
         <Stack spacing={1.5}>
           {files.length === 0 ? (
-            <Box
-              sx={{
-                py: 3,
-                px: 2,
-                textAlign: 'center',
-                borderRadius: '11px',
-                border: '1px dashed #E1E4ED',
-              }}
-            >
-              <Typography sx={{ fontSize: 12.5, color: '#8891A6' }}>No files uploaded yet.</Typography>
-            </Box>
+            <AdminTableEmptyState compact icon="solar:folder-with-files-linear" title="No files uploaded yet" />
           ) : (
             <Stack spacing={1.25}>
               {files.map((file) => (

@@ -18,7 +18,7 @@ import type {
   PgfcExposureRecord,
 } from 'src/auth/admin-context';
 
-import { adminTableHeadRowSx } from 'src/components/admin-ui';
+import { adminTableHeadRowSx, AdminTableEmptyState } from 'src/components/admin-ui';
 
 // ----------------------------------------------------------------------
 // One read-only results table per bureau report file, matching the
@@ -57,19 +57,7 @@ function BureauTable<Row extends { id: string }>({
   emptyLabel: string;
 }) {
   if (rows.length === 0) {
-    return (
-      <Box
-        sx={{
-          py: 2.5,
-          px: 2,
-          textAlign: 'center',
-          borderRadius: '10px',
-          border: '1px dashed #E1E4ED',
-        }}
-      >
-        <Typography sx={{ fontSize: 12.5, color: '#8891A6' }}>{emptyLabel}</Typography>
-      </Box>
-    );
+    return <AdminTableEmptyState compact icon="solar:document-text-linear" title={emptyLabel} />;
   }
 
   const totalWeight = columns.reduce((sum, column) => sum + (column.weight ?? 1), 0);
