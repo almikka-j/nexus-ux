@@ -63,7 +63,6 @@ import {
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
-import { FileThumbnail } from 'src/components/file-thumbnail';
 import { CollapsibleSection } from 'src/components/collapsible-section';
 
 import { ResultPageHeader } from '../result-page-header';
@@ -1260,13 +1259,10 @@ export function ApplicationProfileView() {
     .filter((step, index, steps) => steps.indexOf(step) === index)
     .map((step) => ({ step, docs: shownDocuments.filter((doc) => doc.step === step) }));
   const shortDate = (at: string) => new Date(at).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
-  // A file's type for its icon — from the name, else from a data URL's type (e.g. the ID images).
-  const iconSource = (doc: (typeof allDocuments)[number]) => {
-    if (/\.[a-z0-9]{2,5}$/i.test(doc.fileName)) return doc.fileName;
-    if (doc.href?.startsWith('data:image')) return `${doc.fileName}.jpg`;
-    if (doc.href?.startsWith('data:application/pdf')) return `${doc.fileName}.pdf`;
-    return doc.fileName;
-  };
+  // A file's icon — one muted colour; the shape tells an image from a document
+  // (from the name, else from a data URL's type, e.g. the ID images).
+  const isImageFile = (doc: (typeof allDocuments)[number]) =>
+    /\.(jpe?g|png|gif|webp|heic|bmp)$/i.test(doc.fileName) || !!doc.href?.startsWith('data:image');
   // Option 1 — a file list: type icon, the document name, then file · date · who, the remark
   // under it when there is one; View / Download / Delete on the right.
   const documentTable = (rows: typeof allDocuments) => (
@@ -1279,7 +1275,7 @@ export function ApplicationProfileView() {
           alignItems="center"
           sx={{ px: 1.5, py: 1.1, '&:not(:last-of-type)': { borderBottom: '1px solid #EEF0F5' }, '&:hover': { bgcolor: '#FAFBFD' } }}
         >
-          <FileThumbnail file={iconSource(doc)} sx={{ width: 32, height: 32 }} />
+          <Iconify icon={isImageFile(doc) ? 'solar:gallery-bold-duotone' : 'solar:file-text-bold-duotone'} width={20} sx={{ color: '#8891A6', flexShrink: 0 }} />
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A', wordBreak: 'break-word' }}>{doc.label}</Typography>
             <Typography sx={{ fontSize: 12.5, color: '#8891A6', wordBreak: 'break-word' }}>

@@ -563,7 +563,7 @@ test('Documents section: every file grouped by step, View / Download, Delete for
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.match(view, /const stepDocuments = collectStepDocuments\(application, review\);/);
   // Option 1 — a file list (not a table): type icon, name, file · date · who, the remark when present.
-  assert.match(view, /<FileThumbnail file=\{iconSource\(doc\)\}/);
+  assert.match(view, /icon=\{isImageFile\(doc\) \? 'solar:gallery-bold-duotone' : 'solar:file-text-bold-duotone'\} width=\{20\} sx=\{\{ color: '#8891A6'/);
   assert.match(view, /\[doc\.fileName, doc\.uploadedAt \? shortDate\(doc\.uploadedAt\) : null, doc\.uploadedBy/);
   // Option A: one collapsible card per step (closed except "Added on the profile"), groups inside
   // (Main documents / each collateral), and a search that opens the matching groups.
