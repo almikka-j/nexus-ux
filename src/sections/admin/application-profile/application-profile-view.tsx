@@ -62,9 +62,11 @@ import {
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
+import { CollapsibleSection } from 'src/components/collapsible-section';
 
 import { ResultPageHeader } from '../result-page-header';
 import { collectStepDocuments } from './application-documents';
+import type { StepDocument } from './application-documents';
 import { OfficerNotesDialog } from '../officer-notes-history';
 import { buildActivityLog } from './application-activity';
 import { LOAN_FACILITY_OPTIONS } from '../call-report/call-report-types';
@@ -419,6 +421,9 @@ export function ApplicationProfileView() {
   // Add Document: one new document at a time, above the list (which stays in view).
   const [newDocument, setNewDocument] = useState<{ name: string; remarks: string; file: string; fileName: string } | null>(null);
   const [newDocumentFiles, setNewDocumentFiles] = useState<File[]>([]);
+  // Documents: the search, and which step / group cards are open (by step, or `${step}/${group}`).
+  const [documentQuery, setDocumentQuery] = useState('');
+  const [openDocumentGroups, setOpenDocumentGroups] = useState<Record<string, boolean>>({});
   // Layout 1 ('buttons', default): Reports + Activity Log as buttons that
   // open dialogs, on a narrower centred page. Layout 2 ('side'): a right column.
   // A per-viewer preference, kept in this browser.
@@ -1228,7 +1233,7 @@ export function ApplicationProfileView() {
 
   // Every file uploaded in the steps, then the documents added here (Documents section).
   const stepDocuments = collectStepDocuments(application, review);
-  const allDocuments = [
+  const allDocuments: (StepDocument & { added: boolean })[] = [
     ...stepDocuments.map((doc) => ({ ...doc, added: false })),
     ...profile.addedDocuments
       .filter((doc) => doc.file)
@@ -1243,6 +1248,51 @@ export function ApplicationProfileView() {
         added: true,
       })),
   ];
+  // Documents filtered by the search, then grouped by step (in the steps' order).
+  const documentMatches = (doc: (typeof allDocuments)[number]) =>
+    !documentQuery.trim() ||
+    [doc.label, doc.fileName, doc.remarks ?? '', doc.group ?? ''].some((text) => text.toLowerCase().includes(documentQuery.trim().toLowerCase()));
+  const shownDocuments = allDocuments.filter(documentMatches);
+  const documentSteps = shownDocuments
+    .map((doc) => doc.step)
+    .filter((step, index, steps) => steps.indexOf(step) === index)
+    .map((step) => ({ step, docs: shownDocuments.filter((doc) => doc.step === step) }));
+  const shortDate = (at: string) => new Date(at).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
+  const documentTable = (rows: typeof allDocuments) => (
+    <FieldColumnTable
+      columns={['Document', 'File', 'Uploaded', 'Remarks', 'Actions']}
+      template="minmax(0, 1.5fr) minmax(0, 1.3fr) 104px minmax(0, 1.4fr) 112px"
+      rows={rows.map((doc) => [
+        doc.label,
+        doc.fileName,
+        doc.uploadedAt ? shortDate(doc.uploadedAt) : '—',
+        doc.remarks || '—',
+        <Stack key="actions" direction="row" spacing={0.25}>
+          <Tooltip title={doc.href ? 'View' : 'Only the file name was kept'}>
+            <span>
+              <IconButton size="small" disabled={!doc.href} aria-label={`View ${doc.label}`} onClick={() => doc.href && (doc.href.startsWith('data:image') ? setImagePreview({ src: doc.href, name: doc.label }) : openAdminDocument(doc.href, doc.fileName))}>
+                <Iconify icon="solar:eye-bold" width={18} />
+              </IconButton>
+            </span>
+          </Tooltip>
+          <Tooltip title={doc.href ? 'Download' : 'Only the file name was kept'}>
+            <span>
+              <IconButton size="small" disabled={!doc.href} aria-label={`Download ${doc.label}`} onClick={() => doc.href && downloadAdminFile(doc.href, doc.fileName)}>
+                <Iconify icon="solar:download-minimalistic-bold" width={18} />
+              </IconButton>
+            </span>
+          </Tooltip>
+          <Tooltip title={doc.added ? 'Delete' : `Kept by ${doc.step} — delete it there`}>
+            <span>
+              <IconButton size="small" disabled={!doc.added} aria-label={`Delete ${doc.label}`} onClick={() => setDocumentToDelete(doc.id)} sx={{ color: '#D92D20' }}>
+                <Iconify icon="solar:trash-bin-trash-bold" width={18} />
+              </IconButton>
+            </span>
+          </Tooltip>
+        </Stack>,
+      ])}
+    />
+  );
   const openAddDocument = () => {
     setNewDocument({ name: '', remarks: '', file: '', fileName: '' });
     setNewDocumentFiles([]);
@@ -1897,50 +1947,63 @@ export function ApplicationProfileView() {
           )}
           {allDocuments.length ? (
             <Stack spacing={1.25}>
-              {/* Grouped by the step the files came from, in the order of the steps. */}
-              {allDocuments.map((doc) => doc.step).filter((step, index, steps) => steps.indexOf(step) === index).map((step) => {
-                const group = allDocuments.filter((doc) => doc.step === step);
+              {/* Search across every step; matching groups open. */}
+              <TextField
+                fullWidth
+                size="small"
+                placeholder="Search a document, file name or remark…"
+                value={documentQuery}
+                onChange={(event) => setDocumentQuery(event.target.value)}
+                InputProps={{ startAdornment: <InputAdornment position="start"><Iconify icon="eva:search-fill" width={18} sx={{ color: '#98A1B3' }} /></InputAdornment> }}
+                sx={adminFieldSx}
+              />
+              {/* One collapsible card per step (closed until opened, except what was added here);
+                  inside, a group per collateral etc. */}
+              {documentSteps.map(({ step, docs }) => {
+                const open = documentQuery ? true : (openDocumentGroups[step] ?? step === 'Added on the profile');
+                const groups = docs.map((doc) => doc.group ?? '').filter((group, index, list) => list.indexOf(group) === index);
+                const last = docs.reduce<string | null>((latest, doc) => (doc.uploadedAt && (!latest || doc.uploadedAt > latest) ? doc.uploadedAt : latest), null);
                 return (
-                  <Stack key={step} spacing={0.75}>
-                    <SubHeading>
-                      {step} · {group.length}
-                    </SubHeading>
-                    <FieldColumnTable
-                      columns={['Document', 'File', 'Uploaded', 'Remarks', 'Actions']}
-                      template="minmax(0, 1.5fr) minmax(0, 1.3fr) 104px minmax(0, 1.4fr) 112px"
-                      rows={group.map((doc) => [
-                        doc.label,
-                        doc.fileName,
-                        doc.uploadedAt ? new Date(doc.uploadedAt).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }) : '—',
-                        doc.remarks || '—',
-                        <Stack key="actions" direction="row" spacing={0.25}>
-                          <Tooltip title={doc.href ? 'View' : 'Only the file name was kept'}>
-                            <span>
-                              <IconButton size="small" disabled={!doc.href} aria-label={`View ${doc.label}`} onClick={() => doc.href && (doc.href.startsWith('data:image') ? setImagePreview({ src: doc.href, name: doc.label }) : openAdminDocument(doc.href, doc.fileName))}>
-                                <Iconify icon="solar:eye-bold" width={18} />
-                              </IconButton>
-                            </span>
-                          </Tooltip>
-                          <Tooltip title={doc.href ? 'Download' : 'Only the file name was kept'}>
-                            <span>
-                              <IconButton size="small" disabled={!doc.href} aria-label={`Download ${doc.label}`} onClick={() => doc.href && downloadAdminFile(doc.href, doc.fileName)}>
-                                <Iconify icon="solar:download-minimalistic-bold" width={18} />
-                              </IconButton>
-                            </span>
-                          </Tooltip>
-                          <Tooltip title={doc.added ? 'Delete' : `Kept by ${doc.step} — delete it there`}>
-                            <span>
-                              <IconButton size="small" disabled={!doc.added} aria-label={`Delete ${doc.label}`} onClick={() => setDocumentToDelete(doc.id)} sx={{ color: '#D92D20' }}>
-                                <Iconify icon="solar:trash-bin-trash-bold" width={18} />
-                              </IconButton>
-                            </span>
-                          </Tooltip>
-                        </Stack>,
-                      ])}
-                    />
-                  </Stack>
+                  <Box key={step} sx={{ border: '1px solid #EEF0F5', borderRadius: '12px', bgcolor: 'common.white', px: 2, py: 1.25 }}>
+                    <CollapsibleSection
+                      title={step}
+                      titleFontSize={14}
+                      badge={<StatusBadge tone="neutral" label={`${docs.length} ${docs.length === 1 ? 'file' : 'files'}`} />}
+                      subtitle={last ? `Last uploaded ${shortDate(last)}` : undefined}
+                      subtitleSx={{ fontSize: 12.5 }}
+                      expanded={open}
+                      onToggle={() => setOpenDocumentGroups((current) => ({ ...current, [step]: !open }))}
+                      bodySx={{ pt: 1.5 }}
+                    >
+                      <Stack spacing={1.25}>
+                        {groups.map((group) => {
+                          const rows = docs.filter((doc) => (doc.group ?? '') === group);
+                          if (!group) return <Box key="all">{documentTable(rows)}</Box>;
+                          const key = `${step}/${group}`;
+                          // A step's own groups (e.g. each collateral) open on their own; the first one starts open.
+                          const groupOpen = documentQuery ? true : (openDocumentGroups[key] ?? group === groups[0]);
+                          return (
+                            <CollapsibleSection
+                              key={key}
+                              title={group}
+                              titleFontSize={13}
+                              badge={<StatusBadge tone="neutral" label={String(rows.length)} />}
+                              expanded={groupOpen}
+                              onToggle={() => setOpenDocumentGroups((current) => ({ ...current, [key]: !groupOpen }))}
+                              bodySx={{ pt: 1 }}
+                            >
+                              {documentTable(rows)}
+                            </CollapsibleSection>
+                          );
+                        })}
+                      </Stack>
+                    </CollapsibleSection>
+                  </Box>
                 );
               })}
+              {documentQuery && !documentSteps.length && (
+                <AdminTableEmptyState compact icon="eva:search-fill" title="No matching documents" description={`Nothing matches “${documentQuery}”. Try a document name, file name or remark.`} />
+              )}
             </Stack>
           ) : (
             !newDocument && (

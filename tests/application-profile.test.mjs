@@ -563,6 +563,12 @@ test('Documents section: every file grouped by step, View / Download, Delete for
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.match(view, /const stepDocuments = collectStepDocuments\(application, review\);/);
   assert.match(view, /columns=\{\['Document', 'File', 'Uploaded', 'Remarks', 'Actions'\]\}/);
+  // Option A: one collapsible card per step (closed except "Added on the profile"), groups inside
+  // (Main documents / each collateral), and a search that opens the matching groups.
+  assert.match(view, /const open = documentQuery \? true : \(openDocumentGroups\[step\] \?\? step === 'Added on the profile'\);/);
+  assert.match(view, /<CollapsibleSection\s+title=\{step\}/);
+  assert.match(view, /placeholder="Search a document, file name or remark…"/);
+  assert.match(view, /title="No matching documents"/);
   assert.match(view, /downloadAdminFile\(doc\.href, doc\.fileName\)/);
   assert.match(view, /disabled=\{!doc\.added\}/);
   assert.match(view, /title="Delete this document\?"/);
@@ -572,4 +578,10 @@ test('Documents section: every file grouped by step, View / Download, Delete for
   assert.match(view, /saveDisabled=\{!newDocument\.name\.trim\(\) \|\| !newDocument\.file\}/);
   assert.match(read('src/components/admin-ui/admin-edit-dialog.tsx'), /disabled=\{saveDisabled\}/);
   assert.match(read('src/components/admin-ui/admin-document-thumb.tsx'), /export function downloadAdminFile\(src: string, fileName: string\)/);
+});
+
+test('Requirement Checklist files are grouped: Main documents, then one group per collateral', () => {
+  const src = read('src/sections/admin/application-profile/application-documents.ts');
+  assert.match(src, /group: 'Main documents'/);
+  assert.match(src, /group: `Collateral \$\{group\.tctNumber \|\| group\.id\}`/);
 });

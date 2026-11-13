@@ -19,6 +19,8 @@ export type StepDocument = {
   step: string;
   /** What it is, e.g. "Valid ID — front" or the checklist document's name. */
   label: string;
+  /** A group inside the step — e.g. "Main documents" or "Collateral CR-2024-55213". */
+  group?: string;
   fileName: string;
   href: string | null;
   uploadedAt: string | null;
@@ -74,12 +76,12 @@ export function collectStepDocuments(application: ApplicationData, review: Appli
 
   // Requirement Checklist — documents, and each collateral's documents
   (review.requirementChecklist?.documents ?? []).forEach((doc) => {
-    if (doc.fileName) add({ step: 'Requirement Checklist', label: docLabel(doc.key), fileName: doc.fileName, href: doc.fileUrl, uploadedAt: doc.uploadedAt, uploadedBy: doc.uploadedBy, remarks: doc.remarks || undefined });
+    if (doc.fileName) add({ step: 'Requirement Checklist', group: 'Main documents', label: docLabel(doc.key), fileName: doc.fileName, href: doc.fileUrl, uploadedAt: doc.uploadedAt, uploadedBy: doc.uploadedBy, remarks: doc.remarks || undefined });
   });
   (review.requirementChecklist?.appraisalGroups ?? []).forEach((group) =>
     group.documents.forEach((doc) => {
       if (doc.fileName)
-        add({ step: 'Requirement Checklist', label: `${docLabel(doc.key)}${group.tctNumber ? ` (${group.tctNumber})` : ''}`, fileName: doc.fileName, href: doc.fileUrl, uploadedAt: doc.uploadedAt, uploadedBy: doc.uploadedBy, remarks: doc.remarks || undefined });
+        add({ step: 'Requirement Checklist', group: `Collateral ${group.tctNumber || group.id}`, label: docLabel(doc.key), fileName: doc.fileName, href: doc.fileUrl, uploadedAt: doc.uploadedAt, uploadedBy: doc.uploadedBy, remarks: doc.remarks || undefined });
     })
   );
 
