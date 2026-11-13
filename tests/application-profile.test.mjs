@@ -347,3 +347,10 @@ test('edit fields take the same format as elsewhere: ₱ NumericFormat, +63 mobi
   assert.match(read('src/sections/auth/onboarding/step-personal-info.tsx'), /from 'src\/utils\/borrower-options'/);
   assert.match(read('src/sections/auth/onboarding/step-financial-info.tsx'), /from 'src\/utils\/borrower-options'/);
 });
+
+test('an empty profile list uses the shared table empty state with an Add button', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.match(view, /<AdminTableEmptyState\s+icon=\{config\.icon\}\s+title=\{config\.empty\}/);
+  assert.match(view, /action=\{<AdminAddEntryButton label=\{`Add \$\{config\.entry\}`\} onClick=\{\(\) => startListEdit\(key, true\)\} \/>\}/);
+  assert.match(view, /No collateral was offered on this application\. Use Add to record one\./);
+});

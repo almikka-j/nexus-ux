@@ -46,6 +46,7 @@ import {
   FieldColumnTable,
   adminTypographySx,
   AdminAddEntryButton,
+  AdminTableEmptyState,
   STEP_TONE,
   TONE_COLORS,
   AdminSectionNav,
@@ -101,9 +102,12 @@ type BorrowerTextKey = Exclude<keyof BorrowerProfile, 'overrides' | 'audit' | 'a
 type ListKey = 'collaterals' | 'tradeReferences' | 'loans' | 'deposits' | 'creditCards';
 type ListField = { key: string; label: string; money?: boolean };
 
-const LISTS: Record<ListKey, { entry: string; fields: ListField[] }> = {
+// `icon` / `empty` feed the list's empty state (AdminTableEmptyState, G3).
+const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; fields: ListField[] }> = {
   collaterals: {
     entry: 'Collateral',
+    icon: 'solar:home-2-linear',
+    empty: 'No collateral added yet',
     fields: [
       { key: 'type', label: 'Type' },
       { key: 'refNo', label: 'TCT / Ref. No.' },
@@ -113,6 +117,8 @@ const LISTS: Record<ListKey, { entry: string; fields: ListField[] }> = {
   },
   tradeReferences: {
     entry: 'Trade Reference',
+    icon: 'solar:users-group-rounded-linear',
+    empty: 'No trade references added yet',
     fields: [
       { key: 'name', label: 'Name' },
       { key: 'relationship', label: 'Relationship' },
@@ -121,6 +127,8 @@ const LISTS: Record<ListKey, { entry: string; fields: ListField[] }> = {
   },
   loans: {
     entry: 'Loan',
+    icon: 'solar:wallet-money-linear',
+    empty: 'No loans added yet',
     fields: [
       { key: 'institution', label: 'Institution' },
       { key: 'amount', label: 'Loan Amount', money: true },
@@ -130,6 +138,8 @@ const LISTS: Record<ListKey, { entry: string; fields: ListField[] }> = {
   },
   creditCards: {
     entry: 'Credit Card',
+    icon: 'solar:card-linear',
+    empty: 'No credit cards added yet',
     fields: [
       { key: 'issuer', label: 'Issuer' },
       { key: 'creditLimit', label: 'Credit Limit', money: true },
@@ -139,6 +149,8 @@ const LISTS: Record<ListKey, { entry: string; fields: ListField[] }> = {
   },
   deposits: {
     entry: 'Deposit',
+    icon: 'solar:safe-square-linear',
+    empty: 'No deposits added yet',
     fields: [
       { key: 'bank', label: 'Bank' },
       { key: 'accountType', label: 'Account Type' },
@@ -915,7 +927,7 @@ export function ApplicationProfileView() {
     );
 
   // A list as a read-only report column table; its section's Edit opens the rows.
-  const listTable = (key: ListKey, emptyText = 'None added yet.') => {
+  const listTable = (key: ListKey, emptyText = 'Use Add to record one.') => {
     const config = LISTS[key];
     const entries = profile[key] as unknown as Record<string, string>[];
     return entries.length ? (
@@ -929,10 +941,12 @@ export function ApplicationProfileView() {
         )}
       />
     ) : (
-      <Stack spacing={1.5}>
-        <Typography sx={{ fontSize: 13, color: '#98A1B3', px: 0.5 }}>{emptyText}</Typography>
-        <AdminAddEntryButton label={`Add ${config.entry}`} onClick={() => startListEdit(key, true)} />
-      </Stack>
+      <AdminTableEmptyState
+        icon={config.icon}
+        title={config.empty}
+        description={emptyText}
+        action={<AdminAddEntryButton label={`Add ${config.entry}`} onClick={() => startListEdit(key, true)} />}
+      />
     );
   };
 
@@ -1398,7 +1412,7 @@ export function ApplicationProfileView() {
             <SubHeading>Offered Collateral</SubHeading>
             {editing !== 'list:collaterals' && <EditButton onClick={() => startListEdit('collaterals')} />}
           </Stack>
-          {editableList('collaterals', 'Offered Collateral', status.context.hasCollateral ? undefined : 'No collateral was offered on this application.')}
+          {editableList('collaterals', 'Offered Collateral', status.context.hasCollateral ? undefined : 'No collateral was offered on this application. Use Add to record one.')}
         </Section>
 
         {isBusiness ? (
