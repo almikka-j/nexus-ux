@@ -566,6 +566,10 @@ test('Documents section: every file grouped by step, View / Download, Delete for
   assert.match(view, /downloadAdminFile\(doc\.href, doc\.fileName\)/);
   assert.match(view, /disabled=\{!doc\.added\}/);
   assert.match(view, /title="Delete this document\?"/);
-  assert.match(view, /\{ key: 'name', label: 'Document Name', placeholder: 'e\.g\. Certificate of Employment', span: 6 \}/);
+  // Add Document: a header button opens one new document above the list (which stays in view);
+  // Save stays disabled until it has a name and a file.
+  assert.match(view, /action=\{!newDocument && !!allDocuments\.length && <AddButton label="Add Document" onClick=\{openAddDocument\} \/>\}/);
+  assert.match(view, /saveDisabled=\{!newDocument\.name\.trim\(\) \|\| !newDocument\.file\}/);
+  assert.match(read('src/components/admin-ui/admin-edit-dialog.tsx'), /disabled=\{saveDisabled\}/);
   assert.match(read('src/components/admin-ui/admin-document-thumb.tsx'), /export function downloadAdminFile\(src: string, fileName: string\)/);
 });

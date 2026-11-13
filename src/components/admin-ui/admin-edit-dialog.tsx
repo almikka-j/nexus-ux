@@ -66,11 +66,14 @@ export function AdminInlineEdit({
   saveLabel,
   onCancel,
   onSave,
+  saveDisabled = false,
   children,
 }: {
   saveLabel: string;
   onCancel: () => void;
   onSave: () => void;
+  /** Save stays disabled until the required inputs are filled (e.g. a name and a file). */
+  saveDisabled?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -87,6 +90,7 @@ export function AdminInlineEdit({
           size="small"
           variant="contained"
           onClick={onSave}
+          disabled={saveDisabled}
           sx={{ bgcolor: '#1C2A6E', borderRadius: '10px', px: 2, boxShadow: 'none', fontWeight: 700, '&:hover': { bgcolor: '#14205A', boxShadow: 'none' } }}
         >
           {saveLabel}

@@ -108,7 +108,7 @@ const LAYOUT_KEY = 'hhc-lms-application-profile-layout-v2';
 // Borrower Profile fields that are plain text.
 type BorrowerTextKey = Exclude<keyof BorrowerProfile, 'overrides' | 'audit' | 'addressParts' | 'idImages'>;
 
-type ListKey = 'collaterals' | 'tradeReferences' | 'references' | 'loans' | 'deposits' | 'creditCards' | 'comakers' | 'promissoryNotes' | 'addedDocuments';
+type ListKey = 'collaterals' | 'tradeReferences' | 'references' | 'loans' | 'deposits' | 'creditCards' | 'comakers' | 'promissoryNotes';
 type ListField = {
   key: string;
   label: string;
@@ -229,18 +229,6 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
       { key: 'civilStatus', label: 'Civil Status', options: CIVIL_STATUSES, span: 6 },
     ],
   },
-  // A document added on the profile: its name, the file, remarks (the steps' uploads are
-  // listed beside these in the Documents table).
-  addedDocuments: {
-    entry: 'Document',
-    icon: 'solar:folder-with-files-linear',
-    empty: 'No documents yet',
-    fields: [
-      { key: 'name', label: 'Document Name', placeholder: 'e.g. Certificate of Employment', span: 6 },
-      { key: 'file', label: 'File', file: true, span: 6 },
-      { key: 'remarks', label: 'Remarks', multiline: true, span: 12 },
-    ],
-  },
   // A promissory note on file: the signed note uploaded, with remarks; the table shows
   // the file (View), the remarks and when it was uploaded.
   promissoryNotes: {
@@ -301,6 +289,20 @@ function EditButton({ onClick }: { onClick: () => void }) {
   );
 }
 
+// "Add …" in a section header — the same small navy text button as Edit.
+function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <Button
+      size="small"
+      onClick={onClick}
+      startIcon={<Iconify icon="mingcute:add-line" width={14} />}
+      sx={{ minWidth: 0, px: 1, py: 0.25, fontSize: 12.5, fontWeight: 700, color: '#1C2A6E', textTransform: 'none' }}
+    >
+      {label}
+    </Button>
+  );
+}
+
 // A group heading inside a section (e.g. Contact Details inside Personal Info).
 function SubHeading({ children }: { children: ReactNode }) {
   return (
@@ -315,6 +317,7 @@ function Section({
   title,
   badge,
   onEdit,
+  action,
   children,
 }: {
   id: string;
@@ -322,6 +325,8 @@ function Section({
   badge?: ReactNode;
   /** Opens the whole section in the edit dialog. */
   onEdit?: () => void;
+  /** Another header action beside the badge (e.g. Add Document). */
+  action?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -331,6 +336,7 @@ function Section({
         action={
           <Stack direction="row" spacing={1} alignItems="center">
             {badge}
+            {action}
             {onEdit && <EditButton onClick={onEdit} />}
           </Stack>
         }
@@ -410,6 +416,9 @@ export function ApplicationProfileView() {
   // Files picked in a list's edit form, by `${entryId}.${fieldKey}` (shown in its dropzone).
   const [listFiles, setListFiles] = useState<Record<string, File[]>>({});
   const [documentToDelete, setDocumentToDelete] = useState<string | null>(null);
+  // Add Document: one new document at a time, above the list (which stays in view).
+  const [newDocument, setNewDocument] = useState<{ name: string; remarks: string; file: string; fileName: string } | null>(null);
+  const [newDocumentFiles, setNewDocumentFiles] = useState<File[]>([]);
   // Layout 1 ('buttons', default): Reports + Activity Log as buttons that
   // open dialogs, on a narrower centred page. Layout 2 ('side'): a right column.
   // A per-viewer preference, kept in this browser.
@@ -1234,6 +1243,21 @@ export function ApplicationProfileView() {
         added: true,
       })),
   ];
+  const openAddDocument = () => {
+    setNewDocument({ name: '', remarks: '', file: '', fileName: '' });
+    setNewDocumentFiles([]);
+  };
+  const saveNewDocument = () => {
+    if (!newDocument?.name.trim() || !newDocument.file) return;
+    const added = { id: crypto.randomUUID(), ...newDocument, name: newDocument.name.trim(), uploadedAt: new Date().toISOString() };
+    setApplicationProfile((current) => ({
+      ...current,
+      addedDocuments: [...current.addedDocuments, added],
+      audit: [...current.audit, auditEntry('addedDocuments', 'Document added', '', `${added.name} (${added.fileName})`)],
+    }));
+    setNewDocument(null);
+    setNewDocumentFiles([]);
+  };
   const deleteDocument = (docId: string) => {
     const target = profile.addedDocuments.find((doc) => doc.id === docId);
     if (!target) return;
@@ -1825,11 +1849,53 @@ export function ApplicationProfileView() {
           id={sectionId('documents')}
           title="Documents"
           badge={<StatusBadge tone="neutral" label={`${allDocuments.length} ${allDocuments.length === 1 ? 'file' : 'files'}`} />}
-          onEdit={listEdit('addedDocuments')}
+          action={!newDocument && !!allDocuments.length && <AddButton label="Add Document" onClick={openAddDocument} />}
         >
-          {editing === 'list:addedDocuments' ? (
-            editableList('addedDocuments', 'Documents')
-          ) : allDocuments.length ? (
+          {newDocument && (
+            <AdminInlineEdit
+              saveLabel="Save Document"
+              saveDisabled={!newDocument.name.trim() || !newDocument.file}
+              onCancel={() => setNewDocument(null)}
+              onSave={saveNewDocument}
+            >
+              <Box sx={{ ...editGridSx(2), gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' } }}>
+                <TextField
+                  fullWidth
+                  size="small"
+                  label="Document Name"
+                  placeholder="e.g. Certificate of Employment"
+                  value={newDocument.name}
+                  onChange={(event) => setNewDocument((current) => current && { ...current, name: event.target.value })}
+                  InputLabelProps={{ shrink: true }}
+                  sx={adminFieldSx}
+                />
+                <TextField
+                  fullWidth
+                  size="small"
+                  label="Remarks"
+                  placeholder="Optional"
+                  value={newDocument.remarks}
+                  onChange={(event) => setNewDocument((current) => current && { ...current, remarks: event.target.value })}
+                  InputLabelProps={{ shrink: true }}
+                  sx={adminFieldSx}
+                />
+                <Box sx={{ gridColumn: '1 / -1' }}>
+                  <AdminFileDropzone
+                    single
+                    files={newDocumentFiles}
+                    label="Choose the file — image or PDF"
+                    onChange={async (files) => {
+                      setNewDocumentFiles(files);
+                      const [picked] = files;
+                      const data = picked ? await fileToDataUrl(picked) : '';
+                      setNewDocument((current) => current && { ...current, file: data, fileName: picked?.name ?? '' });
+                    }}
+                  />
+                </Box>
+              </Box>
+            </AdminInlineEdit>
+          )}
+          {allDocuments.length ? (
             <Stack spacing={1.25}>
               {/* Grouped by the step the files came from, in the order of the steps. */}
               {allDocuments.map((doc) => doc.step).filter((step, index, steps) => steps.indexOf(step) === index).map((step) => {
@@ -1875,12 +1941,17 @@ export function ApplicationProfileView() {
                   </Stack>
                 );
               })}
-              <Box>
-                <AdminAddEntryButton label="Add Document" onClick={() => startListEdit('addedDocuments', true)} />
-              </Box>
             </Stack>
           ) : (
-            listTable('addedDocuments', 'Files uploaded in the steps show here. Use Add to upload another document with remarks.')
+            !newDocument && (
+              <AdminTableEmptyState
+                compact
+                icon="solar:folder-with-files-linear"
+                title="No documents yet"
+                description="Files uploaded in the steps show here. Use Add to upload another document with remarks."
+                action={<AdminAddEntryButton label="Add Document" onClick={openAddDocument} />}
+              />
+            )
           )}
         </Section>
         <ConfirmDialog
