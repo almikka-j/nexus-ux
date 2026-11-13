@@ -2370,6 +2370,13 @@ function createInitialNegativeCreditReport(): NegativeCreditReport {
   };
 }
 
+// A sample upload time for the seeded documents — two days before the sample
+// is created (it was the epoch, which read as 01/01/1970).
+function sampleUploadedAt() {
+  return new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
+}
+const isEpoch = (at: string | null | undefined) => !!at && new Date(at).getTime() === 0;
+
 // Pre-populates every fixed document (Credit Investigation, Appraisal-group
 // seeds, and Financial Evaluation alike) as already received, with a sample
 // fileName and its metadata's freshStatus/freshNote already applied — none
@@ -2381,7 +2388,7 @@ function createInitialRequirementDocuments(): RequirementDoc[] {
     aiNote: meta.freshNote,
     fileName: 'sample-local-pdf.pdf',
     fileUrl: '/assets/documents/sample-local-pdf.pdf',
-    uploadedAt: new Date(0).toISOString(),
+    uploadedAt: sampleUploadedAt(),
     uploadedBy: 'Ramon Cruz',
     remarks: '',
     reviewed: false,
@@ -3079,7 +3086,7 @@ function createAppraisalGroupDocuments(seeded = false): RequirementDoc[] {
       aiNote: meta.freshNote,
       fileName: 'sample-local-pdf.pdf',
       fileUrl: '/assets/documents/sample-local-pdf.pdf',
-      uploadedAt: new Date(0).toISOString(),
+      uploadedAt: sampleUploadedAt(),
       uploadedBy: 'Ramon Cruz',
       remarks: '',
       reviewed: false,
@@ -3707,6 +3714,8 @@ function readStoredState(): AdminState {
                   ...mergedDoc,
                   fileName: 'sample-local-pdf.pdf',
                   fileUrl: '/assets/documents/sample-local-pdf.pdf',
+                  // Seeded before it had a sample date (the epoch) — give it one.
+                  uploadedAt: isEpoch(mergedDoc.uploadedAt) ? sampleUploadedAt() : mergedDoc.uploadedAt,
                 }
               : mergedDoc;
           }),
@@ -3735,6 +3744,7 @@ function readStoredState(): AdminState {
                       ...doc,
                       fileName: 'sample-local-pdf.pdf',
                       fileUrl: '/assets/documents/sample-local-pdf.pdf',
+                      uploadedAt: isEpoch(doc.uploadedAt) ? sampleUploadedAt() : doc.uploadedAt,
                     }
                   : doc;
               }),
