@@ -31,6 +31,10 @@ export type StepDocument = {
 const DOC_LABEL: Record<string, string> = Object.fromEntries(
   [...CREDIT_INVESTIGATION_DOC_META, ...FINANCIAL_EVALUATION_DOC_META, ...APPRAISAL_DOC_META].map((meta) => [meta.key, meta.label])
 );
+/** Document names the app already uses (Credit Investigation, Financial Evaluation, Appraisal checklists) — the Add Document name suggestions. */
+export const DOCUMENT_NAME_SUGGESTIONS: string[] = Object.values(DOC_LABEL)
+  .filter((label, index, labels) => labels.indexOf(label) === index)
+  .sort((a, b) => a.localeCompare(b));
 const docLabel = (key: string) => DOC_LABEL[key] ?? key.replace(/[-_]/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 
 // A data URL / URL from the onboarding (a File object can't be opened later).

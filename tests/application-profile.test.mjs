@@ -585,3 +585,11 @@ test('Requirement Checklist files are grouped: Main documents, then one group pe
   assert.match(src, /group: 'Main documents'/);
   assert.match(src, /group: `Collateral \$\{group\.tctNumber \|\| group\.id\}`/);
 });
+
+test('Add Document: the name suggests the app\'s document names as you type, and any name works', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.match(view, /<Autocomplete\s+freeSolo/);
+  assert.match(view, /options=\{documentNameOptions\}/);
+  const { DOCUMENT_NAME_SUGGESTIONS } = loadDocuments();
+  assert.deepEqual([...DOCUMENT_NAME_SUGGESTIONS], ['CIC Check']);
+});

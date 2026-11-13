@@ -16,6 +16,7 @@ import Typography from '@mui/material/Typography';
 import InputAdornment from '@mui/material/InputAdornment';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
+import Autocomplete from '@mui/material/Autocomplete';
 import { NumericFormat } from 'react-number-format';
 import LinearProgress from '@mui/material/LinearProgress';
 
@@ -65,7 +66,7 @@ import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-
 import { CollapsibleSection } from 'src/components/collapsible-section';
 
 import { ResultPageHeader } from '../result-page-header';
-import { collectStepDocuments } from './application-documents';
+import { collectStepDocuments, DOCUMENT_NAME_SUGGESTIONS } from './application-documents';
 import type { StepDocument } from './application-documents';
 import { OfficerNotesDialog } from '../officer-notes-history';
 import { buildActivityLog } from './application-activity';
@@ -1293,6 +1294,9 @@ export function ApplicationProfileView() {
       ])}
     />
   );
+  const documentNameOptions = [...DOCUMENT_NAME_SUGGESTIONS, ...profile.addedDocuments.map((doc) => doc.name)]
+    .filter((name, index, names) => name && names.indexOf(name) === index)
+    .sort((a, b) => a.localeCompare(b));
   const openAddDocument = () => {
     setNewDocument({ name: '', remarks: '', file: '', fileName: '' });
     setNewDocumentFiles([]);
@@ -1909,15 +1913,17 @@ export function ApplicationProfileView() {
               onSave={saveNewDocument}
             >
               <Box sx={{ ...editGridSx(2), gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' } }}>
-                <TextField
-                  fullWidth
+                {/* Type to see matching names the app already uses (and names added before); any new name works too. */}
+                <Autocomplete
+                  freeSolo
                   size="small"
-                  label="Document Name"
-                  placeholder="e.g. Certificate of Employment"
-                  value={newDocument.name}
-                  onChange={(event) => setNewDocument((current) => current && { ...current, name: event.target.value })}
-                  InputLabelProps={{ shrink: true }}
-                  sx={adminFieldSx}
+                  options={documentNameOptions}
+                  inputValue={newDocument.name}
+                  onInputChange={(_, value) => setNewDocument((current) => current && { ...current, name: value })}
+                  renderInput={(params) => (
+                    <TextField {...params} label="Document Name" placeholder="Type to search, e.g. Certificate of Employment" InputLabelProps={{ ...params.InputLabelProps, shrink: true }} sx={adminFieldSx} />
+                  )}
+                  ListboxProps={{ style: { fontSize: 13 } }}
                 />
                 <TextField
                   fullWidth
