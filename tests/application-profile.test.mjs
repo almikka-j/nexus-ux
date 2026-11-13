@@ -85,7 +85,7 @@ test('the profile page is the report shell with the borrower identity header and
   // The identity uses the Application Details card's clipboard icon tile.
   assert.match(view, /icon="solar:clipboard-list-bold-duotone"/);
   assert.match(view, /<AdminNumberedSectionHeader\s+title=\{title\}/);
-  assert.match(view, /<FieldTableRow pairs=\{\[fInfo\.selectCell\('branch'/);
+  assert.match(view, /<FieldTableRow labelWidth={labelWidth} pairs=\{\[fInfo\.selectCell\('branch'/);
   assert.match(view, /<FieldColumnTable/);
   const cells = read('src/components/admin-ui/admin-cells.tsx');
   assert.match(cells, /export function AdminCellInput/);
@@ -317,7 +317,10 @@ test('editing is per group, in place: an Edit per group, one group open at a tim
   // Residential and Permanent Address are one group with one Edit.
   assert.match(view, /groupHeading\('addresses', 'Addresses'\)[\s\S]*editable\(\s*'addresses'/);
   assert.doesNotMatch(view, /groupHeading\('(residential|permanent)'/);
-  assert.match(view, /onEdit=\{editing === 'application-info' \? undefined : \(\) => startEdit\('application-info'\)\}/);
+  // Application Info holds Loan Information (group Edit) and Offered Collateral (list Edit).
+  assert.match(view, /groupHeading\('application-info', 'Loan Information'\)[\s\S]*editable\(\s*'application-info'/);
+  assert.match(view, /<SubHeading>Offered Collateral<\/SubHeading>[\s\S]*startListEdit\('collaterals'\)/);
+  assert.doesNotMatch(view, /<Section id=\{sectionId\('collateral'\)\}/);
   assert.match(view, /onEdit=\{editing === 'list:loans' \? undefined : \(\) => startListEdit\('loans'\)\}/);
   assert.match(view, /useState<string \| null>\(null\)/);
   assert.match(view, /<AdminInlineEdit/);

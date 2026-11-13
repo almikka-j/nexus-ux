@@ -375,6 +375,9 @@ export function ApplicationProfileView() {
   const missingKeys = new Set(status.missing.map((item) => item.key));
   const missingIn = (tab: ProfileTab) => status.missing.filter((item) => item.tab === tab).length;
   const isBusiness = status.context.isBusinessLoan;
+  // Label column fits the longest label on the page (+ 12px padding each side, a little slack):
+  // personal — "Mother's Maiden Name"; business — "SEC / DTI Registration No.".
+  const labelWidth = { sm: isBusiness ? 188 : 172 };
   const requiredTabs = new Set<ProfileTab>(['application-info']);
   if (isBusiness) {
     requiredTabs.add('business');
@@ -386,9 +389,12 @@ export function ApplicationProfileView() {
   const currentStep = enteredSteps.length ? enteredSteps[enteredSteps.length - 1] : 'creditChecking';
 
   // "2 missing", "Complete", or "Optional" — on the section header.
-  const badgeFor = (tab: ProfileTab) => {
-    if (!requiredTabs.has(tab)) return <StatusBadge tone="neutral" label="Optional" />;
-    const count = missingIn(tab);
+  // A section's badge; a section holding several tabs (Application Info + its
+  // Offered Collateral) counts what is missing across the required ones.
+  const badgeFor = (tab: ProfileTab | ProfileTab[]) => {
+    const required = (Array.isArray(tab) ? tab : [tab]).filter((each) => requiredTabs.has(each));
+    if (!required.length) return <StatusBadge tone="neutral" label="Optional" />;
+    const count = required.reduce((sum, each) => sum + missingIn(each), 0);
     return count ? <StatusBadge tone="warning" label={`${count} missing`} /> : <StatusBadge tone="success" label="Complete" />;
   };
 
@@ -1032,8 +1038,7 @@ export function ApplicationProfileView() {
       : [
           { id: sectionId('borrower'), label: 'Personal Info' },
         ]),
-    { id: sectionId('collateral'), label: 'Offered Collateral', flag: flagged('collateral') },
-    { id: sectionId('application-info'), label: 'Application Info', flag: flagged('application-info') },
+    { id: sectionId('application-info'), label: 'Application Info', flag: flagged('application-info') || flagged('collateral') },
     ...(isBusiness
       ? [
           { id: sectionId('business'), label: 'Business', flag: flagged('business') },
@@ -1261,11 +1266,11 @@ export function ApplicationProfileView() {
               'borrower',
               'Borrower Profile',
               <FieldTable>
-                <FieldTableRow pairs={[fBorrowerBiz.borrowerCell('cisNo', 'CIS No.'), fBorrowerBiz.borrowerCell('companyWebsite', 'Company Website', { placeholder: 'www.example.com' })]} />
-                <FieldTableRow pairs={[fBorrowerBiz.auto('business-type', 'Business Type', fin?.businessType ?? '', 'application'), fBorrowerBiz.borrowerCell('sssUmidNo', 'Business SSS / UMID No.')]} />
-                <FieldTableRow pairs={[fBorrowerBiz.auto('business-tin', 'Business TIN', personal?.tinNumber ?? '', 'application', true, { kind: 'tin' }), fBorrowerBiz.auto('discovery', 'Discovery', personal?.referralSource ?? '', 'application', true, { kind: 'select', options: REFERRAL_SOURCES })]} />
-                <FieldTableRow pairs={[fBorrowerBiz.borrowerCell('secDtiRegNo', 'SEC / DTI Registration No.'), fBorrowerBiz.borrowerCell('secDateRegistered', 'SEC Date Registered', 'date')]} />
-                <FieldTableRow pairs={[fBorrowerBiz.borrowerCell('secDateExpiration', 'SEC Date Expiration', 'date')]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fBorrowerBiz.borrowerCell('cisNo', 'CIS No.'), fBorrowerBiz.borrowerCell('companyWebsite', 'Company Website', { placeholder: 'www.example.com' })]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fBorrowerBiz.auto('business-type', 'Business Type', fin?.businessType ?? '', 'application'), fBorrowerBiz.borrowerCell('sssUmidNo', 'Business SSS / UMID No.')]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fBorrowerBiz.auto('business-tin', 'Business TIN', personal?.tinNumber ?? '', 'application', true, { kind: 'tin' }), fBorrowerBiz.auto('discovery', 'Discovery', personal?.referralSource ?? '', 'application', true, { kind: 'select', options: REFERRAL_SOURCES })]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fBorrowerBiz.borrowerCell('secDtiRegNo', 'SEC / DTI Registration No.'), fBorrowerBiz.borrowerCell('secDateRegistered', 'SEC Date Registered', 'date')]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fBorrowerBiz.borrowerCell('secDateExpiration', 'SEC Date Expiration', 'date')]} />
               </FieldTable>
             )}
           </Section>
@@ -1278,11 +1283,11 @@ export function ApplicationProfileView() {
               'personal',
               'Personal Information',
               <FieldTable>
-                <FieldTableRow pairs={[['Name', <AdminCellAuto key="value" ariaLabel="Name" value={fullName} source="application" sourceUrl={paths.admin.fullApplication(id)} />], fPersonal.borrowerCell('cisNo', 'CIS No.')]} />
-                <FieldTableRow pairs={[fPersonal.auto('birthday', 'Birthday', personal?.birthday ?? '', 'application', true, { kind: 'date' }), fPersonal.borrowerCell('birthplace', 'Birthplace')]} />
-                <FieldTableRow pairs={[fPersonal.auto('civil-status', 'Civil Status', personal?.civilStatus ?? '', 'application', true, { kind: 'select', options: CIVIL_STATUSES }), fPersonal.borrowerCell('citizenship', 'Citizenship')]} />
-                <FieldTableRow pairs={[fPersonal.auto('gender', 'Gender', personal?.gender ?? '', 'application', true, { kind: 'select', options: GENDERS }), fPersonal.borrowerCell('mothersMaidenName', "Mother's Maiden Name")]} />
-                <FieldTableRow pairs={[fPersonal.auto('tin', 'TIN', personal?.tinNumber ?? '', 'application', true, { kind: 'tin' }), fPersonal.auto('discovery', 'Discovery', personal?.referralSource ?? '', 'application', true, { kind: 'select', options: REFERRAL_SOURCES })]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[['Name', <AdminCellAuto key="value" ariaLabel="Name" value={fullName} source="application" sourceUrl={paths.admin.fullApplication(id)} />], fPersonal.borrowerCell('cisNo', 'CIS No.')]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fPersonal.auto('birthday', 'Birthday', personal?.birthday ?? '', 'application', true, { kind: 'date' }), fPersonal.borrowerCell('birthplace', 'Birthplace')]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fPersonal.auto('civil-status', 'Civil Status', personal?.civilStatus ?? '', 'application', true, { kind: 'select', options: CIVIL_STATUSES }), fPersonal.borrowerCell('citizenship', 'Citizenship')]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fPersonal.auto('gender', 'Gender', personal?.gender ?? '', 'application', true, { kind: 'select', options: GENDERS }), fPersonal.borrowerCell('mothersMaidenName', "Mother's Maiden Name")]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fPersonal.auto('tin', 'TIN', personal?.tinNumber ?? '', 'application', true, { kind: 'tin' }), fPersonal.auto('discovery', 'Discovery', personal?.referralSource ?? '', 'application', true, { kind: 'select', options: REFERRAL_SOURCES })]} />
               </FieldTable>
             )}
 
@@ -1292,8 +1297,8 @@ export function ApplicationProfileView() {
               'contact',
               'Contact Details',
               <FieldTable>
-                <FieldTableRow pairs={[fContact.auto('mobile-no', 'Mobile Number', signUpData.mobile ? `+63 ${signUpData.mobile}` : '', 'application', true, { kind: 'mobile' }), fContact.borrowerCell('landlineNo', 'Tel. Number', { placeholder: '(02) 8123 4567' })]} />
-                <FieldTableRow pairs={[fContact.auto('email-address', 'Email Address', signUpData.email, 'application', false)]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fContact.auto('mobile-no', 'Mobile Number', signUpData.mobile ? `+63 ${signUpData.mobile}` : '', 'application', true, { kind: 'mobile' }), fContact.borrowerCell('landlineNo', 'Tel. Number', { placeholder: '(02) 8123 4567' })]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fContact.auto('email-address', 'Email Address', signUpData.email, 'application', false)]} />
               </FieldTable>
             )}
 
@@ -1304,10 +1309,10 @@ export function ApplicationProfileView() {
               'addresses',
               'Addresses',
               <FieldTable>
-                <FieldTableRow pairs={[fAddresses.auto('residential-address', 'Residential Address', residentialAddress, 'application', true, { kind: 'address', wide: true })]} />
-                <FieldTableRow pairs={[fAddresses.borrowerSelect('residentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS, { partOf: 'residential-address' }), fAddresses.borrowerSelect('residentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'residential-address' })]} />
-                <FieldTableRow pairs={[fAddresses.borrowerCell('permanentAddress', 'Permanent Address', { kind: 'address', wide: true })]} />
-                <FieldTableRow pairs={[fAddresses.borrowerSelect('permanentAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS, { partOf: 'borrower.permanentAddress' }), fAddresses.borrowerSelect('permanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'borrower.permanentAddress' })]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fAddresses.auto('residential-address', 'Residential Address', residentialAddress, 'application', true, { kind: 'address', wide: true })]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fAddresses.borrowerSelect('residentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS, { partOf: 'residential-address' }), fAddresses.borrowerSelect('residentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'residential-address' })]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fAddresses.borrowerCell('permanentAddress', 'Permanent Address', { kind: 'address', wide: true })]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fAddresses.borrowerSelect('permanentAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS, { partOf: 'borrower.permanentAddress' }), fAddresses.borrowerSelect('permanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'borrower.permanentAddress' })]} />
               </FieldTable>
             )}
 
@@ -1349,14 +1354,14 @@ export function ApplicationProfileView() {
                   'spouse',
                   "Spouse's Information",
                   <FieldTable>
-                    <FieldTableRow pairs={[fSpouse.auto('spouse', "Spouse's Name", spouseName, 'application'), fSpouse.auto('spouse-birthday', 'Birth Date', personal?.spouseBirthday ?? '', 'application', true, { kind: 'date' })]} />
-                    <FieldTableRow pairs={[fSpouse.borrowerCell('spouseBirthplace', 'Birthplace'), fSpouse.borrowerCell('spouseCitizenship', 'Citizenship')]} />
-                    <FieldTableRow pairs={[fSpouse.borrowerCell('spouseMothersMaidenName', "Mother's Maiden Name"), fSpouse.borrowerCell('spouseMobile', 'Mobile Number', { kind: 'mobile' })]} />
-                    <FieldTableRow pairs={[fSpouse.borrowerCell('spouseTel', 'Tel. Number', { placeholder: '(02) 8123 4567' }), fSpouse.borrowerCell('spouseEmail', 'Email Address', { kind: 'email', placeholder: 'name@example.com' })]} />
-                    <FieldTableRow pairs={[fSpouse.auto('spouse-address', 'Residential Address', personal?.spouseAddress ?? '', 'application', true, { kind: 'address', wide: true })]} />
-                    <FieldTableRow pairs={[fSpouse.borrowerSelect('spouseResidentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS, { partOf: 'spouse-address' }), fSpouse.borrowerSelect('spouseResidentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'spouse-address' })]} />
-                    <FieldTableRow pairs={[fSpouse.borrowerCell('spousePermanentAddress', 'Permanent Address', { kind: 'address', wide: true })]} />
-                    <FieldTableRow pairs={[fSpouse.borrowerSelect('spousePermanentAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS, { partOf: 'borrower.spousePermanentAddress' }), fSpouse.borrowerSelect('spousePermanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'borrower.spousePermanentAddress' })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.auto('spouse', "Spouse's Name", spouseName, 'application'), fSpouse.auto('spouse-birthday', 'Birth Date', personal?.spouseBirthday ?? '', 'application', true, { kind: 'date' })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerCell('spouseBirthplace', 'Birthplace'), fSpouse.borrowerCell('spouseCitizenship', 'Citizenship')]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerCell('spouseMothersMaidenName', "Mother's Maiden Name"), fSpouse.borrowerCell('spouseMobile', 'Mobile Number', { kind: 'mobile' })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerCell('spouseTel', 'Tel. Number', { placeholder: '(02) 8123 4567' }), fSpouse.borrowerCell('spouseEmail', 'Email Address', { kind: 'email', placeholder: 'name@example.com' })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.auto('spouse-address', 'Residential Address', personal?.spouseAddress ?? '', 'application', true, { kind: 'address', wide: true })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerSelect('spouseResidentialAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS, { partOf: 'spouse-address' }), fSpouse.borrowerSelect('spouseResidentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'spouse-address' })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerCell('spousePermanentAddress', 'Permanent Address', { kind: 'address', wide: true })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerSelect('spousePermanentAddressType', 'Address Type', SAMPLE_ADDRESS_TYPE_OPTIONS, { partOf: 'borrower.spousePermanentAddress' }), fSpouse.borrowerSelect('spousePermanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'borrower.spousePermanentAddress' })]} />
                   </FieldTable>
                 )}
               </>
@@ -1369,27 +1374,31 @@ export function ApplicationProfileView() {
           </Section>
         )}
 
-        <Section id={sectionId('collateral')} title="Offered Collateral" onEdit={editing !== 'list:collaterals' ? () => startListEdit('collaterals') : undefined} badge={badgeFor('collateral')}>
-          {editableList('collaterals', 'Offered Collateral', status.context.hasCollateral ? undefined : 'No collateral was offered on this application.')}
-        </Section>
-
         <Section
           id={sectionId('application-info')}
           title="Application Info"
-          badge={badgeFor('application-info')}
-          onEdit={editing === 'application-info' ? undefined : () => startEdit('application-info')}
+          badge={badgeFor(['application-info', 'collateral'])}
         >
+          {/* Like the staging app's Application Info tab: Loan Information, then Offered Collateral. */}
+          {groupHeading('application-info', 'Loan Information')}
           {editable(
             'application-info',
-            'Application Info',
+            'Loan Information',
             <FieldTable>
-              <FieldTableRow pairs={[fInfo.selectCell('branch', 'Branch', SAMPLE_BRANCH_OPTIONS), fInfo.selectCell('industryType', 'Industry Type', SAMPLE_INDUSTRY_OPTIONS)]} />
-              <FieldTableRow pairs={[fInfo.auto('loan-facility', 'Loan Facility', facility, 'Call Report', false), fInfo.auto('desired-loan-amount', 'Desired Loan Amount', fin ? `₱${Number(fin.desiredLoanAmount).toLocaleString()}` : '', 'application', false)]} />
-              <FieldTableRow pairs={[fInfo.auto('desired-terms', 'Desired Terms', fin ? `${fin.loanTermMonths} months` : '', 'application', false), fInfo.auto('loan-purpose', 'Loan Purpose', fin?.loanPurpose ?? '', 'application', false)]} />
-              <FieldTableRow pairs={[fInfo.cell('aveSalesIncome', 'Ave. Sales Income', true), fInfo.cell('otherSourceOfFunds', 'Other Source of Funds')]} />
+              <FieldTableRow labelWidth={labelWidth} pairs={[fInfo.selectCell('branch', 'Branch', SAMPLE_BRANCH_OPTIONS), fInfo.selectCell('industryType', 'Industry Type', SAMPLE_INDUSTRY_OPTIONS)]} />
+              <FieldTableRow labelWidth={labelWidth} pairs={[fInfo.auto('loan-facility', 'Loan Facility', facility, 'Call Report', false), fInfo.auto('desired-loan-amount', 'Desired Loan Amount', fin ? `₱${Number(fin.desiredLoanAmount).toLocaleString()}` : '', 'application', false)]} />
+              <FieldTableRow labelWidth={labelWidth} pairs={[fInfo.auto('desired-terms', 'Desired Terms', fin ? `${fin.loanTermMonths} months` : '', 'application', false), fInfo.auto('loan-purpose', 'Loan Purpose', fin?.loanPurpose ?? '', 'application', false)]} />
+              <FieldTableRow labelWidth={labelWidth} pairs={[fInfo.cell('aveSalesIncome', 'Ave. Sales Income', true), fInfo.cell('otherSourceOfFunds', 'Other Source of Funds')]} />
             </FieldTable>
           )}
           <Typography sx={{ fontSize: 11.5, color: '#98A1B3', px: 0.5 }}>Branch and Industry Type: sample lists until the official ones are set.</Typography>
+
+          <Box id={sectionId('collateral')} sx={{ scrollMarginTop: 96 }} />
+          <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
+            <SubHeading>Offered Collateral</SubHeading>
+            {editing !== 'list:collaterals' && <EditButton onClick={() => startListEdit('collaterals')} />}
+          </Stack>
+          {editableList('collaterals', 'Offered Collateral', status.context.hasCollateral ? undefined : 'No collateral was offered on this application.')}
         </Section>
 
         {isBusiness ? (
@@ -1399,8 +1408,8 @@ export function ApplicationProfileView() {
                 'business',
                 'Business',
                 <FieldTable>
-                  <FieldTableRow pairs={[fBusiness.cell('businessName', 'Business Name'), fBusiness.cell('yearsInOperation', 'Years in Operation', false, { kind: 'integer', suffix: 'years' })]} />
-                  <FieldTableRow pairs={[fBusiness.cell('businessAddress', 'Business Address', false, { kind: 'address', wide: true })]} />
+                  <FieldTableRow labelWidth={labelWidth} pairs={[fBusiness.cell('businessName', 'Business Name'), fBusiness.cell('yearsInOperation', 'Years in Operation', false, { kind: 'integer', suffix: 'years' })]} />
+                  <FieldTableRow labelWidth={labelWidth} pairs={[fBusiness.cell('businessAddress', 'Business Address', false, { kind: 'address', wide: true })]} />
                 </FieldTable>
               )}
             </Section>
@@ -1410,8 +1419,8 @@ export function ApplicationProfileView() {
                 'representative',
                 'Representative',
                 <FieldTable>
-                  <FieldTableRow pairs={[fRep.cell('representativeName', 'Name'), fRep.cell('representativePosition', 'Position')]} />
-                  <FieldTableRow pairs={[fRep.cell('representativeContact', 'Contact Number', false, { placeholder: '+63 917 123 4567' })]} />
+                  <FieldTableRow labelWidth={labelWidth} pairs={[fRep.cell('representativeName', 'Name'), fRep.cell('representativePosition', 'Position')]} />
+                  <FieldTableRow labelWidth={labelWidth} pairs={[fRep.cell('representativeContact', 'Contact Number', false, { placeholder: '+63 917 123 4567' })]} />
                 </FieldTable>
               )}
             </Section>
@@ -1426,10 +1435,10 @@ export function ApplicationProfileView() {
               'work-info',
               'Work Info',
               <FieldTable>
-                <FieldTableRow pairs={[fWork.auto('employment-status', 'Employment Status', fin?.employmentStatus ?? '', 'application', true, { kind: 'select', options: EMPLOYMENT_STATUSES }), fWork.cell('employerName', 'Employer / Company')]} />
-                <FieldTableRow pairs={[fWork.cell('position', 'Position'), fWork.cell('yearsEmployed', 'Years Employed', false, { kind: 'integer', suffix: 'years' })]} />
-                <FieldTableRow pairs={[fWork.cell('employerAddress', 'Employer Address', false, { kind: 'address', wide: true })]} />
-                <FieldTableRow pairs={[fWork.cell('employerContact', 'Employer Contact', false, { placeholder: '(02) 8123 4567' }), fWork.auto('gross-monthly-income', 'Gross Monthly Income', fin ? `₱${Number(fin.monthlyIncome).toLocaleString()}` : '', 'application', false)]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.auto('employment-status', 'Employment Status', fin?.employmentStatus ?? '', 'application', true, { kind: 'select', options: EMPLOYMENT_STATUSES }), fWork.cell('employerName', 'Employer / Company')]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.cell('position', 'Position'), fWork.cell('yearsEmployed', 'Years Employed', false, { kind: 'integer', suffix: 'years' })]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.cell('employerAddress', 'Employer Address', false, { kind: 'address', wide: true })]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.cell('employerContact', 'Employer Contact', false, { placeholder: '(02) 8123 4567' }), fWork.auto('gross-monthly-income', 'Gross Monthly Income', fin ? `₱${Number(fin.monthlyIncome).toLocaleString()}` : '', 'application', false)]} />
               </FieldTable>
             )}
           </Section>
