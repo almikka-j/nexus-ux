@@ -74,7 +74,7 @@ test('draft action card follows the shared workflow action hierarchy', () => {
   // Set for Approval is the green primary; Reload then Save All follow as outlined actions.
   // Disabled until the Application Profile is complete.
   assert.match(card, /primary=\{\{ label: 'Set for Approval', onClick: handleSubmit, disabled: profileStatus\.missing\.length > 0 \}\}/);
-  assert.ok(card.indexOf('handleReload') < card.indexOf('setSavedOpen(true)'));
+  assert.ok(card.indexOf('handleReload') < card.indexOf("showToast('Credit scoring draft saved')"));
 });
 
 test('scorecard uses a CI-style side section navigator and unnumbered card headers', () => {

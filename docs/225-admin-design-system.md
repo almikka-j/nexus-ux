@@ -683,6 +683,7 @@ these instead of re-typing the pattern.
   label (`bureau-reports-card.tsx`). `FieldTableRow` labels may be nodes and
   its cells are divs (so inputs fit); `AdminNumberedSectionHeader` has an
   `action` slot. First used by the Application Profile.
+- **`useAdminToast()` → `{ showToast(message, tone?), toastElement }`** *(G42, 2026-11-14, `admin-toast.tsx`)*: the floating confirmation after a save / add / delete — a navy pill at the bottom centre (10px radius, soft shadow) with a green check (`tone: 'deleted'` → a soft-red trash), 13/600 white text, gone after 2.5s; a new message replaces the last. Render `toastElement` once per page; copy is short and past tense ("Loans saved", "Document added", "Document deleted"). Used by the Application Profile (every group / list save, Add Document, Delete) and Credit Scoring's Save All (replaced its plain MUI Snackbar).
 - **`AdminFileTypeBadge({ fileName, href? })`** *(G41, 2026-11-14, `admin-file-type-badge.tsx`)*: the one icon for an uploaded file — an 18×22 page with a folded corner and its type (PDF / JPG / PNG …, `adminFileType(fileName, href)`: the extension, else a data URL's type) in navy on `#EEF1FE` with a `#D5DCF7` edge. Used by `AdminFileDropzone`'s picked files and the Application Profile's Documents list (replaced the coloured `FileThumbnail` there).
 - **`AdminFileDropzone({ files, onChange, label?, single?, imagesOnly? })`** *(G32,
   2026-11-12)*: compact multi-file upload — picked files listed (each
@@ -870,10 +871,10 @@ User details card and `ApplicationDetailsCard`'s collapsible header. Added
 
 ### Not present in the admin portal
 
-Toasts / snackbars, `Tabs`, breadcrumbs, stepper components, loading
-spinners/skeletons. Do not introduce them without a doc update — their
-absence is deliberate (state is synchronous `localStorage`; there is no
-async load to spin on).
+`Tabs`, breadcrumbs, stepper components, loading spinners/skeletons. Do
+not introduce them without a doc update — their absence is deliberate
+(state is synchronous `localStorage`; there is no async load to spin on).
+**Toasts:** added 2026-11-14 as `AdminToast` (G42) — see below.
 
 ## 7. Interaction Patterns
 
@@ -936,7 +937,7 @@ application state?**
 | **Confirmation** | `ConfirmDialog` (§6) — never an inline "are you sure?". |
 | **Empty state** | a dashed-border box (`1px dashed #E1E4ED`, `borderRadius: 10`–`11px`) with muted (`#8891A6`) text, and — on a whole-page empty state — an Iconify glyph + a CTA button. |
 | **Loading** | *none* — no spinners or skeletons; admin state is synchronous. If a future change adds real latency, add a pattern here first. |
-| **Toasts / snackbars** | not used in admin flows. |
+| **Toasts / snackbars** | `AdminToast` (G42): the floating "Saved" confirmation after a save / add / delete. |
 
 **Empty-state copy voice:**
 

@@ -46,6 +46,7 @@ import {
   openAdminDocument,
   downloadAdminFile,
   AdminFileTypeBadge,
+  useAdminToast,
   AdminNotice,
   AdminEntryCard,
   adminFieldSx,
@@ -420,6 +421,8 @@ export function ApplicationProfileView() {
   // Files picked in a list's edit form, by `${entryId}.${fieldKey}` (shown in its dropzone).
   const [listFiles, setListFiles] = useState<Record<string, File[]>>({});
   const [documentToDelete, setDocumentToDelete] = useState<string | null>(null);
+  // The floating "Saved" message after every save / add / delete (AdminToast, G42).
+  const { showToast, toastElement } = useAdminToast();
   // Add Document: one new document at a time, above the list (which stays in view).
   const [newDocument, setNewDocument] = useState<{ name: string; remarks: string; file: string; fileName: string } | null>(null);
   const [newDocumentFiles, setNewDocumentFiles] = useState<File[]>([]);
@@ -771,6 +774,7 @@ export function ApplicationProfileView() {
       }));
     }
     setEditing(null);
+    showToast(`${title} saved`);
   };
   // Each field takes the format the same field has elsewhere — the borrower
   // forms and the design system (docs/225 "Form fields"): ₱ amounts with
@@ -1060,6 +1064,7 @@ export function ApplicationProfileView() {
           ) as Partial<Record<IdImageSlot, string>>;
           saveFields(registry[group] ?? [], draft, draftParts, images);
           setEditing(null);
+          showToast(`${title} saved`);
         }}
       >
         {/* 12 tracks on desktop: a field takes a quarter, a third (default), a half or the whole row. */}
@@ -1324,6 +1329,7 @@ export function ApplicationProfileView() {
     }));
     setNewDocument(null);
     setNewDocumentFiles([]);
+    showToast('Document added');
   };
   const deleteDocument = (docId: string) => {
     const target = profile.addedDocuments.find((doc) => doc.id === docId);
@@ -1333,6 +1339,7 @@ export function ApplicationProfileView() {
       addedDocuments: current.addedDocuments.filter((doc) => doc.id !== docId),
       audit: [...current.audit, auditEntry('addedDocuments', 'Document deleted', target.name || target.fileName, '')],
     }));
+    showToast('Document deleted', 'deleted');
   };
 
   const comakers = review.callReport.comakerChanges.filter((comaker) => comaker.completeName.trim());
@@ -1455,6 +1462,7 @@ export function ApplicationProfileView() {
       // Layout 1 has no side column, so it keeps a narrower, centred page.
       sx={{ ...adminPageSx, px: { xs: 2, md: 4 }, ...(layout === 'buttons' && { maxWidth: 1360, mx: 'auto' }) }}
     >
+      {toastElement}
       <AdminImagePreviewDialog open={!!imagePreview} onClose={() => setImagePreview(null)} src={imagePreview?.src ?? null} title={imagePreview?.name ?? ''} />
       {/* Back sits above the columns so Sections, the profile and the side column line up. */}
       <Button

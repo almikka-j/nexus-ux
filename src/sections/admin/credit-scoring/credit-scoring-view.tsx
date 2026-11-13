@@ -5,7 +5,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Container from '@mui/material/Container';
-import Snackbar from '@mui/material/Snackbar';
 import Stack from '@mui/material/Stack';
 
 import { useAdmin } from 'src/auth/admin-context';
@@ -17,6 +16,7 @@ import {
   AdminDecisionCard,
   AdminNotice,
   ADMIN_CARD_STACK_SPACING,
+  useAdminToast,
 } from 'src/components/admin-ui';
 import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
 
@@ -50,7 +50,7 @@ export function CreditScoringView() {
     clearCreditScoringSample,
     submitCreditScoringForApproval,
   } = useAdmin();
-  const [savedOpen, setSavedOpen] = useState(false);
+  const { showToast, toastElement } = useAdminToast();
   const [previewOpen, setPreviewOpen] = useState(false);
   const [validationMessage, setValidationMessage] = useState('');
   const didSeed = useRef(false);
@@ -193,7 +193,7 @@ export function CreditScoringView() {
                   primary={{ label: 'Set for Approval', onClick: handleSubmit, disabled: profileStatus.missing.length > 0 }}
                   more={[
                     { label: 'Reload from Source', onClick: handleReload },
-                    { label: 'Save All', onClick: () => setSavedOpen(true) },
+                    { label: 'Save All', onClick: () => showToast('Credit scoring draft saved') },
                   ]}
                 />
               )}
@@ -202,7 +202,7 @@ export function CreditScoringView() {
         </Stack>
       </Stack>
       <CreditScoringPreviewDialog open={previewOpen} onClose={() => setPreviewOpen(false)} report={{ draft, computed }} />
-      <Snackbar open={savedOpen} autoHideDuration={2500} onClose={() => setSavedOpen(false)} message="Credit scoring draft saved" />
+      {toastElement}
     </Container>
   );
 }

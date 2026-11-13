@@ -597,3 +597,12 @@ test('Add Document: the name suggests the app\'s document names as you type, and
   const { DOCUMENT_NAME_SUGGESTIONS } = loadDocuments();
   assert.deepEqual([...DOCUMENT_NAME_SUGGESTIONS], ['CIC Check']);
 });
+
+test('every save / add / delete shows the floating Saved message (AdminToast)', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.match(view, /const \{ showToast, toastElement \} = useAdminToast\(\);/);
+  assert.match(view, /showToast\(`\$\{title\} saved`\);/);
+  assert.match(view, /showToast\('Document added'\);/);
+  assert.match(view, /showToast\('Document deleted', 'deleted'\);/);
+  assert.match(read('src/components/admin-ui/admin-toast.tsx'), /autoHideDuration=\{2500\}/);
+});
