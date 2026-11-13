@@ -77,6 +77,7 @@ import {
   buildSampleCorrections,
   buildSampleApplicationProfile,
   EMPTY_ADDRESS,
+  COLLATERAL_TYPES,
   ID_IMAGE_SLOTS,
   composeAddress,
 } from './application-profile';
@@ -100,7 +101,15 @@ const LAYOUT_KEY = 'hhc-lms-application-profile-layout-v2';
 type BorrowerTextKey = Exclude<keyof BorrowerProfile, 'overrides' | 'audit' | 'addressParts' | 'idImages'>;
 
 type ListKey = 'collaterals' | 'tradeReferences' | 'loans' | 'deposits' | 'creditCards';
-type ListField = { key: string; label: string; money?: boolean };
+type ListField = {
+  key: string;
+  label: string;
+  money?: boolean;
+  /** A pick list instead of free text. */
+  options?: string[];
+  /** A complete address (Province / City / Barangay / Street / Zip), its parts kept in `${key}Parts`. */
+  address?: boolean;
+};
 
 // `icon` / `empty` feed the list's empty state (AdminTableEmptyState, G3).
 const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; fields: ListField[] }> = {
@@ -109,10 +118,10 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
     icon: 'solar:home-2-linear',
     empty: 'No collateral added yet',
     fields: [
-      { key: 'type', label: 'Type' },
+      { key: 'type', label: 'Type', options: COLLATERAL_TYPES },
       { key: 'refNo', label: 'TCT / Ref. No.' },
       { key: 'marketValue', label: 'Market Value', money: true },
-      { key: 'location', label: 'Location' },
+      { key: 'location', label: 'Location', address: true },
     ],
   },
   tradeReferences: {
@@ -283,6 +292,8 @@ export function ApplicationProfileView() {
   // The ID image being viewed (a modal, not a new tab).
   const [imagePreview, setImagePreview] = useState<{ src: string; name: string } | null>(null);
   const [listDraft, setListDraft] = useState<Record<string, string>[]>([]);
+  // An address field's parts per list entry (entry id → field key → parts).
+  const [listParts, setListParts] = useState<Record<string, Record<string, AddressParts>>>({});
   // Layout 1 ('buttons', default): Reports + Activity Log as buttons that
   // open dialogs, on a narrower centred page. Layout 2 ('side'): a right column.
   // A per-viewer preference, kept in this browser.
@@ -587,18 +598,40 @@ export function ApplicationProfileView() {
   });
   // `withBlank` opens the rows with a new empty entry (the empty list's Add button).
   const startListEdit = (key: ListKey, withBlank = false) => {
-    const entries = (profile[key] as unknown as Record<string, string>[]).map((entry) => ({ ...entry }));
+    const stored = profile[key] as unknown as Record<string, unknown>[];
+    const addressKeys = LISTS[key].fields.filter((field) => field.address).map((field) => field.key);
+    const entries = stored.map((entry) => Object.fromEntries(Object.entries(entry).filter(([, value]) => typeof value === 'string')) as Record<string, string>);
     setListDraft(withBlank ? [...entries, blankEntry(key)] : entries);
+    // An address saved before it was kept in parts goes into the street line, so nothing is lost.
+    setListParts(
+      Object.fromEntries(
+        stored.map((entry) => [
+          String(entry.id),
+          Object.fromEntries(
+            addressKeys.map((field) => [
+              field,
+              (entry[`${field}Parts`] as AddressParts | undefined) ?? { ...EMPTY_ADDRESS, street: String(entry[field] ?? '') },
+            ])
+          ),
+        ])
+      )
+    );
     setEditing(`list:${key}`);
   };
   const saveList = (key: ListKey, title: string) => {
-    const before = profile[key] as unknown as Record<string, string>[];
+    const before = profile[key] as unknown as Record<string, unknown>[];
+    const addressKeys = LISTS[key].fields.filter((field) => field.address).map((field) => field.key);
+    const after = listDraft.map((entry) => ({
+      ...entry,
+      ...Object.fromEntries(addressKeys.map((field) => [`${field}Parts`, listParts[entry.id]?.[field] ?? EMPTY_ADDRESS])),
+    }));
     const count = (n: number) => `${n} ${n === 1 ? 'entry' : 'entries'}`;
-    if (JSON.stringify(before) !== JSON.stringify(listDraft)) {
+    const comparable = (entries: Record<string, unknown>[]) => JSON.stringify(entries.map((entry) => Object.fromEntries(Object.entries(entry).sort())));
+    if (comparable(before) !== comparable(after)) {
       setApplicationProfile((current) => ({
         ...current,
-        [key]: listDraft,
-        audit: [...current.audit, auditEntry(key, title, count(before.length), count(listDraft.length))],
+        [key]: after,
+        audit: [...current.audit, auditEntry(key, title, count(before.length), count(after.length))],
       }));
     }
     setEditing(null);
@@ -717,13 +750,10 @@ export function ApplicationProfileView() {
   // src/utils/ph-address.ts, like the CI Report), then Street and Zip; a
   // known zip fills Province and City (like the borrower's onboarding).
   // The full address is rebuilt as the parts change.
-  const addressInput = (def: FieldDef) => {
-    const parts = draftParts[def.id] ?? EMPTY_ADDRESS;
-    const set = (patch: Partial<AddressParts>) => {
-      const next = { ...parts, ...patch };
-      setDraftParts((current) => ({ ...current, [def.id]: next }));
-      setDraft((current) => ({ ...current, [def.id]: composeAddress(next) }));
-    };
+  // An address in parts — Province → City → Barangay (cascading), street, zip
+  // (a known zip fills Province and City); `extra` adds fields to its grid.
+  const addressParts = (parts: AddressParts, onChange: (next: AddressParts) => void, extra?: ReactNode) => {
+    const set = (patch: Partial<AddressParts>) => onChange({ ...parts, ...patch });
     const cities = PROVINCE_CITIES[parts.province] ?? [];
     const barangays = barangaysFor(parts.province, parts.city);
     const pick = (name: string, value: string, options: string[], onPick: (next: string) => void) =>
@@ -731,9 +761,7 @@ export function ApplicationProfileView() {
         ? fieldInput({ kind: 'select', options }, name, value, onPick)
         : fieldInput({ kind: 'text' }, name, value, onPick);
     return (
-      <Box>
-        <Typography sx={{ ...adminTypographySx.fieldLabel, mb: 1.5 }}>{label(def.label, def.required ? String(def.id) : undefined)}</Typography>
-        <Box sx={editGridSx(3)}>
+      <Box sx={editGridSx(3)}>
           {pick('Province', parts.province, PROVINCES, (province) => set({ province, city: '', barangay: '' }))}
           {pick('City / Municipality', parts.city, cities, (city) => set({ city, barangay: '' }))}
           {pick('Barangay', parts.barangay, barangays, (barangay) => set({ barangay }))}
@@ -745,17 +773,29 @@ export function ApplicationProfileView() {
             const known = ZIP_LOCATIONS[zip];
             set(known ? { zip, province: known.province, city: known.city, barangay: known.barangays.includes(parts.barangay) ? parts.barangay : '' } : { zip });
           })}
-          {(registry[editing ?? ''] ?? [])
-            .filter((related) => related.partOf === def.id)
-            .map((related) => (
-              <Box key={related.id}>
-                {fieldInput(related, related.label, draft[related.id] ?? '', (next) => setDraft((current) => ({ ...current, [related.id]: next })))}
-              </Box>
-            ))}
-        </Box>
+          {extra}
       </Box>
     );
   };
+  const addressInput = (def: FieldDef) => (
+    <Box>
+      <Typography sx={{ ...adminTypographySx.fieldLabel, mb: 1.5 }}>{label(def.label, def.required ? String(def.id) : undefined)}</Typography>
+      {addressParts(
+        draftParts[def.id] ?? EMPTY_ADDRESS,
+        (next) => {
+          setDraftParts((current) => ({ ...current, [def.id]: next }));
+          setDraft((current) => ({ ...current, [def.id]: composeAddress(next) }));
+        },
+        (registry[editing ?? ''] ?? [])
+          .filter((related) => related.partOf === def.id)
+          .map((related) => (
+            <Box key={related.id}>
+              {fieldInput(related, related.label, draft[related.id] ?? '', (next) => setDraft((current) => ({ ...current, [related.id]: next })))}
+            </Box>
+          ))
+      )}
+    </Box>
+  );
 
   // ID images: one uploaded on the profile wins; otherwise the application's
   // own upload (primary front / back — no secondary image is collected).
@@ -905,14 +945,34 @@ export function ApplicationProfileView() {
               label={`${LISTS[key].entry} ${index + 1}`}
               onRemove={() => setListDraft((current) => current.filter((item) => item.id !== entry.id))}
             >
-              <Box sx={{ ...editGridSx(LISTS[key].fields.length), pt: 1 }}>
-                {LISTS[key].fields.map((field) => (
-                  <Box key={field.key}>
-                    {fieldInput({ kind: field.money ? 'money' : 'text' }, field.label, entry[field.key] ?? '', (next) =>
-                      setListDraft((current) => current.map((item) => (item.id === entry.id ? { ...item, [field.key]: next } : item)))
-                    )}
-                  </Box>
-                ))}
+              <Box sx={{ ...editGridSx(LISTS[key].fields.filter((field) => !field.address).length), pt: 1 }}>
+                {LISTS[key].fields.map((field) => {
+                  const setValue = (next: string) =>
+                    setListDraft((current) => current.map((item) => (item.id === entry.id ? { ...item, [field.key]: next } : item)));
+                  if (field.address)
+                    return (
+                      <Box key={field.key} sx={{ gridColumn: '1 / -1' }}>
+                        <Typography sx={{ ...adminTypographySx.fieldLabel, mb: 1.5 }}>{field.label}</Typography>
+                        {addressParts(listParts[entry.id]?.[field.key] ?? EMPTY_ADDRESS, (next) => {
+                          setListParts((current) => ({ ...current, [entry.id]: { ...current[entry.id], [field.key]: next } }));
+                          setValue(composeAddress(next));
+                        })}
+                      </Box>
+                    );
+                  // The collateral number's example follows the type, like the Requirement Checklist's.
+                  const placeholder =
+                    key === 'collaterals' && field.key === 'refNo' ? (entry.type === 'Real Estate' || !entry.type ? 'e.g. TCT-2024-00981' : 'e.g. Plate / Serial No.') : undefined;
+                  return (
+                    <Box key={field.key}>
+                      {fieldInput(
+                        field.options ? { kind: 'select', options: field.options } : { kind: field.money ? 'money' : 'text', placeholder },
+                        field.label,
+                        entry[field.key] ?? '',
+                        setValue
+                      )}
+                    </Box>
+                  );
+                })}
               </Box>
             </AdminEntryCard>
           ))}

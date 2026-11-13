@@ -11,7 +11,18 @@ import type { ReviewStep } from 'src/auth/admin-context';
 // collected, is PROVISIONAL until Credit Policy confirms it.
 // ----------------------------------------------------------------------
 
-export type ProfileCollateral = { id: string; type: string; refNo: string; marketValue: string; location: string };
+export type ProfileCollateral = {
+  id: string;
+  type: string;
+  refNo: string;
+  marketValue: string;
+  /** The location as one line (composed from `locationParts`). */
+  location: string;
+  locationParts?: AddressParts;
+};
+// Same Real Estate / Chattel / Machineries labels as the Requirement Checklist's
+// and the Appraiser's "Add Collateral" (COLLATERAL_TYPE_LABEL) — kept in sync manually.
+export const COLLATERAL_TYPES = ['Real Estate', 'Chattel', 'Machineries'];
 export type ProfileTradeReference = { id: string; name: string; relationship: string; contactNumber: string };
 export type ProfileLoan = { id: string; institution: string; amount: string; balance: string; status: string };
 export type ProfileDeposit = { id: string; bank: string; accountType: string; balance: string };
@@ -338,7 +349,16 @@ export function buildSampleApplicationProfile(source: SampleProfileSource): Appl
         }
       : {}),
     collaterals: source.hasCollateral
-      ? [{ id: 'sample-collateral-1', type: 'Real Estate', refNo: 'TCT No. 123456', marketValue: '1200000', location: source.city || 'Makati' }]
+      ? [
+          {
+            id: 'sample-collateral-1',
+            type: 'Real Estate',
+            refNo: 'TCT-2024-00981',
+            marketValue: '1200000',
+            location: composeAddress(sampleMakati('Lot 5 Block 2, Mabini Street', 'Barangay Poblacion')),
+            locationParts: sampleMakati('Lot 5 Block 2, Mabini Street', 'Barangay Poblacion'),
+          },
+        ]
       : [],
     ...(source.isBusinessLoan
       ? {}

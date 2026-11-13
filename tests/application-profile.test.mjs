@@ -340,7 +340,7 @@ test('edit fields take the same format as elsewhere: ₱ NumericFormat, +63 mobi
   assert.match(view, /const common = \{ fullWidth: true, size: 'small' as const, label: fieldLabel/);
   assert.doesNotMatch(view, /AdminLabeledField/);
   // List rows use the same inputs.
-  assert.match(view, /fieldInput\(\{ kind: field\.money \? 'money' : 'text' \}/);
+  assert.match(view, /field\.options \? \{ kind: 'select', options: field\.options \} : \{ kind: field\.money \? 'money' : 'text', placeholder \}/);
   // One source for the pick lists — borrower onboarding and the profile.
   const options = read('src/utils/borrower-options.ts');
   for (const name of ['ID_TYPES', 'CIVIL_STATUSES', 'GENDERS', 'REFERRAL_SOURCES', 'EMPLOYMENT_STATUSES']) assert.match(options, new RegExp(`export const ${name} =`));
@@ -353,4 +353,16 @@ test('an empty profile list uses the shared table empty state with an Add button
   assert.match(view, /<AdminTableEmptyState\s+compact\s+icon=\{config\.icon\}\s+title=\{config\.empty\}/);
   assert.match(view, /action=\{<AdminAddEntryButton label=\{`Add \$\{config\.entry\}`\} onClick=\{\(\) => startListEdit\(key, true\)\} \/>\}/);
   assert.match(view, /No collateral was offered on this application\. Use Add to record one\./);
+});
+
+test('collateral edit: Type is the shared pick list, Location a complete address in parts', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  const model = read('src/sections/admin/application-profile/application-profile.ts');
+  assert.match(model, /export const COLLATERAL_TYPES = \['Real Estate', 'Chattel', 'Machineries'\]/);
+  assert.match(view, /\{ key: 'type', label: 'Type', options: COLLATERAL_TYPES \}/);
+  assert.match(view, /\{ key: 'location', label: 'Location', address: true \}/);
+  // A list entry's address uses the same parts editor as the profile's addresses; parts saved as locationParts.
+  assert.match(view, /addressParts\(listParts\[entry\.id\]\?\.\[field\.key\] \?\? EMPTY_ADDRESS/);
+  assert.match(view, /\[`\$\{field\}Parts`, listParts\[entry\.id\]\?\.\[field\] \?\? EMPTY_ADDRESS\]/);
+  assert.match(model, /locationParts\?: AddressParts/);
 });
