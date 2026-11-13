@@ -25,6 +25,7 @@ import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
 import { getLoanNumber } from 'src/utils/get-loan-number';
+import { fileToDataUrl } from 'src/utils/file-to-data-url';
 import { PROVINCES, ZIP_LOCATIONS, PROVINCE_CITIES, barangaysFor } from 'src/utils/ph-address';
 import { GENDERS, ID_TYPES, CIVIL_STATUSES, REFERRAL_SOURCES, EMPLOYMENT_STATUSES } from 'src/utils/borrower-options';
 import {
@@ -37,6 +38,7 @@ import {
   AdminCellValue,
   AdminInlineEdit,
   AdminDocumentThumb,
+  AdminNotice,
   AdminEntryCard,
   adminFieldSx,
   FieldColumnTable,
@@ -72,10 +74,11 @@ import {
   buildSampleCorrections,
   buildSampleApplicationProfile,
   EMPTY_ADDRESS,
+  ID_IMAGE_SLOTS,
   composeAddress,
 } from './application-profile';
 
-import type { ProfileTab, AddressParts, BorrowerProfile, ApplicationProfile } from './application-profile';
+import type { ProfileTab, IdImageSlot, AddressParts, BorrowerProfile, ApplicationProfile } from './application-profile';
 
 // ----------------------------------------------------------------------
 // Application Profile page (docs/250-application-profile.md) — the report
@@ -91,7 +94,7 @@ const sectionId = (tab: ProfileTab | 'borrower' | 'contact' | 'addresses' | 'ids
 const LAYOUT_KEY = 'hhc-lms-application-profile-layout-v2';
 
 // Borrower Profile fields that are plain text.
-type BorrowerTextKey = Exclude<keyof BorrowerProfile, 'overrides' | 'audit' | 'addressParts'>;
+type BorrowerTextKey = Exclude<keyof BorrowerProfile, 'overrides' | 'audit' | 'addressParts' | 'idImages'>;
 
 type ListKey = 'collaterals' | 'tradeReferences' | 'loans' | 'deposits' | 'creditCards';
 type ListField = { key: string; label: string; money?: boolean };
@@ -261,6 +264,7 @@ export function ApplicationProfileView() {
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [draftParts, setDraftParts] = useState<Record<string, AddressParts>>({});
+  const [draftImages, setDraftImages] = useState<Partial<Record<IdImageSlot, string>>>({});
   const [listDraft, setListDraft] = useState<Record<string, string>[]>([]);
   // Layout 1 ('buttons', default): Reports + Activity Log as buttons that
   // open dialogs, on a narrower centred page. Layout 2 ('side'): a right column.
@@ -490,7 +494,12 @@ export function ApplicationProfileView() {
 
   // Saving a section: every changed field is written where it belongs and
   // audited — application fields on the application, the rest on the borrower.
-  const saveFields = (defs: FieldDef[], values: Record<string, string>, parts: Record<string, AddressParts> = {}) => {
+  const saveFields = (
+    defs: FieldDef[],
+    values: Record<string, string>,
+    parts: Record<string, AddressParts> = {},
+    images: Partial<Record<IdImageSlot, string>> = {}
+  ) => {
     const appPatch: Record<string, string> = {};
     const appParts: Record<string, AddressParts> = {};
     const borrowerParts: Record<string, AddressParts> = {};
@@ -520,11 +529,16 @@ export function ApplicationProfileView() {
         addressParts: { ...current.addressParts, ...appParts },
         audit: [...current.audit, ...appAudit],
       }));
+    // New ID images go on the borrower too, each its own audit entry.
+    ID_IMAGE_SLOTS.forEach(({ slot, label: imageLabel }) => {
+      if (images[slot]) borrowerAudit.push(auditEntry(`borrower.idImage.${slot}`, `${imageLabel} image`, idImage(slot) ? 'Previous image' : '', 'New image uploaded'));
+    });
     if (borrowerAudit.length)
       setBorrowerProfile({
         ...borrowerPatch,
         overrides,
         addressParts: { ...borrower.addressParts, ...borrowerParts },
+        idImages: { ...borrower.idImages, ...images },
         audit: [...borrower.audit, ...borrowerAudit],
       });
   };
@@ -542,6 +556,7 @@ export function ApplicationProfileView() {
     const defs = registry[group] ?? [];
     setDraft(Object.fromEntries(defs.map((def) => [def.id, def.value])));
     setDraftParts(Object.fromEntries(defs.filter((def) => def.kind === 'address').map((def) => [def.id, partsFor(def)])));
+    setDraftImages({});
     setEditing(group);
   };
   const startListEdit = (key: ListKey) => {
@@ -714,16 +729,85 @@ export function ApplicationProfileView() {
     );
   };
 
+  // ID images: one uploaded on the profile wins; otherwise the application's
+  // own upload (primary front / back — no secondary image is collected).
+  const filedIdImage = (slot: IdImageSlot) => {
+    const file = slot === 'primaryFront' ? personal?.idFile : slot === 'primaryBack' ? personal?.idFileBack : null;
+    return typeof file === 'string' ? file : null;
+  };
+  const idImage = (slot: IdImageSlot) => borrower.idImages[slot] ?? filedIdImage(slot);
+  const pickImage = (slot: IdImageSlot) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.onchange = async () => {
+      const file = input.files?.[0];
+      if (file) {
+        const data = await fileToDataUrl(file);
+        setDraftImages((current) => ({ ...current, [slot]: data }));
+      }
+    };
+    input.click();
+  };
+  // In the Presented IDs form: each ID image with Upload / Replace, and a
+  // reminder when an ID's type or number changed but its image didn't.
+  const idImagesEditor = () => {
+    const changed = (ids: string[]) => ids.some((key) => {
+      const def = (registry.ids ?? []).find((item) => item.id === key);
+      return def && (draft[key] ?? def.value) !== def.value;
+    });
+    const stale = [
+      changed(['primary-id', 'primary-id-no']) && !draftImages.primaryFront && 'Primary',
+      changed(['borrower.secondaryIdType', 'borrower.secondaryIdNo']) && !draftImages.secondaryFront && 'Secondary',
+    ].filter(Boolean);
+    return (
+      <Stack spacing={1.5} sx={{ mt: 2 }}>
+        <Typography sx={adminTypographySx.fieldLabel}>ID images</Typography>
+        {stale.length > 0 && (
+          <AdminNotice tone="warning" title={`The ${stale.join(' and ')} ID changed`}>
+            Upload the new ID&apos;s image so the picture matches the ID details.
+          </AdminNotice>
+        )}
+        <Box sx={editGridSx(2)}>
+          {ID_IMAGE_SLOTS.map(({ slot, label: imageLabel }) => {
+            const next = draftImages[slot];
+            const src = next ?? idImage(slot);
+            return (
+              <AdminDocumentThumb
+                key={slot}
+                label={imageLabel}
+                src={src}
+                caption={next ? 'New image — saved on Save' : src ? (borrower.idImages[slot] ? 'Updated on the profile' : 'From the application') : 'Not provided'}
+                action={
+                  <Stack direction="row" spacing={1}>
+                    <Button size="small" variant="outlined" onClick={() => pickImage(slot)} sx={{ ...outlinedNavyButtonSx, py: 0.25, fontSize: 12 }}>
+                      {src ? 'Replace' : 'Upload'}
+                    </Button>
+                    {next && (
+                      <Button size="small" onClick={() => setDraftImages((current) => ({ ...current, [slot]: undefined }))} sx={{ color: '#5A6273', py: 0.25, fontSize: 12 }}>
+                        Undo
+                      </Button>
+                    )}
+                  </Stack>
+                }
+              />
+            );
+          })}
+        </Box>
+      </Stack>
+    );
+  };
+
   // A group shows its read-only table, or — while it's being edited — its
   // fields in place with Cancel / Save. `read` is built first, which
   // registers the group's fields.
-  const editable = (group: string, title: string, read: ReactNode) =>
+  const editable = (group: string, title: string, read: ReactNode, extra?: ReactNode) =>
     editing === group ? (
       <AdminInlineEdit
         saveLabel={`Save ${title}`}
         onCancel={() => setEditing(null)}
         onSave={() => {
-          saveFields(registry[group] ?? [], draft, draftParts);
+          saveFields(registry[group] ?? [], draft, draftParts, draftImages);
           setEditing(null);
         }}
       >
@@ -738,6 +822,7 @@ export function ApplicationProfileView() {
             </Box>
           ))}
         </Box>
+        {extra}
       </AdminInlineEdit>
     ) : (
       read
@@ -1212,19 +1297,25 @@ export function ApplicationProfileView() {
                     fIds.borrowerCell('secondaryIdExpiry', 'Secondary ID Expiry', 'date')[1],
                   ],
                 ]}
-              />
+              />,
+              idImagesEditor()
             )}
-            {/* The ID images the borrower uploaded — click one to open it full size. */}
-            <Stack direction="row" flexWrap="wrap" sx={{ gap: 2, px: 0.5 }}>
-              <AdminDocumentThumb
-                label={personal?.idFileBack ? 'Primary ID — Front' : 'Primary ID'}
-                src={typeof personal?.idFile === 'string' ? personal.idFile : null}
-              />
-              {!!personal?.idFileBack && (
-                <AdminDocumentThumb label="Primary ID — Back" src={typeof personal.idFileBack === 'string' ? personal.idFileBack : null} />
-              )}
-              <AdminDocumentThumb label="Selfie with ID" src={application.selfiePhoto ?? null} placeholderIcon="solar:user-rounded-bold-duotone" />
-            </Stack>
+            {/* The ID images — the profile's when replaced, else the application's; click to open full size. */}
+            {editing !== 'ids' && (
+              <Stack direction="row" flexWrap="wrap" sx={{ gap: 2, px: 0.5 }}>
+                {ID_IMAGE_SLOTS.filter(
+                  ({ slot }) => idImage(slot) || slot === 'primaryFront' || (slot === 'secondaryFront' && !!borrower.secondaryIdType)
+                ).map(({ slot, label: imageLabel }) => (
+                  <AdminDocumentThumb
+                    key={slot}
+                    label={imageLabel}
+                    src={idImage(slot)}
+                    caption={borrower.idImages[slot] ? 'Updated on the profile' : undefined}
+                  />
+                ))}
+                <AdminDocumentThumb label="Selfie with ID" src={application.selfiePhoto ?? null} placeholderIcon="solar:user-rounded-bold-duotone" />
+              </Stack>
+            )}
 
             <Box id={sectionId('spouse')} sx={{ scrollMarginTop: 96 }} />
             {hasSpouse ? (

@@ -50,6 +50,14 @@ export type ApplicationProfile = {
   audit: ProfileAuditEntry[];
 };
 
+export type IdImageSlot = 'primaryFront' | 'primaryBack' | 'secondaryFront' | 'secondaryBack';
+export const ID_IMAGE_SLOTS: { slot: IdImageSlot; label: string }[] = [
+  { slot: 'primaryFront', label: 'Primary ID — Front' },
+  { slot: 'primaryBack', label: 'Primary ID — Back' },
+  { slot: 'secondaryFront', label: 'Secondary ID — Front' },
+  { slot: 'secondaryBack', label: 'Secondary ID — Back' },
+];
+
 /** An address in parts, like the borrower's onboarding and the CI Report. */
 export type AddressParts = { street: string; barangay: string; city: string; province: string; zip: string };
 export const EMPTY_ADDRESS: AddressParts = { street: '', barangay: '', city: '', province: '', zip: '' };
@@ -102,6 +110,8 @@ export type BorrowerProfile = {
   overrides: Record<string, string>;
   /** An address's parts, by field key. */
   addressParts: Record<string, AddressParts>;
+  /** ID images uploaded on the profile (data URLs) — replace the application's when the ID changes. */
+  idImages: Partial<Record<IdImageSlot, string>>;
   /** Every change to the borrower's details (the audit trail). */
   audit: ProfileAuditEntry[];
 };
@@ -168,6 +178,7 @@ export function createBorrowerProfile(): BorrowerProfile {
     secDateExpiration: '',
     overrides: {},
     addressParts: {},
+    idImages: {},
     audit: [],
   };
 }
@@ -177,6 +188,7 @@ export function hydrateBorrowerProfile(stored: Partial<BorrowerProfile> | undefi
   const merged = { ...createBorrowerProfile(), ...stored };
   if (!merged.overrides || typeof merged.overrides !== 'object') merged.overrides = {};
   if (!merged.addressParts || typeof merged.addressParts !== 'object') merged.addressParts = {};
+  if (!merged.idImages || typeof merged.idImages !== 'object') merged.idImages = {};
   if (!Array.isArray(merged.audit)) merged.audit = [];
   return merged;
 }

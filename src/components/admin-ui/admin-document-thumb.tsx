@@ -1,5 +1,7 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Tooltip from '@mui/material/Tooltip';
@@ -26,12 +28,15 @@ export function AdminDocumentThumb({
   src,
   placeholderIcon = 'solar:card-2-bold-duotone',
   caption,
+  action,
 }: {
   label: string;
   src: string | null;
   placeholderIcon?: string;
   /** Replaces "Provided" / "Not provided". */
   caption?: string;
+  /** e.g. an Upload / Replace button, under the caption. */
+  action?: ReactNode;
 }) {
   const open = () => {
     if (!src) return;
@@ -82,6 +87,7 @@ export function AdminDocumentThumb({
         <Typography sx={{ fontSize: 11.5, color: src ? '#12B76A' : '#8891A6', mt: 0.25 }}>
           {caption ?? (src ? 'Provided' : 'Not provided')}
         </Typography>
+        {action && <Box sx={{ mt: 0.75 }}>{action}</Box>}
       </Box>
     </Stack>
   );

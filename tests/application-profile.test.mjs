@@ -273,7 +273,7 @@ test('edit forms follow a set order; an address type / insured are edited inside
 
 test('presented IDs show the uploaded ID images with the shared document thumbnail', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
-  assert.match(view, /<AdminDocumentThumb\s+label=\{personal\?\.idFileBack \? 'Primary ID — Front' : 'Primary ID'\}/);
+  assert.match(view, /ID_IMAGE_SLOTS\.filter\([\s\S]*?<AdminDocumentThumb[\s\S]*?src=\{idImage\(slot\)\}/);
   assert.match(view, /label="Selfie with ID" src=\{application\.selfiePhoto/);
   const thumb = read('src/components/admin-ui/admin-document-thumb.tsx');
   assert.match(thumb, /export function AdminDocumentThumb/);
@@ -281,6 +281,18 @@ test('presented IDs show the uploaded ID images with the shared document thumbna
   const card = read('src/sections/admin/application-details-card.tsx');
   assert.doesNotMatch(card, /function DocumentPreview/);
   assert.match(card, /<AdminDocumentThumb/);
+});
+
+test('a changed ID gets its new image: upload / replace in the IDs edit, warned when missing, audited on the borrower', () => {
+  const { hydrateBorrowerProfile, ID_IMAGE_SLOTS } = load();
+  assert.deepEqual(JSON.parse(JSON.stringify(hydrateBorrowerProfile({}).idImages)), {});
+  assert.deepEqual(JSON.parse(JSON.stringify(ID_IMAGE_SLOTS.map((item) => item.slot))), ['primaryFront', 'primaryBack', 'secondaryFront', 'secondaryBack']);
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.match(view, /const idImage = \(slot: IdImageSlot\) => borrower\.idImages\[slot\] \?\? filedIdImage\(slot\)/);
+  assert.match(view, /changed\(\['primary-id', 'primary-id-no'\]\) && !draftImages\.primaryFront && 'Primary'/);
+  assert.match(view, /title=\{`The \$\{stale\.join\(' and '\)\} ID changed`\}/);
+  assert.match(view, /auditEntry\(`borrower\.idImage\.\$\{slot\}`/);
+  assert.match(view, /idImages: \{ \.\.\.borrower\.idImages, \.\.\.images \}/);
 });
 
 test('editing is per group, in place: an Edit per group, one group open at a time, no dialog', () => {

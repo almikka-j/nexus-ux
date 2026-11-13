@@ -217,10 +217,18 @@ text in Street, so nothing is lost. An address's Address Type and Address
 is Insured are edited inside its block, right under Street / Zip
 (`partOf`).
 
-**Presented IDs images** — under the IDs table, the borrower's uploaded
-images as `AdminDocumentThumb`s (G39): Primary ID (front / back when two
-sides were uploaded) and Selfie with ID; click one to open it full size.
-No secondary-ID image is collected yet.
+**Presented IDs images** — under the IDs table, the ID images as
+`AdminDocumentThumb`s (G39): Primary ID front (and back when there is one),
+Secondary ID front once a secondary ID is recorded, and Selfie with ID;
+click one to open it full size. **When the ID changes**, the officer
+replaces its image in the same Edit: the form lists the four ID image
+slots (Primary / Secondary × Front / Back) with Upload / Replace (Undo
+before saving), and warns when an ID's type or number changed without a
+new image ("The Primary ID changed — upload the new ID's image…"). A new
+image is saved on the Borrower Profile (`borrowerProfile.idImages[slot]`,
+a data URL), shown "Updated on the profile", and audited ("Primary ID —
+Front image — Previous image → New image uploaded"); the application keeps
+the image it was filed with.
 
 **Form order** (`FORM_ORDER`, by field id) — related fields side by side:
 Personal Information = Birthday, Birthplace, Gender · Civil Status,
