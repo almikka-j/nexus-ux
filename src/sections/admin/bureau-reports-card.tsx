@@ -94,43 +94,40 @@ function Field({
   label,
   required,
   autoFilled,
+  InputProps,
   ...props
 }: {
   label: string;
   required?: boolean;
   autoFilled?: boolean;
 } & React.ComponentProps<typeof TextField>) {
+  // One label style (2026-11-14): the name sits on the field's border, MUI's own
+  // asterisk (red) marks a required field, and "Auto-filled" rides inside the
+  // field's end.
   return (
-    <Stack spacing={0.75}>
-      <Stack direction="row" alignItems="center" spacing={0.75}>
-        {/* Hand-rolled asterisk kept intentionally: this label is a separate
-            Typography above the TextField, not the TextField's own `label`
-            prop, so MUI's native `required` prop (which only auto-renders
-            an asterisk next to `<TextField label>`/InputLabel) would not
-            produce a visible marker here — switching would silently drop
-            the indicator across all ~19 Field usages in this file. Color
-            (#F04438) matches TONE_COLORS.error.solid. */}
-        <Typography sx={{ fontSize: 12.5, fontWeight: 600, color: '#3B4256' }}>
-          {label}
-          {required && <Box component="span" sx={{ color: '#F04438' }}> *</Box>}
-        </Typography>
-        {autoFilled && (
-          <Chip
-            size="small"
-            label="Auto-filled"
-            sx={{
-              height: 18,
-              fontSize: 10,
-              fontWeight: 700,
-              bgcolor: '#E7F8F0',
-              color: '#0C8A4F',
-              '& .MuiChip-label': { px: 0.75 },
-            }}
-          />
-        )}
-      </Stack>
-      <TextField fullWidth size="small" required={required} sx={fieldSx} {...props} />
-    </Stack>
+    <TextField
+      fullWidth
+      size="small"
+      label={label}
+      required={required}
+      InputLabelProps={{ shrink: true, sx: { '& .MuiFormLabel-asterisk': { color: '#F04438' } } }}
+      InputProps={{
+        ...InputProps,
+        endAdornment: autoFilled ? (
+          <InputAdornment position="end">
+            <Chip
+              size="small"
+              label="Auto-filled"
+              sx={{ height: 18, fontSize: 10, fontWeight: 700, bgcolor: '#E7F8F0', color: '#0C8A4F', '& .MuiChip-label': { px: 0.75 } }}
+            />
+          </InputAdornment>
+        ) : (
+          InputProps?.endAdornment
+        ),
+      }}
+      sx={{ ...fieldSx, '& .MuiOutlinedInput-notchedOutline legend': { fontSize: 12 } }}
+      {...props}
+    />
   );
 }
 
