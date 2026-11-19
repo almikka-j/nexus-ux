@@ -775,6 +775,8 @@ these instead of re-typing the pattern.
   used by Credit Approval; the Call Report, Credit Scoring and Requirement
   Checklist navs are identical file-local copies — candidates to adopt it.
 
+- **`RichTextField({ label?, value, onChange, placeholder? })`** *(`src/components/rich-text-field/rich-text-field.tsx`)*: the app's only rich-text input (Tiptap; Bold, Italic, bulleted and numbered lists; value is HTML). `label` is optional (2026-11-19) — leave it out when a section header already names the field (Credit Approval's Collateral Description). Lists keep their bullets / numbers (2026-11-19; the CSS reset had stripped them). Read back with `dangerouslySetInnerHTML` in a 13.5px `#3B4256` box that keeps `ul` disc / `ol` decimal. Used by CI Report narratives, Financial Statement / Highlights remarks, Appraisal remarks and Credit Approval.
+
 ### Data-entry grid (`admin-data-grid.tsx`, G15)
 
 A spreadsheet-style table for figures entered per period, added

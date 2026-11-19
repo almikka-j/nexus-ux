@@ -33,7 +33,7 @@ const REPORT = {
 };
 const SOURCE = {
   applicationNo: 'PGF-1', appraisalReportId: 'bundle-1', date: 'Nov 5, 2026', loanProduct: 'Personal Loan', subLoanFacility: '', facilityType: '', accountName: 'Maria Santos',
-  contactNo: '', address: '', natureOfWork: '', pep: 'No',
+  contactNo: '', address: '', natureOfWork: '', pep: 'No', collaterals: [],
 };
 
 const OPTIONS = {
@@ -98,6 +98,7 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true, op
     'src/layouts/admin/page-actions-context': { useRegisterPageActions: (list) => actions.push(...list) },
     '../application-review-header': { ApplicationReviewHeader: 'ApplicationReviewHeader' },
     '../application-details-card': { ApplicationDetailsCard: 'ApplicationDetailsCard' },
+    './credit-approval-collateral': { CollateralOfferedSection: 'CollateralOfferedSection' },
     './credit-approval-fields': { TextInput: 'TextInput', FacilityField: 'FacilityField', MultiSelectField: 'MultiSelectField' },
     './credit-approval-options': OPTIONS,
     './credit-approval-state': {
@@ -375,7 +376,7 @@ test('the Sections nav labels have no roman numerals; anchors only on the proces
   const source = readFileSync(new URL('../src/sections/admin/credit-approval/credit-approval-report-content.tsx', import.meta.url), 'utf8');
   const labels = [...source.matchAll(/\{ id: anchorId\('[a-z]+'\), label: '([^']+)' \}/g)].map((m) => m[1]);
   assert.deepEqual(labels, [
-    'Account Details', 'Credit Facility Summary', 'Consolidated Credit Assessment', 'Key Credit Indicators', 'Credit Risk & Policy Review',
+    'Account Details', 'Credit Facility Summary', 'Collateral Offered', 'Consolidated Credit Assessment', 'Key Credit Indicators', 'Credit Risk & Policy Review',
     'Other Terms & Conditions', 'Account Officer Recommendation', 'Final Credit Approval Facility',
   ]);
   const { exports } = load('credit-approval-report-content.tsx');
@@ -534,4 +535,14 @@ test('the report ends with the Committee / Authority Decision Record (SMT, CRECO
     source: SOURCE, report: REPORT, draft: { ...BLANK_DRAFT, approvalAuthority: 'smt', submittedAt: 's' }, applicantId: 'maria', assignedOfficer: null, editable: false, onChange: () => {},
   });
   assert.deepEqual(plain(byType(pending, 'FieldColumnTable').find((t) => t.props.columns[0] === 'Committee').props.rows[0]).slice(1), ['—', '—', 'For Review', '—']);
+});
+
+test('Collateral Offered sits after the Credit Facility Summary and gets the application\'s collaterals', () => {
+  const { exports } = load('credit-approval-report-content.tsx');
+  const collaterals = [{ id: 'tct:1', type: 'Real Estate', refNo: 'TCT-1', appraisedValue: 1000000, sharedReport: false, location: 'Makati' }];
+  const tree = exports.CreditApprovalReportContent({
+    source: { ...SOURCE, collaterals }, report: REPORT, draft: BLANK_DRAFT, applicantId: 'maria', assignedOfficer: null, editable: true, anchors: true, onChange: () => {},
+  });
+  const section = byType(tree, 'CollateralOfferedSection')[0];
+  assert.deepEqual([section.props.id, section.props.editable, plain(section.props.collaterals)], ['credit-approval-collateral', true, collaterals]);
 });

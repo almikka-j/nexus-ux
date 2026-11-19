@@ -14,7 +14,7 @@ import {
   PROPOSAL_COMPUTATION_TYPE_OPTIONS,
 } from '../call-report/call-report-types';
 
-import type { CreditApprovalSource, CreditApprovalStepStatus } from './credit-approval-types';
+import type { CreditApprovalSource, CreditApprovalCollateral, CreditApprovalStepStatus } from './credit-approval-types';
 
 // Collects the plain values the Credit Approval report shows from the
 // application, the Call Report (our KYC report) and the later steps.
@@ -30,6 +30,53 @@ const amount = (raw: string | number | null | undefined) => {
 const join = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' · ');
 
 const peso = (value: number) => `₱${value.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+const COLLATERAL_TYPE: Record<string, string> = { 'real-estate': 'Real Estate', chattel: 'Chattel', machineries: 'Machineries' };
+const refKey = (value: string) => value.replace(/\s+/g, '').toUpperCase();
+
+/** The application's collaterals (Application Profile + Requirement Checklist TCTs), each with its appraised value. */
+function collectCollaterals(review: ApplicationReview): CreditApprovalCollateral[] {
+  const groups = review.requirementChecklist?.appraisalGroups ?? [];
+  const bundles = review.appraisal?.reportBundles ?? [];
+  const appraisalOf = (refNo: string) => {
+    const group = groups.find((item) => item.tctNumber && refKey(item.tctNumber) === refKey(refNo));
+    const bundle = group?.reportId ? bundles.find((item) => item.id === group.reportId) : undefined;
+    if (!group || !bundle) return { group, value: null, shared: false, location: '' };
+    const raw =
+      group.collateralType === 'chattel'
+        ? bundle.chattelReport?.appraisedValue
+        : group.collateralType === 'machineries'
+          ? bundle.machineriesReport?.totalAppraisedValueRoundOff
+          : bundle.realEstateReport?.appraisedValue;
+    return { group, value: amount(raw), shared: bundle.tctGroupIds.length > 1, location: bundle.realEstateReport?.locationOfProperty ?? '' };
+  };
+  const rows: CreditApprovalCollateral[] = [];
+  (review.applicationProfile?.collaterals ?? []).forEach((item) => {
+    if (!item.refNo.trim() && !item.type.trim()) return;
+    const appraisal = appraisalOf(item.refNo);
+    rows.push({
+      id: `profile:${item.id}`,
+      type: item.type,
+      refNo: item.refNo,
+      appraisedValue: appraisal.value,
+      sharedReport: appraisal.shared,
+      location: item.location || appraisal.location,
+    });
+  });
+  groups.forEach((group) => {
+    if (!group.tctNumber.trim() || rows.some((row) => row.refNo && refKey(row.refNo) === refKey(group.tctNumber))) return;
+    const appraisal = appraisalOf(group.tctNumber);
+    rows.push({
+      id: `tct:${group.id}`,
+      type: COLLATERAL_TYPE[group.collateralType] ?? '',
+      refNo: group.tctNumber,
+      appraisedValue: appraisal.value,
+      sharedReport: appraisal.shared,
+      location: appraisal.location,
+    });
+  });
+  return rows;
+}
 
 export function collectCreditApprovalSource(
   signUpData: SignUpData,
@@ -183,6 +230,7 @@ export function collectCreditApprovalSource(
       },
     },
     dscr,
+    collaterals: collectCollaterals(review),
     appraisalTotal: bundleTotal,
     creditScoring: scoringSnapshot,
     paymentHistory,

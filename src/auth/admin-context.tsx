@@ -2209,7 +2209,7 @@ type AdminContextValue = AdminState & {
   submitCreditApproval: (snapshot: CreditApprovalSnapshot) => void;
   decideCreditApproval: (decision: CreditApprovalDecision, remarks: string, decidedBy: string) => void;
   /** The sample Facility follows the application's loan type. */
-  fillCreditApprovalSample: (loanType?: 'business' | 'personal' | null) => void;
+  fillCreditApprovalSample: (loanType?: 'business' | 'personal' | null, collateralIds?: string[]) => void;
   clearCreditApprovalSample: () => void;
   createAppraisalReportBundle: (
     tctGroupIds: string[],
@@ -4804,11 +4804,11 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             ),
           },
         })),
-      fillCreditApprovalSample: (loanType) =>
+      fillCreditApprovalSample: (loanType, collateralIds) =>
         setState((prev) =>
           isCreditApprovalLocked(prev.review.creditApproval)
             ? prev
-            : { ...prev, review: { ...prev.review, creditApproval: buildSampleCreditApproval(prev.review.creditApproval, loanType) } }
+            : { ...prev, review: { ...prev.review, creditApproval: buildSampleCreditApproval(prev.review.creditApproval, loanType, collateralIds) } }
         ),
       // Resets the whole report, a submitted or decided one included.
       clearCreditApprovalSample: () =>

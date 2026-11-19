@@ -3,9 +3,14 @@ import type { CreditApprovalDraft, CreditApprovalSnapshot, CreditApprovalStepKey
 // Officer inputs for a quick demo. Sample data never submits or decides a
 // report (the context only fills an unlocked one). The Facility follows the
 // application's loan type (business → SME Loan, personal → Housing Loan).
+/** The sample collateral shown when the application has none (see withSampleValues). */
+export const SAMPLE_COLLATERAL_ID = 'sample:collateral';
+
 export function buildSampleCreditApproval(
   prev: CreditApprovalDraft,
-  loanType?: 'business' | 'personal' | null
+  loanType?: 'business' | 'personal' | null,
+  /** The application's collaterals to pick (none → the sample collateral). */
+  collateralIds: string[] = []
 ): CreditApprovalDraft {
   const personal = loanType === 'personal';
   return {
@@ -21,6 +26,9 @@ export function buildSampleCreditApproval(
     riskClassification: 'standard',
     legalDocuments: ['promissory-note', 'disclosure-statement', 'real-estate-mortgage', 'spousal-consent'],
     otherPreReleaseConditions: 'Annotation of the mortgage on the title; fire insurance endorsed to PGFC.',
+    collateralIds: collateralIds.length ? collateralIds : [SAMPLE_COLLATERAL_ID],
+    collateralDescription:
+      '<p><strong>Residential house and lot</strong>, covered by the title(s) above, registered in the borrower’s name.</p><ul><li>Two-storey concrete house, about 120 sq m floor area, on a 150 sq m lot</li><li>Well maintained; road access and utilities in place</li><li>No encumbrances on the title other than the proposed PGFC mortgage</li></ul>',
     aoJustification: 'Repayment capacity is supported by verified cash flow and the collateral comfortably covers the exposure. Recommend approval as proposed.',
     approvalAuthority: 'crecom',
   };
@@ -89,6 +97,19 @@ export function withSampleValues(on: boolean, live: CreditApprovalSnapshot, faci
       Object.entries(samples).map(([key, value]) => [key, or(source[key as keyof typeof SAMPLE_SOURCE], value)])
     ),
   };
+  // No collateral on the application yet → one sample, valued like the indicators.
+  if (!(source.collaterals ?? []).length) {
+    shownSource.collaterals = [
+      {
+        id: SAMPLE_COLLATERAL_ID,
+        type: 'Real Estate',
+        refNo: 'TCT-2024-00981',
+        appraisedValue: source.appraisalTotal ?? pesoNumber(SAMPLE_APPRAISED),
+        sharedReport: false,
+        location: shownSource.address,
+      },
+    ];
+  }
   const facilitySummary = report.facilitySummary.map(
     ([label, value]) => [label, or(value, SAMPLE_FACILITY[label] ?? value)] as [string, string]
   );

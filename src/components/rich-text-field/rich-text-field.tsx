@@ -56,7 +56,8 @@ export function RichTextField({
   onChange,
   placeholder,
 }: {
-  label: string;
+  /** Optional — leave it out when a section header above already names the field. */
+  label?: string;
   value: string;
   onChange: (html: string) => void;
   placeholder?: string;
@@ -97,9 +98,11 @@ export function RichTextField({
 
   return (
     <Box>
-      <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#14172A', mb: 0.75 }}>
-        {label}
-      </Typography>
+      {label && (
+        <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#14172A', mb: 0.75 }}>
+          {label}
+        </Typography>
+      )}
       <Box sx={{ border: '1px solid #DDE1EA', borderRadius: '10px', overflow: 'hidden', bgcolor: 'common.white' }}>
         <Stack
           direction="row"
@@ -134,6 +137,11 @@ export function RichTextField({
         <Box
           sx={{
             '& .ProseMirror': { minHeight: 96 },
+            // Lists keep their bullets / numbers (the CSS reset strips them).
+            '& .ProseMirror ul, & .ProseMirror ol': { pl: 3, my: 0.5 },
+            '& .ProseMirror ul': { listStyleType: 'disc' },
+            '& .ProseMirror ol': { listStyleType: 'decimal' },
+            '& .ProseMirror p': { my: 0.5 },
             ...(placeholder && {
               // NOTE: `placeholder` must not contain double-quote characters — it is
               // interpolated directly into a CSS `content` string with no escaping.

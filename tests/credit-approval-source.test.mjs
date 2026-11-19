@@ -83,3 +83,20 @@ test('each assessment row summarises what that step covers, even before approval
   );
   assert.equal(source.steps.appraisal.summary, '1 appraisal report · Appraiser: J. Cruz · Appraised value ₱1,200,000.00');
 });
+
+test('collaterals: the profile\'s Offered Collateral plus the checklist TCTs, one per Ref. No., with the appraised value', () => {
+  const source = collect(review({
+    applicationProfile: { collaterals: [{ id: 'c1', type: 'Real Estate', refNo: 'TCT 001', marketValue: '', location: 'Makati City' }] },
+    requirementChecklist: {
+      appraisalGroups: [
+        { id: 'g1', tctNumber: 'TCT-001'.replace('-', ' '), collateralType: 'real-estate', reportId: 'b1' },
+        { id: 'g2', tctNumber: 'CR-55', collateralType: 'chattel', reportId: null },
+      ],
+    },
+    appraisal: { headApprovalStatus: 'pending', reportBundles: [{ id: 'b1', tctGroupIds: ['g1'], realEstateReport: { appraisedValue: '1,500,000', locationOfProperty: 'Lot 5' } }] },
+  }));
+  assert.deepEqual(JSON.parse(JSON.stringify(source.collaterals)), [
+    { id: 'profile:c1', type: 'Real Estate', refNo: 'TCT 001', appraisedValue: 1500000, sharedReport: false, location: 'Makati City' },
+    { id: 'tct:g2', type: 'Chattel', refNo: 'CR-55', appraisedValue: null, sharedReport: false, location: '' },
+  ]);
+});

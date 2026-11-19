@@ -51,6 +51,12 @@ export function CreditApprovalView() {
   const locked = isCreditApprovalLocked(draft);
   const sampleFilled = draft.sampleData || draft.aoJustification !== '';
 
+  // Sample data picks the application's real estate collaterals (the sample
+  // description is a house and lot), else all of them, for Collateral Offered.
+  const sampleCollaterals = signUpData ? collectCreditApprovalSource(signUpData, application, review).collaterals : [];
+  const realEstate = sampleCollaterals.filter((item) => item.type === 'Real Estate');
+  const collateralKey = (realEstate.length ? realEstate : sampleCollaterals).map((item) => item.id).join('|');
+
   // Removing a submitted report also withdraws it from review, so it asks first.
   const removeSample = () => {
     if (draft.submittedAt && !window.confirm('Remove the sample data? This also withdraws the submitted report.')) return;
@@ -64,11 +70,14 @@ export function CreditApprovalView() {
           key: 'credit-approval-sample',
           label: sampleFilled || locked ? 'Remove Sample Data' : 'Fill with Sample Data',
           icon: 'solar:magic-stick-3-bold-duotone',
-          onClick: sampleFilled || locked ? removeSample : () => fillCreditApprovalSample(application?.loanType),
+          onClick:
+            sampleFilled || locked
+              ? removeSample
+              : () => fillCreditApprovalSample(application?.loanType, collateralKey ? collateralKey.split('|') : []),
         },
       ],
       // eslint-disable-next-line react-hooks/exhaustive-deps
-      [clearCreditApprovalSample, fillCreditApprovalSample, locked, sampleFilled, draft.submittedAt, application?.loanType]
+      [clearCreditApprovalSample, fillCreditApprovalSample, locked, sampleFilled, draft.submittedAt, application?.loanType, collateralKey]
     )
   );
 

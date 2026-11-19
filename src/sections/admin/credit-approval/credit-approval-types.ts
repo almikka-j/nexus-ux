@@ -33,6 +33,10 @@ export type CreditApprovalDraft = {
   // The officer's edits to the auto-filled Credit Facility Summary, by label.
   facilityEdits: Record<string, string>;
   otherPreReleaseConditions: string;
+  // Collateral Offered: the picked collaterals (CreditApprovalCollateral ids)
+  // and the officer's Collateral Description (rich text, HTML).
+  collateralIds: string[];
+  collateralDescription: string;
   aoJustification: string;
   approvalAuthority: ApprovalAuthority;
   // Fill with Sample Data also previews every blank auto value (UI demo).
@@ -45,6 +49,19 @@ export type CreditApprovalDraft = {
   // Report Approvals decides on that snapshot.
   submittedAt: string | null;
   submittedSnapshot: CreditApprovalSnapshot | null;
+};
+
+/** A collateral of the application: the Application Profile's Offered Collateral
+ * and the Requirement Checklist's TCTs (one row per Ref. No.), with the appraised
+ * value from the appraisal report covering it. */
+export type CreditApprovalCollateral = {
+  id: string;
+  type: string;
+  refNo: string;
+  appraisedValue: number | null;
+  /** The appraisal report covers more than this collateral (its value is the report's total). */
+  sharedReport: boolean;
+  location: string;
 };
 
 export type CreditApprovalStatus = 'not-submitted' | 'for-review' | Exclude<CreditApprovalDecision, ''>;
@@ -83,6 +100,8 @@ export type CreditApprovalSource = {
   loanTermMonths: number | null;
   steps: Record<CreditApprovalStepKey, { status: CreditApprovalStepStatus; summary: string }>;
   dscr: number | null;
+  // The application's collaterals the officer can pick for Collateral Offered.
+  collaterals: CreditApprovalCollateral[];
   // The appraisal reports' total appraised value (Key Credit Indicators fall back to it).
   appraisalTotal: number | null;
   creditScoring: CreditScoringReportSnapshot | null;

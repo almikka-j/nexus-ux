@@ -23,6 +23,7 @@ import {
 } from 'src/components/admin-ui';
 
 import { facilityNumber, withFacilityEdits, creditRecommendationSentence } from './credit-approval-report';
+import { CollateralOfferedSection } from './credit-approval-collateral';
 import { TextInput, FacilityField, MultiSelectField } from './credit-approval-fields';
 import {
   RISK_OPTIONS,
@@ -105,6 +106,7 @@ const anchorId = (key: string) => `credit-approval-${key}`;
 export const CREDIT_APPROVAL_SECTIONS = [
   { id: anchorId('header'), label: 'Account Details' },
   { id: anchorId('i'), label: 'Credit Facility Summary' },
+  { id: anchorId('collateral'), label: 'Collateral Offered' },
   { id: anchorId('ii'), label: 'Consolidated Credit Assessment' },
   { id: anchorId('iii'), label: 'Key Credit Indicators' },
   { id: anchorId('iv'), label: 'Credit Risk & Policy Review' },
@@ -260,6 +262,15 @@ export function CreditApprovalReportContent({
           />
         )}
       </Section>
+
+      {/* Collateral Offered + Collateral Description (the staging app's parts). */}
+      <CollateralOfferedSection
+        id={anchors ? anchorId('collateral') : undefined}
+        collaterals={source.collaterals ?? []}
+        draft={draft}
+        editable={editable}
+        onChange={onChange}
+      />
 
       <Section anchors={anchors} index="II" title="Consolidated Credit Assessment">
         {/* No step statuses: an application only reaches Credit Approval once every step is done. */}
