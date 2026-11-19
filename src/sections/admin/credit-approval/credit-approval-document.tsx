@@ -21,7 +21,11 @@ export function CreditApprovalDocument() {
   const snapshot = isCreditApprovalLocked(draft) ? draft.submittedSnapshot : null;
   const liveSource = collectCreditApprovalSource(signUpData, application, review);
   const { source, report } =
-    snapshot ?? withSampleValues(draft.sampleData, { source: liveSource, report: buildCreditApprovalReport(liveSource) });
+    snapshot ?? withSampleValues(
+      draft.sampleData,
+      { source: liveSource, report: buildCreditApprovalReport(liveSource) },
+      draft.facilityEdits.Facility
+    );
 
   return (
     <CreditApprovalReportContent

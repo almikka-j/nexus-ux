@@ -110,7 +110,15 @@ has a checkbox, no grey fill on picked rows, and picks keep the list's order.
   rows (shown Complete), indicators, recommendation, risks / mitigants,
   strengths, deviation, basis, mitigants / assessment, credit conditions —
   with sample copy so the whole UI can be seen. Real values from the steps
-  always win; Remove Sample Data turns it off. A report submitted while
+  always win; Remove Sample Data turns it off. **The sample copy agrees with
+  what the page shows** (2026-11-19): the name, loan amount, DSCR, appraised
+  value and LTV (amount ÷ appraised value) in Credit Assessment, Strengths,
+  Mitigants, Basis and Authority basis are the shown values, not fixed text;
+  a Personal loan gets salary-based risks / mitigants and "Employed"; the
+  sample Facility follows the loan type (business → SME Loan, personal →
+  Housing Loan) and the Sub-Loan Facility / Facility Type follow the Facility
+  per the NEXUS sheet's lists (`SAMPLE_BY_FACILITY`). `facilityNumber` reads
+  the first number ("18% p.a." → 18 — the Interest Rate field was blank). A report submitted while
   sample data is on freezes those sample values (demo only).
 
 **Credit Conditions** (V) is auto-populated, not a field: the NEXUS sheet

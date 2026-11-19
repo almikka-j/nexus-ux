@@ -149,7 +149,10 @@ const FACILITY_FORMAT: Record<string, (value: number) => string> = {
 
 /** The number in an entered or auto value ("₱450,000.00" → 450000, "24 months" → 24). */
 export function facilityNumber(value: string) {
-  const number = Number(value.replace(/[^0-9.]/g, ''));
+  // The first number in the text: "₱150,000.00" → 150000, "18% p.a." → 18 (the
+  // dots of "p.a." used to join in and make it unreadable), "24 months" → 24.
+  const match = value.replace(/,/g, '').match(/\d+(\.\d+)?/);
+  const number = match ? Number(match[0]) : NaN;
   return value.trim() && value !== EMPTY && Number.isFinite(number) ? String(number) : '';
 }
 

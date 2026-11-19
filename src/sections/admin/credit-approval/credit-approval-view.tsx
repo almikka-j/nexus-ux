@@ -64,11 +64,11 @@ export function CreditApprovalView() {
           key: 'credit-approval-sample',
           label: sampleFilled || locked ? 'Remove Sample Data' : 'Fill with Sample Data',
           icon: 'solar:magic-stick-3-bold-duotone',
-          onClick: sampleFilled || locked ? removeSample : fillCreditApprovalSample,
+          onClick: sampleFilled || locked ? removeSample : () => fillCreditApprovalSample(application?.loanType),
         },
       ],
       // eslint-disable-next-line react-hooks/exhaustive-deps
-      [clearCreditApprovalSample, fillCreditApprovalSample, locked, sampleFilled, draft.submittedAt]
+      [clearCreditApprovalSample, fillCreditApprovalSample, locked, sampleFilled, draft.submittedAt, application?.loanType]
     )
   );
 
@@ -76,7 +76,11 @@ export function CreditApprovalView() {
 
   // Live while open; the frozen submission once submitted.
   const liveSource = collectCreditApprovalSource(signUpData, application, review);
-  const live = withSampleValues(draft.sampleData, { source: liveSource, report: buildCreditApprovalReport(liveSource) });
+  const live = withSampleValues(
+    draft.sampleData,
+    { source: liveSource, report: buildCreditApprovalReport(liveSource) },
+    draft.facilityEdits.Facility
+  );
   const { source, report } = locked && draft.submittedSnapshot ? draft.submittedSnapshot : live;
 
   const missing = [

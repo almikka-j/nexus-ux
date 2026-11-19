@@ -1,12 +1,17 @@
 import type { CreditApprovalDraft, CreditApprovalSnapshot, CreditApprovalStepKey } from './credit-approval-types';
 
 // Officer inputs for a quick demo. Sample data never submits or decides a
-// report (the context only fills an unlocked one).
-export function buildSampleCreditApproval(prev: CreditApprovalDraft): CreditApprovalDraft {
+// report (the context only fills an unlocked one). The Facility follows the
+// application's loan type (business → SME Loan, personal → Housing Loan).
+export function buildSampleCreditApproval(
+  prev: CreditApprovalDraft,
+  loanType?: 'business' | 'personal' | null
+): CreditApprovalDraft {
+  const personal = loanType === 'personal';
   return {
     ...prev,
     sampleData: true,
-    facilityEdits: { ...prev.facilityEdits, Facility: 'SME Loan' },
+    facilityEdits: { ...prev.facilityEdits, Facility: personal ? 'Housing Loan' : 'SME Loan' },
     dosri: 'no',
     pep: 'no',
     loanCycle: 'new',
@@ -53,70 +58,115 @@ const SAMPLE_FACILITY: Record<string, string> = {
   'Loan Term': '24 months',
 };
 
-const SAMPLE_ASSESSMENT: Record<CreditApprovalStepKey, string> = {
-  initialChecking: 'Approved · Bureau: Clean',
-  callReport: 'Approved · Identity: Juan Dela Cruz · Purpose: Additional Working Capital · PEP: No · Payment history: On time',
-  creditInvestigation:
-    'Approved · Recommendation: proceed as requested · Income: Dela Cruz Trading · Owner · No adverse findings (CMAP / NFIS)',
-  appraisal: 'Head approved · 1 appraisal report · Appraiser: R. Santos · Appraised value ₱1,200,000.00 · LTV 41.67%',
-  financialEvaluation: 'DSCR 1.45x · 3/3 reports approved',
-  creditScoring: 'Score 82.50 · Low · Approve · Risk drivers: Capacity, Collateral',
+const SAMPLE_APPRAISED = '₱1,200,000.00';
+
+const pesoNumber = (value: string) => {
+  const parsed = Number(value.replace(/[^0-9.]/g, ''));
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 };
 
-const SAMPLE_INDICATORS: Record<string, string> = {
-  DSCR: '1.45x',
-  'Appraised Collateral Value': '₱1,200,000.00',
-  'Total Secured Exposure / LTV': '₱500,000.00 · LTV 41.67%',
-  'Payment History': 'On time',
-  'Overall Credit Risk': 'Low',
+// The sample copy is written from the values the page actually shows (the
+// application's own where it has them, the samples above where it does not),
+// so the name, amount, DSCR, LTV and loan type agree everywhere.
+// The NEXUS sheet's lists: the sample Sub-Loan Facility and Facility Type that
+// go with each Loan Product (Facility).
+const SAMPLE_BY_FACILITY: Record<string, { subLoanFacility: string; facilityType: string }> = {
+  'SME Loan': { subLoanFacility: 'Regular SME', facilityType: 'Business Loan' },
+  'Housing Loan': { subLoanFacility: 'Housing Loan', facilityType: 'Housing Loan' },
+  'Group Salary Loan (GSL)': { subLoanFacility: 'Clubshare Direct Loan', facilityType: 'Multi-Purpose Loan' },
+  'Finance Lease': { subLoanFacility: 'ROPA Financing Lease', facilityType: 'ROPA Financing Lease' },
 };
 
-export function withSampleValues(on: boolean, live: CreditApprovalSnapshot): CreditApprovalSnapshot {
+export function withSampleValues(on: boolean, live: CreditApprovalSnapshot, facilityPick = ''): CreditApprovalSnapshot {
   if (!on) return live;
   const { source, report } = live;
   const notes = report.complianceNotes;
+  const samples: Record<string, string> = { ...SAMPLE_SOURCE, ...SAMPLE_BY_FACILITY[facilityPick] };
+  if (source.loanType === 'Personal') samples.natureOfWork = 'Employed';
+  const shownSource = {
+    ...source,
+    ...Object.fromEntries(
+      Object.entries(samples).map(([key, value]) => [key, or(source[key as keyof typeof SAMPLE_SOURCE], value)])
+    ),
+  };
+  const facilitySummary = report.facilitySummary.map(
+    ([label, value]) => [label, or(value, SAMPLE_FACILITY[label] ?? value)] as [string, string]
+  );
+  const facility = Object.fromEntries(facilitySummary);
+  const indicator = (label: string) => report.indicators.find((row) => row.label === label)?.result ?? EMPTY;
+
+  const name = shownSource.accountName;
+  const purpose = facility['Loan Purpose'];
+  const personal = facility['Loan Facility'] === 'Personal';
+  const loanAmount = or(report.recommendation.loanAmount, facility['Final Recommended Amount']);
+  const appraised = or(indicator('Appraised Collateral Value'), SAMPLE_APPRAISED);
+  const amountValue = pesoNumber(loanAmount);
+  const appraisedValue = pesoNumber(appraised);
+  const ltv = amountValue && appraisedValue ? `${((amountValue / appraisedValue) * 100).toFixed(2)}%` : '41.67%';
+  const dscr = or(indicator('DSCR'), '1.45x');
+  const paymentHistory = or(indicator('Payment History'), 'On time');
+  const risk = or(indicator('Overall Credit Risk'), 'Low');
+  const exposure = indicator('Total Secured Exposure / LTV');
+  const income = personal ? 'Salary from current employer' : `${name.split(' ').slice(-1)[0]} Trading · Owner`;
+
+  const sampleAssessment: Record<CreditApprovalStepKey, string> = {
+    initialChecking: 'Approved · Bureau: Clean',
+    callReport: `Approved · Identity: ${name} · Purpose: ${purpose} · PEP: ${shownSource.pep} · Payment history: ${paymentHistory}`,
+    creditInvestigation: `Approved · Recommendation: proceed as requested · Income: ${income} · No adverse findings (CMAP / NFIS)`,
+    appraisal: `Head approved · 1 appraisal report · Appraiser: R. Santos · Appraised value ${appraised} · LTV ${ltv}`,
+    financialEvaluation: `DSCR ${dscr} · 3/3 reports approved`,
+    creditScoring: `Score 82.50 · ${risk} · Approve · Risk drivers: Capacity, Collateral`,
+  };
+  const sampleIndicators: Record<string, string> = {
+    DSCR: dscr,
+    'Appraised Collateral Value': appraised,
+    // The loan amount alone (no appraisal yet) gets the sample LTV too.
+    'Total Secured Exposure / LTV': blank(exposure) ? `${loanAmount} · LTV ${ltv}` : exposure.includes('LTV') ? exposure : `${exposure} · LTV ${ltv}`,
+    'Payment History': paymentHistory,
+    'Overall Credit Risk': risk,
+  };
+
   return {
-    source: {
-      ...source,
-      ...Object.fromEntries(
-        Object.entries(SAMPLE_SOURCE).map(([key, value]) => [key, or(source[key as keyof typeof SAMPLE_SOURCE], value)])
-      ),
-    },
+    source: shownSource,
     report: {
       ...report,
-      facilitySummary: report.facilitySummary.map(([label, value]) => [label, or(value, SAMPLE_FACILITY[label] ?? value)]),
+      facilitySummary,
       assessment: report.assessment.map((row) =>
-        blank(row.summary) ? { ...row, status: 'complete', summary: SAMPLE_ASSESSMENT[row.key] } : row
+        blank(row.summary) ? { ...row, status: 'complete', summary: sampleAssessment[row.key] } : row
       ),
-      indicators: report.indicators.map((row) => ({ ...row, result: or(row.result, SAMPLE_INDICATORS[row.label] ?? row.result) })),
+      indicators: report.indicators.map((row) => ({ ...row, result: sampleIndicators[row.label] ?? row.result })),
       recommendation: {
-        loanAmount: or(report.recommendation.loanAmount, '₱500,000.00'),
-        interestRate: or(report.recommendation.interestRate, '18% p.a.'),
-        term: or(report.recommendation.term, '24 months'),
+        loanAmount,
+        interestRate: or(report.recommendation.interestRate, facility['Interest Rate']),
+        term: or(report.recommendation.term, facility['Loan Term']),
       },
       risks: or(
         report.risks,
-        'Capacity — seasonal dips in monthly sales; Collateral — a single property secures the whole exposure'
+        personal
+          ? 'Capacity — one salary is the only repayment source; Collateral — a single property secures the whole exposure'
+          : 'Capacity — seasonal dips in monthly sales; Collateral — a single property secures the whole exposure'
       ),
       mitigants: or(
         report.mitigants,
-        'Capacity — post-dated checks for the full term and a 3-month cash buffer in the operating account; Collateral — real estate mortgage at 41.67% LTV, annotated on the title, fire insurance endorsed to PGFC'
+        personal
+          ? `Capacity — post-dated checks for the full term and a verified certificate of employment; Collateral — real estate mortgage at ${ltv} LTV, annotated on the title, fire insurance endorsed to PGFC`
+          : `Capacity — post-dated checks for the full term and a 3-month cash buffer in the operating account; Collateral — real estate mortgage at ${ltv} LTV, annotated on the title, fire insurance endorsed to PGFC`
       ),
       creditConditions: or(report.creditConditions, 'Real estate mortgage annotated on the title before release.'),
       creditStrengths: or(
         report.creditStrengths,
-        'Clean credit bureau findings; Credit investigation completed; DSCR of 1.45x covers debt service; Collateral appraised at ₱1,200,000.00'
+        `Clean credit bureau findings; Credit investigation completed; DSCR of ${dscr} covers debt service; Collateral appraised at ${appraised}`
       ),
       policyDeviationReference: or(report.policyDeviationReference, 'None'),
       classificationBasis: or(
         report.classificationBasis,
-        'Risk drivers: Capacity, Collateral · Residual risk Low · Recommendation: Approve'
+        `Risk drivers: Capacity, Collateral · Residual risk ${risk} · Recommendation: Approve`
       ),
-      authorityBasis: or(report.authorityBasis, 'Standard credit approval · Recommendation: Approve · DSCR 1.45x'),
+      authorityBasis: or(report.authorityBasis, `Standard credit approval · Recommendation: Approve · DSCR ${dscr}`),
       complianceNotes: {
         rac: or(notes.rac, 'Policy / RAC exception: None'),
         productPolicy: or(notes.productPolicy, 'Approve'),
-        regulatory: or(notes.regulatory, 'PEP: No (Call Report AML / KYC)'),
+        regulatory: or(notes.regulatory, `PEP: ${shownSource.pep} (Call Report AML / KYC)`),
         deviation: or(notes.deviation, 'No deviation cited'),
       },
     },

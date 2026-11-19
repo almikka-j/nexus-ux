@@ -227,3 +227,24 @@ test('creditRecommendationSentence: amount, rate and term as one sentence', () =
   assert.equal(sentence({ loanAmount: '—', interestRate: '16%', term: '—' }), 'Recommend a loan at 16%.');
   assert.equal(sentence({ loanAmount: '—', interestRate: '—', term: '—' }), '—');
 });
+
+test('sample copy agrees with the values the page shows (name, amount, DSCR, LTV, loan type)', () => {
+  const base = blankSource();
+  const built = report.buildCreditApprovalReport({ ...base, proposedAmount: 150000, appraisalTotal: 600000, dscr: 4.27, loanType: 'Personal', accountName: 'Maria Reyes Santos' });
+  const shown = plain(sample.withSampleValues(true, { source: { ...base, accountName: 'Maria Reyes Santos' }, report: built }));
+  const indicators = Object.fromEntries(shown.report.indicators.map((row) => [row.label, row.result]));
+  assert.equal(indicators.DSCR, '4.27x');
+  assert.equal(indicators['Total Secured Exposure / LTV'], '₱150,000.00 · LTV 25.00%');
+  assert.match(shown.report.creditStrengths, /DSCR of 4\.27x/);
+  assert.match(shown.report.authorityBasis, /DSCR 4\.27x/);
+  assert.match(shown.report.mitigants, /25\.00% LTV/);
+  assert.match(shown.report.risks, /salary/);
+  assert.match(shown.report.assessment.find((row) => row.key === 'callReport').summary, /Identity: Maria Reyes Santos/);
+  assert.equal(sample.buildSampleCreditApproval(state.createInitialCreditApproval(), 'personal').facilityEdits.Facility, 'Housing Loan');
+  assert.equal(sample.buildSampleCreditApproval(state.createInitialCreditApproval(), 'business').facilityEdits.Facility, 'SME Loan');
+  // The sheet's Sub-Loan Facility / Facility Type go with the picked Facility.
+  const housing = plain(sample.withSampleValues(true, { source: base, report: report.buildCreditApprovalReport(base) }, 'Housing Loan'));
+  assert.deepEqual([housing.source.subLoanFacility, housing.source.facilityType], ['Housing Loan', 'Housing Loan']);
+  assert.equal(report.facilityNumber('18% p.a.'), '18');
+  assert.equal(report.facilityNumber('₱150,000.00'), '150000');
+});
