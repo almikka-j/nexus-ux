@@ -183,6 +183,7 @@ export function collectCreditApprovalSource(
       },
     },
     dscr,
+    appraisalTotal: bundleTotal,
     creditScoring: scoringSnapshot,
     paymentHistory,
     riskDrivers,

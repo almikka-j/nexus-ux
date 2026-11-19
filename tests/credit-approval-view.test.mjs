@@ -98,7 +98,7 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true, op
     'src/layouts/admin/page-actions-context': { useRegisterPageActions: (list) => actions.push(...list) },
     '../application-review-header': { ApplicationReviewHeader: 'ApplicationReviewHeader' },
     '../application-details-card': { ApplicationDetailsCard: 'ApplicationDetailsCard' },
-    './credit-approval-fields': { TextInput: 'TextInput', FacilityField: 'FacilityField' },
+    './credit-approval-fields': { TextInput: 'TextInput', FacilityField: 'FacilityField', MultiSelectField: 'MultiSelectField' },
     './credit-approval-options': OPTIONS,
     './credit-approval-state': {
       creditApprovalStatus: statusOf,
@@ -282,19 +282,18 @@ test('the open report has fill-in fields in place that save as you type', () => 
     ['select', ''], ['select', 'Post Dated Check'], ['months', '24'], ['percent', ''],
   ]);
   assert.deepEqual(plain(facility('Mode of Payments').props.options), ['Post Dated Check', 'Auto-Debit Arrangement']);
-  // Compact grid: 4 across on wide screens, 3 on medium.
-  const grid = byType(tree, 'Box').find((box) => box.props.sx?.display === 'grid' && box.props.sx.gridTemplateColumns?.lg);
-  assert.deepEqual(plain(grid.props.sx.gridTemplateColumns), { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' });
+  // Three per line from md up (forms are three per row), 2 on sm.
+  assert.deepEqual(plain(summaryGrid.props.sx.gridTemplateColumns), { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))' });
   assert.equal(byType(tree, 'FieldColumnTable').some((t) => t.props.columns[1] === 'NEXUS Assessment'), false);
-  // Legal Documents: label above the checklist, like the other fields.
-  assert.equal(byType(tree, 'AdminLabeledField').find((row) => row.props.label === 'Legal Documents') !== undefined, true);
+  // Legal Documents: a multiple-selection dropdown of the standard set.
+  assert.equal(byType(tree, 'MultiSelectField').filter((field) => field.props.label === 'Legal Documents').length, 1);
   // No choice rows left outside the IV / VII tables.
   assert.equal(byType(tree, 'AdminChoiceRow').length, 0);
   // Credit Conditions is auto-populated, not a field; Legal Documents is a checklist.
   assert.ok(!byType(tree, 'TextInput').some((input) => input.props.label === 'Credit Conditions'));
   assert.equal(Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs))['Credit Conditions'], 'REM on Lot 12');
-  const checklist = byType(tree, 'AdminChecklist')[0];
-  assert.deepEqual(plain(checklist.props.selected), []);
+  const checklist = byType(tree, 'MultiSelectField')[0];
+  assert.deepEqual(plain(checklist.props.value), []);
   checklist.props.onChange(['promissory-note']);
   cycle.props.onChange('Renewal');
   product.props.onChange('SME Loan');

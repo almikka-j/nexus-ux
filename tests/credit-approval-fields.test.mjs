@@ -15,7 +15,7 @@ function load() {
     require(name) {
       if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
       if (name.startsWith('@mui/material/')) return { default: name.split('/').at(-1) };
-      if (name === 'src/components/admin-ui') return { AdminFieldRow: 'AdminFieldRow', AdminLabeledField: 'AdminLabeledField' };
+      if (name === 'src/components/admin-ui') return { AdminFieldRow: 'AdminFieldRow', AdminLabeledField: 'AdminLabeledField', TONE_COLORS: { info: { bg: '', text: '' } } };
       assert.fail(`Unexpected import: ${name}`);
     },
   });

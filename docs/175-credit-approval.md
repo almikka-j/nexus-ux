@@ -56,7 +56,7 @@ section blocks carry the jump ids (`credit-approval-header`,
 
 Fill-in fields: DOSRI and Loan Cycle (under the header table); RAC,
 Product & Credit Policy, Regulatory / AML-KYC status and Risk
-Classification (IV); Legal Documents (checklist, `AdminChecklist` G23),
+Classification (IV); Legal Documents (multiple-selection dropdown, `MultiSelectField`),
 Other Pre-Release Conditions (V); Account Officer Justification (VI);
 Required Approval Authority (VII).
 
@@ -64,13 +64,21 @@ Required Approval Authority (VII).
 the officer chooses or writes: DOSRI and Required Approval Authority and
 (`AdminChoiceRow`, G22 — label left, Call Report-style tab buttons right;
 Risk Classification uses the same tabs inside the IV table), Loan Cycle (dropdown: New / Renewal / Restructured),
-the Legal Documents checklist (one line via `AdminFieldRow`, G24), and
+the Legal Documents dropdown, and
 Other Pre-Release Conditions and the AO Justification as the normal
 label-above fields (`TextInput outlined` → `AdminLabeledField`, multiline);
-the Legal Documents checklist also has its label above.
+Legal Documents (2026-11-19) is a multiple-selection dropdown (`MultiSelectField` in
+`credit-approval-fields.tsx`, the app's multi-select like the Appraisal request's
+Documents): picks show as light navy chips (info tone) in the field, each option
+has a checkbox, no grey fill on picked rows, and picks keep the list's order.
 
 - **III. Key Credit Indicators** is a column table (`FieldColumnTable`,
-  G26): Indicator | Result | Policy / Assessment.
+  G26): Indicator | Result | Policy / Assessment — all auto-populated, never
+  fields. From the submitted scorecard first; otherwise (2026-11-19) Appraised
+  Collateral Value = the appraisal reports' total (`source.appraisalTotal`) and
+  Total Secured Exposure / LTV = the proposed (else requested) loan amount and
+  its LTV against that value. DSCR (Financial Evaluation) and Payment History
+  (Call Report) are live; Overall Credit Risk needs the submitted scorecard.
 - **IV. Credit Risk & Policy Review**: first the Credit Recommendation
   together with the strengths (a `FieldTable`: **Credit Recommendation as
   one sentence** — `creditRecommendationSentence()`, e.g. "Recommend a loan
@@ -119,8 +127,8 @@ title block — both replaced by the in-place fields above.)
 
 | Report part | Content |
 |---|---|
-| Header | One `FieldTable` of label–value pairs. On the form it leaves out the details that have their own field (Facility, Loan Cycle, DOSRI, PEP — shown once, as the field) and the **Loan Cycle**, **DOSRI** and **PEP** dropdowns (DOSRI / PEP: Yes / No) sit on one line under it (PEP starts from the Call Report's AML / KYC answer, `draft.pep` once changed); the report keeps every detail in the table. The address always takes the last line on its own; on the form Sub-Loan Facility sits beside Nature of Work ( **Facility** is picked as the first Credit Facility Summary field — a dropdown of the sheet's loan products: SME Loan, Housing Loan, Group Salary Loan (GSL), Finance Lease, empty until picked (the application has no loan product), stored as `facilityEdits.Facility` — and shows here. **Facility = Loan Product; Loan Facility = Loan Type.**): Application No. · Date, Facility (was "Loan Product") · Sub-Loan Facility, Account Name · Contact No., Address · Nature of Work, Loan Cycle · DOSRI, PEP. Facility Type was removed (2026-11-05). |
-| I. Credit Facility Summary | **On the form every particular is a field, auto-filled** — the normal form field used across the Call Report / CI forms (the staging app's normal field: label above via `AdminLabeledField` (G28), 13px, 40px tall — `FacilityField`, typed like the Call Report's Proposed Loan Package: Loan Purpose / Loan Facility / Interest Type / Mode of Payments are selects with a "Select …" placeholder (Call Report option lists; Mode of Payments: Post Dated Check, Auto-Debit Arrangement, Over-the-Counter, Salary Deduction — pending Credit Policy), Final Recommended Amount has a ₱ prefix, Interest Rate and Agent Commission a % suffix, Loan Term a "months" suffix; numbers prefill from the auto value and are stored raw, then formatted for the report) in a compact grid — 4 across on lg, 3 on md, 2 on sm, 1 on xs — Loan Purpose, Loan Facility (was "Loan Type": the application's loan type, a Business / Personal dropdown), Final Recommended Amount, Interest Rate, Interest Type (the Call Report's computation type, e.g. Diminishing Balance), Loan Term, Mode of Payments (`Post Dated Check`), Agent Commission (no source — entered). The officer's edits are kept by label in `draft.facilityEdits`; `withFacilityEdits()` applies them everywhere the report shows (a cleared field reads "—"), and IV's Credit Recommendation and Report Approvals' loan amount / term follow the edited amount, rate and term. On the report it reads back as a **Particulars \| NEXUS Assessment** table. |
+| Header | One `FieldTable` of label–value pairs. On the form it leaves out the details that have their own field (Facility, Loan Cycle, DOSRI, PEP — shown once, as the field) and the **Loan Cycle**, **DOSRI** and **PEP** dropdowns (DOSRI / PEP: Yes / No) sit on one line under it (PEP starts from the Call Report's AML / KYC answer, `draft.pep` once changed); the report keeps every detail in the table. The label column is 240px (sm up) so "Account Name / Business Name" stays on one line. The address always takes the last line on its own; on the form Sub-Loan Facility sits beside Nature of Work ( **Facility** is picked as the first Credit Facility Summary field — a dropdown of the sheet's loan products: SME Loan, Housing Loan, Group Salary Loan (GSL), Finance Lease, empty until picked (the application has no loan product), stored as `facilityEdits.Facility` — and shows here. **Facility = Loan Product; Loan Facility = Loan Type.**): Application No. · Date, Facility (was "Loan Product") · Sub-Loan Facility, Account Name · Contact No., Address · Nature of Work, Loan Cycle · DOSRI, PEP. Facility Type was removed (2026-11-05). |
+| I. Credit Facility Summary | **On the form every particular is a field, auto-filled** — the normal form field used across the Call Report / CI forms (the staging app's normal field: label above via `AdminLabeledField` (G28), 13px, 40px tall — `FacilityField`, typed like the Call Report's Proposed Loan Package: Loan Purpose / Loan Facility / Interest Type / Mode of Payments are selects with a "Select …" placeholder (Call Report option lists; Mode of Payments: Post Dated Check, Auto-Debit Arrangement, Over-the-Counter, Salary Deduction — pending Credit Policy), Final Recommended Amount has a ₱ prefix, Interest Rate and Agent Commission a % suffix, Loan Term a "months" suffix; numbers prefill from the auto value and are stored raw, then formatted for the report) in a grid — 3 per line from md up (2026-11-19, was 4 on lg), 2 on sm, 1 on xs — Loan Purpose, Loan Facility (was "Loan Type": the application's loan type, a Business / Personal dropdown), Final Recommended Amount, Interest Rate, Interest Type (the Call Report's computation type, e.g. Diminishing Balance), Loan Term, Mode of Payments (`Post Dated Check`), Agent Commission (no source — entered). The officer's edits are kept by label in `draft.facilityEdits`; `withFacilityEdits()` applies them everywhere the report shows (a cleared field reads "—"), and IV's Credit Recommendation and Report Approvals' loan amount / term follow the edited amount, rate and term. On the report it reads back as a **Particulars \| NEXUS Assessment** table. |
 | II. Consolidated Credit Assessment | A **Source / Indicator \| Summary \| Report** table, one row per step (Initial Checking → Credit Scoring): the step + what it covers, its summary, and a **View** button that opens the step's own report page in a new tab — Initial Checking / Call Report result pages, the new CI (`creditInvestigationResult`), Financial Evaluation (`financialEvaluationResult`: Financial Statement, Highlights, Cash Flow) and Credit Scoring (`creditScoringResult`: submitted, else live scorecard) report pages, and the first appraisal report (`appraisalReportResult`; the Appraisal page until one exists). No step status badges — an application only reaches Credit Approval once every step is done. |
 | III. Key Credit Indicators | DSCR, Appraised Collateral Value, Total Secured Exposure / LTV, Payment History, Overall Credit Risk — each with its policy note |
 | IV. Credit Risk & Policy Review | Recommendation (amount, rate, term), Credit Strengths, Risks / Mitigants, RAC, Product & Credit Policy, Regulatory / AML-KYC, Policy Deviation Reference, Risk Classification + basis |

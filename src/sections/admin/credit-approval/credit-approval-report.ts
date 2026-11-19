@@ -31,8 +31,16 @@ export function buildCreditApprovalReport(source: CreditApprovalSource): CreditA
   const pricing = scoring?.finalAssessment.riskBasedPricing;
   const interestRate = pricing != null ? `${pricing}% p.a.` : text(source.interestRate);
   const term = source.loanTermMonths ? `${source.loanTermMonths} months` : EMPTY;
-  const appraised = source.creditScoring?.draft.criteria['appraised-collateral-value']?.value;
-  const ltv = scoring?.actualLtv;
+  // Key Credit Indicators are auto-populated from the steps: the submitted scorecard
+  // first, else the appraisal reports' total and the loan amount (exposure / LTV).
+  const scoredValue = source.creditScoring?.draft.criteria['appraised-collateral-value']?.value;
+  const appraised = typeof scoredValue === 'number' ? scoredValue : (source.appraisalTotal ?? undefined);
+  const exposure = scoring ? scoring.aggregateExposure : (source.proposedAmount ?? source.requestedAmount);
+  const ltv = scoring
+    ? scoring.actualLtv
+    : exposure != null && typeof appraised === 'number' && appraised > 0
+      ? Math.round((exposure / appraised) * 10000) / 100
+      : null;
   const racException = scoring?.finalAssessment.policyRacException ?? '';
   const exception = racException && racException !== 'None' ? racException : '';
   const strengths = [
@@ -74,9 +82,7 @@ export function buildCreditApprovalReport(source: CreditApprovalSource): CreditA
       },
       {
         label: 'Total Secured Exposure / LTV',
-        result: scoring
-          ? `${peso(scoring.aggregateExposure)}${ltv == null ? '' : ` · LTV ${ltv.toFixed(2)}%`}`
-          : EMPTY,
+        result: exposure == null ? EMPTY : `${peso(exposure)}${ltv == null ? '' : ` · LTV ${ltv.toFixed(2)}%`}`,
         policy: 'Exposure amount and LTV, including existing PGFC loans',
       },
       {

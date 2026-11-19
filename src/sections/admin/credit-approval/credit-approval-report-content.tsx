@@ -19,12 +19,11 @@ import {
   FieldTableRow,
   FieldColumnTable,
   adminTypographySx,
-  AdminLabeledField,
   AdminNumberedSectionHeader,
 } from 'src/components/admin-ui';
 
 import { facilityNumber, withFacilityEdits, creditRecommendationSentence } from './credit-approval-report';
-import { TextInput, FacilityField } from './credit-approval-fields';
+import { TextInput, FacilityField, MultiSelectField } from './credit-approval-fields';
 import {
   RISK_OPTIONS,
   DOSRI_OPTIONS,
@@ -63,12 +62,15 @@ const STEP_REPORT: Record<CreditApprovalStepKey, (id: string, appraisalReportId:
 
 const text = (value: string) => (value.trim() ? value : '—');
 
-// The compact field grid: 4 across on lg, 3 on md, 2 on sm.
+// The header's label column fits its longest label on one line
+// ("Account Name / Business Name", "Politically Exposed Person (PEP)").
+const HEADER_LABEL_WIDTH = { sm: 240 };
+
+// The field grid: 3 per line from md up (forms are three per row), 2 on sm.
 const FIELD_GRID = {
   xs: '1fr',
   sm: 'repeat(2, minmax(0, 1fr))',
   md: 'repeat(3, minmax(0, 1fr))',
-  lg: 'repeat(4, minmax(0, 1fr))',
 };
 
 // IV's policy rows: the status (or the cited reference) beside the auto mitigants / assessment.
@@ -161,24 +163,27 @@ export function CreditApprovalReportContent({
         {/* On the form, details that have their own field below are left out;
             the address takes the last line on its own. */}
         <FieldTable>
-          <FieldTableRow pairs={[['Application No.', source.applicationNo], ['Date', text(source.date)]]} />
+          <FieldTableRow labelWidth={HEADER_LABEL_WIDTH} pairs={[['Application No.', source.applicationNo], ['Date', text(source.date)]]} />
           {!editable && (
-            <FieldTableRow pairs={[['Facility', text(facility)], ['Sub-Loan Facility', text(source.subLoanFacility)]]} />
+            <FieldTableRow labelWidth={HEADER_LABEL_WIDTH} pairs={[['Facility', text(facility)], ['Sub-Loan Facility', text(source.subLoanFacility)]]} />
           )}
-          <FieldTableRow pairs={[['Account Name / Business Name', text(source.accountName)], ['Contact No.', text(source.contactNo)]]} />
+          <FieldTableRow labelWidth={HEADER_LABEL_WIDTH} pairs={[['Account Name / Business Name', text(source.accountName)], ['Contact No.', text(source.contactNo)]]} />
           {editable ? (
             <FieldTableRow
+                labelWidth={HEADER_LABEL_WIDTH}
               pairs={[['Sub-Loan Facility', text(source.subLoanFacility)], ['Nature of Work / Industry', text(source.natureOfWork)]]}
             />
           ) : (
             <>
               <FieldTableRow
+                labelWidth={HEADER_LABEL_WIDTH}
                 pairs={[
                   ['Nature of Work / Industry', text(source.natureOfWork)],
                   ['Loan Cycle', optionLabel(LOAN_CYCLE_OPTIONS, draft.loanCycle)],
                 ]}
               />
               <FieldTableRow
+                labelWidth={HEADER_LABEL_WIDTH}
                 pairs={[
                   ['DOSRI', optionLabel(DOSRI_OPTIONS, draft.dosri)],
                   ['Politically Exposed Person (PEP)', pep ? optionLabel(DOSRI_OPTIONS, pep) : text(source.pep)],
@@ -186,7 +191,7 @@ export function CreditApprovalReportContent({
               />
             </>
           )}
-          <FieldTableRow pairs={[['Address / Business Address', text(source.address)]]} />
+          <FieldTableRow labelWidth={HEADER_LABEL_WIDTH} pairs={[['Address / Business Address', text(source.address)]]} />
         </FieldTable>
         {editable && (
           // Loan Cycle, DOSRI and PEP: three dropdowns on one line.
@@ -366,13 +371,13 @@ export function CreditApprovalReportContent({
         </FieldTable>
         {editable && (
           <Stack spacing={2}>
-            <AdminLabeledField label="Legal Documents">
-              <AdminChecklist
-                options={LEGAL_DOCUMENT_OPTIONS}
-                selected={draft.legalDocuments}
-                onChange={(legalDocuments) => onChange({ legalDocuments })}
-              />
-            </AdminLabeledField>
+            <MultiSelectField
+              label="Legal Documents"
+              placeholder="Select legal documents"
+              options={LEGAL_DOCUMENT_OPTIONS}
+              value={draft.legalDocuments}
+              onChange={(legalDocuments) => onChange({ legalDocuments })}
+            />
             <TextInput
               outlined
               label="Other Pre-Release Conditions"

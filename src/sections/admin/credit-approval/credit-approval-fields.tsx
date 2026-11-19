@@ -1,10 +1,15 @@
 'use client';
 
+import Box from '@mui/material/Box';
+import Chip from '@mui/material/Chip';
 import MenuItem from '@mui/material/MenuItem';
+import Checkbox from '@mui/material/Checkbox';
 import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import ListItemText from '@mui/material/ListItemText';
 import InputAdornment from '@mui/material/InputAdornment';
 
-import { AdminFieldRow, AdminLabeledField } from 'src/components/admin-ui';
+import { TONE_COLORS, AdminFieldRow, AdminLabeledField } from 'src/components/admin-ui';
 
 // The text fields of the Credit Approval report: label and 13px input on
 // one line (AdminFieldRow, G24), or `outlined` — the normal form field of
@@ -119,6 +124,80 @@ export function FacilityField({
   return (
     <AdminLabeledField label={label}>
       <TextField {...common} InputProps={adornment} />
+    </AdminLabeledField>
+  );
+}
+
+/** A dropdown that picks several options — the app's multi-select (as the Appraisal
+ * request's Documents): chips in the field, a checkbox on each option. Grows with the chips. */
+export function MultiSelectField<T extends string>({
+  label,
+  options,
+  value,
+  placeholder,
+  onChange,
+}: {
+  label: string;
+  options: { value: T; label: string }[];
+  value: T[];
+  placeholder?: string;
+  onChange: (value: T[]) => void;
+}) {
+  const labelOf = (key: T) => options.find((option) => option.value === key)?.label ?? key;
+  return (
+    <AdminLabeledField label={label}>
+      <TextField
+        fullWidth
+        select
+        value={value}
+        inputProps={{ 'aria-label': label }}
+        SelectProps={{
+          multiple: true,
+          displayEmpty: true,
+          renderValue: (selected) => {
+            const keys = selected as T[];
+            return keys.length === 0 ? (
+              <Typography component="span" sx={{ fontSize: 13, color: '#8891A6' }}>
+                {placeholder ?? `Select ${label.toLowerCase()}`}
+              </Typography>
+            ) : (
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                {keys.map((key) => (
+                  // Light navy tint (the info tone), not the theme's dark filled chip.
+                  <Chip
+                    key={key}
+                    size="small"
+                    label={labelOf(key)}
+                    sx={{ fontSize: 11.5, fontWeight: 600, height: 22, bgcolor: TONE_COLORS.info.bg, color: TONE_COLORS.info.text }}
+                  />
+                ))}
+              </Box>
+            );
+          },
+        }}
+        onChange={(event) => {
+          const next = event.target.value as unknown as T[] | string;
+          // Keep the options' order, whatever order they were picked in.
+          const picked = typeof next === 'string' ? (next.split(',') as T[]) : next;
+          onChange(options.map((option) => option.value).filter((key) => picked.includes(key)));
+        }}
+        sx={{
+          '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13, minHeight: 40 },
+          '& .MuiSelect-select': { py: 0.875, whiteSpace: 'normal' },
+        }}
+      >
+        {options.map((option) => (
+          // The checkbox shows what is picked — no grey selected-row fill.
+          <MenuItem
+            key={option.value}
+            value={option.value}
+            sx={{ fontSize: 13, py: 0.25, '&.Mui-selected, &.Mui-selected.Mui-focusVisible': { bgcolor: 'transparent' }, '&.Mui-selected:hover': { bgcolor: 'action.hover' } }}
+          >
+            <Checkbox size="small" checked={value.includes(option.value)} />
+            <ListItemText primary={option.label} primaryTypographyProps={{ fontSize: 13 }} />
+          </MenuItem>
+        ))}
+      </TextField>
     </AdminLabeledField>
   );
 }

@@ -83,6 +83,8 @@ export type CreditApprovalSource = {
   loanTermMonths: number | null;
   steps: Record<CreditApprovalStepKey, { status: CreditApprovalStepStatus; summary: string }>;
   dscr: number | null;
+  // The appraisal reports' total appraised value (Key Credit Indicators fall back to it).
+  appraisalTotal: number | null;
   creditScoring: CreditScoringReportSnapshot | null;
   paymentHistory: string;
   riskDrivers: string[];
