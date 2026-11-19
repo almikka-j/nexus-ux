@@ -475,8 +475,10 @@ test('Co-Maker: added on the profile with the staging fields (no Age); Call Repo
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.match(view, /\{ key: 'prefix', label: 'Prefix', options: PREFIXES, span: 2, inTable: false \}/);
   assert.doesNotMatch(view, /key: 'age'/);
-  assert.match(view, /\{ key: 'birthday', label: 'Birthdate', column: 'Birthdate \/ Birthplace', kind: 'date', span: 4, sub: \(entry\) => entry\.birthplace \}/);
-  assert.match(view, /\{ key: 'civilStatus', label: 'Civil Status', column: 'Civil Status \/ Citizenship', options: CIVIL_STATUSES, span: 6, sub: \(entry\) => entry\.citizenship \}/);
+  assert.match(view, /\{ key: 'birthday', label: 'Birthdate', kind: 'date', span: 4, width: 110 \}/);
+  assert.match(view, /\{ key: 'birthplace', label: 'Birthplace', span: 4 \}/);
+  assert.match(view, /\{ key: 'citizenship', label: 'Citizenship', span: 4 \}/);
+  assert.match(view, /\{ key: 'civilStatus', label: 'Civil Status', options: CIVIL_STATUSES, span: 6 \}/);
   // Every birthday field is labelled Birthdate.
   assert.doesNotMatch(view, /'Birthday'|'Birth Date'/);
   assert.match(view, /editableList\('comakers', 'Co-Makers'/);
@@ -647,8 +649,8 @@ test('Deposits table: bank over branch, contact person over number', () => {
 test('tables lead with the field that identifies an entry (tableOrder), separate from the form order', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.match(view, /tableOrder: \['refNo', 'marketValue', 'location'\]/);
-  assert.match(view, /tableOrder: \['bank', 'accountNumber', 'accountType', 'contactPerson'\]/);
-  assert.match(view, /tableOrder: \['name', 'birthday', 'civilStatus'\]/);
+  assert.match(view, /tableOrder: \['bank', 'accountNumber', 'accountName', 'accountType', 'contactPerson'\]/);
+  assert.match(view, /tableOrder: \['name', 'birthday', 'birthplace', 'civilStatus', 'citizenship'\]/);
   assert.match(view, /order \? \[\.\.\.shown\]\.sort\(\(a, b\) => order\.indexOf\(a\.key\) - order\.indexOf\(b\.key\)\) : shown/);
 });
 
@@ -657,7 +659,8 @@ test('tables pair a detail under what it belongs to (stackedCell), References ke
   assert.match(view, /function stackedCell\(value: ReactNode, sub\?: ReactNode\)/);
   assert.match(view, /return field\.sub \? stackedCell\(shown, subLine\) : shown;/);
   assert.match(view, /column: 'TCT \/ Ref\. No\. · Type'/);
-  assert.match(view, /column: 'Account No\. \/ Name'/);
+  assert.match(view, /column: 'Account No\.', span: 4 \}/);
+  assert.match(view, /\{ key: 'accountName', label: 'Account Name', span: 4 \}/);
   assert.match(view, /columns=\{\['Name \/ Relationship', 'Contact', 'Occupation \/ Employer'\]\}/);
   assert.match(view, /\{ key: 'details', label: 'Reference Details' \},\n      \{ key: 'relation', label: 'Relation' \},/);
 });

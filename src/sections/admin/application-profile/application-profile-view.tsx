@@ -223,11 +223,12 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
   },
   // The staging Co-Maker form: the name on one row (Prefix · First · Middle · Last · Suffix),
   // then Birthdate · Birthplace · Citizenship, then Relation · Civil Status as halves (no gaps).
-  // The table shows the full name; no Age — the birthdate already tells it.
+  // Table: Name / Relation · Birthdate · Birthplace · Civil Status · Citizenship (own columns);
+  // no Age — the birthdate already tells it.
   comakers: {
     entry: 'Co-Maker',
     icon: 'solar:user-plus-linear',
-    tableOrder: ['name', 'birthday', 'civilStatus'],
+    tableOrder: ['name', 'birthday', 'birthplace', 'civilStatus', 'citizenship'],
     empty: 'No co-makers added yet',
     fields: [
       { key: 'name', label: 'Name', column: 'Name / Relation', inForm: false, width: 210, derive: (entry) => comakerName(entry as unknown as ProfileComaker), sub: (entry) => entry.relation },
@@ -236,28 +237,28 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
       { key: 'middleName', label: 'Middle Name', span: 2, inTable: false },
       { key: 'lastName', label: 'Last Name', span: 3, inTable: false },
       { key: 'suffix', label: 'Suffix', placeholder: 'Sr., Jr., III', span: 2, inTable: false },
-      { key: 'birthday', label: 'Birthdate', column: 'Birthdate / Birthplace', kind: 'date', span: 4, sub: (entry) => entry.birthplace },
-      { key: 'birthplace', label: 'Birthplace', span: 4, inTable: false },
-      { key: 'citizenship', label: 'Citizenship', span: 4, inTable: false },
+      { key: 'birthday', label: 'Birthdate', kind: 'date', span: 4, width: 110 },
+      { key: 'birthplace', label: 'Birthplace', span: 4 },
+      { key: 'citizenship', label: 'Citizenship', span: 4 },
       { key: 'relation', label: 'Relation to Borrower', column: 'Relation', span: 6, inTable: false },
-      { key: 'civilStatus', label: 'Civil Status', column: 'Civil Status / Citizenship', options: CIVIL_STATUSES, span: 6, sub: (entry) => entry.citizenship },
+      { key: 'civilStatus', label: 'Civil Status', options: CIVIL_STATUSES, span: 6 },
     ],
   },
   deposits: {
     entry: 'Deposit',
     icon: 'solar:safe-square-linear',
-    tableOrder: ['bank', 'accountNumber', 'accountType', 'contactPerson'],
+    tableOrder: ['bank', 'accountNumber', 'accountName', 'accountType', 'contactPerson'],
     empty: 'No deposits added yet',
     fields: [
       // The staging Deposit fields in the system format, three per row (the contact pair as halves).
       // Bank — the Bank Statement's bank list (PHILIPPINE_BANKS); the rest free text like the CI Report's bank checks.
-      // Table: Bank with its branch under it · Account Name · Account Type with the date opened
-      // under it · Account No. · Contact Person with the number under it.
+      // Table: Bank with its branch under it · Account No. · Account Name (own columns) ·
+      // Account Type with the date opened under it · Contact Person with the number under it.
       { key: 'bank', label: 'Bank', column: 'Bank / Branch', options: [...PHILIPPINE_BANKS], span: 4, width: 270, sub: (entry) => entry.branch },
       { key: 'branch', label: 'Branch', span: 4, inTable: false },
-      { key: 'accountName', label: 'Account Name', span: 4, inTable: false },
+      { key: 'accountName', label: 'Account Name', span: 4 },
       { key: 'accountType', label: 'Account Type', column: 'Account Type / Opened', placeholder: 'e.g. Savings', span: 4, sub: (entry) => (entry.dateOpened ? `Opened ${formatProfileDate(entry.dateOpened)}` : '') },
-      { key: 'accountNumber', label: 'Account Number', column: 'Account No. / Name', span: 4, sub: (entry) => entry.accountName },
+      { key: 'accountNumber', label: 'Account Number', column: 'Account No.', span: 4 },
       { key: 'dateOpened', label: 'Date Opened', kind: 'date', span: 4, inTable: false },
       { key: 'contactPerson', label: 'Contact Person', column: 'Contact Person / No.', span: 6, sub: (entry) => entry.contactNumber },
       { key: 'contactNumber', label: 'Contact Number', placeholder: '(02) 8123 4567', span: 6, inTable: false },
