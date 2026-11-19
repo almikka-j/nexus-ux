@@ -110,6 +110,7 @@ export const CREDIT_APPROVAL_SECTIONS = [
   { id: anchorId('iv'), label: 'Credit Risk & Policy Review' },
   { id: anchorId('v'), label: 'Other Terms & Conditions' },
   { id: anchorId('vi'), label: 'Account Officer Recommendation' },
+  { id: anchorId('vii'), label: 'Final Credit Approval Facility' },
 ] as const;
 
 function Section({
@@ -408,10 +409,6 @@ export function CreditApprovalReportContent({
         )}
       </Section>
 
-      {/* Final Credit Approval Facility is off the form for now (2026-11-19, "alis muna"):
-          it shows on the report only — preview, report page, Report Approvals —
-          where the decision and the sign-off are read back. */}
-      {!editable && (
       <Section anchors={anchors} index="VII" title="Final Credit Approval Facility">
         <FieldColumnTable
           columns={['Particulars', 'Result', 'Financial Evaluation / Credit Review']}
@@ -420,7 +417,16 @@ export function CreditApprovalReportContent({
           rows={[
             [
               'Required Approval Authority',
-              optionLabel(AUTHORITY_OPTIONS, draft.approvalAuthority),
+              editable ? (
+                <AdminChoiceTabs
+                  key="authority"
+                  value={draft.approvalAuthority}
+                  options={AUTHORITY_OPTIONS}
+                  onChange={(approvalAuthority) => onChange({ approvalAuthority })}
+                />
+              ) : (
+                optionLabel(AUTHORITY_OPTIONS, draft.approvalAuthority)
+              ),
               text(report.authorityBasis ?? ''),
             ],
             // The sheet's decision checkboxes, read-only: decided in Report Approvals.
@@ -437,7 +443,9 @@ export function CreditApprovalReportContent({
             ],
           ]}
         />
-        <AdminSignOff
+        {/* The sign-off belongs to the report, not the form. */}
+        {!editable && (
+          <AdminSignOff
             entries={[
               {
                 label: 'Recommended by',
@@ -454,8 +462,8 @@ export function CreditApprovalReportContent({
               },
             ]}
           />
+        )}
       </Section>
-      )}
 
       {/* The sheet's Committee / Authority Decision Record — report only. */}
       {!editable && (
