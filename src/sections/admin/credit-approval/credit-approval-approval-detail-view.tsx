@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
@@ -58,9 +58,14 @@ function formatDate(iso: string | null) {
 export function CreditApprovalApprovalDetailView() {
   const { review, decideCreditApproval } = useAdmin();
   const { signUpData, application } = useRegistration();
-  const [decision, setDecision] = useState<CreditApprovalDecision>('');
-  const [remarks, setRemarks] = useState('');
   const draft = review.creditApproval;
+  // Starts from the officer's recommended decision; the approver may change it.
+  const [decision, setDecision] = useState<CreditApprovalDecision>(draft.recommendedDecision ?? '');
+  const [remarks, setRemarks] = useState('');
+  // Stored data can load after the first render — pick up the recommendation then.
+  useEffect(() => {
+    if (draft.recommendedDecision) setDecision((current) => current || draft.recommendedDecision);
+  }, [draft.recommendedDecision]);
   const status = creditApprovalStatus(draft);
   const snapshot = draft.submittedSnapshot;
 
@@ -150,7 +155,7 @@ export function CreditApprovalApprovalDetailView() {
 
         <AdminDecisionCard
           title="Your Decision"
-          subtitle="Approved may be saved as is; every other decision needs remarks."
+          subtitle={`${draft.recommendedDecision ? `Recommended by the account officer: ${optionLabel(DECISION_OPTIONS, draft.recommendedDecision)}. ` : ''}Approved may be saved as is; every other decision needs remarks.`}
           notice={
             isPending ? (
               <Stack spacing={2}>

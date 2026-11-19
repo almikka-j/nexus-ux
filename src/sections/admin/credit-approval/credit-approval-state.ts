@@ -22,6 +22,7 @@ export function createInitialCreditApproval(): CreditApprovalDraft {
     aoJustification: '',
     approvalAuthority: '',
     sampleData: false,
+    recommendedDecision: '',
     decision: '',
     decisionRemarks: '',
     decidedAt: null,

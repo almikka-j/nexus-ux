@@ -41,6 +41,9 @@ export type CreditApprovalDraft = {
   approvalAuthority: ApprovalAuthority;
   // Fill with Sample Data also previews every blank auto value (UI demo).
   sampleData: boolean;
+  // The officer's recommended decision (VII's Decision on the form, 2026-11-19);
+  // Report Approvals starts from it and makes the final `decision`.
+  recommendedDecision: CreditApprovalDecision;
   decision: CreditApprovalDecision;
   decisionRemarks: string;
   decidedAt: string | null;

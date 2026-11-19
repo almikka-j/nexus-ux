@@ -52,7 +52,9 @@ section blocks carry the jump ids (`credit-approval-header`,
    (Call Report preview shell, `md`): the read-only report, with an
    open-in-new-tab button to the report page.
 5. **Submit for Review** (`AdminDecisionCard`): needs Account Officer
-   Justification, Risk Classification and Required Approval Authority.
+   Justification, Risk Classification, Required Approval Authority and the
+   Decision (the officer's recommendation, 2026-11-19). No "Complete before
+   submitting" notice (removed 2026-11-19) — the button just stays disabled.
    Submitting freezes the report and locks the page ("awaiting the decision
    in Report Approvals"). The decision is **not** made on this page.
 
@@ -145,7 +147,7 @@ title block — both replaced by the in-place fields above.)
 | IV. Credit Risk & Policy Review | Recommendation (amount, rate, term), Credit Strengths, Risks / Mitigants, RAC, Product & Credit Policy, Regulatory / AML-KYC, Policy Deviation Reference, Risk Classification + basis |
 | V. Other Terms & Conditions | Credit Conditions, Legal Documents, Other Pre-Release Conditions, Product Standards (pending from Credit Policy) |
 | VI. Account Officer Recommendation | Justification |
-| VII. Final Credit Approval Facility | A three-column table **without a header row** (Particulars · Result · Financial Evaluation / Credit Review, `hideHeader`): Required Approval Authority (manual pick with tabs on the form) beside its auto basis (scorecard approval lane · recommendation · DSCR), and Decision as the sheet's four checkboxes (Approved · Approved with Conditions · Returned / Deferred · Declined — the decision ticked, read-only via `AdminChecklist disabled`, on the form too) on one line across Result + the third column (`AdminChecklist row`) — no Remarks row (the remarks show in the Committee / Authority Decision Record, and as the Returned / Declined notice on the page); on the report only (preview, report page, Report Approvals, the locked page) — not on the form — the sign-off: Recommended by (assigned officer) · Reviewed by (AMD Head) · Endorsed by (Credit Head = the decider) |
+| VII. Final Credit Approval Facility | A three-column table **without a header row** (Particulars · Result · Financial Evaluation / Credit Review, `hideHeader`): Required Approval Authority (manual pick with tabs on the form) beside its auto basis (scorecard approval lane · recommendation · DSCR), and Decision as the sheet's four checkboxes (Approved · Approved with Conditions · Returned / Deferred · Declined). **On the form the officer ticks one (2026-11-19, "rereview pa naman yan")** — `draft.recommendedDecision`, one pick (ticking another replaces it), required to submit; Report Approvals' Your Decision starts from it ("Recommended by the account officer: …") and the approver makes the final `decision`. On the report the final decision is ticked once made, else the recommended one (read-only `AdminChecklist disabled`) on one line across Result + the third column (`AdminChecklist row`) — no Remarks row (the remarks show in the Committee / Authority Decision Record, and as the Returned / Declined notice on the page); on the report only (preview, report page, Report Approvals, the locked page) — not on the form — the sign-off: Recommended by (assigned officer) · Reviewed by (AMD Head) · Endorsed by (Credit Head = the decider) |
 
 **Committee / Authority Decision Record** (report only — preview, report
 page, Report Approvals, the locked page): a Committee \| Name \| Date

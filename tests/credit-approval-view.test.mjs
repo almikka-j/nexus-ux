@@ -68,7 +68,7 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true, op
   const queue = [...states];
   const actions = [];
   const modules = {
-    react: { useState: (initial) => [queue.length ? queue.shift() : initial, record('setState')], useMemo: (fn) => fn() },
+    react: { useState: (initial) => [queue.length ? queue.shift() : initial, record('setState')], useMemo: (fn) => fn(), useEffect: () => {} },
     'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
     'src/routes/paths': { paths: { admin: { reportApprovals: '/ra', ...Object.fromEntries(['creditChecking', 'callReport', 'creditInvestigation', 'appraisal', 'financialEvaluation', 'creditScoring', 'creditCheckingResult', 'callReportResult', 'creditInvestigationResult', 'appraisalReportResult', 'financialEvaluationResult', 'creditScoringResult'].map((key) => [key, (id) => `/${key}/${id}`])) } } },
     'src/routes/components': { RouterLink: 'RouterLink' },
@@ -183,8 +183,8 @@ test('page follows the process-page layout: details card, report card to fill in
 test('Submit for Review waits for the required fields, then sends the live report', () => {
   const blocked = byType(renderView().tree, 'AdminDecisionCard')[0];
   assert.equal(blocked.props.primary.disabled, true);
-  assert.ok(blocked.props.notice);
-  const draft = { ...BLANK_DRAFT, aoJustification: 'Strong', riskClassification: 'standard', approvalAuthority: 'crecom' };
+  assert.equal(blocked.props.notice, undefined); // no "Complete before submitting" notice
+  const draft = { ...BLANK_DRAFT, aoJustification: 'Strong', riskClassification: 'standard', approvalAuthority: 'crecom', recommendedDecision: 'approved' };
   const { tree, calls } = renderView({ draft });
   const card = byType(tree, 'AdminDecisionCard')[0];
   assert.equal(card.props.primary.disabled, false);
@@ -485,12 +485,23 @@ test('VII shows the approval authority beside its Financial Evaluation / Credit 
   assert.deepEqual([label, tabs.type, tabs.props.value, basis], ['Required Approval Authority', 'AdminChoiceTabs', 'smt', 'CRECOM endorsement · Recommendation: Approve · DSCR 1.45x']);
   tabs.props.onChange('execom');
   assert.deepEqual(plain(changes), [{ approvalAuthority: 'execom' }]);
-  // The Decision shows on the form too, as a value (decided in Report Approvals), remarks beside it.
+  // On the form the officer ticks one Decision — the recommended decision (final one in Report Approvals).
   const formDecision = table.props.rows[1];
-  assert.deepEqual([formDecision[0], formDecision[1].type, plain(formDecision[1].props.selected)], ['Decision', 'AdminChecklist', []]);
+  assert.deepEqual([formDecision[0], formDecision[1].type, formDecision[1].props.disabled, plain(formDecision[1].props.selected)], ['Decision', 'AdminChecklist', false, []]);
   assert.deepEqual(plain(formDecision[1].props.options.map((o) => o.label)), ['Approved', 'Returned / Deferred', 'Declined']);
+  formDecision[1].props.onChange(['approved']);
+  assert.deepEqual(plain(changes.at(-1)), { recommendedDecision: 'approved' });
+  const picked = exports.CreditApprovalReportContent({
+    source: SOURCE, report: REPORT, draft: { ...BLANK_DRAFT, approvalAuthority: 'smt', recommendedDecision: 'approved' }, applicantId: 'maria', assignedOfficer: null, editable: true, onChange: (data) => changes.push(data),
+  });
+  const pickedRow = byType(picked, 'FieldColumnTable').find((t) => t.props.columns[2] === 'Financial Evaluation / Credit Review').props.rows[1];
+  // Ticking another replaces it (one pick); unticking clears it.
+  pickedRow[1].props.onChange(['approved', 'declined']);
+  pickedRow[1].props.onChange([]);
+  assert.deepEqual(plain(changes.slice(-2)), [{ recommendedDecision: 'declined' }, { recommendedDecision: '' }]);
+  // The report shows the final decision once made, else the recommended one.
   const returned = exports.CreditApprovalReportContent({
-    source: SOURCE, report: REPORT, draft: { ...BLANK_DRAFT, decision: 'returned', decisionRemarks: 'Need ITR', submittedAt: 's' }, applicantId: 'maria', assignedOfficer: null, editable: true, onChange: () => {},
+    source: SOURCE, report: REPORT, draft: { ...BLANK_DRAFT, recommendedDecision: 'approved', decision: 'returned', decisionRemarks: 'Need ITR', submittedAt: 's' }, applicantId: 'maria', assignedOfficer: null, editable: false, onChange: () => {},
   });
   const decisionRow = byType(returned, 'FieldColumnTable').find((t) => t.props.columns[2] === 'Financial Evaluation / Credit Review').props.rows[1];
   assert.deepEqual(plain(decisionRow[1].props.selected), ['returned']);

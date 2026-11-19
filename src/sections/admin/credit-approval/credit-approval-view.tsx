@@ -96,6 +96,7 @@ export function CreditApprovalView() {
     !draft.aoJustification.trim() && 'Account Officer Justification',
     !draft.riskClassification && 'Risk Classification',
     !draft.approvalAuthority && 'Required Approval Authority',
+    !draft.recommendedDecision && 'Decision',
   ].filter(Boolean);
   const revising = status === 'returned' || status === 'declined';
 
@@ -170,13 +171,8 @@ export function CreditApprovalView() {
               <AdminDecisionCard
                 title="Submit for Review"
                 subtitle="The report is reviewed and decided in Request → Report Approvals."
-                notice={
-                  !locked && missing.length > 0 ? (
-                    <AdminNotice tone="warning" title="Complete before submitting">
-                      {missing.join(', ')}
-                    </AdminNotice>
-                  ) : undefined
-                }
+                // No "Complete before submitting" notice (2026-11-19); the button
+                // still waits for the required fields.
                 primary={
                   locked
                     ? undefined

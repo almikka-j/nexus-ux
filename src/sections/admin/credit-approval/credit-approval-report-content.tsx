@@ -442,16 +442,29 @@ export function CreditApprovalReportContent({
               ),
               text(report.authorityBasis ?? ''),
             ],
-            // The sheet's decision checkboxes, read-only: decided in Report Approvals.
+            // The sheet's decision checkboxes. On the form the officer ticks one — the
+            // recommended decision; Report Approvals reviews it and makes the final one.
+            // The report shows the final decision once made, else the recommended one.
             [
               'Decision',
               <AdminChecklist
                 key="decision"
                 options={DECISION_OPTIONS.filter((option) => option.value)}
-                selected={draft.decision ? [draft.decision] : []}
-                disabled
+                selected={
+                  editable
+                    ? draft.recommendedDecision
+                      ? [draft.recommendedDecision]
+                      : []
+                    : (draft.decision || draft.recommendedDecision)
+                      ? [draft.decision || draft.recommendedDecision]
+                      : []
+                }
+                disabled={!editable}
                 row
-                onChange={() => {}}
+                // One pick: the newly ticked one (unticking clears it).
+                onChange={(picked) =>
+                  onChange({ recommendedDecision: picked.find((value) => value !== draft.recommendedDecision) ?? '' })
+                }
               />,
             ],
           ]}
