@@ -86,7 +86,6 @@ export function CreditApprovalView() {
   const missing = [
     !draft.aoJustification.trim() && 'Account Officer Justification',
     !draft.riskClassification && 'Risk Classification',
-    !draft.approvalAuthority && 'Required Approval Authority',
   ].filter(Boolean);
   const revising = status === 'returned' || status === 'declined';
 

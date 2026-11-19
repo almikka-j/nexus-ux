@@ -31,8 +31,7 @@ Scoring). Below the Application Details card the page splits like Credit
 Scoring: a sticky **Sections** nav on the left (`AdminSectionNav`, G25,
 240px — Account Details, Credit Facility Summary, Consolidated Credit
 Assessment, Key Credit Indicators, Credit Risk & Policy Review, Other Terms
-& Conditions, Account Officer Recommendation, Final Credit Approval Facility,
-Preview & Submit: each name is its section's header title (2026-11-19); no
+& Conditions, Account Officer Recommendation, Preview & Submit: each name is its section's header title (2026-11-19); no
 roman numerals in the nav) and the
 report card + Preview & Submit on the right. The report's header and
 section blocks carry the jump ids (`credit-approval-header`,
@@ -52,7 +51,8 @@ section blocks carry the jump ids (`credit-approval-header`,
    (Call Report preview shell, `md`): the read-only report, with an
    open-in-new-tab button to the report page.
 5. **Submit for Review** (`AdminDecisionCard`): needs Account Officer
-   Justification, Risk Classification and Required Approval Authority.
+   Justification and Risk Classification (Required Approval Authority no
+   longer — it left the form with VII, 2026-11-19).
    Submitting freezes the report and locks the page ("awaiting the decision
    in Report Approvals"). The decision is **not** made on this page.
 
@@ -144,7 +144,7 @@ title block — both replaced by the in-place fields above.)
 | IV. Credit Risk & Policy Review | Recommendation (amount, rate, term), Credit Strengths, Risks / Mitigants, RAC, Product & Credit Policy, Regulatory / AML-KYC, Policy Deviation Reference, Risk Classification + basis |
 | V. Other Terms & Conditions | Credit Conditions, Legal Documents, Other Pre-Release Conditions, Product Standards (pending from Credit Policy) |
 | VI. Account Officer Recommendation | Justification |
-| VII. Final Credit Approval Facility | A three-column table **without a header row** (Particulars · Result · Financial Evaluation / Credit Review, `hideHeader`): Required Approval Authority (manual pick with tabs on the form) beside its auto basis (scorecard approval lane · recommendation · DSCR), and Decision as the sheet's four checkboxes (Approved · Approved with Conditions · Returned / Deferred · Declined — the decision ticked, read-only via `AdminChecklist disabled`, on the form too) on one line across Result + the third column (`AdminChecklist row`) — no Remarks row (the remarks show in the Committee / Authority Decision Record, and as the Returned / Declined notice on the page); on the report only (preview, report page, Report Approvals, the locked page) — not on the form — the sign-off: Recommended by (assigned officer) · Reviewed by (AMD Head) · Endorsed by (Credit Head = the decider) |
+| VII. Final Credit Approval Facility | **Off the form for now (2026-11-19, "alis muna"):** not on the Credit Approval page or its Sections nav; it shows on the report only (preview, report page, Report Approvals, the locked page), with the authority as a value ("—" when none was picked — nothing on the form sets it now; sample data still sets CRECOM). A three-column table **without a header row** (Particulars · Result · Financial Evaluation / Credit Review, `hideHeader`): Required Approval Authority (manual pick with tabs on the form) beside its auto basis (scorecard approval lane · recommendation · DSCR), and Decision as the sheet's four checkboxes (Approved · Approved with Conditions · Returned / Deferred · Declined — the decision ticked, read-only via `AdminChecklist disabled`, on the form too) on one line across Result + the third column (`AdminChecklist row`) — no Remarks row (the remarks show in the Committee / Authority Decision Record, and as the Returned / Declined notice on the page); on the report only (preview, report page, Report Approvals, the locked page) — not on the form — the sign-off: Recommended by (assigned officer) · Reviewed by (AMD Head) · Endorsed by (Credit Head = the decider) |
 
 **Committee / Authority Decision Record** (report only — preview, report
 page, Report Approvals, the locked page): a Committee \| Name \| Date
