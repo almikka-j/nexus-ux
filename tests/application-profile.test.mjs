@@ -510,7 +510,7 @@ test('Promissory Notes are a group in Documents (no section of their own); Add D
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.doesNotMatch(view, /id=\{sectionId\('promissory-notes'\)\}/);
   assert.doesNotMatch(view, /label: 'Promissory Notes'/);
-  assert.match(view, /\.\.\.promissoryRows,\n    \.\.\.stepDocuments/);
+  assert.match(view, /\.\.\.stepDocuments\.map\(\(doc\) => \(\{ \.\.\.doc, added: false \}\)\),\n    \.\.\.promissoryRows,\n  \];/);
   assert.match(view, /step: 'Promissory Notes',/);
   // Delete routes a note to the notes, anything else added to the documents.
   assert.match(view, /promissoryIds\.has\(docId\) \? setNoteToDelete\(docId\) : setDocumentToDelete\(docId\)/);

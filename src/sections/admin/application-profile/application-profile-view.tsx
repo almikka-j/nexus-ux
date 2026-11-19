@@ -1272,7 +1272,7 @@ export function ApplicationProfileView() {
   const promissoryIds = new Set(promissoryRows.map((row) => row.id));
   // Every file uploaded in the steps, then the documents added here (Documents section).
   const stepDocuments = collectStepDocuments(application, review);
-  // Added on the profile comes first (newest first), then the promissory notes, then the steps' files in the steps' order.
+  // Added on the profile comes first (newest first), then the steps' files in the steps' order, the promissory notes last.
   const allDocuments: (StepDocument & { added: boolean })[] = [
     ...profile.addedDocuments
       .filter((doc) => doc.file)
@@ -1289,8 +1289,8 @@ export function ApplicationProfileView() {
         remarks: doc.remarks,
         added: true,
       })),
-    ...promissoryRows,
     ...stepDocuments.map((doc) => ({ ...doc, added: false })),
+    ...promissoryRows,
   ];
   // Documents filtered by the search, then grouped by step (in the steps' order).
   const documentMatches = (doc: (typeof allDocuments)[number]) =>
