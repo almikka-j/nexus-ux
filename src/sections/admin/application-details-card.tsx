@@ -420,7 +420,7 @@ export function ApplicationDetailsCard({
   profileStage,
   reports,
 }: {
-  /** Report pages to open beside "View full application" (a View reports menu) — e.g. Credit Approval's step reports. */
+  /** Report pages to open beside "View full application", one button each — e.g. Credit Approval's step reports. */
   reports?: { label: string; href: string; icon: string }[];
   collapsible?: boolean;
   showCreditCheckingResultAction?: boolean;
@@ -439,7 +439,6 @@ export function ApplicationDetailsCard({
   // paths.admin.fullApplication/callReportResult/creditCheckingResult.
   const [notesOpen, setNotesOpen] = useState(false);
   const [actionsAnchor, setActionsAnchor] = useState<HTMLElement | null>(null);
-  const [reportsAnchor, setReportsAnchor] = useState<HTMLElement | null>(null);
 
   if (!signUpData) return null;
 
@@ -556,7 +555,8 @@ export function ApplicationDetailsCard({
 
           <Divider sx={{ my: 2.5, borderColor: '#EEF0F5' }} />
 
-          <Stack direction="row" spacing={1.25} alignItems="center" sx={{ width: 1, minWidth: 0 }}>
+          {/* Wraps when there are many buttons (e.g. Credit Approval's step reports). */}
+          <Stack direction="row" spacing={1.25} alignItems="center" flexWrap={reports?.length ? 'wrap' : 'nowrap'} useFlexGap sx={{ width: 1, minWidth: 0 }}>
             <Button
               variant="outlined"
               startIcon={<Iconify icon="solar:document-text-bold-duotone" width={18} />}
@@ -573,14 +573,13 @@ export function ApplicationDetailsCard({
             >
               View full application
             </Button>
-            {!!reports?.length && (
+            {/* Each report its own button, beside View full application (opens in a new tab). */}
+            {(reports ?? []).map((report) => (
               <Button
+                key={report.label}
                 variant="outlined"
-                startIcon={<Iconify icon="solar:documents-bold-duotone" width={18} />}
-                endIcon={<Iconify icon="eva:arrow-ios-downward-fill" width={16} />}
-                onClick={(event) => setReportsAnchor(event.currentTarget)}
-                aria-haspopup="true"
-                aria-expanded={reportsAnchor ? 'true' : undefined}
+                startIcon={<Iconify icon={report.icon} width={18} />}
+                onClick={() => window.open(report.href, '_blank', 'noopener,noreferrer')}
                 sx={{
                   color: '#1C2A6E',
                   borderColor: '#C7CEEA',
@@ -592,9 +591,9 @@ export function ApplicationDetailsCard({
                   '&:hover': { borderColor: '#1C2A6E', bgcolor: 'rgba(28,42,110,0.04)' },
                 }}
               >
-                View reports
+                {report.label}
               </Button>
-            )}
+            ))}
             {hasCreditCheckingAction && (
               <Button
                 variant="outlined"
@@ -645,30 +644,6 @@ export function ApplicationDetailsCard({
               </IconButton>
             )}
           </Stack>
-
-          {/* Each report opens in a new tab, like View full application. */}
-          <Menu
-            anchorEl={reportsAnchor}
-            open={Boolean(reportsAnchor)}
-            onClose={() => setReportsAnchor(null)}
-            anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-            transformOrigin={{ vertical: 'top', horizontal: 'left' }}
-            slotProps={{ paper: { sx: { mt: 0.75, minWidth: 250, borderRadius: '10px' } } }}
-          >
-            {(reports ?? []).map((report) => (
-              <MenuItem
-                key={report.label}
-                onClick={() => {
-                  setReportsAnchor(null);
-                  window.open(report.href, '_blank', 'noopener,noreferrer');
-                }}
-                sx={{ gap: 1.25, fontSize: 13.5 }}
-              >
-                <Iconify icon={report.icon} width={18} sx={{ color: '#1C2A6E' }} />
-                {report.label}
-              </MenuItem>
-            ))}
-          </Menu>
 
           <Menu
             id="application-actions-menu"
