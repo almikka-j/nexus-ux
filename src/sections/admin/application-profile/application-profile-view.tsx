@@ -1549,8 +1549,9 @@ export function ApplicationProfileView() {
           alignItems: 'start',
           gridTemplateColumns: {
             xs: 'minmax(0, 1fr)',
-            md: '200px minmax(0, 1fr)',
-            lg: layout === 'side' ? '210px minmax(0, 1fr) 300px' : '210px minmax(0, 1fr)',
+            // 232px: the longest name ("Application Information") + its check on one line.
+            md: '232px minmax(0, 1fr)',
+            lg: layout === 'side' ? '232px minmax(0, 1fr) 300px' : '232px minmax(0, 1fr)',
           },
         }}
       >
