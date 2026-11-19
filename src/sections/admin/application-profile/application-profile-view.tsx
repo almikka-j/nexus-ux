@@ -266,6 +266,19 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
   },
 };
 
+// Each step's own page — View Application opens the one the application is on now.
+const STEP_PAGE: Partial<Record<ReviewStep, (id: string) => string>> = {
+  creditChecking: paths.admin.creditChecking,
+  reconsideration: paths.admin.reconsideration,
+  callReport: paths.admin.callReport,
+  requirementChecklist: paths.admin.requirementChecklist,
+  creditInvestigation: paths.admin.creditInvestigation,
+  appraisal: paths.admin.appraisal,
+  financialEvaluation: paths.admin.financialEvaluation,
+  creditScoring: paths.admin.creditScoring,
+  creditApproval: paths.admin.creditApproval,
+};
+
 const STEP_LABELS: Record<string, string> = {
   creditChecking: 'Initial Credit Checking',
   reconsideration: 'Reconsideration',
@@ -1644,6 +1657,17 @@ export function ApplicationProfileView() {
             </Box>
           </Stack>
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap alignItems="center">
+            {/* The application itself, at the step it is on now (2026-11-19). */}
+            <Button
+              size="small"
+              variant="outlined"
+              component={RouterLink}
+              href={(STEP_PAGE[currentStep as ReviewStep] ?? paths.admin.creditChecking)(id)}
+              startIcon={<Iconify icon="solar:document-text-bold-duotone" width={16} />}
+              sx={outlinedNavyButtonSx}
+            >
+              View Application
+            </Button>
             <Button
               size="small"
               variant="outlined"

@@ -673,3 +673,12 @@ test('tables pair a detail under what it belongs to (stackedCell), References ke
   assert.doesNotMatch(view, /'Occupation \/ Employer'/);
   assert.match(view, /\{ key: 'details', label: 'Reference Details' \},\n      \{ key: 'relation', label: 'Relation' \},/);
 });
+
+test('Borrower Profile: the current application number opens its Application Profile, which has View Application', () => {
+  const applicant = read('src/sections/admin/applicant-profile-view.tsx');
+  assert.match(applicant, /currentProfileHref=\{isLive \? paths\.admin\.applicationProfile\(encodeURIComponent\(signUpData\.email\)\) : undefined\}/);
+  assert.match(applicant, /entry\.isCurrent && currentProfileHref \?/);
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.match(view, /href=\{\(STEP_PAGE\[currentStep as ReviewStep\] \?\? paths\.admin\.creditChecking\)\(id\)\}/);
+  assert.match(view, />\s*View Application\s*</);
+});

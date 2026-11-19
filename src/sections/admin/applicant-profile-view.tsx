@@ -86,7 +86,14 @@ const RELEASE_TONE: Record<LoanRelease['status'], SemanticTone> = {
 // One row per application; expanding a row lists the loan releases made
 // under it (an approved application can be released in several tranches).
 // Rows with nothing released yet are not expandable.
-function ApplicationHistoryTable({ entries }: { entries: ApplicationHistoryEntry[] }) {
+function ApplicationHistoryTable({
+  entries,
+  currentProfileHref,
+}: {
+  entries: ApplicationHistoryEntry[];
+  /** The current application's Application Profile — its number links there (2026-11-19). */
+  currentProfileHref?: string;
+}) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   return (
@@ -118,7 +125,20 @@ function ApplicationHistoryTable({ entries }: { entries: ApplicationHistoryEntry
               cells={
                 <>
                   <TableCell sx={{ fontSize: 13, fontWeight: 700, color: '#14172A', fontVariantNumeric: 'tabular-nums' }}>
-                    {entry.applicationNumber}
+                    {/* The current application opens its Application Profile; past ones have none in this prototype. */}
+                    {entry.isCurrent && currentProfileHref ? (
+                      <Link
+                        component={RouterLink}
+                        href={currentProfileHref}
+                        onClick={(event) => event.stopPropagation()}
+                        underline="hover"
+                        sx={{ fontWeight: 700, color: '#1C2A6E' }}
+                      >
+                        {entry.applicationNumber}
+                      </Link>
+                    ) : (
+                      entry.applicationNumber
+                    )}
                   </TableCell>
                   <TableCell>
                     <Typography noWrap title={typeAndPurpose} sx={{ fontSize: 13, color: '#5A6273' }}>
@@ -353,7 +373,10 @@ export function ApplicantProfileView({ email }: ApplicantProfileViewProps) {
             Every application this borrower has filed, with the loan releases under each.
           </Typography>
 
-          <ApplicationHistoryTable entries={applicationHistory} />
+          <ApplicationHistoryTable
+            entries={applicationHistory}
+            currentProfileHref={isLive ? paths.admin.applicationProfile(encodeURIComponent(signUpData.email)) : undefined}
+          />
         </Box>
       </Stack>
     </Container>

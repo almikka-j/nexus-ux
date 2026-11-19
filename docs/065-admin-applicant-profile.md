@@ -147,6 +147,12 @@ several tranches, so the profile lists **applications**, each with its
 (`AdminTableCard`, `adminTableHeadRowSx`, `AdminTableExpandableRow`; see
 `docs/225-admin-design-system.md` §6).
 
+- **Application No. link (2026-11-19):** the current (live) application's
+  number is a navy link to its Application Profile
+  (`paths.admin.applicationProfile`); past applications are fabricated and
+  have no profile, so theirs stays plain text. A click on the link doesn't
+  toggle the row.
+
 - **Columns:** chevron | Application No. | Type & Purpose | Approved
   (right) | Releases (right, count) | Status (`StatusBadge`) | Date Applied
   (right).
