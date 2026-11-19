@@ -645,7 +645,7 @@ export function CashFlowStatementModal({ open, onClose }: { open: boolean; onClo
                     onClick={addCashFlowOtherLoan}
                     variant="outlined"
                     size="small"
-                    startIcon={<Iconify icon="solar:add-circle-bold" width={16} />}
+                    startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
                     sx={{ ...outlinedNavyButtonSx, flexShrink: 0 }}
                   >
                     Add Other Loan
@@ -723,7 +723,7 @@ export function CashFlowStatementModal({ open, onClose }: { open: boolean; onClo
             resetFinancialReportApproval('cash-flow');
           }}
           variant="outlined"
-          startIcon={<Iconify icon="solar:diskette-bold" width={18} />}
+          startIcon={<Iconify icon="solar:diskette-bold-duotone" width={18} />}
           sx={{
             color: TONE_COLORS.info.solid,
             borderColor: '#C7CEEA',
@@ -1024,7 +1024,7 @@ export function CashFlowStatementReport({
                   aria-label="Download Cash Flow Statement Report"
                   sx={{ border: '1px solid #E1E4ED', borderRadius: '10px', px: 1.5 }}
                 >
-                  <Iconify icon="solar:file-download-bold" width={18} sx={{ color: '#8891A6' }} />
+                  <Iconify icon="solar:file-download-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
                 </IconButton>
               </span>
             </Tooltip>
@@ -1207,7 +1207,7 @@ export function CashFlowStatementCard() {
         onToggle={() => setExpanded((prev) => !prev)}
         badge={
           review.cashFlowStatement.savedAt ? (
-            <StatusBadge tone="success" label="Saved" icon="solar:check-circle-bold" />
+            <StatusBadge tone="success" label="Saved" icon="solar:check-circle-bold-duotone" />
           ) : undefined
         }
       >
@@ -1232,7 +1232,7 @@ export function CashFlowStatementCard() {
                 onClick={() => setMode('manage')}
                 variant="outlined"
                 size="small"
-                startIcon={<Iconify icon="solar:pen-bold" width={15} />}
+                startIcon={<Iconify icon="solar:pen-bold-duotone" width={15} />}
                 sx={{ ...outlinedNavyButtonSx, px: 1.5 }}
               >
                 Manage

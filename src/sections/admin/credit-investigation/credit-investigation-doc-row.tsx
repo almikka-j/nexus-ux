@@ -92,7 +92,7 @@ export function ReadOnlyRequirementDocRow({
 
         <Stack direction="row" alignItems="center" spacing={1}>
           {status !== 'verified' && (
-            <StatusBadge tone={tone} label={STATUS_LABEL[status]} icon="solar:info-circle-linear" />
+            <StatusBadge tone={tone} label={STATUS_LABEL[status]} icon="solar:info-circle-bold-duotone" />
           )}
           <Tooltip title={doc?.fileUrl ? 'Open uploaded file' : 'No file on record yet'}>
             <span>

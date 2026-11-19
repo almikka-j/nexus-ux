@@ -162,9 +162,9 @@ function BureauFilePanel({
   const applicantName = [signUpData?.firstName, signUpData?.lastName].filter(Boolean).join(' ');
   const fileSummary = deriveBureauFileSummary(kind, file, applicantName);
   const riskStyle = {
-    Low: { bg: '#E7F8F0', color: '#0C8A4F', icon: 'solar:check-circle-bold' },
-    Moderate: { bg: '#EEF1FE', color: '#3448B0', icon: 'solar:info-circle-bold' },
-    High: { bg: '#FDE2DF', color: '#B32C22', icon: 'solar:danger-triangle-bold' },
+    Low: { bg: '#E7F8F0', color: '#0C8A4F', icon: 'solar:check-circle-bold-duotone' },
+    Moderate: { bg: '#EEF1FE', color: '#3448B0', icon: 'solar:info-circle-bold-duotone' },
+    High: { bg: '#FDE2DF', color: '#B32C22', icon: 'solar:danger-triangle-bold-duotone' },
   }[fileSummary.riskLevel];
 
   const handleReplace = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -434,10 +434,10 @@ function BureauFileList({
           <Iconify
             icon={
               isNegative
-                ? 'solar:danger-triangle-bold'
+                ? 'solar:danger-triangle-bold-duotone'
                 : hasFiles
-                  ? 'solar:check-circle-bold'
-                  : 'solar:file-text-linear'
+                  ? 'solar:check-circle-bold-duotone'
+                  : 'solar:file-text-bold-duotone'
             }
             width={20}
             sx={{
@@ -467,7 +467,7 @@ function BureauFileList({
               onClick={() => addInputRef.current?.click()}
               variant="outlined"
               size="small"
-              startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={16} />}
+              startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
               sx={{ ...outlinedNavyButtonSx, px: 1.5 }}
             >
               Add files
@@ -606,7 +606,7 @@ function CibiRow() {
       Create Report
     </Button>
   ) : (
-    <StatusBadge tone="success" label="Sent" icon="solar:check-circle-bold" />
+    <StatusBadge tone="success" label="Sent" icon="solar:check-circle-bold-duotone" />
   );
 
   return (
@@ -839,7 +839,7 @@ function CibiRow() {
               <Button
                 onClick={handleSubmit}
                 variant="contained"
-                startIcon={<Iconify icon="solar:letter-bold" width={18} />}
+                startIcon={<Iconify icon="solar:letter-bold-duotone" width={18} />}
                 sx={{ ...primaryNavyButtonSx, px: 2.5 }}
               >
                 Submit to CIBI

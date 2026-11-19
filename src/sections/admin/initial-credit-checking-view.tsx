@@ -353,7 +353,7 @@ export function InitialCreditCheckingView() {
               {
                 key: 'force-clean',
                 label: 'Force Clean Bureau Finding',
-                icon: 'solar:check-circle-bold',
+                icon: 'solar:check-circle-bold-duotone',
                 color: '#0C8A4F',
                 onClick: () =>
                   setCreditChecking({
@@ -365,7 +365,7 @@ export function InitialCreditCheckingView() {
               {
                 key: 'force-negative',
                 label: 'Force Negative Bureau Finding',
-                icon: 'solar:danger-triangle-bold',
+                icon: 'solar:danger-triangle-bold-duotone',
                 color: '#B32C22',
                 onClick: () =>
                   setCreditChecking({
@@ -541,7 +541,7 @@ export function InitialCreditCheckingView() {
           <Stack direction="row" justifyContent="flex-end" sx={{ mt: 1.5 }}>
             <Button
               variant="contained"
-              startIcon={<Iconify icon="solar:add-circle-bold" width={18} />}
+              startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
               disabled={!noteDraft.trim()}
               onClick={handleAddNote}
               sx={{ ...primaryNavyButtonSx, px: 2.25 }}

@@ -92,7 +92,7 @@ export function AdminNavSettingsButton() {
                   <Typography sx={{ fontSize: 13.5, fontWeight: 600 }}>{option.label}</Typography>
                   {selected && (
                     <Iconify
-                      icon="solar:check-circle-bold"
+                      icon="solar:check-circle-bold-duotone"
                       width={18}
                       sx={{ ml: 'auto', color: '#1C2A6E' }}
                     />

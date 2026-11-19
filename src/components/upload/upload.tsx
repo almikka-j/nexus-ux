@@ -62,7 +62,7 @@ export function Upload({
               size="small"
               variant="contained"
               onClick={onUpload}
-              startIcon={<Iconify icon="eva:cloud-upload-fill" />}
+              startIcon={<Iconify icon="solar:cloud-upload-bold-duotone" />}
             >
               Upload
             </Button>

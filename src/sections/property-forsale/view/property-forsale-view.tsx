@@ -69,7 +69,7 @@ export function PropertyForsaleView() {
               <Stack spacing={2} sx={{ px: 4, pt: 2, pb: 5 }}>
                 <Stack direction="row" sx={{ typography: 'body1', color: '#6B6C70' }}>
                   <Iconify
-                    icon="fluent:mail-24-filled"
+                    icon="solar:letter-bold-duotone"
                     color="#0B1E59"
                     width={16}
                     sx={{ mr: 1.5, mt: 0.5 }}
@@ -79,7 +79,7 @@ export function PropertyForsaleView() {
 
                 <Stack direction="row" sx={{ typography: 'body1', color: '#6B6C70' }}>
                   <Iconify
-                    icon="solar:phone-bold"
+                    icon="solar:phone-bold-duotone"
                     color="#0B1E59"
                     width={16}
                     sx={{ mr: 1.5, mt: 0.5 }}
@@ -89,7 +89,7 @@ export function PropertyForsaleView() {
 
                 <Stack direction="row" sx={{ typography: 'body1', color: '#6B6C70' }}>
                   <Iconify
-                    icon="mingcute:location-fill"
+                    icon="solar:map-point-bold-duotone"
                     color="#0B1E59"
                     width={16}
                     sx={{ mr: 1.5, mt: 0.5 }}

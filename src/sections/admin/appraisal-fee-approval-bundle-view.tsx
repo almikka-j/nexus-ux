@@ -315,7 +315,7 @@ export function AppraisalFeeApprovalBundleView({ bundleId }: { bundleId: string 
                 <Button
                   onClick={() => setConfirmOpen(true)}
                   variant="contained"
-                  startIcon={<Iconify icon="solar:check-circle-bold" width={18} />}
+                  startIcon={<Iconify icon="solar:check-circle-bold-duotone" width={18} />}
                   sx={{ ...primaryNavyButtonSx, px: 2.5 }}
                 >
                   Approve Appraisal Fee
@@ -323,7 +323,7 @@ export function AppraisalFeeApprovalBundleView({ bundleId }: { bundleId: string 
                 <Button
                   onClick={() => setDeclineOpen(true)}
                   variant="outlined"
-                  startIcon={<Iconify icon="solar:close-circle-bold" width={18} />}
+                  startIcon={<Iconify icon="solar:close-circle-bold-duotone" width={18} />}
                   sx={{ color: '#B32C22', borderColor: '#F3C4BE', borderRadius: '10px', px: 2.5, '&:hover': { borderColor: '#B32C22', bgcolor: 'rgba(179,44,34,0.04)' } }}
                 >
                   Decline Appraisal Fee

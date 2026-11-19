@@ -199,7 +199,7 @@ export function CallReportResultContent({ hideHeader }: { hideHeader?: boolean }
               alignItems="flex-start"
               sx={{ p: 2, borderRadius: '12px', bgcolor: '#E7F8F0' }}
             >
-              <Iconify icon="solar:check-circle-bold" width={20} sx={{ color: '#0C8A4F', mt: 0.25 }} />
+              <Iconify icon="solar:check-circle-bold-duotone" width={20} sx={{ color: '#0C8A4F', mt: 0.25 }} />
               <Stack spacing={0.25}>
                 <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#0C8A4F' }}>
                   Cleared — proceed to next process
@@ -515,12 +515,12 @@ export function CallReportResultModal({ open, onClose }: { open: boolean; onClos
           <Tooltip title="PDF export coming soon">
             <span>
               <IconButton disabled sx={{ border: '1px solid #E1E4ED', borderRadius: '10px', px: 1.5 }}>
-                <Iconify icon="solar:file-download-bold" width={18} sx={{ color: '#8891A6' }} />
+                <Iconify icon="solar:file-download-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
               </IconButton>
             </span>
           </Tooltip>
           <IconButton onClick={onClose} sx={{ border: '1px solid #E1E4ED', borderRadius: '10px' }}>
-            <Iconify icon="solar:close-circle-bold" width={18} sx={{ color: '#8891A6' }} />
+            <Iconify icon="solar:close-circle-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
           </IconButton>
         </Stack>
       </Box>

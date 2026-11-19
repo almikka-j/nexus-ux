@@ -107,7 +107,7 @@ export function ApplicationReviewHeader({
                 <Iconify
                   icon={
                     agingLevel === 'overdue'
-                      ? 'solar:danger-triangle-bold'
+                      ? 'solar:danger-triangle-bold-duotone'
                       : 'solar:hourglass-bold-duotone'
                   }
                   width={14}

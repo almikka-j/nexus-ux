@@ -752,7 +752,7 @@ export function DesignSystemView() {
           <Stack direction="row" flexWrap="wrap" gap={1.5} alignItems="center">
             <Button
               variant="contained"
-              startIcon={<Iconify icon="solar:check-circle-bold" width={18} />}
+              startIcon={<Iconify icon="solar:check-circle-bold-duotone" width={18} />}
               sx={{ bgcolor: '#1C2A6E', borderRadius: '10px', px: 2.5, '&:hover': { bgcolor: '#14205A' } }}
             >
               Primary action
@@ -768,7 +768,7 @@ export function DesignSystemView() {
             <Button
               variant="outlined"
               size="small"
-              startIcon={<Iconify icon="solar:pen-bold" width={15} />}
+              startIcon={<Iconify icon="solar:pen-bold-duotone" width={15} />}
               sx={{ ...outlinedNavyButtonSx, px: 1.5 }}
             >
               Manage
@@ -890,7 +890,7 @@ export function DesignSystemView() {
                     <Button
                       variant="outlined"
                       size="small"
-                      startIcon={<Iconify icon="solar:pen-bold" width={15} />}
+                      startIcon={<Iconify icon="solar:pen-bold-duotone" width={15} />}
                       sx={{ ...outlinedNavyButtonSx, px: 1.5 }}
                     >
                       Manage
@@ -1041,9 +1041,9 @@ export function DesignSystemView() {
               ))}
             </Stack>
             <Stack direction="row" flexWrap="wrap" gap={1.25}>
-              <StatusBadge tone="success" label="Verified" icon="solar:check-circle-bold" />
-              <StatusBadge tone="warning" label="Needs review" icon="solar:info-circle-linear" />
-              <StatusBadge tone="error" label="Missing" icon="solar:close-circle-bold" />
+              <StatusBadge tone="success" label="Verified" icon="solar:check-circle-bold-duotone" />
+              <StatusBadge tone="warning" label="Needs review" icon="solar:info-circle-bold-duotone" />
+              <StatusBadge tone="error" label="Missing" icon="solar:close-circle-bold-duotone" />
               <CollapsibleSectionBadge received={3} total={9} />
             </Stack>
           </Stack>
@@ -1229,11 +1229,11 @@ export function DesignSystemView() {
                     {row.remark && <Typography sx={{ fontSize: 12.5, color: '#3B4256', fontStyle: 'italic', mt: 0.25 }}>“{row.remark}”</Typography>}
                   </Box>
                   <Stack direction="row" spacing={0.25}>
-                    <Tooltip title="View"><IconButton size="small"><Iconify icon="solar:eye-bold" width={18} /></IconButton></Tooltip>
-                    <Tooltip title="Download"><IconButton size="small"><Iconify icon="solar:download-minimalistic-bold" width={18} /></IconButton></Tooltip>
+                    <Tooltip title="View"><IconButton size="small"><Iconify icon="solar:eye-bold-duotone" width={18} /></IconButton></Tooltip>
+                    <Tooltip title="Download"><IconButton size="small"><Iconify icon="solar:download-minimalistic-bold-duotone" width={18} /></IconButton></Tooltip>
                     <Tooltip title={row.added ? 'Delete' : 'Kept by its step — delete it there'}>
                       <span>
-                        <IconButton size="small" disabled={!row.added}><Iconify icon="solar:trash-bin-trash-bold" width={18} /></IconButton>
+                        <IconButton size="small" disabled={!row.added}><Iconify icon="solar:trash-bin-trash-bold-duotone" width={18} /></IconButton>
                       </span>
                     </Tooltip>
                   </Stack>
@@ -1314,7 +1314,7 @@ export function DesignSystemView() {
                 ['Used in', 'bank-loans-modal, application-validation-card, application-profile-view (list editors)'],
               ]}
             />
-            <AdminTableEmptyState compact icon="solar:document-text-linear" title="No promissory notes yet" description="Upload the signed promissory note with remarks." action={<AdminAddEntryButton label="Add Promissory Note" onClick={() => showToast('Promissory note added')} />} />
+            <AdminTableEmptyState compact icon="solar:document-text-bold-duotone" title="No promissory notes yet" description="Upload the signed promissory note with remarks." action={<AdminAddEntryButton label="Add Promissory Note" onClick={() => showToast('Promissory note added')} />} />
           </Stack>
         </SectionCard>
 
@@ -1356,14 +1356,14 @@ export function DesignSystemView() {
             <Stack direction="row" spacing={1.5} flexWrap="wrap" rowGap={1.5}>
               <Button
                 variant="contained"
-                startIcon={<Iconify icon="solar:check-circle-bold" width={18} />}
+                startIcon={<Iconify icon="solar:check-circle-bold-duotone" width={18} />}
                 sx={{ bgcolor: '#12B76A', borderRadius: '10px', px: 2.5, '&:hover': { bgcolor: '#0C8A4F' } }}
               >
                 Endorse
               </Button>
               <Button
                 variant="outlined"
-                startIcon={<Iconify icon="solar:close-circle-bold" width={18} />}
+                startIcon={<Iconify icon="solar:close-circle-bold-duotone" width={18} />}
                 sx={{ color: '#5A6273', borderColor: '#C7CCDA', borderRadius: '10px', px: 2.5, '&:hover': { color: '#1C2A6E', borderColor: '#1C2A6E', bgcolor: '#F5F7FF' } }}
               >
                 Disapprove
@@ -1416,8 +1416,8 @@ export function DesignSystemView() {
 
           <SubHeading>Colour + label — status never by colour alone</SubHeading>
           <Stack direction="row" gap={1.25} flexWrap="wrap">
-            <StatusBadge tone="success" label="Approved" icon="solar:check-circle-bold" />
-            <StatusBadge tone="error" label="Rejected" icon="solar:close-circle-bold" />
+            <StatusBadge tone="success" label="Approved" icon="solar:check-circle-bold-duotone" />
+            <StatusBadge tone="error" label="Rejected" icon="solar:close-circle-bold-duotone" />
           </Stack>
           <ShowcaseNote>
             No recorded WCAG contrast pass; #8891A6 on white is borderline — meta/secondary text only.

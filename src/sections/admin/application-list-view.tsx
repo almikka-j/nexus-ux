@@ -434,7 +434,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
-                  <Iconify icon="solar:magnifer-linear" width={17} sx={{ color: '#8891A6' }} />
+                  <Iconify icon="solar:magnifer-bold-duotone" width={17} sx={{ color: '#8891A6' }} />
                 </InputAdornment>
               ),
             }}
@@ -517,7 +517,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
             size="small"
             variant="outlined"
             onClick={(event) => setColumnMenuAnchor(event.currentTarget)}
-            startIcon={<Iconify icon="solar:add-square-linear" width={16} />}
+            startIcon={<Iconify icon="solar:add-square-bold-duotone" width={16} />}
             sx={{
               ...outlinedNavyButtonSx,
               height: 36,
@@ -750,7 +750,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
                               <Iconify
                                 icon={
                                   agingLevel === 'overdue'
-                                    ? 'solar:danger-triangle-bold'
+                                    ? 'solar:danger-triangle-bold-duotone'
                                     : 'solar:hourglass-bold-duotone'
                                 }
                                 width={14}
@@ -815,7 +815,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
               InputProps={{
                 startAdornment: (
                   <Iconify
-                    icon="solar:magnifer-linear"
+                    icon="solar:magnifer-bold-duotone"
                     width={17}
                     sx={{ color: '#8891A6', mr: 1 }}
                   />
@@ -842,7 +842,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
               ))
             ) : (
               <Stack alignItems="center" spacing={0.75} sx={{ px: 2, py: 3 }}>
-                <Iconify icon="solar:user-cross-rounded-linear" width={22} sx={{ color: '#B0B6C3' }} />
+                <Iconify icon="solar:user-cross-rounded-bold-duotone" width={22} sx={{ color: '#B0B6C3' }} />
                 <Typography sx={{ fontSize: 12.5, color: '#8891A6' }}>
                   No officers found
                 </Typography>

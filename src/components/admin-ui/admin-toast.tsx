@@ -37,7 +37,7 @@ export function useAdminToast() {
         alignItems="center"
         sx={{ px: 2, py: 1.1, borderRadius: '10px', bgcolor: '#1C2A6E', color: 'common.white', boxShadow: '0 8px 24px rgba(20, 23, 42, 0.18)' }}
       >
-        <Iconify icon={toast?.tone === 'deleted' ? 'solar:trash-bin-trash-bold' : 'solar:check-circle-bold'} width={18} sx={{ color: toast?.tone === 'deleted' ? '#C9D1F5' : '#6CE9A6' }} />
+        <Iconify icon={toast?.tone === 'deleted' ? 'solar:trash-bin-trash-bold-duotone' : 'solar:check-circle-bold-duotone'} width={18} sx={{ color: toast?.tone === 'deleted' ? '#C9D1F5' : '#6CE9A6' }} />
         <Typography sx={{ fontSize: 13, fontWeight: 600 }}>{toast?.message}</Typography>
       </Stack>
     </Snackbar>

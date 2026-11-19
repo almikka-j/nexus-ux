@@ -179,7 +179,7 @@ export function CreditApprovalView() {
                     : {
                         label: revising ? 'Resubmit for Review' : 'Submit for Review',
                         tone: 'primary',
-                        icon: 'solar:upload-bold',
+                        icon: 'solar:upload-bold-duotone',
                         onClick: () => submitCreditApproval(live),
                         disabled: missing.length > 0,
                       }

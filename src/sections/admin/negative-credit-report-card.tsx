@@ -86,7 +86,7 @@ function EntryCard({
         <Button
           onClick={onRemove}
           size="small"
-          startIcon={<Iconify icon="solar:trash-bin-trash-bold" width={15} />}
+          startIcon={<Iconify icon="solar:trash-bin-trash-bold-duotone" width={15} />}
           sx={{ color: '#5A6273', '&:hover': { bgcolor: '#F5F6FA' } }}
         >
           Remove
@@ -180,7 +180,7 @@ function SpecialSection({
             onClick={onAdd}
             variant="outlined"
             size="small"
-            startIcon={<Iconify icon="solar:add-circle-bold" width={16} />}
+            startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
             sx={{ ...outlinedNavyButtonSx, alignSelf: 'flex-start' }}
           >
             Add Entry
@@ -247,7 +247,7 @@ export function NegativeCreditReportCard() {
       >
         <Stack direction="row" spacing={1.5} alignItems="flex-start" justifyContent="space-between">
           <Stack direction="row" spacing={1.5} alignItems="flex-start">
-            <Iconify icon="solar:check-circle-bold" width={22} sx={{ color: TONE_COLORS.success.text, mt: 0.25 }} />
+            <Iconify icon="solar:check-circle-bold-duotone" width={22} sx={{ color: TONE_COLORS.success.text, mt: 0.25 }} />
             <Box>
               <Typography sx={{ fontSize: 15, fontWeight: 700, color: TONE_COLORS.success.text }}>
                 Negative Credit Report submitted
@@ -286,7 +286,7 @@ export function NegativeCreditReportCard() {
             bgcolor: TONE_COLORS.error.bg,
           }}
         >
-          <Iconify icon="solar:danger-triangle-bold" width={19} sx={{ color: TONE_COLORS.error.text }} />
+          <Iconify icon="solar:danger-triangle-bold-duotone" width={19} sx={{ color: TONE_COLORS.error.text }} />
         </Box>
         <Box>
           <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }}>
@@ -360,7 +360,7 @@ export function NegativeCreditReportCard() {
             <Button
               onClick={() => addNegativeReportEntry('accountFindings', `${fullName} - Borrower`)}
               variant="outlined"
-              startIcon={<Iconify icon="solar:add-circle-bold" width={18} />}
+              startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
               sx={{ ...outlinedNavyButtonSx, alignSelf: 'flex-start' }}
             >
               Add Account
@@ -432,7 +432,7 @@ export function NegativeCreditReportCard() {
             onClick={() => setNegativeCreditReport({ submitted: true })}
             disabled={!canSubmit}
             variant="contained"
-            startIcon={<Iconify icon="solar:diskette-bold" width={18} />}
+            startIcon={<Iconify icon="solar:diskette-bold-duotone" width={18} />}
             sx={{ ...primaryNavyButtonSx, px: 2.5 }}
           >
             Submit

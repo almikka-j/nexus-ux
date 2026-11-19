@@ -201,6 +201,10 @@ MUI default breakpoints, **not overridden**: `xs 0` / `sm 600` / `md 900`
 | Two-column split page | `"xl"` (1536) | Initial Credit Checking's optional split-layout only |
 | Full-bleed listing | `maxWidth={false}`, `px: { xs: 2, md: 5 }` | Application List table page |
 
+### 4.7 Icons — duotone (2026-11-19, standing rule)
+
+Every icon is **Solar bold-duotone** (`solar:<name>-bold-duotone`) — the ones in use now and every new one. Converted app-wide 2026-11-19 (Solar `-bold` / `-linear` → `-bold-duotone`; eva / mingcute / mdi / fluent icons with a meaning → their Solar duotone: search `magnifer`, upload `cloud-upload`, add `add-circle`, mail `letter`, location `map-point`, document `document-text`, check `check-circle`). Kept as they are: small navigation glyphs (eva `arrow-ios-*`, `chevron-*`, mdi `arrow-*`, `more-vertical`, `checkmark`), the close X (`mingcute:close-line`), brand marks (WhatsApp, Viber) and the loading spinner — as duotone they turn into heavy filled shapes. A duotone `add-circle` in a text button is 18px (at 14px the plus disappears). Enforced by `tests/admin-design-consistency.test.mjs` ("icons are duotone"): any `solar:` icon not ending in `-bold-duotone` fails.
+
 ## 5. Layout and Responsive Rules
 
 - **Page shell:** `<Container maxWidth="lg" sx={adminPageSx}>`

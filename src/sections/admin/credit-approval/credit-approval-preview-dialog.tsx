@@ -37,12 +37,12 @@ export function CreditApprovalPreviewDialog({ open, onClose }: { open: boolean; 
                 }
                 sx={{ border: '1px solid #E1E4ED', borderRadius: '10px' }}
               >
-                <Iconify icon="solar:square-top-down-bold" width={18} sx={{ color: '#1C2A6E' }} />
+                <Iconify icon="solar:square-top-down-bold-duotone" width={18} sx={{ color: '#1C2A6E' }} />
               </IconButton>
             </Tooltip>
           )}
           <IconButton onClick={onClose} aria-label="Close preview" sx={{ border: '1px solid #E1E4ED', borderRadius: '10px' }}>
-            <Iconify icon="solar:close-circle-bold" width={18} sx={{ color: '#8891A6' }} />
+            <Iconify icon="solar:close-circle-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
           </IconButton>
         </Stack>
       </Box>

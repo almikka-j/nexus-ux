@@ -189,7 +189,7 @@ export function FinancialHighlightsReport({
                   aria-label="Download Financial Highlights report"
                   sx={{ border: '1px solid #E1E4ED', borderRadius: '10px', px: 1.5 }}
                 >
-                  <Iconify icon="solar:file-download-bold" width={18} sx={{ color: '#8891A6' }} />
+                  <Iconify icon="solar:file-download-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
                 </IconButton>
               </span>
             </Tooltip>

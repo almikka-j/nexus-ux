@@ -641,7 +641,7 @@ export function ApplicationDetailsCard({
                   '&:hover': { borderColor: '#1C2A6E', bgcolor: 'rgba(28,42,110,0.04)' },
                 }}
               >
-                <Iconify icon="solar:menu-dots-bold" width={20} />
+                <Iconify icon="solar:menu-dots-bold-duotone" width={20} />
               </IconButton>
             )}
           </Stack>

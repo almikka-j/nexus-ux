@@ -67,7 +67,7 @@ export function PassFailCard({ onFailed }: { onFailed: (reason: string) => void 
           <Button
             onClick={markPassed}
             variant="contained"
-            startIcon={<Iconify icon="solar:check-circle-bold" width={18} />}
+            startIcon={<Iconify icon="solar:check-circle-bold-duotone" width={18} />}
             sx={{ bgcolor: '#12B76A', borderRadius: '10px', px: 2.5, '&:hover': { bgcolor: '#0C8A4F' } }}
           >
             Pass
@@ -75,7 +75,7 @@ export function PassFailCard({ onFailed }: { onFailed: (reason: string) => void 
           <Button
             onClick={() => setFailOpen(true)}
             variant="outlined"
-            startIcon={<Iconify icon="solar:close-circle-bold" width={18} />}
+            startIcon={<Iconify icon="solar:close-circle-bold-duotone" width={18} />}
             sx={{ color: '#5A6273', borderColor: '#C7CCDA', borderRadius: '10px', px: 2.5, '&:hover': { color: '#1C2A6E', borderColor: '#1C2A6E', bgcolor: '#F5F7FF' } }}
           >
             Fail
@@ -87,7 +87,7 @@ export function PassFailCard({ onFailed }: { onFailed: (reason: string) => void 
         <Button
           onClick={proceedToCreditScoring}
           variant="contained"
-          startIcon={<Iconify icon="solar:arrow-right-bold" width={18} />}
+          startIcon={<Iconify icon="solar:arrow-right-bold-duotone" width={18} />}
           sx={{ ...primaryNavyButtonSx, px: 2.5 }}
         >
           Proceed to Credit Scoring

@@ -261,7 +261,7 @@ function MachineriesSection({
         <Button
           onClick={() => addAppraisalMachineryEntry(bundleId)}
           variant="outlined"
-          startIcon={<Iconify icon="solar:add-circle-bold" width={18} />}
+          startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
           sx={{ ...outlinedNavyButtonSx, alignSelf: 'flex-start' }}
         >
           Add Machinery

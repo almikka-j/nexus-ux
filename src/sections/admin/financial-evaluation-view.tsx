@@ -173,7 +173,7 @@ export function FinancialEvaluationView() {
             }
             completeIcon={
               allFixedReceived && (
-                <Iconify icon="solar:check-circle-bold" width={17} sx={{ color: '#0C8A4F' }} />
+                <Iconify icon="solar:check-circle-bold-duotone" width={17} sx={{ color: '#0C8A4F' }} />
               )
             }
           >

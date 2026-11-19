@@ -288,7 +288,7 @@ export function ApplicantProfileView({ email }: ApplicantProfileViewProps) {
         </Link>
 
         {!isLive && (
-          <Alert severity="info" icon={<Iconify icon="solar:info-circle-bold" width={20} />} sx={{ borderRadius: '12px' }}>
+          <Alert severity="info" icon={<Iconify icon="solar:info-circle-bold-duotone" width={20} />} sx={{ borderRadius: '12px' }}>
             This is a sample application for demo purposes — it isn&apos;t connected to a real
             review workflow, so there&apos;s nothing to approve or submit here.
           </Alert>

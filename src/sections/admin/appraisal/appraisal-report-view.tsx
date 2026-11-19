@@ -236,7 +236,7 @@ function PhotoChipRow({ titles }: { titles: { tctNumber: string; photoFileUrl: s
                 transition: 'opacity 0.15s ease',
               }}
             >
-              <Iconify icon="solar:magnifer-bold" width={14} sx={{ color: 'common.white' }} />
+              <Iconify icon="solar:magnifer-bold-duotone" width={14} sx={{ color: 'common.white' }} />
             </Box>
           </Box>
           <Typography sx={{ fontSize: 10.5, color: '#8891A6', mt: 0.4, textAlign: 'center' }} noWrap>
@@ -855,7 +855,7 @@ export function AppraisalReportView({
                 flexShrink: 0,
               }}
             >
-              <Iconify icon="solar:eye-bold" width={16} />
+              <Iconify icon="solar:eye-bold-duotone" width={16} />
               View
             </Box>
           )}

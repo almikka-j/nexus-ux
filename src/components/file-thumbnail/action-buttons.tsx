@@ -36,7 +36,7 @@ export function DownloadButton({ sx, ...other }: ButtonBaseProps) {
       }}
       {...other}
     >
-      <Iconify icon="eva:arrow-circle-down-fill" width={24} />
+      <Iconify icon="solar:round-arrow-down-bold-duotone" width={24} />
     </ButtonBase>
   );
 }

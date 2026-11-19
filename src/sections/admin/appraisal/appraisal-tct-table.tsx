@@ -460,7 +460,7 @@ export function AppraisalTctTable({ applicantName }: { applicantName: string }) 
           <Button
             variant="outlined"
             onClick={openRequestDocModal}
-            startIcon={<Iconify icon="solar:document-add-linear" width={18} />}
+            startIcon={<Iconify icon="solar:document-add-bold-duotone" width={18} />}
             sx={{ ...outlinedNavyButtonSx, whiteSpace: 'nowrap' }}
           >
             Request Document
@@ -468,7 +468,7 @@ export function AppraisalTctTable({ applicantName }: { applicantName: string }) 
           <Button
             variant="outlined"
             onClick={() => setAddTctOpen((open) => !open)}
-            startIcon={<Iconify icon="solar:add-circle-linear" width={18} />}
+            startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
             sx={{ ...outlinedNavyButtonSx, whiteSpace: 'nowrap' }}
           >
             Add Collateral
@@ -926,7 +926,7 @@ export function AppraisalTctTable({ applicantName }: { applicantName: string }) 
                   bgcolor: TONE_COLORS.success.bg,
                 }}
               >
-                <Iconify icon="solar:check-circle-bold" width={26} sx={{ color: TONE_COLORS.success.solid }} />
+                <Iconify icon="solar:check-circle-bold-duotone" width={26} sx={{ color: TONE_COLORS.success.solid }} />
               </Box>
               <Typography sx={{ fontSize: 14.5, fontWeight: 700, color: '#14172A' }}>
                 Document request sent

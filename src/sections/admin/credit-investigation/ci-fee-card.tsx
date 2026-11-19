@@ -322,7 +322,7 @@ export function CiFeeCard() {
               disabled={!canSubmit}
               fullWidth
               variant="contained"
-              startIcon={<Iconify icon="solar:send-square-bold" width={16} />}
+              startIcon={<Iconify icon="solar:send-square-bold-duotone" width={16} />}
               sx={{ ...primaryNavyButtonSx }}
             >
               Send Request

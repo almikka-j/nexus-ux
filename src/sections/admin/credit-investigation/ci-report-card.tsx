@@ -770,7 +770,7 @@ export function CiReportCard({ footer }: { footer?: React.ReactNode } = {}) {
               <Button
                 onClick={handleRemoveTranscript}
                 size="small"
-                startIcon={<Iconify icon="solar:trash-bin-trash-bold" width={16} />}
+                startIcon={<Iconify icon="solar:trash-bin-trash-bold-duotone" width={16} />}
                 sx={{ color: '#5A6273', '&:hover': { bgcolor: '#F5F6FA' }, flexShrink: 0 }}
               >
                 Remove

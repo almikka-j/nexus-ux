@@ -155,8 +155,8 @@ export function CreditScoringView() {
       />
       <Stack spacing={2}>
         {draft.approvalStatus === 'pending-approval' && <Alert severity="info" icon={<Iconify icon="solar:lock-keyhole-bold-duotone" />}>Submitted for approval{draft.submittedAt ? ` on ${new Date(draft.submittedAt).toLocaleString()}` : ''}. The submitted scorecard is locked.</Alert>}
-        {draft.approvalStatus === 'approved' && <Alert severity="success" icon={<Iconify icon="solar:check-circle-bold" />}>Approved{draft.decidedBy ? ` by ${draft.decidedBy}` : ''}{draft.decidedAt ? ` on ${new Date(draft.decidedAt).toLocaleString()}` : ''}. The scorecard is locked.</Alert>}
-        {draft.approvalStatus === 'declined' && <Alert severity="error" icon={<Iconify icon="solar:danger-triangle-bold" />}>Declined: {draft.declineReason || 'no reason given'}. Revise the scorecard and set it for approval again.</Alert>}
+        {draft.approvalStatus === 'approved' && <Alert severity="success" icon={<Iconify icon="solar:check-circle-bold-duotone" />}>Approved{draft.decidedBy ? ` by ${draft.decidedBy}` : ''}{draft.decidedAt ? ` on ${new Date(draft.decidedAt).toLocaleString()}` : ''}. The scorecard is locked.</Alert>}
+        {draft.approvalStatus === 'declined' && <Alert severity="error" icon={<Iconify icon="solar:danger-triangle-bold-duotone" />}>Declined: {draft.declineReason || 'no reason given'}. Revise the scorecard and set it for approval again.</Alert>}
         <ApplicationDetailsCard collapsible showCreditCheckingResultAction showCallReportAction profileStage="creditScoring" />
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5} alignItems="flex-start">
           <Box sx={{ width: { xs: 1, md: 220 }, flexShrink: 0, position: { md: 'sticky' }, top: { md: 92 }, order: { xs: -1, md: 0 } }}>

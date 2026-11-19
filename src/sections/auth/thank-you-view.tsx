@@ -110,7 +110,7 @@ export function ThankYouView() {
           spacing={1.5}
           sx={{ textAlign: 'left', bgcolor: 'common.white', border: '1px solid #EBEDF3', borderRadius: '12px', p: 2.25, mb: 3.75 }}
         >
-          <Iconify icon="solar:letter-bold" width={18} sx={{ color: '#4361EE', flexShrink: 0, mt: 0.25 }} />
+          <Iconify icon="solar:letter-bold-duotone" width={18} sx={{ color: '#4361EE', flexShrink: 0, mt: 0.25 }} />
           <Typography sx={{ fontSize: 13, color: '#5A6273', lineHeight: 1.6 }}>
             For questions, check your account dashboard, or contact us at{' '}
             <Link href="mailto:admin@pgfinance.com.ph" sx={{ color: '#4361EE', fontWeight: 600 }}>

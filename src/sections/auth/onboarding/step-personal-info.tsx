@@ -822,7 +822,7 @@ export function StepPersonalInfo({ defaultValues, nameDefaultValues, onSubmitApp
             alignItems="flex-start"
             sx={{ p: 1.75, borderRadius: '11px', bgcolor: '#FFF8E6', border: '1px solid #F5E3AA' }}
           >
-            <Iconify icon="solar:danger-triangle-bold" width={18} sx={{ color: '#B7791F', mt: 0.25 }} />
+            <Iconify icon="solar:danger-triangle-bold-duotone" width={18} sx={{ color: '#B7791F', mt: 0.25 }} />
             <Typography sx={{ fontSize: 12.5, color: '#7A5A0B', lineHeight: 1.5 }}>
               Fields marked <b>Auto-filled</b> were populated from your ID. Please double-check
               the information below before continuing.

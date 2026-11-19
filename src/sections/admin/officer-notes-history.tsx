@@ -252,7 +252,7 @@ export function OfficerNotesDialog({
             </Box>
           </Stack>
           <IconButton onClick={onClose} aria-label="Close officer notes">
-            <Iconify icon="solar:close-circle-bold" width={21} />
+            <Iconify icon="solar:close-circle-bold-duotone" width={21} />
           </IconButton>
         </Stack>
 
@@ -295,7 +295,7 @@ export function OfficerNotesDialog({
                   '&.Mui-disabled': { bgcolor: '#E7EAF1', color: '#98A2B3' },
                 }}
               >
-                <Iconify icon="solar:plain-2-bold" width={19} />
+                <Iconify icon="solar:plain-2-bold-duotone" width={19} />
               </IconButton>
             </Stack>
           </Box>

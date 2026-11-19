@@ -251,7 +251,7 @@ export function BankStatementModal({ open, statementId, onClose }: BankStatement
                   <Button
                     onClick={handleRemoveFile}
                     size="small"
-                    startIcon={<Iconify icon="solar:trash-bin-trash-bold" width={16} />}
+                    startIcon={<Iconify icon="solar:trash-bin-trash-bold-duotone" width={16} />}
                     sx={{ color: '#5A6273', '&:hover': { bgcolor: '#F5F6FA' }, flexShrink: 0 }}
                   >
                     Remove
@@ -369,7 +369,7 @@ export function BankStatementModal({ open, statementId, onClose }: BankStatement
                     onClick={() => addBankStatementDeposit(statement.id)}
                     variant="outlined"
                     size="small"
-                    startIcon={<Iconify icon="solar:add-circle-bold" width={16} />}
+                    startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
                     sx={outlinedNavyButtonSx}
                   >
                     Add deposit
@@ -440,7 +440,7 @@ export function BankStatementModal({ open, statementId, onClose }: BankStatement
                     onClick={() => addBankStatementDailyBalance(statement.id)}
                     variant="outlined"
                     size="small"
-                    startIcon={<Iconify icon="solar:add-circle-bold" width={16} />}
+                    startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
                     sx={outlinedNavyButtonSx}
                   >
                     Add balance

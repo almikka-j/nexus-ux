@@ -155,7 +155,7 @@ type ListField = {
 const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; fields: ListField[]; tableOrder?: string[] }> = {
   collaterals: {
     entry: 'Collateral',
-    icon: 'solar:home-2-linear',
+    icon: 'solar:home-2-bold-duotone',
     tableOrder: ['refNo', 'marketValue', 'location'],
     empty: 'No collateral added yet',
     fields: [
@@ -169,7 +169,7 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
   },
   tradeReferences: {
     entry: 'Trade Reference',
-    icon: 'solar:users-group-rounded-linear',
+    icon: 'solar:users-group-rounded-bold-duotone',
     empty: 'No trade references added yet',
     fields: [
       { key: 'name', label: 'Name' },
@@ -180,7 +180,7 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
   // A personal borrower's references (Work Info), like the staging app's References table.
   references: {
     entry: 'Reference',
-    icon: 'solar:users-group-rounded-linear',
+    icon: 'solar:users-group-rounded-bold-duotone',
     empty: 'No references added yet',
     fields: [
       { key: 'details', label: 'Reference Details' },
@@ -190,7 +190,7 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
   },
   loans: {
     entry: 'Loan',
-    icon: 'solar:wallet-money-linear',
+    icon: 'solar:wallet-money-bold-duotone',
     empty: 'No loans added yet',
     fields: [
       // The staging app's Loans fields, three per row to save space: Institution · Facility ·
@@ -209,7 +209,7 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
   },
   creditCards: {
     entry: 'Credit Card',
-    icon: 'solar:card-linear',
+    icon: 'solar:card-bold-duotone',
     empty: 'No credit cards added yet',
     fields: [
       // The staging Credit Card fields: Card Issuer on its own row, then three per row.
@@ -227,7 +227,7 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
   // no Age — the birthdate already tells it.
   comakers: {
     entry: 'Co-Maker',
-    icon: 'solar:user-plus-linear',
+    icon: 'solar:user-plus-bold-duotone',
     tableOrder: ['name', 'birthday', 'birthplace', 'civilStatus', 'citizenship'],
     empty: 'No co-makers added yet',
     fields: [
@@ -246,7 +246,7 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
   },
   deposits: {
     entry: 'Deposit',
-    icon: 'solar:safe-square-linear',
+    icon: 'solar:safe-square-bold-duotone',
     tableOrder: ['bank', 'accountNumber', 'accountName', 'accountType', 'contactPerson'],
     empty: 'No deposits added yet',
     fields: [
@@ -297,7 +297,7 @@ function EditButton({ onClick }: { onClick: () => void }) {
     <Button
       size="small"
       onClick={onClick}
-      startIcon={<Iconify icon="solar:pen-bold" width={14} />}
+      startIcon={<Iconify icon="solar:pen-bold-duotone" width={14} />}
       sx={{ minWidth: 0, px: 1, py: 0.25, fontSize: 12.5, fontWeight: 700, color: '#1C2A6E', textTransform: 'none' }}
     >
       Edit
@@ -311,7 +311,7 @@ function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
     <Button
       size="small"
       onClick={onClick}
-      startIcon={<Iconify icon="mingcute:add-line" width={14} />}
+      startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
       sx={{ minWidth: 0, px: 1, py: 0.25, fontSize: 12.5, fontWeight: 700, color: '#1C2A6E', textTransform: 'none' }}
     >
       {label}
@@ -979,7 +979,7 @@ export function ApplicationProfileView() {
         key={name}
         size="small"
         onClick={() => openAdminDocument(src, name)}
-        startIcon={<Iconify icon="solar:eye-bold" width={14} />}
+        startIcon={<Iconify icon="solar:eye-bold-duotone" width={14} />}
         sx={{ minWidth: 0, px: 0.75, py: 0, fontSize: 12.5, fontWeight: 700, color: '#1C2A6E', textTransform: 'none' }}
       >
         {text}
@@ -990,7 +990,7 @@ export function ApplicationProfileView() {
       key={name}
       size="small"
       onClick={() => setImagePreview({ src, name })}
-      startIcon={<Iconify icon="solar:eye-bold" width={14} />}
+      startIcon={<Iconify icon="solar:eye-bold-duotone" width={14} />}
       sx={{ minWidth: 0, px: 0.75, py: 0, fontSize: 12.5, fontWeight: 700, color: '#1C2A6E', textTransform: 'none' }}
     >
       {text}
@@ -1360,21 +1360,21 @@ export function ApplicationProfileView() {
             <Tooltip title={doc.href ? 'View' : 'Only the file name was kept'}>
               <span>
                 <IconButton size="small" disabled={!doc.href} aria-label={`View ${doc.label}`} onClick={() => doc.href && (doc.href.startsWith('data:image') ? setImagePreview({ src: doc.href, name: doc.label }) : openAdminDocument(doc.href, doc.fileName))}>
-                  <Iconify icon="solar:eye-bold" width={18} />
+                  <Iconify icon="solar:eye-bold-duotone" width={18} />
                 </IconButton>
               </span>
             </Tooltip>
             <Tooltip title={doc.href ? 'Download' : 'Only the file name was kept'}>
               <span>
                 <IconButton size="small" disabled={!doc.href} aria-label={`Download ${doc.label}`} onClick={() => doc.href && downloadAdminFile(doc.href, doc.fileName)}>
-                  <Iconify icon="solar:download-minimalistic-bold" width={18} />
+                  <Iconify icon="solar:download-minimalistic-bold-duotone" width={18} />
                 </IconButton>
               </span>
             </Tooltip>
             <Tooltip title={doc.added ? 'Delete' : `Kept by ${doc.step} — delete it there`}>
               <span>
                 <IconButton size="small" disabled={!doc.added} aria-label={`Delete ${doc.label}`} onClick={() => onDelete(doc.id)}>
-                  <Iconify icon="solar:trash-bin-trash-bold" width={18} />
+                  <Iconify icon="solar:trash-bin-trash-bold-duotone" width={18} />
                 </IconButton>
               </span>
             </Tooltip>
@@ -1613,7 +1613,7 @@ export function ApplicationProfileView() {
                 '&:hover': { color: 'common.white', borderColor: 'rgba(255,255,255,0.5)', bgcolor: 'rgba(255,255,255,0.08)' },
               }}
             >
-              <Iconify icon="solar:file-download-bold" width={17} />
+              <Iconify icon="solar:file-download-bold-duotone" width={17} />
             </IconButton>
           </Tooltip>
         }
@@ -1755,7 +1755,7 @@ export function ApplicationProfileView() {
             </Stack>
           )}
           <Stack direction="row" spacing={0.75} alignItems="center" sx={{ mt: 1.25 }}>
-            <Iconify icon="solar:link-round-bold" width={14} sx={{ color: '#B0B8CC' }} />
+            <Iconify icon="solar:link-round-bold-duotone" width={14} sx={{ color: '#B0B8CC' }} />
             <Typography sx={{ fontSize: 11.5, color: '#8891A6' }}>
               Filled from an earlier step — hover to see where, click to open it. Use Edit on a section to change its
               details; every change is kept with who made it and when.
@@ -1907,7 +1907,7 @@ export function ApplicationProfileView() {
             ) : (
               <>
                 <SubHeading>Spouse&apos;s Information</SubHeading>
-                <AdminTableEmptyState compact icon="solar:users-group-two-rounded-linear" title="No spouse on the application" description="Spouse details show here when the application lists a spouse." />
+                <AdminTableEmptyState compact icon="solar:users-group-two-rounded-bold-duotone" title="No spouse on the application" description="Spouse details show here when the application lists a spouse." />
               </>
             )}
           </Section>
@@ -1982,7 +1982,7 @@ export function ApplicationProfileView() {
             ) : (
               <>
                 <SubHeading>Spouse&apos;s Work Information</SubHeading>
-                <AdminTableEmptyState compact icon="solar:case-minimalistic-linear" title="No spouse on the application" description="The spouse's work details show here when the application lists a spouse." />
+                <AdminTableEmptyState compact icon="solar:case-minimalistic-bold-duotone" title="No spouse on the application" description="The spouse's work details show here when the application lists a spouse." />
               </>
             )}
 
@@ -2082,7 +2082,7 @@ export function ApplicationProfileView() {
                 placeholder="Search a document, file name or remark…"
                 value={documentQuery}
                 onChange={(event) => setDocumentQuery(event.target.value)}
-                InputProps={{ startAdornment: <InputAdornment position="start"><Iconify icon="eva:search-fill" width={18} sx={{ color: '#8891A6' }} /></InputAdornment> }}
+                InputProps={{ startAdornment: <InputAdornment position="start"><Iconify icon="solar:magnifer-bold-duotone" width={18} sx={{ color: '#8891A6' }} /></InputAdornment> }}
                 sx={adminFieldSx}
               />
               {/* One collapsible card per step (closed until opened, except what was added here);
@@ -2130,14 +2130,14 @@ export function ApplicationProfileView() {
                 );
               })}
               {documentQuery && !documentSteps.length && (
-                <AdminTableEmptyState compact icon="eva:search-fill" title="No matching documents" description={`Nothing matches “${documentQuery}”. Try a document name, file name or remark.`} />
+                <AdminTableEmptyState compact icon="solar:magnifer-bold-duotone" title="No matching documents" description={`Nothing matches “${documentQuery}”. Try a document name, file name or remark.`} />
               )}
             </Stack>
           ) : (
             !newDocument && (
               <AdminTableEmptyState
                 compact
-                icon="solar:folder-with-files-linear"
+                icon="solar:folder-with-files-bold-duotone"
                 title="No documents yet"
                 description="Files uploaded in the steps show here. Use Add to upload another document with remarks."
                 action={<AdminAddEntryButton label="Add Document" onClick={openAddDocument} />}

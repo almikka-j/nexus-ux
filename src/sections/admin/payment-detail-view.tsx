@@ -388,7 +388,7 @@ export function PaymentDetailView({ kind, bundleId }: { kind: PaymentKind; bundl
               alignItems="center"
               sx={{ mb: 2.5, p: 1.5, borderRadius: '10px', bgcolor: '#E7F7EF' }}
             >
-              <Iconify icon="solar:check-circle-bold" width={20} sx={{ color: '#0C8A4F' }} />
+              <Iconify icon="solar:check-circle-bold-duotone" width={20} sx={{ color: '#0C8A4F' }} />
               <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#0C8A4F' }}>
                 Marked as paid — {payment.paidAt && new Date(payment.paidAt).toLocaleString()}
               </Typography>
@@ -489,7 +489,7 @@ export function PaymentDetailView({ kind, bundleId }: { kind: PaymentKind; bundl
               onClick={markAsPaid}
               disabled={!canMarkPaid}
               variant="contained"
-              startIcon={<Iconify icon="solar:check-circle-bold" width={18} />}
+              startIcon={<Iconify icon="solar:check-circle-bold-duotone" width={18} />}
               sx={{ mt: 3, ...primaryNavyButtonSx, px: 2.5 }}
             >
               Mark as Paid

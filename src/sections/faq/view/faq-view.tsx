@@ -31,7 +31,7 @@ export function FAQView() {
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
-                <Iconify icon="eva:search-fill" sx={{ color: 'text.disabled' }} />
+                <Iconify icon="solar:magnifer-bold-duotone" sx={{ color: 'text.disabled' }} />
               </InputAdornment>
             ),
           }}

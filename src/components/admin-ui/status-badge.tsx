@@ -23,7 +23,7 @@ export function StatusBadge({
 }: {
   tone: SemanticTone;
   label: ReactNode;
-  /** Optional leading icon, e.g. "solar:info-circle-linear". Omit for text-only pills. */
+  /** Optional leading icon, e.g. "solar:info-circle-bold-duotone". Omit for text-only pills. */
   icon?: string;
   /**
    * Show a small ringed status dot before the label instead of an icon

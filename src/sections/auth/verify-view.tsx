@@ -102,7 +102,7 @@ export function VerifyView() {
   return (
     <Stack direction="row" sx={{ minHeight: '100vh', bgcolor: 'common.white' }}>
       <AuthBrandPanel
-        icon="solar:paper-plane-bold"
+        icon="solar:plain-2-bold-duotone"
         title="Almost there — let's confirm it's you."
         description="We use a one-time code to keep your account and financial data secure."
       />
@@ -133,7 +133,7 @@ export function VerifyView() {
               mb: 2.75,
             }}
           >
-            <Iconify icon="solar:shield-check-bold" width={14} />
+            <Iconify icon="solar:shield-check-bold-duotone" width={14} />
             <span>Secure verification</span>
           </Stack>
 

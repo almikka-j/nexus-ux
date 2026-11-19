@@ -166,7 +166,7 @@ function BankStatementRow({
             aria-label="Edit bank statement"
             sx={iconButtonBorderedSx}
           >
-            <Iconify icon="solar:pen-bold" width={16} />
+            <Iconify icon="solar:pen-bold-duotone" width={16} />
           </IconButton>
           <IconButton
             size="small"
@@ -174,7 +174,7 @@ function BankStatementRow({
             aria-label="Remove bank statement"
             sx={{ ...iconButtonBorderedSx, color: '#E23E3E', '&:hover': { borderColor: '#E23E3E', bgcolor: 'rgba(226,62,62,0.06)' } }}
           >
-            <Iconify icon="solar:trash-bin-trash-bold" width={16} />
+            <Iconify icon="solar:trash-bin-trash-bold-duotone" width={16} />
           </IconButton>
         </Stack>
       </Stack>
@@ -234,7 +234,7 @@ export function BankStatementCard() {
             onClick={handleAdd}
             variant="contained"
             size="small"
-            startIcon={<Iconify icon="solar:add-circle-bold" width={16} />}
+            startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
             sx={{
               flexShrink: 0,
               ...primaryNavyButtonSx, px: 2,
@@ -247,7 +247,7 @@ export function BankStatementCard() {
       >
         <Stack spacing={1.5}>
           {statements.length === 0 ? (
-            <AdminTableEmptyState compact icon="solar:card-linear" title="No bank statements added yet" />
+            <AdminTableEmptyState compact icon="solar:card-bold-duotone" title="No bank statements added yet" />
           ) : (
             <Stack spacing={1}>
               {statements.map((statement) => (

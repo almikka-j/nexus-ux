@@ -109,7 +109,7 @@ function DecisionButton({ action, variant }: { action: AdminDecisionAction; vari
     variant === 'contained'
       ? CONTAINED_TONES[tone === 'primary' ? 'primary' : 'success']
       : OUTLINED_TONES[tone === 'destructive' ? 'destructive' : 'neutral'];
-  const defaultIcon = variant === 'contained' ? 'solar:check-circle-bold' : 'solar:close-circle-bold';
+  const defaultIcon = variant === 'contained' ? 'solar:check-circle-bold-duotone' : 'solar:close-circle-bold-duotone';
   return (
     <Button
       onClick={action.onClick}
@@ -246,9 +246,9 @@ export function AdminFactChipRow({ children }: { children: ReactNode }) {
 const NOTICE_ICON = {
   neutral: 'solar:info-circle-bold-duotone',
   info: 'solar:info-circle-bold-duotone',
-  warning: 'solar:danger-triangle-bold',
-  error: 'solar:danger-triangle-bold',
-  success: 'solar:check-circle-bold',
+  warning: 'solar:danger-triangle-bold-duotone',
+  error: 'solar:danger-triangle-bold-duotone',
+  success: 'solar:check-circle-bold-duotone',
 } as const;
 
 /** A tinted inline message, e.g. "Approval needed before endorsement". */
@@ -816,7 +816,7 @@ export function AdminEntryCard({
           <Button
             onClick={onRemove}
             size="small"
-            startIcon={<Iconify icon="solar:trash-bin-trash-bold" width={15} />}
+            startIcon={<Iconify icon="solar:trash-bin-trash-bold-duotone" width={15} />}
             sx={{ color: '#5A6273', '&:hover': { bgcolor: '#F5F6FA' } }}
           >
             Remove
@@ -835,7 +835,7 @@ export function AdminAddEntryButton({ label, onClick }: { label: string; onClick
       onClick={onClick}
       variant="outlined"
       size="small"
-      startIcon={<Iconify icon="solar:add-circle-bold" width={16} />}
+      startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
       sx={{ ...outlinedNavyButtonSx, alignSelf: 'flex-start' }}
     >
       {label}

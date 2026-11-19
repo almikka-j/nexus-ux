@@ -77,7 +77,7 @@ export function OfficerNotesCard() {
         <Stack direction="row" justifyContent="flex-end" sx={{ mt: 1.5 }}>
           <Button
             variant="contained"
-            startIcon={<Iconify icon="solar:add-circle-bold" width={18} />}
+            startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
             disabled={!noteDraft.trim()}
             onClick={handleAddNote}
             sx={{ ...primaryNavyButtonSx, px: 2.25 }}

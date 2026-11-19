@@ -135,7 +135,7 @@ function TemplateCard({ template }: { template: TemplateDef }) {
               size="small"
               variant="contained"
               onClick={copy}
-              startIcon={<Iconify icon={copied ? 'solar:check-circle-bold' : 'solar:copy-bold-duotone'} width={16} />}
+              startIcon={<Iconify icon={copied ? 'solar:check-circle-bold-duotone' : 'solar:copy-bold-duotone'} width={16} />}
               sx={{ position: 'absolute', top: 10, right: 10, ...primaryNavyButtonSx }}
             >
               {copied ? 'Copied' : 'Copy HTML'}

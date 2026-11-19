@@ -44,7 +44,7 @@ function FailedOutcome({ reason }: { reason: string }) {
             bgcolor: '#FDE2DF',
           }}
         >
-          <Iconify icon="solar:close-circle-bold" width={26} sx={{ color: '#B32C22' }} />
+          <Iconify icon="solar:close-circle-bold-duotone" width={26} sx={{ color: '#B32C22' }} />
         </Box>
         <Typography sx={{ fontSize: 18, fontWeight: 800, color: '#14172A' }}>
           Process stopped

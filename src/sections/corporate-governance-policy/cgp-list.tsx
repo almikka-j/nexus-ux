@@ -42,7 +42,7 @@ export function DocumentCard({ title, href }: Props) {
     >
       {/* LEFT SIDE: ICON + TITLE */}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-        <Iconify icon="mdi:file-document-outline" width={24} color="#12355B" />
+        <Iconify icon="solar:document-text-bold-duotone" width={24} color="#12355B" />
 
         <Typography
           fontSize={{ xs: 15, md: 17 }}

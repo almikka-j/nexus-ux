@@ -57,7 +57,7 @@ function BureauTable<Row extends { id: string }>({
   emptyLabel: string;
 }) {
   if (rows.length === 0) {
-    return <AdminTableEmptyState compact icon="solar:document-text-linear" title={emptyLabel} />;
+    return <AdminTableEmptyState compact icon="solar:document-text-bold-duotone" title={emptyLabel} />;
   }
 
   const totalWeight = columns.reduce((sum, column) => sum + (column.weight ?? 1), 0);

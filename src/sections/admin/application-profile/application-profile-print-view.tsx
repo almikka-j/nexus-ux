@@ -179,7 +179,7 @@ export function ApplicationProfilePrintView() {
           <Button
             variant="contained"
             onClick={() => window.print()}
-            startIcon={<Iconify icon="solar:download-minimalistic-bold" width={16} />}
+            startIcon={<Iconify icon="solar:download-minimalistic-bold-duotone" width={16} />}
             sx={{ ...primaryNavyButtonSx }}
           >
             Download PDF

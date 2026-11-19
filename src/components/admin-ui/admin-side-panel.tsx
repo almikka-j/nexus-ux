@@ -56,7 +56,7 @@ export function AdminSidePanel({
             </Box>
           </Stack>
           <IconButton onClick={onClose} aria-label={`Close ${title.toLowerCase()}`}>
-            <Iconify icon="solar:close-circle-bold" width={21} />
+            <Iconify icon="solar:close-circle-bold-duotone" width={21} />
           </IconButton>
         </Stack>
 

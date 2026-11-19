@@ -210,7 +210,7 @@ export function CallReportApprovalBundleView() {
           }
           secondary={
             isPending && !justApproved
-              ? { label: 'Revise', icon: 'solar:undo-left-round-bold', onClick: () => setReviseOpen(true) }
+              ? { label: 'Revise', icon: 'solar:undo-left-round-bold-duotone', onClick: () => setReviseOpen(true) }
               : undefined
           }
           more={

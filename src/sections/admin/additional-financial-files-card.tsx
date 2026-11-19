@@ -249,7 +249,7 @@ export function AdditionalFinancialFilesCard() {
 
         <Stack spacing={1.5}>
           {files.length === 0 ? (
-            <AdminTableEmptyState compact icon="solar:folder-with-files-linear" title="No files uploaded yet" />
+            <AdminTableEmptyState compact icon="solar:folder-with-files-bold-duotone" title="No files uploaded yet" />
           ) : (
             <Stack spacing={1.25}>
               {files.map((file) => (

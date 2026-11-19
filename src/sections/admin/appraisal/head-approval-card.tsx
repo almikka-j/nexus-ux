@@ -58,7 +58,7 @@ export function HeadApprovalCard() {
         sx={{ p: 2, borderRadius: '12px', bgcolor: tone.bg }}
       >
         <Iconify
-          icon={headApprovalStatus === 'approved' ? 'solar:check-circle-bold' : 'solar:hourglass-bold-duotone'}
+          icon={headApprovalStatus === 'approved' ? 'solar:check-circle-bold-duotone' : 'solar:hourglass-bold-duotone'}
           width={20}
           sx={{ color: tone.text, flexShrink: 0 }}
         />
@@ -80,7 +80,7 @@ export function HeadApprovalCard() {
             <Button
               onClick={approve}
               variant="contained"
-              startIcon={<Iconify icon="solar:check-circle-bold" width={18} />}
+              startIcon={<Iconify icon="solar:check-circle-bold-duotone" width={18} />}
               sx={{ bgcolor: '#0C8A4F', borderRadius: '10px', px: 2.5, '&:hover': { bgcolor: '#0A7042' } }}
             >
               Simulate: Head Approves
@@ -88,7 +88,7 @@ export function HeadApprovalCard() {
             <Button
               onClick={() => setDeclineOpen(true)}
               variant="outlined"
-              startIcon={<Iconify icon="solar:close-circle-bold" width={18} />}
+              startIcon={<Iconify icon="solar:close-circle-bold-duotone" width={18} />}
               sx={{ color: '#B32C22', borderColor: '#F3C4BE', borderRadius: '10px', px: 2.5, '&:hover': { borderColor: '#B32C22', bgcolor: 'rgba(179,44,34,0.04)' } }}
             >
               Simulate: Head Declines

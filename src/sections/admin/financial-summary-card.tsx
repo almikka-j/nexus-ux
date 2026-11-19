@@ -108,7 +108,7 @@ export function FinancialSummaryCard() {
                     onClick={() => openTool(item.key, 'manage')}
                     variant="outlined"
                     size="small"
-                    startIcon={<Iconify icon="solar:pen-bold" width={15} />}
+                    startIcon={<Iconify icon="solar:pen-bold-duotone" width={15} />}
                     sx={{ ...outlinedNavyButtonSx, px: 1.5 }}
                   >
                     Manage

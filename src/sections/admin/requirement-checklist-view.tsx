@@ -699,7 +699,7 @@ export function RequirementChecklistView() {
     {
       key: SECTION_IDS.previewSubmit,
       label: 'Preview & Submit',
-      icon: 'solar:check-circle-bold',
+      icon: 'solar:check-circle-bold-duotone',
       status: allRequiredReceived
         ? { kind: 'label', label: 'Ready', tone: 'success' }
         : { kind: 'label', label: 'Blocked', tone: 'warning' },
@@ -803,7 +803,7 @@ export function RequirementChecklistView() {
         {
           key: 'sample-data-all-correct',
           label: 'Fill Sample Data (All Correct)',
-          icon: 'solar:check-circle-bold',
+          icon: 'solar:check-circle-bold-duotone',
           color: '#0C8A4F',
           onClick: handleFillSampleDataAllCorrect,
         },
@@ -840,7 +840,7 @@ export function RequirementChecklistView() {
   if (endorsed) {
     return (
       <SuccessState
-        icon="solar:check-circle-bold"
+        icon="solar:check-circle-bold-duotone"
         iconBg="#E7F8F0"
         iconColor="#12B76A"
         heading="Endorsed for comprehensive process"
@@ -1037,7 +1037,7 @@ export function RequirementChecklistView() {
                 }
                 completeIcon={
                   creditInvestigationFullyVerified && (
-                    <Iconify icon="solar:check-circle-bold" width={17} sx={{ color: '#0C8A4F' }} />
+                    <Iconify icon="solar:check-circle-bold-duotone" width={17} sx={{ color: '#0C8A4F' }} />
                   )
                 }
                 headerAction={
@@ -1046,7 +1046,7 @@ export function RequirementChecklistView() {
                     disabled={creditInvestigationDocs.every((doc) => doc.status === 'missing' || doc.reviewed)}
                     size="small"
                     variant="outlined"
-                    startIcon={<Iconify icon="solar:check-read-bold" width={16} />}
+                    startIcon={<Iconify icon="solar:check-read-bold-duotone" width={16} />}
                     sx={{
                       ...outlinedNavyButtonSx,
                       borderRadius: '10px',
@@ -1137,7 +1137,7 @@ export function RequirementChecklistView() {
                 }
                 completeIcon={
                   appraisalFullyVerified && (
-                    <Iconify icon="solar:check-circle-bold" width={17} sx={{ color: '#0C8A4F' }} />
+                    <Iconify icon="solar:check-circle-bold-duotone" width={17} sx={{ color: '#0C8A4F' }} />
                   )
                 }
                 headerAction={
@@ -1147,7 +1147,7 @@ export function RequirementChecklistView() {
                     variant="outlined"
                     startIcon={
                       <Iconify
-                        icon={appraisalNotApplicable ? 'solar:restart-bold' : 'solar:minus-circle-bold'}
+                        icon={appraisalNotApplicable ? 'solar:restart-bold-duotone' : 'solar:minus-circle-bold-duotone'}
                         width={16}
                       />
                     }
@@ -1171,7 +1171,7 @@ export function RequirementChecklistView() {
                   spacing={1.5}
                   sx={{ p: 2, borderRadius: '12px', bgcolor: '#F5F6FA', border: '1px solid #EEF0F5' }}
                 >
-                  <Iconify icon="solar:check-circle-bold" width={20} sx={{ color: '#8891A6', flexShrink: 0 }} />
+                  <Iconify icon="solar:check-circle-bold-duotone" width={20} sx={{ color: '#8891A6', flexShrink: 0 }} />
                   <Typography sx={{ fontSize: 13.5, color: '#5A6273' }}>
                     Marked as not applicable. Existing property records are preserved and will return
                     when Appraisal is marked applicable again.
@@ -1265,7 +1265,7 @@ export function RequirementChecklistView() {
                         onClick={handleAddTctGroup}
                         disabled={!newTctNumber.trim() || isDuplicateTctNumber}
                         variant="contained"
-                        startIcon={<Iconify icon="solar:add-circle-bold" width={18} />}
+                        startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
                         sx={{
                           minHeight: 40,
                           minWidth: { sm: 148 },
@@ -1284,7 +1284,7 @@ export function RequirementChecklistView() {
                   {appraisalGroups.length === 0 ? (
                     <AdminTableEmptyState
                       compact
-                      icon="solar:home-2-linear"
+                      icon="solar:home-2-bold-duotone"
                       title="No collateral added yet"
                       description="Add a collateral above, or mark this application as not applicable if there is no collateral."
                     />
@@ -1356,7 +1356,7 @@ export function RequirementChecklistView() {
                                       size="small"
                                       sx={{ color: '#8891A6' }}
                                     >
-                                      <Iconify icon="solar:check-read-bold" width={18} />
+                                      <Iconify icon="solar:check-read-bold-duotone" width={18} />
                                     </IconButton>
                                   </span>
                                 </Tooltip>
@@ -1386,7 +1386,7 @@ export function RequirementChecklistView() {
                                   size="small"
                                   sx={{ color: '#B0B6C3', '&:hover': { color: '#5A6273', bgcolor: '#F5F6FA' } }}
                                 >
-                                  <Iconify icon="solar:trash-bin-trash-bold" width={18} />
+                                  <Iconify icon="solar:trash-bin-trash-bold-duotone" width={18} />
                                 </IconButton>
                               </Stack>
                             </Stack>
@@ -1448,7 +1448,7 @@ export function RequirementChecklistView() {
                 }
                 completeIcon={
                   financialEvaluationFullyVerified && (
-                    <Iconify icon="solar:check-circle-bold" width={17} sx={{ color: '#0C8A4F' }} />
+                    <Iconify icon="solar:check-circle-bold-duotone" width={17} sx={{ color: '#0C8A4F' }} />
                   )
                 }
                 headerAction={
@@ -1457,7 +1457,7 @@ export function RequirementChecklistView() {
                     disabled={financialEvaluationDocs.every((doc) => doc.status === 'missing' || doc.reviewed)}
                     size="small"
                     variant="outlined"
-                    startIcon={<Iconify icon="solar:check-read-bold" width={16} />}
+                    startIcon={<Iconify icon="solar:check-read-bold-duotone" width={16} />}
                     sx={{
                       ...outlinedNavyButtonSx,
                       borderRadius: '10px',

@@ -288,7 +288,7 @@ export function FinancialStatementModal({ open, onClose }: FinancialStatementMod
                   variant="contained"
                   startIcon={
                     <Iconify
-                      icon={approval.status === 'approved' ? 'solar:check-circle-bold' : 'solar:send-square-bold'}
+                      icon={approval.status === 'approved' ? 'solar:check-circle-bold-duotone' : 'solar:send-square-bold-duotone'}
                       width={18}
                     />
                   }

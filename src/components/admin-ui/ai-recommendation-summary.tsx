@@ -52,22 +52,22 @@ const RECOMMENDED_ACTION_TONES: Record<
   RecommendedActionCode,
   { tone: keyof typeof TONE_COLORS; icon: string }
 > = {
-  'clear-to-proceed': { tone: 'success', icon: 'solar:check-circle-bold' },
-  'proceed-subject-to-verification': { tone: 'info', icon: 'solar:shield-check-bold' },
-  'for-further-credit-review': { tone: 'warning', icon: 'solar:magnifer-bold' },
-  'on-hold': { tone: 'neutral', icon: 'solar:pause-circle-bold' },
-  'policy-exception': { tone: 'warning', icon: 'solar:danger-triangle-bold' },
-  'does-not-meet-initial-rac': { tone: 'error', icon: 'solar:close-circle-bold' },
+  'clear-to-proceed': { tone: 'success', icon: 'solar:check-circle-bold-duotone' },
+  'proceed-subject-to-verification': { tone: 'info', icon: 'solar:shield-check-bold-duotone' },
+  'for-further-credit-review': { tone: 'warning', icon: 'solar:magnifer-bold-duotone' },
+  'on-hold': { tone: 'neutral', icon: 'solar:pause-circle-bold-duotone' },
+  'policy-exception': { tone: 'warning', icon: 'solar:danger-triangle-bold-duotone' },
+  'does-not-meet-initial-rac': { tone: 'error', icon: 'solar:close-circle-bold-duotone' },
 };
 
 // Each AI Summary sub-section gets its own icon/color instead of inheriting
 // the risk banner's single color, so a reviewer can tell "favorable" from
 // "adverse" from "missing" at a glance instead of reading every line.
 const SUMMARY_GROUP_STYLES: Record<string, { icon: string; color: string }> = {
-  favorable: { icon: 'solar:check-circle-bold', color: TONE_COLORS.success.text },
-  adverse: { icon: 'solar:danger-triangle-bold', color: TONE_COLORS.error.text },
-  discrepancy: { icon: 'solar:question-circle-bold', color: TONE_COLORS.warning.text },
-  missing: { icon: 'solar:file-remove-bold', color: TONE_COLORS.neutral.text },
+  favorable: { icon: 'solar:check-circle-bold-duotone', color: TONE_COLORS.success.text },
+  adverse: { icon: 'solar:danger-triangle-bold-duotone', color: TONE_COLORS.error.text },
+  discrepancy: { icon: 'solar:question-circle-bold-duotone', color: TONE_COLORS.warning.text },
+  missing: { icon: 'solar:file-remove-bold-duotone', color: TONE_COLORS.neutral.text },
 };
 
 // One AI Summary sub-section ("Key favorable findings", "Key adverse
@@ -163,14 +163,14 @@ export function AiRecommendationSummary({
       <AiReviewBox title="Required Verification or Next Steps">
         {result.requiredVerification.length === 0 ? (
           <Stack direction="row" spacing={1} alignItems="center">
-            <Iconify icon="solar:check-circle-bold" width={16} sx={{ color: TONE_COLORS.success.text }} />
+            <Iconify icon="solar:check-circle-bold-duotone" width={16} sx={{ color: TONE_COLORS.success.text }} />
             <Typography sx={aiReviewTextSx}>{NO_ADDITIONAL_VERIFICATION_LABEL}</Typography>
           </Stack>
         ) : (
           <Stack spacing={0.75}>
             {result.requiredVerification.map((item) => (
               <Stack key={item} direction="row" spacing={1} alignItems="flex-start">
-                <Iconify icon="solar:round-arrow-right-bold" width={14} sx={{ color: '#B0B8CC', mt: 0.25, flexShrink: 0 }} />
+                <Iconify icon="solar:round-arrow-right-bold-duotone" width={14} sx={{ color: '#B0B8CC', mt: 0.25, flexShrink: 0 }} />
                 <Typography sx={aiReviewTextSx}>{item}</Typography>
               </Stack>
             ))}

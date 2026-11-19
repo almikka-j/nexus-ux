@@ -73,7 +73,7 @@ export function UploadAvatar({ sx, error, value, disabled, helperText, ...other 
         }),
       }}
     >
-      <Iconify icon="solar:camera-add-bold" width={32} />
+      <Iconify icon="solar:camera-add-bold-duotone" width={32} />
 
       <Typography variant="caption">{hasFile ? 'Update photo' : 'Upload photo'}</Typography>
     </Box>

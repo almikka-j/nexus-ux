@@ -376,7 +376,7 @@ function SoftDecline({ onTryAgain }: { onTryAgain: () => void }) {
             ].map((item) => (
               <Stack key={item} direction="row" alignItems="flex-start" spacing={1.25}>
                 <Iconify
-                  icon="eva:checkmark-circle-2-fill"
+                  icon="solar:check-circle-bold-duotone"
                   width={18}
                   sx={{ color: '#12B76A', flexShrink: 0, mt: '2px' }}
                 />
@@ -396,7 +396,7 @@ function SoftDecline({ onTryAgain }: { onTryAgain: () => void }) {
               fullWidth
               variant="contained"
               onClick={onTryAgain}
-              startIcon={<Iconify icon="solar:pen-new-square-bold" width={18} />}
+              startIcon={<Iconify icon="solar:pen-new-square-bold-duotone" width={18} />}
               sx={{ ...authPrimaryButtonSx, flex: 1.35 }}
             >
               Review my application

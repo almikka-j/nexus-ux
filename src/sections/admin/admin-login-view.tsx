@@ -159,7 +159,7 @@ export function AdminLoginView() {
                 mb: 1,
               }}
             >
-              <Iconify icon="solar:shield-user-bold" width={26} sx={{ color: '#1C2A6E' }} />
+              <Iconify icon="solar:shield-user-bold-duotone" width={26} sx={{ color: '#1C2A6E' }} />
             </Box>
             <Typography sx={{ fontSize: 22, fontWeight: 800, color: '#14172A', letterSpacing: '-0.02em' }}>
               Admin Portal
@@ -207,7 +207,7 @@ export function AdminLoginView() {
                       <InputAdornment position="end">
                         <IconButton onClick={password.onToggle} edge="end" size="small">
                           <Iconify
-                            icon={password.value ? 'solar:eye-bold' : 'solar:eye-closed-bold'}
+                            icon={password.value ? 'solar:eye-bold-duotone' : 'solar:eye-closed-bold-duotone'}
                             width={18}
                             sx={{ color: '#8891A6' }}
                           />

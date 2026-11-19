@@ -469,7 +469,7 @@ export function CreditInvestigationView() {
         <Button
           onClick={handleProceed}
           variant="contained"
-          startIcon={<Iconify icon="solar:check-circle-bold" width={18} />}
+          startIcon={<Iconify icon="solar:check-circle-bold-duotone" width={18} />}
           sx={{ bgcolor: '#12B76A', borderRadius: '10px', px: 2.5, '&:hover': { bgcolor: '#0C8A4F' } }}
         >
           Proceed
@@ -477,7 +477,7 @@ export function CreditInvestigationView() {
         <Button
           onClick={() => setDisapproveOpen(true)}
           variant="outlined"
-          startIcon={<Iconify icon="solar:close-circle-bold" width={18} />}
+          startIcon={<Iconify icon="solar:close-circle-bold-duotone" width={18} />}
           sx={{ color: '#5A6273', borderColor: '#C7CCDA', borderRadius: '10px', px: 2.5, '&:hover': { color: '#1C2A6E', borderColor: '#1C2A6E', bgcolor: '#F5F7FF' } }}
         >
           Disapprove
@@ -518,7 +518,7 @@ export function CreditInvestigationView() {
             }
             completeIcon={
               allFixedReceived && (
-                <Iconify icon="solar:check-circle-bold" width={17} sx={{ color: '#0C8A4F' }} />
+                <Iconify icon="solar:check-circle-bold-duotone" width={17} sx={{ color: '#0C8A4F' }} />
               )
             }
             headerAction={
@@ -655,7 +655,7 @@ export function CreditInvestigationView() {
               <Button
                 onClick={() => setAddDocOpen(true)}
                 variant="outlined"
-                startIcon={<Iconify icon="solar:add-circle-bold" width={18} />}
+                startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
                 sx={{ ...outlinedNavyButtonSx, alignSelf: 'flex-start' }}
               >
                 Add document

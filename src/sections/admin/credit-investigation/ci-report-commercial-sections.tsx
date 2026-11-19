@@ -194,7 +194,7 @@ function CommercialTradeCheckingSection({
           onClick={add}
           variant="outlined"
           size="small"
-          startIcon={<Iconify icon="solar:add-circle-bold" width={16} />}
+          startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
           sx={{ ...outlinedNavyButtonSx, alignSelf: 'flex-start' }}
         >
           Add {title.slice(0, -1).toLowerCase()}
@@ -346,7 +346,7 @@ function ManagementSection({
           onClick={add}
           variant="outlined"
           size="small"
-          startIcon={<Iconify icon="solar:add-circle-bold" width={16} />}
+          startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
           sx={{ ...outlinedNavyButtonSx, alignSelf: 'flex-start' }}
         >
           Add management
@@ -460,7 +460,7 @@ function TrusteesSection({
           onClick={add}
           variant="outlined"
           size="small"
-          startIcon={<Iconify icon="solar:add-circle-bold" width={16} />}
+          startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
           sx={{ ...outlinedNavyButtonSx, alignSelf: 'flex-start' }}
         >
           Add Trustee
@@ -679,7 +679,7 @@ function StockholdersSection({
                       onClick={() => addSub(entry.id)}
                       variant="outlined"
                       size="small"
-                      startIcon={<Iconify icon="solar:add-circle-bold" width={16} />}
+                      startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
                       sx={{ ...outlinedNavyButtonSx, alignSelf: 'flex-start' }}
                     >
                       Add Sub-stockholder
@@ -694,7 +694,7 @@ function StockholdersSection({
           onClick={add}
           variant="outlined"
           size="small"
-          startIcon={<Iconify icon="solar:add-circle-bold" width={16} />}
+          startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
           sx={{ ...outlinedNavyButtonSx, alignSelf: 'flex-start' }}
         >
           Add Stockholder
@@ -921,7 +921,7 @@ function CommercialBankVerificationSection({
         onClick={add}
         variant="outlined"
         size="small"
-        startIcon={<Iconify icon="solar:add-circle-bold" width={16} />}
+        startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
         sx={{ ...outlinedNavyButtonSx, alignSelf: 'flex-start' }}
       >
         Add Bank

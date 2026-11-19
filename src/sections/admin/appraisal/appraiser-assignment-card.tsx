@@ -841,7 +841,7 @@ function LandTitleFields({
                     onClick={addLotPlotLine}
                     size="small"
                     variant="outlined"
-                    startIcon={<Iconify icon="solar:add-circle-bold" width={16} />}
+                    startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
                     sx={{ ...outlinedNavyButtonSx, alignSelf: 'flex-start' }}
                   >
                     Add line
@@ -1176,7 +1176,7 @@ export function AppraiserAssignmentCard({
             '&:hover': { borderColor: '#1C2A6E', bgcolor: 'rgba(28,42,110,0.04)' },
           }}
         >
-          <Iconify icon="solar:menu-dots-bold" width={20} />
+          <Iconify icon="solar:menu-dots-bold-duotone" width={20} />
         </IconButton>
         )}
       </Stack>
@@ -1640,7 +1640,7 @@ export function AppraiserAssignmentCard({
                   })
                 }
                 variant="outlined"
-                startIcon={<Iconify icon="solar:add-circle-bold" width={18} />}
+                startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
                 sx={{ ...outlinedNavyButtonSx, alignSelf: 'flex-start' }}
               >
                 Add Improvement
@@ -1791,7 +1791,7 @@ export function AppraiserAssignmentCard({
                   })
                 }
                 variant="outlined"
-                startIcon={<Iconify icon="solar:add-circle-bold" width={18} />}
+                startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
                 sx={{ ...outlinedNavyButtonSx, alignSelf: 'flex-start' }}
               >
                 Add Particular
@@ -1900,7 +1900,7 @@ export function AppraiserAssignmentCard({
               <Button
                 onClick={() => addAppraisalBundleComparable(bundleId)}
                 variant="outlined"
-                startIcon={<Iconify icon="solar:add-circle-bold" width={18} />}
+                startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
                 sx={{ ...outlinedNavyButtonSx, alignSelf: 'flex-start' }}
               >
                 Add Comparable
@@ -2091,7 +2091,7 @@ export function AppraiserAssignmentCard({
                   })
                 }
                 variant="outlined"
-                startIcon={<Iconify icon="solar:add-circle-bold" width={18} />}
+                startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
                 sx={{ ...outlinedNavyButtonSx, alignSelf: 'flex-start' }}
               >
                 Add Item
@@ -2301,7 +2301,7 @@ export function AppraiserAssignmentCard({
               aria-label="Close preview"
               sx={{ border: '1px solid #E1E4ED', borderRadius: '10px' }}
             >
-              <Iconify icon="solar:close-circle-bold" width={18} sx={{ color: '#8891A6' }} />
+              <Iconify icon="solar:close-circle-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
             </IconButton>
           </Box>
           <DialogContent sx={{ px: 3, pb: 3 }}>
@@ -2340,7 +2340,7 @@ export function AppraiserAssignmentCard({
               aria-label="Close preview"
               sx={{ border: '1px solid #E1E4ED', borderRadius: '10px' }}
             >
-              <Iconify icon="solar:close-circle-bold" width={18} sx={{ color: '#8891A6' }} />
+              <Iconify icon="solar:close-circle-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
             </IconButton>
           </Box>
           <DialogContent sx={{ px: 3, pb: 3 }}>
@@ -2379,7 +2379,7 @@ export function AppraiserAssignmentCard({
               aria-label="Close preview"
               sx={{ border: '1px solid #E1E4ED', borderRadius: '10px' }}
             >
-              <Iconify icon="solar:close-circle-bold" width={18} sx={{ color: '#8891A6' }} />
+              <Iconify icon="solar:close-circle-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
             </IconButton>
           </Box>
           <DialogContent sx={{ px: 3, pb: 3 }}>

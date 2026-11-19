@@ -63,7 +63,7 @@ export function SystemValidationCard() {
           <Button
             onClick={refreshAiReview}
             variant="outlined"
-            startIcon={<Iconify icon="solar:refresh-bold" width={18} />}
+            startIcon={<Iconify icon="solar:refresh-bold-duotone" width={18} />}
             sx={{ ...outlinedNavyButtonSx, px: 2, flexShrink: 0, whiteSpace: 'nowrap' }}
           >
             Refresh AI Review

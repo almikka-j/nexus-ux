@@ -153,7 +153,7 @@ export function ReconsiderationView() {
               bgcolor: TONE_COLORS.error.bg,
             }}
           >
-            <Iconify icon="solar:letter-bold" width={26} sx={{ color: TONE_COLORS.error.solid }} />
+            <Iconify icon="solar:letter-bold-duotone" width={26} sx={{ color: TONE_COLORS.error.solid }} />
           </Box>
           <Typography sx={{ fontSize: 18, fontWeight: 800, color: '#14172A' }}>Client has been notified</Typography>
           <Typography sx={{ fontSize: 14, color: '#8891A6', maxWidth: 420 }}>

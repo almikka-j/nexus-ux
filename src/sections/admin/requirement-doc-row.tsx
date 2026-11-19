@@ -47,7 +47,7 @@ const STATUS_STYLES: Record<
   }
 > = {
   verified: {
-    icon: 'solar:check-circle-bold',
+    icon: 'solar:check-circle-bold-duotone',
     iconColor: '#12B76A',
     chipLabel: 'Verified',
     tone: 'success',
@@ -55,7 +55,7 @@ const STATUS_STYLES: Record<
       'Automated checks found no issue in the uploaded file. Officer review and acceptance are still required.',
   },
   'needs-review': {
-    icon: 'solar:danger-triangle-bold',
+    icon: 'solar:danger-triangle-bold-duotone',
     iconColor: '#B36A05',
     chipLabel: 'Needs review',
     tone: 'warning',
@@ -63,7 +63,7 @@ const STATUS_STYLES: Record<
       'Automated checks found an item that needs officer attention before the document can be accepted.',
   },
   missing: {
-    icon: 'solar:document-linear',
+    icon: 'solar:document-bold-duotone',
     iconColor: '#C7CCDA',
     chipLabel: 'Missing',
     tone: 'neutral',
@@ -199,7 +199,7 @@ export function RequirementDocRow({
                 <StatusBadge
                   tone={style.tone}
                   label={style.chipLabel}
-                  icon="solar:info-circle-linear"
+                  icon="solar:info-circle-bold-duotone"
                 />
               </span>
             </Tooltip>

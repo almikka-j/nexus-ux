@@ -87,7 +87,7 @@ export function LoginView() {
   return (
     <Stack direction="row" sx={{ minHeight: '100vh', bgcolor: 'common.white' }}>
       <AuthBrandPanel
-        icon="solar:shield-check-bold"
+        icon="solar:shield-check-bold-duotone"
         title="Welcome back to PG Finance."
         description="Log in to track your loan applications, manage payments, and stay on top of your financing journey."
         checklist
@@ -162,7 +162,7 @@ export function LoginView() {
                       <InputAdornment position="end">
                         <IconButton onClick={password.onToggle} edge="end" size="small">
                           <Iconify
-                            icon={password.value ? 'solar:eye-bold' : 'solar:eye-closed-bold'}
+                            icon={password.value ? 'solar:eye-bold-duotone' : 'solar:eye-closed-bold-duotone'}
                             width={18}
                             sx={{ color: '#8891A6' }}
                           />

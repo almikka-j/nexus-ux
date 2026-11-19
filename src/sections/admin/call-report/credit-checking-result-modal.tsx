@@ -118,9 +118,9 @@ function BureauResultSection({
   const hasFiles = files.length > 0;
   const tone = !hasFiles ? 'pending' : needsReview ? 'review' : 'clear';
   const toneStyle = {
-    clear: { label: 'AI: Clear', bg: '#E7F8F0', color: '#0C8A4F', icon: 'solar:check-circle-bold' },
-    review: { label: 'AI: Needs review', bg: '#FDE2DF', color: '#B32C22', icon: 'solar:danger-triangle-bold' },
-    pending: { label: 'Not uploaded', bg: '#F5F6FA', color: '#5A6273', icon: 'solar:file-remove-bold' },
+    clear: { label: 'AI: Clear', bg: '#E7F8F0', color: '#0C8A4F', icon: 'solar:check-circle-bold-duotone' },
+    review: { label: 'AI: Needs review', bg: '#FDE2DF', color: '#B32C22', icon: 'solar:danger-triangle-bold-duotone' },
+    pending: { label: 'Not uploaded', bg: '#F5F6FA', color: '#5A6273', icon: 'solar:file-remove-bold-duotone' },
   }[tone];
   const fmtDate = (iso: string) =>
     formatAdminDate(iso);
@@ -156,9 +156,9 @@ function BureauResultSection({
         // again here can't disagree with the card's own reading.
         const fileSummary = deriveBureauFileSummary(kind, file, applicantName);
         const riskStyle = {
-          Low: { bg: '#E7F8F0', color: '#0C8A4F', icon: 'solar:check-circle-bold' },
-          Moderate: { bg: '#EEF1FE', color: '#3448B0', icon: 'solar:info-circle-bold' },
-          High: { bg: '#FDE2DF', color: '#B32C22', icon: 'solar:danger-triangle-bold' },
+          Low: { bg: '#E7F8F0', color: '#0C8A4F', icon: 'solar:check-circle-bold-duotone' },
+          Moderate: { bg: '#EEF1FE', color: '#3448B0', icon: 'solar:info-circle-bold-duotone' },
+          High: { bg: '#FDE2DF', color: '#B32C22', icon: 'solar:danger-triangle-bold-duotone' },
         }[fileSummary.riskLevel];
         return (
           <Stack key={file.id} spacing={0.75}>
@@ -407,7 +407,7 @@ export function CreditCheckingResultContent({
       )}
       {failure && stillFailed && (
         <Stack direction="row" spacing={1.5} alignItems="flex-start" sx={{ p: 2, borderRadius: '12px', bgcolor: '#FDE2DF' }}>
-          <Iconify icon="solar:close-circle-bold" width={20} sx={{ color: '#B32C22', mt: 0.25 }} />
+          <Iconify icon="solar:close-circle-bold-duotone" width={20} sx={{ color: '#B32C22', mt: 0.25 }} />
           <Stack spacing={0.25}>
             <Typography sx={{ fontSize: 14, fontWeight: 700, color: '#B32C22' }}>{failure.title}</Typography>
             <Typography sx={{ fontSize: 13, color: '#7A1D17' }}>
@@ -429,7 +429,7 @@ export function CreditCheckingResultContent({
               sx={{ p: 2, borderRadius: '12px', bgcolor: '#E7F8F0' }}
             >
               <Iconify
-                icon="solar:check-circle-bold"
+                icon="solar:check-circle-bold-duotone"
                 width={20}
                 sx={{ color: '#0C8A4F', mt: 0.25 }}
               />
@@ -636,7 +636,7 @@ export function CreditCheckingResultContent({
                 sx={{ p: 1.75, borderRadius: '12px', bgcolor: '#FEF0D6' }}
               >
                 <Stack direction="row" spacing={1} alignItems="center">
-                  <Iconify icon="solar:shield-warning-bold" width={16} sx={{ color: '#B36A05' }} />
+                  <Iconify icon="solar:shield-warning-bold-duotone" width={16} sx={{ color: '#B36A05' }} />
                   <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#B36A05' }}>
                     Proceed with Justification
                   </Typography>
@@ -667,7 +667,7 @@ export function CreditCheckingResultContent({
                       cursor: 'pointer',
                     }}
                   >
-                    <Iconify icon="solar:paperclip-bold" width={15} sx={{ color: '#B36A05' }} />
+                    <Iconify icon="solar:paperclip-bold-duotone" width={15} sx={{ color: '#B36A05' }} />
                     <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#B36A05', textDecoration: 'underline' }}>
                       {creditChecking.justificationDocument.fileName}
                     </Typography>
@@ -706,12 +706,12 @@ export function CreditCheckingResultModal({ open, onClose }: { open: boolean; on
           <Tooltip title="PDF export coming soon">
             <span>
               <IconButton disabled sx={{ border: '1px solid #E1E4ED', borderRadius: '10px', px: 1.5 }}>
-                <Iconify icon="solar:file-download-bold" width={18} sx={{ color: '#8891A6' }} />
+                <Iconify icon="solar:file-download-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
               </IconButton>
             </span>
           </Tooltip>
           <IconButton onClick={onClose} sx={{ border: '1px solid #E1E4ED', borderRadius: '10px' }}>
-            <Iconify icon="solar:close-circle-bold" width={18} sx={{ color: '#8891A6' }} />
+            <Iconify icon="solar:close-circle-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
           </IconButton>
         </Stack>
       </Box>

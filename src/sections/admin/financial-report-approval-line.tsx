@@ -65,7 +65,7 @@ export function FinancialReportSubmitButton({ part }: { part: FinancialReportPar
       onClick={() => submitFinancialReportForApproval(part)}
       variant="contained"
       size="small"
-      startIcon={<Iconify icon="solar:send-square-bold" width={15} />}
+      startIcon={<Iconify icon="solar:send-square-bold-duotone" width={15} />}
       sx={{
         height: 32,
         px: 1.5,

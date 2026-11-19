@@ -169,7 +169,7 @@ export function StepSelfieVerification({ onContinue }: StepSelfieVerificationPro
 
         {state === 'denied' && (
           <Stack alignItems="center" justifyContent="center" spacing={1} sx={{ width: 1, height: 1, px: 3 }}>
-            <Iconify icon="solar:camera-minimalistic-bold" width={32} sx={{ color: '#F68F86' }} />
+            <Iconify icon="solar:camera-minimalistic-bold-duotone" width={32} sx={{ color: '#F68F86' }} />
             <Typography sx={{ fontSize: 12.5, color: '#F68F86', textAlign: 'center' }}>
               Camera access denied
             </Typography>

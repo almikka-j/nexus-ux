@@ -180,7 +180,7 @@ function EmptyDashboardState() {
                 {REQUIREMENTS.map((item) => (
                   <Stack key={item} direction="row" alignItems="center" spacing={1.5}>
                     <Iconify
-                      icon="solar:check-circle-bold"
+                      icon="solar:check-circle-bold-duotone"
                       width={20}
                       sx={{ color: 'success.main', flexShrink: 0 }}
                     />
@@ -197,7 +197,7 @@ function EmptyDashboardState() {
               sx={{ mt: 3, p: 2, borderRadius: 1.5, bgcolor: 'grey.100' }}
             >
               <Iconify
-                icon="solar:info-circle-bold"
+                icon="solar:info-circle-bold-duotone"
                 width={20}
                 sx={{ color: 'primary.main', flexShrink: 0 }}
               />

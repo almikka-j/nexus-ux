@@ -185,7 +185,7 @@ function ChildrenSection({
           onClick={add}
           variant="outlined"
           size="small"
-          startIcon={<Iconify icon="solar:add-circle-bold" width={16} />}
+          startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
           sx={{ ...outlinedNavyButtonSx, alignSelf: 'flex-start' }}
         >
           Add Children
@@ -718,7 +718,7 @@ function OtherIncomeSection({
           onClick={add}
           variant="outlined"
           size="small"
-          startIcon={<Iconify icon="solar:add-circle-bold" width={16} />}
+          startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
           sx={{ ...outlinedNavyButtonSx, alignSelf: 'flex-start' }}
         >
           Add Source
@@ -796,7 +796,7 @@ function BankVerificationSection({
         onClick={add}
         variant="outlined"
         size="small"
-        startIcon={<Iconify icon="solar:add-circle-bold" width={16} />}
+        startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
         sx={{ ...outlinedNavyButtonSx, alignSelf: 'flex-start' }}
       >
         Add Bank Account

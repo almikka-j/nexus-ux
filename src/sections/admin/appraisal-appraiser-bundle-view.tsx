@@ -788,7 +788,7 @@ export function AppraisalAppraiserBundleView({ bundleId }: { bundleId: string })
               badge={<CollapsibleSectionBadge received={groupDocsReceived} total={APPRAISAL_DOC_META.length} />}
               completeIcon={
                 groupDocsReceived === APPRAISAL_DOC_META.length && (
-                  <Iconify icon="solar:check-circle-bold" width={16} sx={{ color: '#0C8A4F' }} />
+                  <Iconify icon="solar:check-circle-bold-duotone" width={16} sx={{ color: '#0C8A4F' }} />
                 )
               }
             >
@@ -938,7 +938,7 @@ export function AppraisalAppraiserBundleView({ bundleId }: { bundleId: string })
                 bgcolor: TONE_COLORS.error.bg,
               }}
             >
-              <Iconify icon="solar:danger-triangle-bold" width={17} sx={{ color: TONE_COLORS.error.text, flexShrink: 0, mt: 0.1 }} />
+              <Iconify icon="solar:danger-triangle-bold-duotone" width={17} sx={{ color: TONE_COLORS.error.text, flexShrink: 0, mt: 0.1 }} />
               <Stack spacing={0.25}>
                 <Typography sx={{ fontSize: 11.5, fontWeight: 700, color: TONE_COLORS.error.text, textTransform: 'uppercase', letterSpacing: '0.03em' }}>
                   Reason for decline
@@ -1153,7 +1153,7 @@ export function AppraisalAppraiserBundleView({ bundleId }: { bundleId: string })
               disabled={!canSubmit}
               fullWidth
               variant="contained"
-              startIcon={<Iconify icon="solar:send-square-bold" width={16} />}
+              startIcon={<Iconify icon="solar:send-square-bold-duotone" width={16} />}
               sx={{ ...primaryNavyButtonSx }}
             >
               Submit Fee for Approval

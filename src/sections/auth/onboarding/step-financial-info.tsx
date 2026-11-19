@@ -219,7 +219,7 @@ export function StepFinancialInfo({ defaultValues, onContinue }: StepFinancialIn
             spacing={1.5}
             sx={{ bgcolor: '#EEF1FE', borderRadius: '11px', p: 2 }}
           >
-            <Iconify icon="solar:info-circle-bold" width={17} sx={{ color: '#3448B0', flexShrink: 0, mt: 0.25 }} />
+            <Iconify icon="solar:info-circle-bold-duotone" width={17} sx={{ color: '#3448B0', flexShrink: 0, mt: 0.25 }} />
             <Typography sx={{ fontSize: 12.5, color: '#3448B0', lineHeight: 1.55 }}>
               This is a quick pre-check — no impact on your credit score. You&apos;ll get an
               instant estimate before formally applying.

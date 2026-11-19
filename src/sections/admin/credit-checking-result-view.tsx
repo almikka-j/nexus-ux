@@ -49,7 +49,7 @@ export function CreditCheckingResultView() {
                   '&.Mui-disabled': { color: 'rgba(255,255,255,0.45)', borderColor: 'rgba(255,255,255,0.15)' },
                 }}
               >
-                <Iconify icon="solar:file-download-bold" width={17} />
+                <Iconify icon="solar:file-download-bold-duotone" width={17} />
               </IconButton>
             </span>
           </Tooltip>

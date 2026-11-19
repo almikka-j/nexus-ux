@@ -408,7 +408,7 @@ export function BankLoansModal({ open, onClose }: { open: boolean; onClose: () =
         sx={{ px: { xs: 2, md: 2.5 }, py: 1.5, bgcolor: 'common.white', borderTop: '1px solid #EEF0F5' }}
       >
         <Stack direction="row" alignItems="center" spacing={0.75} sx={{ flex: 1, color: TONE_COLORS.success.text }}>
-          <Iconify icon="solar:check-circle-bold" width={16} />
+          <Iconify icon="solar:check-circle-bold-duotone" width={16} />
           <Typography sx={{ fontSize: 12.5, fontWeight: 600 }}>Auto-saved — changes save as you type.</Typography>
         </Stack>
         <Button onClick={onClose} variant="contained" sx={navyButtonSx}>

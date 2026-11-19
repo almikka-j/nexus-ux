@@ -83,7 +83,7 @@ export function AdminEditedChip({ edit, title }: { edit: AdminCellEdit; title?: 
           '&:hover, &:focus-visible': { color: '#B36A05', outline: 'none' },
         }}
       >
-        <Iconify icon="solar:history-linear" width={14} />
+        <Iconify icon="solar:history-bold-duotone" width={14} />
       </Box>
     </Tooltip>
   );
@@ -233,7 +233,7 @@ export function AdminCellAuto({
           onClick={sourceUrl ? () => window.open(sourceUrl, '_blank', 'noopener,noreferrer') : undefined}
           sx={{ p: 0.25, color: '#B0B8CC', '&:hover': { color: '#3448B0' } }}
         >
-          <Iconify icon="solar:link-round-bold" width={14} />
+          <Iconify icon="solar:link-round-bold-duotone" width={14} />
         </IconButton>
       </Tooltip>
       {edit && <AdminEditedChip edit={edit} />}
@@ -249,7 +249,7 @@ export function AdminCellAuto({
             }}
             sx={{ p: 0.25, ml: 'auto', color: '#8891A6', opacity: { xs: 1, md: 0 }, '&:focus-visible': { opacity: 1 } }}
           >
-            <Iconify icon="solar:pen-bold" width={14} />
+            <Iconify icon="solar:pen-bold-duotone" width={14} />
           </IconButton>
         </Tooltip>
       )}

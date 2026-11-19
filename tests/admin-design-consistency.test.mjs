@@ -331,3 +331,15 @@ test('greys and radii use the admin scale (no #98A1B3 / #A0A7B5 / #667085 / #344
   });
   assert.deepEqual(offenders, []);
 });
+
+test('icons are duotone: every Solar icon is the bold-duotone variant (2026-11-19)', async () => {
+  const { readdirSync, statSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const root = fileURLToPath(new URL('../src/', import.meta.url));
+  const walk = (dir) => readdirSync(dir).flatMap((name) => { const path = join(dir, name); return statSync(path).isDirectory() ? walk(path) : /\.tsx?$/.test(path) ? [path] : []; });
+  const offenders = walk(root).flatMap((path) =>
+    [...readFileSync(path, 'utf8').matchAll(/solar:[a-z0-9-]+/g)].map((m) => m[0]).filter((name) => !name.endsWith('-bold-duotone')).map((name) => `${path.split('/src/')[1]}: ${name}`)
+  );
+  assert.deepEqual(offenders, []);
+});

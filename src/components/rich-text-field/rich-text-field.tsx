@@ -110,25 +110,25 @@ export function RichTextField({
           sx={{ px: 1, py: 0.5, borderBottom: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}
         >
           <ToolbarButton
-            icon="solar:text-bold-bold"
+            icon="solar:text-bold-bold-duotone"
             active={editor.isActive('bold')}
             onClick={() => editor.chain().focus().toggleBold().run()}
             label="Bold"
           />
           <ToolbarButton
-            icon="solar:text-italic-bold"
+            icon="solar:text-italic-bold-duotone"
             active={editor.isActive('italic')}
             onClick={() => editor.chain().focus().toggleItalic().run()}
             label="Italic"
           />
           <ToolbarButton
-            icon="solar:list-bold"
+            icon="solar:list-bold-duotone"
             active={editor.isActive('bulletList')}
             onClick={() => editor.chain().focus().toggleBulletList().run()}
             label="Bulleted list"
           />
           <ToolbarButton
-            icon="solar:list-check-bold"
+            icon="solar:list-check-bold-duotone"
             active={editor.isActive('orderedList')}
             onClick={() => editor.chain().focus().toggleOrderedList().run()}
             label="Numbered list"

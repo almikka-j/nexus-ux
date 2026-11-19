@@ -690,7 +690,7 @@ export function AppraisalAppraiserView() {
           {clientNotifiedAt ? (
             <Stack alignItems="center" spacing={1.5} sx={{ py: 3 }}>
               <Box sx={{ width: 48, height: 48, borderRadius: '50%', display: 'grid', placeItems: 'center', bgcolor: TONE_COLORS.success.bg }}>
-                <Iconify icon="solar:check-circle-bold" width={26} sx={{ color: TONE_COLORS.success.solid }} />
+                <Iconify icon="solar:check-circle-bold-duotone" width={26} sx={{ color: TONE_COLORS.success.solid }} />
               </Box>
               <Typography sx={{ fontSize: 14.5, fontWeight: 700, color: '#14172A' }}>
                 Client advised to settle

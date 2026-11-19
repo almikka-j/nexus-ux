@@ -135,7 +135,7 @@ export function HaiChatDrawer({ open, onClose }: HaiChatDrawerProps) {
             </Box>
           </Stack>
           <IconButton onClick={onClose} aria-label="Close HAI chat">
-            <Iconify icon="solar:close-circle-bold" width={21} />
+            <Iconify icon="solar:close-circle-bold-duotone" width={21} />
           </IconButton>
         </Stack>
 
@@ -216,7 +216,7 @@ export function HaiChatDrawer({ open, onClose }: HaiChatDrawerProps) {
                 '&.Mui-disabled': { bgcolor: '#E7EAF1', color: '#98A2B3' },
               }}
             >
-              <Iconify icon="solar:plain-2-bold" width={19} />
+              <Iconify icon="solar:plain-2-bold-duotone" width={19} />
             </IconButton>
           </Stack>
           <Typography sx={{ fontSize: 10.5, color: '#98A2B3', textAlign: 'center', mt: 1 }}>

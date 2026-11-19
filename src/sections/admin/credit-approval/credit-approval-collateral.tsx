@@ -77,7 +77,7 @@ export function CollateralOfferedSection({
           size="small"
           disabled={!collaterals.length}
           onClick={(event) => setAnchor(event.currentTarget)}
-          startIcon={<Iconify icon="mingcute:add-line" width={14} />}
+          startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
           sx={{ minWidth: 0, px: 1, py: 0.25, fontSize: 12.5, fontWeight: 700, color: '#1C2A6E', textTransform: 'none' }}
         >
           Select Collateral
@@ -101,7 +101,7 @@ export function CollateralOfferedSection({
                     ...collateralRow(item),
                     // Neutral, like every remove in the app (never red).
                     <IconButton key={`${item.id}-remove`} size="small" aria-label="Remove collateral" onClick={() => toggle(item.id)} sx={{ color: '#8891A6' }}>
-                      <Iconify icon="solar:trash-bin-minimalistic-linear" width={18} />
+                      <Iconify icon="solar:trash-bin-minimalistic-bold-duotone" width={18} />
                     </IconButton>,
                   ]
                 : collateralRow(item)
@@ -110,7 +110,7 @@ export function CollateralOfferedSection({
         ) : (
           <AdminTableEmptyState
             compact
-            icon="solar:home-2-linear"
+            icon="solar:home-2-bold-duotone"
             title="No collateral selected"
             description={editable ? 'Use Select Collateral to pick the collateral offered for this loan.' : undefined}
           />

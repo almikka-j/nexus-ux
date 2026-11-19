@@ -34,7 +34,7 @@ export function CreditScoringPreviewDialog({ open, onClose, report }: Props) {
           </Stack>
         </Box>
         <IconButton onClick={onClose} aria-label="Close preview" sx={{ border: '1px solid #E1E4ED', borderRadius: '10px' }}>
-          <Iconify icon="solar:close-circle-bold" width={18} sx={{ color: '#8891A6' }} />
+          <Iconify icon="solar:close-circle-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
         </IconButton>
       </Box>
       <DialogContent sx={{ px: 3, pb: 3, pt: 1 }}>
