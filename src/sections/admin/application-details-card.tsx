@@ -34,6 +34,7 @@ import {
   adminTypographySx,
   outlinedNavyButtonSx,
   formatAdminDate,
+  AdminOverflowActions,
 } from 'src/components/admin-ui';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 
@@ -420,7 +421,7 @@ export function ApplicationDetailsCard({
   profileStage,
   reports,
 }: {
-  /** Report pages to open beside "View full application", one button each — e.g. Credit Approval's step reports. */
+  /** Report pages beside "View full application", one button each on one line (overflow → ⋯) — e.g. Credit Approval's step reports. */
   reports?: { label: string; href: string; icon: string }[];
   collapsible?: boolean;
   showCreditCheckingResultAction?: boolean;
@@ -555,8 +556,26 @@ export function ApplicationDetailsCard({
 
           <Divider sx={{ my: 2.5, borderColor: '#EEF0F5' }} />
 
-          {/* Wraps when there are many buttons (e.g. Credit Approval's step reports). */}
-          <Stack direction="row" spacing={1.25} alignItems="center" flexWrap={reports?.length ? 'wrap' : 'nowrap'} useFlexGap sx={{ width: 1, minWidth: 0 }}>
+          {/* With reports (Credit Approval): one line — View full application, each report, officer
+              notes — and what doesn't fit goes into the ⋯ menu (AdminOverflowActions, G43). */}
+          {reports?.length ? (
+            <AdminOverflowActions
+              actions={[
+                {
+                  label: 'View full application',
+                  icon: 'solar:document-text-bold-duotone',
+                  onClick: () => window.open(paths.admin.fullApplication(encodeURIComponent(signUpData.email)), '_blank', 'noopener,noreferrer'),
+                },
+                ...reports.map((report) => ({
+                  label: report.label,
+                  icon: report.icon,
+                  onClick: () => window.open(report.href, '_blank', 'noopener,noreferrer'),
+                })),
+                { label: 'View all officer notes', icon: 'solar:notes-bold-duotone', onClick: () => setNotesOpen(true) },
+              ]}
+            />
+          ) : (
+          <Stack direction="row" spacing={1.25} alignItems="center" sx={{ width: 1, minWidth: 0 }}>
             <Button
               variant="outlined"
               startIcon={<Iconify icon="solar:document-text-bold-duotone" width={18} />}
@@ -573,27 +592,6 @@ export function ApplicationDetailsCard({
             >
               View full application
             </Button>
-            {/* Each report its own button, beside View full application (opens in a new tab). */}
-            {(reports ?? []).map((report) => (
-              <Button
-                key={report.label}
-                variant="outlined"
-                startIcon={<Iconify icon={report.icon} width={18} />}
-                onClick={() => window.open(report.href, '_blank', 'noopener,noreferrer')}
-                sx={{
-                  color: '#1C2A6E',
-                  borderColor: '#C7CEEA',
-                  borderRadius: '10px',
-                  px: 2,
-                  whiteSpace: 'nowrap',
-                  flexShrink: 0,
-                  fontSize: 13,
-                  '&:hover': { borderColor: '#1C2A6E', bgcolor: 'rgba(28,42,110,0.04)' },
-                }}
-              >
-                {report.label}
-              </Button>
-            ))}
             {hasCreditCheckingAction && (
               <Button
                 variant="outlined"
@@ -644,6 +642,7 @@ export function ApplicationDetailsCard({
               </IconButton>
             )}
           </Stack>
+          )}
 
           <Menu
             id="application-actions-menu"

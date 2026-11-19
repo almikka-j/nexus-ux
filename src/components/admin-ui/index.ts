@@ -20,3 +20,4 @@ export * from './admin-edit-dialog';
 export * from './admin-document-thumb';
 export * from './admin-format';
 export * from './admin-currency-field';
+export * from './admin-overflow-actions';
