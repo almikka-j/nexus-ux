@@ -375,8 +375,8 @@ test('the Sections nav labels have no roman numerals; anchors only on the proces
   const source = readFileSync(new URL('../src/sections/admin/credit-approval/credit-approval-report-content.tsx', import.meta.url), 'utf8');
   const labels = [...source.matchAll(/\{ id: anchorId\('[a-z]+'\), label: '([^']+)' \}/g)].map((m) => m[1]);
   assert.deepEqual(labels, [
-    'Account Details', 'Credit Facility Summary', 'Credit Assessment', 'Key Credit Indicators', 'Risk & Policy Review',
-    'Terms & Conditions', 'AO Recommendation', 'Final Approval',
+    'Account Details', 'Credit Facility Summary', 'Consolidated Credit Assessment', 'Key Credit Indicators', 'Credit Risk & Policy Review',
+    'Other Terms & Conditions', 'Account Officer Recommendation', 'Final Credit Approval Facility',
   ]);
   const { exports } = load('credit-approval-report-content.tsx');
   const props = { source: SOURCE, report: REPORT, draft: BLANK_DRAFT, applicantId: 'maria', assignedOfficer: null, editable: true, onChange: () => {} };

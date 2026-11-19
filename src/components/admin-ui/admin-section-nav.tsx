@@ -38,17 +38,24 @@ export function AdminSectionNav({
       .filter((section): section is HTMLElement => !!section);
     if (!sections.length) return undefined;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActiveId(visible[0].target.id);
-      },
-      { rootMargin: '-96px 0px -70% 0px', threshold: 0 }
-    );
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+    // The section in view = the last one whose top has passed the header line
+    // (the first until any has); at the page's bottom, the last section — so a
+    // short last section still lights up. (Was an IntersectionObserver that only
+    // saw the sections that had just changed, and could keep an earlier one lit.)
+    const update = () => {
+      const line = 120;
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      const passed = sections.filter((section) => section.getBoundingClientRect().top <= line);
+      const current = atBottom ? sections[sections.length - 1] : (passed[passed.length - 1] ?? sections[0]);
+      setActiveId(current.id);
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
   }, [items, onSelect]);
 
   const jumpTo = (id: string) => {
@@ -113,9 +120,10 @@ export function AdminSectionNav({
                 },
               }}
             >
+              {/* A long name wraps to a second line instead of being cut off with "…". */}
               <Typography
-                noWrap
                 sx={{
+                  lineHeight: 1.35,
                   fontSize: 13,
                   fontWeight: active ? 700 : 600,
                   color: active ? '#1C2A6E' : '#14172A',

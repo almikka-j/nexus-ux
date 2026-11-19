@@ -28,10 +28,12 @@ section.
 
 Same shape as the other process pages (Financial Evaluation, Credit
 Scoring). Below the Application Details card the page splits like Credit
-Scoring: a sticky **Sections** nav on the left (`AdminSectionNav`, G25 —
-Account Details, Credit Facility Summary, Credit Assessment, Key Credit
-Indicators, Risk & Policy Review, Terms & Conditions, AO Recommendation,
-Final Approval, Preview & Submit; no roman numerals in the nav) and the
+Scoring: a sticky **Sections** nav on the left (`AdminSectionNav`, G25,
+240px — Account Details, Credit Facility Summary, Consolidated Credit
+Assessment, Key Credit Indicators, Credit Risk & Policy Review, Other Terms
+& Conditions, Account Officer Recommendation, Final Credit Approval Facility,
+Preview & Submit: each name is its section's header title (2026-11-19); no
+roman numerals in the nav) and the
 report card + Preview & Submit on the right. The report's header and
 section blocks carry the jump ids (`credit-approval-header`,
 `credit-approval-i` … `-vii`, `credit-approval-submit`) only on this page

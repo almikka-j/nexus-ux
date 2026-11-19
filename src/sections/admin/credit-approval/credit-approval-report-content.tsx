@@ -99,17 +99,18 @@ const COMMITTEES = [
 ] as const;
 
 // Jump targets for the page's Sections nav (only the process page sets them).
+// Each nav name is its section's header title (2026-11-19).
 const anchorId = (key: string) => `credit-approval-${key}`;
 
 export const CREDIT_APPROVAL_SECTIONS = [
   { id: anchorId('header'), label: 'Account Details' },
   { id: anchorId('i'), label: 'Credit Facility Summary' },
-  { id: anchorId('ii'), label: 'Credit Assessment' },
+  { id: anchorId('ii'), label: 'Consolidated Credit Assessment' },
   { id: anchorId('iii'), label: 'Key Credit Indicators' },
-  { id: anchorId('iv'), label: 'Risk & Policy Review' },
-  { id: anchorId('v'), label: 'Terms & Conditions' },
-  { id: anchorId('vi'), label: 'AO Recommendation' },
-  { id: anchorId('vii'), label: 'Final Approval' },
+  { id: anchorId('iv'), label: 'Credit Risk & Policy Review' },
+  { id: anchorId('v'), label: 'Other Terms & Conditions' },
+  { id: anchorId('vi'), label: 'Account Officer Recommendation' },
+  { id: anchorId('vii'), label: 'Final Credit Approval Facility' },
 ] as const;
 
 function Section({
