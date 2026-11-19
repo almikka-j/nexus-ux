@@ -27,7 +27,7 @@ import { buildCreditApprovalReport } from './credit-approval-report';
 import { collectCreditApprovalSource } from './credit-approval-source';
 import { withSampleValues } from './sample-credit-approval';
 import { CREDIT_APPROVAL_STATUS_COPY } from './credit-approval-options';
-import { CREDIT_APPROVAL_SECTIONS, CreditApprovalReportContent } from './credit-approval-report-content';
+import { CREDIT_APPROVAL_SECTIONS, CreditApprovalReportContent, creditApprovalReportLinks } from './credit-approval-report-content';
 import { CreditApprovalPreviewDialog } from './credit-approval-preview-dialog';
 import { creditApprovalStatus, isCreditApprovalLocked } from './credit-approval-state';
 
@@ -127,7 +127,12 @@ export function CreditApprovalView() {
           </AdminNotice>
         )}
 
-        <ApplicationDetailsCard collapsible officerNotesProcess="Credit Approval" profileStage="creditApproval" />
+        <ApplicationDetailsCard
+          collapsible
+          officerNotesProcess="Credit Approval"
+          profileStage="creditApproval"
+          reports={creditApprovalReportLinks(encodeURIComponent(signUpData.email), source.appraisalReportId ?? null)}
+        />
 
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5} alignItems="flex-start">
           <Box

@@ -3,15 +3,12 @@
 import type { ReactNode } from 'react';
 
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
 import { paths } from 'src/routes/paths';
-import { Iconify } from 'src/components/iconify';
 import {
   FieldTable,
-  outlinedNavyButtonSx,
   AdminSignOff,
   formatSignOffDate,
   AdminChoiceTabs,
@@ -50,8 +47,10 @@ import type {
 // sections I–VII and the sign-off. While the report is open the officer's
 // parts are filled in place; once decided they read back as values.
 
-// Each assessment row's View opens that step's own report page in a new tab
-// (Appraisal: the first appraisal report; none yet → the Appraisal page).
+// Each step's own report page (Appraisal: the first appraisal report; none yet →
+// the Appraisal page). Opened from the Application Details card's View reports
+// menu, beside View full application (2026-11-19 — was a View button per row of
+// the Consolidated Credit Assessment).
 const STEP_REPORT: Record<CreditApprovalStepKey, (id: string, appraisalReportId: string | null) => string> = {
   initialChecking: (id) => paths.admin.creditCheckingResult(id),
   callReport: (id) => paths.admin.callReportResult(id),
@@ -60,6 +59,20 @@ const STEP_REPORT: Record<CreditApprovalStepKey, (id: string, appraisalReportId:
   financialEvaluation: (id) => paths.admin.financialEvaluationResult(id),
   creditScoring: (id) => paths.admin.creditScoringResult(id),
 };
+
+const REPORT_LINKS: { key: CreditApprovalStepKey; label: string; icon: string }[] = [
+  { key: 'initialChecking', label: 'Initial credit checking result', icon: 'solar:clipboard-check-bold-duotone' },
+  { key: 'callReport', label: 'Call report', icon: 'solar:phone-calling-rounded-bold-duotone' },
+  { key: 'creditInvestigation', label: 'Credit investigation report', icon: 'solar:user-id-bold-duotone' },
+  { key: 'appraisal', label: 'Appraisal report', icon: 'solar:home-2-bold-duotone' },
+  { key: 'financialEvaluation', label: 'Financial evaluation report', icon: 'solar:chart-2-bold-duotone' },
+  { key: 'creditScoring', label: 'Credit scoring report', icon: 'solar:medal-ribbons-star-bold-duotone' },
+];
+
+/** The earlier steps' report pages, for the Application Details card's View reports menu. */
+export function creditApprovalReportLinks(applicantId: string, appraisalReportId: string | null) {
+  return REPORT_LINKS.map(({ key, label, icon }) => ({ label, icon, href: STEP_REPORT[key](applicantId, appraisalReportId) }));
+}
 
 const text = (value: string) => (value.trim() ? value : '—');
 
@@ -138,7 +151,6 @@ export function CreditApprovalReportContent({
   source,
   report,
   draft,
-  applicantId,
   assignedOfficer,
   editable,
   anchors,
@@ -147,7 +159,8 @@ export function CreditApprovalReportContent({
   source: CreditApprovalSource;
   report: CreditApprovalReport;
   draft: CreditApprovalDraft;
-  applicantId: string;
+  /** Kept for callers; the step reports now open from the Application Details card. */
+  applicantId?: string;
   assignedOfficer: string | null;
   editable: boolean;
   anchors?: boolean;
@@ -274,27 +287,16 @@ export function CreditApprovalReportContent({
 
       <Section anchors={anchors} index="II" title="Consolidated Credit Assessment">
         {/* No step statuses: an application only reaches Credit Approval once every step is done. */}
+        {/* The step reports open from View reports at the top (Application Details card). */}
         <FieldColumnTable
-          columns={['Source / Indicator', 'Summary', 'Report']}
-          template="minmax(0, 1fr) minmax(0, 2.2fr) 112px"
+          columns={['Source / Indicator', 'Summary']}
+          template="minmax(0, 1fr) minmax(0, 2.2fr)"
           rows={report.assessment.map((row) => [
             <Box key={`${row.key}-source`} component="span" sx={{ display: 'block' }}>
               {row.source}
               <SupportingText>{row.covers}</SupportingText>
             </Box>,
             row.summary,
-            <Button
-              key={`${row.key}-view`}
-              variant="outlined"
-              size="small"
-              startIcon={<Iconify icon="solar:document-text-bold-duotone" width={16} />}
-              onClick={() =>
-                window.open(STEP_REPORT[row.key](applicantId, source.appraisalReportId ?? null), '_blank', 'noopener,noreferrer')
-              }
-              sx={{ ...outlinedNavyButtonSx, px: 1.5 }}
-            >
-              View
-            </Button>,
           ])}
         />
       </Section>

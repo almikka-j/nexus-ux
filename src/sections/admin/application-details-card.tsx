@@ -418,7 +418,10 @@ export function ApplicationDetailsCard({
   showCallReportAction = false,
   officerNotesProcess,
   profileStage,
+  reports,
 }: {
+  /** Report pages to open beside "View full application" (a View reports menu) — e.g. Credit Approval's step reports. */
+  reports?: { label: string; href: string; icon: string }[];
   collapsible?: boolean;
   showCreditCheckingResultAction?: boolean;
   showCallReportAction?: boolean;
@@ -436,6 +439,7 @@ export function ApplicationDetailsCard({
   // paths.admin.fullApplication/callReportResult/creditCheckingResult.
   const [notesOpen, setNotesOpen] = useState(false);
   const [actionsAnchor, setActionsAnchor] = useState<HTMLElement | null>(null);
+  const [reportsAnchor, setReportsAnchor] = useState<HTMLElement | null>(null);
 
   if (!signUpData) return null;
 
@@ -569,6 +573,28 @@ export function ApplicationDetailsCard({
             >
               View full application
             </Button>
+            {!!reports?.length && (
+              <Button
+                variant="outlined"
+                startIcon={<Iconify icon="solar:documents-bold-duotone" width={18} />}
+                endIcon={<Iconify icon="eva:arrow-ios-downward-fill" width={16} />}
+                onClick={(event) => setReportsAnchor(event.currentTarget)}
+                aria-haspopup="true"
+                aria-expanded={reportsAnchor ? 'true' : undefined}
+                sx={{
+                  color: '#1C2A6E',
+                  borderColor: '#C7CEEA',
+                  borderRadius: '10px',
+                  px: 2,
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
+                  fontSize: 13,
+                  '&:hover': { borderColor: '#1C2A6E', bgcolor: 'rgba(28,42,110,0.04)' },
+                }}
+              >
+                View reports
+              </Button>
+            )}
             {hasCreditCheckingAction && (
               <Button
                 variant="outlined"
@@ -619,6 +645,30 @@ export function ApplicationDetailsCard({
               </IconButton>
             )}
           </Stack>
+
+          {/* Each report opens in a new tab, like View full application. */}
+          <Menu
+            anchorEl={reportsAnchor}
+            open={Boolean(reportsAnchor)}
+            onClose={() => setReportsAnchor(null)}
+            anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+            transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+            slotProps={{ paper: { sx: { mt: 0.75, minWidth: 250, borderRadius: '10px' } } }}
+          >
+            {(reports ?? []).map((report) => (
+              <MenuItem
+                key={report.label}
+                onClick={() => {
+                  setReportsAnchor(null);
+                  window.open(report.href, '_blank', 'noopener,noreferrer');
+                }}
+                sx={{ gap: 1.25, fontSize: 13.5 }}
+              >
+                <Iconify icon={report.icon} width={18} sx={{ color: '#1C2A6E' }} />
+                {report.label}
+              </MenuItem>
+            ))}
+          </Menu>
 
           <Menu
             id="application-actions-menu"

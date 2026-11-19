@@ -115,6 +115,7 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true, op
     './credit-approval-source': { collectCreditApprovalSource: () => SOURCE },
     './credit-approval-report-content': {
       CreditApprovalReportContent: 'CreditApprovalReportContent',
+      creditApprovalReportLinks: (id) => [{ label: 'Call report', icon: 'i', href: `/callReportResult/${id}` }],
       CREDIT_APPROVAL_SECTIONS: [{ id: 'credit-approval-header', label: 'Account Details' }, { id: 'credit-approval-vii', label: 'Final Approval' }],
     },
     './credit-approval-preview-dialog': { CreditApprovalPreviewDialog: 'CreditApprovalPreviewDialog' },
@@ -497,23 +498,22 @@ test('VII shows the approval authority beside its Financial Evaluation / Credit 
   assert.equal(byType(returned, 'FieldTableRow').filter((row) => row.props.pairs[0][0] === 'Decision').length, 0);
 });
 
-test('II. Consolidated Credit Assessment: no step statuses, a View button per step to its report page', () => {
-  const opened = [];
-  const { exports } = load('credit-approval-report-content.tsx', { open: (...args) => opened.push(args) });
+test('II. Consolidated Credit Assessment: no step statuses and no View column; the step reports open from View reports', () => {
+  const { exports } = load('credit-approval-report-content.tsx');
   const tree = exports.CreditApprovalReportContent({
     source: SOURCE, report: REPORT, draft: BLANK_DRAFT, applicantId: 'maria', assignedOfficer: null, editable: true, onChange: () => {},
   });
   assert.equal(byType(tree, 'StatusBadge').length, 0);
   const table = byType(tree, 'FieldColumnTable').find((t) => t.props.columns[0] === 'Source / Indicator');
-  assert.deepEqual(plain(table.props.columns), ['Source / Indicator', 'Summary', 'Report']);
+  assert.deepEqual(plain(table.props.columns), ['Source / Indicator', 'Summary']);
   assert.deepEqual(plain(table.props.rows.map((row) => row[1])), ['For approval', 'Head approved']);
-  const buttons = table.props.rows.map((row) => row[2]);
-  assert.deepEqual(buttons.map((button) => [button.type, textOf(button)]), [['Button', 'View'], ['Button', 'View']]);
-  buttons.forEach((button) => button.props.onClick());
-  assert.deepEqual(plain(opened), [
-    ['/callReportResult/maria', '_blank', 'noopener,noreferrer'],
-    ['/appraisalReportResult/bundle-1', '_blank', 'noopener,noreferrer'],
+  assert.equal(byType(tree, 'Button').length, 0);
+  const links = plain(exports.creditApprovalReportLinks('maria', 'bundle-1'));
+  assert.deepEqual(links.map((link) => link.href), [
+    '/creditCheckingResult/maria', '/callReportResult/maria', '/creditInvestigationResult/maria',
+    '/appraisalReportResult/bundle-1', '/financialEvaluationResult/maria', '/creditScoringResult/maria',
   ]);
+  assert.equal(plain(exports.creditApprovalReportLinks('maria', null))[3].href, '/appraisal/maria');
 });
 
 test('the report ends with the Committee / Authority Decision Record (SMT, CRECOM, EXECOM)', () => {
