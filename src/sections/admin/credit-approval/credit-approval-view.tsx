@@ -128,7 +128,7 @@ export function CreditApprovalView() {
               <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2.5 }}>
                 {locked
                   ? 'The report as submitted for review.'
-                  : 'Auto-populated from the application, the Call Report and the evaluation steps. Complete the fields — changes save as you type.'}
+                  : 'Filled in from the earlier steps. Complete the remaining fields; your changes are saved automatically.'}
               </Typography>
               <CreditApprovalReportContent
                 source={source}
