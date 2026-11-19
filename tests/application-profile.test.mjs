@@ -504,17 +504,20 @@ test('optional sections carry no "Optional" badge', () => {
   assert.match(view, /if \(!required\.length\) return null;/);
 });
 
-test('Promissory Notes: Add (file + remarks) above the list, shown like the Documents list, delete with confirm', () => {
+test('Promissory Notes are a group in Documents (no section of their own); Add Document named Promissory Note joins them', () => {
   const { hydrateApplicationProfile } = load();
   assert.deepEqual([...hydrateApplicationProfile({}).promissoryNotes], []);
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
-  assert.match(view, /action=\{!newNote && !!promissoryRows\.length && <AddButton label="Add Promissory Note" onClick=\{openAddNote\} \/>\}/);
-  assert.match(view, /saveLabel="Save Promissory Note" saveDisabled=\{!newNote\.file\}/);
-  assert.match(view, /documentTable\(promissoryRows, setNoteToDelete\)/);
+  assert.doesNotMatch(view, /id=\{sectionId\('promissory-notes'\)\}/);
+  assert.doesNotMatch(view, /label: 'Promissory Notes'/);
+  assert.match(view, /\.\.\.promissoryRows,\n    \.\.\.stepDocuments/);
+  assert.match(view, /step: 'Promissory Notes',/);
+  // Delete routes a note to the notes, anything else added to the documents.
+  assert.match(view, /promissoryIds\.has\(docId\) \? setNoteToDelete\(docId\) : setDocumentToDelete\(docId\)/);
   assert.match(view, /title="Delete this promissory note\?"/);
+  assert.match(view, /if \(\/\^promissory notes\?\$\/i\.test\(added\.name\)\)/);
   assert.match(view, /showToast\('Promissory note added'\);/);
-  // Who uploaded is kept, like the steps' files.
-  assert.match(view, /uploadedAt: new Date\(\)\.toISOString\(\), uploadedBy: officer \};\n    setApplicationProfile\(\(current\) => \(\{\n      \.\.\.current,\n      promissoryNotes/);
+  assert.match(view, /\['Promissory Note', \.\.\.DOCUMENT_NAME_SUGGESTIONS/);
 });
 
 function loadDocuments() {
@@ -574,7 +577,7 @@ test('Documents section: every file grouped by step, View / Download, Delete for
   assert.match(view, /\[doc\.fileName, doc\.uploadedAt \? shortDate\(doc\.uploadedAt\) : null, doc\.uploadedBy/);
   // Option A: one collapsible card per step (closed except "Added on the profile"), groups inside
   // (Main documents / each collateral), and a search that opens the matching groups.
-  assert.match(view, /const open = documentQuery \? true : \(openDocumentGroups\[step\] \?\? step === 'Added on the profile'\);/);
+  assert.match(view, /const open = documentQuery \? true : \(openDocumentGroups\[step\] \?\? \(step === 'Added on the profile' \|\| step === 'Promissory Notes'\)\);/);
   assert.match(view, /<CollapsibleSection\s+title=\{step\}/);
   assert.match(view, /placeholder="Search a document, file name or remark…"/);
   assert.match(view, /title="No matching documents"/);
