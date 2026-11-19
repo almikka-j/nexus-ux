@@ -371,7 +371,10 @@ test('collateral edit: Type is the shared pick list, Location a complete address
 test('Application Information comes before Personal Information; the sample-list note is gone', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.ok(view.indexOf('title="Application Information"') < view.indexOf('title="Personal Information"'));
-  assert.ok(view.indexOf("label: 'Application Information'") < view.indexOf("label: 'Personal Information' }"));
+  assert.ok(view.indexOf("label: 'Application Information'") < view.indexOf("'Personal Information', done: true"));
+  // Complete sections get a green check in the Sections nav (required: nothing missing; lists: an entry).
+  assert.match(view, /listDone\(profile\.loans\.length\)/);
+  assert.match(read('src/components/admin-ui/admin-section-nav.tsx'), /item\.done &&/);
   assert.doesNotMatch(view, /sample lists until the official ones are set/);
 });
 

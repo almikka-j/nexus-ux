@@ -1494,28 +1494,31 @@ export function ApplicationProfileView() {
   );
 
   const flagged = (tab: ProfileTab) => requiredTabs.has(tab) && missingIn(tab) > 0;
+  // A green check on a complete section: a required one with nothing missing, a list
+  // with at least one entry; Personal Information comes from the application itself.
+  const required = (tab: ProfileTab) => ({ flag: flagged(tab), done: !flagged(tab) });
+  const listDone = (count: number) => ({ done: count > 0 });
   const navItems = [
-    { id: sectionId('application-info'), label: 'Application Information', flag: flagged('application-info') || flagged('collateral') },
-    ...(isBusiness
-      ? [{ id: sectionId('borrower'), label: 'Borrower Profile' }]
-      : [
-          { id: sectionId('borrower'), label: 'Personal Information' },
-        ]),
+    {
+      id: sectionId('application-info'),
+      label: 'Application Information',
+      flag: flagged('application-info') || flagged('collateral'),
+      done: !flagged('application-info') && !flagged('collateral'),
+    },
+    { id: sectionId('borrower'), label: isBusiness ? 'Borrower Profile' : 'Personal Information', done: true },
     ...(isBusiness
       ? [
-          { id: sectionId('business'), label: 'Business', flag: flagged('business') },
-          { id: sectionId('representative'), label: 'Representative', flag: flagged('representative') },
-          { id: sectionId('trade-references'), label: 'Trade References', flag: flagged('trade-references') },
+          { id: sectionId('business'), label: 'Business', ...required('business') },
+          { id: sectionId('representative'), label: 'Representative', ...required('representative') },
+          { id: sectionId('trade-references'), label: 'Trade References', ...required('trade-references') },
         ]
-      : [
-          { id: sectionId('work-info'), label: 'Work Information', flag: flagged('work-info') },
-        ]),
-    { id: sectionId('loans'), label: 'Loans' },
-    ...(isBusiness ? [] : [{ id: sectionId('credit-cards'), label: 'Credit Cards' }]),
-    { id: sectionId('deposits'), label: 'Deposits' },
-    ...(isBusiness ? [] : [{ id: sectionId('co-maker'), label: 'Co-Maker' }]),
-    { id: sectionId('documents'), label: 'Documents' },
-    { id: sectionId('promissory-notes'), label: 'Promissory Notes' },
+      : [{ id: sectionId('work-info'), label: 'Work Information', ...required('work-info') }]),
+    { id: sectionId('loans'), label: 'Loans', ...listDone(profile.loans.length) },
+    ...(isBusiness ? [] : [{ id: sectionId('credit-cards'), label: 'Credit Cards', ...listDone(profile.creditCards.length) }]),
+    { id: sectionId('deposits'), label: 'Deposits', ...listDone(profile.deposits.length) },
+    ...(isBusiness ? [] : [{ id: sectionId('co-maker'), label: 'Co-Maker', ...listDone(profile.comakers.length + comakers.length) }]),
+    { id: sectionId('documents'), label: 'Documents', ...listDone(allDocuments.length) },
+    { id: sectionId('promissory-notes'), label: 'Promissory Notes', ...listDone(profile.promissoryNotes.length) },
   ];
 
   const scroll = (tab: ProfileTab) => document.getElementById(sectionId(tab))?.scrollIntoView({ behavior: 'smooth', block: 'start' });

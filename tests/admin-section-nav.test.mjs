@@ -19,6 +19,7 @@ function load({ active } = {}) {
       if (name === 'react') return { useState: (initial) => [active ?? initial, (v) => calls.push(v)], useEffect: () => {} };
       if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
       if (name.startsWith('@mui/material/')) return { default: name.split('/').at(-1) };
+      if (name === 'src/components/iconify') return { Iconify: 'Iconify' };
       assert.fail(`Unexpected import: ${name}`);
     },
   });

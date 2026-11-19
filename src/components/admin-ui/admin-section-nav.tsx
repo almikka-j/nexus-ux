@@ -7,12 +7,15 @@ import Stack from '@mui/material/Stack';
 import ButtonBase from '@mui/material/ButtonBase';
 import Typography from '@mui/material/Typography';
 
+import { Iconify } from 'src/components/iconify';
+
 // The sticky "Sections" side nav of long process pages (G25): jump links
 // to the page's sections, the one in view highlighted. Same look as the
 // Call Report / Credit Scoring / Requirement Checklist copies.
 
-/** `flag` puts a red dot on a section that still has something missing. */
-export type AdminSectionNavItem = { id: string; label: string; flag?: boolean };
+/** `flag` puts a red dot on a section that still has something missing;
+ * `done` a green check on one that is complete (the dot wins if both). */
+export type AdminSectionNavItem = { id: string; label: string; flag?: boolean; done?: boolean };
 
 export function AdminSectionNav({
   items,
@@ -131,8 +134,12 @@ export function AdminSectionNav({
               >
                 {item.label}
               </Typography>
-              {item.flag && (
+              {item.flag ? (
                 <Box component="span" aria-label="missing" sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: '#F04438', flexShrink: 0 }} />
+              ) : (
+                item.done && (
+                  <Iconify icon="solar:check-circle-bold" width={16} aria-label="complete" sx={{ color: '#12B76A', flexShrink: 0 }} />
+                )
               )}
             </ButtonBase>
           );
