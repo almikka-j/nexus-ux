@@ -138,7 +138,7 @@ export function AdminSectionNav({
                 <Box component="span" aria-label="missing" sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: '#F04438', flexShrink: 0 }} />
               ) : (
                 item.done && (
-                  <Iconify icon="solar:check-circle-bold" width={16} aria-label="complete" sx={{ color: '#12B76A', flexShrink: 0 }} />
+                  <Iconify icon="solar:check-circle-bold-duotone" width={18} aria-label="complete" sx={{ color: '#12B76A', flexShrink: 0 }} />
                 )
               )}
             </ButtonBase>

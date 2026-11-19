@@ -485,7 +485,10 @@ test('Co-Maker: added on the profile with the staging fields (no Age); Call Repo
   // Every birthday field is labelled Birthdate.
   assert.doesNotMatch(view, /'Birthday'|'Birth Date'/);
   assert.match(view, /editableList\('comakers', 'Co-Makers'/);
-  assert.match(view, /<SubHeading>From the Call Report<\/SubHeading>/);
+  // The Call Report's co-makers are collated into the one Co-Maker table — no "From the Call Report" label.
+  assert.doesNotMatch(view, /From the Call Report/);
+  assert.match(view, /const entries = \[\.\.\.\(profile\[key\] as unknown as Record<string, string>\[\]\), \.\.\.\(listExtra\[key\] \?\? \[\]\)\];/);
+  assert.match(view, /comakers: review\.callReport\.comakerChanges/);
   // One prefix list for the preliminary application and the profile.
   assert.match(read('src/utils/borrower-options.ts'), /export const PREFIXES = \['Mr\.', 'Ms\.', 'Mrs\.', 'Dr\.', 'Engr\.', 'Atty\.'\]/);
   assert.doesNotMatch(read('src/sections/auth/preliminary-application-view.tsx'), /const PREFIXES = /);
@@ -493,7 +496,7 @@ test('Co-Maker: added on the profile with the staging fields (no Age); Call Repo
 
 test('an empty list shows only its empty state Add — no Edit button', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
-  assert.match(view, /const listEdit = \(key: ListKey\) =>\s*editing === `list:\$\{key\}` \|\| !\(profile\[key\] as unknown\[\]\)\.length \? undefined/);
+  assert.match(view, /if \(\(profile\[key\] as unknown\[\]\)\.length\) return \(\) => startListEdit\(key\);\n    \/\/ Only rows from elsewhere: Edit opens a new one to add\.\n    return listExtra\[key\]\?\.length \? \(\) => startListEdit\(key, true\) : undefined;/);
   for (const key of ['tradeReferences', 'loans', 'creditCards', 'deposits', 'comakers']) assert.ok(view.includes(`onEdit={listEdit('${key}')}`), key);
   for (const key of ['collaterals', 'references']) assert.ok(view.includes(`{listEdit('${key}') && <EditButton`), key);
 });
@@ -667,6 +670,6 @@ test('tables pair a detail under what it belongs to (stackedCell), References ke
   assert.match(view, /column: 'TCT \/ Ref\. No\. · Type'/);
   assert.match(view, /column: 'Account No\.', span: 4 \}/);
   assert.match(view, /\{ key: 'accountName', label: 'Account Name', span: 4 \}/);
-  assert.match(view, /columns=\{\['Name \/ Relationship', 'Contact', 'Occupation \/ Employer'\]\}/);
+  assert.doesNotMatch(view, /'Occupation \/ Employer'/);
   assert.match(view, /\{ key: 'details', label: 'Reference Details' \},\n      \{ key: 'relation', label: 'Relation' \},/);
 });

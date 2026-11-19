@@ -1101,8 +1101,25 @@ export function ApplicationProfileView() {
   );
   // A list's Edit — only when it has entries and isn't open; an empty list has its
   // empty state's Add button instead.
-  const listEdit = (key: ListKey) =>
-    editing === `list:${key}` || !(profile[key] as unknown[]).length ? undefined : () => startListEdit(key);
+  // Rows shown in a list's table that live elsewhere (read-only here): the Call Report's
+  // co-makers sit in the one Co-Maker table, after the ones added on the profile, unlabelled
+  // (2026-11-19); the details the Call Report doesn't record read "—".
+  const listExtra: Partial<Record<ListKey, Record<string, string>[]>> = {
+    comakers: review.callReport.comakerChanges
+      .filter((comaker) => comaker.completeName.trim())
+      .filter((comaker) => !profile.comakers.some((item) => comakerName(item).toLowerCase() === comaker.completeName.trim().toLowerCase()))
+      .map((comaker, index) => ({
+        id: `call-report-${index}`,
+        firstName: comaker.completeName.trim(),
+        relation: comaker.relationshipToBorrower,
+      })),
+  };
+  const listEdit = (key: ListKey) => {
+    if (editing === `list:${key}`) return undefined;
+    if ((profile[key] as unknown[]).length) return () => startListEdit(key);
+    // Only rows from elsewhere: Edit opens a new one to add.
+    return listExtra[key]?.length ? () => startListEdit(key, true) : undefined;
+  };
   // A list: its read-only table, or its rows in place with Add / Remove.
   const editableList = (key: ListKey, title: string, emptyText?: string) =>
     editing === `list:${key}` ? (
@@ -1213,7 +1230,7 @@ export function ApplicationProfileView() {
     const shown = config.fields.filter((field) => field.inTable !== false);
     const order = config.tableOrder;
     const fields = order ? [...shown].sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key)) : shown;
-    const entries = profile[key] as unknown as Record<string, string>[];
+    const entries = [...(profile[key] as unknown as Record<string, string>[]), ...(listExtra[key] ?? [])];
     return entries.length ? (
       <FieldColumnTable
         labelColumn={false}
@@ -1408,7 +1425,6 @@ export function ApplicationProfileView() {
     showToast('Promissory note deleted', 'deleted');
   };
 
-  const comakers = review.callReport.comakerChanges.filter((comaker) => comaker.completeName.trim());
   const facility = LOAN_FACILITY_OPTIONS.find((option) => option.value === review.callReport.proposedFacilityProduct)?.label ?? '';
   const id = encodeURIComponent(signUpData.email);
   const lastChange = profile.audit.length ? profile.audit[profile.audit.length - 1].at : null;
@@ -1518,7 +1534,7 @@ export function ApplicationProfileView() {
     { id: sectionId('loans'), label: 'Loans', ...listDone(profile.loans.length) },
     ...(isBusiness ? [] : [{ id: sectionId('credit-cards'), label: 'Credit Cards', ...listDone(profile.creditCards.length) }]),
     { id: sectionId('deposits'), label: 'Deposits', ...listDone(profile.deposits.length) },
-    ...(isBusiness ? [] : [{ id: sectionId('co-maker'), label: 'Co-Maker', ...listDone(profile.comakers.length + comakers.length) }]),
+    ...(isBusiness ? [] : [{ id: sectionId('co-maker'), label: 'Co-Maker', ...listDone(profile.comakers.length + (listExtra.comakers?.length ?? 0)) }]),
     { id: sectionId('documents'), label: 'Documents', ...listDone(allDocuments.length) },
   ];
 
@@ -1969,28 +1985,13 @@ export function ApplicationProfileView() {
         </Section>
 
         {!isBusiness && (
-          // Co-makers added here (the staging Co-Maker form), plus any the Call Report recorded.
+          // Co-makers added here (the staging Co-Maker form) and the Call Report's, in one table.
           <Section
             id={sectionId('co-maker')}
             title="Co-Maker"
             onEdit={listEdit('comakers')}
           >
             {editableList('comakers', 'Co-Makers', 'Use Add to record a co-maker for this application.')}
-            {!!comakers.length && (
-              <>
-                <SubHeading>From the Call Report</SubHeading>
-                <FieldColumnTable
-        labelColumn={false}
-        dashed
-                  columns={['Name / Relationship', 'Contact', 'Occupation / Employer']}
-                  rows={comakers.map((comaker) => [
-                    stackedCell(comaker.completeName, comaker.relationshipToBorrower),
-                    comaker.contactNumber || '—',
-                    comaker.occupationEmployerName || '—',
-                  ])}
-                />
-              </>
-            )}
           </Section>
         )}
 
