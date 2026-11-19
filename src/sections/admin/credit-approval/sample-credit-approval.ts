@@ -68,6 +68,8 @@ const SAMPLE_FACILITY: Record<string, string> = {
 };
 
 const SAMPLE_APPRAISED = '₱1,200,000.00';
+// Sample appraised values for collaterals other than real estate.
+const SAMPLE_COLLATERAL_VALUE: Record<string, number> = { Chattel: 350000, Machineries: 500000 };
 
 const pesoNumber = (value: string) => {
   const parsed = Number(value.replace(/[^0-9.]/g, ''));
@@ -125,6 +127,20 @@ export function withSampleValues(on: boolean, live: CreditApprovalSnapshot, faci
   const amountValue = pesoNumber(loanAmount);
   const appraisedValue = pesoNumber(appraised);
   const ltv = amountValue && appraisedValue ? `${((amountValue / appraisedValue) * 100).toFixed(2)}%` : '41.67%';
+
+  // Collateral Offered: a collateral not appraised yet gets a sample value — the real
+  // estate ones share the appraised value shown above (so the total and LTV agree), chattel
+  // and machineries their own — and the borrower's address where it has no location.
+  const unvaluedRealEstate = shownSource.collaterals.filter((item) => item.appraisedValue == null && item.type === 'Real Estate').length;
+  shownSource.collaterals = shownSource.collaterals.map((item) => ({
+    ...item,
+    appraisedValue:
+      item.appraisedValue ??
+      (item.type === 'Real Estate'
+        ? Math.round((appraisedValue ?? pesoNumber(SAMPLE_APPRAISED) ?? 0) / Math.max(unvaluedRealEstate, 1))
+        : (SAMPLE_COLLATERAL_VALUE[item.type] ?? 350000)),
+    location: item.location || shownSource.address,
+  }));
   const dscr = or(indicator('DSCR'), '1.45x');
   const paymentHistory = or(indicator('Payment History'), 'On time');
   const risk = or(indicator('Overall Credit Risk'), 'Low');

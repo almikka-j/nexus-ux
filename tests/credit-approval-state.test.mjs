@@ -248,3 +248,18 @@ test('sample copy agrees with the values the page shows (name, amount, DSCR, LTV
   assert.equal(report.facilityNumber('18% p.a.'), '18');
   assert.equal(report.facilityNumber('₱150,000.00'), '150000');
 });
+
+test('sample data appraises the collaterals not yet appraised (real estate share the shown value), and fills location', () => {
+  const base = { ...blankSource(), address: 'Makati City', collaterals: [
+    { id: 'a', type: 'Real Estate', refNo: 'TCT-1', appraisedValue: null, sharedReport: false, location: '' },
+    { id: 'b', type: 'Real Estate', refNo: 'TCT-2', appraisedValue: null, sharedReport: false, location: 'Taguig' },
+    { id: 'c', type: 'Chattel', refNo: 'CR-1', appraisedValue: null, sharedReport: false, location: '' },
+    { id: 'd', type: 'Real Estate', refNo: 'TCT-3', appraisedValue: 900000, sharedReport: false, location: '' },
+  ] };
+  const shown = plain(sample.withSampleValues(true, { source: base, report: report.buildCreditApprovalReport(base) }));
+  assert.deepEqual(shown.source.collaterals.map((item) => [item.id, item.appraisedValue, item.location]), [
+    ['a', 600000, 'Makati City'], ['b', 600000, 'Taguig'], ['c', 350000, 'Makati City'], ['d', 900000, 'Makati City'],
+  ]);
+  // Sample off: untouched.
+  assert.equal(sample.withSampleValues(false, { source: base, report: {} }).source.collaterals[0].appraisedValue, null);
+});
