@@ -57,6 +57,13 @@ export function ApplicationReviewHeader({
 
   if (!signUpData) return null;
 
+  // Back returns to the list the page belongs to (2026-11-26): the three intake
+  // steps live in Account Solicitation; every later step has its own list
+  // (e.g. Presentation → the Presentation list).
+  const INTAKE_STEPS: ReviewStep[] = ['creditChecking', 'callReport', 'requirementChecklist'];
+  const listHref =
+    reviewStep && !INTAKE_STEPS.includes(reviewStep) ? paths.admin.applicationsByStep(reviewStep) : paths.admin.accountSolicitation;
+
   const stepEnteredAt = reviewStep ? review.stepTimestamps[reviewStep] : null;
   const stepCompletedAt = reviewStep ? review.stepCompletedAt[reviewStep] : null;
   const agingLevel = getAgingLevel(application.submittedAt);
@@ -76,7 +83,7 @@ export function ApplicationReviewHeader({
       >
         <Link
           component={RouterLink}
-          href={paths.admin.accountSolicitation}
+          href={listHref}
           sx={{
             display: 'inline-flex',
             alignItems: 'center',

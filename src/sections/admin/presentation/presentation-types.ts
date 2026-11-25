@@ -32,6 +32,8 @@ export type PresentationDraft = {
   attendees: Record<Committee, PresentationAttendee[]>;
   presentedAt: string | null;
   sampleData: boolean;
+  /** 2 = a sample that is not marked presented (older samples were — reset on load). */
+  sampleVersion: number;
 };
 
 export type PresentationStatus = 'not-ready' | 'preparing' | 'for-approval';

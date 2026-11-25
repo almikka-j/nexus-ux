@@ -1,5 +1,7 @@
 import type { Committee, PresentationDraft } from './presentation-types';
 
+import { SAMPLE_VERSION } from './presentation-state';
+
 // Fill with Sample Data — the deck, minutes, directives and every attendee's
 // availability (the required committee present). It does NOT mark it as
 // presented (2026-11-26, "wag muna presented yung status"): the status stays
@@ -21,6 +23,7 @@ export function buildSamplePresentation(prev: PresentationDraft, committee: Comm
   return {
     ...prev,
     sampleData: true,
+    sampleVersion: SAMPLE_VERSION,
     file: prev.file ?? { fileName: 'credit-presentation-deck.pdf', fileData: SAMPLE_DECK, uploadedAt, uploadedBy: officer },
     minutes:
       prev.minutes ||

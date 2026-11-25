@@ -20,7 +20,8 @@ Reports" page — content only, the look is the design system's.
   (`paths.admin.applicationsByStep('presentation')`, the shared
   `ApplicationListView`; the live application always on top).
 - **Page:** `paths.admin.presentation(id)` →
-  `/admin/applications/[id]/presentation` (`PresentationView`).
+  `/admin/applications/[id]/presentation` (`PresentationView`). Its "Application
+  List" back link returns to the Presentation list.
 - **Approver:** Request → Report Approvals → **Presentation** row →
   `paths.admin.reportApprovalsDetail('presentation')`
   (`PresentationApprovalDetailView`).
@@ -107,7 +108,8 @@ presented (2026-11-26, "wag muna presented yung status"): the status stays
 Preparing, nobody has voted, and the manager still clicks Mark as Presented.
 Before that, the Vote column reads "—" ("No vote yet" only once presented).
 Remove Sample Data resets only a sample presentation — a real one is never
-wiped.
+wiped. Samples carry `sampleVersion: 2`; an older stored sample (which was
+marked presented with sample votes) loads back as Preparing with no votes.
 
 ## Pending from the business (not built)
 

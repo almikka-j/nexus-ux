@@ -114,3 +114,19 @@ test('review fix: sample with no required committee is not marked presented; eve
   // The required committee is present; nobody has voted (votes come after Mark as presented).
   assert.ok(filled.attendees.smt.every((a) => a.availability === 'present' && a.vote === ''));
 });
+
+test('an older stored sample (marked presented, sample votes) loads back as Preparing; a real one is untouched', () => {
+  const initial = state.createInitialPresentation();
+  const voted = initial.attendees.crecom.map((a) => ({ ...a, availability: 'present', vote: 'approved', remarks: 'ok', updatedAt: 't' }));
+  const oldSample = { ...initial, sampleData: true, presentedAt: 't', attendees: { ...initial.attendees, crecom: voted } };
+  const loaded = state.hydratePresentation(oldSample);
+  assert.equal(loaded.presentedAt, null);
+  assert.ok(loaded.attendees.crecom.every((a) => a.vote === '' && a.remarks === '' && a.availability === 'present'));
+  assert.equal(loaded.sampleVersion, 2);
+  const real = state.hydratePresentation({ ...oldSample, sampleData: false });
+  assert.equal(real.presentedAt, 't');
+  assert.equal(real.attendees.crecom[0].vote, 'approved');
+  // A current sample (version 2) that the manager then marked presented keeps it.
+  assert.equal(state.hydratePresentation({ ...oldSample, sampleVersion: 2 }).presentedAt, 't');
+  assert.equal(sample.buildSamplePresentation(initial, 'crecom', 'R').sampleVersion, 2);
+});

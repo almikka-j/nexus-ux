@@ -28,8 +28,11 @@ const defaultAttendees = (): Record<Committee, PresentationAttendee[]> => ({
 });
 
 export function createInitialPresentation(): PresentationDraft {
-  return { file: null, minutes: '', directives: '', attendees: defaultAttendees(), presentedAt: null, sampleData: false };
+  return { file: null, minutes: '', directives: '', attendees: defaultAttendees(), presentedAt: null, sampleData: false, sampleVersion: 0 };
 }
+
+/** The current sample version — a sample is never marked presented (2026-11-26). */
+export const SAMPLE_VERSION = 2;
 
 export function hydratePresentation(value: Partial<PresentationDraft> | null | undefined): PresentationDraft {
   const initial = createInitialPresentation();
@@ -39,7 +42,15 @@ export function hydratePresentation(value: Partial<PresentationDraft> | null | u
     const list = stored.attendees?.[committee];
     if (Array.isArray(list)) attendees[committee] = list;
   });
-  return { ...initial, ...stored, attendees };
+  const draft = { ...initial, ...stored, attendees };
+  // An older sample was marked presented with sample votes: load it back as Preparing.
+  if (draft.sampleData && draft.sampleVersion !== SAMPLE_VERSION) {
+    COMMITTEE_KEYS.forEach((committee) => {
+      draft.attendees[committee] = draft.attendees[committee].map((attendee) => ({ ...attendee, vote: '', remarks: '', updatedAt: null }));
+    });
+    return { ...draft, presentedAt: null, sampleVersion: SAMPLE_VERSION };
+  }
+  return draft;
 }
 
 /** Available once the Credit Approval is approved (with or without conditions); For Approval after Mark as presented. */

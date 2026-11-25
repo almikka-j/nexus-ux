@@ -27,3 +27,10 @@ test('the context keeps review.presentation with its actions', () => {
   for (const action of ['setPresentation', 'setPresentationAttendee', 'addPresentationAttendee', 'removePresentationAttendee', 'markPresented', 'votePresentation', 'fillPresentationSample', 'clearPresentationSample'])
     assert.match(context, new RegExp(`${action}: \\(`), action);
 });
+
+test('Back returns to the step list (intake steps to Account Solicitation)', () => {
+  const header = read('src/sections/admin/application-review-header.tsx');
+  assert.match(header, /const INTAKE_STEPS: ReviewStep\[\] = \['creditChecking', 'callReport', 'requirementChecklist'\];/);
+  assert.match(header, /reviewStep && !INTAKE_STEPS\.includes\(reviewStep\) \? paths\.admin\.applicationsByStep\(reviewStep\) : paths\.admin\.accountSolicitation/);
+  assert.match(header, /href=\{listHref\}/);
+});
