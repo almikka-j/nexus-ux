@@ -68,7 +68,10 @@ Presentation File and Mark as Presented were removed. Order:
 - **Presenter** (`presentation-presenter-dialog.tsx`) — Present opens a
   full-screen modal showing that report's own page in an embedded frame (the
   admin layout drops its nav / header / settings inside a frame —
-  `window.self !== window.top`), with "Report n of 11" and the report name, **Previous / Next** (← / → keys too; Finish on the last), a progress
+  `window.self !== window.top`; the report pages' own Back and export are
+  hidden there too), with a **Report** select (the design system's outlined
+  field; the menu lists all 11, numbered — jump to any report to skip ahead
+  or go back) and "n of 11", **Previous / Next** (← / → keys too; Finish on the last), a progress
   line, open-in-new-tab and close. Present all starts at report 1.
 - **Voting** (card; **Add Attendee** on the right) — the progress / result
   ("n of m present attendees approved", a bar, Approved / Declined / Not

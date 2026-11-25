@@ -60,6 +60,11 @@ export function ResultPageHeader({
   const { signUpData } = useRegistration();
   // Set after mount so the server and client renders agree.
   const [generatedAt, setGeneratedAt] = useState('');
+  // Inside the Presentation's presenter (a frame): no Back (nowhere to go back to) and no export.
+  const [embedded, setEmbedded] = useState(false);
+  useEffect(() => {
+    setEmbedded(window.self !== window.top);
+  }, []);
   const stampLabel = stamp?.label ?? 'Generated';
   const stampAt = stamp ? stamp.at : undefined;
   useEffect(() => {
@@ -95,7 +100,7 @@ export function ResultPageHeader({
 
   return (
     <Stack spacing={1.25}>
-      {!hideBack && (
+      {!hideBack && !embedded && (
       <Button
         onClick={handleBack}
         startIcon={<Iconify icon="eva:arrow-ios-back-fill" width={16} />}
@@ -146,7 +151,8 @@ export function ResultPageHeader({
               </>
             )}
           </Stack>
-          {action && <Box sx={{ flexShrink: 0 }}>{action}</Box>}
+          {/* No export inside the presenter (a frame), 2026-11-26. */}
+          {action && !embedded && <Box sx={{ flexShrink: 0 }}>{action}</Box>}
         </Stack>
 
         {!compact && (

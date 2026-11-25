@@ -7,11 +7,13 @@ import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import Tooltip from '@mui/material/Tooltip';
+import MenuItem from '@mui/material/MenuItem';
+import TextField from '@mui/material/TextField';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 
 import { Iconify } from 'src/components/iconify';
-import { primaryNavyButtonSx, outlinedNavyButtonSx } from 'src/components/admin-ui';
+import { adminFieldSx, primaryNavyButtonSx, outlinedNavyButtonSx } from 'src/components/admin-ui';
 
 import type { PresentationReport } from './presentation-sections';
 
@@ -57,14 +59,32 @@ export function PresentationPresenterDialog({
             spacing={2}
             sx={{ px: { xs: 2, md: 3 }, py: 1.5, bgcolor: 'common.white', borderBottom: '1px solid #EEF0F5' }}
           >
-            <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography sx={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#8891A6' }}>
-                Report {index + 1} of {reports.length}
+            {/* Jump to any report — skip ahead or go back (2026-11-26): the design system's
+                outlined select, the chosen report by name; the menu numbers them. */}
+            <Stack direction="row" alignItems="center" spacing={1.5} sx={{ flex: 1, minWidth: 0 }}>
+              <TextField
+                select
+                size="small"
+                label="Report"
+                value={index}
+                onChange={(event) => onIndex(Number(event.target.value))}
+                InputLabelProps={{ shrink: true }}
+                SelectProps={{ renderValue: (value) => reports[Number(value)]?.label ?? '', MenuProps: { PaperProps: { sx: { maxHeight: 420 } } } }}
+                sx={{ ...adminFieldSx, width: { xs: 1, sm: 320 } }}
+              >
+                {reports.map((report, position) => (
+                  <MenuItem key={report.label} value={position} sx={{ fontSize: 13.5, gap: 1 }}>
+                    <Box component="span" sx={{ minWidth: 20, color: '#8891A6', fontWeight: 600 }}>
+                      {position + 1}
+                    </Box>
+                    {report.label}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <Typography sx={{ fontSize: 12.5, color: '#8891A6', whiteSpace: 'nowrap' }}>
+                {index + 1} of {reports.length}
               </Typography>
-              <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }} noWrap>
-                {current.label}
-              </Typography>
-            </Box>
+            </Stack>
             <Button
               variant="outlined"
               disabled={index === 0}

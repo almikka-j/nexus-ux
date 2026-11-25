@@ -64,6 +64,14 @@ test('presenter: full-screen modal, one report at a time with Previous / Next', 
   assert.match(dialog, /onIndex\(index - 1\)/);
   assert.match(dialog, /onIndex\(index \+ 1\)/);
   assert.match(dialog, /event\.key === 'ArrowRight'/);
+  // Jump to any report: the design system's outlined select, by name.
+  assert.match(dialog, /label="Report"/);
+  assert.match(dialog, /renderValue: \(value\) => reports\[Number\(value\)\]\?\.label \?\? ''/);
+  assert.match(dialog, /sx=\{\{ \.\.\.adminFieldSx, width:/);
+  // Inside the frame the report pages show no Back and no export.
+  const header = readFileSync(new URL('../src/sections/admin/result-page-header.tsx', import.meta.url), 'utf8');
+  assert.match(header, /\{!hideBack && !embedded && \(/);
+  assert.match(header, /\{action && !embedded && /);
   const layout = readFileSync(new URL('../src/layouts/admin/layout.tsx', import.meta.url), 'utf8');
   assert.match(layout, /setEmbedded\(window\.self !== window\.top\)/);
 });
