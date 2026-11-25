@@ -51,11 +51,13 @@ Application Profile" notice is not shown here (no `profileStage`).
 Process-page layout (like Credit Approval): `ApplicationReviewHeader`
 (`reviewStep="presentation"`, status on the header), the Application
 Details card with the step reports (`AdminOverflowActions`, G43), a Sections
-nav (Reports · Minutes & Directives · Voting) beside one card, in this order
-(2026-11-26 — the Status section, the Presentation File and Mark as
-Presented were removed):
+nav (Report List · Voting · Minutes & Directives) beside **separate cards**,
+like the other process pages (Credit Scoring): each card has its title and
+subtitle on the left and its action on the right — no section pill bars and
+no outer "Presentation" card (2026-11-26). The Status section, the
+Presentation File and Mark as Presented were removed. Order:
 
-- **Reports** — the 11 system-generated reports, numbered, in two groups:
+- **Report List** (card; **Present all** on the right) — the 11 system-generated reports, numbered, in two groups:
   **Credit Evaluation** (1 Initial Credit Checking, 2 Call Report, 3 Credit
   Investigation Report, 4 Appraisal Report, 5 Financial Evaluation Report,
   6 Bank Statement Analysis, 7 Credit Score) and **Bureau and Database
@@ -67,8 +69,7 @@ Presented were removed):
   `window.self !== window.top`), with the report's number, group and "n of
   11", **Previous / Next** (← / → keys too; Finish on the last), a progress
   line, open-in-new-tab and close. Present all starts at report 1.
-- **Minutes & Directives** — two `RichTextField`s, auto-saved.
-- **Voting** — the progress / result of the required committee: "n of m
+- **Voting** (card) — the progress / result of the required committee: "n of m
   present attendees approved" with a bar and Approved / Declined / Not yet
   counts, then one `FieldColumnTable` per committee: Attendee · Availability
   (Present / Absent tabs) · Vote ("No vote yet" for a present attendee) ·
@@ -78,6 +79,7 @@ Presented were removed):
   Head; EXECOM — General Manager, Legal Head. **Add Attendee** (Name /
   Position) per committee; only added attendees can be removed (confirm;
   their vote goes with them).
+- **Minutes & Directives** (card, at the bottom) — two `RichTextField`s, auto-saved.
 - Toasts for add / remove.
 
 ## Approver (Report Approvals)

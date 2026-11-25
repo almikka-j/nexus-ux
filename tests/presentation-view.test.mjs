@@ -19,9 +19,13 @@ test('manager page: no notice, no Status, no Mark as Presented; the profile is c
   assert.match(view, /fillPresentationSample\(officer\)/);
 });
 
-test('sections: numbered reports with Present / Present all, minutes & directives, then voting (no file)', () => {
+test('sections: Report List with Present / Present all, Voting, then Minutes & Directives — separate cards (no file)', () => {
   const sections = read('presentation-sections.tsx');
-  const order = ['id="presentation-reports"', 'id="presentation-minutes"', 'id="presentation-attendees"'].map((id) => sections.indexOf(id));
+  // Report List, then Voting, then Minutes & Directives at the bottom (2026-11-26) — each its own card.
+  const order = ['id="presentation-reports"', 'id="presentation-attendees"', 'id="presentation-minutes"'].map((id) => sections.indexOf(id));
+  assert.match(sections, /<Box id=\{id\} sx=\{\{ \.\.\.adminCardSx, scrollMarginTop: 96 \}\}>/);
+  assert.match(sections, /title="Report List"/);
+  assert.doesNotMatch(sections, /AdminNumberedSectionHeader/);
   assert.ok(order.every((index, i) => index > 0 && (i === 0 || index > order[i - 1])), JSON.stringify(order));
   assert.doesNotMatch(sections, /presentation-file|Presentation File|AdminFileDropzone/);
   assert.match(sections, /title="Voting"/);

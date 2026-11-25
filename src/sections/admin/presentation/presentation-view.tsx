@@ -5,16 +5,13 @@ import { useMemo, useEffect } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Container from '@mui/material/Container';
-import Typography from '@mui/material/Typography';
 
 import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 import {
   adminPageSx,
-  adminCardSx,
   useAdminToast,
   AdminSectionNav,
-  adminTypographySx,
   ADMIN_CARD_STACK_SPACING,
 } from 'src/components/admin-ui';
 import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
@@ -119,29 +116,19 @@ export function PresentationView() {
             <AdminSectionNav items={NAV_ITEMS} />
           </Box>
           <Stack spacing={ADMIN_CARD_STACK_SPACING} sx={{ flex: 1, minWidth: 0, width: 1 }}>
-            <Box sx={adminCardSx}>
-              <Typography sx={adminTypographySx.cardTitle}>Presentation</Typography>
-              <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2.5 }}>
-                Present the reports to the committee and record the minutes and directives. The committee votes in Request →
-                Report Approvals.
-              </Typography>
-              <Stack spacing={2.5}>
-                {/* No Status section (removed 2026-11-26) — the status shows on the page header. */}
-                <PresentationContent
-                  draft={draft}
-                  committee={committee}
-                  applicantId={applicantId}
-                  appraisalReportId={appraisalReportId}
-                  officer={officer}
-                  editable={editable}
-                  onChange={setPresentation}
-                  onAttendee={setPresentationAttendee}
-                  onAddAttendee={addPresentationAttendee}
-                  onRemoveAttendee={removePresentationAttendee}
-                  onToast={showToast}
-                />
-              </Stack>
-            </Box>
+            <PresentationContent
+              draft={draft}
+              committee={committee}
+              applicantId={applicantId}
+              appraisalReportId={appraisalReportId}
+              officer={officer}
+              editable={editable}
+              onChange={setPresentation}
+              onAttendee={setPresentationAttendee}
+              onAddAttendee={addPresentationAttendee}
+              onRemoveAttendee={removePresentationAttendee}
+              onToast={showToast}
+            />
 
           </Stack>
         </Stack>

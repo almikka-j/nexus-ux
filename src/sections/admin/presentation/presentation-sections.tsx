@@ -27,7 +27,9 @@ import {
   FieldColumnTable,
   primaryNavyButtonSx,
   outlinedNavyButtonSx,
-  AdminNumberedSectionHeader,
+  adminCardSx,
+  adminTypographySx,
+  ADMIN_CARD_STACK_SPACING,
 } from 'src/components/admin-ui';
 
 import { approvedCount } from './presentation-state';
@@ -41,9 +43,9 @@ import type { Committee, PresentationDraft, PresentationAttendee } from './prese
 // manager's page edits them; Report Approvals shows them read-only.
 
 export const PRESENTATION_SECTIONS = [
-  { id: 'presentation-reports', label: 'Reports' },
-  { id: 'presentation-minutes', label: 'Minutes & Directives' },
+  { id: 'presentation-reports', label: 'Report List' },
   { id: 'presentation-attendees', label: 'Voting' },
+  { id: 'presentation-minutes', label: 'Minutes & Directives' },
 ] as const;
 
 const neutralIconSx = { color: '#8891A6', '&:hover': { color: '#1C2A6E' } };
@@ -76,12 +78,34 @@ export function presentationReports(applicantId: string, appraisalReportId: stri
   return items.map((item, index) => ({ ...item, number: index + 1 }));
 }
 
-function Section({ id, title, action, children }: { id: string; title: string; action?: ReactNode; children: ReactNode }) {
+// Each part is its own card, like the other process pages (Credit Scoring): title +
+// subtitle on the left, the action on the right — no section pill bar (2026-11-26).
+function Section({
+  id,
+  title,
+  subtitle,
+  action,
+  children,
+}: {
+  id: string;
+  title: string;
+  subtitle: ReactNode;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
   return (
-    <Stack spacing={1.25} id={id} sx={{ scrollMarginTop: 96 }}>
-      <AdminNumberedSectionHeader title={title} action={action} />
-      {children}
-    </Stack>
+    <Box id={id} sx={{ ...adminCardSx, scrollMarginTop: 96 }}>
+      <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems="flex-start" gap={1.5} sx={{ mb: 2 }}>
+        <Box sx={{ minWidth: 0 }}>
+          <Typography sx={adminTypographySx.cardTitle}>{title}</Typography>
+          <Typography component="div" sx={adminTypographySx.denseSubtitle}>
+            {subtitle}
+          </Typography>
+        </Box>
+        {action && <Box sx={{ flexShrink: 0 }}>{action}</Box>}
+      </Stack>
+      <Stack spacing={1.5}>{children}</Stack>
+    </Box>
   );
 }
 
@@ -177,10 +201,11 @@ export function PresentationContent({
     });
 
   return (
-    <Stack spacing={2.5}>
+    <Stack spacing={ADMIN_CARD_STACK_SPACING}>
       <Section
         id="presentation-reports"
-        title="Reports"
+        title="Report List"
+        subtitle={`All ${reports.length} system-generated reports. Present opens them one after another, full screen.`}
         action={
           <Button
             size="small"
@@ -193,9 +218,6 @@ export function PresentationContent({
           </Button>
         }
       >
-        <Typography sx={{ fontSize: 12.5, color: '#8891A6', mt: -0.25 }}>
-          All {reports.length} system-generated reports. Present opens them one after another, full screen.
-        </Typography>
         {['Credit Evaluation', 'Bureau and Database Checks'].map((group) => (
           <Box key={group} sx={{ border: '1px solid #EEF0F5', borderRadius: '12px', bgcolor: 'common.white', overflow: 'hidden' }}>
             <Box sx={{ px: 2, py: 0.9, bgcolor: '#FAFBFD', borderBottom: '1px solid #EEF0F5' }}>
@@ -242,33 +264,11 @@ export function PresentationContent({
         ))}
       </Section>
 
-      <Section id="presentation-minutes" title="Minutes & Directives">
-        <Stack spacing={2}>
-          {(['minutes', 'directives'] as const).map((key) => (
-            <Stack key={key} spacing={1}>
-              <AdminSubHeading>{key === 'minutes' ? 'Minutes' : 'Directives'}</AdminSubHeading>
-              {editable ? (
-                <RichTextField
-                  value={draft[key]}
-                  placeholder={key === 'minutes' ? 'What was presented and discussed…' : 'What the committee directed…'}
-                  onChange={(html) => onChange?.({ [key]: html })}
-                />
-              ) : hasText(draft[key]) ? (
-                <Box
-                  sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.6, '& p': { m: 0 }, '& ul, & ol': { my: 0.5, pl: 2.5 }, '& ul': { listStyleType: 'disc' }, '& ol': { listStyleType: 'decimal' } }}
-                  dangerouslySetInnerHTML={{ __html: draft[key] }}
-                />
-              ) : (
-                <Typography sx={{ fontSize: 13, color: '#8891A6', fontStyle: 'italic' }}>
-                  {key === 'minutes' ? 'No minutes yet.' : 'No directives yet.'}
-                </Typography>
-              )}
-            </Stack>
-          ))}
-        </Stack>
-      </Section>
-
-      <Section id="presentation-attendees" title="Voting">
+      <Section
+        id="presentation-attendees"
+        title="Voting"
+        subtitle="The required committee's present attendees vote in Request → Report Approvals. Mark who attended; add attendees if needed."
+      >
         {/* Progress / result of the required committee's vote (no outcome rule — counts only). */}
         {committee && (
           <Box sx={{ px: 2, py: 1.5, border: '1px solid #EEF0F5', borderRadius: '12px', bgcolor: '#FAFBFD' }}>
@@ -350,6 +350,36 @@ export function PresentationContent({
             </Stack>
           );
         })}
+      </Section>
+
+      <Section
+        id="presentation-minutes"
+        title="Minutes & Directives"
+        subtitle="Written by the presenter. Approvers read these alongside the reports."
+      >
+        <Stack spacing={2}>
+          {(['minutes', 'directives'] as const).map((key) => (
+            <Stack key={key} spacing={1}>
+              <AdminSubHeading>{key === 'minutes' ? 'Minutes' : 'Directives'}</AdminSubHeading>
+              {editable ? (
+                <RichTextField
+                  value={draft[key]}
+                  placeholder={key === 'minutes' ? 'What was presented and discussed…' : 'What the committee directed…'}
+                  onChange={(html) => onChange?.({ [key]: html })}
+                />
+              ) : hasText(draft[key]) ? (
+                <Box
+                  sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.6, '& p': { m: 0 }, '& ul, & ol': { my: 0.5, pl: 2.5 }, '& ul': { listStyleType: 'disc' }, '& ol': { listStyleType: 'decimal' } }}
+                  dangerouslySetInnerHTML={{ __html: draft[key] }}
+                />
+              ) : (
+                <Typography sx={{ fontSize: 13, color: '#8891A6', fontStyle: 'italic' }}>
+                  {key === 'minutes' ? 'No minutes yet.' : 'No directives yet.'}
+                </Typography>
+              )}
+            </Stack>
+          ))}
+        </Stack>
       </Section>
 
       <PresentationPresenterDialog reports={reports} index={presenting} onIndex={setPresenting} onClose={() => setPresenting(null)} />

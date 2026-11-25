@@ -22,10 +22,8 @@ import { Iconify } from 'src/components/iconify';
 import {
   adminFieldSx,
   adminPageSx,
-  adminCardSx,
   useAdminToast,
   formatAdminDate,
-  adminTypographySx,
   AdminDecisionCard,
   outlinedNavyButtonSx,
   AdminTableEmptyState,
@@ -122,11 +120,6 @@ export function PresentationApprovalDetailView() {
           ]}
         />
 
-        <Box sx={adminCardSx}>
-          <Typography sx={adminTypographySx.cardTitle}>Presentation</Typography>
-          <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2.5 }}>
-            Review the presentation, the reports and the minutes before you vote.
-          </Typography>
           <PresentationContent
             draft={draft}
             committee={committee}
@@ -135,7 +128,6 @@ export function PresentationApprovalDetailView() {
             officer={application?.assignedOfficer ?? null}
             editable={false}
           />
-        </Box>
 
         <AdminDecisionCard
           title="Your Vote"
