@@ -1,30 +1,22 @@
 import type { Committee, PresentationDraft } from './presentation-types';
 
-// Fill with Sample Data — nothing left blank: the deck, minutes, directives,
-// every attendee's availability, the required committee present and voted,
-// presented yesterday. No outcome is derived from it.
+// Fill with Sample Data — the deck, minutes, directives and every attendee's
+// availability (the required committee present). It does NOT mark it as
+// presented (2026-11-26, "wag muna presented yung status"): the status stays
+// Preparing and nobody has voted — the manager still clicks Mark as Presented.
 
 const SAMPLE_DECK = '/assets/documents/sample-local-pdf.pdf';
 
 export function buildSamplePresentation(prev: PresentationDraft, committee: Committee | '', officer: string | null): PresentationDraft {
   const day = 24 * 60 * 60 * 1000;
-  const presentedAt = new Date(Date.now() - day).toISOString();
-  const uploadedAt = new Date(Date.now() - 2 * day).toISOString();
-  // Every attendee gets an availability; the required committee is present and has
-  // voted (nothing reads "No vote yet" in a sample — the approver can still change it).
+  const uploadedAt = new Date(Date.now() - day).toISOString();
+  // Every attendee gets an availability (the required committee present).
   const attendees = { ...prev.attendees };
   (Object.keys(attendees) as Committee[]).forEach((key) => {
-    attendees[key] = prev.attendees[key].map((attendee) =>
-      key === committee
-        ? {
-            ...attendee,
-            availability: 'present' as const,
-            vote: attendee.vote || ('approved' as const),
-            remarks: attendee.remarks || 'Supported — repayment capacity and collateral cover are adequate.',
-            updatedAt: attendee.updatedAt ?? presentedAt,
-          }
-        : { ...attendee, availability: attendee.availability || ('present' as const) }
-    );
+    attendees[key] = prev.attendees[key].map((attendee) => ({
+      ...attendee,
+      availability: key === committee ? ('present' as const) : attendee.availability || ('present' as const),
+    }));
   });
   return {
     ...prev,
@@ -37,7 +29,5 @@ export function buildSamplePresentation(prev: PresentationDraft, committee: Comm
       prev.directives ||
       '<ul><li>Annotate the real estate mortgage on the title before release</li><li>Submit the endorsed fire insurance policy</li><li>Review the account after the first six amortizations</li></ul>',
     attendees,
-    // Only with a required committee (otherwise nobody could vote).
-    presentedAt: prev.presentedAt ?? (committee ? presentedAt : null),
   };
 }

@@ -64,3 +64,8 @@ test('review fix: sample action is gated and cannot wipe a non-sample presentati
   const save = detail.slice(detail.indexOf('const saveVote'), detail.indexOf('return (', detail.indexOf('const saveVote')));
   assert.doesNotMatch(save, /setVote\(''\)|setRemarks\(''\)/);
 });
+
+test('before Mark as presented the Vote column reads — (no "No vote yet")', () => {
+  const sections = read('presentation-sections.tsx');
+  assert.match(sections, /attendee\.availability === 'present' && draft\.presentedAt \? \(\s*<StatusBadge key="vote" tone="neutral" label="No vote yet" \/>/);
+});

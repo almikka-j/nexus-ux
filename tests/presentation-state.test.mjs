@@ -99,10 +99,10 @@ test('sample data fills everything for the required committee', () => {
   assert.ok(filled.minutes.replace(/<[^>]*>/g, '').trim());
   assert.ok(filled.directives.replace(/<[^>]*>/g, '').trim());
   assert.ok(filled.attendees.smt.every((a) => a.availability === 'present'));
-  assert.ok(filled.presentedAt);
+  // Not marked as presented (2026-11-26, "wag muna presented yung status"): it stays Preparing, no votes yet.
+  assert.equal(filled.presentedAt, null);
   assert.equal(filled.sampleData, true);
-  // Every required attendee has voted (no "No vote yet" in a sample — review fix 2026-11-26).
-  assert.ok(filled.attendees.smt.every((a) => a.vote === 'approved'));
+  assert.ok(filled.attendees.smt.every((a) => a.vote === ''));
   assert.deepEqual(plain(state.missingToPresent(filled, 'smt')), []);
 });
 
@@ -111,6 +111,6 @@ test('review fix: sample with no required committee is not marked presented; eve
   assert.equal(none.presentedAt, null);
   const filled = sample.buildSamplePresentation(state.createInitialPresentation(), 'smt', 'Ramon Cruz');
   for (const committee of ['smt', 'crecom', 'execom']) assert.ok(filled.attendees[committee].every((a) => a.availability), committee);
-  // The required committee: everyone has voted with remarks (nothing reads "No vote yet" in a sample).
-  assert.ok(filled.attendees.smt.every((a) => a.vote === 'approved' && a.remarks && a.updatedAt));
+  // The required committee is present; nobody has voted (votes come after Mark as presented).
+  assert.ok(filled.attendees.smt.every((a) => a.availability === 'present' && a.vote === ''));
 });

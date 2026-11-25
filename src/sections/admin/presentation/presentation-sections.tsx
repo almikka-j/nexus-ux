@@ -113,6 +113,7 @@ export function PresentationContent({
 
   const reports = presentationReports(applicantId, appraisalReportId);
 
+  // Vote: a badge once voted; "No vote yet" only after Mark as presented (votes open then), else "—".
   const attendeeRows = (key: Committee, required: boolean) =>
     draft.attendees[key].map((attendee) => {
       const row: ReactNode[] = [
@@ -138,7 +139,7 @@ export function PresentationContent({
             tone={attendee.vote === 'approved' ? 'success' : 'error'}
             label={attendee.vote === 'approved' ? 'Approved' : 'Declined'}
           />
-        ) : attendee.availability === 'present' ? (
+        ) : attendee.availability === 'present' && draft.presentedAt ? (
           <StatusBadge key="vote" tone="neutral" label="No vote yet" />
         ) : (
           '—'
