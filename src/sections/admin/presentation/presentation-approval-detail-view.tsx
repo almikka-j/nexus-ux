@@ -101,9 +101,8 @@ export function PresentationApprovalDetailView() {
 
   const saveVote = () => {
     votePresentation(committee, attendeeId, vote, remarks);
+    // The saved vote stays shown (it can be changed).
     showToast('Vote saved');
-    setVote('');
-    setRemarks('');
   };
 
   return (

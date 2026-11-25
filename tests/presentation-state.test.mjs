@@ -92,7 +92,7 @@ test('hydrate keeps a stored presentation and repairs a broken one', () => {
   assert.equal(state.hydratePresentation(null).file, null);
 });
 
-test('sample data fills everything for the required committee, with mixed votes', () => {
+test('sample data fills everything for the required committee', () => {
   const filled = sample.buildSamplePresentation(state.createInitialPresentation(), 'smt', 'Ramon Cruz');
   assert.ok(filled.file && filled.file.fileName && filled.file.fileData);
   assert.equal(filled.file.uploadedBy, 'Ramon Cruz');
@@ -101,7 +101,16 @@ test('sample data fills everything for the required committee, with mixed votes'
   assert.ok(filled.attendees.smt.every((a) => a.availability === 'present'));
   assert.ok(filled.presentedAt);
   assert.equal(filled.sampleData, true);
-  const votes = filled.attendees.smt.map((a) => a.vote);
-  assert.ok(votes.includes('approved') && votes.includes(''), JSON.stringify(votes));
+  // Every required attendee has voted (no "No vote yet" in a sample — review fix 2026-11-26).
+  assert.ok(filled.attendees.smt.every((a) => a.vote === 'approved'));
   assert.deepEqual(plain(state.missingToPresent(filled, 'smt')), []);
+});
+
+test('review fix: sample with no required committee is not marked presented; every attendee is filled', () => {
+  const none = sample.buildSamplePresentation(state.createInitialPresentation(), '', 'Ramon Cruz');
+  assert.equal(none.presentedAt, null);
+  const filled = sample.buildSamplePresentation(state.createInitialPresentation(), 'smt', 'Ramon Cruz');
+  for (const committee of ['smt', 'crecom', 'execom']) assert.ok(filled.attendees[committee].every((a) => a.availability), committee);
+  // The required committee: everyone has voted with remarks (nothing reads "No vote yet" in a sample).
+  assert.ok(filled.attendees.smt.every((a) => a.vote === 'approved' && a.remarks && a.updatedAt));
 });

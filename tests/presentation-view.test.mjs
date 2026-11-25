@@ -52,3 +52,15 @@ test('approver: Report Approvals row and the vote screen', () => {
   const route = readFileSync(new URL('../src/app/admin/report-approvals/[kind]/page.tsx', import.meta.url), 'utf8');
   assert.match(route, /if \(params\.kind === 'presentation'\) return <PresentationApprovalDetailView \/>;/);
 });
+
+test('review fix: sample action is gated and cannot wipe a non-sample presentation; a saved vote stays shown', () => {
+  const view = read('presentation-view.tsx');
+  assert.match(view, /status === 'not-ready'\s*\?\s*\[\]/);
+  const context = readFileSync(new URL('../src/auth/admin-context.tsx', import.meta.url), 'utf8');
+  assert.match(context, /fillPresentationSample: \(officer\) =>\s*setState\(\(prev\) => \{\s*const committee = prev\.review\.creditApproval\.approvalAuthority;/);
+  assert.match(context, /if \(presentationStatus\(prev\.review\.presentation, creditApprovalStatus\(prev\.review\.creditApproval\)\) !== 'preparing' \|\| !committee\) return prev;/);
+  assert.match(context, /clearPresentationSample: \(\) =>\s*setState\(\(prev\) => \(prev\.review\.presentation\.sampleData \?/);
+  const detail = read('presentation-approval-detail-view.tsx');
+  const save = detail.slice(detail.indexOf('const saveVote'), detail.indexOf('return (', detail.indexOf('const saveVote')));
+  assert.doesNotMatch(save, /setVote\(''\)|setRemarks\(''\)/);
+});

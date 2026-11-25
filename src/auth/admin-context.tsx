@@ -58,6 +58,7 @@ import type {
   CreditScoringReportSnapshot,
 } from 'src/sections/admin/credit-scoring/credit-scoring-types';
 import {
+  creditApprovalStatus,
   createInitialCreditApproval,
   hydrateCreditApproval,
   isCreditApprovalLocked,
@@ -73,6 +74,7 @@ import type {
 import {
   createAttendee,
   missingToPresent,
+  presentationStatus,
   hydratePresentation,
   createInitialPresentation,
 } from 'src/sections/admin/presentation/presentation-state';
@@ -4884,16 +4886,16 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           );
           return { ...prev, review: { ...prev.review, presentation: { ...current, attendees: { ...current.attendees, [committee]: list } } } };
         }),
+      // Only while preparing with a required committee (never before the Credit Approval is approved).
       fillPresentationSample: (officer) =>
-        setState((prev) => ({
-          ...prev,
-          review: {
-            ...prev.review,
-            presentation: buildSamplePresentation(prev.review.presentation, prev.review.creditApproval.approvalAuthority, officer),
-          },
-        })),
+        setState((prev) => {
+          const committee = prev.review.creditApproval.approvalAuthority;
+          if (presentationStatus(prev.review.presentation, creditApprovalStatus(prev.review.creditApproval)) !== 'preparing' || !committee) return prev;
+          return { ...prev, review: { ...prev.review, presentation: buildSamplePresentation(prev.review.presentation, committee, officer) } };
+        }),
+      // Resets only a sample presentation — a real one (with real votes) is never wiped.
       clearPresentationSample: () =>
-        setState((prev) => ({ ...prev, review: { ...prev.review, presentation: createInitialPresentation() } })),
+        setState((prev) => (prev.review.presentation.sampleData ? { ...prev, review: { ...prev.review, presentation: createInitialPresentation() } } : prev)),
       createAppraisalReportBundle: (tctGroupIds, appraiserType, appraiserName, targetCompletionDate, fee) =>
         setState((prev) => {
           const bundle = createAppraisalReportBundle(

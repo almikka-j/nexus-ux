@@ -59,17 +59,21 @@ export function PresentationView() {
   const status = presentationStatus(draft, creditApprovalStatus(review.creditApproval));
   const officer = application?.assignedOfficer ?? null;
 
+  // Sample data only once the presentation is open (never before the Credit Approval is approved).
   useRegisterPageActions(
     useMemo(
-      () => [
-        {
-          key: 'presentation-sample',
-          label: draft.sampleData ? 'Remove Sample Data' : 'Fill with Sample Data',
-          icon: 'solar:magic-stick-3-bold-duotone',
-          onClick: draft.sampleData ? clearPresentationSample : () => fillPresentationSample(officer),
-        },
-      ],
-      [draft.sampleData, clearPresentationSample, fillPresentationSample, officer]
+      () =>
+        status === 'not-ready'
+          ? []
+          : [
+              {
+                key: 'presentation-sample',
+                label: draft.sampleData ? 'Remove Sample Data' : 'Fill with Sample Data',
+                icon: 'solar:magic-stick-3-bold-duotone',
+                onClick: draft.sampleData ? clearPresentationSample : () => fillPresentationSample(officer),
+              },
+            ],
+      [status, draft.sampleData, clearPresentationSample, fillPresentationSample, officer]
     )
   );
 

@@ -80,7 +80,7 @@ Committee, Approved n of m, Presented On) → the presentation read-only
 the required committee's **Present** attendees (no per-user login in the
 prototype), Approve / Decline (`AdminSegmentedControl`), Remarks (required to
 decline) → Save Vote (toast). Picking an attendee loads their current vote,
-so a vote can be changed. "Request not found" until For Approval.
+and the saved vote stays shown, so it can be changed. "Request not found" until For Approval.
 
 ## State
 
@@ -96,10 +96,12 @@ nothing is missing), `votePresentation` (presented, required committee,
 Present attendee, decline needs remarks), `fillPresentationSample`,
 `clearPresentationSample`.
 
-**Sample data** (floating settings): the deck (sample PDF, uploaded two days
-ago by the officer), minutes and directives, the required committee all
-Present, presented yesterday, the first attendee's vote Approved with a
-remark, the rest not voted yet.
+**Sample data** (floating settings, only once the presentation is open —
+Preparing / For Approval — and with a required committee): the deck (sample
+PDF, uploaded two days ago by the officer), minutes and directives, every
+attendee's availability (Present), the required committee all voted Approved
+with a remark, presented yesterday. Remove Sample Data resets only a sample
+presentation — a real one is never wiped.
 
 ## Pending from the business (not built)
 
