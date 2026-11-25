@@ -96,7 +96,7 @@ Presentation File and Mark as Presented were removed. Order:
 
 `AdminApprovalHeaderCard` (Loan Amount from the submitted Credit Approval,
 Committee, Approved n of m, Credit Approval Date) → the presentation read-only
-(`PresentationContent editable={false}`) → **Your Vote**: pick yourself from
+(`PresentationContent editable={false}`; the Report List has **View** per report instead of Present, and no Present all — View opens the same full-screen viewer at that report, 2026-11-26) → **Your Vote**: pick yourself from
 the required committee's **Present** attendees (no per-user login in the
 prototype; the list shows every present attendee with their committee), Approve / Decline (`AdminSegmentedControl`), Remarks (required to
 decline) → Save Vote (toast). Picking an attendee loads their current vote,

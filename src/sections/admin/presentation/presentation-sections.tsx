@@ -215,17 +215,24 @@ export function PresentationContent({
       <Section
         id="presentation-reports"
         title="Report List"
-        subtitle={`All ${reports.length} system-generated reports. Present opens them one after another, full screen.`}
+        subtitle={
+          editable
+            ? `All ${reports.length} system-generated reports. Present opens them one after another, full screen.`
+            : `All ${reports.length} system-generated reports. View opens a report full screen.`
+        }
+        // The approver views the reports; only the presenter presents them (2026-11-26).
         action={
-          <Button
-            size="small"
-            variant="contained"
-            onClick={() => setPresenting(0)}
-            startIcon={<Iconify icon="solar:play-bold-duotone" width={16} />}
-            sx={{ ...primaryNavyButtonSx, px: 1.75, py: 0.5, fontSize: 12.5 }}
-          >
-            Present all
-          </Button>
+          editable ? (
+            <Button
+              size="small"
+              variant="contained"
+              onClick={() => setPresenting(0)}
+              startIcon={<Iconify icon="solar:play-bold-duotone" width={16} />}
+              sx={{ ...primaryNavyButtonSx, px: 1.75, py: 0.5, fontSize: 12.5 }}
+            >
+              Present all
+            </Button>
+          ) : undefined
         }
       >
         {/* One list, no numbers or categories — in the admin table pattern like the attendees (2026-11-26). */}
@@ -247,10 +254,10 @@ export function PresentationContent({
                     size="small"
                     variant="outlined"
                     onClick={() => setPresenting(index)}
-                    endIcon={<Iconify icon="solar:square-top-down-bold-duotone" width={15} />}
+                    endIcon={<Iconify icon={editable ? 'solar:square-top-down-bold-duotone' : 'solar:eye-bold-duotone'} width={15} />}
                     sx={{ ...outlinedNavyButtonSx, px: 1.5, py: 0.25, fontSize: 12.5 }}
                   >
-                    Present
+                    {editable ? 'Present' : 'View'}
                   </Button>
                 </TableCell>
               </TableRow>
