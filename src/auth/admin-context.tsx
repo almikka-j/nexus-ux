@@ -4879,17 +4879,15 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           );
           return { ...prev, review: { ...prev.review, presentation: { ...current, attendees: { ...current.attendees, [committee]: list } } } };
         }),
-      // Only once the presentation is open, with a required committee (never before the Credit Approval is approved).
+      // Sample data is a demo — always available on the Presentation page (2026-11-26).
       fillPresentationSample: (officer) =>
         setState((prev) => {
           const committee = prev.review.creditApproval.approvalAuthority;
-          if (presentationStatus(prev.review.presentation, creditApprovalStatus(prev.review.creditApproval)) !== 'for-approval' || !committee) return prev;
           return { ...prev, review: { ...prev.review, presentation: buildSamplePresentation(prev.review.presentation, committee, officer) } };
         }),
       fillPresentationSampleVotes: (officer) =>
         setState((prev) => {
           const committee = prev.review.creditApproval.approvalAuthority;
-          if (presentationStatus(prev.review.presentation, creditApprovalStatus(prev.review.creditApproval)) !== 'for-approval') return prev;
           return { ...prev, review: { ...prev.review, presentation: buildSampleVotes(prev.review.presentation, committee, officer) } };
         }),
       // Resets only a sample presentation — a real one (with real votes) is never wiped.

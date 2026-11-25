@@ -33,7 +33,7 @@ step** (2026-11-26, "wag ngang gawing Mark as Presented"):
 
 | Status | When | Page |
 |---|---|---|
-| Not ready | The Credit Approval is not Approved / Approved with Conditions (incl. returned) | Still a form for the presenter (minutes, directives, attendance — 2026-11-26); only the committee's vote waits; no notice; header "Not ready"; no sample data action |
+| Not ready | The Credit Approval is not Approved / Approved with Conditions (incl. returned) | Still a form for the presenter (minutes, directives, attendance — 2026-11-26); only the committee's vote waits; no notice; header "Not ready"; the sample actions still show |
 | For Approval | The Credit Approval is approved | Editable; the committee can vote in Report Approvals right away |
 
 **No outcome rule (2026-11-26, "wag muna"):** votes are recorded and counted
@@ -117,11 +117,11 @@ and the saved vote stays shown, so it can be changed. "Request not found" until 
 `addPresentationAttendee`, `removePresentationAttendee` (added only),
 `votePresentation` (open, any Present attendee, decline needs remarks), `fillPresentationSample`, `clearPresentationSample`.
 
-**Sample data** (floating settings, only once open and with a required
-committee): minutes and directives, every attendee's availability (the
+**Sample data** (floating settings — always available on the Presentation
+page and the approver screen, 2026-11-26; it is a demo): minutes and directives, every attendee's availability (the
 required committee Present), **no votes** — the committee votes in Report
 Approvals. Remove Sample Data resets only a sample presentation — a real one
-is never wiped. **Fill with Sample Votes** (second floating action, 2026-11-26; same gate): the sample plus every attendee Present and voted — all Approved except the last, who Declines with a remark — stamped a few minutes apart (`buildSampleVotes`). Samples carry `sampleVersion: 2`; an older stored sample
+is never wiped. **Fill with Sample Votes** (second floating action, 2026-11-26; also always available, on both screens): the sample plus every attendee Present and voted — all Approved except the last, who Declines with a remark — stamped a few minutes apart (`buildSampleVotes`). Samples carry `sampleVersion: 2`; an older stored sample
 (with sample votes) loads back without them.
 
 ## Pending from the business (not built)

@@ -2,7 +2,7 @@
 
 import type { AttendeeVote } from './presentation-types';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
@@ -17,6 +17,7 @@ import { RouterLink } from 'src/routes/components';
 
 import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
+import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
 
 import { Iconify } from 'src/components/iconify';
 import {
@@ -47,7 +48,7 @@ import { VOTE_OPTIONS, COMMITTEE_SHORT, committeeLabel, PRESENTATION_STATUS_COPY
 // recorded and counted ("Approved n/m"), never turned into a decision.
 
 export function PresentationApprovalDetailView() {
-  const { review, votePresentation } = useAdmin();
+  const { review, votePresentation, fillPresentationSample, fillPresentationSampleVotes, clearPresentationSample } = useAdmin();
   const { signUpData, application } = useRegistration();
   const { showToast, toastElement } = useAdminToast();
   const [attendeeId, setAttendeeId] = useState('');
@@ -56,6 +57,28 @@ export function PresentationApprovalDetailView() {
   const draft = review.presentation;
   const committee = review.creditApproval.approvalAuthority;
   const status = presentationStatus(draft, creditApprovalStatus(review.creditApproval));
+  const officer = application?.assignedOfficer ?? null;
+
+  // The same sample actions as the Presentation page, in the floating settings (2026-11-26).
+  useRegisterPageActions(
+    useMemo(
+      () => [
+        {
+          key: 'presentation-approval-sample',
+          label: draft.sampleData ? 'Remove Sample Data' : 'Fill with Sample Data',
+          icon: 'solar:magic-stick-3-bold-duotone',
+          onClick: draft.sampleData ? clearPresentationSample : () => fillPresentationSample(officer),
+        },
+        {
+          key: 'presentation-approval-sample-votes',
+          label: 'Fill with Sample Votes',
+          icon: 'solar:like-bold-duotone',
+          onClick: () => fillPresentationSampleVotes(officer),
+        },
+      ],
+      [draft.sampleData, clearPresentationSample, fillPresentationSample, fillPresentationSampleVotes, officer]
+    )
+  );
 
   const backLink = (
     <Box>

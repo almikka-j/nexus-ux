@@ -15,9 +15,13 @@ test('manager page: no notice, no Status, no Mark as Presented; the profile is c
   // No "For this stage, add to the Application Profile" notice; opening the page completes the profile.
   assert.doesNotMatch(view, /profileStage=/);
   assert.match(view, /if \(signUpData && !profileComplete\) completeProfile\(\);/);
-  // Sample data only once open.
-  assert.match(view, /status === 'not-ready'\s*\?\s*\[\]/);
-  assert.match(view, /fillPresentationSample\(officer\)/);
+  // Sample data (a demo) always available: Fill with Sample Data and Fill with Sample Votes — on the approver screen too.
+  assert.doesNotMatch(view, /status === 'not-ready'\s*\?\s*\[\]/);
+  for (const file of ['presentation-view.tsx', 'presentation-approval-detail-view.tsx']) {
+    const source = read(file);
+    assert.match(source, /fillPresentationSample\(officer\)/, file);
+    assert.match(source, /label: 'Fill with Sample Votes'/, file);
+  }
 });
 
 test('sections: Report List (one list) with Present / Present all, Voting, then Minutes & Directives — separate cards', () => {
@@ -94,6 +98,5 @@ test('approver: Report Approvals row and the vote screen', () => {
   assert.match(route, /if \(params\.kind === 'presentation'\) return <PresentationApprovalDetailView \/>;/);
   // Context guards: sample only when open with a committee; Remove never wipes a real one; votes only when open.
   const context = readFileSync(new URL('../src/auth/admin-context.tsx', import.meta.url), 'utf8');
-  assert.match(context, /!== 'for-approval' \|\| !committee\) return prev;/);
   assert.match(context, /clearPresentationSample: \(\) =>\s*setState\(\(prev\) => \(prev\.review\.presentation\.sampleData \?/);
 });

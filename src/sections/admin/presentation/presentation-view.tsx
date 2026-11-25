@@ -73,28 +73,25 @@ export function PresentationView() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signUpData?.email, profileComplete]);
 
-  // Sample data only once the presentation is open (never before the Credit Approval is approved).
+  // Sample data (a demo) is always available here (2026-11-26).
   useRegisterPageActions(
     useMemo(
-      () =>
-        status === 'not-ready'
-          ? []
-          : [
-              {
-                key: 'presentation-sample',
-                label: draft.sampleData ? 'Remove Sample Data' : 'Fill with Sample Data',
-                icon: 'solar:magic-stick-3-bold-duotone',
-                onClick: draft.sampleData ? clearPresentationSample : () => fillPresentationSample(officer),
-              },
-              // Sample with every attendee voted (one declined) — to see the results.
-              {
-                key: 'presentation-sample-votes',
-                label: 'Fill with Sample Votes',
-                icon: 'solar:like-bold-duotone',
-                onClick: () => fillPresentationSampleVotes(officer),
-              },
-            ],
-      [status, draft.sampleData, clearPresentationSample, fillPresentationSample, fillPresentationSampleVotes, officer]
+      () => [
+        {
+          key: 'presentation-sample',
+          label: draft.sampleData ? 'Remove Sample Data' : 'Fill with Sample Data',
+          icon: 'solar:magic-stick-3-bold-duotone',
+          onClick: draft.sampleData ? clearPresentationSample : () => fillPresentationSample(officer),
+        },
+        // Sample with every attendee voted (one declined) — to see the results.
+        {
+          key: 'presentation-sample-votes',
+          label: 'Fill with Sample Votes',
+          icon: 'solar:like-bold-duotone',
+          onClick: () => fillPresentationSampleVotes(officer),
+        },
+      ],
+      [draft.sampleData, clearPresentationSample, fillPresentationSample, fillPresentationSampleVotes, officer]
     )
   );
 
