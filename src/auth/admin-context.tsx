@@ -2232,7 +2232,7 @@ type AdminContextValue = AdminState & {
   // required committee's present attendees vote (no outcome rule yet).
   setPresentation: (data: Partial<PresentationDraft>) => void;
   setPresentationAttendee: (committee: Committee, id: string, data: Partial<PresentationAttendee>) => void;
-  addPresentationAttendee: (committee: Committee, role: string) => void;
+  addPresentationAttendee: (committee: Committee, name: string, position: string) => void;
   removePresentationAttendee: (committee: Committee, id: string) => void;
   votePresentation: (committee: Committee, id: string, vote: AttendeeVote, remarks: string) => void;
   fillPresentationSample: (officer: string | null) => void;
@@ -4851,12 +4851,11 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           );
           return { ...prev, review: { ...prev.review, presentation: { ...current, attendees: { ...current.attendees, [committee]: list } } } };
         }),
-      addPresentationAttendee: (committee, role) =>
+      addPresentationAttendee: (committee, name, position) =>
         setState((prev) => {
-          const name = role.trim();
-          if (!name) return prev;
+          if (!name.trim() || !position.trim()) return prev;
           const current = prev.review.presentation;
-          const list = [...current.attendees[committee], createAttendee(name, true)];
+          const list = [...current.attendees[committee], createAttendee(position.trim(), true, name.trim())];
           return { ...prev, review: { ...prev.review, presentation: { ...current, attendees: { ...current.attendees, [committee]: list } } } };
         }),
       // Only attendees the manager added can be removed (the default roster stays).

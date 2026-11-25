@@ -12,7 +12,9 @@ export type AttendeeVote = '' | 'approved' | 'declined';
 
 export type PresentationAttendee = {
   id: string;
-  /** A role / position (the default roster) or the name the manager typed. */
+  /** The attendee's name (blank on the default roster until known). */
+  name?: string;
+  /** The position (e.g. Credit Head). */
   role: string;
   availability: AttendeeAvailability;
   vote: AttendeeVote;

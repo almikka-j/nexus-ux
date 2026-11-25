@@ -1,6 +1,6 @@
 import type { Committee, PresentationDraft } from './presentation-types';
 
-import { SAMPLE_VERSION } from './presentation-state';
+import { DEFAULT_NAMES, SAMPLE_VERSION } from './presentation-state';
 
 // Fill with Sample Data — minutes, directives and every attendee's
 // availability (the required committee present). No votes: the committee votes
@@ -12,6 +12,7 @@ export function buildSamplePresentation(prev: PresentationDraft, committee: Comm
   (Object.keys(attendees) as Committee[]).forEach((key) => {
     attendees[key] = prev.attendees[key].map((attendee) => ({
       ...attendee,
+      name: attendee.name || DEFAULT_NAMES[attendee.role] || '',
       availability: key === committee ? ('present' as const) : attendee.availability || ('present' as const),
     }));
   });

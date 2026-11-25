@@ -155,7 +155,7 @@ export function PresentationApprovalDetailView() {
                 </MenuItem>
                 {voters.map((attendee) => (
                   <MenuItem key={attendee.id} value={attendee.id} sx={{ fontSize: 13.5 }}>
-                    {attendee.role}
+                    {attendee.name?.trim() ? `${attendee.name} — ${attendee.role}` : attendee.role}
                   </MenuItem>
                 ))}
               </TextField>

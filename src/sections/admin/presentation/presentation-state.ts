@@ -12,19 +12,30 @@ export const DEFAULT_ROSTER: Record<Committee, string[]> = {
 };
 const COMMITTEE_KEYS: Committee[] = ['smt', 'crecom', 'execom'];
 
+/** Prototype names for the default positions — replaced by the real roster from the business. */
+export const DEFAULT_NAMES: Record<string, string> = {
+  'AMD Head': 'Ana Dizon',
+  'General Manager': 'Roberto Lim',
+  'Credit Head': 'Jaime Reyes',
+  'Legal Head': 'Carmela Santos',
+};
+
 export const newAttendeeId = () =>
   typeof globalThis.crypto?.randomUUID === 'function'
     ? globalThis.crypto.randomUUID()
     : `att-${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
 
-export function createAttendee(role: string, added = false): PresentationAttendee {
-  return { id: newAttendeeId(), role, availability: '', vote: '', remarks: '', updatedAt: null, ...(added && { added: true }) };
+export function createAttendee(role: string, added = false, name = ''): PresentationAttendee {
+  return { id: newAttendeeId(), name, role, availability: '', vote: '', remarks: '', updatedAt: null, ...(added && { added: true }) };
 }
 
+/** "Name" with the position under it — or just the position while the name is blank. */
+export const attendeeName = (attendee: PresentationAttendee) => attendee.name?.trim() || attendee.role;
+
 const defaultAttendees = (): Record<Committee, PresentationAttendee[]> => ({
-  smt: DEFAULT_ROSTER.smt.map((role) => createAttendee(role)),
-  crecom: DEFAULT_ROSTER.crecom.map((role) => createAttendee(role)),
-  execom: DEFAULT_ROSTER.execom.map((role) => createAttendee(role)),
+  smt: DEFAULT_ROSTER.smt.map((role) => createAttendee(role, false, DEFAULT_NAMES[role])),
+  crecom: DEFAULT_ROSTER.crecom.map((role) => createAttendee(role, false, DEFAULT_NAMES[role])),
+  execom: DEFAULT_ROSTER.execom.map((role) => createAttendee(role, false, DEFAULT_NAMES[role])),
 });
 
 export function createInitialPresentation(): PresentationDraft {
@@ -40,7 +51,9 @@ export function hydratePresentation(value: Partial<PresentationDraft> | null | u
   const attendees = { ...initial.attendees };
   COMMITTEE_KEYS.forEach((committee) => {
     const list = stored.attendees?.[committee];
-    if (Array.isArray(list)) attendees[committee] = list;
+    // A stored default attendee without a name gets its prototype name.
+    if (Array.isArray(list))
+      attendees[committee] = list.map((attendee) => (attendee.name || attendee.added ? attendee : { ...attendee, name: DEFAULT_NAMES[attendee.role] ?? '' }));
   });
   const draft = { ...initial, ...stored, attendees };
   // An older sample carried sample votes: load it back without them.

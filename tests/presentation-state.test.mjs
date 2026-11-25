@@ -94,3 +94,13 @@ test('an older stored sample (with sample votes) loads back without them; a real
   assert.equal(state.hydratePresentation({ ...oldSample, sampleData: false }).attendees.crecom[0].vote, 'approved');
   assert.equal(state.hydratePresentation({ ...oldSample, sampleVersion: 2 }).attendees.crecom[0].vote, 'approved');
 });
+
+test('attendees have a name and a position; defaults carry prototype names, stored blanks are filled', () => {
+  const draft = state.createInitialPresentation();
+  assert.deepEqual(plain(draft.attendees.crecom.map((a) => [a.name, a.role])), [['Jaime Reyes', 'Credit Head']]);
+  assert.equal(state.attendeeName({ name: '', role: 'Credit Head' }), 'Credit Head');
+  const stored = state.hydratePresentation({ attendees: { smt: [{ id: 'a', role: 'AMD Head', availability: '', vote: '', remarks: '', updatedAt: null }], crecom: [], execom: [] } });
+  assert.equal(stored.attendees.smt[0].name, 'Ana Dizon');
+  const added = state.hydratePresentation({ attendees: { smt: [{ id: 'b', role: 'Treasury Head', added: true, availability: '', vote: '', remarks: '', updatedAt: null }], crecom: [], execom: [] } });
+  assert.equal(added.attendees.smt[0].name, undefined);
+});

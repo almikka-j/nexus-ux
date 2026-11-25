@@ -7,6 +7,7 @@ import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
+import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
@@ -32,8 +33,8 @@ import {
   ADMIN_CARD_STACK_SPACING,
 } from 'src/components/admin-ui';
 
-import { approvedCount } from './presentation-state';
-import { COMMITTEES, AVAILABILITY_OPTIONS } from './presentation-options';
+import { attendeeName } from './presentation-state';
+import { COMMITTEES, COMMITTEE_SHORT, AVAILABILITY_OPTIONS } from './presentation-options';
 import { PresentationPresenterDialog } from './presentation-presenter-dialog';
 
 import type { Committee, PresentationDraft, PresentationAttendee } from './presentation-types';
@@ -112,7 +113,7 @@ export type PresentationContentProps = {
   editable: boolean;
   onChange?: (data: Partial<PresentationDraft>) => void;
   onAttendee?: (committee: Committee, id: string, data: Partial<PresentationAttendee>) => void;
-  onAddAttendee?: (committee: Committee, role: string) => void;
+  onAddAttendee?: (committee: Committee, name: string, position: string) => void;
   onRemoveAttendee?: (committee: Committee, id: string) => void;
   onToast?: (message: string, tone?: 'deleted') => void;
 };
@@ -130,7 +131,7 @@ export function PresentationContent({
   onRemoveAttendee,
   onToast,
 }: PresentationContentProps) {
-  const [adding, setAdding] = useState<{ committee: Committee; role: string } | null>(null);
+  const [adding, setAdding] = useState<{ committee: Committee; name: string; position: string } | null>(null);
   const [toRemove, setToRemove] = useState<{ committee: Committee; attendee: PresentationAttendee } | null>(null);
   // The presenter modal: the report shown (null = closed).
   const [presenting, setPresenting] = useState<number | null>(null);
@@ -145,14 +146,19 @@ export function PresentationContent({
     pending: presentVoters.filter((attendee) => !attendee.vote).length,
   };
 
-  // Vote: a badge once voted, "No vote yet" for a present attendee, else "—".
-  const attendeeRows = (key: Committee, required: boolean) =>
-    draft.attendees[key].map((attendee) => {
+  // One list of attendees, categorized by committee — the required committee first (2026-11-26).
+  // Attendee: the name with the position under it. Vote: a badge once voted, "No vote yet"
+  // for a present attendee of the required committee, else "—".
+  const orderedCommittees = [...COMMITTEES].sort((a, b) => Number(b.value === committee) - Number(a.value === committee));
+  const attendeeRows = orderedCommittees.flatMap(({ value: key }) => {
+    const required = key === committee;
+    return draft.attendees[key].map((attendee) => {
       const row: ReactNode[] = [
-        <Box key="role">
-          {attendee.role}
-          {attendee.added && <Typography sx={{ fontSize: 12.5, fontWeight: 500, color: '#8891A6' }}>Added</Typography>}
+        <Box key="name">
+          {attendeeName(attendee)}
+          {attendee.name?.trim() && <Typography sx={{ fontSize: 12.5, fontWeight: 500, color: '#8891A6' }}>{attendee.role}</Typography>}
         </Box>,
+        <StatusBadge key="committee" tone={required ? 'info' : 'neutral'} label={COMMITTEE_SHORT[key]} />,
         editable ? (
           <AdminChoiceTabs
             key="availability"
@@ -164,7 +170,7 @@ export function PresentationContent({
           AVAILABILITY_OPTIONS.find((option) => option.value === attendee.availability)?.label ?? '—'
         ),
         !required ? (
-          '—'
+          'Not required'
         ) : attendee.vote ? (
           <StatusBadge
             key="vote"
@@ -183,7 +189,7 @@ export function PresentationContent({
         row.push(
           attendee.added ? (
             // Neutral, like every remove in the app (never red).
-            <IconButton key="remove" size="small" aria-label={`Remove ${attendee.role}`} onClick={() => setToRemove({ committee: key, attendee })} sx={neutralIconSx}>
+            <IconButton key="remove" size="small" aria-label={`Remove ${attendeeName(attendee)}`} onClick={() => setToRemove({ committee: key, attendee })} sx={neutralIconSx}>
               <Iconify icon="solar:trash-bin-minimalistic-bold-duotone" width={18} />
             </IconButton>
           ) : (
@@ -192,6 +198,7 @@ export function PresentationContent({
         );
       return row;
     });
+  });
 
   return (
     <Stack spacing={ADMIN_CARD_STACK_SPACING}>
@@ -240,6 +247,18 @@ export function PresentationContent({
         id="presentation-attendees"
         title="Voting"
         subtitle="The required committee's present attendees vote in Request → Report Approvals. Mark who attended; add attendees if needed."
+        action={
+          editable && !adding ? (
+            <Button
+              size="small"
+              onClick={() => setAdding({ committee: committee || 'smt', name: '', position: '' })}
+              startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
+              sx={{ minWidth: 0, px: 1, py: 0.25, fontSize: 12.5, fontWeight: 700, color: '#1C2A6E', textTransform: 'none' }}
+            >
+              Add Attendee
+            </Button>
+          ) : undefined
+        }
       >
         {/* Progress / result of the required committee's vote (no outcome rule — counts only). */}
         {committee && (
@@ -262,66 +281,73 @@ export function PresentationContent({
             </Stack>
           </Box>
         )}
-        {COMMITTEES.map(({ value: key, label }) => {
-          const required = key === committee;
-          const { approved, present } = approvedCount(draft, key);
-          return (
-            <Stack key={key} spacing={1} sx={{ opacity: required ? 1 : 0.75 }}>
-              <Stack direction="row" alignItems="center" spacing={1}>
-                <AdminSubHeading sx={{ flex: 1 }}>{label}</AdminSubHeading>
-                {required ? (
-                  <StatusBadge tone="info" label={`Approved ${approved}/${present}`} />
-                ) : (
-                  <StatusBadge tone="neutral" label="Not required" />
-                )}
-                {editable && (
-                  <Button
-                    size="small"
-                    onClick={() => setAdding({ committee: key, role: '' })}
-                    startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
-                    sx={{ minWidth: 0, px: 1, py: 0.25, fontSize: 12.5, fontWeight: 700, color: '#1C2A6E', textTransform: 'none' }}
-                  >
-                    Add Attendee
-                  </Button>
-                )}
-              </Stack>
-              {adding?.committee === key && (
-                <AdminInlineEdit
-                  saveLabel="Add Attendee"
-                  saveDisabled={!adding.role.trim()}
-                  onCancel={() => setAdding(null)}
-                  onSave={() => {
-                    onAddAttendee?.(key, adding.role);
-                    setAdding(null);
-                    onToast?.('Attendee added');
-                  }}
-                >
-                  <TextField
-                    fullWidth
-                    size="small"
-                    label="Name / Position"
-                    placeholder="e.g. Treasury Head"
-                    value={adding.role}
-                    onChange={(event) => setAdding({ committee: key, role: event.target.value })}
-                    InputLabelProps={{ shrink: true }}
-                    sx={adminFieldSx}
-                  />
-                </AdminInlineEdit>
-              )}
-              <FieldColumnTable
-                labelColumn={false}
-                dashed
-                columns={editable ? ['Attendee', 'Availability', 'Vote', 'Last update', 'Remarks', ''] : ['Attendee', 'Availability', 'Vote', 'Last update', 'Remarks']}
-                template={
-                  editable
-                    ? 'minmax(150px, 1fr) minmax(190px, 1fr) minmax(110px, 0.7fr) minmax(150px, 0.9fr) minmax(0, 1.2fr) 44px'
-                    : 'minmax(150px, 1fr) minmax(90px, 0.6fr) minmax(110px, 0.7fr) minmax(150px, 0.9fr) minmax(0, 1.4fr)'
-                }
-                rows={attendeeRows(key, required)}
+        {adding && (
+          <AdminInlineEdit
+            saveLabel="Add Attendee"
+            saveDisabled={!adding.name.trim() || !adding.position.trim()}
+            onCancel={() => setAdding(null)}
+            onSave={() => {
+              onAddAttendee?.(adding.committee, adding.name, adding.position);
+              setAdding(null);
+              onToast?.('Attendee added');
+            }}
+          >
+            {/* Three per row: Name, Position, Committee. */}
+            <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' } }}>
+              <TextField
+                fullWidth
+                size="small"
+                label="Name"
+                placeholder="e.g. Juan Dela Cruz"
+                value={adding.name}
+                onChange={(event) => setAdding({ ...adding, name: event.target.value })}
+                InputLabelProps={{ shrink: true }}
+                sx={adminFieldSx}
               />
-            </Stack>
-          );
-        })}
+              <TextField
+                fullWidth
+                size="small"
+                label="Position"
+                placeholder="e.g. Treasury Head"
+                value={adding.position}
+                onChange={(event) => setAdding({ ...adding, position: event.target.value })}
+                InputLabelProps={{ shrink: true }}
+                sx={adminFieldSx}
+              />
+              <TextField
+                select
+                fullWidth
+                size="small"
+                label="Committee"
+                value={adding.committee}
+                onChange={(event) => setAdding({ ...adding, committee: event.target.value as Committee })}
+                InputLabelProps={{ shrink: true }}
+                sx={adminFieldSx}
+              >
+                {COMMITTEES.map((option) => (
+                  <MenuItem key={option.value} value={option.value} sx={{ fontSize: 13.5 }}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Box>
+          </AdminInlineEdit>
+        )}
+        <FieldColumnTable
+          labelColumn={false}
+          dashed
+          columns={
+            editable
+              ? ['Attendee', 'Committee', 'Availability', 'Vote', 'Last update', 'Remarks', '']
+              : ['Attendee', 'Committee', 'Availability', 'Vote', 'Last update', 'Remarks']
+          }
+          template={
+            editable
+              ? 'minmax(170px, 1.1fr) minmax(90px, 0.5fr) minmax(190px, 1fr) minmax(110px, 0.7fr) minmax(150px, 0.9fr) minmax(0, 1.1fr) 44px'
+              : 'minmax(170px, 1.1fr) minmax(90px, 0.5fr) minmax(90px, 0.6fr) minmax(110px, 0.7fr) minmax(150px, 0.9fr) minmax(0, 1.3fr)'
+          }
+          rows={attendeeRows}
+        />
       </Section>
 
       <Section
@@ -358,7 +384,7 @@ export function PresentationContent({
       <ConfirmDialog
         open={!!toRemove}
         onClose={() => setToRemove(null)}
-        title={`Remove ${toRemove?.attendee.role ?? 'this attendee'}?`}
+        title={`Remove ${toRemove ? attendeeName(toRemove.attendee) : 'this attendee'}?`}
         content={toRemove?.attendee.vote ? 'Their vote is removed with them.' : 'They are removed from this committee.'}
         action={
           <Button

@@ -39,9 +39,13 @@ test('sections: Report List (one list) with Present / Present all, Voting, then 
   assert.match(sections, /<PresentationPresenterDialog reports=\{reports\} index=\{presenting\}/);
   assert.match(sections, /label=\{`\$\{voting\.declined\} declined`\}/);
   assert.match(sections, /attendee\.availability === 'present' \? \(\s*<StatusBadge key="vote" tone="neutral" label="No vote yet" \/>/);
-  assert.match(sections, /\['Attendee', 'Availability', 'Vote', 'Last update', 'Remarks'\]/);
-  assert.match(sections, /<StatusBadge tone="neutral" label="Not required" \/>/);
+  // Attendees: one list categorized by committee (required first); name with the position under it.
+  assert.match(sections, /\['Attendee', 'Committee', 'Availability', 'Vote', 'Last update', 'Remarks'\]/);
+  assert.match(sections, /label=\{COMMITTEE_SHORT\[key\]\}/);
+  assert.match(sections, /\{attendeeName\(attendee\)\}/);
+  assert.match(sections, /'Not required'/);
   assert.match(sections, /saveLabel="Add Attendee"/);
+  for (const field of ['label="Name"', 'label="Position"', 'label="Committee"']) assert.ok(sections.includes(field), field);
   assert.match(sections, /confirmDialogActionToneSx\.default/);
 });
 

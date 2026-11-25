@@ -23,4 +23,6 @@ export const VOTE_OPTIONS = [
   { value: 'declined' as const, label: 'Decline' },
 ];
 
+export const COMMITTEE_SHORT: Record<Committee, string> = { smt: 'SMT', crecom: 'CRECOM', execom: 'EXECOM' };
+
 export const committeeLabel = (value: Committee | '') => COMMITTEES.find((item) => item.value === value)?.label ?? '—';

@@ -69,16 +69,20 @@ Presentation File and Mark as Presented were removed. Order:
   admin layout drops its nav / header / settings inside a frame —
   `window.self !== window.top`), with "Report n of 11" and the report name, **Previous / Next** (← / → keys too; Finish on the last), a progress
   line, open-in-new-tab and close. Present all starts at report 1.
-- **Voting** (card) — the progress / result of the required committee: "n of m
-  present attendees approved" with a bar and Approved / Declined / Not yet
-  counts, then one `FieldColumnTable` per committee: Attendee · Availability
-  (Present / Absent tabs) · Vote ("No vote yet" for a present attendee) ·
-  Last update · Remarks. The required committee's header shows "Approved
-  n/m"; the others "Not required". Default roster (roles, pending the real
-  one from the business): SMT — AMD Head, General Manager; CRECOM — Credit
-  Head; EXECOM — General Manager, Legal Head. **Add Attendee** (Name /
-  Position) per committee; only added attendees can be removed (confirm;
-  their vote goes with them).
+- **Voting** (card; **Add Attendee** on the right) — the progress / result
+  of the required committee ("n of m present attendees approved", a bar,
+  Approved / Declined / Not yet), then **one attendee list, categorized by
+  committee** (2026-11-26; the required committee first): Attendee (the
+  **name** with the **position** under it) · Committee (SMT / CRECOM /
+  EXECOM badge, navy for the required one) · Availability (Present / Absent
+  tabs) · Vote ("No vote yet" for a present attendee of the required
+  committee; "Not required" for the others) · Last update · Remarks. The
+  default roster has prototype names until the business gives the real one:
+  SMT — Ana Dizon (AMD Head), Roberto Lim (General Manager); CRECOM — Jaime
+  Reyes (Credit Head); EXECOM — Roberto Lim (General Manager), Carmela Santos
+  (Legal Head). **Add Attendee** opens Name · Position · Committee (three per
+  row); only added attendees can be removed (confirm; their vote goes with
+  them).
 - **Minutes & Directives** (card, at the bottom) — the presenter's form: two `RichTextField`s with placeholders ("Summary of the application, key findings from the reports, risks and recommendation" / "What the committee directed — action items, who is responsible, due dates"), auto-saved.
 - Toasts for add / remove.
 
@@ -96,7 +100,7 @@ and the saved vote stays shown, so it can be changed. "Request not found" until 
 
 `review.presentation: PresentationDraft` (`presentation-types.ts`):
 `minutes`, `directives` (HTML), `attendees: Record<'smt' | 'crecom' |
-'execom', PresentationAttendee[]>` (`role`, `availability`, `vote`,
+'execom', PresentationAttendee[]>` (`name`, `role` = position, `availability`, `vote`,
 `remarks`, `updatedAt`, `added?`), `sampleData`, `sampleVersion` (and a
 `file` field no longer shown). Helpers in `presentation-state.ts`
 (`createInitialPresentation`, `hydratePresentation`, `presentationStatus`,
