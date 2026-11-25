@@ -17,6 +17,8 @@ export const STEP_COMPLETED: Record<ReviewStep, (review: ApplicationReview) => b
   financialEvaluation: (review) => review.cashFlowStatement.decision !== 'pending',
   creditScoring: (review) => review.creditScoring.approvalStatus === 'approved',
   creditApproval: (review) => review.creditApproval.decision !== '' && review.creditApproval.decision !== 'returned',
+  // No outcome rule yet (votes aren't turned into a decision): done once presented.
+  presentation: (review) => !!review.presentation?.presentedAt,
 };
 
 /** The completion stamps for `review` — the same object when nothing changed. */

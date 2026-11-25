@@ -70,6 +70,7 @@ const STEP_LABELS: Record<ReviewStep, string> = {
   financialEvaluation: 'Financial Evaluation',
   creditScoring: 'Credit Scoring',
   creditApproval: 'Credit Approval',
+  presentation: 'Presentation',
 };
 
 function formatDate(iso: string | null) {

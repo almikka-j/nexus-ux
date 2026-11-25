@@ -70,6 +70,19 @@ import type {
   CreditApprovalDecision,
   CreditApprovalSnapshot,
 } from 'src/sections/admin/credit-approval/credit-approval-types';
+import {
+  createAttendee,
+  missingToPresent,
+  hydratePresentation,
+  createInitialPresentation,
+} from 'src/sections/admin/presentation/presentation-state';
+import { buildSamplePresentation } from 'src/sections/admin/presentation/sample-presentation';
+import type {
+  Committee,
+  AttendeeVote,
+  PresentationDraft,
+  PresentationAttendee,
+} from 'src/sections/admin/presentation/presentation-types';
 
 // ----------------------------------------------------------------------
 
@@ -1996,7 +2009,8 @@ export type ReviewStep =
   | 'appraisal'
   | 'financialEvaluation'
   | 'creditScoring'
-  | 'creditApproval';
+  | 'creditApproval'
+  | 'presentation';
 
 export type StepTimestamps = Partial<Record<ReviewStep, string>>;
 
@@ -2032,6 +2046,8 @@ export type ApplicationReview = {
   creditScoring: CreditScoringDraft;
   // Officer inputs + final decision of the Credit Approval report.
   creditApproval: CreditApprovalDraft;
+  // The presentation to the committee after the Credit Approval (docs/215-presentation.md).
+  presentation: PresentationDraft;
   // Per-report approvals for Financial Statement / Financial Highlights /
   // Cash Flow Statement (Request → Report Approvals) — see
   // src/sections/admin/financial-report-approvals.ts.
@@ -2211,6 +2227,16 @@ type AdminContextValue = AdminState & {
   /** The sample Facility follows the application's loan type. */
   fillCreditApprovalSample: (loanType?: 'business' | 'personal' | null, collateralIds?: string[]) => void;
   clearCreditApprovalSample: () => void;
+  // Presentation — the manager prepares it and marks it presented; the
+  // required committee's present attendees vote (no outcome rule yet).
+  setPresentation: (data: Partial<PresentationDraft>) => void;
+  setPresentationAttendee: (committee: Committee, id: string, data: Partial<PresentationAttendee>) => void;
+  addPresentationAttendee: (committee: Committee, role: string) => void;
+  removePresentationAttendee: (committee: Committee, id: string) => void;
+  markPresented: () => void;
+  votePresentation: (committee: Committee, id: string, vote: AttendeeVote, remarks: string) => void;
+  fillPresentationSample: (officer: string | null) => void;
+  clearPresentationSample: () => void;
   createAppraisalReportBundle: (
     tctGroupIds: string[],
     appraiserType: AppraiserType,
@@ -3627,6 +3653,7 @@ export function createInitialReview(): ApplicationReview {
     additionalFinancialFiles: [],
     creditScoring: createInitialCreditScoring(),
     creditApproval: createInitialCreditApproval(),
+    presentation: createInitialPresentation(),
     financialReportApprovals: createInitialFinancialReportApprovals(),
     stepTimestamps: {},
     stepCompletedAt: {},
@@ -3925,6 +3952,7 @@ function readStoredState(): AdminState {
           : [],
         creditScoring: hydrateCreditScoring(storedReview.creditScoring),
         creditApproval: hydrateCreditApproval(storedReview.creditApproval),
+        presentation: hydratePresentation(storedReview.presentation),
         financialReportApprovals: hydrateFinancialReportApprovals(
           (storedReview as { financialReportApprovals?: unknown }).financialReportApprovals
         ),
@@ -4813,6 +4841,59 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       // Resets the whole report, a submitted or decided one included.
       clearCreditApprovalSample: () =>
         setState((prev) => ({ ...prev, review: { ...prev.review, creditApproval: createInitialCreditApproval() } })),
+      setPresentation: (data) =>
+        setState((prev) => ({ ...prev, review: { ...prev.review, presentation: { ...prev.review.presentation, ...data } } })),
+      setPresentationAttendee: (committee, id, data) =>
+        setState((prev) => {
+          const current = prev.review.presentation;
+          const list = current.attendees[committee].map((attendee) =>
+            attendee.id === id ? { ...attendee, ...data, updatedAt: new Date().toISOString() } : attendee
+          );
+          return { ...prev, review: { ...prev.review, presentation: { ...current, attendees: { ...current.attendees, [committee]: list } } } };
+        }),
+      addPresentationAttendee: (committee, role) =>
+        setState((prev) => {
+          const name = role.trim();
+          if (!name) return prev;
+          const current = prev.review.presentation;
+          const list = [...current.attendees[committee], createAttendee(name, true)];
+          return { ...prev, review: { ...prev.review, presentation: { ...current, attendees: { ...current.attendees, [committee]: list } } } };
+        }),
+      // Only attendees the manager added can be removed (the default roster stays).
+      removePresentationAttendee: (committee, id) =>
+        setState((prev) => {
+          const current = prev.review.presentation;
+          const list = current.attendees[committee].filter((attendee) => attendee.id !== id || !attendee.added);
+          return { ...prev, review: { ...prev.review, presentation: { ...current, attendees: { ...current.attendees, [committee]: list } } } };
+        }),
+      markPresented: () =>
+        setState((prev) => {
+          const current = prev.review.presentation;
+          if (current.presentedAt || missingToPresent(current, prev.review.creditApproval.approvalAuthority).length) return prev;
+          return { ...prev, review: { ...prev.review, presentation: { ...current, presentedAt: new Date().toISOString() } } };
+        }),
+      // A present attendee of the required committee votes once presented; a decline needs remarks.
+      votePresentation: (committee, id, vote, remarks) =>
+        setState((prev) => {
+          const current = prev.review.presentation;
+          const attendee = current.attendees[committee].find((item) => item.id === id);
+          if (!current.presentedAt || committee !== prev.review.creditApproval.approvalAuthority) return prev;
+          if (!attendee || attendee.availability !== 'present' || !vote || (vote === 'declined' && !remarks.trim())) return prev;
+          const list = current.attendees[committee].map((item) =>
+            item.id === id ? { ...item, vote, remarks: remarks.trim(), updatedAt: new Date().toISOString() } : item
+          );
+          return { ...prev, review: { ...prev.review, presentation: { ...current, attendees: { ...current.attendees, [committee]: list } } } };
+        }),
+      fillPresentationSample: (officer) =>
+        setState((prev) => ({
+          ...prev,
+          review: {
+            ...prev.review,
+            presentation: buildSamplePresentation(prev.review.presentation, prev.review.creditApproval.approvalAuthority, officer),
+          },
+        })),
+      clearPresentationSample: () =>
+        setState((prev) => ({ ...prev, review: { ...prev.review, presentation: createInitialPresentation() } })),
       createAppraisalReportBundle: (tctGroupIds, appraiserType, appraiserName, targetCompletionDate, fee) =>
         setState((prev) => {
           const bundle = createAppraisalReportBundle(
