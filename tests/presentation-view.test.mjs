@@ -64,10 +64,10 @@ test('presenter: full-screen modal, one report at a time with Previous / Next', 
   assert.match(dialog, /onIndex\(index - 1\)/);
   assert.match(dialog, /onIndex\(index \+ 1\)/);
   assert.match(dialog, /event\.key === 'ArrowRight'/);
-  // Jump to any report: the design system's outlined select, by name.
-  assert.match(dialog, /label="Report"/);
-  assert.match(dialog, /renderValue: \(value\) => reports\[Number\(value\)\]\?\.label \?\? ''/);
-  assert.match(dialog, /sx=\{\{ \.\.\.adminFieldSx, width:/);
+  // Jump to any report: the report list on the left (AdminSectionNav picker mode) — no dropdown.
+  assert.match(dialog, /<AdminSectionNav\s+title="Reports"/);
+  assert.match(dialog, /onSelect=\{\(id\) => onIndex\(Number\(id\)\)\}/);
+  assert.doesNotMatch(dialog, /TextField|select/);
   // Inside the frame the report pages show no Back and no export.
   const header = readFileSync(new URL('../src/sections/admin/result-page-header.tsx', import.meta.url), 'utf8');
   assert.match(header, /\{!hideBack && !embedded && \(/);

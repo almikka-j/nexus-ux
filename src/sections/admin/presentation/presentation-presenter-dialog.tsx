@@ -7,13 +7,11 @@ import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import Tooltip from '@mui/material/Tooltip';
-import MenuItem from '@mui/material/MenuItem';
-import TextField from '@mui/material/TextField';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 
 import { Iconify } from 'src/components/iconify';
-import { adminFieldSx, primaryNavyButtonSx, outlinedNavyButtonSx } from 'src/components/admin-ui';
+import { AdminSectionNav, primaryNavyButtonSx, outlinedNavyButtonSx } from 'src/components/admin-ui';
 
 import type { PresentationReport } from './presentation-sections';
 
@@ -59,32 +57,15 @@ export function PresentationPresenterDialog({
             spacing={2}
             sx={{ px: { xs: 2, md: 3 }, py: 1.5, bgcolor: 'common.white', borderBottom: '1px solid #EEF0F5' }}
           >
-            {/* Jump to any report — skip ahead or go back (2026-11-26): the design system's
-                outlined select, the chosen report by name; the menu numbers them. */}
-            <Stack direction="row" alignItems="center" spacing={1.5} sx={{ flex: 1, minWidth: 0 }}>
-              <TextField
-                select
-                size="small"
-                label="Report"
-                value={index}
-                onChange={(event) => onIndex(Number(event.target.value))}
-                InputLabelProps={{ shrink: true }}
-                SelectProps={{ renderValue: (value) => reports[Number(value)]?.label ?? '', MenuProps: { PaperProps: { sx: { maxHeight: 420 } } } }}
-                sx={{ ...adminFieldSx, width: { xs: 1, sm: 320 } }}
-              >
-                {reports.map((report, position) => (
-                  <MenuItem key={report.label} value={position} sx={{ fontSize: 13.5, gap: 1 }}>
-                    <Box component="span" sx={{ minWidth: 20, color: '#8891A6', fontWeight: 600 }}>
-                      {position + 1}
-                    </Box>
-                    {report.label}
-                  </MenuItem>
-                ))}
-              </TextField>
-              <Typography sx={{ fontSize: 12.5, color: '#8891A6', whiteSpace: 'nowrap' }}>
-                {index + 1} of {reports.length}
+            {/* The report shown and where we are; the list on the left jumps to any report. */}
+            <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Typography sx={{ fontSize: 12, color: '#8891A6' }}>
+                Report {index + 1} of {reports.length}
               </Typography>
-            </Stack>
+              <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }} noWrap>
+                {current.label}
+              </Typography>
+            </Box>
             <Button
               variant="outlined"
               disabled={index === 0}
@@ -127,9 +108,21 @@ export function PresentationPresenterDialog({
             <Box sx={{ height: 1, width: `${((index + 1) / reports.length) * 100}%`, bgcolor: '#1C2A6E', transition: 'width 200ms ease' }} />
           </Box>
 
-          <Box sx={{ flex: 1, minHeight: 0 }}>
-            <Box component="iframe" key={current.href + index} src={current.href} title={current.label} sx={{ width: 1, height: 1, border: 0, display: 'block' }} />
-          </Box>
+          {/* Left: every report (AdminSectionNav in picker mode, G25) — click one to jump,
+              to skip ahead or go back (2026-11-26). Right: the report itself. */}
+          <Stack direction="row" sx={{ flex: 1, minHeight: 0 }}>
+            <Box sx={{ width: 260, flexShrink: 0, p: 2, overflowY: 'auto', display: { xs: 'none', md: 'block' } }}>
+              <AdminSectionNav
+                title="Reports"
+                items={reports.map((report, position) => ({ id: String(position), label: report.label }))}
+                value={String(index)}
+                onSelect={(id) => onIndex(Number(id))}
+              />
+            </Box>
+            <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Box component="iframe" key={current.href + index} src={current.href} title={current.label} sx={{ width: 1, height: 1, border: 0, display: 'block' }} />
+            </Box>
+          </Stack>
         </Stack>
       )}
     </Dialog>
