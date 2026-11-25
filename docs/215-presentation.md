@@ -45,34 +45,43 @@ step counts as completed (`stepCompletedAt`) once presented.
 
 Process-page layout (like Credit Approval): `ApplicationReviewHeader`
 (`reviewStep="presentation"`), the Application Details card with the step
-reports (`AdminOverflowActions`, G43), a Sections nav (Status · Reports to
-Present · Presentation File · Attendees · Minutes & Directives · Mark as
-Presented) beside one card:
+reports (`AdminOverflowActions`, G43), a Sections nav (Status · Reports ·
+Presentation File · Minutes & Directives · Voting · Mark as Presented) beside
+one card, in this order (2026-11-26):
 
 - **Status** — Required Committee, Approved "n of m present", Presented On,
   Presented By (the assigned officer); the status badge on the header.
-- **Reports to Present** — one row each with View (new tab): Initial credit
-  checking result, Call report, Credit investigation, Appraisal, Financial
-  evaluation, Credit scoring, Bank statement analysis (Financial Evaluation
-  result), Credit approval report, and the CIC / CMAP / NFIS-BAP / Loandex
-  checks (the Initial Credit Checking result).
+- **Reports** — the 11 system-generated reports, numbered, in two groups:
+  **Credit Evaluation** (1 Initial Credit Checking, 2 Call Report, 3 Credit
+  Investigation Report, 4 Appraisal Report, 5 Financial Evaluation Report,
+  6 Bank Statement Analysis, 7 Credit Score) and **Bureau and Database
+  Checks** (8 CIC, 9 CMAP, 10 NFIS/BAP, 11 Loandex — the Initial Credit
+  Checking result). Each row has **Present**; the header has **Present all**.
+- **Presenter** (`presentation-presenter-dialog.tsx`) — Present opens a
+  full-screen modal showing that report's own page in an embedded frame (the
+  admin layout drops its nav / header / settings inside a frame —
+  `window.self !== window.top`), with the report's number, group and "n of
+  11", **Previous / Next** (← / → keys too; Finish on the last), a progress
+  line, open-in-new-tab and close. Present all starts at report 1.
 - **Presentation File** — the deck: `AdminFileDropzone` (image / PDF) → a
   file row (`AdminFileTypeBadge`, file · date · who) with View, Download and
   Delete (confirm, neutral).
-- **Attendees** — one `FieldColumnTable` per committee: Attendee ·
-  Availability (Present / Absent tabs) · Vote · Last update · Remarks. The
-  required committee's header shows "Approved n/m"; the others "Not
-  required". Default roster (roles, pending the real one from the business):
-  SMT — AMD Head, General Manager; CRECOM — Credit Head; EXECOM — General
-  Manager, Legal Head. **Add Attendee** (Name / Position) per committee;
-  only added attendees can be removed (confirm; their vote goes with them).
 - **Minutes & Directives** — two `RichTextField`s, auto-saved.
+- **Voting** — the progress / result of the required committee: "n of m
+  present attendees approved" with a bar and Approved / Declined / Not yet
+  counts ("Voting opens once it is marked as presented" before that), then
+  one `FieldColumnTable` per committee: Attendee · Availability (Present /
+  Absent tabs) · Vote · Last update · Remarks. The required committee's
+  header shows "Approved n/m"; the others "Not required". Default roster
+  (roles, pending the real one from the business): SMT — AMD Head, General
+  Manager; CRECOM — Credit Head; EXECOM — General Manager, Legal Head. **Add
+  Attendee** (Name / Position) per committee; only added attendees can be
+  removed (confirm; their vote goes with them).
 - **Mark as Presented** (`AdminDecisionCard`) — needs the **Application
-  Profile at 100%** (2026-11-26: by the Presentation the profile must be
-  complete; `useApplicationProfileStatus`), the presentation file, minutes
-  and a Present attendee in the required committee (button stays
-  disabled; no "missing" notice). Then reads "Presented on … — n of m present
-  attendees approved so far."
+  Profile at 100%** (2026-11-26; `useApplicationProfileStatus`), the
+  presentation file, minutes and a Present attendee in the required committee
+  (button stays disabled; no "missing" notice). Then reads "Presented on … —
+  n of m present attendees approved so far."
 - Toasts for upload / delete / add / remove / presented.
 
 ## Approver (Report Approvals)

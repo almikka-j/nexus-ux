@@ -11,6 +11,7 @@ import Tooltip from '@mui/material/Tooltip';
 import TextField from '@mui/material/TextField';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
+import LinearProgress from '@mui/material/LinearProgress';
 
 import { paths } from 'src/routes/paths';
 import { fileToDataUrl } from 'src/utils/file-to-data-url';
@@ -29,13 +30,15 @@ import {
   AdminFileDropzone,
   downloadAdminFile,
   AdminFileTypeBadge,
+  primaryNavyButtonSx,
+  outlinedNavyButtonSx,
   AdminTableEmptyState,
   AdminNumberedSectionHeader,
 } from 'src/components/admin-ui';
 
 import { approvedCount } from './presentation-state';
 import { COMMITTEES, AVAILABILITY_OPTIONS } from './presentation-options';
-import { creditApprovalReportLinks } from '../credit-approval/credit-approval-report-content';
+import { PresentationPresenterDialog } from './presentation-presenter-dialog';
 
 import type { Committee, PresentationDraft, PresentationAttendee } from './presentation-types';
 
@@ -45,27 +48,40 @@ import type { Committee, PresentationDraft, PresentationAttendee } from './prese
 
 export const PRESENTATION_SECTIONS = [
   { id: 'presentation-status', label: 'Status' },
-  { id: 'presentation-reports', label: 'Reports to Present' },
+  { id: 'presentation-reports', label: 'Reports' },
   { id: 'presentation-file', label: 'Presentation File' },
-  { id: 'presentation-attendees', label: 'Attendees' },
   { id: 'presentation-minutes', label: 'Minutes & Directives' },
+  { id: 'presentation-attendees', label: 'Voting' },
 ] as const;
 
 const neutralIconSx = { color: '#8891A6', '&:hover': { color: '#1C2A6E' } };
 const hasText = (html: string) => html.replace(/<[^>]*>/g, '').trim().length > 0;
 
-/** Every report the manager presents: the steps' reports, the Credit Approval, the bank statement analysis and the bureau checks. */
-export function presentationReports(applicantId: string, appraisalReportId: string | null) {
+export type PresentationReport = { number: number; group: string; label: string; href: string };
+
+/** The 11 reports the manager presents, numbered, in two groups (the staging page's list). */
+export function presentationReports(applicantId: string, appraisalReportId: string | null): PresentationReport[] {
   const checks = paths.admin.creditCheckingResult(applicantId);
-  return [
-    ...creditApprovalReportLinks(applicantId, appraisalReportId),
-    { label: 'Bank statement analysis', icon: 'solar:wallet-money-bold-duotone', href: paths.admin.financialEvaluationResult(applicantId) },
-    { label: 'Credit approval report', icon: 'solar:verified-check-bold-duotone', href: paths.admin.creditApprovalResult(applicantId) },
-    { label: 'CIC check', icon: 'solar:shield-check-bold-duotone', href: checks },
-    { label: 'CMAP check', icon: 'solar:shield-check-bold-duotone', href: checks },
-    { label: 'NFIS / BAP check', icon: 'solar:shield-check-bold-duotone', href: checks },
-    { label: 'Loandex check', icon: 'solar:shield-check-bold-duotone', href: checks },
+  const evaluation = 'Credit Evaluation';
+  const bureau = 'Bureau and Database Checks';
+  const items: Omit<PresentationReport, 'number'>[] = [
+    { group: evaluation, label: 'Initial Credit Checking', href: checks },
+    { group: evaluation, label: 'Call Report', href: paths.admin.callReportResult(applicantId) },
+    { group: evaluation, label: 'Credit Investigation Report', href: paths.admin.creditInvestigationResult(applicantId) },
+    {
+      group: evaluation,
+      label: 'Appraisal Report',
+      href: appraisalReportId ? paths.admin.appraisalReportResult(appraisalReportId) : paths.admin.appraisal(applicantId),
+    },
+    { group: evaluation, label: 'Financial Evaluation Report', href: paths.admin.financialEvaluationResult(applicantId) },
+    { group: evaluation, label: 'Bank Statement Analysis', href: paths.admin.financialEvaluationResult(applicantId) },
+    { group: evaluation, label: 'Credit Score', href: paths.admin.creditScoringResult(applicantId) },
+    { group: bureau, label: 'CIC Check', href: checks },
+    { group: bureau, label: 'CMAP Check', href: checks },
+    { group: bureau, label: 'NFIS/BAP Check', href: checks },
+    { group: bureau, label: 'Loandex Check', href: checks },
   ];
+  return items.map((item, index) => ({ ...item, number: index + 1 }));
 }
 
 function Section({ id, title, action, children }: { id: string; title: string; action?: ReactNode; children: ReactNode }) {
@@ -109,9 +125,19 @@ export function PresentationContent({
   const [deleteDeck, setDeleteDeck] = useState(false);
   const [adding, setAdding] = useState<{ committee: Committee; role: string } | null>(null);
   const [toRemove, setToRemove] = useState<{ committee: Committee; attendee: PresentationAttendee } | null>(null);
+  // The presenter modal: the report shown (null = closed).
+  const [presenting, setPresenting] = useState<number | null>(null);
   const open = (href: string) => window.open(href, '_blank', 'noopener,noreferrer');
 
   const reports = presentationReports(applicantId, appraisalReportId);
+  // The required committee's vote: approved / declined / not yet, among the present attendees.
+  const presentVoters = committee ? draft.attendees[committee].filter((attendee) => attendee.availability === 'present') : [];
+  const voting = {
+    present: presentVoters.length,
+    approved: presentVoters.filter((attendee) => attendee.vote === 'approved').length,
+    declined: presentVoters.filter((attendee) => attendee.vote === 'declined').length,
+    pending: presentVoters.filter((attendee) => !attendee.vote).length,
+  };
 
   // Vote: a badge once voted; "No vote yet" only after Mark as presented (votes open then), else "—".
   const attendeeRows = (key: Committee, required: boolean) =>
@@ -163,30 +189,68 @@ export function PresentationContent({
 
   return (
     <Stack spacing={2.5}>
-      <Section id="presentation-reports" title="Reports to Present">
-        {/* Each report opens in a new tab, to present it. */}
-        <Box sx={{ border: '1px solid #EEF0F5', borderRadius: '12px', bgcolor: 'common.white', overflow: 'hidden' }}>
-          {reports.map((report) => (
-            <Stack
-              key={report.label}
-              direction="row"
-              alignItems="center"
-              spacing={1.5}
-              sx={{ px: 2, py: 1.1, '&:not(:last-of-type)': { borderBottom: '1px dashed #EEF0F5' } }}
-            >
-              <Iconify icon={report.icon} width={20} sx={{ color: '#1C2A6E' }} />
-              <Typography sx={{ flex: 1, fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>{report.label}</Typography>
-              <Button
-                size="small"
-                onClick={() => open(report.href)}
-                startIcon={<Iconify icon="solar:eye-bold-duotone" width={16} />}
-                sx={{ fontSize: 12.5, fontWeight: 700, color: '#1C2A6E', textTransform: 'none' }}
-              >
-                View
-              </Button>
-            </Stack>
-          ))}
-        </Box>
+      <Section
+        id="presentation-reports"
+        title="Reports"
+        action={
+          <Button
+            size="small"
+            variant="contained"
+            onClick={() => setPresenting(0)}
+            startIcon={<Iconify icon="solar:play-bold-duotone" width={16} />}
+            sx={{ ...primaryNavyButtonSx, px: 1.75, py: 0.5, fontSize: 12.5 }}
+          >
+            Present all
+          </Button>
+        }
+      >
+        <Typography sx={{ fontSize: 12.5, color: '#8891A6', mt: -0.25 }}>
+          All {reports.length} system-generated reports. Present opens them one after another, full screen.
+        </Typography>
+        {['Credit Evaluation', 'Bureau and Database Checks'].map((group) => (
+          <Box key={group} sx={{ border: '1px solid #EEF0F5', borderRadius: '12px', bgcolor: 'common.white', overflow: 'hidden' }}>
+            <Box sx={{ px: 2, py: 0.9, bgcolor: '#FAFBFD', borderBottom: '1px solid #EEF0F5' }}>
+              <AdminSubHeading>{group}</AdminSubHeading>
+            </Box>
+            {reports
+              .filter((report) => report.group === group)
+              .map((report) => (
+                <Stack
+                  key={report.number}
+                  direction="row"
+                  alignItems="center"
+                  spacing={1.5}
+                  sx={{ px: 2, py: 1, '&:not(:last-of-type)': { borderBottom: '1px dashed #EEF0F5' } }}
+                >
+                  <Box
+                    sx={{
+                      minWidth: 24,
+                      height: 24,
+                      borderRadius: '8px',
+                      bgcolor: '#F5F6FA',
+                      color: '#5A6273',
+                      display: 'grid',
+                      placeItems: 'center',
+                      fontSize: 11.5,
+                      fontWeight: 700,
+                    }}
+                  >
+                    {report.number}
+                  </Box>
+                  <Typography sx={{ flex: 1, fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>{report.label}</Typography>
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    onClick={() => setPresenting(report.number - 1)}
+                    endIcon={<Iconify icon="solar:square-top-down-bold-duotone" width={15} />}
+                    sx={{ ...outlinedNavyButtonSx, px: 1.5, py: 0.25, fontSize: 12.5 }}
+                  >
+                    Present
+                  </Button>
+                </Stack>
+              ))}
+          </Box>
+        ))}
       </Section>
 
       <Section id="presentation-file" title="Presentation File">
@@ -244,7 +308,57 @@ export function PresentationContent({
         )}
       </Section>
 
-      <Section id="presentation-attendees" title="Attendees">
+      <Section id="presentation-minutes" title="Minutes & Directives">
+        <Stack spacing={2}>
+          {(['minutes', 'directives'] as const).map((key) => (
+            <Stack key={key} spacing={1}>
+              <AdminSubHeading>{key === 'minutes' ? 'Minutes' : 'Directives'}</AdminSubHeading>
+              {editable ? (
+                <RichTextField
+                  value={draft[key]}
+                  placeholder={key === 'minutes' ? 'What was presented and discussed…' : 'What the committee directed…'}
+                  onChange={(html) => onChange?.({ [key]: html })}
+                />
+              ) : hasText(draft[key]) ? (
+                <Box
+                  sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.6, '& p': { m: 0 }, '& ul, & ol': { my: 0.5, pl: 2.5 }, '& ul': { listStyleType: 'disc' }, '& ol': { listStyleType: 'decimal' } }}
+                  dangerouslySetInnerHTML={{ __html: draft[key] }}
+                />
+              ) : (
+                <Typography sx={{ fontSize: 13, color: '#8891A6', fontStyle: 'italic' }}>
+                  {key === 'minutes' ? 'No minutes yet.' : 'No directives yet.'}
+                </Typography>
+              )}
+            </Stack>
+          ))}
+        </Stack>
+      </Section>
+
+      <Section id="presentation-attendees" title="Voting">
+        {/* Progress / result of the required committee's vote (no outcome rule — counts only). */}
+        {committee && (
+          <Box sx={{ px: 2, py: 1.5, border: '1px solid #EEF0F5', borderRadius: '12px', bgcolor: '#FAFBFD' }}>
+            <Stack direction="row" alignItems="center" spacing={1.5} flexWrap="wrap" useFlexGap>
+              <Typography sx={{ fontSize: 13, color: '#5A6273' }}>
+                <Box component="b" sx={{ color: '#14172A' }}>
+                  {voting.approved} of {voting.present}
+                </Box>{' '}
+                present attendees approved
+              </Typography>
+              <LinearProgress
+                variant="determinate"
+                value={voting.present ? (voting.approved / voting.present) * 100 : 0}
+                sx={{ flex: 1, minWidth: 120, height: 6, borderRadius: 999, bgcolor: '#EEF0F5', '& .MuiLinearProgress-bar': { bgcolor: '#12B76A' } }}
+              />
+              <StatusBadge tone="success" label={`${voting.approved} approved`} />
+              <StatusBadge tone="error" label={`${voting.declined} declined`} />
+              <StatusBadge tone="neutral" label={`${voting.pending} not yet`} />
+            </Stack>
+            {!draft.presentedAt && (
+              <Typography sx={{ mt: 0.75, fontSize: 12, color: '#8891A6' }}>Voting opens once it is marked as presented.</Typography>
+            )}
+          </Box>
+        )}
         {COMMITTEES.map(({ value: key, label }) => {
           const required = key === committee;
           const { approved, present } = approvedCount(draft, key);
@@ -307,32 +421,7 @@ export function PresentationContent({
         })}
       </Section>
 
-      <Section id="presentation-minutes" title="Minutes & Directives">
-        <Stack spacing={2}>
-          {(['minutes', 'directives'] as const).map((key) => (
-            <Stack key={key} spacing={1}>
-              <AdminSubHeading>{key === 'minutes' ? 'Minutes' : 'Directives'}</AdminSubHeading>
-              {editable ? (
-                <RichTextField
-                  value={draft[key]}
-                  placeholder={key === 'minutes' ? 'What was presented and discussed…' : 'What the committee directed…'}
-                  onChange={(html) => onChange?.({ [key]: html })}
-                />
-              ) : hasText(draft[key]) ? (
-                <Box
-                  sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.6, '& p': { m: 0 }, '& ul, & ol': { my: 0.5, pl: 2.5 }, '& ul': { listStyleType: 'disc' }, '& ol': { listStyleType: 'decimal' } }}
-                  dangerouslySetInnerHTML={{ __html: draft[key] }}
-                />
-              ) : (
-                <Typography sx={{ fontSize: 13, color: '#8891A6', fontStyle: 'italic' }}>
-                  {key === 'minutes' ? 'No minutes yet.' : 'No directives yet.'}
-                </Typography>
-              )}
-            </Stack>
-          ))}
-        </Stack>
-      </Section>
-
+      <PresentationPresenterDialog reports={reports} index={presenting} onIndex={setPresenting} onClose={() => setPresenting(null)} />
       <ConfirmDialog
         open={deleteDeck}
         onClose={() => setDeleteDeck(false)}

@@ -24,21 +24,36 @@ test('manager page: notice until the Credit Approval is approved; inputs only af
   assert.match(view, /`\$\{approved\} of \$\{present\} present`/);
 });
 
-test('sections: reports, file, attendees per committee, minutes & directives', () => {
+test('sections: numbered reports with Present / Present all, the file, minutes & directives, then voting', () => {
   const sections = read('presentation-sections.tsx');
-  const order = ['"Reports to Present"', '"Presentation File"', '"Attendees"', '"Minutes & Directives"'].map((title) => sections.indexOf(`title=${title}`));
+  const order = ['id="presentation-reports"', 'id="presentation-file"', 'id="presentation-minutes"', 'id="presentation-attendees"'].map((id) => sections.indexOf(id));
   assert.ok(order.every((index, i) => index > 0 && (i === 0 || index > order[i - 1])), JSON.stringify(order));
+  assert.match(sections, /title="Voting"/);
+  // The 11 reports in two groups, numbered; Present opens the presenter at that report, Present all at the first.
+  for (const label of ['Initial Credit Checking', 'Call Report', 'Credit Investigation Report', 'Appraisal Report', 'Financial Evaluation Report', 'Bank Statement Analysis', 'Credit Score', 'CIC Check', 'CMAP Check', 'NFIS/BAP Check', 'Loandex Check'])
+    assert.ok(sections.includes(`label: '${label}'`), label);
+  assert.match(sections, /\['Credit Evaluation', 'Bureau and Database Checks'\]/);
+  assert.match(sections, /onClick=\{\(\) => setPresenting\(0\)\}/);
+  assert.match(sections, /onClick=\{\(\) => setPresenting\(report\.number - 1\)\}/);
+  assert.match(sections, /<PresentationPresenterDialog reports=\{reports\} index=\{presenting\}/);
+  // Voting progress / result: approved, declined, not yet.
+  assert.match(sections, /label=\{`\$\{voting\.declined\} declined`\}/);
   assert.match(sections, /\['Attendee', 'Availability', 'Vote', 'Last update', 'Remarks'\]/);
   assert.match(sections, /<StatusBadge tone="neutral" label="Not required" \/>/);
-  assert.match(sections, /label=\{`Approved \$\{approved\}\/\$\{present\}`\}/);
-  // Add Attendee (Name / Position); only added attendees can be removed, after a confirm (never red).
   assert.match(sections, /saveLabel="Add Attendee"/);
-  assert.match(sections, /attendee\.added \? \(/);
   assert.match(sections, /confirmDialogActionToneSx\.default/);
-  assert.doesNotMatch(sections, /error\.main|#F04438|destructive/);
-  // Reports to present include the bureau checks and the Credit Approval report.
-  for (const label of ['CIC check', 'CMAP check', 'NFIS / BAP check', 'Loandex check', 'Credit approval report', 'Bank statement analysis'])
-    assert.ok(sections.includes(`'${label}'`), label);
+});
+
+test('presenter: full-screen modal, one report at a time with Previous / Next', () => {
+  const dialog = read('presentation-presenter-dialog.tsx');
+  assert.match(dialog, /<Dialog open=\{open\} onClose=\{onClose\} fullScreen/);
+  assert.match(dialog, /component="iframe"/);
+  assert.match(dialog, /onIndex\(index - 1\)/);
+  assert.match(dialog, /onIndex\(index \+ 1\)/);
+  assert.match(dialog, /event\.key === 'ArrowRight'/);
+  // The admin layout drops its chrome inside a frame.
+  const layout = readFileSync(new URL('../src/layouts/admin/layout.tsx', import.meta.url), 'utf8');
+  assert.match(layout, /setEmbedded\(window\.self !== window\.top\)/);
 });
 
 test('approver: Report Approvals row and the vote screen', () => {

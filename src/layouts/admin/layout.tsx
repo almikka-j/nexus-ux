@@ -1,5 +1,7 @@
 'use client';
 
+import { useState, useEffect } from 'react';
+
 import Box from '@mui/material/Box';
 
 import { useAdmin } from 'src/auth/admin-context';
@@ -18,6 +20,20 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   const { navMode } = useAdminNavMode();
 
   const displayName = adminUser ? `${adminUser.firstName} ${adminUser.lastName}` : 'Guest';
+  // Inside an iframe (the Presentation's presenter modal shows each report page
+  // in one) the page renders without the nav, header and settings button.
+  const [embedded, setEmbedded] = useState(false);
+  useEffect(() => {
+    setEmbedded(window.self !== window.top);
+  }, []);
+
+  if (embedded) {
+    return (
+      <Box component="main" sx={{ minHeight: '100vh', bgcolor: 'grey.50' }}>
+        {children}
+      </Box>
+    );
+  }
 
   if (navMode === 'side') {
     return (
