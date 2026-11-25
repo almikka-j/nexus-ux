@@ -62,6 +62,8 @@ export function AdminOverflowActions({ actions }: { actions: AdminOverflowAction
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(row);
+    // The buttons grow once their icons and font load — measure again then.
+    observer.observe(measure);
     return () => observer.disconnect();
   }, [actions]);
 
