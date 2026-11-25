@@ -73,8 +73,8 @@ Presentation File and Mark as Presented were removed. Order:
   ("n of m present attendees approved", a bar, Approved / Declined / Not
   yet) and **one attendee list, categorized by committee**, in the **admin
   table pattern** (docs/225 "Admin table": `AdminTableCard`,
-  `adminTableHeadRowSx` / `adminTableBodyRowSx`, `AdminTablePrimaryCell` —
-  avatar, the **name**, the **position** under it), the required committee
+  `adminTableHeadRowSx` / `adminTableBodyRowSx`; the **name** with the
+  **position** under it, no avatar — 2026-11-26), the required committee
   first: Attendee · Committee (SMT / CRECOM / EXECOM badge, navy for the
   required one) · Availability (Present / Absent tabs) · Vote (**each
   attendee's own vote** — Approved / Declined, "No vote yet" when present,

@@ -43,7 +43,9 @@ test('sections: Report List (one list) with Present / Present all, Voting, then 
   // The admin table pattern (docs/225): AdminTableCard + head / body row tokens + primary cell (name, position under it).
   assert.match(sections, /<AdminTableCard minWidth=/);
   assert.match(sections, /<TableRow sx=\{adminTableHeadRowSx\}>/);
-  assert.match(sections, /<AdminTablePrimaryCell seed=\{attendee\.id\} title=\{attendeeName\(attendee\)\} subtitle=/);
+  // Name with the position under it, no avatar.
+  assert.doesNotMatch(sections, /AdminTablePrimaryCell|AdminAvatar/);
+  assert.match(sections, /\{attendee\.name\?\.trim\(\) && <Typography sx=\{\{ fontSize: 12, color: '#8891A6' \}\}>\{attendee\.role\}<\/Typography>\}/);
   for (const head of ['>Attendee<', '>Committee<', '>Availability<', '>Vote<', '>Last Update<', '>Remarks<']) assert.ok(sections.includes(head), head);
   assert.match(sections, /label=\{COMMITTEE_SHORT\[key\]\}/);
   // Everyone's own vote shows — never "Not required".

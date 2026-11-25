@@ -32,7 +32,6 @@ import {
   AdminTableCard,
   adminTableHeadRowSx,
   adminTableBodyRowSx,
-  AdminTablePrimaryCell,
   primaryNavyButtonSx,
   outlinedNavyButtonSx,
   adminCardSx,
@@ -154,15 +153,19 @@ export function PresentationContent({
   };
 
   // One list of attendees, categorized by committee (the required one first), in the
-  // admin table pattern (docs/225 "Admin table": AdminTableCard + AdminTablePrimaryCell —
-  // avatar, the name, the position under it). Vote: their own vote, "No vote yet" when
+  // admin table pattern (docs/225 "Admin table": AdminTableCard and the row tokens; the
+  // name with the position under it, no avatar). Vote: their own vote, "No vote yet" when
   // present, else "—".
   const orderedCommittees = [...COMMITTEES].sort((a, b) => Number(b.value === committee) - Number(a.value === committee));
   const attendeeRows = orderedCommittees.flatMap(({ value: key }) =>
     draft.attendees[key].map((attendee) => (
       <TableRow key={attendee.id} sx={adminTableBodyRowSx()}>
         <TableCell>
-          <AdminTablePrimaryCell seed={attendee.id} title={attendeeName(attendee)} subtitle={attendee.name?.trim() ? attendee.role : undefined} />
+          {/* Name with the position under it — no avatar (2026-11-26), like Report Approvals' applicant cell. */}
+          <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }} noWrap title={attendeeName(attendee)}>
+            {attendeeName(attendee)}
+          </Typography>
+          {attendee.name?.trim() && <Typography sx={{ fontSize: 12, color: '#8891A6' }}>{attendee.role}</Typography>}
         </TableCell>
         <TableCell>
           <StatusBadge tone={key === committee ? 'info' : 'neutral'} label={COMMITTEE_SHORT[key]} />
