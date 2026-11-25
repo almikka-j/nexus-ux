@@ -9,7 +9,8 @@ test('manager page: no notice, no Status, no Mark as Presented; the profile is c
   assert.doesNotMatch(view, /Available once the Credit Approval is approved/);
   assert.doesNotMatch(view, /id="presentation-status"/);
   assert.doesNotMatch(view, /Mark as Presented|markPresented|presentation-submit/);
-  assert.match(view, /const editable = status !== 'not-ready';/);
+  // Always a form for the presenter (minutes, directives, attendance); only voting waits.
+  assert.match(view, /const editable = true;/);
   assert.match(view, /reviewStep="presentation"/);
   // No "For this stage, add to the Application Profile" notice; opening the page completes the profile.
   assert.doesNotMatch(view, /profileStage=/);

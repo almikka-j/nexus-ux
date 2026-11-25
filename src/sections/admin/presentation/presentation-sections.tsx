@@ -364,7 +364,7 @@ export function PresentationContent({
               {editable ? (
                 <RichTextField
                   value={draft[key]}
-                  placeholder={key === 'minutes' ? 'What was presented and discussed…' : 'What the committee directed…'}
+                  placeholder={key === 'minutes' ? 'Summary of the application, key findings from the reports, risks and recommendation' : 'What the committee directed — action items, who is responsible, due dates'}
                   onChange={(html) => onChange?.({ [key]: html })}
                 />
               ) : hasText(draft[key]) ? (

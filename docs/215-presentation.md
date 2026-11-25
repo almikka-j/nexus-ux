@@ -33,7 +33,7 @@ step** (2026-11-26, "wag ngang gawing Mark as Presented"):
 
 | Status | When | Page |
 |---|---|---|
-| Not ready | The Credit Approval is not Approved / Approved with Conditions (incl. returned) | Read-only, nothing recorded is lost; no notice; header "Not ready"; no sample data action |
+| Not ready | The Credit Approval is not Approved / Approved with Conditions (incl. returned) | Still a form for the presenter (minutes, directives, attendance — 2026-11-26); only the committee's vote waits; no notice; header "Not ready"; no sample data action |
 | For Approval | The Credit Approval is approved | Editable; the committee can vote in Report Approvals right away |
 
 **No outcome rule (2026-11-26, "wag muna"):** votes are recorded and counted
@@ -79,7 +79,7 @@ Presentation File and Mark as Presented were removed. Order:
   Head; EXECOM — General Manager, Legal Head. **Add Attendee** (Name /
   Position) per committee; only added attendees can be removed (confirm;
   their vote goes with them).
-- **Minutes & Directives** (card, at the bottom) — two `RichTextField`s, auto-saved.
+- **Minutes & Directives** (card, at the bottom) — the presenter's form: two `RichTextField`s with placeholders ("Summary of the application, key findings from the reports, risks and recommendation" / "What the committee directed — action items, who is responsible, due dates"), auto-saved.
 - Toasts for add / remove.
 
 ## Approver (Report Approvals)

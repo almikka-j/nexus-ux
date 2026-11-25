@@ -94,7 +94,9 @@ export function PresentationView() {
 
   const applicantId = encodeURIComponent(signUpData.email);
   const appraisalReportId = review.appraisal.reportBundles[0]?.id ?? null;
-  const editable = status !== 'not-ready';
+  // The presenter's page is always a form — minutes, directives, attendance (2026-11-26);
+  // only the committee's vote (Report Approvals) waits for the Credit Approval to be approved.
+  const editable = true;
   const statusCopy = PRESENTATION_STATUS_COPY[status];
 
   return (

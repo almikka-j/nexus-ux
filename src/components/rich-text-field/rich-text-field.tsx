@@ -142,20 +142,20 @@ export function RichTextField({
             '& .ProseMirror ul': { listStyleType: 'disc' },
             '& .ProseMirror ol': { listStyleType: 'decimal' },
             '& .ProseMirror p': { my: 0.5 },
-            ...(placeholder && {
-              // NOTE: `placeholder` must not contain double-quote characters — it is
-              // interpolated directly into a CSS `content` string with no escaping.
-              '& .ProseMirror p.is-editor-empty:first-of-type::before': {
-                content: `"${placeholder}"`,
-                color: '#A0A7B5',
-                float: 'left',
-                height: 0,
-                pointerEvents: 'none',
-              },
-            }),
           }}
         >
-          <EditorContent editor={editor} />
+          <Box sx={{ position: 'relative' }}>
+            {/* The placeholder shows while the editor is empty (no Placeholder extension needed). */}
+            {placeholder && editor.isEmpty && (
+              <Typography
+                aria-hidden
+                sx={{ position: 'absolute', top: 10, left: 12, right: 12, fontSize: 14, color: '#8891A6', pointerEvents: 'none' }}
+              >
+                {placeholder}
+              </Typography>
+            )}
+            <EditorContent editor={editor} />
+          </Box>
         </Box>
       </Box>
     </Box>
