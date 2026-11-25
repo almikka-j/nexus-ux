@@ -522,6 +522,10 @@ Every icon is **Solar bold-duotone** (`solar:<name>-bold-duotone`) — the ones 
   `overflowX: 'auto'`) around a `Table` (`tableLayout: 'fixed'`,
   `borderCollapse: 'separate'`, optional `minWidth`). Wide tables scroll
   inside their card; the page never scrolls sideways.
+  **`compact`** (2026-11-26): the report-table spacing — header cells
+  `py: 1, px: 1.5`, body cells `py: 0.75, px: 1.5` (instead of `py: 1.5 /
+  1.375, px: 2`) — for a list inside a card (Presentation's Report List and
+  attendees). Use the default for a page's main list (Account Solicitation).
 - **`adminTableHeadRowSx`** (on the header `TableRow`): `bgcolor: '#FBFBFD'`,
   `borderBottom: '1px solid #E1E4ED'`, `fontSize: 11 / 700 / #8891A6`,
   uppercase, `letterSpacing: 0.05em`, `py: 1.5, px: 2`.

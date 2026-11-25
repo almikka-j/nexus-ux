@@ -60,7 +60,7 @@ Presentation File and Mark as Presented were removed. Order:
 
 - **Report List** (card; **Present all** on the right) — the 11
   system-generated reports as **one list, no numbers or categories**, in the
-  admin table pattern (a "Report" column and Present on the right; 2026-11-26): Initial Credit Checking, Call Report, Credit Investigation
+  admin table pattern, **compact** (a "Report" column and Present on the right; 2026-11-26): Initial Credit Checking, Call Report, Credit Investigation
   Report, Appraisal Report, Financial Evaluation Report, Bank Statement
   Analysis, Credit Score, CIC Check, CMAP Check, NFIS/BAP Check, Loandex Check
   (the four checks open the Initial Credit Checking result). Each row has
@@ -73,7 +73,7 @@ Presentation File and Mark as Presented were removed. Order:
 - **Voting** (card; **Add Attendee** on the right) — the progress / result
   ("n of m present attendees approved", a bar, Approved / Declined / Not
   yet) and **one attendee list, categorized by committee**, in the **admin
-  table pattern** (docs/225 "Admin table": `AdminTableCard`,
+  table pattern**, **compact** (docs/225 "Admin table": `AdminTableCard compact`,
   `adminTableHeadRowSx` / `adminTableBodyRowSx`; the **name** with the
   **position** under it, no avatar — 2026-11-26), the required committee
   first: Attendee · Committee (SMT / CRECOM / EXECOM badge, navy for the

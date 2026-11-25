@@ -225,7 +225,7 @@ export function PresentationContent({
         }
       >
         {/* One list, no numbers or categories — in the admin table pattern like the attendees (2026-11-26). */}
-        <AdminTableCard>
+        <AdminTableCard compact>
           <TableHead>
             <TableRow sx={adminTableHeadRowSx}>
               <TableCell>Report</TableCell>
@@ -345,7 +345,7 @@ export function PresentationContent({
             </Box>
           </AdminInlineEdit>
         )}
-        <AdminTableCard minWidth={editable ? 920 : 820}>
+        <AdminTableCard compact minWidth={editable ? 920 : 820}>
           <TableHead>
             <TableRow sx={adminTableHeadRowSx}>
               <TableCell sx={{ width: '24%' }}>Attendee</TableCell>

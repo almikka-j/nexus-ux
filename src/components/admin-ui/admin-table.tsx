@@ -58,14 +58,26 @@ export const adminTableToolbarSx = {
 export function AdminTableCard({
   children,
   minWidth,
+  compact = false,
   sx,
 }: {
   children: ReactNode;
   minWidth?: number;
+  /** Compact rows (2026-11-26): the report-table spacing — cells py 0.75 / px 1.5, header py 1 —
+   * for lists inside a card (e.g. Presentation's Report List and attendees). */
+  compact?: boolean;
   sx?: SxProps<Theme>;
 }) {
   return (
-    <TableContainer sx={{ ...adminCardSx, p: 0, overflowX: 'auto', ...(sx as object) }}>
+    <TableContainer
+      sx={{
+        ...adminCardSx,
+        p: 0,
+        overflowX: 'auto',
+        ...(compact && { '& thead th': { py: 1, px: 1.5 }, '& tbody td': { py: 0.75, px: 1.5 } }),
+        ...(sx as object),
+      }}
+    >
       <Table sx={{ minWidth, tableLayout: 'fixed', borderCollapse: 'separate' }}>{children}</Table>
     </TableContainer>
   );

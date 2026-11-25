@@ -41,7 +41,9 @@ test('sections: Report List (one list) with Present / Present all, Voting, then 
   assert.match(sections, /attendee\.availability === 'present' \? \(\s*<StatusBadge tone="neutral" label="No vote yet" \/>/);
   // Attendees: one list categorized by committee (required first); name with the position under it.
   // The admin table pattern (docs/225): AdminTableCard + head / body row tokens + primary cell (name, position under it).
-  assert.match(sections, /<AdminTableCard minWidth=/);
+  // Both tables compact (2026-11-26).
+  assert.equal((sections.match(/<AdminTableCard compact/g) ?? []).length, 2);
+  assert.match(readFileSync(new URL('../src/components/admin-ui/admin-table.tsx', import.meta.url), 'utf8'), /compact && \{ '& thead th': \{ py: 1, px: 1\.5 \}, '& tbody td': \{ py: 0\.75, px: 1\.5 \} \}/);
   assert.match(sections, /<TableRow sx=\{adminTableHeadRowSx\}>/);
   // Name with the position under it, no avatar.
   assert.doesNotMatch(sections, /AdminTablePrimaryCell|AdminAvatar/);
