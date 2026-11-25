@@ -6,7 +6,11 @@ const read = (path) => readFileSync(new URL(`../src/sections/admin/presentation/
 
 test('manager page: notice until the Credit Approval is approved; inputs only after', () => {
   const view = read('presentation-view.tsx');
-  assert.match(view, /status === 'not-ready' && \(\s*<AdminNotice tone="info" title="Available once the Credit Approval is approved">/);
+  // No notice before approval (removed 2026-11-26); the page is read-only then.
+  assert.doesNotMatch(view, /Available once the Credit Approval is approved/);
+  // By the Presentation the Application Profile must be 100%: Mark as presented waits for it, and sample data completes it.
+  assert.match(view, /\.\.\.\(profileComplete \? \[\] : \['Application Profile \(100%\)'\]\)/);
+  assert.match(view, /if \(!profileComplete\) \{[\s\S]*setApplicationProfile\(\(current\) => \(\{ \.\.\.sample, audit: current\.audit \}\)\);/);
   assert.match(view, /const editable = status !== 'not-ready';/);
   assert.match(view, /reviewStep="presentation"/);
   // Mark as presented only while preparing, disabled until nothing is missing — no "missing" notice.
@@ -14,7 +18,7 @@ test('manager page: notice until the Credit Approval is approved; inputs only af
   assert.match(view, /disabled: missing\.length > 0,/);
   assert.doesNotMatch(view, /Complete before/);
   // Sample data from the page actions.
-  assert.match(view, /fillPresentationSample\(officer\)/);
+  assert.match(view, /fillPresentationSample\(officer\);/);
   // Status: required committee and "Approved n of m present".
   assert.match(view, /\['Required Committee', committeeLabel\(committee\)\]/);
   assert.match(view, /`\$\{approved\} of \$\{present\} present`/);

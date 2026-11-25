@@ -31,7 +31,7 @@ Reports" page — content only, the look is the design system's.
 
 | Status | When | Page |
 |---|---|---|
-| Not ready | The Credit Approval is not Approved / Approved with Conditions (incl. returned after presenting) | Info notice "Available once the Credit Approval is approved"; everything read-only, nothing recorded is lost |
+| Not ready | The Credit Approval is not Approved / Approved with Conditions (incl. returned after presenting) | Everything read-only, nothing recorded is lost; no notice (removed 2026-11-26); the header reads "Not ready"; no sample data action |
 | Preparing | Credit Approval approved, not presented yet | Editable; **Mark as Presented** enabled once nothing is missing |
 | For Approval | Marked as presented | Still editable (minutes, availability, attendees); the committee votes in Report Approvals |
 
@@ -66,8 +66,10 @@ Presented) beside one card:
   Manager, Legal Head. **Add Attendee** (Name / Position) per committee;
   only added attendees can be removed (confirm; their vote goes with them).
 - **Minutes & Directives** — two `RichTextField`s, auto-saved.
-- **Mark as Presented** (`AdminDecisionCard`) — needs the presentation file,
-  minutes and a Present attendee in the required committee (button stays
+- **Mark as Presented** (`AdminDecisionCard`) — needs the **Application
+  Profile at 100%** (2026-11-26: by the Presentation the profile must be
+  complete; `useApplicationProfileStatus`), the presentation file, minutes
+  and a Present attendee in the required committee (button stays
   disabled; no "missing" notice). Then reads "Presented on … — n of m present
   attendees approved so far."
 - Toasts for upload / delete / add / remove / presented.
@@ -96,12 +98,16 @@ nothing is missing), `votePresentation` (presented, required committee,
 Present attendee, decline needs remarks), `fillPresentationSample`,
 `clearPresentationSample`.
 
-**Sample data** (floating settings, only once the presentation is open —
-Preparing / For Approval — and with a required committee): the deck (sample
-PDF, uploaded two days ago by the officer), minutes and directives, every
-attendee's availability (Present), the required committee all voted Approved
-with a remark, presented yesterday. Remove Sample Data resets only a sample
-presentation — a real one is never wiped.
+**Sample data** (floating settings, only once the presentation is open and
+with a required committee): the deck (sample PDF, uploaded yesterday by the
+officer), minutes and directives, every attendee's availability (the required
+committee Present), and — if it is not complete — the **Application
+Profile's own sample**, so it reads 100%. It does **not** mark it as
+presented (2026-11-26, "wag muna presented yung status"): the status stays
+Preparing, nobody has voted, and the manager still clicks Mark as Presented.
+Before that, the Vote column reads "—" ("No vote yet" only once presented).
+Remove Sample Data resets only a sample presentation — a real one is never
+wiped.
 
 ## Pending from the business (not built)
 
