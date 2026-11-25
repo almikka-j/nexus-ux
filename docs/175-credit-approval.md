@@ -236,6 +236,13 @@ four decisions. Context: `setCreditApproval`, `submitCreditApproval(snapshot)`,
   the whole report; asks first once submitted).
 - Nothing downstream (loan release) is gated on this decision yet.
 
+## What follows
+
+Once the Credit Approval is **Approved** or **Approved with Conditions**, the
+application moves to **Presentation** (2026-11-26, `docs/215-presentation.md`):
+it is presented to the committee picked as the Required Approval Authority,
+whose present attendees vote in Report Approvals.
+
 ## Pending from the business (not built)
 
 - The official approval matrix that would make Required Approval Authority system-determined.

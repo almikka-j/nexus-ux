@@ -44,6 +44,17 @@ navigates to `paths.admin.reportApprovalsDetail('appraisal')`
 now point at `paths.admin.reportApprovals` instead of their own former
 list route.
 
+## Presentation row (added 2026-11-26)
+
+Type pill "Presentation" (info). Details `{committee} · Approved n/m` (the
+Credit Approval's Required Approval Authority; n approved of m Present
+attendees). Submitted On = presented on. Status "For Approval" once marked
+as presented, else "Not presented". Opens
+`reportApprovalsDetail('presentation')` (`PresentationApprovalDetailView`):
+the presentation read-only and **Your Vote** (pick yourself among the
+present attendees, Approve / Decline, remarks to decline). No outcome rule —
+see `docs/215-presentation.md`.
+
 ## Credit Approval row (added 2026-11-05)
 
 A fourth row type: the Credit Approval report the officer submits for
