@@ -38,12 +38,16 @@ test('sections: Report List (one list) with Present / Present all, Voting, then 
   assert.match(sections, /onClick=\{\(\) => setPresenting\(index\)\}/);
   assert.match(sections, /<PresentationPresenterDialog reports=\{reports\} index=\{presenting\}/);
   assert.match(sections, /label=\{`\$\{voting\.declined\} declined`\}/);
-  assert.match(sections, /attendee\.availability === 'present' \? \(\s*<StatusBadge key="vote" tone="neutral" label="No vote yet" \/>/);
+  assert.match(sections, /attendee\.availability === 'present' \? \(\s*<StatusBadge tone="neutral" label="No vote yet" \/>/);
   // Attendees: one list categorized by committee (required first); name with the position under it.
-  assert.match(sections, /\['Attendee', 'Committee', 'Availability', 'Vote', 'Last update', 'Remarks'\]/);
+  // The admin table pattern (docs/225): AdminTableCard + head / body row tokens + primary cell (name, position under it).
+  assert.match(sections, /<AdminTableCard minWidth=/);
+  assert.match(sections, /<TableRow sx=\{adminTableHeadRowSx\}>/);
+  assert.match(sections, /<AdminTablePrimaryCell seed=\{attendee\.id\} title=\{attendeeName\(attendee\)\} subtitle=/);
+  for (const head of ['>Attendee<', '>Committee<', '>Availability<', '>Vote<', '>Last Update<', '>Remarks<']) assert.ok(sections.includes(head), head);
   assert.match(sections, /label=\{COMMITTEE_SHORT\[key\]\}/);
-  assert.match(sections, /\{attendeeName\(attendee\)\}/);
-  assert.match(sections, /'Not required'/);
+  // Everyone's own vote shows — never "Not required".
+  assert.doesNotMatch(sections, /Not required|FieldColumnTable/);
   assert.match(sections, /saveLabel="Add Attendee"/);
   for (const field of ['label="Name"', 'label="Position"', 'label="Committee"']) assert.ok(sections.includes(field), field);
   assert.match(sections, /confirmDialogActionToneSx\.default/);
@@ -65,9 +69,10 @@ test('approver: Report Approvals row and the vote screen', () => {
   assert.match(detail, /title="Request not found"/);
   assert.match(detail, /status !== 'for-approval'/);
   for (const chip of ["'Loan Amount'", "'Committee'", "'Approved'", "'Credit Approval Date'"]) assert.ok(detail.includes(`label: ${chip}`), chip);
-  assert.match(detail, /draft\.attendees\[committee\]\.filter\(\(attendee\) => attendee\.availability === 'present'\)/);
+  // Every present attendee votes, whatever their committee.
+  assert.match(detail, /const voters = presentVoters\(draft\);/);
+  assert.match(detail, /votePresentation\(picked\.committee, attendeeId, vote, remarks\)/);
   assert.match(detail, /disabled: !attendeeId \|\| !vote \|\| \(vote === 'declined' && !remarks\.trim\(\)\)/);
-  assert.match(detail, /votePresentation\(committee, attendeeId, vote, remarks\)/);
   assert.match(detail, /<PresentationContent[\s\S]*editable=\{false\}/);
   const save = detail.slice(detail.indexOf('const saveVote'), detail.indexOf('return (', detail.indexOf('const saveVote')));
   assert.doesNotMatch(save, /setVote\(''\)|setRemarks\(''\)/);

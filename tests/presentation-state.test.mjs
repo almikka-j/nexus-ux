@@ -54,14 +54,17 @@ test('status: For Approval as soon as the Credit Approval is approved (no "prese
   assert.equal('missingToPresent' in state, false);
 });
 
-test('Approved n/m counts the required committee\'s Present attendees only', () => {
+test('Approved n/m counts every Present attendee, across committees (all of them vote)', () => {
   const draft = state.createInitialPresentation();
   const [head] = draft.attendees.crecom;
+  const [amd] = draft.attendees.smt;
   const absent = { ...head, id: 'x', role: 'Extra', availability: 'absent', vote: 'approved' };
-  const next = { ...draft, attendees: { ...draft.attendees, crecom: [{ ...head, availability: 'present', vote: 'approved' }, absent] } };
-  assert.deepEqual(plain(state.approvedCount(next, 'crecom')), { approved: 1, present: 1 });
-  assert.deepEqual(plain(state.approvedCount(next, '')), { approved: 0, present: 0 });
-  assert.deepEqual(plain(state.approvedCount(next, 'smt')), { approved: 0, present: 0 });
+  const next = {
+    ...draft,
+    attendees: { ...draft.attendees, crecom: [{ ...head, availability: 'present', vote: 'approved' }, absent], smt: [{ ...amd, availability: 'present', vote: '' }] },
+  };
+  assert.deepEqual(plain(state.approvedCount(next)), { approved: 1, present: 2 });
+  assert.deepEqual(plain(state.presentVoters(next).map(({ committee }) => committee)), ['smt', 'crecom']);
 });
 
 test('hydrate keeps a stored presentation and repairs a broken one', () => {

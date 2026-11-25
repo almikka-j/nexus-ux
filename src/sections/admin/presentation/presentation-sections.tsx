@@ -10,6 +10,10 @@ import Button from '@mui/material/Button';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import IconButton from '@mui/material/IconButton';
+import TableRow from '@mui/material/TableRow';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableHead from '@mui/material/TableHead';
 import Typography from '@mui/material/Typography';
 import LinearProgress from '@mui/material/LinearProgress';
 
@@ -25,7 +29,10 @@ import {
   AdminInlineEdit,
   formatAdminDate,
   AdminSubHeading,
-  FieldColumnTable,
+  AdminTableCard,
+  adminTableHeadRowSx,
+  adminTableBodyRowSx,
+  AdminTablePrimaryCell,
   primaryNavyButtonSx,
   outlinedNavyButtonSx,
   adminCardSx,
@@ -33,7 +40,7 @@ import {
   ADMIN_CARD_STACK_SPACING,
 } from 'src/components/admin-ui';
 
-import { attendeeName } from './presentation-state';
+import { attendeeName, presentVoters } from './presentation-state';
 import { COMMITTEES, COMMITTEE_SHORT, AVAILABILITY_OPTIONS } from './presentation-options';
 import { PresentationPresenterDialog } from './presentation-presenter-dialog';
 
@@ -137,68 +144,72 @@ export function PresentationContent({
   const [presenting, setPresenting] = useState<number | null>(null);
 
   const reports = presentationReports(applicantId, appraisalReportId);
-  // The required committee's vote: approved / declined / not yet, among the present attendees.
-  const presentVoters = committee ? draft.attendees[committee].filter((attendee) => attendee.availability === 'present') : [];
+  // The vote of every present attendee (all of them vote, 2026-11-26): approved / declined / not yet.
+  const presentList = presentVoters(draft).map(({ attendee }) => attendee);
   const voting = {
-    present: presentVoters.length,
-    approved: presentVoters.filter((attendee) => attendee.vote === 'approved').length,
-    declined: presentVoters.filter((attendee) => attendee.vote === 'declined').length,
-    pending: presentVoters.filter((attendee) => !attendee.vote).length,
+    present: presentList.length,
+    approved: presentList.filter((attendee) => attendee.vote === 'approved').length,
+    declined: presentList.filter((attendee) => attendee.vote === 'declined').length,
+    pending: presentList.filter((attendee) => !attendee.vote).length,
   };
 
-  // One list of attendees, categorized by committee — the required committee first (2026-11-26).
-  // Attendee: the name with the position under it. Vote: a badge once voted, "No vote yet"
-  // for a present attendee of the required committee, else "—".
+  // One list of attendees, categorized by committee (the required one first), in the
+  // admin table pattern (docs/225 "Admin table": AdminTableCard + AdminTablePrimaryCell —
+  // avatar, the name, the position under it). Vote: their own vote, "No vote yet" when
+  // present, else "—".
   const orderedCommittees = [...COMMITTEES].sort((a, b) => Number(b.value === committee) - Number(a.value === committee));
-  const attendeeRows = orderedCommittees.flatMap(({ value: key }) => {
-    const required = key === committee;
-    return draft.attendees[key].map((attendee) => {
-      const row: ReactNode[] = [
-        <Box key="name">
-          {attendeeName(attendee)}
-          {attendee.name?.trim() && <Typography sx={{ fontSize: 12.5, fontWeight: 500, color: '#8891A6' }}>{attendee.role}</Typography>}
-        </Box>,
-        <StatusBadge key="committee" tone={required ? 'info' : 'neutral'} label={COMMITTEE_SHORT[key]} />,
-        editable ? (
-          <AdminChoiceTabs
-            key="availability"
-            value={attendee.availability}
-            options={AVAILABILITY_OPTIONS}
-            onChange={(availability) => onAttendee?.(key, attendee.id, { availability })}
-          />
-        ) : (
-          AVAILABILITY_OPTIONS.find((option) => option.value === attendee.availability)?.label ?? '—'
-        ),
-        !required ? (
-          'Not required'
-        ) : attendee.vote ? (
-          <StatusBadge
-            key="vote"
-            tone={attendee.vote === 'approved' ? 'success' : 'error'}
-            label={attendee.vote === 'approved' ? 'Approved' : 'Declined'}
-          />
-        ) : attendee.availability === 'present' ? (
-          <StatusBadge key="vote" tone="neutral" label="No vote yet" />
-        ) : (
-          '—'
-        ),
-        attendee.updatedAt ? formatAdminDate(attendee.updatedAt, { time: true }) : '—',
-        attendee.remarks || '—',
-      ];
-      if (editable)
-        row.push(
-          attendee.added ? (
-            // Neutral, like every remove in the app (never red).
-            <IconButton key="remove" size="small" aria-label={`Remove ${attendeeName(attendee)}`} onClick={() => setToRemove({ committee: key, attendee })} sx={neutralIconSx}>
-              <Iconify icon="solar:trash-bin-minimalistic-bold-duotone" width={18} />
-            </IconButton>
+  const attendeeRows = orderedCommittees.flatMap(({ value: key }) =>
+    draft.attendees[key].map((attendee) => (
+      <TableRow key={attendee.id} sx={adminTableBodyRowSx()}>
+        <TableCell>
+          <AdminTablePrimaryCell seed={attendee.id} title={attendeeName(attendee)} subtitle={attendee.name?.trim() ? attendee.role : undefined} />
+        </TableCell>
+        <TableCell>
+          <StatusBadge tone={key === committee ? 'info' : 'neutral'} label={COMMITTEE_SHORT[key]} />
+        </TableCell>
+        <TableCell>
+          {editable ? (
+            <AdminChoiceTabs
+              value={attendee.availability}
+              options={AVAILABILITY_OPTIONS}
+              onChange={(availability) => onAttendee?.(key, attendee.id, { availability })}
+            />
           ) : (
-            ''
-          )
-        );
-      return row;
-    });
-  });
+            <Typography sx={{ fontSize: 13, color: '#5A6273' }}>
+              {AVAILABILITY_OPTIONS.find((option) => option.value === attendee.availability)?.label ?? '—'}
+            </Typography>
+          )}
+        </TableCell>
+        <TableCell>
+          {attendee.vote ? (
+            <StatusBadge tone={attendee.vote === 'approved' ? 'success' : 'error'} label={attendee.vote === 'approved' ? 'Approved' : 'Declined'} />
+          ) : attendee.availability === 'present' ? (
+            <StatusBadge tone="neutral" label="No vote yet" />
+          ) : (
+            <Typography sx={{ fontSize: 13, color: '#8891A6' }}>—</Typography>
+          )}
+        </TableCell>
+        <TableCell sx={{ fontSize: 12.5, color: '#8891A6', whiteSpace: 'nowrap' }}>
+          {attendee.updatedAt ? formatAdminDate(attendee.updatedAt, { time: true }) : '—'}
+        </TableCell>
+        <TableCell>
+          <Typography sx={{ fontSize: 13, color: '#5A6273' }} title={attendee.remarks || undefined}>
+            {attendee.remarks || '—'}
+          </Typography>
+        </TableCell>
+        {editable && (
+          <TableCell align="right">
+            {attendee.added && (
+              // Neutral, like every remove in the app (never red).
+              <IconButton size="small" aria-label={`Remove ${attendeeName(attendee)}`} onClick={() => setToRemove({ committee: key, attendee })} sx={neutralIconSx}>
+                <Iconify icon="solar:trash-bin-minimalistic-bold-duotone" width={18} />
+              </IconButton>
+            )}
+          </TableCell>
+        )}
+      </TableRow>
+    ))
+  );
 
   return (
     <Stack spacing={ADMIN_CARD_STACK_SPACING}>
@@ -246,7 +257,7 @@ export function PresentationContent({
       <Section
         id="presentation-attendees"
         title="Voting"
-        subtitle="The required committee's present attendees vote in Request → Report Approvals. Mark who attended; add attendees if needed."
+        subtitle="Every present attendee votes in Request → Report Approvals. Mark who attended; add attendees if needed."
         action={
           editable && !adding ? (
             <Button
@@ -260,8 +271,8 @@ export function PresentationContent({
           ) : undefined
         }
       >
-        {/* Progress / result of the required committee's vote (no outcome rule — counts only). */}
-        {committee && (
+        {/* Progress / result of the vote (no outcome rule — counts only). */}
+        {(
           <Box sx={{ px: 2, py: 1.5, border: '1px solid #EEF0F5', borderRadius: '12px', bgcolor: '#FAFBFD' }}>
             <Stack direction="row" alignItems="center" spacing={1.5} flexWrap="wrap" useFlexGap>
               <Typography sx={{ fontSize: 13, color: '#5A6273' }}>
@@ -333,21 +344,20 @@ export function PresentationContent({
             </Box>
           </AdminInlineEdit>
         )}
-        <FieldColumnTable
-          labelColumn={false}
-          dashed
-          columns={
-            editable
-              ? ['Attendee', 'Committee', 'Availability', 'Vote', 'Last update', 'Remarks', '']
-              : ['Attendee', 'Committee', 'Availability', 'Vote', 'Last update', 'Remarks']
-          }
-          template={
-            editable
-              ? 'minmax(170px, 1.1fr) minmax(90px, 0.5fr) minmax(190px, 1fr) minmax(110px, 0.7fr) minmax(150px, 0.9fr) minmax(0, 1.1fr) 44px'
-              : 'minmax(170px, 1.1fr) minmax(90px, 0.5fr) minmax(90px, 0.6fr) minmax(110px, 0.7fr) minmax(150px, 0.9fr) minmax(0, 1.3fr)'
-          }
-          rows={attendeeRows}
-        />
+        <AdminTableCard minWidth={editable ? 920 : 820}>
+          <TableHead>
+            <TableRow sx={adminTableHeadRowSx}>
+              <TableCell sx={{ width: '24%' }}>Attendee</TableCell>
+              <TableCell sx={{ width: '11%' }}>Committee</TableCell>
+              <TableCell sx={{ width: editable ? '20%' : '12%' }}>Availability</TableCell>
+              <TableCell sx={{ width: '13%' }}>Vote</TableCell>
+              <TableCell sx={{ width: '16%' }}>Last Update</TableCell>
+              <TableCell>Remarks</TableCell>
+              {editable && <TableCell sx={{ width: 56 }} />}
+            </TableRow>
+          </TableHead>
+          <TableBody>{attendeeRows}</TableBody>
+        </AdminTableCard>
       </Section>
 
       <Section

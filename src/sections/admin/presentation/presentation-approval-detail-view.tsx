@@ -37,8 +37,8 @@ import { getLoanNumber } from 'src/utils/get-loan-number';
 import { creditApprovalStatus } from '../credit-approval/credit-approval-state';
 import { withFacilityEdits } from '../credit-approval/credit-approval-report';
 import { PresentationContent } from './presentation-sections';
-import { approvedCount, presentationStatus } from './presentation-state';
-import { VOTE_OPTIONS, committeeLabel, PRESENTATION_STATUS_COPY } from './presentation-options';
+import { approvedCount, presentVoters, presentationStatus } from './presentation-state';
+import { VOTE_OPTIONS, COMMITTEE_SHORT, committeeLabel, PRESENTATION_STATUS_COPY } from './presentation-options';
 
 // Request → Report Approvals → Presentation (docs/215-presentation.md): the
 // committee member reviews the presentation and casts their vote. The
@@ -90,15 +90,17 @@ export function PresentationApprovalDetailView() {
     );
   }
 
-  const voters = draft.attendees[committee].filter((attendee) => attendee.availability === 'present');
-  const picked = voters.find((attendee) => attendee.id === attendeeId);
-  const { approved, present } = approvedCount(draft, committee);
+  // Every present attendee votes, whatever their committee (2026-11-26).
+  const voters = presentVoters(draft);
+  const picked = voters.find(({ attendee }) => attendee.id === attendeeId);
+  const { approved, present } = approvedCount(draft);
   const snapshot = review.creditApproval.submittedSnapshot;
   const loanAmount = snapshot ? withFacilityEdits(snapshot.report, review.creditApproval.facilityEdits).recommendation.loanAmount : '—';
   const statusCopy = PRESENTATION_STATUS_COPY[status];
 
   const saveVote = () => {
-    votePresentation(committee, attendeeId, vote, remarks);
+    if (!picked) return;
+    votePresentation(picked.committee, attendeeId, vote, remarks);
     // The saved vote stays shown (it can be changed).
     showToast('Vote saved');
   };
@@ -131,7 +133,7 @@ export function PresentationApprovalDetailView() {
 
         <AdminDecisionCard
           title="Your Vote"
-          subtitle={`For the ${committeeLabel(committee)}. Approve may be saved as is; a decline needs remarks. Your vote can be changed.`}
+          subtitle="Every present attendee votes. Approve may be saved as is; a decline needs remarks. Your vote can be changed."
           notice={
             <Stack spacing={2}>
               <TextField
@@ -141,7 +143,7 @@ export function PresentationApprovalDetailView() {
                 label="Attendee"
                 value={attendeeId}
                 onChange={(event) => {
-                  const next = voters.find((attendee) => attendee.id === event.target.value);
+                  const next = voters.find(({ attendee }) => attendee.id === event.target.value)?.attendee;
                   setAttendeeId(event.target.value);
                   setVote(next?.vote ?? '');
                   setRemarks(next?.remarks ?? '');
@@ -153,9 +155,9 @@ export function PresentationApprovalDetailView() {
                 <MenuItem value="" disabled>
                   Select yourself
                 </MenuItem>
-                {voters.map((attendee) => (
+                {voters.map(({ committee: group, attendee }) => (
                   <MenuItem key={attendee.id} value={attendee.id} sx={{ fontSize: 13.5 }}>
-                    {attendee.name?.trim() ? `${attendee.name} — ${attendee.role}` : attendee.role}
+                    {attendee.name?.trim() ? `${attendee.name} — ${attendee.role}` : attendee.role} · {COMMITTEE_SHORT[group]}
                   </MenuItem>
                 ))}
               </TextField>

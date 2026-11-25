@@ -37,8 +37,8 @@ step** (2026-11-26, "wag ngang gawing Mark as Presented"):
 | For Approval | The Credit Approval is approved | Editable; the committee can vote in Report Approvals right away |
 
 **No outcome rule (2026-11-26, "wag muna"):** votes are recorded and counted
-("Approved n/m" — n approved out of m **Present** attendees of the required
-committee); nothing turns them into an overall Approved / Declined, and the
+("Approved n/m" — n approved out of m **Present** attendees, across
+committees); nothing turns them into an overall Approved / Declined, and the
 step is never stamped completed.
 
 **Application Profile at 100%** (2026-11-26): by the Presentation the
@@ -70,19 +70,22 @@ Presentation File and Mark as Presented were removed. Order:
   `window.self !== window.top`), with "Report n of 11" and the report name, **Previous / Next** (← / → keys too; Finish on the last), a progress
   line, open-in-new-tab and close. Present all starts at report 1.
 - **Voting** (card; **Add Attendee** on the right) — the progress / result
-  of the required committee ("n of m present attendees approved", a bar,
-  Approved / Declined / Not yet), then **one attendee list, categorized by
-  committee** (2026-11-26; the required committee first): Attendee (the
-  **name** with the **position** under it) · Committee (SMT / CRECOM /
-  EXECOM badge, navy for the required one) · Availability (Present / Absent
-  tabs) · Vote ("No vote yet" for a present attendee of the required
-  committee; "Not required" for the others) · Last update · Remarks. The
-  default roster has prototype names until the business gives the real one:
-  SMT — Ana Dizon (AMD Head), Roberto Lim (General Manager); CRECOM — Jaime
-  Reyes (Credit Head); EXECOM — Roberto Lim (General Manager), Carmela Santos
-  (Legal Head). **Add Attendee** opens Name · Position · Committee (three per
-  row); only added attendees can be removed (confirm; their vote goes with
-  them).
+  ("n of m present attendees approved", a bar, Approved / Declined / Not
+  yet) and **one attendee list, categorized by committee**, in the **admin
+  table pattern** (docs/225 "Admin table": `AdminTableCard`,
+  `adminTableHeadRowSx` / `adminTableBodyRowSx`, `AdminTablePrimaryCell` —
+  avatar, the **name**, the **position** under it), the required committee
+  first: Attendee · Committee (SMT / CRECOM / EXECOM badge, navy for the
+  required one) · Availability (Present / Absent tabs) · Vote (**each
+  attendee's own vote** — Approved / Declined, "No vote yet" when present,
+  "—" otherwise) · Last Update · Remarks. **Every present attendee votes**
+  (2026-11-26), whatever their committee; the Required Approval Authority
+  is only highlighted. Default roster with prototype names until the
+  business gives the real one: SMT — Ana Dizon (AMD Head), Roberto Lim
+  (General Manager); CRECOM — Jaime Reyes (Credit Head); EXECOM — Roberto Lim
+  (General Manager), Carmela Santos (Legal Head). **Add Attendee** opens
+  Name · Position · Committee (three per row); only added attendees can be
+  removed (confirm; their vote goes with them).
 - **Minutes & Directives** (card, at the bottom) — the presenter's form: two `RichTextField`s with placeholders ("Summary of the application, key findings from the reports, risks and recommendation" / "What the committee directed — action items, who is responsible, due dates"), auto-saved.
 - Toasts for add / remove.
 
@@ -92,7 +95,7 @@ Presentation File and Mark as Presented were removed. Order:
 Committee, Approved n of m, Credit Approval Date) → the presentation read-only
 (`PresentationContent editable={false}`) → **Your Vote**: pick yourself from
 the required committee's **Present** attendees (no per-user login in the
-prototype), Approve / Decline (`AdminSegmentedControl`), Remarks (required to
+prototype; the list shows every present attendee with their committee), Approve / Decline (`AdminSegmentedControl`), Remarks (required to
 decline) → Save Vote (toast). Picking an attendee loads their current vote,
 and the saved vote stays shown, so it can be changed. "Request not found" until the Credit Approval is approved.
 
@@ -106,8 +109,7 @@ and the saved vote stays shown, so it can be changed. "Request not found" until 
 (`createInitialPresentation`, `hydratePresentation`, `presentationStatus`,
 `approvedCount`). Context: `setPresentation`, `setPresentationAttendee`,
 `addPresentationAttendee`, `removePresentationAttendee` (added only),
-`votePresentation` (open, required committee, Present attendee, decline
-needs remarks), `fillPresentationSample`, `clearPresentationSample`.
+`votePresentation` (open, any Present attendee, decline needs remarks), `fillPresentationSample`, `clearPresentationSample`.
 
 **Sample data** (floating settings, only once open and with a required
 committee): minutes and directives, every attendee's availability (the

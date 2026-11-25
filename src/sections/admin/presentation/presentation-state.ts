@@ -71,9 +71,15 @@ export function presentationStatus(_draft: PresentationDraft, creditApproval: Cr
   return creditApproval === 'approved' || creditApproval === 'approved-with-conditions' ? 'for-approval' : 'not-ready';
 }
 
-/** "Approved n/m" — the required committee's Present attendees (m) and how many of them approved (n). */
-export function approvedCount(draft: PresentationDraft, committee: Committee | '') {
-  if (!committee) return { approved: 0, present: 0 };
-  const present = draft.attendees[committee].filter((attendee) => attendee.availability === 'present');
-  return { approved: present.filter((attendee) => attendee.vote === 'approved').length, present: present.length };
+/** Every Present attendee, with their committee — all of them vote (2026-11-26). */
+export function presentVoters(draft: PresentationDraft) {
+  return COMMITTEE_KEYS.flatMap((committee) =>
+    draft.attendees[committee].filter((attendee) => attendee.availability === 'present').map((attendee) => ({ committee, attendee }))
+  );
+}
+
+/** "Approved n/m" — the Present attendees (m) and how many of them approved (n), across committees. */
+export function approvedCount(draft: PresentationDraft) {
+  const present = presentVoters(draft);
+  return { approved: present.filter(({ attendee }) => attendee.vote === 'approved').length, present: present.length };
 }

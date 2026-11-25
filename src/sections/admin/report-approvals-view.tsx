@@ -111,7 +111,7 @@ export function ReportApprovalsView() {
   const presentation = review.presentation;
   const presentationCommittee = review.creditApproval.approvalAuthority;
   const presentationRowStatus = presentationStatus(presentation, creditApprovalStatus(review.creditApproval));
-  const presentationCount = approvedCount(presentation, presentationCommittee);
+  const presentationCount = approvedCount(presentation);
   const presentationDetails = presentationCommittee
     ? `${committeeLabel(presentationCommittee)} · Approved ${presentationCount.approved}/${presentationCount.present}`
     : '—';

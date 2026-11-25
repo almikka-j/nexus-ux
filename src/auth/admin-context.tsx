@@ -4865,13 +4865,12 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           const list = current.attendees[committee].filter((attendee) => attendee.id !== id || !attendee.added);
           return { ...prev, review: { ...prev.review, presentation: { ...current, attendees: { ...current.attendees, [committee]: list } } } };
         }),
-      // A present attendee of the required committee votes once the presentation is open; a decline needs remarks.
+      // Any present attendee votes once the presentation is open (2026-11-26); a decline needs remarks.
       votePresentation: (committee, id, vote, remarks) =>
         setState((prev) => {
           const current = prev.review.presentation;
           const attendee = current.attendees[committee].find((item) => item.id === id);
           if (presentationStatus(current, creditApprovalStatus(prev.review.creditApproval)) !== 'for-approval') return prev;
-          if (committee !== prev.review.creditApproval.approvalAuthority) return prev;
           if (!attendee || attendee.availability !== 'present' || !vote || (vote === 'declined' && !remarks.trim())) return prev;
           const list = current.attendees[committee].map((item) =>
             item.id === id ? { ...item, vote, remarks: remarks.trim(), updatedAt: new Date().toISOString() } : item
