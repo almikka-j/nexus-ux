@@ -52,14 +52,15 @@ Process-page layout (like Credit Approval): `ApplicationReviewHeader`
 (`reviewStep="presentation"`, status on the header), the Application
 Details card with the step reports (`AdminOverflowActions`, G43), a Sections
 nav (Report List · Voting · Minutes & Directives) beside **separate cards**,
-like the other process pages (Credit Scoring): each card has its title and
-subtitle on the left and its action on the right — no section pill bars and
+like the other process pages (Credit Scoring): each card opens with
+`AdminCardHeading` (G44 — title and subtitle on the left, the action on the
+right) — no section pill bars and
 no outer "Presentation" card (2026-11-26). The Status section, the
 Presentation File and Mark as Presented were removed. Order:
 
 - **Report List** (card; **Present all** on the right) — the 11
-  system-generated reports as **one list, no numbers or categories**
-  (2026-11-26): Initial Credit Checking, Call Report, Credit Investigation
+  system-generated reports as **one list, no numbers or categories**, in the
+  admin table pattern (a "Report" column and Present on the right; 2026-11-26): Initial Credit Checking, Call Report, Credit Investigation
   Report, Appraisal Report, Financial Evaluation Report, Bank Statement
   Analysis, Credit Score, CIC Check, CMAP Check, NFIS/BAP Check, Loandex Check
   (the four checks open the Initial Credit Checking result). Each row has

@@ -35,7 +35,7 @@ import {
   primaryNavyButtonSx,
   outlinedNavyButtonSx,
   adminCardSx,
-  adminTypographySx,
+  AdminCardHeading,
   ADMIN_CARD_STACK_SPACING,
 } from 'src/components/admin-ui';
 
@@ -78,8 +78,8 @@ export function presentationReports(applicantId: string, appraisalReportId: stri
   ];
 }
 
-// Each part is its own card, like the other process pages (Credit Scoring): title +
-// subtitle on the left, the action on the right — no section pill bar (2026-11-26).
+// Each part is its own card, like the other process pages (Credit Scoring): AdminCardHeading
+// (G44 — title + subtitle on the left, the action on the right), no section pill bar (2026-11-26).
 function Section({
   id,
   title,
@@ -95,15 +95,7 @@ function Section({
 }) {
   return (
     <Box id={id} sx={{ ...adminCardSx, scrollMarginTop: 96 }}>
-      <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems="flex-start" gap={1.5} sx={{ mb: 2 }}>
-        <Box sx={{ minWidth: 0 }}>
-          <Typography sx={adminTypographySx.cardTitle}>{title}</Typography>
-          <Typography component="div" sx={adminTypographySx.denseSubtitle}>
-            {subtitle}
-          </Typography>
-        </Box>
-        {action && <Box sx={{ flexShrink: 0 }}>{action}</Box>}
-      </Stack>
+      <AdminCardHeading title={title} subtitle={subtitle} action={action} />
       <Stack spacing={1.5}>{children}</Stack>
     </Box>
   );
@@ -232,29 +224,35 @@ export function PresentationContent({
           </Button>
         }
       >
-        {/* One list, no numbers or categories (2026-11-26). */}
-        <Box sx={{ border: '1px solid #EEF0F5', borderRadius: '12px', bgcolor: 'common.white', overflow: 'hidden' }}>
-          {reports.map((report, index) => (
-            <Stack
-              key={report.label}
-              direction="row"
-              alignItems="center"
-              spacing={1.5}
-              sx={{ px: 2, py: 1, '&:not(:last-of-type)': { borderBottom: '1px dashed #EEF0F5' } }}
-            >
-              <Typography sx={{ flex: 1, fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>{report.label}</Typography>
-              <Button
-                size="small"
-                variant="outlined"
-                onClick={() => setPresenting(index)}
-                endIcon={<Iconify icon="solar:square-top-down-bold-duotone" width={15} />}
-                sx={{ ...outlinedNavyButtonSx, px: 1.5, py: 0.25, fontSize: 12.5 }}
-              >
-                Present
-              </Button>
-            </Stack>
-          ))}
-        </Box>
+        {/* One list, no numbers or categories — in the admin table pattern like the attendees (2026-11-26). */}
+        <AdminTableCard>
+          <TableHead>
+            <TableRow sx={adminTableHeadRowSx}>
+              <TableCell>Report</TableCell>
+              <TableCell align="right" sx={{ width: 140 }} />
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {reports.map((report, index) => (
+              <TableRow key={report.label} sx={adminTableBodyRowSx()}>
+                <TableCell>
+                  <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>{report.label}</Typography>
+                </TableCell>
+                <TableCell align="right">
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    onClick={() => setPresenting(index)}
+                    endIcon={<Iconify icon="solar:square-top-down-bold-duotone" width={15} />}
+                    sx={{ ...outlinedNavyButtonSx, px: 1.5, py: 0.25, fontSize: 12.5 }}
+                  >
+                    Present
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </AdminTableCard>
       </Section>
 
       <Section

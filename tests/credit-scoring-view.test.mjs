@@ -115,7 +115,9 @@ test('status pills stay pill-sized with short title-case labels', () => {
   assert.doesNotMatch(hardStop, /HOLD \/ VERIFY|'HARD STOP'|'CLEAR'/);
   // The badge sits in the shared heading's non-shrinking action slot.
   assert.match(hardStop, /action=\{<StatusBadge/);
-  assert.match(read(`${base}credit-scoring-card-heading.tsx`), /<Box sx=\{\{ flexShrink: 0 \}\}>\{action\}<\/Box>/);
+  // The heading is the shared AdminCardHeading (G44, 2026-11-26), whose action slot doesn't shrink.
+  assert.match(read(`${base}credit-scoring-card-heading.tsx`), /<AdminCardHeading title=\{title\} subtitle=\{subtitle\} action=\{action\} \/>/);
+  assert.match(readFileSync(new URL('../src/components/admin-ui/admin-card-heading.tsx', import.meta.url), 'utf8'), /<Box sx=\{\{ flexShrink: 0 \}\}>\{action\}<\/Box>/);
   const finalCard = read(`${base}final-classification-card.tsx`);
   assert.match(finalCard, /label=\{computed\.creditRecommendation\}/);
   assert.match(finalCard, /Approval lane: <b>\{computed\.approvalLane\}<\/b>/);

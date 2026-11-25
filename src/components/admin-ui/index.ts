@@ -21,3 +21,4 @@ export * from './admin-document-thumb';
 export * from './admin-format';
 export * from './admin-currency-field';
 export * from './admin-overflow-actions';
+export * from './admin-card-heading';
