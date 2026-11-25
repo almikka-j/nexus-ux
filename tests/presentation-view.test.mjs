@@ -83,7 +83,9 @@ test('presenter: full-screen modal, one report at a time with Previous / Next', 
 test('approver: Report Approvals row and the vote screen', () => {
   const detail = read('presentation-approval-detail-view.tsx');
   assert.match(detail, /title="Request not found"/);
-  assert.match(detail, /status !== 'for-approval'/);
+  // Always open (no Credit Approval gate); "Request not found" only without an application.
+  assert.match(detail, /if \(!signUpData\) \{/);
+  assert.doesNotMatch(detail, /status !== 'for-approval'/);
   for (const chip of ["'Loan Amount'", "'Committee'", "'Approved'", "'Credit Approval Date'"]) assert.ok(detail.includes(`label: ${chip}`), chip);
   // Every present attendee votes, whatever their committee.
   assert.match(detail, /const voters = presentVoters\(draft\);/);

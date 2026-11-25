@@ -66,9 +66,10 @@ export function hydratePresentation(value: Partial<PresentationDraft> | null | u
   return draft;
 }
 
-/** Open — For Approval — once the Credit Approval is approved (with or without conditions); no separate "presented" step. */
-export function presentationStatus(_draft: PresentationDraft, creditApproval: CreditApprovalStatus): PresentationStatus {
-  return creditApproval === 'approved' || creditApproval === 'approved-with-conditions' ? 'for-approval' : 'not-ready';
+/** Always open — For Approval (2026-11-26): the Presentation and its vote no longer wait
+ * for the Credit Approval (the prototype shows both screens with data at any time). */
+export function presentationStatus(_draft: PresentationDraft, _creditApproval: CreditApprovalStatus): PresentationStatus {
+  return 'for-approval';
 }
 
 /** Every Present attendee, with their committee — all of them vote (2026-11-26). */

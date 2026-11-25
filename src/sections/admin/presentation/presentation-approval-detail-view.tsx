@@ -93,7 +93,7 @@ export function PresentationApprovalDetailView() {
     </Box>
   );
 
-  if (status !== 'for-approval' || !committee || !signUpData) {
+  if (!signUpData) {
     return (
       <Container maxWidth="md" sx={adminPageSx}>
         <Stack spacing={ADMIN_CARD_STACK_SPACING}>

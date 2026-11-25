@@ -45,12 +45,10 @@ test('the initial presentation: the reference roles per committee, nothing set',
   assert.deepEqual([draft.minutes, draft.directives, 'presentedAt' in draft], ['', '', false]);
 });
 
-test('status: For Approval as soon as the Credit Approval is approved (no "presented" step, no outcome rule)', () => {
+test('status: always For Approval — no Credit Approval gate, no "presented" step, no outcome rule', () => {
   const draft = state.createInitialPresentation();
-  assert.equal(state.presentationStatus(draft, 'for-review'), 'not-ready');
-  assert.equal(state.presentationStatus(draft, 'returned'), 'not-ready');
-  assert.equal(state.presentationStatus(draft, 'approved'), 'for-approval');
-  assert.equal(state.presentationStatus(draft, 'approved-with-conditions'), 'for-approval');
+  for (const ca of ['not-submitted', 'for-review', 'returned', 'approved', 'approved-with-conditions'])
+    assert.equal(state.presentationStatus(draft, ca), 'for-approval', ca);
   assert.equal('missingToPresent' in state, false);
 });
 

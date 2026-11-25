@@ -28,13 +28,10 @@ Reports" page — content only, the look is the design system's.
 
 ## When it opens
 
-`presentationStatus(draft, creditApprovalStatus)` — **no separate "presented"
-step** (2026-11-26, "wag ngang gawing Mark as Presented"):
-
-| Status | When | Page |
-|---|---|---|
-| Not ready | The Credit Approval is not Approved / Approved with Conditions (incl. returned) | Still a form for the presenter (minutes, directives, attendance — 2026-11-26); only the committee's vote waits; no notice; header "Not ready"; the sample actions still show |
-| For Approval | The Credit Approval is approved | Editable; the committee can vote in Report Approvals right away |
+**Always open — For Approval** (2026-11-26): the Presentation page, its
+Report Approvals row and the approver screen no longer wait for the Credit
+Approval (earlier: Not ready until it was approved), and there is no
+separate "presented" step. `presentationStatus()` returns `for-approval`.
 
 **No outcome rule (2026-11-26, "wag muna"):** votes are recorded and counted
 ("Approved n/m" — n approved out of m **Present** attendees, across
@@ -103,7 +100,7 @@ Committee, Approved n of m, Credit Approval Date) → the presentation read-only
 the required committee's **Present** attendees (no per-user login in the
 prototype; the list shows every present attendee with their committee), Approve / Decline (`AdminSegmentedControl`), Remarks (required to
 decline) → Save Vote (toast). Picking an attendee loads their current vote,
-and the saved vote stays shown, so it can be changed. "Request not found" until the Credit Approval is approved.
+and the saved vote stays shown, so it can be changed. "Request not found" only without an application. The Voting card reads "Who attended and how each one voted. Cast your vote below." here.
 
 ## State
 

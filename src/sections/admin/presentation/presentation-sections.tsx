@@ -262,7 +262,11 @@ export function PresentationContent({
       <Section
         id="presentation-attendees"
         title="Voting"
-        subtitle="Every present attendee votes in Request → Report Approvals. Mark who attended; add attendees if needed."
+        subtitle={
+          editable
+            ? 'Every present attendee votes in Request → Report Approvals. Mark who attended; add attendees if needed.'
+            : 'Who attended and how each one voted. Cast your vote below.'
+        }
         action={
           editable && !adding ? (
             <Button
