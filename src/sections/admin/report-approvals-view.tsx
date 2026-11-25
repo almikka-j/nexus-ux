@@ -40,6 +40,8 @@ import { FINANCIAL_REPORT_PARTS } from './financial-report-approvals';
 import { creditApprovalStatus } from './credit-approval/credit-approval-state';
 import { withFacilityEdits } from './credit-approval/credit-approval-report';
 import { CREDIT_APPROVAL_STATUS_COPY } from './credit-approval/credit-approval-options';
+import { committeeLabel, PRESENTATION_STATUS_COPY } from './presentation/presentation-options';
+import { approvedCount, presentationStatus } from './presentation/presentation-state';
 
 import type { CallReportApprovalStatus, HeadApprovalStatus } from 'src/auth/admin-context';
 
@@ -105,6 +107,18 @@ export function ReportApprovalsView() {
   const appraisalRowStatusCopy = APPRAISAL_ROW_STATUS_COPY[reportSubmitted ? headApprovalStatus : 'not-submitted'];
   // Credit Scoring shares the four approval stages (Not Submitted → Approved / Declined).
   const creditScoringRowStatusCopy = APPROVAL_STATUS_COPY[creditScoringApprovalStatus];
+  // Presentation (presentation-view.tsx): the committee votes once it is presented.
+  const presentation = review.presentation;
+  const presentationCommittee = review.creditApproval.approvalAuthority;
+  const presentationRowStatus = presentationStatus(presentation, creditApprovalStatus(review.creditApproval));
+  const presentationCount = approvedCount(presentation, presentationCommittee);
+  const presentationDetails = presentationCommittee
+    ? `${committeeLabel(presentationCommittee)} · Approved ${presentationCount.approved}/${presentationCount.present}`
+    : '—';
+  // Not presented yet reads "Not presented" (the For Approval badge only once it is).
+  const presentationRowCopy =
+    presentationRowStatus === 'for-approval' ? PRESENTATION_STATUS_COPY['for-approval'] : { label: 'Not presented', tone: 'neutral' as const };
+
   // Credit Approval reports submitted for review (credit-approval-view.tsx).
   const creditApproval = review.creditApproval;
   const creditApprovalRowStatusCopy = CREDIT_APPROVAL_STATUS_COPY[creditApprovalStatus(creditApproval)];
@@ -317,6 +331,44 @@ export function ReportApprovalsView() {
                     </TableCell>
                     <TableCell>
                       <StatusBadge tone={creditApprovalRowStatusCopy.tone} label={creditApprovalRowStatusCopy.label} />
+                    </TableCell>
+                    <TableCell>
+                      <IconButton size="small" sx={{ color: '#8891A6' }}>
+                        <Iconify icon="eva:arrow-ios-forward-fill" width={18} />
+                      </IconButton>
+                    </TableCell>
+                  </TableRow>
+                  <TableRow
+                    hover
+                    onClick={() => router.push(paths.admin.reportApprovalsDetail('presentation'))}
+                    sx={adminTableBodyRowSx({ clickable: true })}
+                  >
+                    <TableCell>
+                      <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>
+                        {applicantName}
+                      </Typography>
+                      <Typography sx={{ fontSize: 12, color: '#8891A6' }}>App No. {appNo}</Typography>
+                    </TableCell>
+                    <TableCell>
+                      <AdminTypePill label="Presentation" tone="info" />
+                    </TableCell>
+                    <TableCell>
+                      <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={presentationDetails}>
+                        {presentationDetails}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={requestedByDisplay}>
+                        {requestedByDisplay}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      <Typography sx={{ fontSize: 13.5, color: '#5A6273' }}>
+                        {presentation.presentedAt ? new Date(presentation.presentedAt).toLocaleDateString() : '—'}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge tone={presentationRowCopy.tone} label={presentationRowCopy.label} />
                     </TableCell>
                     <TableCell>
                       <IconButton size="small" sx={{ color: '#8891A6' }}>

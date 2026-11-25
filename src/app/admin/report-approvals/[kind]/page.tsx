@@ -5,6 +5,7 @@ import { CallReportApprovalBundleView } from 'src/sections/admin/call-report-app
 import { CreditApprovalApprovalDetailView } from 'src/sections/admin/credit-approval/credit-approval-approval-detail-view';
 import { CreditScoringApprovalDetailView } from 'src/sections/admin/credit-scoring/credit-scoring-approval-detail-view';
 import { FinancialReportApprovalView } from 'src/sections/admin/financial-report-approval-view';
+import { PresentationApprovalDetailView } from 'src/sections/admin/presentation/presentation-approval-detail-view';
 
 // ----------------------------------------------------------------------
 
@@ -20,5 +21,6 @@ export default function Page({ params }: { params: { kind: string } }) {
   if (params.kind === 'credit-scoring') return <CreditScoringApprovalDetailView />;
   if (params.kind === 'credit-approval') return <CreditApprovalApprovalDetailView />;
   if (params.kind === 'financial-report') return <FinancialReportApprovalView />;
+  if (params.kind === 'presentation') return <PresentationApprovalDetailView />;
   return <CallReportApprovalBundleView />;
 }

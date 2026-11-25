@@ -1,0 +1,201 @@
+'use client';
+
+import type { AttendeeVote } from './presentation-types';
+
+import { useState } from 'react';
+
+import Box from '@mui/material/Box';
+import Stack from '@mui/material/Stack';
+import Button from '@mui/material/Button';
+import MenuItem from '@mui/material/MenuItem';
+import TextField from '@mui/material/TextField';
+import Container from '@mui/material/Container';
+import Typography from '@mui/material/Typography';
+
+import { paths } from 'src/routes/paths';
+import { RouterLink } from 'src/routes/components';
+
+import { useAdmin } from 'src/auth/admin-context';
+import { useRegistration } from 'src/auth/registration-context';
+
+import { Iconify } from 'src/components/iconify';
+import {
+  adminFieldSx,
+  adminPageSx,
+  adminCardSx,
+  useAdminToast,
+  formatAdminDate,
+  adminTypographySx,
+  AdminDecisionCard,
+  outlinedNavyButtonSx,
+  AdminTableEmptyState,
+  AdminSegmentedControl,
+  AdminApprovalHeaderCard,
+  ADMIN_CARD_STACK_SPACING,
+} from 'src/components/admin-ui';
+
+import { getLoanNumber } from 'src/utils/get-loan-number';
+
+import { creditApprovalStatus } from '../credit-approval/credit-approval-state';
+import { withFacilityEdits } from '../credit-approval/credit-approval-report';
+import { PresentationContent } from './presentation-sections';
+import { approvedCount, presentationStatus } from './presentation-state';
+import { VOTE_OPTIONS, committeeLabel, PRESENTATION_STATUS_COPY } from './presentation-options';
+
+// Request → Report Approvals → Presentation (docs/215-presentation.md): the
+// committee member reviews the presentation and casts their vote. The
+// prototype has no per-user login, so the approver picks themself from the
+// required committee's present attendees. No outcome rule: votes are
+// recorded and counted ("Approved n/m"), never turned into a decision.
+
+export function PresentationApprovalDetailView() {
+  const { review, votePresentation } = useAdmin();
+  const { signUpData, application } = useRegistration();
+  const { showToast, toastElement } = useAdminToast();
+  const [attendeeId, setAttendeeId] = useState('');
+  const [vote, setVote] = useState<AttendeeVote>('');
+  const [remarks, setRemarks] = useState('');
+  const draft = review.presentation;
+  const committee = review.creditApproval.approvalAuthority;
+  const status = presentationStatus(draft, creditApprovalStatus(review.creditApproval));
+
+  const backLink = (
+    <Box>
+      <Button
+        component={RouterLink}
+        href={paths.admin.reportApprovals}
+        startIcon={<Iconify icon="eva:arrow-ios-back-fill" width={18} />}
+        sx={{ color: '#5A6273', fontWeight: 600, fontSize: 13, px: 0.5 }}
+      >
+        Back to Report Approvals
+      </Button>
+    </Box>
+  );
+
+  if (status !== 'for-approval' || !committee || !signUpData) {
+    return (
+      <Container maxWidth="md" sx={adminPageSx}>
+        <Stack spacing={ADMIN_CARD_STACK_SPACING}>
+          {backLink}
+          <AdminTableEmptyState
+            icon="solar:presentation-graph-bold-duotone"
+            title="Request not found"
+            description="This presentation has not been marked as presented yet."
+            action={
+              <Button component={RouterLink} href={paths.admin.reportApprovals} variant="outlined" sx={outlinedNavyButtonSx}>
+                Back to Report Approvals
+              </Button>
+            }
+          />
+        </Stack>
+      </Container>
+    );
+  }
+
+  const voters = draft.attendees[committee].filter((attendee) => attendee.availability === 'present');
+  const picked = voters.find((attendee) => attendee.id === attendeeId);
+  const { approved, present } = approvedCount(draft, committee);
+  const snapshot = review.creditApproval.submittedSnapshot;
+  const loanAmount = snapshot ? withFacilityEdits(snapshot.report, review.creditApproval.facilityEdits).recommendation.loanAmount : '—';
+  const statusCopy = PRESENTATION_STATUS_COPY[status];
+
+  const saveVote = () => {
+    votePresentation(committee, attendeeId, vote, remarks);
+    showToast('Vote saved');
+    setVote('');
+    setRemarks('');
+  };
+
+  return (
+    <Container maxWidth="md" sx={adminPageSx}>
+      {toastElement}
+      <Stack spacing={ADMIN_CARD_STACK_SPACING}>
+        {backLink}
+        <AdminApprovalHeaderCard
+          title={`${signUpData.firstName} ${signUpData.lastName}`}
+          subtitle={`App No. ${getLoanNumber(signUpData.email)} · ${signUpData.email}`}
+          status={statusCopy}
+          chips={[
+            { label: 'Loan Amount', value: loanAmount },
+            { label: 'Committee', value: committeeLabel(committee) },
+            { label: 'Approved', value: `${approved} of ${present} present` },
+            { label: 'Presented On', value: draft.presentedAt ? formatAdminDate(draft.presentedAt) : '—' },
+          ]}
+        />
+
+        <Box sx={adminCardSx}>
+          <Typography sx={adminTypographySx.cardTitle}>Presentation</Typography>
+          <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2.5 }}>
+            Review the presentation, the reports and the minutes before you vote.
+          </Typography>
+          <PresentationContent
+            draft={draft}
+            committee={committee}
+            applicantId={encodeURIComponent(signUpData.email)}
+            appraisalReportId={review.appraisal.reportBundles[0]?.id ?? null}
+            officer={application?.assignedOfficer ?? null}
+            editable={false}
+          />
+        </Box>
+
+        <AdminDecisionCard
+          title="Your Vote"
+          subtitle={`For the ${committeeLabel(committee)}. Approve may be saved as is; a decline needs remarks. Your vote can be changed.`}
+          notice={
+            <Stack spacing={2}>
+              <TextField
+                select
+                fullWidth
+                size="small"
+                label="Attendee"
+                value={attendeeId}
+                onChange={(event) => {
+                  const next = voters.find((attendee) => attendee.id === event.target.value);
+                  setAttendeeId(event.target.value);
+                  setVote(next?.vote ?? '');
+                  setRemarks(next?.remarks ?? '');
+                }}
+                InputLabelProps={{ shrink: true }}
+                SelectProps={{ displayEmpty: true }}
+                sx={adminFieldSx}
+              >
+                <MenuItem value="" disabled>
+                  Select yourself
+                </MenuItem>
+                {voters.map((attendee) => (
+                  <MenuItem key={attendee.id} value={attendee.id} sx={{ fontSize: 13.5 }}>
+                    {attendee.role}
+                  </MenuItem>
+                ))}
+              </TextField>
+              {picked && (
+                <>
+                  <Box sx={{ overflowX: 'auto' }}>
+                    <AdminSegmentedControl value={vote} options={VOTE_OPTIONS} onChange={setVote} />
+                  </Box>
+                  <TextField
+                    fullWidth
+                    size="small"
+                    multiline
+                    minRows={3}
+                    label="Remarks"
+                    value={remarks}
+                    placeholder={vote === 'declined' ? 'Remarks (required)' : 'Remarks'}
+                    onChange={(event) => setRemarks(event.target.value)}
+                    InputLabelProps={{ shrink: true }}
+                    sx={adminFieldSx}
+                  />
+                </>
+              )}
+            </Stack>
+          }
+          primary={{
+            label: 'Save Vote',
+            onClick: saveVote,
+            disabled: !attendeeId || !vote || (vote === 'declined' && !remarks.trim()),
+          }}
+        />
+      </Stack>
+    </Container>
+  );
+}
