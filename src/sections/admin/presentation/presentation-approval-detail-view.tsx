@@ -80,7 +80,7 @@ export function PresentationApprovalDetailView() {
           <AdminTableEmptyState
             icon="solar:presentation-graph-bold-duotone"
             title="Request not found"
-            description="This presentation has not been marked as presented yet."
+            description="The presentation opens once the Credit Approval is approved."
             action={
               <Button component={RouterLink} href={paths.admin.reportApprovals} variant="outlined" sx={outlinedNavyButtonSx}>
                 Back to Report Approvals
@@ -118,7 +118,7 @@ export function PresentationApprovalDetailView() {
             { label: 'Loan Amount', value: loanAmount },
             { label: 'Committee', value: committeeLabel(committee) },
             { label: 'Approved', value: `${approved} of ${present} present` },
-            { label: 'Presented On', value: draft.presentedAt ? formatAdminDate(draft.presentedAt) : '—' },
+            { label: 'Credit Approval Date', value: review.creditApproval.decidedAt ? formatAdminDate(review.creditApproval.decidedAt) : '—' },
           ]}
         />
 

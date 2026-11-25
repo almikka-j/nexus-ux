@@ -28,10 +28,10 @@ const defaultAttendees = (): Record<Committee, PresentationAttendee[]> => ({
 });
 
 export function createInitialPresentation(): PresentationDraft {
-  return { file: null, minutes: '', directives: '', attendees: defaultAttendees(), presentedAt: null, sampleData: false, sampleVersion: 0 };
+  return { file: null, minutes: '', directives: '', attendees: defaultAttendees(), sampleData: false, sampleVersion: 0 };
 }
 
-/** The current sample version — a sample is never marked presented (2026-11-26). */
+/** The current sample version — a sample has no votes (2026-11-26). */
 export const SAMPLE_VERSION = 2;
 
 export function hydratePresentation(value: Partial<PresentationDraft> | null | undefined): PresentationDraft {
@@ -43,20 +43,19 @@ export function hydratePresentation(value: Partial<PresentationDraft> | null | u
     if (Array.isArray(list)) attendees[committee] = list;
   });
   const draft = { ...initial, ...stored, attendees };
-  // An older sample was marked presented with sample votes: load it back as Preparing.
+  // An older sample carried sample votes: load it back without them.
   if (draft.sampleData && draft.sampleVersion !== SAMPLE_VERSION) {
     COMMITTEE_KEYS.forEach((committee) => {
       draft.attendees[committee] = draft.attendees[committee].map((attendee) => ({ ...attendee, vote: '', remarks: '', updatedAt: null }));
     });
-    return { ...draft, presentedAt: null, sampleVersion: SAMPLE_VERSION };
+    return { ...draft, sampleVersion: SAMPLE_VERSION };
   }
   return draft;
 }
 
-/** Available once the Credit Approval is approved (with or without conditions); For Approval after Mark as presented. */
-export function presentationStatus(draft: PresentationDraft, creditApproval: CreditApprovalStatus): PresentationStatus {
-  if (creditApproval !== 'approved' && creditApproval !== 'approved-with-conditions') return 'not-ready';
-  return draft.presentedAt ? 'for-approval' : 'preparing';
+/** Open — For Approval — once the Credit Approval is approved (with or without conditions); no separate "presented" step. */
+export function presentationStatus(_draft: PresentationDraft, creditApproval: CreditApprovalStatus): PresentationStatus {
+  return creditApproval === 'approved' || creditApproval === 'approved-with-conditions' ? 'for-approval' : 'not-ready';
 }
 
 /** "Approved n/m" — the required committee's Present attendees (m) and how many of them approved (n). */
@@ -64,15 +63,4 @@ export function approvedCount(draft: PresentationDraft, committee: Committee | '
   if (!committee) return { approved: 0, present: 0 };
   const present = draft.attendees[committee].filter((attendee) => attendee.availability === 'present');
   return { approved: present.filter((attendee) => attendee.vote === 'approved').length, present: present.length };
-}
-
-const hasText = (html: string) => html.replace(/<[^>]*>/g, '').trim().length > 0;
-
-export function missingToPresent(draft: PresentationDraft, committee: Committee | ''): string[] {
-  return [
-    !draft.file && 'Presentation file',
-    !hasText(draft.minutes) && 'Minutes',
-    !(committee && draft.attendees[committee].some((attendee) => attendee.availability === 'present')) &&
-      'A present attendee in the required committee',
-  ].filter((item): item is string => !!item);
 }

@@ -73,7 +73,6 @@ import type {
 } from 'src/sections/admin/credit-approval/credit-approval-types';
 import {
   createAttendee,
-  missingToPresent,
   presentationStatus,
   hydratePresentation,
   createInitialPresentation,
@@ -2235,7 +2234,6 @@ type AdminContextValue = AdminState & {
   setPresentationAttendee: (committee: Committee, id: string, data: Partial<PresentationAttendee>) => void;
   addPresentationAttendee: (committee: Committee, role: string) => void;
   removePresentationAttendee: (committee: Committee, id: string) => void;
-  markPresented: () => void;
   votePresentation: (committee: Committee, id: string, vote: AttendeeVote, remarks: string) => void;
   fillPresentationSample: (officer: string | null) => void;
   clearPresentationSample: () => void;
@@ -4868,29 +4866,24 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           const list = current.attendees[committee].filter((attendee) => attendee.id !== id || !attendee.added);
           return { ...prev, review: { ...prev.review, presentation: { ...current, attendees: { ...current.attendees, [committee]: list } } } };
         }),
-      markPresented: () =>
-        setState((prev) => {
-          const current = prev.review.presentation;
-          if (current.presentedAt || missingToPresent(current, prev.review.creditApproval.approvalAuthority).length) return prev;
-          return { ...prev, review: { ...prev.review, presentation: { ...current, presentedAt: new Date().toISOString() } } };
-        }),
-      // A present attendee of the required committee votes once presented; a decline needs remarks.
+      // A present attendee of the required committee votes once the presentation is open; a decline needs remarks.
       votePresentation: (committee, id, vote, remarks) =>
         setState((prev) => {
           const current = prev.review.presentation;
           const attendee = current.attendees[committee].find((item) => item.id === id);
-          if (!current.presentedAt || committee !== prev.review.creditApproval.approvalAuthority) return prev;
+          if (presentationStatus(current, creditApprovalStatus(prev.review.creditApproval)) !== 'for-approval') return prev;
+          if (committee !== prev.review.creditApproval.approvalAuthority) return prev;
           if (!attendee || attendee.availability !== 'present' || !vote || (vote === 'declined' && !remarks.trim())) return prev;
           const list = current.attendees[committee].map((item) =>
             item.id === id ? { ...item, vote, remarks: remarks.trim(), updatedAt: new Date().toISOString() } : item
           );
           return { ...prev, review: { ...prev.review, presentation: { ...current, attendees: { ...current.attendees, [committee]: list } } } };
         }),
-      // Only while preparing with a required committee (never before the Credit Approval is approved).
+      // Only once the presentation is open, with a required committee (never before the Credit Approval is approved).
       fillPresentationSample: (officer) =>
         setState((prev) => {
           const committee = prev.review.creditApproval.approvalAuthority;
-          if (presentationStatus(prev.review.presentation, creditApprovalStatus(prev.review.creditApproval)) !== 'preparing' || !committee) return prev;
+          if (presentationStatus(prev.review.presentation, creditApprovalStatus(prev.review.creditApproval)) !== 'for-approval' || !committee) return prev;
           return { ...prev, review: { ...prev.review, presentation: buildSamplePresentation(prev.review.presentation, committee, officer) } };
         }),
       // Resets only a sample presentation — a real one (with real votes) is never wiped.

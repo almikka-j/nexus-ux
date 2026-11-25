@@ -23,8 +23,9 @@ test('Presentation is a step after Credit Approval: nav, path, list, page', () =
 test('the context keeps review.presentation with its actions', () => {
   const context = read('src/auth/admin-context.tsx');
   assert.match(context, /presentation: PresentationDraft;/);
+  assert.doesNotMatch(context, /markPresented/);
   assert.match(context, /presentation: hydratePresentation\(storedReview\.presentation\)/);
-  for (const action of ['setPresentation', 'setPresentationAttendee', 'addPresentationAttendee', 'removePresentationAttendee', 'markPresented', 'votePresentation', 'fillPresentationSample', 'clearPresentationSample'])
+  for (const action of ['setPresentation', 'setPresentationAttendee', 'addPresentationAttendee', 'removePresentationAttendee', 'votePresentation', 'fillPresentationSample', 'clearPresentationSample'])
     assert.match(context, new RegExp(`${action}: \\(`), action);
 });
 

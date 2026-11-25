@@ -7,14 +7,12 @@ import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
-import Tooltip from '@mui/material/Tooltip';
 import TextField from '@mui/material/TextField';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import LinearProgress from '@mui/material/LinearProgress';
 
 import { paths } from 'src/routes/paths';
-import { fileToDataUrl } from 'src/utils/file-to-data-url';
 
 import { Iconify } from 'src/components/iconify';
 import { RichTextField } from 'src/components/rich-text-field/rich-text-field';
@@ -27,12 +25,8 @@ import {
   formatAdminDate,
   AdminSubHeading,
   FieldColumnTable,
-  AdminFileDropzone,
-  downloadAdminFile,
-  AdminFileTypeBadge,
   primaryNavyButtonSx,
   outlinedNavyButtonSx,
-  AdminTableEmptyState,
   AdminNumberedSectionHeader,
 } from 'src/components/admin-ui';
 
@@ -47,9 +41,7 @@ import type { Committee, PresentationDraft, PresentationAttendee } from './prese
 // manager's page edits them; Report Approvals shows them read-only.
 
 export const PRESENTATION_SECTIONS = [
-  { id: 'presentation-status', label: 'Status' },
   { id: 'presentation-reports', label: 'Reports' },
-  { id: 'presentation-file', label: 'Presentation File' },
   { id: 'presentation-minutes', label: 'Minutes & Directives' },
   { id: 'presentation-attendees', label: 'Voting' },
 ] as const;
@@ -121,13 +113,10 @@ export function PresentationContent({
   onRemoveAttendee,
   onToast,
 }: PresentationContentProps) {
-  const [deckFiles, setDeckFiles] = useState<File[]>([]);
-  const [deleteDeck, setDeleteDeck] = useState(false);
   const [adding, setAdding] = useState<{ committee: Committee; role: string } | null>(null);
   const [toRemove, setToRemove] = useState<{ committee: Committee; attendee: PresentationAttendee } | null>(null);
   // The presenter modal: the report shown (null = closed).
   const [presenting, setPresenting] = useState<number | null>(null);
-  const open = (href: string) => window.open(href, '_blank', 'noopener,noreferrer');
 
   const reports = presentationReports(applicantId, appraisalReportId);
   // The required committee's vote: approved / declined / not yet, among the present attendees.
@@ -139,7 +128,7 @@ export function PresentationContent({
     pending: presentVoters.filter((attendee) => !attendee.vote).length,
   };
 
-  // Vote: a badge once voted; "No vote yet" only after Mark as presented (votes open then), else "—".
+  // Vote: a badge once voted, "No vote yet" for a present attendee, else "—".
   const attendeeRows = (key: Committee, required: boolean) =>
     draft.attendees[key].map((attendee) => {
       const row: ReactNode[] = [
@@ -165,7 +154,7 @@ export function PresentationContent({
             tone={attendee.vote === 'approved' ? 'success' : 'error'}
             label={attendee.vote === 'approved' ? 'Approved' : 'Declined'}
           />
-        ) : attendee.availability === 'present' && draft.presentedAt ? (
+        ) : attendee.availability === 'present' ? (
           <StatusBadge key="vote" tone="neutral" label="No vote yet" />
         ) : (
           '—'
@@ -253,61 +242,6 @@ export function PresentationContent({
         ))}
       </Section>
 
-      <Section id="presentation-file" title="Presentation File">
-        {draft.file ? (
-          <Stack
-            direction="row"
-            alignItems="center"
-            spacing={1.5}
-            sx={{ px: 2, py: 1.25, border: '1px solid #EEF0F5', borderRadius: '12px', bgcolor: 'common.white' }}
-          >
-            <AdminFileTypeBadge fileName={draft.file.fileName} href={draft.file.fileData} />
-            <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }} noWrap>
-                Presentation deck
-              </Typography>
-              <Typography sx={{ fontSize: 12.5, color: '#8891A6' }} noWrap>
-                {[draft.file.fileName, formatAdminDate(draft.file.uploadedAt), draft.file.uploadedBy].filter(Boolean).join(' · ')}
-              </Typography>
-            </Box>
-            <Tooltip title="View">
-              <IconButton size="small" aria-label="View" onClick={() => open(draft.file!.fileData)} sx={neutralIconSx}>
-                <Iconify icon="solar:eye-bold-duotone" width={18} />
-              </IconButton>
-            </Tooltip>
-            <Tooltip title="Download">
-              <IconButton size="small" aria-label="Download" onClick={() => downloadAdminFile(draft.file!.fileData, draft.file!.fileName)} sx={neutralIconSx}>
-                <Iconify icon="solar:download-minimalistic-bold-duotone" width={18} />
-              </IconButton>
-            </Tooltip>
-            {editable && (
-              <Tooltip title="Delete">
-                <IconButton size="small" aria-label="Delete" onClick={() => setDeleteDeck(true)} sx={neutralIconSx}>
-                  <Iconify icon="solar:trash-bin-minimalistic-bold-duotone" width={18} />
-                </IconButton>
-              </Tooltip>
-            )}
-          </Stack>
-        ) : editable ? (
-          <AdminFileDropzone
-            single
-            files={deckFiles}
-            label="Upload the presentation deck — image or PDF"
-            onChange={async (files) => {
-              setDeckFiles(files);
-              const [picked] = files;
-              if (!picked) return;
-              const fileData = await fileToDataUrl(picked);
-              onChange?.({ file: { fileName: picked.name, fileData, uploadedAt: new Date().toISOString(), uploadedBy: officer } });
-              setDeckFiles([]);
-              onToast?.('Presentation file uploaded');
-            }}
-          />
-        ) : (
-          <AdminTableEmptyState compact icon="solar:presentation-graph-bold-duotone" title="No presentation file" />
-        )}
-      </Section>
-
       <Section id="presentation-minutes" title="Minutes & Directives">
         <Stack spacing={2}>
           {(['minutes', 'directives'] as const).map((key) => (
@@ -354,9 +288,6 @@ export function PresentationContent({
               <StatusBadge tone="error" label={`${voting.declined} declined`} />
               <StatusBadge tone="neutral" label={`${voting.pending} not yet`} />
             </Stack>
-            {!draft.presentedAt && (
-              <Typography sx={{ mt: 0.75, fontSize: 12, color: '#8891A6' }}>Voting opens once it is marked as presented.</Typography>
-            )}
           </Box>
         )}
         {COMMITTEES.map(({ value: key, label }) => {
@@ -422,25 +353,6 @@ export function PresentationContent({
       </Section>
 
       <PresentationPresenterDialog reports={reports} index={presenting} onIndex={setPresenting} onClose={() => setPresenting(null)} />
-      <ConfirmDialog
-        open={deleteDeck}
-        onClose={() => setDeleteDeck(false)}
-        title="Delete the presentation file?"
-        content="Upload another one before marking it as presented."
-        action={
-          <Button
-            variant="contained"
-            sx={confirmDialogActionToneSx.default}
-            onClick={() => {
-              onChange?.({ file: null });
-              setDeleteDeck(false);
-              onToast?.('Presentation file deleted', 'deleted');
-            }}
-          >
-            Delete
-          </Button>
-        }
-      />
       <ConfirmDialog
         open={!!toRemove}
         onClose={() => setToRemove(null)}

@@ -115,9 +115,9 @@ export function ReportApprovalsView() {
   const presentationDetails = presentationCommittee
     ? `${committeeLabel(presentationCommittee)} · Approved ${presentationCount.approved}/${presentationCount.present}`
     : '—';
-  // Not presented yet reads "Not presented" (the For Approval badge only once it is).
+  // Before the Credit Approval is approved it reads "Not ready" (For Approval once it is).
   const presentationRowCopy =
-    presentationRowStatus === 'for-approval' ? PRESENTATION_STATUS_COPY['for-approval'] : { label: 'Not presented', tone: 'neutral' as const };
+    presentationRowStatus === 'for-approval' ? PRESENTATION_STATUS_COPY['for-approval'] : { label: 'Not ready', tone: 'neutral' as const };
 
   // Credit Approval reports submitted for review (credit-approval-view.tsx).
   const creditApproval = review.creditApproval;
@@ -364,7 +364,7 @@ export function ReportApprovalsView() {
                     </TableCell>
                     <TableCell>
                       <Typography sx={{ fontSize: 13.5, color: '#5A6273' }}>
-                        {presentation.presentedAt ? new Date(presentation.presentedAt).toLocaleDateString() : '—'}
+                        {presentationRowStatus === 'for-approval' && review.creditApproval.decidedAt ? new Date(review.creditApproval.decidedAt).toLocaleDateString() : '—'}
                       </Typography>
                     </TableCell>
                     <TableCell>

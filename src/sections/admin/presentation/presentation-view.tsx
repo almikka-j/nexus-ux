@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
@@ -10,18 +10,12 @@ import Typography from '@mui/material/Typography';
 import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 import {
-  FieldTable,
-  StatusBadge,
   adminPageSx,
   adminCardSx,
-  FieldTableRow,
   useAdminToast,
-  formatAdminDate,
   AdminSectionNav,
   adminTypographySx,
-  AdminDecisionCard,
   ADMIN_CARD_STACK_SPACING,
-  AdminNumberedSectionHeader,
 } from 'src/components/admin-ui';
 import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
 
@@ -31,16 +25,16 @@ import { buildSampleApplicationProfile } from '../application-profile/applicatio
 import { useApplicationProfileStatus } from '../application-profile/use-application-profile-status';
 import { creditApprovalStatus } from '../credit-approval/credit-approval-state';
 import { creditApprovalReportLinks } from '../credit-approval/credit-approval-report-content';
-import { committeeLabel, PRESENTATION_STATUS_COPY } from './presentation-options';
+import { PRESENTATION_STATUS_COPY } from './presentation-options';
 import { PresentationContent, PRESENTATION_SECTIONS } from './presentation-sections';
-import { approvedCount, missingToPresent, presentationStatus } from './presentation-state';
+import { presentationStatus } from './presentation-state';
 
 // Presentation process page (docs/215-presentation.md): the manager prepares
 // the presentation to the committee named in the Credit Approval, presents the
 // reports, records minutes and directives, then marks it presented. The
 // committee votes in Request → Report Approvals. No outcome rule yet.
 
-const NAV_ITEMS = [...PRESENTATION_SECTIONS, { id: 'presentation-submit', label: 'Mark as Presented' }];
+const NAV_ITEMS = [...PRESENTATION_SECTIONS];
 
 export function PresentationView() {
   const { signUpData, application } = useRegistration();
@@ -51,7 +45,6 @@ export function PresentationView() {
     setPresentationAttendee,
     addPresentationAttendee,
     removePresentationAttendee,
-    markPresented,
     fillPresentationSample,
     clearPresentationSample,
   } = useAdmin();
@@ -60,26 +53,27 @@ export function PresentationView() {
   const committee = review.creditApproval.approvalAuthority;
   const status = presentationStatus(draft, creditApprovalStatus(review.creditApproval));
   const officer = application?.assignedOfficer ?? null;
-  // By the Presentation the Application Profile must be 100% (2026-11-26).
+  // By the Presentation the Application Profile is already 100% (2026-11-26): opening
+  // the page completes it (its own sample in this prototype) when anything is missing.
   const profileStatus = useApplicationProfileStatus();
   const profileComplete = profileStatus.missing.length === 0;
-  // Fill with Sample Data also completes the Application Profile (its own sample), so it reads 100%.
-  const fillSample = () => {
-    if (!profileComplete) {
-      const info = application.personalInfo;
-      const sample = buildSampleApplicationProfile({
-        monthlyIncome: application.financialInfo?.monthlyIncome ?? 0,
-        city: info?.city ?? '',
-        isBusinessLoan: profileStatus.context.isBusinessLoan,
-        hasCollateral: profileStatus.context.hasCollateral,
-        businessType: application.financialInfo?.businessType,
-        hasSpouse: !!info?.spouseFirstName || info?.civilStatus === 'Married',
-        officer: officer ?? 'Credit Officer',
-      });
-      setApplicationProfile((current) => ({ ...sample, audit: current.audit }));
-    }
-    fillPresentationSample(officer);
+  const completeProfile = () => {
+    const info = application.personalInfo;
+    const sample = buildSampleApplicationProfile({
+      monthlyIncome: application.financialInfo?.monthlyIncome ?? 0,
+      city: info?.city ?? '',
+      isBusinessLoan: profileStatus.context.isBusinessLoan,
+      hasCollateral: profileStatus.context.hasCollateral,
+      businessType: application.financialInfo?.businessType,
+      hasSpouse: !!info?.spouseFirstName || info?.civilStatus === 'Married',
+      officer: officer ?? 'Credit Officer',
+    });
+    setApplicationProfile((current) => ({ ...sample, audit: current.audit }));
   };
+  useEffect(() => {
+    if (signUpData && !profileComplete) completeProfile();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signUpData?.email, profileComplete]);
 
   // Sample data only once the presentation is open (never before the Credit Approval is approved).
   useRegisterPageActions(
@@ -92,11 +86,10 @@ export function PresentationView() {
                 key: 'presentation-sample',
                 label: draft.sampleData ? 'Remove Sample Data' : 'Fill with Sample Data',
                 icon: 'solar:magic-stick-3-bold-duotone',
-                onClick: draft.sampleData ? clearPresentationSample : fillSample,
+                onClick: draft.sampleData ? clearPresentationSample : () => fillPresentationSample(officer),
               },
             ],
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      [status, draft.sampleData, clearPresentationSample, fillPresentationSample, officer, profileComplete]
+      [status, draft.sampleData, clearPresentationSample, fillPresentationSample, officer]
     )
   );
 
@@ -104,21 +97,20 @@ export function PresentationView() {
 
   const applicantId = encodeURIComponent(signUpData.email);
   const appraisalReportId = review.appraisal.reportBundles[0]?.id ?? null;
-  const { approved, present } = approvedCount(draft, committee);
-  const missing = [...missingToPresent(draft, committee), ...(profileComplete ? [] : ['Application Profile (100%)'])];
   const editable = status !== 'not-ready';
   const statusCopy = PRESENTATION_STATUS_COPY[status];
 
   return (
     <Container maxWidth={false} sx={{ ...adminPageSx, px: { xs: 2, md: 5 } }}>
       {toastElement}
-      <ApplicationReviewHeader step={status === 'preparing' ? 'Presentation' : statusCopy.label} reviewStep="presentation" hideApplicationCard />
+      <ApplicationReviewHeader step={statusCopy.label} reviewStep="presentation" hideApplicationCard />
       <Stack spacing={ADMIN_CARD_STACK_SPACING}>
         {/* No notice before the Credit Approval is approved (removed 2026-11-26) — the page is just read-only. */}
         <ApplicationDetailsCard
           collapsible
           officerNotesProcess="Presentation"
-          profileStage="presentation"
+          // No profileStage: no "For this stage, add to the Application Profile" notice here —
+          // the profile is complete by the Presentation (2026-11-26).
           reports={creditApprovalReportLinks(applicantId, appraisalReportId)}
         />
 
@@ -130,22 +122,11 @@ export function PresentationView() {
             <Box sx={adminCardSx}>
               <Typography sx={adminTypographySx.cardTitle}>Presentation</Typography>
               <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2.5 }}>
-                Present the reports to the committee, record the minutes and directives, then mark it as presented. The
-                committee votes in Request → Report Approvals.
+                Present the reports to the committee and record the minutes and directives. The committee votes in Request →
+                Report Approvals.
               </Typography>
               <Stack spacing={2.5}>
-                <Stack spacing={1.25} id="presentation-status" sx={{ scrollMarginTop: 96 }}>
-                  <AdminNumberedSectionHeader title="Status" action={<StatusBadge tone={statusCopy.tone} label={statusCopy.label} />} />
-                  <FieldTable>
-                    <FieldTableRow pairs={[['Required Committee', committeeLabel(committee)], ['Approved', committee ? `${approved} of ${present} present` : '—']]} />
-                    <FieldTableRow
-                      pairs={[
-                        ['Presented On', draft.presentedAt ? formatAdminDate(draft.presentedAt, { time: true }) : '—'],
-                        ['Presented By', officer ?? '—'],
-                      ]}
-                    />
-                  </FieldTable>
-                </Stack>
+                {/* No Status section (removed 2026-11-26) — the status shows on the page header. */}
                 <PresentationContent
                   draft={draft}
                   committee={committee}
@@ -162,35 +143,6 @@ export function PresentationView() {
               </Stack>
             </Box>
 
-            <Box id="presentation-submit" sx={{ scrollMarginTop: 96 }}>
-              <AdminDecisionCard
-                title="Mark as Presented"
-                subtitle="Opens the committee vote in Request → Report Approvals. Needs the Application Profile at 100%, the presentation file, the minutes and a present attendee in the required committee."
-                primary={
-                  status === 'preparing'
-                    ? {
-                        label: 'Mark as Presented',
-                        tone: 'primary',
-                        icon: 'solar:presentation-graph-bold-duotone',
-                        onClick: () => {
-                          markPresented();
-                          showToast('Marked as presented');
-                        },
-                        disabled: missing.length > 0,
-                      }
-                    : undefined
-                }
-                resolved={
-                  draft.presentedAt
-                    ? {
-                        tone: 'info',
-                        icon: 'solar:presentation-graph-bold-duotone',
-                        message: `Presented on ${formatAdminDate(draft.presentedAt, { time: true })} — ${approved} of ${present} present attendees approved so far.`,
-                      }
-                    : undefined
-                }
-              />
-            </Box>
           </Stack>
         </Stack>
       </Stack>

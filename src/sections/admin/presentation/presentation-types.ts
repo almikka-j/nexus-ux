@@ -30,10 +30,10 @@ export type PresentationDraft = {
   minutes: string;
   directives: string;
   attendees: Record<Committee, PresentationAttendee[]>;
-  presentedAt: string | null;
   sampleData: boolean;
-  /** 2 = a sample that is not marked presented (older samples were — reset on load). */
+  /** 2 = a sample without votes (older samples had sample votes — reset on load). */
   sampleVersion: number;
 };
 
-export type PresentationStatus = 'not-ready' | 'preparing' | 'for-approval';
+// No "Mark as presented" step (2026-11-26): once the Credit Approval is approved it is For Approval.
+export type PresentationStatus = 'not-ready' | 'for-approval';

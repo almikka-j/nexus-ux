@@ -48,8 +48,9 @@ list route.
 
 Type pill "Presentation" (info). Details `{committee} · Approved n/m` (the
 Credit Approval's Required Approval Authority; n approved of m Present
-attendees). Submitted On = presented on. Status "For Approval" once marked
-as presented, else "Not presented". Opens
+attendees). Submitted On = the Credit Approval's decision date. Status "For
+Approval" once the Credit Approval is approved (no "presented" step), else
+"Not ready". Opens
 `reportApprovalsDetail('presentation')` (`PresentationApprovalDetailView`):
 the presentation read-only and **Your Vote** (pick yourself among the
 present attendees, Approve / Decline, remarks to decline). No outcome rule —

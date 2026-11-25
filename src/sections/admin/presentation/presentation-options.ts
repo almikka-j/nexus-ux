@@ -10,7 +10,6 @@ export const COMMITTEES: { value: Committee; label: string }[] = [
 
 export const PRESENTATION_STATUS_COPY: Record<PresentationStatus, { label: string; tone: SemanticTone }> = {
   'not-ready': { label: 'Not ready', tone: 'neutral' },
-  preparing: { label: 'Preparing', tone: 'warning' },
   'for-approval': { label: 'For Approval', tone: 'info' },
 };
 
