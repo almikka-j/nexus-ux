@@ -188,7 +188,11 @@ export function PresentationContent({
           {attendee.updatedAt ? formatAdminDate(attendee.updatedAt, { time: true }) : '—'}
         </TableCell>
         <TableCell>
-          <Typography sx={{ fontSize: 13, color: '#5A6273' }} title={attendee.remarks || undefined}>
+          {/* Up to two lines; the full remark on hover. */}
+          <Typography
+            title={attendee.remarks || undefined}
+            sx={{ fontSize: 13, color: '#5A6273', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
+          >
             {attendee.remarks || '—'}
           </Typography>
         </TableCell>
@@ -348,11 +352,11 @@ export function PresentationContent({
         <AdminTableCard compact minWidth={editable ? 920 : 820}>
           <TableHead>
             <TableRow sx={adminTableHeadRowSx}>
-              <TableCell sx={{ width: '24%' }}>Attendee</TableCell>
-              <TableCell sx={{ width: '11%' }}>Committee</TableCell>
-              <TableCell sx={{ width: editable ? '20%' : '12%' }}>Availability</TableCell>
-              <TableCell sx={{ width: '13%' }}>Vote</TableCell>
-              <TableCell sx={{ width: '16%' }}>Last Update</TableCell>
+              <TableCell sx={{ width: '19%' }}>Attendee</TableCell>
+              <TableCell sx={{ width: '10%' }}>Committee</TableCell>
+              <TableCell sx={{ width: editable ? '17%' : '11%' }}>Availability</TableCell>
+              <TableCell sx={{ width: '11%' }}>Vote</TableCell>
+              <TableCell sx={{ width: '14%' }}>Last Update</TableCell>
               <TableCell>Remarks</TableCell>
               {editable && <TableCell sx={{ width: 56 }} />}
             </TableRow>

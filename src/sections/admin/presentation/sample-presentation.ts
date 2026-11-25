@@ -29,3 +29,30 @@ export function buildSamplePresentation(prev: PresentationDraft, committee: Comm
     attendees,
   };
 }
+
+// Fill with Sample Votes — the presentation sample, then every attendee present and
+// voted (2026-11-26): all approve except the last, who declines with a remark, so the
+// tables and counts show each result. Votes are stamped a few minutes apart.
+export function buildSampleVotes(prev: PresentationDraft, committee: Committee | '', officer: string | null): PresentationDraft {
+  const base = buildSamplePresentation(prev, committee, officer);
+  const keys: Committee[] = ['smt', 'crecom', 'execom'];
+  const total = keys.reduce((count, key) => count + base.attendees[key].length, 0);
+  let index = 0;
+  const attendees = { ...base.attendees };
+  keys.forEach((key) => {
+    attendees[key] = base.attendees[key].map((attendee) => {
+      index += 1;
+      const declined = index === total;
+      return {
+        ...attendee,
+        availability: 'present' as const,
+        vote: declined ? ('declined' as const) : ('approved' as const),
+        remarks: declined
+          ? 'Defer until the updated ITR and the latest bank statements are submitted.'
+          : 'Supported — repayment capacity and collateral cover are adequate.',
+        updatedAt: new Date(Date.now() - (total - index) * 5 * 60 * 1000).toISOString(),
+      };
+    });
+  });
+  return { ...base, attendees };
+}

@@ -43,6 +43,7 @@ export function PresentationView() {
     addPresentationAttendee,
     removePresentationAttendee,
     fillPresentationSample,
+    fillPresentationSampleVotes,
     clearPresentationSample,
   } = useAdmin();
   const { showToast, toastElement } = useAdminToast();
@@ -85,8 +86,15 @@ export function PresentationView() {
                 icon: 'solar:magic-stick-3-bold-duotone',
                 onClick: draft.sampleData ? clearPresentationSample : () => fillPresentationSample(officer),
               },
+              // Sample with every attendee voted (one declined) — to see the results.
+              {
+                key: 'presentation-sample-votes',
+                label: 'Fill with Sample Votes',
+                icon: 'solar:like-bold-duotone',
+                onClick: () => fillPresentationSampleVotes(officer),
+              },
             ],
-      [status, draft.sampleData, clearPresentationSample, fillPresentationSample, officer]
+      [status, draft.sampleData, clearPresentationSample, fillPresentationSample, fillPresentationSampleVotes, officer]
     )
   );
 

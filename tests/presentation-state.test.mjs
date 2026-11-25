@@ -107,3 +107,12 @@ test('attendees have a name and a position; defaults carry prototype names, stor
   const added = state.hydratePresentation({ attendees: { smt: [{ id: 'b', role: 'Treasury Head', added: true, availability: '', vote: '', remarks: '', updatedAt: null }], crecom: [], execom: [] } });
   assert.equal(added.attendees.smt[0].name, undefined);
 });
+
+test('sample votes: every attendee present and voted (approved, one declined with remarks), minutes filled', () => {
+  const voted = sample.buildSampleVotes(state.createInitialPresentation(), 'crecom', 'Ramon Cruz');
+  const all = ['smt', 'crecom', 'execom'].flatMap((c) => voted.attendees[c]);
+  assert.ok(all.every((a) => a.availability === 'present' && a.vote && a.remarks && a.updatedAt));
+  assert.equal(all.filter((a) => a.vote === 'declined').length, 1);
+  assert.ok(voted.minutes && voted.directives && voted.sampleData);
+  assert.deepEqual(plain(state.approvedCount(voted)), { approved: all.length - 1, present: all.length });
+});

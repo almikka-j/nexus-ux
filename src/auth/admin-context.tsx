@@ -77,7 +77,7 @@ import {
   hydratePresentation,
   createInitialPresentation,
 } from 'src/sections/admin/presentation/presentation-state';
-import { buildSamplePresentation } from 'src/sections/admin/presentation/sample-presentation';
+import { buildSampleVotes, buildSamplePresentation } from 'src/sections/admin/presentation/sample-presentation';
 import type {
   Committee,
   AttendeeVote,
@@ -2236,6 +2236,8 @@ type AdminContextValue = AdminState & {
   removePresentationAttendee: (committee: Committee, id: string) => void;
   votePresentation: (committee: Committee, id: string, vote: AttendeeVote, remarks: string) => void;
   fillPresentationSample: (officer: string | null) => void;
+  /** The sample plus every attendee present and voted (one declined). */
+  fillPresentationSampleVotes: (officer: string | null) => void;
   clearPresentationSample: () => void;
   createAppraisalReportBundle: (
     tctGroupIds: string[],
@@ -4883,6 +4885,12 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           const committee = prev.review.creditApproval.approvalAuthority;
           if (presentationStatus(prev.review.presentation, creditApprovalStatus(prev.review.creditApproval)) !== 'for-approval' || !committee) return prev;
           return { ...prev, review: { ...prev.review, presentation: buildSamplePresentation(prev.review.presentation, committee, officer) } };
+        }),
+      fillPresentationSampleVotes: (officer) =>
+        setState((prev) => {
+          const committee = prev.review.creditApproval.approvalAuthority;
+          if (presentationStatus(prev.review.presentation, creditApprovalStatus(prev.review.creditApproval)) !== 'for-approval') return prev;
+          return { ...prev, review: { ...prev.review, presentation: buildSampleVotes(prev.review.presentation, committee, officer) } };
         }),
       // Resets only a sample presentation — a real one (with real votes) is never wiped.
       clearPresentationSample: () =>

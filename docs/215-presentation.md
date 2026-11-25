@@ -79,7 +79,8 @@ Presentation File and Mark as Presented were removed. Order:
   first: Attendee · Committee (SMT / CRECOM / EXECOM badge, navy for the
   required one) · Availability (Present / Absent tabs) · Vote (**each
   attendee's own vote** — Approved / Declined, "No vote yet" when present,
-  "—" otherwise) · Last Update · Remarks. **Every present attendee votes**
+  "—" otherwise) · Last Update · Remarks (up to two lines, the full remark on
+  hover). **Every present attendee votes**
   (2026-11-26), whatever their committee; the Required Approval Authority
   is only highlighted. Default roster with prototype names until the
   business gives the real one: SMT — Ana Dizon (AMD Head), Roberto Lim
@@ -116,7 +117,7 @@ and the saved vote stays shown, so it can be changed. "Request not found" until 
 committee): minutes and directives, every attendee's availability (the
 required committee Present), **no votes** — the committee votes in Report
 Approvals. Remove Sample Data resets only a sample presentation — a real one
-is never wiped. Samples carry `sampleVersion: 2`; an older stored sample
+is never wiped. **Fill with Sample Votes** (second floating action, 2026-11-26; same gate): the sample plus every attendee Present and voted — all Approved except the last, who Declines with a remark — stamped a few minutes apart (`buildSampleVotes`). Samples carry `sampleVersion: 2`; an older stored sample
 (with sample votes) loads back without them.
 
 ## Pending from the business (not built)
