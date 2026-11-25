@@ -51,31 +51,24 @@ export const PRESENTATION_SECTIONS = [
 const neutralIconSx = { color: '#8891A6', '&:hover': { color: '#1C2A6E' } };
 const hasText = (html: string) => html.replace(/<[^>]*>/g, '').trim().length > 0;
 
-export type PresentationReport = { number: number; group: string; label: string; href: string };
+export type PresentationReport = { label: string; href: string };
 
-/** The 11 reports the manager presents, numbered, in two groups (the staging page's list). */
+/** The 11 reports the manager presents, in presenting order — one list (2026-11-26). */
 export function presentationReports(applicantId: string, appraisalReportId: string | null): PresentationReport[] {
   const checks = paths.admin.creditCheckingResult(applicantId);
-  const evaluation = 'Credit Evaluation';
-  const bureau = 'Bureau and Database Checks';
-  const items: Omit<PresentationReport, 'number'>[] = [
-    { group: evaluation, label: 'Initial Credit Checking', href: checks },
-    { group: evaluation, label: 'Call Report', href: paths.admin.callReportResult(applicantId) },
-    { group: evaluation, label: 'Credit Investigation Report', href: paths.admin.creditInvestigationResult(applicantId) },
-    {
-      group: evaluation,
-      label: 'Appraisal Report',
-      href: appraisalReportId ? paths.admin.appraisalReportResult(appraisalReportId) : paths.admin.appraisal(applicantId),
-    },
-    { group: evaluation, label: 'Financial Evaluation Report', href: paths.admin.financialEvaluationResult(applicantId) },
-    { group: evaluation, label: 'Bank Statement Analysis', href: paths.admin.financialEvaluationResult(applicantId) },
-    { group: evaluation, label: 'Credit Score', href: paths.admin.creditScoringResult(applicantId) },
-    { group: bureau, label: 'CIC Check', href: checks },
-    { group: bureau, label: 'CMAP Check', href: checks },
-    { group: bureau, label: 'NFIS/BAP Check', href: checks },
-    { group: bureau, label: 'Loandex Check', href: checks },
+  return [
+    { label: 'Initial Credit Checking', href: checks },
+    { label: 'Call Report', href: paths.admin.callReportResult(applicantId) },
+    { label: 'Credit Investigation Report', href: paths.admin.creditInvestigationResult(applicantId) },
+    { label: 'Appraisal Report', href: appraisalReportId ? paths.admin.appraisalReportResult(appraisalReportId) : paths.admin.appraisal(applicantId) },
+    { label: 'Financial Evaluation Report', href: paths.admin.financialEvaluationResult(applicantId) },
+    { label: 'Bank Statement Analysis', href: paths.admin.financialEvaluationResult(applicantId) },
+    { label: 'Credit Score', href: paths.admin.creditScoringResult(applicantId) },
+    { label: 'CIC Check', href: checks },
+    { label: 'CMAP Check', href: checks },
+    { label: 'NFIS/BAP Check', href: checks },
+    { label: 'Loandex Check', href: checks },
   ];
-  return items.map((item, index) => ({ ...item, number: index + 1 }));
 }
 
 // Each part is its own card, like the other process pages (Credit Scoring): title +
@@ -218,50 +211,29 @@ export function PresentationContent({
           </Button>
         }
       >
-        {['Credit Evaluation', 'Bureau and Database Checks'].map((group) => (
-          <Box key={group} sx={{ border: '1px solid #EEF0F5', borderRadius: '12px', bgcolor: 'common.white', overflow: 'hidden' }}>
-            <Box sx={{ px: 2, py: 0.9, bgcolor: '#FAFBFD', borderBottom: '1px solid #EEF0F5' }}>
-              <AdminSubHeading>{group}</AdminSubHeading>
-            </Box>
-            {reports
-              .filter((report) => report.group === group)
-              .map((report) => (
-                <Stack
-                  key={report.number}
-                  direction="row"
-                  alignItems="center"
-                  spacing={1.5}
-                  sx={{ px: 2, py: 1, '&:not(:last-of-type)': { borderBottom: '1px dashed #EEF0F5' } }}
-                >
-                  <Box
-                    sx={{
-                      minWidth: 24,
-                      height: 24,
-                      borderRadius: '8px',
-                      bgcolor: '#F5F6FA',
-                      color: '#5A6273',
-                      display: 'grid',
-                      placeItems: 'center',
-                      fontSize: 11.5,
-                      fontWeight: 700,
-                    }}
-                  >
-                    {report.number}
-                  </Box>
-                  <Typography sx={{ flex: 1, fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>{report.label}</Typography>
-                  <Button
-                    size="small"
-                    variant="outlined"
-                    onClick={() => setPresenting(report.number - 1)}
-                    endIcon={<Iconify icon="solar:square-top-down-bold-duotone" width={15} />}
-                    sx={{ ...outlinedNavyButtonSx, px: 1.5, py: 0.25, fontSize: 12.5 }}
-                  >
-                    Present
-                  </Button>
-                </Stack>
-              ))}
-          </Box>
-        ))}
+        {/* One list, no numbers or categories (2026-11-26). */}
+        <Box sx={{ border: '1px solid #EEF0F5', borderRadius: '12px', bgcolor: 'common.white', overflow: 'hidden' }}>
+          {reports.map((report, index) => (
+            <Stack
+              key={report.label}
+              direction="row"
+              alignItems="center"
+              spacing={1.5}
+              sx={{ px: 2, py: 1, '&:not(:last-of-type)': { borderBottom: '1px dashed #EEF0F5' } }}
+            >
+              <Typography sx={{ flex: 1, fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>{report.label}</Typography>
+              <Button
+                size="small"
+                variant="outlined"
+                onClick={() => setPresenting(index)}
+                endIcon={<Iconify icon="solar:square-top-down-bold-duotone" width={15} />}
+                sx={{ ...outlinedNavyButtonSx, px: 1.5, py: 0.25, fontSize: 12.5 }}
+              >
+                Present
+              </Button>
+            </Stack>
+          ))}
+        </Box>
       </Section>
 
       <Section

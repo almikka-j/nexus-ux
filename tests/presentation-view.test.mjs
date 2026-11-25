@@ -20,7 +20,7 @@ test('manager page: no notice, no Status, no Mark as Presented; the profile is c
   assert.match(view, /fillPresentationSample\(officer\)/);
 });
 
-test('sections: Report List with Present / Present all, Voting, then Minutes & Directives — separate cards (no file)', () => {
+test('sections: Report List (one list) with Present / Present all, Voting, then Minutes & Directives — separate cards', () => {
   const sections = read('presentation-sections.tsx');
   // Report List, then Voting, then Minutes & Directives at the bottom (2026-11-26) — each its own card.
   const order = ['id="presentation-reports"', 'id="presentation-attendees"', 'id="presentation-minutes"'].map((id) => sections.indexOf(id));
@@ -32,9 +32,10 @@ test('sections: Report List with Present / Present all, Voting, then Minutes & D
   assert.match(sections, /title="Voting"/);
   for (const label of ['Initial Credit Checking', 'Call Report', 'Credit Investigation Report', 'Appraisal Report', 'Financial Evaluation Report', 'Bank Statement Analysis', 'Credit Score', 'CIC Check', 'CMAP Check', 'NFIS/BAP Check', 'Loandex Check'])
     assert.ok(sections.includes(`label: '${label}'`), label);
-  assert.match(sections, /\['Credit Evaluation', 'Bureau and Database Checks'\]/);
+  // One list — no numbers, no categories (2026-11-26).
+  assert.doesNotMatch(sections, /Credit Evaluation|Bureau and Database Checks|report\.number/);
   assert.match(sections, /onClick=\{\(\) => setPresenting\(0\)\}/);
-  assert.match(sections, /onClick=\{\(\) => setPresenting\(report\.number - 1\)\}/);
+  assert.match(sections, /onClick=\{\(\) => setPresenting\(index\)\}/);
   assert.match(sections, /<PresentationPresenterDialog reports=\{reports\} index=\{presenting\}/);
   assert.match(sections, /label=\{`\$\{voting\.declined\} declined`\}/);
   assert.match(sections, /attendee\.availability === 'present' \? \(\s*<StatusBadge key="vote" tone="neutral" label="No vote yet" \/>/);

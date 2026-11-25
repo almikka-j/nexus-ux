@@ -57,17 +57,17 @@ subtitle on the left and its action on the right — no section pill bars and
 no outer "Presentation" card (2026-11-26). The Status section, the
 Presentation File and Mark as Presented were removed. Order:
 
-- **Report List** (card; **Present all** on the right) — the 11 system-generated reports, numbered, in two groups:
-  **Credit Evaluation** (1 Initial Credit Checking, 2 Call Report, 3 Credit
-  Investigation Report, 4 Appraisal Report, 5 Financial Evaluation Report,
-  6 Bank Statement Analysis, 7 Credit Score) and **Bureau and Database
-  Checks** (8 CIC, 9 CMAP, 10 NFIS/BAP, 11 Loandex — the Initial Credit
-  Checking result). Each row has **Present**; the header has **Present all**.
+- **Report List** (card; **Present all** on the right) — the 11
+  system-generated reports as **one list, no numbers or categories**
+  (2026-11-26): Initial Credit Checking, Call Report, Credit Investigation
+  Report, Appraisal Report, Financial Evaluation Report, Bank Statement
+  Analysis, Credit Score, CIC Check, CMAP Check, NFIS/BAP Check, Loandex Check
+  (the four checks open the Initial Credit Checking result). Each row has
+  **Present**.
 - **Presenter** (`presentation-presenter-dialog.tsx`) — Present opens a
   full-screen modal showing that report's own page in an embedded frame (the
   admin layout drops its nav / header / settings inside a frame —
-  `window.self !== window.top`), with the report's number, group and "n of
-  11", **Previous / Next** (← / → keys too; Finish on the last), a progress
+  `window.self !== window.top`), with "Report n of 11" and the report name, **Previous / Next** (← / → keys too; Finish on the last), a progress
   line, open-in-new-tab and close. Present all starts at report 1.
 - **Voting** (card) — the progress / result of the required committee: "n of m
   present attendees approved" with a bar and Approved / Declined / Not yet

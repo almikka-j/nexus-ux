@@ -57,25 +57,9 @@ export function PresentationPresenterDialog({
             spacing={2}
             sx={{ px: { xs: 2, md: 3 }, py: 1.5, bgcolor: 'common.white', borderBottom: '1px solid #EEF0F5' }}
           >
-            <Box
-              sx={{
-                minWidth: 34,
-                height: 34,
-                px: 1,
-                borderRadius: '10px',
-                bgcolor: '#EEF1FE',
-                color: '#1C2A6E',
-                display: 'grid',
-                placeItems: 'center',
-                fontSize: 13,
-                fontWeight: 800,
-              }}
-            >
-              {current.number}
-            </Box>
             <Box sx={{ flex: 1, minWidth: 0 }}>
               <Typography sx={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#8891A6' }}>
-                {current.group} · {index + 1} of {reports.length}
+                Report {index + 1} of {reports.length}
               </Typography>
               <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }} noWrap>
                 {current.label}
