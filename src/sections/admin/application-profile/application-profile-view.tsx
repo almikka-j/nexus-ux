@@ -995,16 +995,17 @@ export function ApplicationProfileView() {
           </Box>
         )}
         {sameAsPermanent ? (
+          // The permanent address shows here — nothing while it is still blank.
+          draft['borrower.permanentAddress'] ? (
           <Box sx={{ px: 1.5, py: 1.25, border: '1px solid #EEF0F5', borderRadius: '10px', bgcolor: '#FAFBFD' }}>
-            <Typography sx={{ fontSize: 13, color: draft['borrower.permanentAddress'] ? '#14172A' : '#8891A6' }}>
-              {draft['borrower.permanentAddress'] || 'Fill in the Permanent Address above.'}
-            </Typography>
+            <Typography sx={{ fontSize: 13, color: '#14172A' }}>{draft['borrower.permanentAddress']}</Typography>
             {(draft['borrower.permanentAddressType'] || draft['borrower.permanentAddressInsured']) && (
               <Typography sx={{ fontSize: 12, color: '#8891A6', mt: 0.25 }}>
                 {[draft['borrower.permanentAddressType'], draft['borrower.permanentAddressInsured'] && `Insured: ${draft['borrower.permanentAddressInsured']}`].filter(Boolean).join(' · ')}
               </Typography>
             )}
           </Box>
+          ) : null
         ) : (
           addressParts(
             draftParts[def.id] ?? EMPTY_ADDRESS,

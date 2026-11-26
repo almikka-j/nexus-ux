@@ -165,7 +165,7 @@ until the official ones are set).
   ("Save Addresses"). In the form, Residential has a **Same as Permanent
   Address** checkbox (`AdminChecklist`, stored as
   `borrowerProfile.residentialSameAsPermanent` Yes / No, audited): ticked, no
-  typing — the permanent address (and its type / insured) shows instead, and
+  typing — the permanent address (and its type / insured) shows instead (nothing while it is blank), and
   on save the residential address, its parts, type and insured take the
   permanent's. Sample data: No. Each address's Type / Insured
   row sits right under it (labels "Address Type" / "Address is Insured",
