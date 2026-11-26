@@ -67,3 +67,12 @@ test('Documents on the Legal page: displayed as the Application Profile does (th
   const sections = read('legal-sections.tsx');
   assert.match(sections, /<StepDocumentsBrowser documents=\{documents\} \/>/);
 });
+
+test('Legal Documents: View on every row opens the document itself (template + fields), Signed carries a stamp', () => {
+  const sections = read('legal-sections.tsx');
+  const preview = read('legal-preview-dialog.tsx');
+  assert.match(sections, /onClick=\{\(\) => setViewing\(row\)\}/);
+  assert.match(sections, /<LegalPreviewDialog/);
+  assert.match(preview, /renderTemplate\(doc\.key, fields\)/);
+  assert.match(preview, /const signed = doc\.status === 'signed';/);
+});

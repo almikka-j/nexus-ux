@@ -154,5 +154,11 @@ const escape = (value: string) =>
 
 /** The template's body with the fields put in (escaped); a blank field reads as a line to fill. */
 export function renderTemplate(key: LegalDocument, fields: Record<string, string>): string {
-  return LEGAL_TEMPLATES[key].body.replace(/\{\{(\w+)\}\}/g, (_, name: string) => (fields[name]?.trim() ? escape(fields[name].trim()) : '__________'));
+  const money = new Set(LEGAL_TEMPLATES[key].fields.filter((field) => field.kind === 'money').map((field) => field.key));
+  // A money field reads 150,000.00; anything else as typed.
+  const show = (name: string, value: string) => {
+    const amount = Number(value.replace(/,/g, ''));
+    return money.has(name) && Number.isFinite(amount) ? amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : value;
+  };
+  return LEGAL_TEMPLATES[key].body.replace(/\{\{(\w+)\}\}/g, (_, name: string) => (fields[name]?.trim() ? escape(show(name, fields[name].trim())) : '__________'));
 }

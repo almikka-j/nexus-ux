@@ -38,6 +38,7 @@ import {
 } from 'src/components/admin-ui';
 
 import { LegalGenerateDialog } from './legal-generate-dialog';
+import { LegalPreviewDialog } from './legal-preview-dialog';
 import { StepDocumentsBrowser } from '../application-profile/step-documents-browser';
 import { downloadLegalPdf, downloadLegalDocx } from './legal-export';
 import { PresentationPresenterDialog } from '../presentation/presentation-presenter-dialog';
@@ -177,6 +178,8 @@ export function LegalDocumentsTable({
   onUploadSigned: (key: LegalDocument, fileName: string, fileData: string) => void;
 }) {
   const [generating, setGenerating] = useState<LegalDocDraft | null>(null);
+  // View — the document itself (2026-11-26): its fields, or prefilled ones while Requested.
+  const [viewing, setViewing] = useState<LegalDocDraft | null>(null);
   const uploadFor = useRef<LegalDocument | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const upload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -240,6 +243,9 @@ export function LegalDocumentsTable({
                   <TableCell sx={{ fontSize: 12.5, color: '#8891A6', whiteSpace: 'nowrap' }}>{row.updatedAt ? formatAdminDate(row.updatedAt, { time: true }) : '—'}</TableCell>
                   <TableCell align="right">
                     <Stack direction="row" spacing={0.75} justifyContent="flex-end" flexWrap="wrap" useFlexGap>
+                      <Button size="small" variant="outlined" onClick={() => setViewing(row)} endIcon={<Iconify icon="solar:eye-bold-duotone" width={15} />} sx={rowButtonSx}>
+                        View
+                      </Button>
                       {row.status === 'requested' && (
                         <Button
                           size="small"
@@ -308,6 +314,11 @@ export function LegalDocumentsTable({
           description="Select them in the Credit Approval's Legal Documents."
         />
       )}
+      <LegalPreviewDialog
+        doc={viewing}
+        fields={viewing ? (Object.keys(viewing.fields).length ? viewing.fields : prefill(viewing.key)) : {}}
+        onClose={() => setViewing(null)}
+      />
       <LegalGenerateDialog
         open={!!generating}
         docKey={generating?.key ?? null}

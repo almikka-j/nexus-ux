@@ -105,3 +105,8 @@ test('sample with no legal documents requested: a decision it can make (Incomple
   assert.equal(draft.decision, 'incomplete');
   assert.equal(state.canDecide(draft.decision, rows, draft.remarks), true);
 });
+
+test('templates: a money field reads with separators and centavos', () => {
+  const html = templates.renderTemplate('promissory-note', { ...templates.prefillFields('promissory-note', ctx), amount: '150000' });
+  assert.match(html, /PHP 150,000\.00/);
+});

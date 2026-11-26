@@ -58,7 +58,7 @@ the template's fields, three per row (outlined labels; an address / description 
 interest rate — the submitted Credit Approval's recommendation, else the application — collateral
 and TCT from the profile's Offered Collateral, spouse, today); **Generate** stays disabled until
 every required field is filled. **PDF** opens the rendered document in a print window (Save as
-PDF); **DOCX** saves it as a Word-readable `.doc` — no new dependency.
+PDF); **DOCX** saves it as a Word-readable `.doc` — no new dependency. **View** on every row (2026-11-26, `legal-preview-dialog.tsx`) shows the document itself on a page — the template with its fields (prefilled from the application while still Requested), money as 150,000.00, a "Signed" stamp once signed — with PDF / DOCX.
 
 ## State (`review.legal`, `LegalDraft`)
 
