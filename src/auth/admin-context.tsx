@@ -4873,9 +4873,12 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           const current = prev.review.presentation;
           const attendee = current.attendees[committee].find((item) => item.id === id);
           if (presentationStatus(current, creditApprovalStatus(prev.review.creditApproval)) !== 'for-approval') return prev;
-          if (!attendee || attendee.availability !== 'present' || !vote || (vote === 'declined' && !remarks.trim())) return prev;
+          // Declined / Deferred need remarks; whoever votes attended — they are marked Present (2026-11-26).
+          if (!attendee || !vote || ((vote === 'declined' || vote === 'deferred') && !remarks.trim())) return prev;
           const list = current.attendees[committee].map((item) =>
-            item.id === id ? { ...item, vote, remarks: remarks.trim(), updatedAt: new Date().toISOString() } : item
+            item.id === id
+              ? { ...item, availability: 'present' as const, vote, remarks: remarks.trim(), updatedAt: new Date().toISOString() }
+              : item
           );
           return { ...prev, review: { ...prev.review, presentation: { ...current, attendees: { ...current.attendees, [committee]: list } } } };
         }),

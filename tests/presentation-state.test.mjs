@@ -106,11 +106,20 @@ test('attendees have a name and a position; defaults carry prototype names, stor
   assert.equal(added.attendees.smt[0].name, undefined);
 });
 
-test('sample votes: every attendee present and voted (approved, one declined with remarks), minutes filled', () => {
+test('sample votes: every attendee present and voted (approved, one deferred, one declined with remarks), minutes filled', () => {
   const voted = sample.buildSampleVotes(state.createInitialPresentation(), 'crecom', 'Ramon Cruz');
   const all = ['smt', 'crecom', 'execom'].flatMap((c) => voted.attendees[c]);
   assert.ok(all.every((a) => a.availability === 'present' && a.vote && a.remarks && a.updatedAt));
   assert.equal(all.filter((a) => a.vote === 'declined').length, 1);
+  assert.equal(all.filter((a) => a.vote === 'deferred').length, 1);
   assert.ok(voted.minutes && voted.directives && voted.sampleData);
-  assert.deepEqual(plain(state.approvedCount(voted)), { approved: all.length - 1, present: all.length });
+  assert.deepEqual(plain(state.approvedCount(voted)), { approved: all.length - 2, present: all.length });
+});
+
+test('approver votes as themselves: approverVoter finds the fixed approver on the list', () => {
+  const draft = state.createInitialPresentation();
+  const me = state.approverVoter(draft);
+  assert.equal(me.committee, 'crecom');
+  assert.equal(me.attendee.name, state.PRESENTATION_APPROVER);
+  assert.equal(state.approverVoter(draft, 'Nobody Here'), null);
 });

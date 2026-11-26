@@ -40,7 +40,7 @@ import {
 } from 'src/components/admin-ui';
 
 import { attendeeName, presentVoters } from './presentation-state';
-import { COMMITTEES, COMMITTEE_SHORT, AVAILABILITY_OPTIONS } from './presentation-options';
+import { VOTE_COPY, COMMITTEES, COMMITTEE_SHORT, AVAILABILITY_OPTIONS } from './presentation-options';
 import { PresentationPresenterDialog } from './presentation-presenter-dialog';
 
 import type { Committee, PresentationDraft, PresentationAttendee } from './presentation-types';
@@ -135,12 +135,13 @@ export function PresentationContent({
   const [presenting, setPresenting] = useState<number | null>(null);
 
   const reports = presentationReports(applicantId, appraisalReportId);
-  // The vote of every present attendee (all of them vote, 2026-11-26): approved / declined / not yet.
+  // The vote of every present attendee (all of them vote, 2026-11-26): approved / declined / deferred / not yet.
   const presentList = presentVoters(draft).map(({ attendee }) => attendee);
   const voting = {
     present: presentList.length,
     approved: presentList.filter((attendee) => attendee.vote === 'approved').length,
     declined: presentList.filter((attendee) => attendee.vote === 'declined').length,
+    deferred: presentList.filter((attendee) => attendee.vote === 'deferred').length,
     pending: presentList.filter((attendee) => !attendee.vote).length,
   };
 
@@ -177,7 +178,7 @@ export function PresentationContent({
         </TableCell>
         <TableCell>
           {attendee.vote ? (
-            <StatusBadge tone={attendee.vote === 'approved' ? 'success' : 'error'} label={attendee.vote === 'approved' ? 'Approved' : 'Declined'} />
+            <StatusBadge tone={VOTE_COPY[attendee.vote].tone} label={VOTE_COPY[attendee.vote].label} />
           ) : attendee.availability === 'present' ? (
             <StatusBadge tone="neutral" label="No vote yet" />
           ) : (
@@ -304,6 +305,7 @@ export function PresentationContent({
               />
               <StatusBadge tone="success" label={`${voting.approved} approved`} />
               <StatusBadge tone="error" label={`${voting.declined} declined`} />
+              <StatusBadge tone="warning" label={`${voting.deferred} deferred`} />
               <StatusBadge tone="neutral" label={`${voting.pending} not yet`} />
             </Stack>
           </Box>

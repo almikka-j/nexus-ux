@@ -79,6 +79,19 @@ export function presentVoters(draft: PresentationDraft) {
   );
 }
 
+/** The fixed simulated approver of the other approval pages (no per-user login in the prototype). */
+export const PRESENTATION_APPROVER = 'Jaime Reyes';
+
+/** The approver's own attendee row — they vote as themselves, no picking (2026-11-26). */
+export function approverVoter(draft: PresentationDraft, name: string = PRESENTATION_APPROVER) {
+  const key = name.trim().toLowerCase();
+  for (const committee of COMMITTEE_KEYS) {
+    const attendee = draft.attendees[committee].find((item) => item.name?.trim().toLowerCase() === key);
+    if (attendee) return { committee, attendee };
+  }
+  return null;
+}
+
 /** "Approved n/m" — the Present attendees (m) and how many of them approved (n), across committees. */
 export function approvedCount(draft: PresentationDraft) {
   const present = presentVoters(draft);

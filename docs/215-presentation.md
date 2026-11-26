@@ -96,11 +96,7 @@ Presentation File and Mark as Presented were removed. Order:
 
 `AdminApprovalHeaderCard` (Loan Amount from the submitted Credit Approval,
 Committee, Approved n of m, Credit Approval Date) → the presentation read-only
-(`PresentationContent editable={false}`; the Report List has **View** per report instead of Present, and no Present all — View opens the same full-screen viewer at that report, 2026-11-26) → **Your Vote**: pick yourself from
-the required committee's **Present** attendees (no per-user login in the
-prototype; the list shows every present attendee with their committee), Approve / Decline (`AdminSegmentedControl`), Remarks (required to
-decline) → Save Vote (toast). The fields look like the other Decision cards (2026-11-26): no floating labels, 13px, the attendee select reads "Select yourself (attendee)" while empty, and Approve / Decline and Remarks show from the start. Picking an attendee loads their current vote,
-and the saved vote stays shown, so it can be changed. "Request not found" only without an application. The Voting card reads "Who attended and how each one voted. Cast your vote below." here.
+(`PresentationContent editable={false}`; the Report List has **View** per report instead of Present, and no Present all — View opens the same full-screen viewer at that report, 2026-11-26) → **Your Vote** (2026-11-26): no attendee field — the approver votes as themself, the fixed simulated approver of the other approval pages (`PRESENTATION_APPROVER` = Jaime Reyes, found on the list by `approverVoter`); the subtitle reads "Voting as Jaime Reyes — Credit Head · CRECOM". Choices **Approved / Declined / Deferred** (`AdminSegmentedControl`); Remarks required for Declined and Deferred (`voteNeedsRemarks`) → Save Vote (toast). Voting also marks them Present. The saved vote stays shown, so it can be changed; when the approver is not on the list the card says so and has no vote. The fields look like the other Decision cards (no floating labels, 13px). "Request not found" only without an application. Votes show as Approved (green), Declined (red), Deferred (amber) in the Voting table, with a "deferred" count beside approved / declined. Fill with Sample Votes: all approve except one who defers and the last who declines. The Voting card reads "Who attended and how each one voted. Cast your vote below." here.
 
 ## State
 

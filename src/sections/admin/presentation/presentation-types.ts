@@ -8,7 +8,8 @@
 export type Committee = 'smt' | 'crecom' | 'execom';
 
 export type AttendeeAvailability = '' | 'present' | 'absent';
-export type AttendeeVote = '' | 'approved' | 'declined';
+// Deferred added 2026-11-26 (Approved / Declined / Deferred).
+export type AttendeeVote = '' | 'approved' | 'declined' | 'deferred';
 
 export type PresentationAttendee = {
   id: string;

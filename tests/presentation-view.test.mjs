@@ -87,10 +87,13 @@ test('approver: Report Approvals row and the vote screen', () => {
   assert.match(detail, /if \(!signUpData\) \{/);
   assert.doesNotMatch(detail, /status !== 'for-approval'/);
   for (const chip of ["'Loan Amount'", "'Committee'", "'Approved'", "'Credit Approval Date'"]) assert.ok(detail.includes(`label: ${chip}`), chip);
-  // Every present attendee votes, whatever their committee.
-  assert.match(detail, /const voters = presentVoters\(draft\);/);
-  assert.match(detail, /votePresentation\(picked\.committee, attendeeId, vote, remarks\)/);
-  assert.match(detail, /disabled: !attendeeId \|\| !vote \|\| \(vote === 'declined' && !remarks\.trim\(\)\)/);
+  // No attendee field: the approver votes as themselves; Approved / Declined / Deferred.
+  assert.doesNotMatch(detail, /Select yourself|label="Attendee"/);
+  assert.match(detail, /const me = approverVoter\(draft\);/);
+  assert.match(detail, /votePresentation\(me\.committee, me\.attendee\.id, vote, remarks\)/);
+  assert.match(detail, /disabled: !vote \|\| \(voteNeedsRemarks\(vote\) && !remarks\.trim\(\)\)/);
+  const options = read('presentation-options.ts');
+  assert.match(options, /value: 'approved' as const, label: 'Approved'[\s\S]*value: 'declined' as const, label: 'Declined'[\s\S]*value: 'deferred' as const, label: 'Deferred'/);
   assert.match(detail, /<PresentationContent[\s\S]*editable=\{false\}/);
   const save = detail.slice(detail.indexOf('const saveVote'), detail.indexOf('return (', detail.indexOf('const saveVote')));
   assert.doesNotMatch(save, /setVote\(''\)|setRemarks\(''\)/);
