@@ -74,7 +74,7 @@ label-above fields (`TextInput outlined` → `AdminLabeledField`, multiline);
 Legal Documents (2026-11-19) is a multiple-selection dropdown (`MultiSelectField` in
 `credit-approval-fields.tsx`, the app's multi-select like the Appraisal request's
 Documents): picks show as light navy chips (info tone) in the field, each option
-has a checkbox, no grey fill on picked rows, and picks keep the list's order.
+has a checkbox, no grey fill on picked rows, and picks keep the list's order. The picks are the **Legal step's** documents (2026-11-26, `docs/220-legal.md`): only these are listed there, each starting Requested.
 
 - **III. Key Credit Indicators** is a column table (`FieldColumnTable`,
   G26): Indicator | Result | Policy / Assessment — all auto-populated, never
