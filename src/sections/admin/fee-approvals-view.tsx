@@ -49,8 +49,11 @@ import { APPRAISAL_DOC_META } from './requirement-checklist-docs';
 import { SAMPLE_APPLICATION } from './sample-application';
 import { SAMPLE_APPLICATIONS } from './sample-applications';
 import { SAMPLE_FEES } from './sample-fees';
+import { ReviewFeeDialog } from './review-fee-dialog';
+import { SubmitPaymentDialog, type SubmittedPayment } from './submit-payment-dialog';
 
 import type { CiFeeStatus, PaymentDetails, FeeApprovalStatus } from 'src/auth/admin-context';
+import { createEmptyPaymentDetails } from 'src/auth/admin-context';
 
 // ----------------------------------------------------------------------
 // Merged "Fee Approvals" list — replaces the two former separate list
@@ -116,7 +119,57 @@ export function FeeApprovalsView() {
     setCreditInvestigation,
     createAppraisalReportBundle,
     submitAppraisalBundleFeeForApproval,
+    setCiFeePayment,
+    setAppraisalBundleFeePayment,
+    approveAppraisalBundleFee,
+    declineAppraisalBundleFee,
   } = useAdmin();
+  // The row's buttons (2026-11-26): For Approval → Review (Approve / Decline modal); Pending
+  // Payment → Submit Payment (the Submit payment modal). Sample rows act in page state.
+  const [sampleState, setSampleState] = useState<Record<string, { decision: 'for-approval' | 'approved' | 'declined'; payment: PaymentDetails }>>(() =>
+    Object.fromEntries(
+      SAMPLE_FEES.filter((fee) => fee.list === 'fee-approvals').map((fee) => [`sample-${fee.sample}`, { decision: fee.status, payment: fee.payment }])
+    )
+  );
+  type RowTarget = { kind: 'ci-fee' | 'appraisal-fee'; bundleId?: string; sampleKey?: string; subtitle: string; details: [string, string][] };
+  const [reviewing, setReviewing] = useState<RowTarget | null>(null);
+  const [paying, setPaying] = useState<RowTarget | null>(null);
+  const approve = () => {
+    if (!reviewing) return;
+    const { sampleKey } = reviewing;
+    if (sampleKey) setSampleState((current) => ({ ...current, [sampleKey]: { ...current[sampleKey], decision: 'approved' } }));
+    else if (reviewing.kind === 'ci-fee') setCreditInvestigation({ ciFeeStatus: 'approved', ciFeeApprovedAt: new Date().toISOString() });
+    else if (reviewing.bundleId) approveAppraisalBundleFee(reviewing.bundleId);
+    setReviewing(null);
+  };
+  const decline = (reason: string) => {
+    if (!reviewing) return;
+    const { sampleKey } = reviewing;
+    if (sampleKey) setSampleState((current) => ({ ...current, [sampleKey]: { ...current[sampleKey], decision: 'declined' } }));
+    // Same as the CI Fee page's decline: a fresh request is re-seeded (the prototype always has one).
+    else if (reviewing.kind === 'ci-fee')
+      setCreditInvestigation({
+        ciFeeStatus: 'pending-approval',
+        ciFeeAmount: '3500',
+        ciFeeAmountDescription: 'Field verification + report preparation fee',
+        ciFeeRemarks: '',
+        ciFeeDeclineReason: reason,
+        ciFeeSubmittedAt: new Date().toISOString(),
+        ciFeeApprovedAt: null,
+        ciFeePayment: createEmptyPaymentDetails(),
+      });
+    else if (reviewing.bundleId) declineAppraisalBundleFee(reviewing.bundleId, reason);
+    setReviewing(null);
+  };
+  const submitPayment = (payment: SubmittedPayment) => {
+    if (!paying) return;
+    const data = { ...payment, submittedAt: new Date().toISOString(), submittedBy: application.assignedOfficer ?? null };
+    const { sampleKey } = paying;
+    if (sampleKey) setSampleState((current) => ({ ...current, [sampleKey]: { ...current[sampleKey], payment: { ...current[sampleKey].payment, ...data } } }));
+    else if (paying.kind === 'ci-fee') setCiFeePayment(data);
+    else if (paying.bundleId) setAppraisalBundleFeePayment(paying.bundleId, data);
+    setPaying(null);
+  };
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState<'all' | 'ci-fee' | 'appraisal-fee'>('all');
@@ -273,8 +326,10 @@ export function FeeApprovalsView() {
       const person = entry?.registration.signUpData;
       if (!person) return [];
       const sampleKey = `sample-${fee.sample}`;
-      const { payment } = fee;
-      const approved = fee.status === 'approved';
+      const state = sampleState[`sample-${fee.sample}`];
+      const payment = state?.payment ?? fee.payment;
+      const approved = (state?.decision ?? fee.status) === 'approved';
+      if (state?.decision === 'declined') return [];
       return [
         {
           key: sampleKey,
@@ -315,6 +370,15 @@ export function FeeApprovalsView() {
 
   return (
     <Container disableGutters maxWidth={false} sx={{ ...adminPageSx, px: { xs: 2, md: 5 } }}>
+      <ReviewFeeDialog
+        open={!!reviewing}
+        subtitle={reviewing?.subtitle ?? ''}
+        details={reviewing?.details ?? []}
+        onClose={() => setReviewing(null)}
+        onApprove={approve}
+        onDecline={decline}
+      />
+      <SubmitPaymentDialog open={!!paying} subtitle={paying?.subtitle ?? ''} onClose={() => setPaying(null)} onSubmit={submitPayment} />
       <Stack spacing={3}>
         <Box sx={{ px: 1 }}>
           <Typography sx={{ fontSize: 30, fontWeight: 800, color: '#14172A', letterSpacing: '-0.02em' }}>
@@ -390,7 +454,7 @@ export function FeeApprovalsView() {
                     <TableCell sx={{ width: '13%' }}>Requested By</TableCell>
                     <TableCell align="right" sx={{ width: '10%' }}>Amount</TableCell>
                     <TableCell sx={{ width: '12%' }}>Status</TableCell>
-                    <TableCell sx={{ width: 44 }} />
+                    <TableCell align="right" sx={{ width: 150 }} />
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -471,10 +535,37 @@ export function FeeApprovalsView() {
                         <StatusBadge tone={row.status.tone} label={row.status.label} />
                       </TableCell>
                       <TableCell align="right">
-                        {/* Submit Payment is inside the fee's page (2026-11-26), not on the row. */}
-                        <IconButton size="small" sx={{ color: '#8891A6' }}>
-                          <Iconify icon="eva:arrow-ios-forward-fill" width={18} />
-                        </IconButton>
+                        {/* The row's button (2026-11-26): Review (For Approval) or Submit Payment (Pending Payment). */}
+                        {(() => {
+                          const target: RowTarget = {
+                            kind: row.kind,
+                            bundleId: row.bundleId,
+                            sampleKey: row.sampleKey,
+                            subtitle: `${row.name} · ${row.kind === 'ci-fee' ? 'Credit Investigation fee' : 'Appraisal fee'} · ${fCurrency(row.amount)}`,
+                            details: [
+                              ['Type', typeLabel(row.kind)],
+                              ['Details', row.details],
+                              ['Amount', fCurrency(row.amount)],
+                              ['Requested by', row.officer],
+                            ],
+                          };
+                          const pendingPayment = row.approved && paymentStatus(row.payment) === 'for-payment';
+                          return (
+                            <Button
+                              size="small"
+                              variant={pendingPayment ? 'contained' : 'outlined'}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                if (pendingPayment) setPaying(target);
+                                else setReviewing(target);
+                              }}
+                              startIcon={<Iconify icon={pendingPayment ? 'solar:wallet-money-bold-duotone' : 'solar:checklist-minimalistic-bold-duotone'} width={16} />}
+                              sx={{ ...(pendingPayment ? primaryNavyButtonSx : outlinedNavyButtonSx), px: 1.5, py: 0.4, fontSize: 12.5, whiteSpace: 'nowrap' }}
+                            >
+                              {pendingPayment ? 'Submit Payment' : 'Review'}
+                            </Button>
+                          );
+                        })()}
                       </TableCell>
                     </TableRow>
                   ))}
