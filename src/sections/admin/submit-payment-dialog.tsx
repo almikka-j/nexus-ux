@@ -198,7 +198,8 @@ export function VerifyPaymentDialog({
   subtitle: string;
   payment: PaymentDetails | null;
   onClose: () => void;
-  onVerify: () => void;
+  /** Omitted for a payment already verified (Paid) — the dialog only shows it. */
+  onVerify?: () => void;
 }) {
   const method = PAYMENT_METHOD_OPTIONS.find((option) => option.value === payment?.paymentMethod)?.label;
   const rows: [string, ReactNode][] = payment
@@ -233,7 +234,7 @@ export function VerifyPaymentDialog({
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
       <Stack direction="row" alignItems="flex-start" justifyContent="space-between" sx={{ px: 3, pt: 2.5, pb: 1.5 }}>
         <Box>
-          <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }}>Verify payment</Typography>
+          <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }}>{onVerify ? 'Verify payment' : 'Payment'}</Typography>
           <Typography sx={{ fontSize: 13, color: '#8891A6', mt: 0.25 }}>{subtitle}</Typography>
         </Box>
         <IconButton onClick={onClose} aria-label="Close">
@@ -257,16 +258,18 @@ export function VerifyPaymentDialog({
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 2 }}>
         <Button variant="outlined" color="inherit" onClick={onClose}>
-          Cancel
+          {onVerify ? 'Cancel' : 'Close'}
         </Button>
-        <Button
-          variant="contained"
-          onClick={onVerify}
-          startIcon={<Iconify icon="solar:check-circle-bold-duotone" width={18} />}
-          sx={{ ...primaryNavyButtonSx, px: 2.5 }}
-        >
-          Verify Payment
-        </Button>
+        {onVerify && (
+          <Button
+            variant="contained"
+            onClick={onVerify}
+            startIcon={<Iconify icon="solar:check-circle-bold-duotone" width={18} />}
+            sx={{ ...primaryNavyButtonSx, px: 2.5 }}
+          >
+            Verify Payment
+          </Button>
+        )}
       </DialogActions>
     </Dialog>
   );

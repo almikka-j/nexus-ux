@@ -99,8 +99,6 @@ export const paths = {
     // argument is required for 'appraisal-fee' and ignored for 'ci-fee'.
     feeApprovalsDetail: (kind: 'ci-fee' | 'appraisal-fee', bundleId?: string) =>
       kind === 'appraisal-fee' ? `/admin/fee-approvals/appraisal-fee/${bundleId}` : '/admin/fee-approvals/ci-fee',
-    // A sample fee row's page (2026-11-26) — `sample` is its SAMPLE_APPLICATIONS index (sample-fees.ts).
-    feeApprovalsSample: (sample: number) => `/admin/fee-approvals/sample/${sample}`,
     // Merged Call Report Approval + Appraisal Report (Head) Approval into
     // one combined list — see docs/165-request-report-approvals.md. `kind`
     // is a real discriminator (same convention as `feeApprovalsDetail`),

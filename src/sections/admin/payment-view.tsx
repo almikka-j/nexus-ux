@@ -90,19 +90,6 @@ type PaymentRow = {
   payment: PaymentDetails;
 };
 
-const SAMPLE_BADGE_SX = {
-  px: 0.75,
-  py: 0.1,
-  borderRadius: '5px',
-  bgcolor: '#F5F6FA',
-  color: '#8891A6',
-  fontSize: 9.5,
-  fontWeight: 700,
-  textTransform: 'uppercase',
-  letterSpacing: '0.04em',
-  flexShrink: 0,
-} as const;
-
 const filterSelectSx = {
   height: 36,
   borderRadius: '10px',
@@ -195,7 +182,7 @@ export function PaymentView() {
         subtitle={verifying ? `${verifying.name} · ${verifying.kind === 'ci-fee' ? 'Credit Investigation fee' : 'Appraisal fee'} · ${fCurrency(verifying.amount)}` : ''}
         payment={verifying?.payment ?? null}
         onClose={() => setVerifying(null)}
-        onVerify={verify}
+        onVerify={verifying && paymentStatus(verifying.payment) === 'for-verification' ? verify : undefined}
       />
       <Stack spacing={3}>
         <Box sx={{ px: 1 }}>
@@ -240,16 +227,18 @@ export function PaymentView() {
         </Stack>
 
         {shownRows.length ? (
-          <AdminTableCard minWidth={980}>
+          <AdminTableCard>
             <TableHead>
               <TableRow sx={adminTableHeadRowSx}>
+                {/* Fits the card — no horizontal scroll (no minWidth; fixed layout). */}
                 <TableCell sx={{ width: '24%' }}>Borrower</TableCell>
-                <TableCell sx={{ width: '16%' }}>Type</TableCell>
-                <TableCell sx={{ width: '16%' }}>Reference No.</TableCell>
+                <TableCell sx={{ width: '17%' }}>Type</TableCell>
+                {/* Reference No. takes the rest. */}
+                <TableCell>Reference No.</TableCell>
                 <TableCell align="right" sx={{ width: '11%' }}>Amount</TableCell>
-                <TableCell sx={{ width: '12%' }}>Submitted</TableCell>
-                <TableCell sx={{ width: '12%' }}>Status</TableCell>
-                <TableCell align="right" sx={{ width: 150 }} />
+                <TableCell sx={{ width: '11%' }}>Submitted</TableCell>
+                <TableCell sx={{ width: '13%' }}>Status</TableCell>
+                <TableCell align="right" sx={{ width: 160 }} />
               </TableRow>
             </TableHead>
             <TableBody>
@@ -260,16 +249,8 @@ export function PaymentView() {
                   <TableRow
                     key={row.key}
                     hover
-                    // A sample row opens its applicant's profile (no payment detail page for samples).
-                    onClick={() =>
-                      router.push(
-                        row.sampleKey
-                          ? paths.admin.applicantProfile(encodeURIComponent(row.email))
-                          : row.kind === 'appraisal-fee'
-                            ? paths.admin.paymentDetail('appraisal-fee', row.bundleId)
-                            : paths.admin.paymentDetail('ci-fee')
-                      )
-                    }
+                    // No payment page (2026-11-26): the row opens the payment modal — Verify, or just the details once Paid.
+                    onClick={() => setVerifying(row)}
                     sx={adminTableBodyRowSx({ clickable: true })}
                   >
                     <TableCell>
@@ -289,7 +270,6 @@ export function PaymentView() {
                                 router.push(paths.admin.applicationProfile(encodeURIComponent(row.email)));
                               }
                         }
-                        badge={row.sampleKey && <Box sx={SAMPLE_BADGE_SX}>Sample</Box>}
                       />
                     </TableCell>
                     <TableCell>

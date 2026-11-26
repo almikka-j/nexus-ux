@@ -354,11 +354,34 @@ export function FeeApprovalsView() {
   const needle = search.trim().toLocaleLowerCase();
   // Fee Approvals holds only For Approval and Pending Payment (2026-11-26) — once its payment is
   // submitted a fee moves to Payment Verification (For Verification → Paid).
+  const actionable = (row: FeeRow) => (row.approved ? paymentStatus(row.payment) === 'for-payment' : row.status.label === 'For Approval');
+  // One row for the live application (2026-11-26): its first fee waiting on an action (CI Fee,
+  // then the Appraisal Fee bundles); the next one shows once that one moves on. Samples keep theirs.
+  const firstLive = rows.find((row) => !row.sampleKey && actionable(row));
   const shownRows = rows
-    .filter((row) => (row.approved ? paymentStatus(row.payment) === 'for-payment' : row.status.label === 'For Approval'))
+    .filter((row) => actionable(row) && (row.sampleKey || row === firstLive))
     .filter((row) => statusFilter === 'all' || row.status.label === statusFilter)
     .filter((row) => typeFilter === 'all' || row.kind === typeFilter)
     .filter((row) => !needle || [row.name, row.loanNo, typeLabel(row.kind), row.details, row.officer, row.status.label].join(' ').toLocaleLowerCase().includes(needle));
+  // The row and its button open the modal (2026-11-26 — no fee page): Review (For Approval) or
+  // Submit Payment (Pending Payment).
+  const pendingPayment = (row: FeeRow) => row.approved && paymentStatus(row.payment) === 'for-payment';
+  const openRow = (row: FeeRow) => {
+    const target: RowTarget = {
+      kind: row.kind,
+      bundleId: row.bundleId,
+      sampleKey: row.sampleKey,
+      subtitle: `${row.name} · ${row.kind === 'ci-fee' ? 'Credit Investigation fee' : 'Appraisal fee'} · ${fCurrency(row.amount)}`,
+      details: [
+        ['Type', typeLabel(row.kind)],
+        ['Details', row.details],
+        ['Amount', fCurrency(row.amount)],
+        ['Requested by', row.officer],
+      ],
+    };
+    if (pendingPayment(row)) setPaying(target);
+    else setReviewing(target);
+  };
   const filterSelectSx = {
     height: 36,
     borderRadius: '10px',
@@ -445,16 +468,18 @@ export function FeeApprovalsView() {
             </Stack>
 
             {shownRows.length ? (
-              <AdminTableCard minWidth={1040}>
+              <AdminTableCard>
                 <TableHead>
                   <TableRow sx={adminTableHeadRowSx}>
-                    <TableCell sx={{ width: '21%' }}>Borrower</TableCell>
-                    <TableCell sx={{ width: '14%' }}>Type</TableCell>
-                    <TableCell sx={{ width: '23%' }}>Details</TableCell>
-                    <TableCell sx={{ width: '13%' }}>Requested By</TableCell>
+                    {/* Fits the card — no horizontal scroll (no minWidth; fixed layout), long text ends in an ellipsis. */}
+                    <TableCell sx={{ width: '22%' }}>Borrower</TableCell>
+                    <TableCell sx={{ width: '15%' }}>Type</TableCell>
+                    {/* Details takes the rest. */}
+                    <TableCell>Details</TableCell>
+                    <TableCell sx={{ width: '12%' }}>Requested By</TableCell>
                     <TableCell align="right" sx={{ width: '10%' }}>Amount</TableCell>
-                    <TableCell sx={{ width: '12%' }}>Status</TableCell>
-                    <TableCell align="right" sx={{ width: 150 }} />
+                    <TableCell sx={{ width: '13%' }}>Status</TableCell>
+                    <TableCell align="right" sx={{ width: 160 }} />
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -462,16 +487,8 @@ export function FeeApprovalsView() {
                     <TableRow
                       key={row.key}
                       hover
-                      // A sample row opens its own fee page too (2026-11-26).
-                      onClick={() =>
-                        router.push(
-                          row.sampleKey
-                            ? paths.admin.feeApprovalsSample(Number(row.sampleKey.replace('sample-', '')))
-                            : row.kind === 'ci-fee'
-                              ? paths.admin.feeApprovalsDetail('ci-fee')
-                              : paths.admin.feeApprovalsDetail('appraisal-fee', row.bundleId)
-                        )
-                      }
+                      // No fee page (2026-11-26): the row opens the same modal as its button.
+                      onClick={() => openRow(row)}
                       sx={adminTableBodyRowSx({ clickable: true })}
                     >
                       <TableCell>
@@ -492,26 +509,6 @@ export function FeeApprovalsView() {
                                   event.stopPropagation();
                                   router.push(paths.admin.applicationProfile(encodeURIComponent(row.email)));
                                 }
-                          }
-                          badge={
-                            row.sampleKey && (
-                              <Box
-                                sx={{
-                                  px: 0.75,
-                                  py: 0.1,
-                                  borderRadius: '5px',
-                                  bgcolor: '#F5F6FA',
-                                  color: '#8891A6',
-                                  fontSize: 9.5,
-                                  fontWeight: 700,
-                                  textTransform: 'uppercase',
-                                  letterSpacing: '0.04em',
-                                  flexShrink: 0,
-                                }}
-                              >
-                                Sample
-                              </Box>
-                            )
                           }
                         />
                       </TableCell>
@@ -536,38 +533,19 @@ export function FeeApprovalsView() {
                       </TableCell>
                       <TableCell align="right">
                         {/* The row's button (2026-11-26): Review (For Approval) or Submit Payment (Pending Payment). */}
-                        {(() => {
-                          const target: RowTarget = {
-                            kind: row.kind,
-                            bundleId: row.bundleId,
-                            sampleKey: row.sampleKey,
-                            subtitle: `${row.name} · ${row.kind === 'ci-fee' ? 'Credit Investigation fee' : 'Appraisal fee'} · ${fCurrency(row.amount)}`,
-                            details: [
-                              ['Type', typeLabel(row.kind)],
-                              ['Details', row.details],
-                              ['Amount', fCurrency(row.amount)],
-                              ['Requested by', row.officer],
-                            ],
-                          };
-                          const pendingPayment = row.approved && paymentStatus(row.payment) === 'for-payment';
-                          return (
-                            // Both row buttons alike — the Admin table's row button (as the Report List's Present):
-                            // outlined navy, small, the same width so the column lines up.
-                            <Button
-                              size="small"
-                              variant="outlined"
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                if (pendingPayment) setPaying(target);
-                                else setReviewing(target);
-                              }}
-                              startIcon={<Iconify icon={pendingPayment ? 'solar:wallet-money-bold-duotone' : 'solar:checklist-minimalistic-bold-duotone'} width={15} />}
-                              sx={{ ...outlinedNavyButtonSx, minWidth: 136, px: 1.5, py: 0.25, fontSize: 12.5, whiteSpace: 'nowrap' }}
-                            >
-                              {pendingPayment ? 'Submit Payment' : 'Review'}
-                            </Button>
-                          );
-                        })()}
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            openRow(row);
+                          }}
+                          startIcon={<Iconify icon={pendingPayment(row) ? 'solar:wallet-money-bold-duotone' : 'solar:checklist-minimalistic-bold-duotone'} width={15} />}
+                          // Both row buttons alike — outlined navy, small, the same width (as the Report List's Present).
+                          sx={{ ...outlinedNavyButtonSx, minWidth: 136, px: 1.5, py: 0.25, fontSize: 12.5, whiteSpace: 'nowrap' }}
+                        >
+                          {pendingPayment(row) ? 'Submit Payment' : 'Review'}
+                        </Button>
                       </TableCell>
                     </TableRow>
                   ))}

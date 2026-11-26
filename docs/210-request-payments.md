@@ -33,6 +33,9 @@
 > columns Type · Reference No. · Amount · Submitted · Status; a For Verification row has **Verify Payment**
 > (`VerifyPaymentDialog`, read-only review → Paid). **Sample rows** (`sample-fees.ts`): one For Verification
 > (verifiable on this page only), one Paid.
+> **Modal only (2026-11-26, latest):** clicking a row opens the payment modal (`VerifyPaymentDialog`) — with Verify
+> Payment while For Verification, read-only ("Payment", Close) once Paid; the list no longer opens the payment
+> detail page. No "Sample" label; the table fits the card (no horizontal scroll; Reference No. takes the rest).
 > **Application List:** while any of the live application's fee payments is For Verification, its
 > row shows a **For Verification** badge (info) under its step, and the Status filter has
 > **For Verification** (`feeForVerification` in `application-list-view.tsx`).

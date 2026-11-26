@@ -19,7 +19,7 @@ test('Fee Approvals: once approved, Submit Payment (inside the fee page) opens t
   // Pending Payment is grey — apart from For Approval's amber.
   assert.match(read('auth/admin-context.tsx'), /'for-payment': \{ label: 'Pending Payment', tone: 'neutral' \}/);
   // The row's button at the end (2026-11-26): Review (For Approval) or Submit Payment (Pending Payment), each a modal.
-  assert.match(list, /\{pendingPayment \? 'Submit Payment' : 'Review'\}/);
+  assert.match(list, /\{pendingPayment\(row\) \? 'Submit Payment' : 'Review'\}/);
   assert.match(list, /<ReviewFeeDialog/);
   assert.match(list, /<SubmitPaymentDialog open=\{!!paying\}/);
   assert.match(list, /else if \(reviewing\.bundleId\) approveAppraisalBundleFee\(reviewing\.bundleId\);/);
@@ -28,8 +28,11 @@ test('Fee Approvals: once approved, Submit Payment (inside the fee page) opens t
   for (const text of ['Submit payment', "required('Payment method')", "required('Payment date')", "optional('Deposited to')", "required('Reference no.')", "optional('Remarks')", 'Submit for verification'])
     assert.ok(dialog.includes(text), text);
   assert.match(dialog, /const canSubmit = !!paymentMethod && !!paymentDate && !!referenceNo\.trim\(\);/);
-  // The detail pages show it too once approved.
-  for (const page of ['ci-fee-approval-bundle-view.tsx', 'appraisal-fee-approval-bundle-view.tsx']) assert.match(read(`sections/admin/${page}`), /<FeePaymentAction/);
+  // No fee page from the list (2026-11-26): the row opens the modal; no Sample label.
+  assert.match(list, /onClick=\{\(\) => openRow\(row\)\}/);
+  assert.doesNotMatch(list, /feeApprovalsDetail|feeApprovalsSample|>\s*Sample\s*</);
+  // Fits the card — no horizontal scroll.
+  assert.match(list, /<AdminTableCard>/);
 });
 
 test('Payment Verification: only submitted payments; read-only details; Verify Payment', () => {
@@ -63,7 +66,7 @@ test('Fee Approvals holds For Approval and Pending Payment only; Payment Verific
   const payments = read('sections/admin/payment-view.tsx');
   const samples = read('sections/admin/sample-fees.ts');
   const dialog = read('sections/admin/submit-payment-dialog.tsx');
-  assert.match(list, /\.filter\(\(row\) => \(row\.approved \? paymentStatus\(row\.payment\) === 'for-payment' : row\.status\.label === 'For Approval'\)\)/);
+  assert.match(list, /const actionable = \(row: FeeRow\) => \(row\.approved \? paymentStatus\(row\.payment\) === 'for-payment' : row\.status\.label === 'For Approval'\);/);
   assert.doesNotMatch(list, /VerifyPaymentDialog|markCiFeeAsPaid/);
   for (const page of ['ci-fee-approval-bundle-view.tsx', 'appraisal-fee-approval-bundle-view.tsx']) assert.doesNotMatch(read(`sections/admin/${page}`), /onVerify=/);
   assert.match(dialog, /if \(status === 'for-verification' && !onVerify\)/);
@@ -84,31 +87,17 @@ test('Applicant Profile: Back returns to where it was opened from (not always Ac
   assert.doesNotMatch(view, /href=\{paths\.admin\.accountSolicitation\}/);
 });
 
-test('Fee Approvals: a sample row opens its own fee page (Approve / Decline, Submit Payment) — not the profile', () => {
+test('Fee Approvals: one row for the live application — its first fee waiting on an action', () => {
   const list = read('sections/admin/fee-approvals-view.tsx');
-  const page = read('sections/admin/sample-fee-detail-view.tsx');
-  const route = read('app/admin/fee-approvals/[kind]/[[...bundleId]]/page.tsx');
-  assert.match(list, /row\.sampleKey\s*\? paths\.admin\.feeApprovalsSample\(/);
-  assert.match(route, /if \(params\.kind === 'sample'\) return <SampleFeeDetailView/);
-  assert.match(page, /<FeePaymentAction/);
-  assert.match(page, /Approve \{feeLabel\}/);
+  assert.match(list, /const firstLive = rows\.find\(\(row\) => !row\.sampleKey && actionable\(row\)\);/);
+  assert.match(list, /\.filter\(\(row\) => actionable\(row\) && \(row\.sampleKey \|\| row === firstLive\)\)/);
 });
 
-test('Pending Payment: Submit Payment button opens the modal; sample page like the approval pages', () => {
+test('Payment Verification: the row opens the payment modal (Verify, or read-only once Paid); no Sample label; no scroll', () => {
+  const payments = read('sections/admin/payment-view.tsx');
   const dialog = read('sections/admin/submit-payment-dialog.tsx');
-  const sample = read('sections/admin/sample-fee-detail-view.tsx');
-  // Back to a button + modal (2026-11-26): Submit Payment opens the Submit payment modal.
-  assert.doesNotMatch(dialog, /export function SubmitPaymentForm/);
-  assert.match(dialog, /Submit Payment\s*<\/Button>\s*<SubmitPaymentDialog/);
-  assert.match(dialog, /function usePaymentFormFields\(resetKey: unknown\)/);
-  // The sample page mirrors the approval pages: fact strip, "{Fee} Details", total.
-  for (const text of ['<FactChip label="Description"', '<FactChip label="Properties"', '{feeLabel} Details', 'Total {feeLabel}']) assert.ok(sample.includes(text), text);
-});
-
-test('For Approval on the sample fee page: Approve / Decline open their dialogs, like a live fee page', () => {
-  const sample = read('sections/admin/sample-fee-detail-view.tsx');
-  assert.match(sample, /onClick=\{\(\) => setConfirmOpen\(true\)\}/);
-  assert.match(sample, /onClick=\{\(\) => setDeclineOpen\(true\)\}/);
-  assert.match(sample, /title=\{`Approve \$\{feeLabel\}\?`\}/);
-  assert.match(sample, /title="Reason for declining"/);
+  assert.match(payments, /onClick=\{\(\) => setVerifying\(row\)\}/);
+  assert.match(payments, /onVerify=\{verifying && paymentStatus\(verifying\.payment\) === 'for-verification' \? verify : undefined\}/);
+  assert.doesNotMatch(payments, /SAMPLE_BADGE_SX|minWidth=\{980\}/);
+  assert.match(dialog, /onVerify\?: \(\) => void;/);
 });
