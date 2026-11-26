@@ -118,12 +118,17 @@ test('a personal borrower gets the staging Personal Info sections; business keep
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   // One Personal Info section; the staging groups are sub-headings inside it.
   assert.ok(view.includes('title="Personal Information"'));
-  for (const [group, title] of [['contact', 'Contact Details'], ['addresses', 'Addresses'], ['ids', 'Presented IDs'], ['spouse', "Spouse's Information"]])
+  for (const [group, title] of [['contact', 'Contact Details'], ['addresses', 'Addresses'], ['ids', 'Presented IDs'], ['spouse', "Spouse's Details"]])
     assert.ok(view.includes(`groupHeading('${group}', ${title.includes("'") ? `"${title}"` : `'${title}'`})`), group);
   for (const field of ["'birthplace', 'Birthplace'", "'citizenship', 'Citizenship'", "'mothersMaidenName', \"Mother's Maiden Name\"", "'landlineNo', 'Tel. Number'", "'residentialAddressType', 'Address Type'", "'permanentAddress', 'Permanent Address'", "'secondaryIdExpiry'"])
     assert.ok(view.includes(field), field);
   assert.match(view, /isBusiness \? \(\s*<Section\s+id=\{sectionId\('borrower'\)\}\s+title="Borrower Profile"/);
   assert.match(view, /title="Work Information"/);
+  // Spouse Information (2026-11-26): its own section — the spouse's details and work, each with its Edit.
+  const spouse = view.slice(view.indexOf('<Section id={sectionId(\'spouse\')} title="Spouse Information">'), view.indexOf('{isBusiness ? (', view.indexOf('title="Spouse Information"')));
+  assert.ok(spouse.length > 100, 'Spouse Information section');
+  assert.ok(spouse.includes("groupHeading('spouse', \"Spouse's Details\")") && spouse.includes("groupHeading('spouse-work', \"Spouse's Work Information\")"));
+  assert.match(view, /\{ id: sectionId\('spouse'\), label: 'Spouse Information', done: true \}/);
 });
 
 function loadActivity() {

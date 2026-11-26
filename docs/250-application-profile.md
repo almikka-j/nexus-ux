@@ -53,7 +53,7 @@ sample):
 | Borrower Profile | CIS No., Landline No., Secondary ID + No. (editable); Mobile, Residential Address, Email, Primary ID + No., Discovery (application) | CIS No., Company Website, Business SSS/UMID No., SEC/DTI No., SEC dates (editable); Business Type, Business TIN, Discovery (application) |
 | Application Info | **Loan Information** (group Edit): Branch, Industry Type (sample lists), Loan Facility (Call Report), Desired Loan Amount / Terms / Purpose (application), Ave. Sales Income, Other Source of Funds (pick list `INCOME_SOURCE_TYPES` — the CI Report's Other Source of Income types, now one shared list). **Offered Collateral** (list Edit, inside the same section like the staging tab): Type (pick list Real Estate / Chattel / Machineries — `COLLATERAL_TYPES`, the same labels as the Requirement Checklist's and Appraiser's Add Collateral), TCT/Ref No. (example follows the type), Market Value (₱), Location as a complete address in parts (Province → City → Barangay, Street, Zip — the profile's address editor; parts kept in `locationParts`, a location saved as one line opens in the Street field); in the table Location takes the widest column — Type / TCT / Market Value have fixed `width`s sized to the longest value each can hold ("Machineries" 112px, "TCT-2024-0000981" 168px, "₱1,000,000,000" 148px, incl. padding) and Location takes the rest (a long address may wrap) — required only when collateral was offered; an empty list shows the shared table empty state (`AdminTableEmptyState compact`, G3: icon, "No collateral added yet", "No collateral was offered on this application. Use Add to record one.") with **Add Collateral**, which opens a blank entry — every empty profile list (Loans, Credit Cards, Deposits, References, Trade References) uses the same empty state with its own Add button, and every other empty block uses it too without a button — No spouse on the application (Spouse's Information and Spouse's Work Information), No co-maker yet (from the Call Report), No documents uploaded yet, No promissory notes yet. One badge for both | same |
 | Personal Info | Birthday, Gender, Civil Status, TIN, Spouse (application, read-only) | — |
-| Work Info | Section "Work Information", like the staging app's Work Info tab, three groups each with its own Edit. **Borrower's Work Information:** Employment Status, Employment Type, Department & Job Title, Employer / Business Name, Office Landline No., Office E-mail, Employer / Company Address (one plain text field, not in parts), Annual Gross Income (application's monthly income × 12, correctable), Length of Service / Operation (years), Office Landline No., Office E-mail, Employment Status (application), Employment Type (Direct / Agency / Self-Employed — `EMPLOYMENT_TYPES`, the CI Report's labels), No. of Reg. / Contr. Employees, Unionized?. **Spouse's Work Information** (only with a spouse; else "No spouse on the application."): the same fields entered here, plus Shipname (if seafarer). **References** (list Edit): Reference Details, Relation, Contact (`references`, optional). Required stays Employer, Department & Job Title, Length of Service (provisional). The printable form shows both work groups and, for a personal loan, these References | — |
+| Work Info | Section "Work Information", like the staging app's Work Info tab, three groups each with its own Edit. **Borrower's Work Information:** Employment Status, Employment Type, Department & Job Title, Employer / Business Name, Office Landline No., Office E-mail, Employer / Company Address (one plain text field, not in parts), Annual Gross Income (application's monthly income × 12, correctable), Length of Service / Operation (years), Office Landline No., Office E-mail, Employment Status (application), Employment Type (Direct / Agency / Self-Employed — `EMPLOYMENT_TYPES`, the CI Report's labels), No. of Reg. / Contr. Employees, Unionized?. **Spouse's Work Information** — moved to the Spouse Information section (2026-11-26): the same fields, plus Shipname (if seafarer). **References** (list Edit): Reference Details, Relation, Contact (`references`, optional). Required stays Employer, Department & Job Title, Length of Service (provisional). The printable form shows both work groups and, for a personal loan, these References | — |
 | Business / Representative / Trade References | — | Business Name, Years in Operation, Address / Name, Position, Contact / list |
 | Loans | The staging Loans fields, three per row to save space: Financial Institution · Loan Facility · Approved Loan Amount (₱) → Loan Balance (₱) · Loan Terms (months) · Maturity Date → Loan Collateral (whole row; a pick list — the Call Report's `COLLATERAL_DECLARATION_OPTIONS`). List fields can set `kind` (integer / date), `suffix`, `placeholder`, `span` (twelfths of the form row) and a shorter table `column` title; the table fixes the short columns' widths (Approved Amount 148, Balance 112, Terms 104, Maturity 112px). Status was dropped (not on the staging form) | same |
 | Credit Cards | The staging Credit Card fields in the system format: Card Issuer (whole row; the same bank pick list as the Deposits' Bank — `PHILIPPINE_BANKS` — and the same 270px table width) → Credit Limit (₱) · Outstanding Balance (₱) · Expiry Date (date). Status dropped (not on the staging form). Table widths fixed for the short columns (148 / 168 / 128px) | — |
@@ -171,11 +171,14 @@ until the official ones are set).
   src/utils/borrower-options.ts: Own / Rent / Rent-free).
 - **Presented IDs** — Primary (type / no. from the application + Expiry) and
   Secondary (type, no., expiry) as a column table.
-- **Spouse's Information** — when the application has a spouse: name and
-  birth date (application), Birthplace, Citizenship, Mother's Maiden Name,
-  contact (mobile, tel, email), residential (from the application) and
-  permanent address with type / insured; otherwise "No spouse on the
-  application."
+- **Spouse Information** (2026-11-26 — its own section after Personal
+  Information, personal loans only; in the Sections nav too): every spouse
+  detail in one place, two groups each with its own Edit —
+  **Spouse's Details** (name and birth date from the application, Birthplace,
+  Citizenship, Mother's Maiden Name, contact — mobile, tel, email —
+  residential (from the application) and permanent address with type /
+  insured) and **Spouse's Work Information** (moved from Work Information).
+  Without a spouse: one "No spouse on the application." empty state.
 
 Corrections to application values (`auto` cells) and every change to these
 fields go to `borrowerProfile.overrides` / `borrowerProfile.audit`;
@@ -190,7 +193,7 @@ Details card's clipboard icon tile (not an avatar).
 Sections are **read-only** report tables (`AdminCellValue`, `AdminCellAuto`
 cells). Each **group** has its own **Edit** — inside Personal Info that is
 Personal Information, Contact Details, Addresses (Residential and Permanent
-together), Presented IDs and Spouse's Information — one group for all the spouse's details, contact and addresses (`groupHeading(group, title)`);
+together), Presented IDs; the Spouse Information section has Spouse's Details (details, contact and addresses) and Spouse's Work Information (`groupHeading(group, title)`);
 single-group sections (Application Info, Work Info, Business,
 Representative, the business Borrower Profile) keep the Edit in the section
 header. Edit turns **only that group** into a form **in place** — no modal —
