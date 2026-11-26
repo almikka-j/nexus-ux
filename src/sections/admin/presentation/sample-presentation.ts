@@ -1,6 +1,9 @@
 import type { Committee, PresentationDraft } from './presentation-types';
 
-import { DEFAULT_NAMES, SAMPLE_VERSION } from './presentation-state';
+import { DEFAULT_NAMES, SAMPLE_VERSION, newAttendeeId } from './presentation-state';
+
+// The sample PDF the other samples use (Initial Credit Checking).
+const SAMPLE_PDF = '/assets/documents/sample-local-pdf.pdf';
 
 // Fill with Sample Data — minutes, directives and every attendee's
 // availability (the required committee present). No votes: the committee votes
@@ -27,6 +30,16 @@ export function buildSamplePresentation(prev: PresentationDraft, committee: Comm
       prev.directives ||
       '<ul><li>Annotate the real estate mortgage on the title before release</li><li>Submit the endorsed fire insurance policy</li><li>Review the account after the first six amortizations</li></ul>',
     attendees,
+    // Additional files: a deck and the collateral photos (2026-11-26) — kept when files exist.
+    attachments: prev.attachments.length
+      ? prev.attachments
+      : ['Presentation Deck.pdf', 'Collateral Photos.pdf'].map((fileName, index) => ({
+          id: newAttendeeId(),
+          fileName,
+          fileData: SAMPLE_PDF,
+          uploadedAt: new Date(Date.now() - (2 - index) * 10 * 60 * 1000).toISOString(),
+          uploadedBy: officer,
+        })),
   };
 }
 

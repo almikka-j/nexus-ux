@@ -46,7 +46,8 @@ test('sections: Report List (one list) with Present / Present all, Voting, then 
   // Attendees: one list categorized by committee (required first); name with the position under it.
   // The admin table pattern (docs/225): AdminTableCard + head / body row tokens + primary cell (name, position under it).
   // Both tables compact (2026-11-26).
-  assert.equal((sections.match(/<AdminTableCard compact/g) ?? []).length, 2);
+  // Report List, Additional Files and the attendees — all compact.
+  assert.equal((sections.match(/<AdminTableCard compact/g) ?? []).length, 3);
   assert.match(readFileSync(new URL('../src/components/admin-ui/admin-table.tsx', import.meta.url), 'utf8'), /compact && \{ '& thead th': \{ py: 1, px: 1\.5 \}, '& tbody td': \{ py: 0\.75, px: 1\.5 \} \}/);
   assert.match(sections, /<TableRow sx=\{adminTableHeadRowSx\}>/);
   // Name with the position under it, no avatar.
@@ -113,4 +114,12 @@ test('presentation page: manage actions beside View full application (old Manage
   assert.match(view, /reports=\{manageLinks\(applicantId\)\}/);
   // No View full application on the Presentation page for now.
   assert.match(view, /reports=\{manageLinks\(applicantId\)\}[\s\S]*hideFullApplication/);
+});
+
+test('Additional Files: Attach Additional Files for the presenter, View for everyone', () => {
+  const sections = read('presentation-sections.tsx');
+  assert.match(sections, /\{ id: 'presentation-attachments', label: 'Additional Files' \}/);
+  assert.match(sections, /editable \? \([\s\S]{0,400}Attach Additional Files/);
+  assert.match(sections, /openAdminDocument\(file\.fileData, file\.fileName\)/);
+  assert.match(sections, /\{editable && \(\s*<IconButton size="small" aria-label=\{`Remove \$\{file\.fileName\}`\}/);
 });

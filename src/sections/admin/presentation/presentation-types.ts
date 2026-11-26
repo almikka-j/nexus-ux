@@ -27,12 +27,17 @@ export type PresentationAttendee = {
 
 export type PresentationFile = { fileName: string; fileData: string; uploadedAt: string; uploadedBy: string | null };
 
+/** A file the presenter attaches to the presentation (Attach Additional Files, 2026-11-26). */
+export type PresentationAttachment = { id: string; fileName: string; fileData: string; uploadedAt: string; uploadedBy: string | null };
+
 export type PresentationDraft = {
   file: PresentationFile | null;
   /** HTML (RichTextField). */
   minutes: string;
   directives: string;
   attendees: Record<Committee, PresentationAttendee[]>;
+  /** Additional files attached by the presenter; approvers view them. */
+  attachments: PresentationAttachment[];
   sampleData: boolean;
   /** 2 = a sample without votes (older samples had sample votes — reset on load). */
   sampleVersion: number;

@@ -39,7 +39,7 @@ const defaultAttendees = (): Record<Committee, PresentationAttendee[]> => ({
 });
 
 export function createInitialPresentation(): PresentationDraft {
-  return { file: null, minutes: '', directives: '', attendees: defaultAttendees(), sampleData: false, sampleVersion: 0 };
+  return { file: null, minutes: '', directives: '', attendees: defaultAttendees(), attachments: [], sampleData: false, sampleVersion: 0 };
 }
 
 /** The current sample version — a sample has no votes (2026-11-26). */
@@ -55,7 +55,7 @@ export function hydratePresentation(value: Partial<PresentationDraft> | null | u
     if (Array.isArray(list))
       attendees[committee] = list.map((attendee) => (attendee.name || attendee.added ? attendee : { ...attendee, name: DEFAULT_NAMES[attendee.role] ?? '' }));
   });
-  const draft = { ...initial, ...stored, attendees };
+  const draft = { ...initial, ...stored, attendees, attachments: Array.isArray(stored.attachments) ? stored.attachments : [] };
   // An older sample carried sample votes: load it back without them.
   if (draft.sampleData && draft.sampleVersion !== SAMPLE_VERSION) {
     COMMITTEE_KEYS.forEach((committee) => {

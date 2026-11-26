@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
@@ -18,6 +18,8 @@ import Typography from '@mui/material/Typography';
 import LinearProgress from '@mui/material/LinearProgress';
 
 import { paths } from 'src/routes/paths';
+
+import { fileToDataUrl } from 'src/utils/file-to-data-url';
 
 import { Iconify } from 'src/components/iconify';
 import { RichTextField } from 'src/components/rich-text-field/rich-text-field';
@@ -37,13 +39,16 @@ import {
   adminCardSx,
   AdminCardHeading,
   ADMIN_CARD_STACK_SPACING,
+  AdminFileTypeBadge,
+  AdminTableEmptyState,
+  openAdminDocument,
 } from 'src/components/admin-ui';
 
-import { attendeeName, presentVoters } from './presentation-state';
+import { attendeeName, presentVoters, newAttendeeId } from './presentation-state';
 import { VOTE_COPY, COMMITTEES, COMMITTEE_SHORT, AVAILABILITY_OPTIONS } from './presentation-options';
 import { PresentationPresenterDialog } from './presentation-presenter-dialog';
 
-import type { Committee, PresentationDraft, PresentationAttendee } from './presentation-types';
+import type { Committee, PresentationDraft, PresentationAttendee, PresentationAttachment } from './presentation-types';
 
 // The presentation's parts (docs/215-presentation.md): the reports to present,
 // the deck, the attendees per committee and the minutes & directives. The
@@ -51,6 +56,7 @@ import type { Committee, PresentationDraft, PresentationAttendee } from './prese
 
 export const PRESENTATION_SECTIONS = [
   { id: 'presentation-reports', label: 'Report List' },
+  { id: 'presentation-attachments', label: 'Additional Files' },
   { id: 'presentation-attendees', label: 'Voting' },
   { id: 'presentation-minutes', label: 'Minutes & Directives' },
 ] as const;
@@ -131,6 +137,25 @@ export function PresentationContent({
 }: PresentationContentProps) {
   const [adding, setAdding] = useState<{ committee: Committee; name: string; position: string } | null>(null);
   const [toRemove, setToRemove] = useState<{ committee: Committee; attendee: PresentationAttendee } | null>(null);
+  // Attach Additional Files (2026-11-26): the presenter's own files; the file being removed.
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [fileToRemove, setFileToRemove] = useState<PresentationAttachment | null>(null);
+  const attachFiles = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const picked = Array.from(event.target.files ?? []);
+    event.target.value = '';
+    if (!picked.length) return;
+    const added = await Promise.all(
+      picked.map(async (file) => ({
+        id: newAttendeeId(),
+        fileName: file.name,
+        fileData: await fileToDataUrl(file),
+        uploadedAt: new Date().toISOString(),
+        uploadedBy: officer,
+      }))
+    );
+    onChange?.({ attachments: [...draft.attachments, ...added] });
+    onToast?.(added.length === 1 ? 'File attached' : `${added.length} files attached`);
+  };
   // The presenter modal: the report shown (null = closed).
   const [presenting, setPresenting] = useState<number | null>(null);
 
@@ -265,6 +290,82 @@ export function PresentationContent({
             ))}
           </TableBody>
         </AdminTableCard>
+      </Section>
+
+      {/* Attach Additional Files (2026-11-26): the presenter attaches files beyond the system
+          reports (a deck, photos …); approvers view them. Same compact admin table as the Report List. */}
+      <Section
+        id="presentation-attachments"
+        title="Additional Files"
+        subtitle={
+          editable
+            ? 'Files beyond the system reports — a presentation deck, photos, other supporting documents. Approvers can view them.'
+            : 'Files attached by the presenter.'
+        }
+        action={
+          editable ? (
+            <Button
+              size="small"
+              variant="contained"
+              onClick={() => fileInputRef.current?.click()}
+              startIcon={<Iconify icon="solar:paperclip-bold-duotone" width={16} />}
+              sx={{ ...primaryNavyButtonSx, px: 1.75, py: 0.5, fontSize: 12.5 }}
+            >
+              Attach Additional Files
+            </Button>
+          ) : undefined
+        }
+      >
+        {editable && <input ref={fileInputRef} type="file" accept="image/*,.pdf" multiple hidden onChange={attachFiles} />}
+        {draft.attachments.length === 0 ? (
+          <AdminTableEmptyState compact icon="solar:folder-with-files-bold-duotone" title="No additional files attached" />
+        ) : (
+          <AdminTableCard compact>
+            <TableHead>
+              <TableRow sx={adminTableHeadRowSx}>
+                <TableCell>File</TableCell>
+                <TableCell sx={{ width: 220 }}>Attached</TableCell>
+                <TableCell align="right" sx={{ width: editable ? 150 : 110 }} />
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {draft.attachments.map((file) => (
+                <TableRow key={file.id} sx={adminTableBodyRowSx()}>
+                  <TableCell>
+                    <Stack direction="row" spacing={1.25} alignItems="center" sx={{ minWidth: 0 }}>
+                      <AdminFileTypeBadge fileName={file.fileName} href={file.fileData} />
+                      <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }} noWrap title={file.fileName}>
+                        {file.fileName}
+                      </Typography>
+                    </Stack>
+                  </TableCell>
+                  <TableCell>
+                    <Typography sx={{ fontSize: 12.5, color: '#5A6273' }}>{formatAdminDate(file.uploadedAt, { time: true })}</Typography>
+                    {file.uploadedBy && <Typography sx={{ fontSize: 12, color: '#8891A6' }}>{file.uploadedBy}</Typography>}
+                  </TableCell>
+                  <TableCell align="right">
+                    <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="flex-end">
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        onClick={() => openAdminDocument(file.fileData, file.fileName)}
+                        endIcon={<Iconify icon="solar:eye-bold-duotone" width={15} />}
+                        sx={{ ...outlinedNavyButtonSx, px: 1.5, py: 0.25, fontSize: 12.5 }}
+                      >
+                        View
+                      </Button>
+                      {editable && (
+                        <IconButton size="small" aria-label={`Remove ${file.fileName}`} onClick={() => setFileToRemove(file)} sx={neutralIconSx}>
+                          <Iconify icon="solar:trash-bin-minimalistic-bold-duotone" width={18} />
+                        </IconButton>
+                      )}
+                    </Stack>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </AdminTableCard>
+        )}
       </Section>
 
       <Section
@@ -409,6 +510,25 @@ export function PresentationContent({
       </Section>
 
       <PresentationPresenterDialog reports={reports} index={presenting} onIndex={setPresenting} onClose={() => setPresenting(null)} />
+      <ConfirmDialog
+        open={!!fileToRemove}
+        onClose={() => setFileToRemove(null)}
+        title={`Remove ${fileToRemove?.fileName ?? 'this file'}?`}
+        content="The file is removed from the presentation."
+        action={
+          <Button
+            variant="contained"
+            sx={confirmDialogActionToneSx.default}
+            onClick={() => {
+              if (fileToRemove) onChange?.({ attachments: draft.attachments.filter((file) => file.id !== fileToRemove.id) });
+              setFileToRemove(null);
+              onToast?.('File removed', 'deleted');
+            }}
+          >
+            Remove
+          </Button>
+        }
+      />
       <ConfirmDialog
         open={!!toRemove}
         onClose={() => setToRemove(null)}
