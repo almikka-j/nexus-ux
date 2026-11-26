@@ -1,5 +1,7 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 import { useState, useEffect } from 'react';
 
 import Box from '@mui/material/Box';
@@ -18,7 +20,7 @@ import { paymentStatus, PAYMENT_METHOD_OPTIONS, DEPOSITED_TO_ROSTER, type Paymen
 import { fileToDataUrl } from 'src/utils/file-to-data-url';
 
 import { Iconify } from 'src/components/iconify';
-import { adminFieldSx, AdminFileDropzone, AdminLabeledField, primaryNavyButtonSx } from 'src/components/admin-ui';
+import { adminFieldSx, openAdminDocument, AdminFileDropzone, AdminLabeledField, primaryNavyButtonSx } from 'src/components/admin-ui';
 
 // Submit Payment (docs/155-request-fee-approvals.md, 2026-11-26): once a fee is approved,
 // the officer records how it was paid — the proof (optional), Payment Method, Payment Date,
@@ -175,6 +177,92 @@ export function SubmitPaymentDialog({
   );
 }
 
+/** Verify Payment (2026-11-26) — the submitted payment, read-only, with Verify Payment (→ Paid). */
+export function VerifyPaymentDialog({
+  open,
+  subtitle,
+  payment,
+  onClose,
+  onVerify,
+}: {
+  open: boolean;
+  subtitle: string;
+  payment: PaymentDetails | null;
+  onClose: () => void;
+  onVerify: () => void;
+}) {
+  const method = PAYMENT_METHOD_OPTIONS.find((option) => option.value === payment?.paymentMethod)?.label;
+  const rows: [string, ReactNode][] = payment
+    ? [
+        ['Payment method', method ?? '—'],
+        ['Payment date', payment.orDate || '—'],
+        ['Deposited to', payment.depositedTo || '—'],
+        ['Reference no.', payment.orNumber || '—'],
+        ['Remarks', payment.remarks || '—'],
+        [
+          'Proof of payment',
+          payment.attachmentFileUrl ? (
+            <Button
+              size="small"
+              onClick={() => openAdminDocument(payment.attachmentFileUrl ?? '', payment.attachmentFileName ?? 'Proof of payment')}
+              startIcon={<Iconify icon="solar:eye-bold-duotone" width={15} />}
+              sx={{ p: 0, minWidth: 0, fontSize: 13, fontWeight: 700, color: '#1C2A6E', textTransform: 'none' }}
+            >
+              {payment.attachmentFileName ?? 'View'}
+            </Button>
+          ) : (
+            payment.attachmentFileName || '—'
+          ),
+        ],
+        [
+          'Submitted',
+          `${payment.submittedAt ? new Date(payment.submittedAt).toLocaleString() : '—'}${payment.submittedBy ? ` by ${payment.submittedBy}` : ''}`,
+        ],
+      ]
+    : [];
+  return (
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
+      <Stack direction="row" alignItems="flex-start" justifyContent="space-between" sx={{ px: 3, pt: 2.5, pb: 1.5 }}>
+        <Box>
+          <Typography sx={{ fontSize: 18, fontWeight: 700, color: '#14172A' }}>Verify payment</Typography>
+          <Typography sx={{ fontSize: 13, color: '#8891A6', mt: 0.25 }}>{subtitle}</Typography>
+        </Box>
+        <IconButton onClick={onClose} aria-label="Close">
+          <Iconify icon="mingcute:close-line" width={20} />
+        </IconButton>
+      </Stack>
+      <DialogContent sx={{ px: 3, pt: 0.5 }}>
+        <Box sx={{ border: '1px solid #EEF0F5', borderRadius: '12px', overflow: 'hidden' }}>
+          {rows.map(([label, value], index) => (
+            <Stack
+              key={label}
+              direction="row"
+              spacing={2}
+              sx={{ px: 1.75, py: 1.1, borderTop: index ? '1px dashed #EEF0F5' : 'none', bgcolor: index % 2 ? 'common.white' : '#FAFBFD' }}
+            >
+              <Typography sx={{ fontSize: 13, color: '#8891A6', width: 140, flexShrink: 0 }}>{label}</Typography>
+              <Box sx={{ fontSize: 13, color: '#14172A', fontWeight: 600, minWidth: 0, wordBreak: 'break-word' }}>{value}</Box>
+            </Stack>
+          ))}
+        </Box>
+      </DialogContent>
+      <DialogActions sx={{ px: 3, py: 2 }}>
+        <Button variant="outlined" color="inherit" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button
+          variant="contained"
+          onClick={onVerify}
+          startIcon={<Iconify icon="solar:check-circle-bold-duotone" width={18} />}
+          sx={{ ...primaryNavyButtonSx, px: 2.5 }}
+        >
+          Verify Payment
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
+
 /**
  * On an approved fee's detail page (Fee Approvals): Submit Payment while it isn't submitted;
  * then where the payment stands — submitted for verification, or verified (paid).
@@ -183,21 +271,52 @@ export function FeePaymentAction({
   payment,
   subtitle,
   onSubmit,
+  onVerify,
 }: {
   payment: PaymentDetails;
   subtitle: string;
   onSubmit: (payment: SubmittedPayment) => void;
+  /** Verify Payment on the same page (2026-11-26). */
+  onVerify: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [verifying, setVerifying] = useState(false);
   const status = paymentStatus(payment);
-  if (status !== 'for-payment')
+  if (status === 'for-verification')
+    return (
+      <Stack spacing={1.25} alignItems="flex-start">
+        <Stack direction="row" spacing={1} alignItems="center">
+          <Iconify icon="solar:clock-circle-bold-duotone" width={18} sx={{ color: '#1C2A6E' }} />
+          <Typography sx={{ fontSize: 13, color: '#5A6273' }}>
+            {`Payment submitted for verification${payment.submittedAt ? ` on ${new Date(payment.submittedAt).toLocaleDateString()}` : ''}.`}
+          </Typography>
+        </Stack>
+        <Button
+          variant="contained"
+          onClick={() => setVerifying(true)}
+          startIcon={<Iconify icon="solar:check-circle-bold-duotone" width={18} />}
+          sx={{ ...primaryNavyButtonSx, px: 2.5 }}
+        >
+          Verify Payment
+        </Button>
+        <VerifyPaymentDialog
+          open={verifying}
+          subtitle={subtitle}
+          payment={payment}
+          onClose={() => setVerifying(false)}
+          onVerify={() => {
+            onVerify();
+            setVerifying(false);
+          }}
+        />
+      </Stack>
+    );
+  if (status === 'paid')
     return (
       <Stack direction="row" spacing={1} alignItems="center">
         <Iconify icon={status === 'paid' ? 'solar:check-circle-bold-duotone' : 'solar:clock-circle-bold-duotone'} width={18} sx={{ color: status === 'paid' ? '#0C8A4F' : '#1C2A6E' }} />
         <Typography sx={{ fontSize: 13, color: '#5A6273' }}>
-          {status === 'paid'
-            ? `Payment verified${payment.paidAt ? ` on ${new Date(payment.paidAt).toLocaleDateString()}` : ''}.`
-            : `Payment submitted for verification${payment.submittedAt ? ` on ${new Date(payment.submittedAt).toLocaleDateString()}` : ''} — in Payment Verification.`}
+          {`Payment verified${payment.paidAt ? ` on ${new Date(payment.paidAt).toLocaleDateString()}` : ''}.`}
         </Typography>
       </Stack>
     );

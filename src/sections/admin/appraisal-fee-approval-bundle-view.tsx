@@ -134,7 +134,7 @@ function FactChip({ label, value }: { label: string; value?: string }) {
 
 export function AppraisalFeeApprovalBundleView({ bundleId }: { bundleId: string }) {
   const { signUpData, application } = useRegistration();
-  const { review, approveAppraisalBundleFee, declineAppraisalBundleFee, setAppraisalBundleFeePayment } = useAdmin();
+  const { review, approveAppraisalBundleFee, declineAppraisalBundleFee, setAppraisalBundleFeePayment, markAppraisalBundleFeeAsPaid } = useAdmin();
   const { appraisalGroups } = review.requirementChecklist;
   const { reportBundles } = review.appraisal;
 
@@ -360,6 +360,7 @@ export function AppraisalFeeApprovalBundleView({ bundleId }: { bundleId: string 
                 onSubmit={(payment) =>
                   setAppraisalBundleFeePayment(bundle.id, { ...payment, submittedAt: new Date().toISOString(), submittedBy: application.assignedOfficer ?? null })
                 }
+                onVerify={() => markAppraisalBundleFeeAsPaid(bundle.id)}
               />
             </Box>
           )}

@@ -116,7 +116,7 @@ function FactChip({ label, value }: { label: string; value?: string }) {
 
 export function CiFeeApprovalBundleView() {
   const { signUpData, application } = useRegistration();
-  const { review, setCreditInvestigation, setCiFeePayment } = useAdmin();
+  const { review, setCreditInvestigation, setCiFeePayment, markCiFeeAsPaid } = useAdmin();
   const { ciFeeStatus, ciFeeAmount, ciFeeAmountDescription, ciFeeRemarks } = review.creditInvestigation;
 
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -357,6 +357,7 @@ export function CiFeeApprovalBundleView() {
                 onSubmit={(payment) =>
                   setCiFeePayment({ ...payment, submittedAt: new Date().toISOString(), submittedBy: application.assignedOfficer ?? null })
                 }
+                onVerify={markCiFeeAsPaid}
               />
             </Box>
           )}

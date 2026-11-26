@@ -51,3 +51,14 @@ test('Application List: the live row shows "For Verification" while a fee paymen
   assert.match(list, /\{row\.isLive && feeForVerification && \(\s*<Box sx=\{\{ mt: 0\.5 \}\}>\s*<StatusBadge tone="info" label="For Verification" \/>/);
   assert.match(list, /<MenuItem value="for-verification">For Verification<\/MenuItem>/);
 });
+
+test('Fee Approvals: Verify Payment on the page too (row and detail), a read-only review → Paid', () => {
+  const list = read('sections/admin/fee-approvals-view.tsx');
+  const dialog = read('sections/admin/submit-payment-dialog.tsx');
+  assert.match(list, /approved && paymentStatus\(payment\) === 'for-verification' \?/);
+  assert.match(list, /<VerifyPaymentDialog open=\{!!verifying\}/);
+  assert.match(list, /if \(verifying\.kind === 'ci-fee'\) markCiFeeAsPaid\(\);/);
+  assert.match(dialog, /export function VerifyPaymentDialog/);
+  assert.match(dialog, /if \(status === 'for-verification'\)[\s\S]*Verify Payment/);
+  for (const page of ['ci-fee-approval-bundle-view.tsx', 'appraisal-fee-approval-bundle-view.tsx']) assert.match(read(`sections/admin/${page}`), /onVerify=/);
+});

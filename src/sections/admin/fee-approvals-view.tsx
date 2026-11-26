@@ -47,7 +47,7 @@ import { getAppraisalNumber } from 'src/utils/get-appraisal-number';
 
 import { APPRAISAL_DOC_META } from './requirement-checklist-docs';
 import { SAMPLE_APPLICATION } from './sample-application';
-import { SubmitPaymentDialog, type SubmittedPayment } from './submit-payment-dialog';
+import { SubmitPaymentDialog, VerifyPaymentDialog, type SubmittedPayment } from './submit-payment-dialog';
 
 import type { CiFeeStatus, PaymentDetails, FeeApprovalStatus } from 'src/auth/admin-context';
 
@@ -114,7 +114,17 @@ export function FeeApprovalsView() {
     submitAppraisalBundleFeeForApproval,
     setCiFeePayment,
     setAppraisalBundleFeePayment,
+    markCiFeeAsPaid,
+    markAppraisalBundleFeeAsPaid,
   } = useAdmin();
+  // Verify Payment here too (2026-11-26): the fee whose submitted payment is being verified.
+  const [verifying, setVerifying] = useState<{ kind: 'ci-fee' | 'appraisal-fee'; bundleId?: string; subtitle: string; payment: PaymentDetails } | null>(null);
+  const verifyPayment = () => {
+    if (!verifying) return;
+    if (verifying.kind === 'ci-fee') markCiFeeAsPaid();
+    else if (verifying.bundleId) markAppraisalBundleFeeAsPaid(verifying.bundleId);
+    setVerifying(null);
+  };
   // Submit Payment (2026-11-26): the fee whose payment is being submitted (null = closed).
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -216,9 +226,23 @@ export function FeeApprovalsView() {
     const status = paymentStatus(payment);
     return status === 'for-payment' ? { label: 'Approved', tone: 'success' as SemanticTone } : PAYMENT_STATUS_COPY[status];
   };
-  // The row's last cell: Submit Payment once approved and not yet submitted; else the chevron.
-  const rowAction = (approved: boolean, payment: PaymentDetails, open: () => void) =>
-    approved && paymentStatus(payment) === 'for-payment' ? (
+  // The row's last cell: Submit Payment once approved and not yet submitted; Verify Payment once
+  // submitted; else the chevron.
+  const rowAction = (approved: boolean, payment: PaymentDetails, open: () => void, verify: () => void) =>
+    approved && paymentStatus(payment) === 'for-verification' ? (
+      <Button
+        size="small"
+        variant="outlined"
+        onClick={(event) => {
+          event.stopPropagation();
+          verify();
+        }}
+        startIcon={<Iconify icon="solar:check-circle-bold-duotone" width={16} />}
+        sx={{ ...outlinedNavyButtonSx, px: 1.5, py: 0.4, fontSize: 12.5, whiteSpace: 'nowrap' }}
+      >
+        Verify Payment
+      </Button>
+    ) : approved && paymentStatus(payment) === 'for-payment' ? (
       <Button
         size="small"
         variant="contained"
@@ -302,13 +326,14 @@ export function FeeApprovalsView() {
   return (
     <Container disableGutters maxWidth={false} sx={{ ...adminPageSx, px: { xs: 2, md: 5 } }}>
       <SubmitPaymentDialog open={!!paying} subtitle={paying?.subtitle ?? ''} onClose={() => setPaying(null)} onSubmit={submitPayment} />
+      <VerifyPaymentDialog open={!!verifying} subtitle={verifying?.subtitle ?? ''} payment={verifying?.payment ?? null} onClose={() => setVerifying(null)} onVerify={verifyPayment} />
       <Stack spacing={3}>
         <Box sx={{ px: 1 }}>
           <Typography sx={{ fontSize: 30, fontWeight: 800, color: '#14172A', letterSpacing: '-0.02em' }}>
             Fee Approvals
           </Typography>
           <Typography sx={{ fontSize: 14, color: '#5A6273', mt: 0.5 }}>
-            Credit Investigation and Appraisal fee requests from the officer, past and present.
+            Credit Investigation and Appraisal fees — approve each request, submit its payment, then verify it.
           </Typography>
         </Box>
 
@@ -424,12 +449,22 @@ export function FeeApprovalsView() {
                         <StatusBadge tone={row.status.tone} label={row.status.label} />
                       </TableCell>
                       <TableCell align="right">
-                        {rowAction(row.approved, row.payment, () =>
-                          setPaying({
-                            kind: row.kind,
-                            bundleId: row.bundleId,
-                            subtitle: `${applicantName} · ${row.kind === 'ci-fee' ? 'Credit Investigation fee' : 'Appraisal fee'} · ${fCurrency(row.amount)}`,
-                          })
+                        {rowAction(
+                          row.approved,
+                          row.payment,
+                          () =>
+                            setPaying({
+                              kind: row.kind,
+                              bundleId: row.bundleId,
+                              subtitle: `${applicantName} · ${row.kind === 'ci-fee' ? 'Credit Investigation fee' : 'Appraisal fee'} · ${fCurrency(row.amount)}`,
+                            }),
+                          () =>
+                            setVerifying({
+                              kind: row.kind,
+                              bundleId: row.bundleId,
+                              payment: row.payment,
+                              subtitle: `${applicantName} · ${row.kind === 'ci-fee' ? 'Credit Investigation fee' : 'Appraisal fee'} · ${fCurrency(row.amount)}`,
+                            })
                         )}
                       </TableCell>
                     </TableRow>
