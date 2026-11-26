@@ -21,7 +21,6 @@ import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
 
 import { Iconify } from 'src/components/iconify';
 import {
-  adminFieldSx,
   adminPageSx,
   useAdminToast,
   formatAdminDate,
@@ -46,6 +45,9 @@ import { VOTE_OPTIONS, COMMITTEE_SHORT, committeeLabel, PRESENTATION_STATUS_COPY
 // prototype has no per-user login, so the approver picks themself from the
 // required committee's present attendees. No outcome rule: votes are
 // recorded and counted ("Approved n/m"), never turned into a decision.
+
+// The field look of the other Decision cards (credit-approval-approval-detail-view).
+const decisionFieldSx = { '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13, bgcolor: 'common.white' } };
 
 export function PresentationApprovalDetailView() {
   const { review, votePresentation, fillPresentationSample, fillPresentationSampleVotes, clearPresentationSample } = useAdmin();
@@ -116,6 +118,12 @@ export function PresentationApprovalDetailView() {
   // Every present attendee votes, whatever their committee (2026-11-26).
   const voters = presentVoters(draft);
   const picked = voters.find(({ attendee }) => attendee.id === attendeeId);
+  const voterLabel = (id: string) => {
+    const found = voters.find(({ attendee }) => attendee.id === id);
+    if (!found) return '';
+    const { attendee, committee: group } = found;
+    return `${attendee.name?.trim() ? `${attendee.name} — ${attendee.role}` : attendee.role} · ${COMMITTEE_SHORT[group]}`;
+  };
   const { approved, present } = approvedCount(draft);
   const snapshot = review.creditApproval.submittedSnapshot;
   const loanAmount = snapshot ? withFacilityEdits(snapshot.report, review.creditApproval.facilityEdits).recommendation.loanAmount : '—';
@@ -163,7 +171,6 @@ export function PresentationApprovalDetailView() {
                 select
                 fullWidth
                 size="small"
-                label="Attendee"
                 value={attendeeId}
                 onChange={(event) => {
                   const next = voters.find(({ attendee }) => attendee.id === event.target.value)?.attendee;
@@ -171,38 +178,41 @@ export function PresentationApprovalDetailView() {
                   setVote(next?.vote ?? '');
                   setRemarks(next?.remarks ?? '');
                 }}
-                InputLabelProps={{ shrink: true }}
-                SelectProps={{ displayEmpty: true }}
-                sx={adminFieldSx}
+                // Same field look as the other Decision cards (no floating label, 13px) — 2026-11-26.
+                SelectProps={{
+                  displayEmpty: true,
+                  renderValue: (value) =>
+                    value ? (
+                      voterLabel(value as string)
+                    ) : (
+                      <Box component="span" sx={{ color: '#8891A6' }}>
+                        Select yourself (attendee)
+                      </Box>
+                    ),
+                }}
+                inputProps={{ 'aria-label': 'Attendee' }}
+                sx={decisionFieldSx}
               >
-                <MenuItem value="" disabled>
-                  Select yourself
-                </MenuItem>
                 {voters.map(({ committee: group, attendee }) => (
-                  <MenuItem key={attendee.id} value={attendee.id} sx={{ fontSize: 13.5 }}>
+                  <MenuItem key={attendee.id} value={attendee.id} sx={{ fontSize: 13 }}>
                     {attendee.name?.trim() ? `${attendee.name} — ${attendee.role}` : attendee.role} · {COMMITTEE_SHORT[group]}
                   </MenuItem>
                 ))}
               </TextField>
-              {picked && (
-                <>
-                  <Box sx={{ overflowX: 'auto' }}>
-                    <AdminSegmentedControl value={vote} options={VOTE_OPTIONS} onChange={setVote} />
-                  </Box>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    multiline
-                    minRows={3}
-                    label="Remarks"
-                    value={remarks}
-                    placeholder={vote === 'declined' ? 'Remarks (required)' : 'Remarks'}
-                    onChange={(event) => setRemarks(event.target.value)}
-                    InputLabelProps={{ shrink: true }}
-                    sx={adminFieldSx}
-                  />
-                </>
-              )}
+              <Box sx={{ overflowX: 'auto' }}>
+                <AdminSegmentedControl value={vote} options={VOTE_OPTIONS} onChange={setVote} />
+              </Box>
+              <TextField
+                fullWidth
+                size="small"
+                multiline
+                minRows={3}
+                value={remarks}
+                placeholder={vote === 'declined' ? 'Remarks (required)' : 'Remarks'}
+                onChange={(event) => setRemarks(event.target.value)}
+                inputProps={{ 'aria-label': 'Remarks' }}
+                sx={decisionFieldSx}
+              />
             </Stack>
           }
           primary={{
