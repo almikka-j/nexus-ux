@@ -322,9 +322,12 @@ test('editing is per group, in place: an Edit per group, one group open at a tim
   // Residential and Permanent Address are one group with one Edit.
   assert.match(view, /groupHeading\('addresses', 'Addresses'\)[\s\S]*editable\(\s*'addresses'/);
   assert.doesNotMatch(view, /groupHeading\('(residential|permanent)'/);
-  // Application Info holds Loan Information (group Edit) and Offered Collateral (list Edit).
-  assert.match(view, /groupHeading\('application-info', 'Loan Information'\)[\s\S]*editable\(\s*'application-info'/);
-  assert.match(view, /<SubHeading>Offered Collateral<\/SubHeading>[\s\S]*startListEdit\('collaterals'\)/);
+  // Application Info has one Edit in its header (2026-11-26): Loan Information and Offered
+  // Collateral open together, one Save.
+  assert.match(view, /title="Application Information"[\s\S]{0,300}onEdit=\{editing === APP_INFO_EDIT \? undefined : \(\) => startAppInfoEdit\(\)\}/);
+  assert.doesNotMatch(view, /groupHeading\('application-info'/);
+  assert.match(view, /saveLabel="Save Application Information"[\s\S]*\{groupFormFields\('application-info'\)\}[\s\S]*\{listFormRows\('collaterals'\)\}/);
+  assert.match(view, /saveFields\(registry\['application-info'\] \?\? \[\], draft, draftParts, \{\}\);\s*saveList\('collaterals', 'Offered Collateral', true\);/);
   assert.doesNotMatch(view, /<Section id=\{sectionId\('collateral'\)\}/);
   assert.match(view, /onEdit=\{listEdit\('loans'\)\}/);
   assert.match(view, /useState<string \| null>\(null\)/);
@@ -356,7 +359,8 @@ test('edit fields take the same format as elsewhere: ₱ NumericFormat, +63 mobi
 test('an empty profile list uses the shared table empty state with an Add button', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.match(view, /<AdminTableEmptyState\s+compact\s+icon=\{config\.icon\}\s+title=\{config\.empty\}/);
-  assert.match(view, /action=\{<AdminAddEntryButton label=\{`Add \$\{config\.entry\}`\} onClick=\{\(\) => startListEdit\(key, true\)\} \/>\}/);
+  // Collateral's Add opens the section's single edit with a new row.
+  assert.match(view, /action=\{<AdminAddEntryButton label=\{`Add \$\{config\.entry\}`\} onClick=\{\(\) => \(key === 'collaterals' \? startAppInfoEdit\(true\) : startListEdit\(key, true\)\)\} \/>\}/);
   assert.match(view, /No collateral was offered on this application\. Use Add to record one\./);
 });
 
@@ -503,7 +507,9 @@ test('an empty list shows only its empty state Add — no Edit button', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.match(view, /if \(\(profile\[key\] as unknown\[\]\)\.length\) return \(\) => startListEdit\(key\);\n    \/\/ Only rows from elsewhere: Edit opens a new one to add\.\n    return listExtra\[key\]\?\.length \? \(\) => startListEdit\(key, true\) : undefined;/);
   for (const key of ['tradeReferences', 'loans', 'creditCards', 'deposits', 'comakers']) assert.ok(view.includes(`onEdit={listEdit('${key}')}`), key);
-  for (const key of ['collaterals', 'references']) assert.ok(view.includes(`{listEdit('${key}') && <EditButton`), key);
+  for (const key of ['references']) assert.ok(view.includes(`{listEdit('${key}') && <EditButton`), key);
+  // Collateral has no Edit of its own — the Application Information header's Edit covers it.
+  assert.ok(!view.includes("{listEdit('collaterals') && <EditButton"));
 });
 
 test('optional sections carry no "Optional" badge', () => {

@@ -780,7 +780,15 @@ export function ApplicationProfileView() {
     );
     setEditing(`list:${key}`);
   };
-  const saveList = (key: ListKey, title: string) => {
+  // Application Information has one Edit, in its header (2026-11-26): Loan Information and
+  // Offered Collateral open together, saved with one Save. `withBlank` adds a new collateral row.
+  const APP_INFO_EDIT = 'application-info+collaterals';
+  const startAppInfoEdit = (withBlank = false) => {
+    startEdit('application-info');
+    startListEdit('collaterals', withBlank);
+    setEditing(APP_INFO_EDIT);
+  };
+  const saveList = (key: ListKey, title: string, quiet = false) => {
     const before = profile[key] as unknown as Record<string, unknown>[];
     const addressKeys = LISTS[key].fields.filter((field) => field.address).map((field) => field.key);
     const after = listDraft.map((entry) => ({
@@ -796,6 +804,7 @@ export function ApplicationProfileView() {
         audit: [...current.audit, auditEntry(key, title, count(before.length), count(after.length))],
       }));
     }
+    if (quiet) return;
     setEditing(null);
     showToast(`${title} saved`);
   };
@@ -1071,6 +1080,21 @@ export function ApplicationProfileView() {
   // A group shows its read-only table, or — while it's being edited — its
   // fields in place with Cancel / Save. `read` is built first, which
   // registers the group's fields.
+  // A group's fields as a form — 12 tracks on desktop: a field takes a quarter, a third
+  // (default), a half or the whole row.
+  const groupFormFields = (group: string) => (
+    <Box sx={{ ...editGridSx(3), gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(12, minmax(0, 1fr))' } }}>
+      {formFields(group).map((def) => (
+        <Box key={def.id} sx={{ gridColumn: def.wide ? '1 / -1' : { md: `span ${def.span ?? 4}` } }}>
+          {def.kind === 'address'
+            ? addressInput(def)
+            : fieldInput(def, label(def.label, def.required ? String(def.id) : undefined), draft[def.id] ?? '', (next) =>
+                setDraft((current) => ({ ...current, [def.id]: next }))
+              )}
+        </Box>
+      ))}
+    </Box>
+  );
   const editable = (group: string, title: string, read: ReactNode, extra?: ReactNode) =>
     editing === group ? (
       <AdminInlineEdit
@@ -1090,18 +1114,7 @@ export function ApplicationProfileView() {
           showToast(`${title} saved`);
         }}
       >
-        {/* 12 tracks on desktop: a field takes a quarter, a third (default), a half or the whole row. */}
-        <Box sx={{ ...editGridSx(3), gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(12, minmax(0, 1fr))' } }}>
-          {formFields(group).map((def) => (
-            <Box key={def.id} sx={{ gridColumn: def.wide ? '1 / -1' : { md: `span ${def.span ?? 4}` } }}>
-              {def.kind === 'address'
-                ? addressInput(def)
-                : fieldInput(def, label(def.label, def.required ? String(def.id) : undefined), draft[def.id] ?? '', (next) =>
-                    setDraft((current) => ({ ...current, [def.id]: next }))
-                  )}
-            </Box>
-          ))}
-        </Box>
+        {groupFormFields(group)}
         {extra}
       </AdminInlineEdit>
     ) : (
@@ -1136,9 +1149,8 @@ export function ApplicationProfileView() {
     return listExtra[key]?.length ? () => startListEdit(key, true) : undefined;
   };
   // A list: its read-only table, or its rows in place with Add / Remove.
-  const editableList = (key: ListKey, title: string, emptyText?: string) =>
-    editing === `list:${key}` ? (
-      <AdminInlineEdit saveLabel={`Save ${title}`} onCancel={() => setEditing(null)} onSave={() => saveList(key, title)}>
+  // A list's rows as a form, with Add (inside a list's own edit or a section's single Edit).
+  const listFormRows = (key: ListKey) => (
         <Stack spacing={1.5}>
           {listDraft.map((entry, index) => (
             <AdminEntryCard
@@ -1234,6 +1246,11 @@ export function ApplicationProfileView() {
             onClick={() => setListDraft((current) => [...current, blankEntry(key)])}
           />
         </Stack>
+  );
+  const editableList = (key: ListKey, title: string, emptyText?: string) =>
+    editing === `list:${key}` ? (
+      <AdminInlineEdit saveLabel={`Save ${title}`} onCancel={() => setEditing(null)} onSave={() => saveList(key, title)}>
+        {listFormRows(key)}
       </AdminInlineEdit>
     ) : (
       listTable(key, emptyText)
@@ -1284,7 +1301,7 @@ export function ApplicationProfileView() {
         icon={config.icon}
         title={config.empty}
         description={emptyText}
-        action={<AdminAddEntryButton label={`Add ${config.entry}`} onClick={() => startListEdit(key, true)} />}
+        action={<AdminAddEntryButton label={`Add ${config.entry}`} onClick={() => (key === 'collaterals' ? startAppInfoEdit(true) : startListEdit(key, true))} />}
       />
     );
   };
@@ -1770,26 +1787,48 @@ export function ApplicationProfileView() {
           id={sectionId('application-info')}
           title="Application Information"
           badge={badgeFor(['application-info', 'collateral'])}
+          // One Edit for the whole section, in its header (2026-11-26).
+          onEdit={editing === APP_INFO_EDIT ? undefined : () => startAppInfoEdit()}
         >
-          {/* Like the staging app's Application Info tab: Loan Information, then Offered Collateral. */}
-          {groupHeading('application-info', 'Loan Information')}
-          {editable(
-            'application-info',
-            'Loan Information',
-            <FieldTable>
-              <FieldTableRow labelWidth={labelWidth} pairs={[fInfo.selectCell('branch', 'Branch', SAMPLE_BRANCH_OPTIONS), fInfo.selectCell('industryType', 'Industry Type', SAMPLE_INDUSTRY_OPTIONS)]} />
-              <FieldTableRow labelWidth={labelWidth} pairs={[fInfo.auto('loan-facility', 'Loan Facility', facility, 'Call Report', false), fInfo.auto('desired-loan-amount', 'Desired Loan Amount', fin ? `₱${Number(fin.desiredLoanAmount).toLocaleString()}` : '', 'application', false)]} />
-              <FieldTableRow labelWidth={labelWidth} pairs={[fInfo.auto('desired-terms', 'Desired Terms', fin ? `${fin.loanTermMonths} months` : '', 'application', false), fInfo.auto('loan-purpose', 'Loan Purpose', fin?.loanPurpose ?? '', 'application', false)]} />
-              <FieldTableRow labelWidth={labelWidth} pairs={[fInfo.cell('aveSalesIncome', 'Ave. Sales Income', true), fInfo.selectCell('otherSourceOfFunds', 'Other Source of Funds', INCOME_SOURCE_TYPES)]} />
-            </FieldTable>
-          )}
-
-          <Box id={sectionId('collateral')} sx={{ scrollMarginTop: 96 }} />
-          <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
-            <SubHeading>Offered Collateral</SubHeading>
-            {listEdit('collaterals') && <EditButton onClick={() => startListEdit('collaterals')} />}
-          </Stack>
-          {editableList('collaterals', 'Offered Collateral', status.context.hasCollateral ? undefined : 'No collateral was offered on this application. Use Add to record one.')}
+          {/* Like the staging app's Application Info tab: Loan Information, then Offered Collateral.
+              The read-only table is built first either way, which registers the fields. */}
+          {(() => {
+            const loanTable = (
+              <FieldTable>
+                <FieldTableRow labelWidth={labelWidth} pairs={[fInfo.selectCell('branch', 'Branch', SAMPLE_BRANCH_OPTIONS), fInfo.selectCell('industryType', 'Industry Type', SAMPLE_INDUSTRY_OPTIONS)]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fInfo.auto('loan-facility', 'Loan Facility', facility, 'Call Report', false), fInfo.auto('desired-loan-amount', 'Desired Loan Amount', fin ? `₱${Number(fin.desiredLoanAmount).toLocaleString()}` : '', 'application', false)]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fInfo.auto('desired-terms', 'Desired Terms', fin ? `${fin.loanTermMonths} months` : '', 'application', false), fInfo.auto('loan-purpose', 'Loan Purpose', fin?.loanPurpose ?? '', 'application', false)]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fInfo.cell('aveSalesIncome', 'Ave. Sales Income', true), fInfo.selectCell('otherSourceOfFunds', 'Other Source of Funds', INCOME_SOURCE_TYPES)]} />
+              </FieldTable>
+            );
+            return editing === APP_INFO_EDIT ? (
+              <AdminInlineEdit
+                saveLabel="Save Application Information"
+                onCancel={() => setEditing(null)}
+                onSave={() => {
+                  saveFields(registry['application-info'] ?? [], draft, draftParts, {});
+                  saveList('collaterals', 'Offered Collateral', true);
+                  setEditing(null);
+                  showToast('Application Information saved');
+                }}
+              >
+                <Stack spacing={2}>
+                  <SubHeading>Loan Information</SubHeading>
+                  {groupFormFields('application-info')}
+                  <SubHeading>Offered Collateral</SubHeading>
+                  {listFormRows('collaterals')}
+                </Stack>
+              </AdminInlineEdit>
+            ) : (
+              <>
+                <SubHeading>Loan Information</SubHeading>
+                {loanTable}
+                <Box id={sectionId('collateral')} sx={{ scrollMarginTop: 96 }} />
+                <SubHeading>Offered Collateral</SubHeading>
+                {listTable('collaterals', status.context.hasCollateral ? undefined : 'No collateral was offered on this application. Use Add to record one.')}
+              </>
+            );
+          })()}
         </Section>
 
         {isBusiness ? (
