@@ -8,6 +8,7 @@ import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
 import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
+import TextField from '@mui/material/TextField';
 
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
@@ -18,6 +19,7 @@ import { fCurrency } from 'src/utils/format-number';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import { Iconify } from 'src/components/iconify';
+import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
 import {
   StatusBadge,
   adminCardSx,
@@ -74,6 +76,10 @@ export function SampleFeeDetailView({ sample }: { sample: number }) {
   const person = entry?.registration.signUpData;
   const [decision, setDecision] = useState<'for-approval' | 'approved' | 'declined'>(fee?.status ?? 'for-approval');
   const [payment, setPayment] = useState<PaymentDetails | null>(fee?.payment ?? null);
+  // Approve / Decline open their dialogs, like a live fee page (2026-11-26).
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [declineOpen, setDeclineOpen] = useState(false);
+  const [declineReason, setDeclineReason] = useState('');
 
   const backLink = (
     <Box>
@@ -197,7 +203,7 @@ export function SampleFeeDetailView({ sample }: { sample: number }) {
               <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap sx={{ mt: 0.75 }}>
                 <Button
                   variant="contained"
-                  onClick={() => setDecision('approved')}
+                  onClick={() => setConfirmOpen(true)}
                   startIcon={<Iconify icon="solar:check-circle-bold-duotone" width={18} />}
                   sx={{ ...primaryNavyButtonSx, px: 2.5 }}
                 >
@@ -205,7 +211,7 @@ export function SampleFeeDetailView({ sample }: { sample: number }) {
                 </Button>
                 <Button
                   variant="outlined"
-                  onClick={() => setDecision('declined')}
+                  onClick={() => setDeclineOpen(true)}
                   startIcon={<Iconify icon="solar:close-circle-bold-duotone" width={18} />}
                   // Same as a live fee page's Decline.
                   sx={{ color: '#B32C22', borderColor: '#F3C4BE', borderRadius: '10px', px: 2.5, '&:hover': { borderColor: '#B32C22', bgcolor: 'rgba(179,44,34,0.04)' } }}
@@ -218,7 +224,9 @@ export function SampleFeeDetailView({ sample }: { sample: number }) {
           {decision === 'declined' && (
             <Stack direction="row" spacing={1.25} alignItems="center" sx={{ mt: 3 }}>
               <Iconify icon="solar:info-circle-bold-duotone" width={20} sx={{ color: '#8891A6' }} />
-              <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#14172A' }}>This sample request was declined.</Typography>
+              <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#14172A' }}>
+                This sample request was declined{declineReason.trim() ? ` — ${declineReason.trim()}` : ''}.
+              </Typography>
             </Stack>
           )}
           {decision === 'approved' && (
@@ -241,6 +249,60 @@ export function SampleFeeDetailView({ sample }: { sample: number }) {
           )}
         </Box>
       </Stack>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        title={`Approve ${feeLabel}?`}
+        content={
+          <>
+            Approving moves it to Pending Payment for <strong>{name}</strong> ({fCurrency(fee.amount)}). This can’t be undone from here.
+          </>
+        }
+        action={
+          <Button
+            variant="contained"
+            onClick={() => {
+              setDecision('approved');
+              setConfirmOpen(false);
+            }}
+            sx={confirmDialogActionToneSx.default}
+          >
+            Approve
+          </Button>
+        }
+      />
+
+      <ConfirmDialog
+        open={declineOpen}
+        onClose={() => setDeclineOpen(false)}
+        title="Reason for declining"
+        content={
+          <TextField
+            autoFocus
+            fullWidth
+            multiline
+            minRows={3}
+            placeholder={`Explain why this ${feeLabel} request is being declined…`}
+            value={declineReason}
+            onChange={(event) => setDeclineReason(event.target.value)}
+            sx={{ mt: 1, '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
+          />
+        }
+        action={
+          <Button
+            variant="contained"
+            disabled={!declineReason.trim()}
+            onClick={() => {
+              setDecision('declined');
+              setDeclineOpen(false);
+            }}
+            sx={confirmDialogActionToneSx.destructive}
+          >
+            Confirm
+          </Button>
+        }
+      />
     </Container>
   );
 }

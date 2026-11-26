@@ -100,3 +100,11 @@ test('Pending Payment: Submit Payment button opens the modal; sample page like t
   // The sample page mirrors the approval pages: fact strip, "{Fee} Details", total.
   for (const text of ['<FactChip label="Description"', '<FactChip label="Properties"', '{feeLabel} Details', 'Total {feeLabel}']) assert.ok(sample.includes(text), text);
 });
+
+test('For Approval on the sample fee page: Approve / Decline open their dialogs, like a live fee page', () => {
+  const sample = read('sections/admin/sample-fee-detail-view.tsx');
+  assert.match(sample, /onClick=\{\(\) => setConfirmOpen\(true\)\}/);
+  assert.match(sample, /onClick=\{\(\) => setDeclineOpen\(true\)\}/);
+  assert.match(sample, /title=\{`Approve \$\{feeLabel\}\?`\}/);
+  assert.match(sample, /title="Reason for declining"/);
+});
