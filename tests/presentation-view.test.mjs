@@ -108,13 +108,10 @@ test('approver: Report Approvals row and the vote screen', () => {
   assert.match(context, /clearPresentationSample: \(\) =>\s*setState\(\(prev\) => \(prev\.review\.presentation\.sampleData \?/);
 });
 
-test('presentation page: manage actions beside View full application (old Management Approval Reports bar)', () => {
+test('presentation page: only View full application and View all officer notes (no manage buttons)', () => {
   const view = read('presentation-view.tsx');
-  for (const label of ['Adjust Collateral', 'Manage Credit Approval', 'View Credit Approval', 'Manage Pre-Screening']) assert.ok(view.includes(`label: '${label}'`), label);
-  assert.match(view, /paths\.admin\.applicationProfile\(id, 'collateral'\)/);
-  assert.match(view, /reports=\{manageLinks\(applicantId\)\}/);
-  // No View full application on the Presentation page for now.
-  assert.match(view, /reports=\{manageLinks\(applicantId\)\}[\s\S]*hideFullApplication/);
+  for (const label of ['Adjust Collateral', 'Manage Credit Approval', 'View Credit Approval', 'Manage Pre-Screening']) assert.ok(!view.includes(label), label);
+  assert.doesNotMatch(view, /manageLinks|hideFullApplication|reports=\{/);
 });
 
 test('Additional Files: Attach Additional Files for the presenter, View for everyone', () => {

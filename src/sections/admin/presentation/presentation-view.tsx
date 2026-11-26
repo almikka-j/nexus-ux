@@ -7,8 +7,6 @@ import Stack from '@mui/material/Stack';
 import Container from '@mui/material/Container';
 
 import { useAdmin } from 'src/auth/admin-context';
-import { paths } from 'src/routes/paths';
-
 import { useRegistration } from 'src/auth/registration-context';
 import {
   adminPageSx,
@@ -34,15 +32,6 @@ import { presentationStatus } from './presentation-state';
 
 const NAV_ITEMS = [...PRESENTATION_SECTIONS];
 
-// The manager's actions beside View full application (2026-11-26, from the old Management
-// Approval Reports bar) — each opens in a new tab so the presentation stays open. The step
-// reports are not repeated here: they are in the Report List.
-const manageLinks = (id: string) => [
-  { label: 'Adjust Collateral', icon: 'solar:home-2-bold-duotone', href: paths.admin.applicationProfile(id, 'collateral') },
-  { label: 'Manage Credit Approval', icon: 'solar:clipboard-list-bold-duotone', href: paths.admin.creditApproval(id) },
-  { label: 'View Credit Approval', icon: 'solar:eye-bold-duotone', href: paths.admin.creditApprovalResult(id) },
-  { label: 'Manage Pre-Screening', icon: 'solar:clipboard-check-bold-duotone', href: paths.admin.creditChecking(id) },
-];
 
 export function PresentationView() {
   const { signUpData, application } = useRegistration();
@@ -126,9 +115,8 @@ export function PresentationView() {
           officerNotesProcess="Presentation"
           // No profileStage: no "For this stage, add to the Application Profile" notice here —
           // the profile is complete by the Presentation (2026-11-26).
-          reports={manageLinks(applicantId)}
-          // No View full application here for now (2026-11-26).
-          hideFullApplication
+          // Just View full application and View all officer notes (2026-11-26) — the manage
+          // buttons (collateral, Credit Approval, pre-screening) were removed.
         />
 
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5} alignItems="flex-start">
