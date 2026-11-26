@@ -70,7 +70,7 @@ data)` (For Signing only), `decideLegal(decision, remarks, by)` (refused unless 
 the Credit Approval drops from the table; one added appears as Requested.
 
 **Fill with Sample Data** (floating settings): every requested document generated (fields filled),
-signed (the sample PDF), and **Docs in Order** with remarks.
+signed (the sample PDF), and **Docs in Order** with remarks — or, when the Credit Approval requested nothing, **Incomplete** with a remark saying so (Docs in Order can't be decided then).
 
 ## Open items
 

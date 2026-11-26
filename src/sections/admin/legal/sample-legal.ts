@@ -29,10 +29,14 @@ export function buildSampleLegal(requested: LegalDocument[], context: LegalConte
       updatedAt: at(4 - Math.min(index, 3)),
     };
   });
+  // Nothing requested in the Credit Approval → Docs in Order can't be decided; the sample says why.
+  const none = requested.length === 0;
   return {
     documents,
-    decision: 'docs-in-order',
-    remarks: 'All legal documents signed and notarized; originals filed with the loan folder.',
+    decision: none ? 'incomplete' : 'docs-in-order',
+    remarks: none
+      ? 'No legal documents were requested in the Credit Approval — select them there first.'
+      : 'All legal documents signed and notarized; originals filed with the loan folder.',
     decidedAt: at(1),
     decidedBy: officer,
     sampleData: true,

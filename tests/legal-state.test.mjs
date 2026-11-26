@@ -98,3 +98,10 @@ test('sample: every requested document signed with a file; Docs in Order; it can
   assert.ok(draft.remarks && draft.sampleData);
   assert.equal(state.canDecide(draft.decision, rows, draft.remarks), true);
 });
+
+test('sample with no legal documents requested: a decision it can make (Incomplete with remarks), not Docs in Order', () => {
+  const draft = sample.buildSampleLegal([], ctx, 'Ramon Cruz');
+  const rows = state.legalRows(draft, []);
+  assert.equal(draft.decision, 'incomplete');
+  assert.equal(state.canDecide(draft.decision, rows, draft.remarks), true);
+});
