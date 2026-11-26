@@ -707,3 +707,12 @@ test('Borrower Profile: the current application number opens its Application Pro
   assert.match(view, /href=\{\(STEP_PAGE\[currentStep as ReviewStep\] \?\? paths\.admin\.creditChecking\)\(id\)\}/);
   assert.match(view, />\s*View Application\s*</);
 });
+
+test('Presented IDs: one View opens Front and Back together in one modal', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  const dialog = read('src/components/admin-ui/admin-document-thumb.tsx');
+  assert.match(view, /\.\.\.\(front \? \[\{ src: front, label: 'Front' \}\] : \[\]\),\s*\.\.\.\(back \? \[\{ src: back, label: 'Back' \}\] : \[\]\),/);
+  assert.doesNotMatch(view, /viewLink\(back, `\$\{name\} — Back`, 'Back'\)/);
+  assert.match(view, /images=\{imagePreview\?\.images\}/);
+  assert.match(dialog, /images\?: \{ src: string; label: string \}\[\];/);
+});

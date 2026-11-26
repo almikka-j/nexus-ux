@@ -176,7 +176,9 @@ until the official ones are set).
   Type uses the CI Report's list (`ADDRESS_TYPES` in
   src/utils/borrower-options.ts: Own / Rent / Rent-free).
 - **Presented IDs** — Primary (type / no. from the application + Expiry) and
-  Secondary (type, no., expiry) as a column table.
+  Secondary (type, no., expiry) as a column table. Image column: one **View** per ID
+  opens Front and Back together in one modal, side by side with their labels
+  (2026-11-26; `AdminImagePreviewDialog` `images`).
 - **Spouse Information** (2026-11-26 — its own section after Personal
   Information, personal loans only; in the Sections nav too): every spouse
   detail in one place, two groups under **one Edit in the section header**

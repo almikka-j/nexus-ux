@@ -436,7 +436,8 @@ export function ApplicationProfileView() {
   const [draftParts, setDraftParts] = useState<Record<string, AddressParts>>({});
   const [draftImages, setDraftImages] = useState<Partial<Record<IdImageSlot, File[]>>>({});
   // The ID image being viewed (a modal, not a new tab).
-  const [imagePreview, setImagePreview] = useState<{ src: string; name: string } | null>(null);
+  // One image, or several side by side (an ID's Front and Back in one modal, 2026-11-26).
+  const [imagePreview, setImagePreview] = useState<{ src: string; name: string; images?: { src: string; label: string }[] } | null>(null);
   const [listDraft, setListDraft] = useState<Record<string, string>[]>([]);
   // An address field's parts per list entry (entry id → field key → parts).
   const [listParts, setListParts] = useState<Record<string, Record<string, AddressParts>>>({});
@@ -1083,9 +1084,25 @@ export function ApplicationProfileView() {
     if (!front && !back) return <Typography sx={{ fontSize: 13, color: '#8891A6' }}>Not provided</Typography>;
     const edit = lastEdit(`borrower.idImage.${id}Front`) ?? lastEdit(`borrower.idImage.${id}Back`);
     return (
+      // One View — Front and Back together in one modal (2026-11-26).
       <Stack direction="row" alignItems="center" spacing={0.25}>
-        {front && viewLink(front, `${name} — Front`, back ? 'Front' : 'View')}
-        {back && viewLink(back, `${name} — Back`, 'Back')}
+        <Button
+          size="small"
+          onClick={() =>
+            setImagePreview({
+              src: front ?? back ?? '',
+              name,
+              images: [
+                ...(front ? [{ src: front, label: 'Front' }] : []),
+                ...(back ? [{ src: back, label: 'Back' }] : []),
+              ],
+            })
+          }
+          startIcon={<Iconify icon="solar:eye-bold-duotone" width={14} />}
+          sx={{ minWidth: 0, px: 0.75, py: 0, fontSize: 12.5, fontWeight: 700, color: '#1C2A6E', textTransform: 'none' }}
+        >
+          View
+        </Button>
         {edit && <AdminEditedChip edit={edit} />}
       </Stack>
     );
@@ -1650,7 +1667,7 @@ export function ApplicationProfileView() {
       sx={{ ...adminPageSx, px: { xs: 2, md: 4 }, ...(layout === 'buttons' && { maxWidth: 1360, mx: 'auto' }) }}
     >
       {toastElement}
-      <AdminImagePreviewDialog open={!!imagePreview} onClose={() => setImagePreview(null)} src={imagePreview?.src ?? null} title={imagePreview?.name ?? ''} />
+      <AdminImagePreviewDialog open={!!imagePreview} onClose={() => setImagePreview(null)} src={imagePreview?.src ?? null} images={imagePreview?.images} title={imagePreview?.name ?? ''} />
       {/* Back sits above the columns so Sections, the profile and the side column line up. */}
       <Button
         onClick={() => {

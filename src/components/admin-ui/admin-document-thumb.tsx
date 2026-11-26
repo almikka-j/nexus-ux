@@ -39,15 +39,19 @@ export function AdminImagePreviewDialog({
   open,
   onClose,
   src,
+  images,
   title,
 }: {
   open: boolean;
   onClose: () => void;
   src: string | null;
+  /** Several images side by side, each with its label (e.g. an ID's Front and Back, 2026-11-26) — instead of `src`. */
+  images?: { src: string; label: string }[];
   title: string;
 }) {
+  const shown = images?.length ? images : null;
   return (
-    <Dialog open={open && !!src} onClose={onClose} fullWidth maxWidth="md">
+    <Dialog open={open && (!!src || !!shown)} onClose={onClose} fullWidth maxWidth={shown && shown.length > 1 ? 'lg' : 'md'}>
       <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ px: 3, pt: 2.5, pb: 1.5 }}>
         <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }}>{title}</Typography>
         <IconButton onClick={onClose} aria-label="Close preview">
@@ -55,7 +59,17 @@ export function AdminImagePreviewDialog({
         </IconButton>
       </Stack>
       <DialogContent dividers sx={{ p: 2, bgcolor: '#F5F6FA', display: 'flex', justifyContent: 'center' }}>
-        {src && (
+        {shown ? (
+          <Box sx={{ display: 'grid', gap: 2, width: 1, gridTemplateColumns: { xs: '1fr', md: `repeat(${Math.min(shown.length, 2)}, minmax(0, 1fr))` } }}>
+            {shown.map((image) => (
+              <Stack key={image.label} spacing={1} alignItems="center">
+                <Typography sx={{ fontSize: 12, fontWeight: 700, color: '#5A6273', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{image.label}</Typography>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={image.src} alt={`${title} — ${image.label}`} style={{ maxWidth: '100%', maxHeight: '60vh', objectFit: 'contain', borderRadius: 10 }} />
+              </Stack>
+            ))}
+          </Box>
+        ) : src && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={src} alt={title} style={{ maxWidth: '100%', maxHeight: '70vh', objectFit: 'contain', borderRadius: 10 }} />
         )}
