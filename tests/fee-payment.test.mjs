@@ -11,16 +11,15 @@ test('payment status: For Payment → For Verification (submitted) → Paid (ver
   assert.match(context, /'for-verification': \{ label: 'For Verification', tone: 'info' \}/);
 });
 
-test('Fee Approvals: once approved, Submit Payment opens the modal; the row follows the payment', () => {
+test('Fee Approvals: once approved, Submit Payment (inside the fee page) opens the modal; the row follows the payment', () => {
   const list = read('sections/admin/fee-approvals-view.tsx');
   const dialog = read('sections/admin/submit-payment-dialog.tsx');
   // For Approval → Approve / Decline → Pending Payment → For Verification → Paid.
   assert.match(list, /return PAYMENT_STATUS_COPY\[status\];/);
   // Pending Payment is grey — apart from For Approval's amber.
   assert.match(read('auth/admin-context.tsx'), /'for-payment': \{ label: 'Pending Payment', tone: 'neutral' \}/);
-  assert.match(list, /approved && paymentStatus\(payment\) === 'for-payment' \?/);
-  assert.match(list, /<SubmitPaymentDialog open=\{!!paying\}/);
-  assert.match(list, /submittedAt: new Date\(\)\.toISOString\(\)/);
+  // Submit Payment is inside the fee's page, not a button on the row (2026-11-26).
+  assert.doesNotMatch(list, /SubmitPaymentDialog|Submit Payment<\/Button>/);
   // The modal: required Method, Date, Reference No.; optional Deposited To, Remarks, the proof.
   for (const text of ['Submit payment', "required('Payment method')", "required('Payment date')", "optional('Deposited to')", "required('Reference no.')", "optional('Remarks')", 'Submit for verification'])
     assert.ok(dialog.includes(text), text);

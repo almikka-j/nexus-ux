@@ -49,7 +49,6 @@ import { APPRAISAL_DOC_META } from './requirement-checklist-docs';
 import { SAMPLE_APPLICATION } from './sample-application';
 import { SAMPLE_APPLICATIONS } from './sample-applications';
 import { SAMPLE_FEES } from './sample-fees';
-import { SubmitPaymentDialog, type SubmittedPayment } from './submit-payment-dialog';
 
 import type { CiFeeStatus, PaymentDetails, FeeApprovalStatus } from 'src/auth/admin-context';
 
@@ -107,7 +106,7 @@ const APPRAISAL_FEE_ROW_STATUS_COPY: Record<FeeApprovalStatus, { label: string; 
 };
 
 // Sample fee rows (2026-11-26) — the Application List's sample applicants: one For Approval, one
-// Pending Payment (its Submit Payment works on this page only, kept in the page's state). The
+// Pending Payment (a sample opens its applicant's profile — Submit Payment is on a live fee's page). The
 // For Verification / Paid samples are in Payment Verification (sample-fees.ts).
 export function FeeApprovalsView() {
   const router = useRouter();
@@ -117,26 +116,10 @@ export function FeeApprovalsView() {
     setCreditInvestigation,
     createAppraisalReportBundle,
     submitAppraisalBundleFeeForApproval,
-    setCiFeePayment,
-    setAppraisalBundleFeePayment,
   } = useAdmin();
-  // Submit Payment (2026-11-26): the fee whose payment is being submitted (null = closed).
-  const [samplePayments, setSamplePayments] = useState<Record<string, PaymentDetails>>(() =>
-    Object.fromEntries(SAMPLE_FEES.filter((fee) => fee.list === 'fee-approvals').map((fee) => [`sample-${fee.sample}`, fee.payment]))
-  );
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState<'all' | 'ci-fee' | 'appraisal-fee'>('all');
-  const [paying, setPaying] = useState<{ kind: 'ci-fee' | 'appraisal-fee'; bundleId?: string; sampleKey?: string; subtitle: string } | null>(null);
-  const submitPayment = (payment: SubmittedPayment) => {
-    if (!paying) return;
-    const data = { ...payment, submittedAt: new Date().toISOString(), submittedBy: application.assignedOfficer ?? null };
-    const { sampleKey } = paying;
-    if (sampleKey) setSamplePayments((current) => ({ ...current, [sampleKey]: { ...current[sampleKey], ...data } }));
-    else if (paying.kind === 'ci-fee') setCiFeePayment(data);
-    else if (paying.bundleId) setAppraisalBundleFeePayment(paying.bundleId, data);
-    setPaying(null);
-  };
   const { ciFeeStatus, ciFeeAmount, ciFeeAmountDescription } = review.creditInvestigation;
   const { appraisalGroups } = review.requirementChecklist;
   const { reportBundles } = review.appraisal;
@@ -226,26 +209,6 @@ export function FeeApprovalsView() {
     const status = paymentStatus(payment);
     return PAYMENT_STATUS_COPY[status];
   };
-  // The row's last cell: Submit Payment once approved (Pending Payment); else the chevron.
-  const rowAction = (approved: boolean, payment: PaymentDetails, open: () => void) =>
-    approved && paymentStatus(payment) === 'for-payment' ? (
-      <Button
-        size="small"
-        variant="contained"
-        onClick={(event) => {
-          event.stopPropagation();
-          open();
-        }}
-        startIcon={<Iconify icon="solar:wallet-money-bold-duotone" width={16} />}
-        sx={{ ...primaryNavyButtonSx, px: 1.5, py: 0.4, fontSize: 12.5, whiteSpace: 'nowrap' }}
-      >
-        Submit Payment
-      </Button>
-    ) : (
-      <IconButton size="small" sx={{ color: '#8891A6' }}>
-        <Iconify icon="eva:arrow-ios-forward-fill" width={18} />
-      </IconButton>
-    );
 
   // Same "Requested By" source payment-detail-view.tsx already uses
   // (`application.assignedOfficer`) — the officer who owns this
@@ -310,7 +273,7 @@ export function FeeApprovalsView() {
       const person = entry?.registration.signUpData;
       if (!person) return [];
       const sampleKey = `sample-${fee.sample}`;
-      const payment = samplePayments[sampleKey] ?? fee.payment;
+      const { payment } = fee;
       const approved = fee.status === 'approved';
       return [
         {
@@ -352,7 +315,6 @@ export function FeeApprovalsView() {
 
   return (
     <Container disableGutters maxWidth={false} sx={{ ...adminPageSx, px: { xs: 2, md: 5 } }}>
-      <SubmitPaymentDialog open={!!paying} subtitle={paying?.subtitle ?? ''} onClose={() => setPaying(null)} onSubmit={submitPayment} />
       <Stack spacing={3}>
         <Box sx={{ px: 1 }}>
           <Typography sx={{ fontSize: 30, fontWeight: 800, color: '#14172A', letterSpacing: '-0.02em' }}>
@@ -428,7 +390,7 @@ export function FeeApprovalsView() {
                     <TableCell sx={{ width: '13%' }}>Requested By</TableCell>
                     <TableCell align="right" sx={{ width: '10%' }}>Amount</TableCell>
                     <TableCell sx={{ width: '12%' }}>Status</TableCell>
-                    <TableCell align="right" sx={{ width: 150 }} />
+                    <TableCell sx={{ width: 44 }} />
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -509,17 +471,10 @@ export function FeeApprovalsView() {
                         <StatusBadge tone={row.status.tone} label={row.status.label} />
                       </TableCell>
                       <TableCell align="right">
-                        {rowAction(
-                          row.approved,
-                          row.payment,
-                          () =>
-                            setPaying({
-                              kind: row.kind,
-                              bundleId: row.bundleId,
-                              sampleKey: row.sampleKey,
-                              subtitle: `${row.name} · ${row.kind === 'ci-fee' ? 'Credit Investigation fee' : 'Appraisal fee'} · ${fCurrency(row.amount)}`,
-                            }),
-                        )}
+                        {/* Submit Payment is inside the fee's page (2026-11-26), not on the row. */}
+                        <IconButton size="small" sx={{ color: '#8891A6' }}>
+                          <Iconify icon="eva:arrow-ios-forward-fill" width={18} />
+                        </IconButton>
                       </TableCell>
                     </TableRow>
                   ))}
