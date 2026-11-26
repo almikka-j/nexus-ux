@@ -54,6 +54,7 @@ import {
   FieldColumnTable,
   adminTypographySx,
   AdminAddEntryButton,
+  AdminChecklist,
   AdminTableEmptyState,
   STEP_TONE,
   TONE_COLORS,
@@ -406,7 +407,8 @@ const editGridSx = (columns: number) => ({
 const FORM_ORDER: Record<string, string[]> = {
   personal: ['birthday', 'borrower.birthplace', 'gender', 'civil-status', 'borrower.citizenship', 'borrower.mothersMaidenName', 'borrower.cisNo', 'tin', 'discovery'],
   contact: ['mobile-no', 'borrower.landlineNo'],
-  addresses: ['residential-address', 'borrower.permanentAddress'],
+  // Permanent first, then Residential (with "Same as Permanent Address") — 2026-11-26.
+  addresses: ['borrower.permanentAddress', 'residential-address'],
   borrower: ['business-type', 'business-tin', 'borrower.sssUmidNo', 'borrower.secDtiRegNo', 'borrower.secDateRegistered', 'borrower.secDateExpiration', 'borrower.cisNo', 'borrower.companyWebsite', 'discovery'],
   spouse: ['spouse', 'spouse-birthday', 'borrower.spouseBirthplace', 'borrower.spouseCitizenship', 'borrower.spouseMothersMaidenName', 'borrower.spouseMobile', 'borrower.spouseTel', 'borrower.spouseEmail', 'spouse-address', 'borrower.spousePermanentAddress'],
   // Work — the staging form's rows: Status ¼ · Type ¼ · Job Title ½ → Employer ½ ·
@@ -679,6 +681,9 @@ export function ApplicationProfileView() {
   const fPersonal = fieldsFor('personal');
   const fContact = fieldsFor('contact');
   const fAddresses = fieldsFor('addresses');
+  // "Same as Permanent Address" (a checkbox in the form, not a table row): registered with the
+  // residential address so it is saved and audited like its other parts.
+  fAddresses.borrowerSelect('residentialSameAsPermanent', 'Same as Permanent Address', YES_NO_OPTIONS, { partOf: 'residential-address' });
   const fIds = fieldsFor('ids');
   const fSpouse = fieldsFor('spouse');
   const fInfo = fieldsFor('application-info');
@@ -967,25 +972,70 @@ export function ApplicationProfileView() {
       </Box>
     );
   };
-  const addressInput = (def: FieldDef) => (
-    <Box>
-      <Typography sx={{ ...adminTypographySx.fieldLabel, mb: 1.5 }}>{label(def.label, def.required ? String(def.id) : undefined)}</Typography>
-      {addressParts(
-        draftParts[def.id] ?? EMPTY_ADDRESS,
-        (next) => {
-          setDraftParts((current) => ({ ...current, [def.id]: next }));
-          setDraft((current) => ({ ...current, [def.id]: composeAddress(next) }));
-        },
-        (registry[editing ?? ''] ?? [])
-          .filter((related) => related.partOf === def.id)
-          .map((related) => (
-            <Box key={related.id}>
-              {fieldInput(related, related.label, draft[related.id] ?? '', (next) => setDraft((current) => ({ ...current, [related.id]: next })))}
-            </Box>
-          ))
-      )}
-    </Box>
-  );
+  const SAME_AS_PERMANENT = 'borrower.residentialSameAsPermanent';
+  const addressInput = (def: FieldDef) => {
+    // An address's Type / Insured fields — looked up in every group, so a section's single
+    // Edit (several groups in one form) keeps them.
+    const related = Object.values(registry)
+      .flat()
+      .filter((item) => item.partOf === def.id && item.id !== SAME_AS_PERMANENT);
+    // Residential: "Same as Permanent Address" — no typing; the permanent address shows instead.
+    const sameAsPermanent = def.id === 'residential-address' && draft[SAME_AS_PERMANENT] === 'Yes';
+    return (
+      <Box>
+        <Typography sx={{ ...adminTypographySx.fieldLabel, mb: 1.5 }}>{label(def.label, def.required ? String(def.id) : undefined)}</Typography>
+        {def.id === 'residential-address' && (
+          <Box sx={{ mb: 1.5 }}>
+            <AdminChecklist
+              row
+              options={[{ value: 'Yes', label: 'Same as Permanent Address' }]}
+              selected={sameAsPermanent ? ['Yes'] : []}
+              onChange={(ticked) => setDraft((current) => ({ ...current, [SAME_AS_PERMANENT]: ticked.length ? 'Yes' : 'No' }))}
+            />
+          </Box>
+        )}
+        {sameAsPermanent ? (
+          <Box sx={{ px: 1.5, py: 1.25, border: '1px solid #EEF0F5', borderRadius: '10px', bgcolor: '#FAFBFD' }}>
+            <Typography sx={{ fontSize: 13, color: draft['borrower.permanentAddress'] ? '#14172A' : '#8891A6' }}>
+              {draft['borrower.permanentAddress'] || 'Fill in the Permanent Address above.'}
+            </Typography>
+            {(draft['borrower.permanentAddressType'] || draft['borrower.permanentAddressInsured']) && (
+              <Typography sx={{ fontSize: 12, color: '#8891A6', mt: 0.25 }}>
+                {[draft['borrower.permanentAddressType'], draft['borrower.permanentAddressInsured'] && `Insured: ${draft['borrower.permanentAddressInsured']}`].filter(Boolean).join(' · ')}
+              </Typography>
+            )}
+          </Box>
+        ) : (
+          addressParts(
+            draftParts[def.id] ?? EMPTY_ADDRESS,
+            (next) => {
+              setDraftParts((current) => ({ ...current, [def.id]: next }));
+              setDraft((current) => ({ ...current, [def.id]: composeAddress(next) }));
+            },
+            related.map((item) => (
+              <Box key={item.id}>
+                {fieldInput(item, item.label, draft[item.id] ?? '', (next) => setDraft((current) => ({ ...current, [item.id]: next })))}
+              </Box>
+            ))
+          )
+        )}
+      </Box>
+    );
+  };
+  // Same as Permanent Address: on save the residential address, its parts, type and insured
+  // take the permanent address's.
+  const withSameAddress = (values: Record<string, string>, parts: Record<string, AddressParts>) =>
+    values[SAME_AS_PERMANENT] === 'Yes'
+      ? {
+          values: {
+            ...values,
+            'residential-address': values['borrower.permanentAddress'] ?? '',
+            'borrower.residentialAddressType': values['borrower.permanentAddressType'] ?? '',
+            'borrower.residentialAddressInsured': values['borrower.permanentAddressInsured'] ?? '',
+          },
+          parts: { ...parts, 'residential-address': parts['borrower.permanentAddress'] ?? EMPTY_ADDRESS },
+        }
+      : { values, parts };
 
   // ID images: one uploaded on the profile wins; otherwise the application's
   // own upload (primary front / back — no secondary image is collected).
@@ -1127,7 +1177,8 @@ export function ApplicationProfileView() {
                 .map(async ([slot, files]) => [slot, await fileToDataUrl((files as File[])[0])])
             )
           ) as Partial<Record<IdImageSlot, string>>;
-          saveFields(registry[group] ?? [], draft, draftParts, images);
+          const { values, parts } = group === 'addresses' ? withSameAddress(draft, draftParts) : { values: draft, parts: draftParts };
+          saveFields(registry[group] ?? [], values, parts, images);
           setEditing(null);
           showToast(`${title} saved`);
         }}
@@ -1896,16 +1947,17 @@ export function ApplicationProfileView() {
             )}
 
             <Box id={sectionId('addresses')} sx={{ scrollMarginTop: 96 }} />
-            {/* Residential and Permanent Address — one group, one Edit (like the Spouse's addresses). */}
+            {/* Permanent, then Residential Address (2026-11-26) — one group, one Edit; Residential can be
+                "Same as Permanent Address" (a checkbox in the form). */}
             {groupHeading('addresses', 'Addresses')}
             {editable(
               'addresses',
               'Addresses',
               <FieldTable>
-                <FieldTableRow labelWidth={labelWidth} pairs={[fAddresses.auto('residential-address', 'Residential Address', residentialAddress, 'application', true, { kind: 'address', wide: true })]} />
-                <FieldTableRow labelWidth={labelWidth} pairs={[fAddresses.borrowerSelect('residentialAddressType', 'Address Type', ADDRESS_TYPES, { partOf: 'residential-address' }), fAddresses.borrowerSelect('residentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'residential-address' })]} />
                 <FieldTableRow labelWidth={labelWidth} pairs={[fAddresses.borrowerCell('permanentAddress', 'Permanent Address', { kind: 'address', wide: true })]} />
                 <FieldTableRow labelWidth={labelWidth} pairs={[fAddresses.borrowerSelect('permanentAddressType', 'Address Type', ADDRESS_TYPES, { partOf: 'borrower.permanentAddress' }), fAddresses.borrowerSelect('permanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'borrower.permanentAddress' })]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fAddresses.auto('residential-address', 'Residential Address', residentialAddress, 'application', true, { kind: 'address', wide: true })]} />
+                <FieldTableRow labelWidth={labelWidth} pairs={[fAddresses.borrowerSelect('residentialAddressType', 'Address Type', ADDRESS_TYPES, { partOf: 'residential-address' }), fAddresses.borrowerSelect('residentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'residential-address' })]} />
               </FieldTable>
             )}
 

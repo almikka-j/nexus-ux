@@ -274,7 +274,19 @@ test('edit forms follow a set order; an address type / insured are edited inside
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.match(view, /personal: \['birthday', 'borrower\.birthplace', 'gender', 'civil-status'/);
   assert.match(view, /borrowerSelect\('residentialAddressType', 'Address Type', ADDRESS_TYPES, \{ partOf: 'residential-address' \}\)/);
-  assert.match(view, /\.filter\(\(related\) => related\.partOf === def\.id\)/);
+  // Looked up in every group, so a section's single Edit (several groups) keeps them.
+  assert.match(view, /Object\.values\(registry\)\s*\.flat\(\)\s*\.filter\(\(item\) => item\.partOf === def\.id && item\.id !== SAME_AS_PERMANENT\)/);
+});
+
+test('addresses: Permanent first, then Residential with "Same as Permanent Address" (copied on save)', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  const { createBorrowerProfile } = load();
+  assert.equal(createBorrowerProfile().residentialSameAsPermanent, '');
+  assert.match(view, /addresses: \['borrower\.permanentAddress', 'residential-address'\]/);
+  assert.ok(view.indexOf("fAddresses.borrowerCell('permanentAddress'") < view.indexOf("fAddresses.auto('residential-address'"), 'table: permanent first');
+  assert.match(view, /options=\{\[\{ value: 'Yes', label: 'Same as Permanent Address' \}\]\}/);
+  assert.match(view, /'residential-address': values\['borrower\.permanentAddress'\] \?\? ''/);
+  assert.match(view, /group === 'addresses' \? withSameAddress\(draft, draftParts\)/);
   assert.doesNotMatch(view, /Address Type: sample list until the official one is set/);
 });
 

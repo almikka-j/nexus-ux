@@ -179,6 +179,8 @@ export type BorrowerProfile = {
   permanentAddress: string;
   permanentAddressType: string;
   permanentAddressInsured: string;
+  /** 'Yes' — the residential address is the permanent one (copied on save; 2026-11-26). */
+  residentialSameAsPermanent: string;
   // Presented IDs — primary comes from the application
   primaryIdExpiry: string;
   secondaryIdType: string;
@@ -274,6 +276,7 @@ export function createBorrowerProfile(): BorrowerProfile {
     permanentAddress: '',
     permanentAddressType: '',
     permanentAddressInsured: '',
+    residentialSameAsPermanent: '',
     primaryIdExpiry: '',
     secondaryIdType: '',
     secondaryIdNo: '',
@@ -577,6 +580,8 @@ export function buildSampleBorrowerProfile(isBusinessLoan: boolean, hasSpouse = 
     permanentAddress: composeAddress(permanentAddress),
     permanentAddressType: 'Own',
     permanentAddressInsured: 'No',
+    // The sample's residential address (from the application) differs from the permanent one.
+    residentialSameAsPermanent: 'No',
     primaryIdExpiry: '2030-04-18',
     secondaryIdType: isBusinessLoan ? '' : 'SSS ID',
     secondaryIdNo: isBusinessLoan ? '' : '34-5678901-2',

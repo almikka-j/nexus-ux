@@ -159,9 +159,15 @@ until the official ones are set).
   Discovery (beside TIN, so the row is full).
 - **Contact Details** — Mobile (application) and Tel. Number on one line,
   Email (application, not editable here) on its own line.
-- **Addresses** — Residential (address from the application + Address Type
-  + Address is Insured) and Permanent (address, type, insured) — one table,
-  one Edit ("Save Addresses"). Each address's Type / Insured
+- **Addresses** — **Permanent first, then Residential** (2026-11-26):
+  Permanent (address, type, insured) and Residential (address from the
+  application + Address Type + Address is Insured) — one table, one Edit
+  ("Save Addresses"). In the form, Residential has a **Same as Permanent
+  Address** checkbox (`AdminChecklist`, stored as
+  `borrowerProfile.residentialSameAsPermanent` Yes / No, audited): ticked, no
+  typing — the permanent address (and its type / insured) shows instead, and
+  on save the residential address, its parts, type and insured take the
+  permanent's. Sample data: No. Each address's Type / Insured
   row sits right under it (labels "Address Type" / "Address is Insured",
   short enough for one line; the same in Spouse's Information). Every
   field table's label column fits the page's longest label (`labelWidth`:
