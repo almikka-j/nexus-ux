@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
@@ -14,6 +14,7 @@ import { adminPageSx, useAdminToast, AdminSectionNav, ADMIN_CARD_STACK_SPACING }
 import { ApplicationReviewHeader } from '../application-review-header';
 import { ApplicationDetailsCard } from '../application-details-card';
 import { withFacilityEdits } from '../credit-approval/credit-approval-report';
+import { SAMPLE_LEGAL_DOCUMENTS } from '../credit-approval/sample-credit-approval';
 import { presentationReports } from '../presentation/presentation-sections';
 import { collectStepDocuments } from '../application-profile/application-documents';
 import { legalRows } from './legal-state';
@@ -35,7 +36,7 @@ import {
 export function LegalView() {
   const { signUpData, application } = useRegistration();
   const admin = useAdmin();
-  const { review, generateLegalDocument, markLegalForSigning, uploadSignedLegalDocument, decideLegal, fillLegalSample, clearLegalSample } = admin;
+  const { review, setCreditApproval, generateLegalDocument, markLegalForSigning, uploadSignedLegalDocument, decideLegal, fillLegalSample, clearLegalSample } = admin;
   const { showToast, toastElement } = useAdminToast();
   const officer = application?.assignedOfficer ?? null;
 
@@ -59,6 +60,13 @@ export function LegalView() {
       date: new Date().toISOString().slice(0, 10),
     };
   }, [application, signUpData, review.creditApproval, review.applicationProfile.collaterals]);
+
+  // By the Legal step the Credit Approval has picked its legal documents (2026-11-26): opening the
+  // page with none picked takes the Credit Approval sample's, so the table always has documents.
+  useEffect(() => {
+    if (signUpData && !review.creditApproval.legalDocuments.length) setCreditApproval({ legalDocuments: SAMPLE_LEGAL_DOCUMENTS });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signUpData?.email, review.creditApproval.legalDocuments.length]);
 
   // Sample data — always available here, like the Presentation page.
   useRegisterPageActions(

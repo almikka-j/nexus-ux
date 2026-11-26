@@ -80,6 +80,7 @@ import {
 import { buildSampleVotes, buildSamplePresentation } from 'src/sections/admin/presentation/sample-presentation';
 import { legalRows, canDecide, hydrateLegal, allGenerated, createLegalDoc, createInitialLegal } from 'src/sections/admin/legal/legal-state';
 import { buildSampleLegal } from 'src/sections/admin/legal/sample-legal';
+import { SAMPLE_LEGAL_DOCUMENTS } from 'src/sections/admin/credit-approval/sample-credit-approval';
 import type { LegalContext } from 'src/sections/admin/legal/legal-templates';
 import type { LegalDraft, LegalDecision } from 'src/sections/admin/legal/legal-types';
 import type { LegalDocument } from 'src/sections/admin/credit-approval/credit-approval-types';
@@ -4978,11 +4979,19 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             review: { ...prev.review, legal: { ...current, decision, remarks: remarks.trim(), decidedAt: new Date().toISOString(), decidedBy: by } },
           };
         }),
+      // No picks in the Credit Approval → its sample picks, so the table always has documents.
       fillLegalSample: (context, officer) =>
-        setState((prev) => ({
-          ...prev,
-          review: { ...prev.review, legal: buildSampleLegal(prev.review.creditApproval.legalDocuments, context, officer) },
-        })),
+        setState((prev) => {
+          const requested = prev.review.creditApproval.legalDocuments.length ? prev.review.creditApproval.legalDocuments : SAMPLE_LEGAL_DOCUMENTS;
+          return {
+            ...prev,
+            review: {
+              ...prev.review,
+              creditApproval: { ...prev.review.creditApproval, legalDocuments: requested },
+              legal: buildSampleLegal(requested, context, officer),
+            },
+          };
+        }),
       // Resets only a sample — real legal work is never wiped.
       clearLegalSample: () =>
         setState((prev) => (prev.review.legal.sampleData ? { ...prev, review: { ...prev.review, legal: createInitialLegal() } } : prev)),

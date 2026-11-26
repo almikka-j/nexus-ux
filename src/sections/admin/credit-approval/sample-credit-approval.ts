@@ -1,10 +1,13 @@
-import type { CreditApprovalDraft, CreditApprovalSnapshot, CreditApprovalStepKey } from './credit-approval-types';
+import type { LegalDocument, CreditApprovalDraft, CreditApprovalSnapshot, CreditApprovalStepKey } from './credit-approval-types';
 
 // Officer inputs for a quick demo. Sample data never submits or decides a
 // report (the context only fills an unlocked one). The Facility follows the
 // application's loan type (business → SME Loan, personal → Housing Loan).
 /** The sample collateral shown when the application has none (see withSampleValues). */
 export const SAMPLE_COLLATERAL_ID = 'sample:collateral';
+
+/** The sample's legal documents — also what the Legal step falls back to when none were picked (2026-11-26). */
+export const SAMPLE_LEGAL_DOCUMENTS: LegalDocument[] = ['promissory-note', 'disclosure-statement', 'real-estate-mortgage', 'spousal-consent'];
 
 export function buildSampleCreditApproval(
   prev: CreditApprovalDraft,
@@ -24,7 +27,7 @@ export function buildSampleCreditApproval(
     productPolicyCompliance: 'compliant',
     regulatoryCompliance: 'compliant',
     riskClassification: 'standard',
-    legalDocuments: ['promissory-note', 'disclosure-statement', 'real-estate-mortgage', 'spousal-consent'],
+    legalDocuments: [...SAMPLE_LEGAL_DOCUMENTS],
     otherPreReleaseConditions: 'Annotation of the mortgage on the title; fire insurance endorsed to PGFC.',
     collateralIds: collateralIds.length ? collateralIds : [SAMPLE_COLLATERAL_ID],
     collateralDescription:

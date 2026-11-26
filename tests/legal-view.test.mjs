@@ -53,3 +53,12 @@ test('Legal Decision: Docs in Order / For Deviation / Incomplete; Save only when
   assert.match(sections, /<AdminSegmentedControl value=\{decision\} options=\{LEGAL_DECISION_OPTIONS\}/);
   assert.match(sections, /disabled: !canDecide\(decision, rows, remarks\)/);
 });
+
+test('the Legal page always has Legal Documents: no picks in the Credit Approval → its sample picks (on open and on Fill with Sample Data)', () => {
+  const view = read('legal-view.tsx');
+  const context = readFileSync(new URL('../src/auth/admin-context.tsx', import.meta.url), 'utf8');
+  const caSample = readFileSync(new URL('../src/sections/admin/credit-approval/sample-credit-approval.ts', import.meta.url), 'utf8');
+  assert.match(caSample, /export const SAMPLE_LEGAL_DOCUMENTS: LegalDocument\[\] = \['promissory-note', 'disclosure-statement', 'real-estate-mortgage', 'spousal-consent'\];/);
+  assert.match(view, /if \(signUpData && !review\.creditApproval\.legalDocuments\.length\) setCreditApproval\(\{ legalDocuments: SAMPLE_LEGAL_DOCUMENTS \}\);/);
+  assert.match(context, /const requested = prev\.review\.creditApproval\.legalDocuments\.length \? prev\.review\.creditApproval\.legalDocuments : SAMPLE_LEGAL_DOCUMENTS;/);
+});

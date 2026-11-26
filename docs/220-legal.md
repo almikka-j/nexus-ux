@@ -41,8 +41,7 @@ notarization and the client's signature, upload the signed copies, then decide. 
    Header: **For Document Signing** — enabled once every listed document is generated (and at
    least one is still Generated); it moves them all to For Signing (the legal team has them
    notarized, sends them to the client, the client signs, they come back). Regenerate only while
-   Generated. Nothing selected in the Credit Approval → "No legal documents were requested in
-   the Credit Approval".
+   Generated. **Always has documents** (2026-11-26): opening the page with nothing picked in the Credit Approval takes the Credit Approval sample's picks (`SAMPLE_LEGAL_DOCUMENTS`).
 5. **Legal Decision** — `AdminDecisionCard`: **Docs in Order** · **For Deviation** · **Incomplete**
    (`AdminSegmentedControl`), Remarks, **Save Decision** — enabled only when `canDecide`: Docs in
    Order needs every listed document **Signed**; the other two need remarks. Saved with who and
