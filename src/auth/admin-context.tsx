@@ -72,6 +72,7 @@ import type {
   CreditApprovalSnapshot,
 } from 'src/sections/admin/credit-approval/credit-approval-types';
 import {
+  allVoted,
   createAttendee,
   presentationStatus,
   hydratePresentation,
@@ -2268,6 +2269,10 @@ type AdminContextValue = AdminState & {
   /** The sample plus every attendee present and voted (one declined). */
   fillPresentationSampleVotes: (officer: string | null) => void;
   clearPresentationSample: () => void;
+  /** Proceed (to Legal) — only once every attendee has voted (2026-11-26). */
+  decidePresentation: (by: string | null) => void;
+  /** Proceed to CRECOM / EXECOM — adds their attendees to the vote; the presentation waits for them. */
+  escalatePresentation: (committee: 'crecom' | 'execom', people: { name: string; position: string }[], by: string | null) => void;
   // Legal (docs/220-legal.md): generate the requested documents, send them for signing, upload
   // the signed copies, decide.
   generateLegalDocument: (key: LegalDocument, fields: Record<string, string>) => void;
@@ -4936,6 +4941,35 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       // Resets only a sample presentation — a real one (with real votes) is never wiped.
       clearPresentationSample: () =>
         setState((prev) => (prev.review.presentation.sampleData ? { ...prev, review: { ...prev.review, presentation: createInitialPresentation() } } : prev)),
+      decidePresentation: (by) =>
+        setState((prev) => {
+          const current = prev.review.presentation;
+          if (!allVoted(current)) return prev;
+          return { ...prev, review: { ...prev.review, presentation: { ...current, decision: 'proceed', decidedAt: new Date().toISOString(), decidedBy: by } } };
+        }),
+      escalatePresentation: (committee, people, by) =>
+        setState((prev) => {
+          const current = prev.review.presentation;
+          const added = people
+            .filter((person) => person.name.trim() && person.position.trim())
+            .map((person) => createAttendee(person.position.trim(), true, person.name.trim()));
+          if (!added.length) return prev;
+          const now = new Date().toISOString();
+          return {
+            ...prev,
+            review: {
+              ...prev.review,
+              presentation: {
+                ...current,
+                attendees: { ...current.attendees, [committee]: [...current.attendees[committee], ...added] },
+                decision: committee === 'crecom' ? 'proceed-crecom' : 'proceed-execom',
+                decidedAt: now,
+                decidedBy: by,
+                escalations: [...current.escalations, { committee, attendees: added.map((attendee) => attendee.name ?? attendee.role), at: now, by }],
+              },
+            },
+          };
+        }),
       // Legal — Generate (or regenerate while Generated; not once it is out for signing).
       generateLegalDocument: (key, fields) =>
         setState((prev) => {

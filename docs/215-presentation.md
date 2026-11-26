@@ -56,6 +56,7 @@ no outer "Presentation" card (2026-11-26). The Status section, the
 Presentation File and Mark as Presented were removed. Order:
 
 - **Application Details card actions** (2026-11-26, latest): just **View full application** and **View all officer notes** — the manage buttons (Adjust Collateral, Manage / View Credit Approval, Manage Pre-Screening) were removed.
+- **Changes (2026-11-26, latest):** **no Availability** — every attendee votes (`presentVoters` = all attendees; "Approved n of m attendees"); the Report List has **View Report** per row (no Present / Present all, no Revise Financial Evaluation Report — `presentation-revise-report.tsx` removed); a **Decision** card at the bottom (`presentation-decision.tsx`, Sections nav "Decision"): **Proceed** (to Legal — `decidePresentation`, only once every attendee has voted: `allVoted`), **Proceed to CRECOM**, **Proceed to EXECOM** — those open a modal to add that committee's attendees (Name, Position, Add Attendee; **Add to the Vote**): they join the Voting list as "No vote yet" (`escalatePresentation` — adds them, records `decision`, `decidedAt` / `decidedBy` and an `escalations` entry) and the card reads "waiting for … to vote". Proceed then waits for their votes too.
 - **Report List** (card; **Present all** on the right) — the 11
   system-generated reports as **one list, no numbers or categories**, in the
   admin table pattern, **compact** (a "Report" column and Present on the right; 2026-11-26): Initial Credit Checking, Call Report, Credit Investigation

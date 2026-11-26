@@ -28,7 +28,6 @@ import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-
 import {
   StatusBadge,
   adminFieldSx,
-  AdminChoiceTabs,
   AdminInlineEdit,
   formatAdminDate,
   AdminSubHeading,
@@ -47,9 +46,8 @@ import {
 } from 'src/components/admin-ui';
 
 import { attendeeName, presentVoters, newAttendeeId } from './presentation-state';
-import { VOTE_COPY, COMMITTEES, COMMITTEE_SHORT, AVAILABILITY_OPTIONS } from './presentation-options';
+import { VOTE_COPY, COMMITTEES, COMMITTEE_SHORT } from './presentation-options';
 import { PresentationPresenterDialog } from './presentation-presenter-dialog';
-import { PresentationReviseReport } from './presentation-revise-report';
 
 import type { Committee, PresentationDraft, PresentationAttendee, PresentationAttachment } from './presentation-types';
 
@@ -166,7 +164,7 @@ export function PresentationContent({
   const [presenting, setPresenting] = useState<number | null>(null);
 
   const reports = presentationReports(applicantId, appraisalReportId);
-  // The vote of every present attendee (all of them vote, 2026-11-26): approved / declined / deferred / not yet.
+  // Every attendee's vote (no Availability — all of them vote, 2026-11-26): approved / declined / deferred / not yet.
   const presentList = presentVoters(draft).map(({ attendee }) => attendee);
   const voting = {
     present: presentList.length,
@@ -195,25 +193,11 @@ export function PresentationContent({
           <StatusBadge tone={key === committee ? 'info' : 'neutral'} label={COMMITTEE_SHORT[key]} />
         </TableCell>
         <TableCell>
-          {editable ? (
-            <AdminChoiceTabs
-              value={attendee.availability}
-              options={AVAILABILITY_OPTIONS}
-              onChange={(availability) => onAttendee?.(key, attendee.id, { availability })}
-            />
-          ) : (
-            <Typography sx={{ fontSize: 13, color: '#5A6273' }}>
-              {AVAILABILITY_OPTIONS.find((option) => option.value === attendee.availability)?.label ?? '—'}
-            </Typography>
-          )}
-        </TableCell>
-        <TableCell>
           {attendee.vote ? (
             <StatusBadge tone={VOTE_COPY[attendee.vote].tone} label={VOTE_COPY[attendee.vote].label} />
-          ) : attendee.availability === 'present' ? (
-            <StatusBadge tone="neutral" label="No vote yet" />
           ) : (
-            <Typography sx={{ fontSize: 13, color: '#8891A6' }}>—</Typography>
+            // No Availability (2026-11-26): every attendee votes.
+            <StatusBadge tone="neutral" label="No vote yet" />
           )}
         </TableCell>
         <TableCell sx={{ fontSize: 12.5, color: '#8891A6', whiteSpace: 'nowrap' }}>
@@ -247,29 +231,9 @@ export function PresentationContent({
       <Section
         id="presentation-reports"
         title="Report List"
-        subtitle={
-          editable
-            ? `All ${reports.length} system-generated reports. Present opens them one after another, full screen.`
-            : `All ${reports.length} system-generated reports. View opens a report full screen.`
-        }
-        // The approver views the reports; only the presenter presents them (2026-11-26).
-        // Revise Financial Evaluation Report (opens the Financial Evaluation page) beside Present all — presenter only.
-        action={
-          editable ? (
-            <Stack direction="row" spacing={1} alignItems="center">
-            <PresentationReviseReport applicantId={applicantId} />
-            <Button
-              size="small"
-              variant="contained"
-              onClick={() => setPresenting(0)}
-              startIcon={<Iconify icon="solar:play-bold-duotone" width={16} />}
-              sx={{ ...primaryNavyButtonSx, px: 1.75, py: 0.5, fontSize: 12.5 }}
-            >
-              Present all
-            </Button>
-            </Stack>
-          ) : undefined
-        }
+        // View Report per row (2026-11-26) — no Present buttons, no Revise Financial
+        // Evaluation Report.
+        subtitle={`All ${reports.length} system-generated reports. View Report opens a report full screen.`}
       >
         {/* One list, no numbers or categories — in the admin table pattern like the attendees (2026-11-26). */}
         <AdminTableCard compact>
@@ -290,10 +254,10 @@ export function PresentationContent({
                     size="small"
                     variant="outlined"
                     onClick={() => setPresenting(index)}
-                    endIcon={<Iconify icon={editable ? 'solar:square-top-down-bold-duotone' : 'solar:eye-bold-duotone'} width={15} />}
-                    sx={{ ...outlinedNavyButtonSx, px: 1.5, py: 0.25, fontSize: 12.5 }}
+                    endIcon={<Iconify icon="solar:eye-bold-duotone" width={15} />}
+                    sx={{ ...outlinedNavyButtonSx, px: 1.5, py: 0.25, fontSize: 12.5, whiteSpace: 'nowrap' }}
                   >
-                    {editable ? 'Present' : 'View'}
+                    View Report
                   </Button>
                 </TableCell>
               </TableRow>
@@ -426,7 +390,7 @@ export function PresentationContent({
         title="Voting"
         subtitle={
           editable
-            ? 'Every present attendee votes in Request → Report Approvals. Mark who attended; add attendees if needed.'
+            ? 'Every attendee votes in Request → Report Approvals. Add attendees if needed — Proceed to CRECOM / EXECOM adds theirs.'
             : 'Who attended and how each one voted. Cast your vote below.'
         }
         action={
@@ -450,7 +414,7 @@ export function PresentationContent({
                 <Box component="b" sx={{ color: '#14172A' }}>
                   {voting.approved} of {voting.present}
                 </Box>{' '}
-                present attendees approved
+                attendees approved
               </Typography>
               <LinearProgress
                 variant="determinate"
@@ -516,12 +480,11 @@ export function PresentationContent({
             </Box>
           </AdminInlineEdit>
         )}
-        <AdminTableCard compact minWidth={editable ? 920 : 820}>
+        <AdminTableCard compact>
           <TableHead>
             <TableRow sx={adminTableHeadRowSx}>
               <TableCell sx={{ width: '19%' }}>Attendee</TableCell>
               <TableCell sx={{ width: '10%' }}>Committee</TableCell>
-              <TableCell sx={{ width: editable ? '17%' : '11%' }}>Availability</TableCell>
               <TableCell sx={{ width: '11%' }}>Vote</TableCell>
               <TableCell sx={{ width: '14%' }}>Last Update</TableCell>
               <TableCell>Remarks</TableCell>

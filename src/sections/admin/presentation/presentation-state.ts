@@ -39,7 +39,7 @@ const defaultAttendees = (): Record<Committee, PresentationAttendee[]> => ({
 });
 
 export function createInitialPresentation(): PresentationDraft {
-  return { file: null, minutes: '', directives: '', attendees: defaultAttendees(), attachments: [], sampleData: false, sampleVersion: 0 };
+  return { file: null, minutes: '', directives: '', attendees: defaultAttendees(), attachments: [], decision: '', decidedAt: null, decidedBy: null, escalations: [], sampleData: false, sampleVersion: 0 };
 }
 
 /** The current sample version — a sample has no votes (2026-11-26). */
@@ -55,7 +55,13 @@ export function hydratePresentation(value: Partial<PresentationDraft> | null | u
     if (Array.isArray(list))
       attendees[committee] = list.map((attendee) => (attendee.name || attendee.added ? attendee : { ...attendee, name: DEFAULT_NAMES[attendee.role] ?? '' }));
   });
-  const draft = { ...initial, ...stored, attendees, attachments: Array.isArray(stored.attachments) ? stored.attachments : [] };
+  const draft = {
+    ...initial,
+    ...stored,
+    attendees,
+    attachments: Array.isArray(stored.attachments) ? stored.attachments : [],
+    escalations: Array.isArray(stored.escalations) ? stored.escalations : [],
+  };
   // An older sample carried sample votes: load it back without them.
   if (draft.sampleData && draft.sampleVersion !== SAMPLE_VERSION) {
     COMMITTEE_KEYS.forEach((committee) => {
@@ -72,11 +78,9 @@ export function presentationStatus(_draft: PresentationDraft, _creditApproval: C
   return 'for-approval';
 }
 
-/** Every Present attendee, with their committee — all of them vote (2026-11-26). */
+/** Every attendee, with their committee — all of them vote (2026-11-26: no Availability any more). */
 export function presentVoters(draft: PresentationDraft) {
-  return COMMITTEE_KEYS.flatMap((committee) =>
-    draft.attendees[committee].filter((attendee) => attendee.availability === 'present').map((attendee) => ({ committee, attendee }))
-  );
+  return COMMITTEE_KEYS.flatMap((committee) => draft.attendees[committee].map((attendee) => ({ committee, attendee })));
 }
 
 /** The fixed simulated approver of the other approval pages (no per-user login in the prototype). */
@@ -96,4 +100,10 @@ export function approverVoter(draft: PresentationDraft, name: string = PRESENTAT
 export function approvedCount(draft: PresentationDraft) {
   const present = presentVoters(draft);
   return { approved: present.filter(({ attendee }) => attendee.vote === 'approved').length, present: present.length };
+}
+
+/** Every attendee has voted — the presenter can Proceed (2026-11-26). */
+export function allVoted(draft: PresentationDraft) {
+  const voters = presentVoters(draft);
+  return voters.length > 0 && voters.every(({ attendee }) => !!attendee.vote);
 }

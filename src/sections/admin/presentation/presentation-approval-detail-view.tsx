@@ -145,7 +145,7 @@ export function PresentationApprovalDetailView() {
           chips={[
             { label: 'Loan Amount', value: loanAmount },
             { label: 'Committee', value: committeeLabel(committee) },
-            { label: 'Approved', value: `${approved} of ${present} present` },
+            { label: 'Approved', value: `${approved} of ${present} attendees` },
             { label: 'Credit Approval Date', value: review.creditApproval.decidedAt ? formatAdminDate(review.creditApproval.decidedAt) : '—' },
           ]}
         />

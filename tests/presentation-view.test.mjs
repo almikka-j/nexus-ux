@@ -24,7 +24,7 @@ test('manager page: no notice, no Status, no Mark as Presented; the profile is c
   }
 });
 
-test('sections: Report List (one list) with Present / Present all, Voting, then Minutes & Directives — separate cards', () => {
+test('sections: Report List (one list) with View Report, Voting, then Minutes & Directives — separate cards', () => {
   const sections = read('presentation-sections.tsx');
   // Report List, then Voting, then Minutes & Directives at the bottom (2026-11-26) — each its own card.
   const order = ['id="presentation-reports"', 'id="presentation-attendees"', 'id="presentation-minutes"'].map((id) => sections.indexOf(id));
@@ -39,11 +39,15 @@ test('sections: Report List (one list) with Present / Present all, Voting, then 
     assert.ok(sections.includes(`label: '${label}'`), label);
   // One list — no numbers, no categories (2026-11-26).
   assert.doesNotMatch(sections, /Credit Evaluation|Bureau and Database Checks|report\.number/);
-  assert.match(sections, /onClick=\{\(\) => setPresenting\(0\)\}/);
+  // View Report per row; no Present all, no Revise Financial Evaluation Report (2026-11-26).
+  assert.doesNotMatch(sections, /Present all|PresentationReviseReport|setPresenting\(0\)/);
   assert.match(sections, /onClick=\{\(\) => setPresenting\(index\)\}/);
+  assert.match(sections, />\s*View Report\s*</);
   assert.match(sections, /<PresentationPresenterDialog reports=\{reports\} index=\{presenting\}/);
   assert.match(sections, /label=\{`\$\{voting\.declined\} declined`\}/);
-  assert.match(sections, /attendee\.availability === 'present' \? \(\s*<StatusBadge tone="neutral" label="No vote yet" \/>/);
+  // No Availability: every attendee votes, "No vote yet" until they do.
+  assert.doesNotMatch(sections, /AVAILABILITY_OPTIONS|>Availability</);
+  assert.match(sections, /<StatusBadge tone="neutral" label="No vote yet" \/>/);
   // Attendees: one list categorized by committee (required first); name with the position under it.
   // The admin table pattern (docs/225): AdminTableCard + head / body row tokens + primary cell (name, position under it).
   // Both tables compact (2026-11-26).
@@ -54,7 +58,7 @@ test('sections: Report List (one list) with Present / Present all, Voting, then 
   // Name with the position under it, no avatar.
   assert.doesNotMatch(sections, /AdminTablePrimaryCell|AdminAvatar/);
   assert.match(sections, /\{attendee\.name\?\.trim\(\) && <Typography sx=\{\{ fontSize: 12, color: '#8891A6' \}\}>\{attendee\.role\}<\/Typography>\}/);
-  for (const head of ['>Attendee<', '>Committee<', '>Availability<', '>Vote<', '>Last Update<', '>Remarks<']) assert.ok(sections.includes(head), head);
+  for (const head of ['>Attendee<', '>Committee<', '>Vote<', '>Last Update<', '>Remarks<']) assert.ok(sections.includes(head), head);
   assert.match(sections, /label=\{COMMITTEE_SHORT\[key\]\}/);
   // Everyone's own vote shows — never "Not required".
   assert.doesNotMatch(sections, /Not required|FieldColumnTable/);
@@ -127,11 +131,17 @@ test('Additional Files: Attach Additional Files for the presenter, View for ever
   assert.match(sections, /\{editable && \(\s*<IconButton size="small" aria-label=\{`Remove \$\{file\.fileName\}`\}/);
 });
 
-test('Revise Financial Evaluation Report: one button beside Present all opening the Financial Evaluation page', () => {
-  const sections = read('presentation-sections.tsx');
-  assert.match(sections, /editable \? \(\s*<Stack direction="row" spacing=\{1\} alignItems="center">\s*<PresentationReviseReport applicantId=\{applicantId\} \/>/);
-  const revise = read('presentation-revise-report.tsx');
-  assert.match(revise, />\s*Revise Financial Evaluation Report\s*</);
-  assert.match(revise, /window\.open\(paths\.admin\.financialEvaluation\(applicantId\), '_blank'/);
-  assert.doesNotMatch(revise, /<Menu|Modal/);
+test('Decision at the bottom: Proceed (every attendee voted), or Proceed to CRECOM / EXECOM — a modal adds their attendees to the vote', () => {
+  const card = read('presentation-decision.tsx');
+  const view = read('presentation-view.tsx');
+  const options = read('presentation-options.ts');
+  assert.match(options, /\{ value: 'proceed', label: 'Proceed' \},\s*\{ value: 'proceed-crecom', label: 'Proceed to CRECOM' \},\s*\{ value: 'proceed-execom', label: 'Proceed to EXECOM' \}/);
+  assert.match(view, /<PresentationDecisionCard/);
+  assert.match(view, /\{ id: 'presentation-decision', label: 'Decision' \}/);
+  assert.match(card, /disabled: !decision \|\| \(decision === 'proceed' && \(!voted \|\| draft\.decision === 'proceed'\)\)/);
+  assert.match(card, /setAdding\(decision === 'proceed-crecom' \? 'crecom' : 'execom'\)/);
+  assert.match(card, /Add to the Vote/);
+  const context = readFileSync(new URL('../src/auth/admin-context.tsx', import.meta.url), 'utf8');
+  assert.match(context, /decidePresentation: \(by\) =>[\s\S]{0,200}if \(!allVoted\(current\)\) return prev;/);
+  assert.match(context, /escalatePresentation: \(committee, people, by\) =>/);
 });

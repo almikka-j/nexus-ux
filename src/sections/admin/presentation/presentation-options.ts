@@ -1,6 +1,6 @@
 import type { SemanticTone } from 'src/components/admin-ui';
 
-import type { Committee, AttendeeVote, PresentationStatus } from './presentation-types';
+import type { Committee, AttendeeVote, PresentationStatus, PresentationDecision } from './presentation-types';
 
 export const COMMITTEES: { value: Committee; label: string }[] = [
   { value: 'smt', label: 'Senior Management Team (SMT)' },
@@ -37,3 +37,10 @@ export const voteNeedsRemarks = (vote: AttendeeVote) => vote === 'declined' || v
 export const COMMITTEE_SHORT: Record<Committee, string> = { smt: 'SMT', crecom: 'CRECOM', execom: 'EXECOM' };
 
 export const committeeLabel = (value: Committee | '') => COMMITTEES.find((item) => item.value === value)?.label ?? '—';
+
+// The presenter's decision (2026-11-26).
+export const PRESENTATION_DECISION_OPTIONS: { value: Exclude<PresentationDecision, ''>; label: string }[] = [
+  { value: 'proceed', label: 'Proceed' },
+  { value: 'proceed-crecom', label: 'Proceed to CRECOM' },
+  { value: 'proceed-execom', label: 'Proceed to EXECOM' },
+];

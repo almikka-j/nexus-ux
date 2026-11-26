@@ -34,12 +34,22 @@ export type PresentationAttachment = {
   documentName?: string;
   fileName: string; fileData: string; uploadedAt: string; uploadedBy: string | null };
 
+/** The presenter's decision (2026-11-26): Proceed (to Legal), or take it to CRECOM / EXECOM —
+ * their attendees are added to the vote and the presentation waits for their votes. */
+export type PresentationDecision = '' | 'proceed' | 'proceed-crecom' | 'proceed-execom';
+export type PresentationEscalation = { committee: 'crecom' | 'execom'; attendees: string[]; at: string; by: string | null };
+
 export type PresentationDraft = {
   file: PresentationFile | null;
   /** HTML (RichTextField). */
   minutes: string;
   directives: string;
   attendees: Record<Committee, PresentationAttendee[]>;
+  decision: PresentationDecision;
+  decidedAt: string | null;
+  decidedBy: string | null;
+  /** Every Proceed to CRECOM / EXECOM, oldest first. */
+  escalations: PresentationEscalation[];
   /** Additional files attached by the presenter; approvers view them. */
   attachments: PresentationAttachment[];
   sampleData: boolean;

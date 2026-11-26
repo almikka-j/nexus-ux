@@ -24,13 +24,15 @@ import { creditApprovalStatus } from '../credit-approval/credit-approval-state';
 import { PRESENTATION_STATUS_COPY } from './presentation-options';
 import { PresentationContent, PRESENTATION_SECTIONS } from './presentation-sections';
 import { presentationStatus } from './presentation-state';
+import { PresentationDecisionCard } from './presentation-decision';
 
 // Presentation process page (docs/215-presentation.md): the manager prepares
 // the presentation to the committee named in the Credit Approval, presents the
 // reports, records minutes and directives, then marks it presented. The
 // committee votes in Request → Report Approvals. No outcome rule yet.
 
-const NAV_ITEMS = [...PRESENTATION_SECTIONS];
+// The presenter's Decision at the bottom (2026-11-26).
+const NAV_ITEMS = [...PRESENTATION_SECTIONS, { id: 'presentation-decision', label: 'Decision' }];
 
 
 export function PresentationView() {
@@ -45,6 +47,8 @@ export function PresentationView() {
     fillPresentationSample,
     fillPresentationSampleVotes,
     clearPresentationSample,
+    decidePresentation,
+    escalatePresentation,
   } = useAdmin();
   const { showToast, toastElement } = useAdminToast();
   const draft = review.presentation;
@@ -137,7 +141,18 @@ export function PresentationView() {
               onRemoveAttendee={removePresentationAttendee}
               onToast={showToast}
             />
-
+            <PresentationDecisionCard
+              key={`${draft.decision}-${draft.decidedAt ?? ''}`}
+              draft={draft}
+              onProceed={() => {
+                decidePresentation(officer);
+                showToast('Proceeding to Legal');
+              }}
+              onEscalate={(committee, people) => {
+                escalatePresentation(committee, people, officer);
+                showToast(`Added to the vote — waiting for ${committee === 'crecom' ? 'CRECOM' : 'EXECOM'}`);
+              }}
+            />
           </Stack>
         </Stack>
       </Stack>

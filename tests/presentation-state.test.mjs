@@ -52,7 +52,7 @@ test('status: always For Approval — no Credit Approval gate, no "presented" st
   assert.equal('missingToPresent' in state, false);
 });
 
-test('Approved n/m counts every Present attendee, across committees (all of them vote)', () => {
+test('Approved n/m counts every attendee, across committees (no Availability — all of them vote)', () => {
   const draft = state.createInitialPresentation();
   const [head] = draft.attendees.crecom;
   const [amd] = draft.attendees.smt;
@@ -61,8 +61,13 @@ test('Approved n/m counts every Present attendee, across committees (all of them
     ...draft,
     attendees: { ...draft.attendees, crecom: [{ ...head, availability: 'present', vote: 'approved' }, absent], smt: [{ ...amd, availability: 'present', vote: '' }] },
   };
-  assert.deepEqual(plain(state.approvedCount(next)), { approved: 1, present: 2 });
-  assert.deepEqual(plain(state.presentVoters(next).map(({ committee }) => committee)), ['smt', 'crecom']);
+  const total = ['smt', 'crecom', 'execom'].reduce((n, c) => n + next.attendees[c].length, 0);
+  assert.deepEqual(plain(state.approvedCount(next)), { approved: 2, present: total });
+  assert.equal(state.presentVoters(next).length, total);
+  // Proceed needs every attendee's vote.
+  assert.equal(state.allVoted(next), false);
+  const everyone = Object.fromEntries(['smt', 'crecom', 'execom'].map((c) => [c, next.attendees[c].map((a) => ({ ...a, vote: 'approved' }))]));
+  assert.equal(state.allVoted({ ...next, attendees: everyone }), true);
 });
 
 test('hydrate keeps a stored presentation and repairs a broken one', () => {
