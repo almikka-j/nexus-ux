@@ -130,5 +130,5 @@ test('attachments: empty by default, kept on hydrate, sample attaches files', ()
   const file = { id: 'f1', fileName: 'deck.pdf', fileData: 'data:application/pdf;base64,AA', uploadedAt: '2026-11-26T00:00:00.000Z', uploadedBy: 'Ramon Cruz' };
   assert.deepEqual(plain(state.hydratePresentation({ attachments: [file] }).attachments), [file]);
   const filled = sample.buildSamplePresentation(state.createInitialPresentation(), 'crecom', 'Ramon Cruz');
-  assert.ok(filled.attachments.length >= 1 && filled.attachments.every((f) => f.fileName && f.fileData && f.uploadedBy === 'Ramon Cruz'));
+  assert.ok(filled.attachments.length >= 1 && filled.attachments.every((f) => f.documentName && f.fileName && f.fileData && f.uploadedBy === 'Ramon Cruz'));
 });

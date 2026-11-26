@@ -2,13 +2,14 @@
 
 import type { ReactNode } from 'react';
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
+import Autocomplete from '@mui/material/Autocomplete';
 import IconButton from '@mui/material/IconButton';
 import TableRow from '@mui/material/TableRow';
 import TableBody from '@mui/material/TableBody';
@@ -40,6 +41,7 @@ import {
   AdminCardHeading,
   ADMIN_CARD_STACK_SPACING,
   AdminFileTypeBadge,
+  AdminFileDropzone,
   AdminTableEmptyState,
   openAdminDocument,
 } from 'src/components/admin-ui';
@@ -60,6 +62,9 @@ export const PRESENTATION_SECTIONS = [
   { id: 'presentation-attendees', label: 'Voting' },
   { id: 'presentation-minutes', label: 'Minutes & Directives' },
 ] as const;
+
+/** Suggested names for Attach Additional Files (any other name works too). */
+const ATTACHMENT_NAME_OPTIONS = ['Presentation Deck', 'Collateral Photos', 'Site Visit Photos', 'Business Photos', 'Supporting Documents', 'Other'];
 
 const neutralIconSx = { color: '#8891A6', '&:hover': { color: '#1C2A6E' } };
 const hasText = (html: string) => html.replace(/<[^>]*>/g, '').trim().length > 0;
@@ -137,24 +142,24 @@ export function PresentationContent({
 }: PresentationContentProps) {
   const [adding, setAdding] = useState<{ committee: Committee; name: string; position: string } | null>(null);
   const [toRemove, setToRemove] = useState<{ committee: Committee; attendee: PresentationAttendee } | null>(null);
-  // Attach Additional Files (2026-11-26): the presenter's own files; the file being removed.
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  // Attach Additional Files (2026-11-26): one document at a time — a Document Name and its
+  // file (like the Application Profile's Add Document); the file being removed.
+  const [attaching, setAttaching] = useState<{ name: string; files: File[] } | null>(null);
   const [fileToRemove, setFileToRemove] = useState<PresentationAttachment | null>(null);
-  const attachFiles = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const picked = Array.from(event.target.files ?? []);
-    event.target.value = '';
-    if (!picked.length) return;
-    const added = await Promise.all(
-      picked.map(async (file) => ({
-        id: newAttendeeId(),
-        fileName: file.name,
-        fileData: await fileToDataUrl(file),
-        uploadedAt: new Date().toISOString(),
-        uploadedBy: officer,
-      }))
-    );
-    onChange?.({ attachments: [...draft.attachments, ...added] });
-    onToast?.(added.length === 1 ? 'File attached' : `${added.length} files attached`);
+  const uploadDocument = async () => {
+    const [file] = attaching?.files ?? [];
+    if (!attaching || !file || !attaching.name.trim()) return;
+    const added: PresentationAttachment = {
+      id: newAttendeeId(),
+      documentName: attaching.name.trim(),
+      fileName: file.name,
+      fileData: await fileToDataUrl(file),
+      uploadedAt: new Date().toISOString(),
+      uploadedBy: officer,
+    };
+    onChange?.({ attachments: [...draft.attachments, added] });
+    setAttaching(null);
+    onToast?.('Document uploaded');
   };
   // The presenter modal: the report shown (null = closed).
   const [presenting, setPresenting] = useState<number | null>(null);
@@ -303,11 +308,11 @@ export function PresentationContent({
             : 'Files attached by the presenter.'
         }
         action={
-          editable ? (
+          editable && !attaching ? (
             <Button
               size="small"
               variant="contained"
-              onClick={() => fileInputRef.current?.click()}
+              onClick={() => setAttaching({ name: '', files: [] })}
               startIcon={<Iconify icon="solar:paperclip-bold-duotone" width={16} />}
               sx={{ ...primaryNavyButtonSx, px: 1.75, py: 0.5, fontSize: 12.5 }}
             >
@@ -316,14 +321,49 @@ export function PresentationContent({
           ) : undefined
         }
       >
-        {editable && <input ref={fileInputRef} type="file" accept="image/*,.pdf" multiple hidden onChange={attachFiles} />}
+        {attaching && (
+          <AdminInlineEdit
+            saveLabel="Upload Document"
+            saveDisabled={!attaching.name.trim() || !attaching.files.length}
+            onCancel={() => setAttaching(null)}
+            onSave={uploadDocument}
+          >
+            <Stack spacing={2}>
+              {/* Type to see the usual names; any name works too. */}
+              <Autocomplete
+                freeSolo
+                size="small"
+                options={ATTACHMENT_NAME_OPTIONS}
+                inputValue={attaching.name}
+                onInputChange={(_, value) => setAttaching((current) => current && { ...current, name: value })}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Document Name"
+                    placeholder="Type to search, e.g. Presentation Deck"
+                    InputLabelProps={{ ...params.InputLabelProps, shrink: true }}
+                    sx={adminFieldSx}
+                  />
+                )}
+                ListboxProps={{ style: { fontSize: 13 } }}
+              />
+              <AdminFileDropzone
+                single
+                files={attaching.files}
+                label="Choose the file — image or PDF"
+                onChange={(files) => setAttaching((current) => current && { ...current, files })}
+              />
+            </Stack>
+          </AdminInlineEdit>
+        )}
         {draft.attachments.length === 0 ? (
-          <AdminTableEmptyState compact icon="solar:folder-with-files-bold-duotone" title="No additional files attached" />
+          !attaching && 
+<AdminTableEmptyState compact icon="solar:folder-with-files-bold-duotone" title="No additional files attached" />
         ) : (
           <AdminTableCard compact>
             <TableHead>
               <TableRow sx={adminTableHeadRowSx}>
-                <TableCell>File</TableCell>
+                <TableCell>Document</TableCell>
                 <TableCell sx={{ width: 220 }}>Attached</TableCell>
                 <TableCell align="right" sx={{ width: editable ? 150 : 110 }} />
               </TableRow>
@@ -334,9 +374,17 @@ export function PresentationContent({
                   <TableCell>
                     <Stack direction="row" spacing={1.25} alignItems="center" sx={{ minWidth: 0 }}>
                       <AdminFileTypeBadge fileName={file.fileName} href={file.fileData} />
-                      <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }} noWrap title={file.fileName}>
-                        {file.fileName}
-                      </Typography>
+                      {/* The document name, the file's own name under it. */}
+                      <Box sx={{ minWidth: 0 }}>
+                        <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }} noWrap title={file.documentName || file.fileName}>
+                          {file.documentName || file.fileName}
+                        </Typography>
+                        {file.documentName && (
+                          <Typography sx={{ fontSize: 12, color: '#8891A6' }} noWrap title={file.fileName}>
+                            {file.fileName}
+                          </Typography>
+                        )}
+                      </Box>
                     </Stack>
                   </TableCell>
                   <TableCell>
@@ -513,8 +561,8 @@ export function PresentationContent({
       <ConfirmDialog
         open={!!fileToRemove}
         onClose={() => setFileToRemove(null)}
-        title={`Remove ${fileToRemove?.fileName ?? 'this file'}?`}
-        content="The file is removed from the presentation."
+        title={`Remove ${fileToRemove ? fileToRemove.documentName || fileToRemove.fileName : 'this document'}?`}
+        content="The document is removed from the presentation."
         action={
           <Button
             variant="contained"

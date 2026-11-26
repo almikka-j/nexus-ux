@@ -32,7 +32,8 @@ test('sections: Report List (one list) with Present / Present all, Voting, then 
   assert.match(sections, /title="Report List"/);
   assert.doesNotMatch(sections, /AdminNumberedSectionHeader/);
   assert.ok(order.every((index, i) => index > 0 && (i === 0 || index > order[i - 1])), JSON.stringify(order));
-  assert.doesNotMatch(sections, /presentation-file|Presentation File|AdminFileDropzone/);
+  // No Presentation File (removed); Additional Files uses its own dropzone (2026-11-26).
+  assert.doesNotMatch(sections, /presentation-file\b|Presentation File/);
   assert.match(sections, /title="Voting"/);
   for (const label of ['Initial Credit Checking', 'Call Report', 'Credit Investigation Report', 'Appraisal Report', 'Financial Evaluation Report', 'Bank Statement Analysis', 'Credit Score', 'CIC Check', 'CMAP Check', 'NFIS/BAP Check', 'Loandex Check'])
     assert.ok(sections.includes(`label: '${label}'`), label);
@@ -119,7 +120,12 @@ test('presentation page: manage actions beside View full application (old Manage
 test('Additional Files: Attach Additional Files for the presenter, View for everyone', () => {
   const sections = read('presentation-sections.tsx');
   assert.match(sections, /\{ id: 'presentation-attachments', label: 'Additional Files' \}/);
-  assert.match(sections, /editable \? \([\s\S]{0,400}Attach Additional Files/);
+  assert.match(sections, /editable && !attaching \? \([\s\S]{0,400}Attach Additional Files/);
   assert.match(sections, /openAdminDocument\(file\.fileData, file\.fileName\)/);
+  // One document at a time: a Document Name and its file, then Upload Document.
+  assert.match(sections, /label="Document Name"/);
+  assert.match(sections, /saveLabel="Upload Document"/);
+  assert.match(sections, /saveDisabled=\{!attaching\.name\.trim\(\) \|\| !attaching\.files\.length\}/);
+  assert.match(sections, /<AdminFileDropzone\s+single/);
   assert.match(sections, /\{editable && \(\s*<IconButton size="small" aria-label=\{`Remove \$\{file\.fileName\}`\}/);
 });

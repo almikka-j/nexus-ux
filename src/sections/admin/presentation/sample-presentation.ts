@@ -33,9 +33,10 @@ export function buildSamplePresentation(prev: PresentationDraft, committee: Comm
     // Additional files: a deck and the collateral photos (2026-11-26) — kept when files exist.
     attachments: prev.attachments.length
       ? prev.attachments
-      : ['Presentation Deck.pdf', 'Collateral Photos.pdf'].map((fileName, index) => ({
+      : ['Presentation Deck', 'Collateral Photos'].map((documentName, index) => ({
           id: newAttendeeId(),
-          fileName,
+          documentName,
+          fileName: `${documentName.toLowerCase().replace(/ /g, '-')}.pdf`,
           fileData: SAMPLE_PDF,
           uploadedAt: new Date(Date.now() - (2 - index) * 10 * 60 * 1000).toISOString(),
           uploadedBy: officer,

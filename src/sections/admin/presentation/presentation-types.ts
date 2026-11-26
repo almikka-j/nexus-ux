@@ -28,7 +28,11 @@ export type PresentationAttendee = {
 export type PresentationFile = { fileName: string; fileData: string; uploadedAt: string; uploadedBy: string | null };
 
 /** A file the presenter attaches to the presentation (Attach Additional Files, 2026-11-26). */
-export type PresentationAttachment = { id: string; fileName: string; fileData: string; uploadedAt: string; uploadedBy: string | null };
+export type PresentationAttachment = {
+  id: string;
+  /** The name the presenter gives the document (e.g. Presentation Deck); older files may lack it. */
+  documentName?: string;
+  fileName: string; fileData: string; uploadedAt: string; uploadedBy: string | null };
 
 export type PresentationDraft = {
   file: PresentationFile | null;
