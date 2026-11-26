@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
@@ -11,6 +11,11 @@ import TableCell from '@mui/material/TableCell';
 import TableHead from '@mui/material/TableHead';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
+import Button from '@mui/material/Button';
+import Select from '@mui/material/Select';
+import MenuItem from '@mui/material/MenuItem';
+import TextField from '@mui/material/TextField';
+import InputAdornment from '@mui/material/InputAdornment';
 
 import { useRouter } from 'src/routes/hooks';
 import { paths } from 'src/routes/paths';
@@ -27,10 +32,20 @@ import {
   adminTableHeadRowSx,
   adminTableBodyRowSx,
   AdminTableCard,
+  AdminTypePill,
+  adminTableToolbarSx,
+  AdminTableEmptyState,
+  outlinedNavyButtonSx,
+  AdminTablePrimaryCell,
+  type SemanticTone,
 } from 'src/components/admin-ui';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import type { PaymentDetails } from 'src/auth/admin-context';
+
+import { SAMPLE_FEES } from './sample-fees';
+import { SAMPLE_APPLICATIONS } from './sample-applications';
+import { VerifyPaymentDialog } from './submit-payment-dialog';
 
 // ----------------------------------------------------------------------
 // A single unified queue of every *approved* fee request — CI Fee and
@@ -61,156 +76,273 @@ import type { PaymentDetails } from 'src/auth/admin-context';
 // this app shows its request.
 // ----------------------------------------------------------------------
 
-type PaymentRow =
-  | {
-      kind: 'ci-fee';
-      amount: number;
-      approvedAt: string | null;
-      payment: PaymentDetails;
-    }
-  | {
-      kind: 'appraisal-fee';
-      bundleId: string;
-      amount: number;
-      approvedAt: string | null;
-      payment: PaymentDetails;
-    };
+type PaymentRow = {
+  key: string;
+  kind: 'ci-fee' | 'appraisal-fee';
+  bundleId?: string;
+  /** A sample row (2026-11-26) — not the live application; verified on this page only. */
+  sampleKey?: string;
+  name: string;
+  email: string;
+  loanNo: string;
+  amount: number;
+  approvedAt: string | null;
+  payment: PaymentDetails;
+};
+
+const SAMPLE_BADGE_SX = {
+  px: 0.75,
+  py: 0.1,
+  borderRadius: '5px',
+  bgcolor: '#F5F6FA',
+  color: '#8891A6',
+  fontSize: 9.5,
+  fontWeight: 700,
+  textTransform: 'uppercase',
+  letterSpacing: '0.04em',
+  flexShrink: 0,
+} as const;
+
+const filterSelectSx = {
+  height: 36,
+  borderRadius: '10px',
+  fontSize: 13.5,
+  bgcolor: 'common.white',
+  minWidth: 160,
+  '& .MuiOutlinedInput-notchedOutline': { borderColor: '#E1E4ED' },
+};
 
 export function PaymentView() {
   const router = useRouter();
   const { signUpData } = useRegistration();
-  const { review } = useAdmin();
+  const { review, markCiFeeAsPaid, markAppraisalBundleFeeAsPaid } = useAdmin();
   const { ciFeeStatus, ciFeeAmount, ciFeeApprovedAt, ciFeePayment } = review.creditInvestigation;
   const { reportBundles } = review.appraisal;
 
-  const approvedFeeBundles = reportBundles.filter(
-    (bundle) => bundle.feeNeeded === 'yes' && bundle.feeApprovalStatus === 'approved'
+  // The sample rows' payments (For Verification, Paid) — verified on this page only.
+  const [samplePayments, setSamplePayments] = useState<Record<string, PaymentDetails>>(() =>
+    Object.fromEntries(SAMPLE_FEES.filter((fee) => fee.list === 'payment-verification').map((fee) => [`sample-${fee.sample}`, fee.payment]))
   );
-
-  const rows: PaymentRow[] = useMemo(() => {
-    const result: PaymentRow[] = [];
-    if (signUpData && ciFeeStatus === 'approved') {
-      result.push({
-        kind: 'ci-fee',
-        amount: Number(ciFeeAmount) || 0,
-        approvedAt: ciFeeApprovedAt,
-        payment: ciFeePayment,
-      });
-    }
-    if (signUpData) {
-      approvedFeeBundles.forEach((bundle) => {
-        result.push({
-          kind: 'appraisal-fee',
-          bundleId: bundle.id,
-          amount: Number(bundle.feeAmount) || 0,
-          approvedAt: bundle.feeApprovedAt,
-          payment: bundle.feePayment,
-        });
-      });
-    }
-    // Unpaid rows first, paid rows sink to the bottom — nothing is ever
-    // hidden once paid.
-    // Only payments the officer submitted from Fee Approvals (or already paid) — 2026-11-26.
-    return result
-      .filter((row) => paymentStatus(row.payment) !== 'for-payment')
-      .sort((a, b) => Number(!!a.payment.paidAt) - Number(!!b.payment.paidAt));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [signUpData, ciFeeStatus, ciFeeAmount, ciFeeApprovedAt, ciFeePayment, approvedFeeBundles]);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [typeFilter, setTypeFilter] = useState<'all' | 'ci-fee' | 'appraisal-fee'>('all');
+  const [verifying, setVerifying] = useState<PaymentRow | null>(null);
 
   const applicantName = signUpData ? `${signUpData.firstName} ${signUpData.lastName}` : '';
-  const applicantAppNo = signUpData ? getLoanNumber(signUpData.email) : '';
+  const live = signUpData ? { name: applicantName, email: signUpData.email, loanNo: getLoanNumber(signUpData.email) } : null;
+
+  const liveRows: PaymentRow[] = live
+    ? [
+        ...(ciFeeStatus === 'approved'
+          ? [{ key: 'ci-fee', kind: 'ci-fee' as const, ...live, amount: Number(ciFeeAmount) || 0, approvedAt: ciFeeApprovedAt, payment: ciFeePayment }]
+          : []),
+        ...reportBundles
+          .filter((bundle) => bundle.feeNeeded === 'yes' && bundle.feeApprovalStatus === 'approved')
+          .map((bundle) => ({
+            key: bundle.id,
+            kind: 'appraisal-fee' as const,
+            bundleId: bundle.id,
+            ...live,
+            amount: Number(bundle.feeAmount) || 0,
+            approvedAt: bundle.feeApprovedAt,
+            payment: bundle.feePayment,
+          })),
+      ]
+    : [];
+  const sampleRows: PaymentRow[] = SAMPLE_FEES.filter((fee) => fee.list === 'payment-verification').flatMap((fee) => {
+    const person = SAMPLE_APPLICATIONS[fee.sample]?.registration.signUpData;
+    if (!person) return [];
+    const sampleKey = `sample-${fee.sample}`;
+    return [
+      {
+        key: sampleKey,
+        sampleKey,
+        kind: fee.kind,
+        name: `${person.firstName} ${person.lastName}`,
+        email: person.email,
+        loanNo: getLoanNumber(person.email),
+        amount: Number(fee.amount) || 0,
+        approvedAt: fee.approvedAt,
+        payment: samplePayments[sampleKey] ?? fee.payment,
+      },
+    ];
+  });
+  // Only payments submitted from Fee Approvals (For Verification) and verified ones (Paid);
+  // the live application first, then For Verification before Paid.
+  const rows = [...liveRows, ...sampleRows]
+    .filter((row) => paymentStatus(row.payment) !== 'for-payment')
+    .sort((a, b) => Number(!!a.sampleKey) - Number(!!b.sampleKey) || Number(!!a.payment.paidAt) - Number(!!b.payment.paidAt));
+  const typeLabel = (kind: PaymentRow['kind']) => (kind === 'ci-fee' ? 'Credit Investigation Fee' : 'Appraisal Fee');
+  const needle = search.trim().toLocaleLowerCase();
+  const shownRows = rows
+    .filter((row) => statusFilter === 'all' || paymentStatus(row.payment) === statusFilter)
+    .filter((row) => typeFilter === 'all' || row.kind === typeFilter)
+    .filter((row) => !needle || [row.name, row.loanNo, typeLabel(row.kind), PAYMENT_STATUS_COPY[paymentStatus(row.payment)].label, row.payment.orNumber].join(' ').toLocaleLowerCase().includes(needle));
+
+  const verify = () => {
+    if (!verifying) return;
+    const { sampleKey } = verifying;
+    if (sampleKey) setSamplePayments((current) => ({ ...current, [sampleKey]: { ...current[sampleKey], paidAt: new Date().toISOString() } }));
+    else if (verifying.kind === 'ci-fee') markCiFeeAsPaid();
+    else if (verifying.bundleId) markAppraisalBundleFeeAsPaid(verifying.bundleId);
+    setVerifying(null);
+  };
 
   return (
     <Container disableGutters maxWidth={false} sx={{ ...adminPageSx, px: { xs: 2, md: 5 } }}>
-      <Stack spacing={5}>
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          alignItems={{ xs: 'flex-start', sm: 'center' }}
-          justifyContent="space-between"
-          spacing={1}
-          sx={{ px: 1 }}
-        >
-          <Box>
-            <Typography sx={{ fontSize: 30, fontWeight: 800, color: '#14172A', letterSpacing: '-0.02em' }}>
-              Payment
-            </Typography>
-            <Typography sx={{ fontSize: 14, color: '#5A6273', mt: 0.5 }}>
-              Credit Investigation and Appraisal fee payments submitted from Fee Approvals, waiting to be verified.
-            </Typography>
-          </Box>
-          <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#3448B0', textTransform: 'uppercase', letterSpacing: '0.06em', flexShrink: 0 }}>
-            Appraisal Officer
+      <VerifyPaymentDialog
+        open={!!verifying}
+        subtitle={verifying ? `${verifying.name} · ${verifying.kind === 'ci-fee' ? 'Credit Investigation fee' : 'Appraisal fee'} · ${fCurrency(verifying.amount)}` : ''}
+        payment={verifying?.payment ?? null}
+        onClose={() => setVerifying(null)}
+        onVerify={verify}
+      />
+      <Stack spacing={3}>
+        <Box sx={{ px: 1 }}>
+          <Typography sx={{ fontSize: 30, fontWeight: 800, color: '#14172A', letterSpacing: '-0.02em' }}>
+            Payment Verification
           </Typography>
+          <Typography sx={{ fontSize: 14, color: '#5A6273', mt: 0.5 }}>
+            Credit Investigation and Appraisal fee payments submitted from Fee Approvals — verify each one against its proof.
+          </Typography>
+        </Box>
+
+        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" rowGap={1} sx={adminTableToolbarSx}>
+          <TextField
+            size="small"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search borrower, fee, reference no.…"
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Iconify icon="solar:magnifer-bold-duotone" width={17} sx={{ color: '#8891A6' }} />
+                </InputAdornment>
+              ),
+            }}
+            sx={{
+              flex: { xs: 1, sm: 'initial' },
+              minWidth: { sm: 260 },
+              '& .MuiOutlinedInput-root': { height: 36, borderRadius: '10px', fontSize: 13.5, bgcolor: 'common.white', '& fieldset': { borderColor: '#E1E4ED' } },
+            }}
+          />
+          <Box sx={{ width: '1px', height: 20, bgcolor: '#E1E4ED', mx: 0.25, display: { xs: 'none', sm: 'block' } }} />
+          <Select size="small" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} sx={filterSelectSx}>
+            <MenuItem value="all">Status: All</MenuItem>
+            <MenuItem value="for-verification">{PAYMENT_STATUS_COPY['for-verification'].label}</MenuItem>
+            <MenuItem value="paid">{PAYMENT_STATUS_COPY.paid.label}</MenuItem>
+          </Select>
+          <Select size="small" value={typeFilter} onChange={(event) => setTypeFilter(event.target.value as typeof typeFilter)} sx={filterSelectSx}>
+            <MenuItem value="all">Type: All fees</MenuItem>
+            <MenuItem value="ci-fee">Credit Investigation Fee</MenuItem>
+            <MenuItem value="appraisal-fee">Appraisal Fee</MenuItem>
+          </Select>
         </Stack>
 
-        <Stack spacing={2}>
-          {rows.length > 0 ? (
-            <AdminTableCard>
-                  <TableHead>
-                    <TableRow
-                      sx={adminTableHeadRowSx}
-                    >
-                      <TableCell sx={{ width: '16%' }}>Type</TableCell>
-                      <TableCell sx={{ width: '24%' }}>Applicant</TableCell>
-                      <TableCell sx={{ width: '18%' }}>Amount</TableCell>
-                      <TableCell sx={{ width: '18%' }}>Approved On</TableCell>
-                      <TableCell sx={{ width: '18%' }}>Status</TableCell>
-                      <TableCell sx={{ width: 44 }} />
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {rows.map((row) => (
-                      <TableRow
-                        key={row.kind === 'appraisal-fee' ? row.bundleId : row.kind}
-                        hover
-                        onClick={() =>
-                          router.push(
-                            row.kind === 'appraisal-fee'
-                              ? paths.admin.paymentDetail('appraisal-fee', row.bundleId)
-                              : paths.admin.paymentDetail('ci-fee')
-                          )
+        {shownRows.length ? (
+          <AdminTableCard minWidth={980}>
+            <TableHead>
+              <TableRow sx={adminTableHeadRowSx}>
+                <TableCell sx={{ width: '24%' }}>Borrower</TableCell>
+                <TableCell sx={{ width: '16%' }}>Type</TableCell>
+                <TableCell sx={{ width: '16%' }}>Reference No.</TableCell>
+                <TableCell align="right" sx={{ width: '11%' }}>Amount</TableCell>
+                <TableCell sx={{ width: '12%' }}>Submitted</TableCell>
+                <TableCell sx={{ width: '12%' }}>Status</TableCell>
+                <TableCell align="right" sx={{ width: 150 }} />
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {shownRows.map((row) => {
+                const status = paymentStatus(row.payment);
+                const statusCopy = PAYMENT_STATUS_COPY[status];
+                return (
+                  <TableRow
+                    key={row.key}
+                    hover
+                    // A sample row opens its applicant's profile (no payment detail page for samples).
+                    onClick={() =>
+                      router.push(
+                        row.sampleKey
+                          ? paths.admin.applicantProfile(encodeURIComponent(row.email))
+                          : row.kind === 'appraisal-fee'
+                            ? paths.admin.paymentDetail('appraisal-fee', row.bundleId)
+                            : paths.admin.paymentDetail('ci-fee')
+                      )
+                    }
+                    sx={adminTableBodyRowSx({ clickable: true })}
+                  >
+                    <TableCell>
+                      <AdminTablePrimaryCell
+                        seed={row.email}
+                        title={row.name}
+                        subtitle={row.loanNo}
+                        onTitleClick={(event) => {
+                          event.stopPropagation();
+                          router.push(paths.admin.applicantProfile(encodeURIComponent(row.email)));
+                        }}
+                        onSubtitleClick={
+                          row.sampleKey
+                            ? undefined
+                            : (event) => {
+                                event.stopPropagation();
+                                router.push(paths.admin.applicationProfile(encodeURIComponent(row.email)));
+                              }
                         }
-                        sx={adminTableBodyRowSx({ clickable: true })}
-                      >
-                        <TableCell>
-                          <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>
-                            {row.kind === 'ci-fee' ? 'Credit Investigation Fee' : 'Appraisal Fee'}
-                          </Typography>
-                        </TableCell>
-                        <TableCell>
-                          <Typography sx={{ fontSize: 13.5, color: '#5A6273' }}>{applicantName}</Typography>
-                          <Typography sx={{ fontSize: 11.5, color: '#8891A6' }}>App No. {applicantAppNo}</Typography>
-                        </TableCell>
-                        <TableCell>
-                          <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: '#1C2A6E' }}>
-                            {fCurrency(row.amount)}
-                          </Typography>
-                        </TableCell>
-                        <TableCell>
-                          <Typography sx={{ fontSize: 13, color: '#5A6273' }}>
-                            {row.approvedAt ? new Date(row.approvedAt).toLocaleDateString() : '—'}
-                          </Typography>
-                        </TableCell>
-                        <TableCell>
-                          <StatusBadge tone={PAYMENT_STATUS_COPY[paymentStatus(row.payment)].tone} label={PAYMENT_STATUS_COPY[paymentStatus(row.payment)].label} />
-                        </TableCell>
-                        <TableCell align="right">
-                          <IconButton size="small">
-                            <Iconify icon="eva:arrow-ios-forward-fill" width={18} />
-                          </IconButton>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </AdminTableCard>
-          ) : (
-            <Box sx={{ ...adminCardSx, p: { xs: 3, md: 4 }, textAlign: 'center' }}>
-              <Typography sx={{ fontSize: 13.5, color: '#8891A6' }}>
-                No payments submitted for verification yet.
-              </Typography>
-            </Box>
-          )}
-        </Stack>
+                        badge={row.sampleKey && <Box sx={SAMPLE_BADGE_SX}>Sample</Box>}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <AdminTypePill label={typeLabel(row.kind)} tone={row.kind === 'ci-fee' ? 'info' : 'warning'} />
+                    </TableCell>
+                    <TableCell>
+                      <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap>
+                        {row.payment.orNumber || '—'}
+                      </Typography>
+                    </TableCell>
+                    <TableCell align="right">
+                      <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: '#1C2A6E', fontVariantNumeric: 'tabular-nums' }}>{fCurrency(row.amount)}</Typography>
+                    </TableCell>
+                    <TableCell>
+                      <Typography sx={{ fontSize: 13, color: '#5A6273' }}>
+                        {row.payment.submittedAt ? new Date(row.payment.submittedAt).toLocaleDateString() : '—'}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge tone={statusCopy.tone as SemanticTone} label={statusCopy.label} />
+                    </TableCell>
+                    <TableCell align="right">
+                      {status === 'for-verification' ? (
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            setVerifying(row);
+                          }}
+                          startIcon={<Iconify icon="solar:check-circle-bold-duotone" width={16} />}
+                          sx={{ ...outlinedNavyButtonSx, px: 1.5, py: 0.4, fontSize: 12.5, whiteSpace: 'nowrap' }}
+                        >
+                          Verify Payment
+                        </Button>
+                      ) : (
+                        <IconButton size="small" sx={{ color: '#8891A6' }}>
+                          <Iconify icon="eva:arrow-ios-forward-fill" width={18} />
+                        </IconButton>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </AdminTableCard>
+        ) : (
+          <AdminTableEmptyState
+            icon="solar:wallet-money-bold-duotone"
+            title={rows.length ? 'No payments match' : 'No payments submitted for verification yet'}
+            description={rows.length ? 'Try a different search or filter.' : 'Payments submitted from Fee Approvals show here.'}
+          />
+        )}
       </Stack>
     </Container>
   );

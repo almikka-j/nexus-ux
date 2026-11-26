@@ -16,7 +16,8 @@ test('Fee Approvals: once approved, Submit Payment opens the modal; the row foll
   const dialog = read('sections/admin/submit-payment-dialog.tsx');
   // For Approval → Approve / Decline → Pending Payment → For Verification → Paid.
   assert.match(list, /return PAYMENT_STATUS_COPY\[status\];/);
-  assert.match(read('auth/admin-context.tsx'), /'for-payment': \{ label: 'Pending Payment', tone: 'warning' \}/);
+  // Pending Payment is grey — apart from For Approval's amber.
+  assert.match(read('auth/admin-context.tsx'), /'for-payment': \{ label: 'Pending Payment', tone: 'neutral' \}/);
   assert.match(list, /approved && paymentStatus\(payment\) === 'for-payment' \?/);
   assert.match(list, /<SubmitPaymentDialog open=\{!!paying\}/);
   assert.match(list, /submittedAt: new Date\(\)\.toISOString\(\)/);
@@ -54,13 +55,22 @@ test('Application List: the live row shows "For Verification" while a fee paymen
   assert.match(list, /<MenuItem value="for-verification">For Verification<\/MenuItem>/);
 });
 
-test('Fee Approvals: Verify Payment on the page too (row and detail), a read-only review → Paid', () => {
+test('Fee Approvals holds For Approval and Pending Payment only; Payment Verification verifies (with samples)', () => {
   const list = read('sections/admin/fee-approvals-view.tsx');
+  const payments = read('sections/admin/payment-view.tsx');
+  const samples = read('sections/admin/sample-fees.ts');
   const dialog = read('sections/admin/submit-payment-dialog.tsx');
-  assert.match(list, /approved && paymentStatus\(payment\) === 'for-verification' \?/);
-  assert.match(list, /<VerifyPaymentDialog open=\{!!verifying\}/);
-  assert.match(list, /if \(verifying\.kind === 'ci-fee'\) markCiFeeAsPaid\(\);/);
-  assert.match(dialog, /export function VerifyPaymentDialog/);
-  assert.match(dialog, /if \(status === 'for-verification'\)[\s\S]*Verify Payment/);
-  for (const page of ['ci-fee-approval-bundle-view.tsx', 'appraisal-fee-approval-bundle-view.tsx']) assert.match(read(`sections/admin/${page}`), /onVerify=/);
+  assert.match(list, /\.filter\(\(row\) => \(row\.approved \? paymentStatus\(row\.payment\) === 'for-payment' : row\.status\.label === 'For Approval'\)\)/);
+  assert.doesNotMatch(list, /VerifyPaymentDialog|markCiFeeAsPaid/);
+  for (const page of ['ci-fee-approval-bundle-view.tsx', 'appraisal-fee-approval-bundle-view.tsx']) assert.doesNotMatch(read(`sections/admin/${page}`), /onVerify=/);
+  assert.match(dialog, /if \(status === 'for-verification' && !onVerify\)/);
+  // Samples: For Approval + Pending Payment in Fee Approvals; For Verification + Paid in Payment Verification.
+  assert.equal((samples.match(/list: 'fee-approvals',/g) ?? []).length, 2);
+  assert.equal((samples.match(/list: 'payment-verification',/g) ?? []).length, 2);
+  assert.match(list, /SAMPLE_FEES\.filter\(\(fee\) => fee\.list === 'fee-approvals'\)/);
+  // Payment Verification: Verify Payment on the row, filter bar, borrower cell.
+  assert.match(payments, /<VerifyPaymentDialog/);
+  assert.match(payments, /status === 'for-verification' \? \(/);
+  assert.match(payments, /sx=\{adminTableToolbarSx\}/);
+  assert.match(payments, /<AdminTablePrimaryCell/);
 });

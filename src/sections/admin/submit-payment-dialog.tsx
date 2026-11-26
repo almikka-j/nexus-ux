@@ -276,12 +276,21 @@ export function FeePaymentAction({
   payment: PaymentDetails;
   subtitle: string;
   onSubmit: (payment: SubmittedPayment) => void;
-  /** Verify Payment on the same page (2026-11-26). */
-  onVerify: () => void;
+  /** Verify Payment on the same page — off on Fee Approvals (verified in Payment Verification). */
+  onVerify?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const status = paymentStatus(payment);
+  if (status === 'for-verification' && !onVerify)
+    return (
+      <Stack direction="row" spacing={1} alignItems="center">
+        <Iconify icon="solar:clock-circle-bold-duotone" width={18} sx={{ color: '#1C2A6E' }} />
+        <Typography sx={{ fontSize: 13, color: '#5A6273' }}>
+          {`Payment submitted for verification${payment.submittedAt ? ` on ${new Date(payment.submittedAt).toLocaleDateString()}` : ''} — in Payment Verification.`}
+        </Typography>
+      </Stack>
+    );
   if (status === 'for-verification')
     return (
       <Stack spacing={1.25} alignItems="flex-start">
@@ -305,7 +314,7 @@ export function FeePaymentAction({
           payment={payment}
           onClose={() => setVerifying(false)}
           onVerify={() => {
-            onVerify();
+            onVerify?.();
             setVerifying(false);
           }}
         />

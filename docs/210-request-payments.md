@@ -28,6 +28,11 @@
 > Deposited To (optional), Reference No. = `orNumber`, Payment Date = `orDate`, Proof of
 > Payment, Remarks, "Submitted … by …") with one action, **Verify Payment** (stamps `paidAt`;
 > the banner reads "Verified — …"). The form / "Mark as Paid" described below is superseded.
+> **List (2026-11-26):** title "Payment Verification"; the Fee Approvals table look — filter bar (search
+> borrower / fee / reference no., Status For Verification / Paid, Type), Borrower cell (`AdminTablePrimaryCell`),
+> columns Type · Reference No. · Amount · Submitted · Status; a For Verification row has **Verify Payment**
+> (`VerifyPaymentDialog`, read-only review → Paid). **Sample rows** (`sample-fees.ts`): one For Verification
+> (verifiable on this page only), one Paid.
 > **Application List:** while any of the live application's fee payments is For Verification, its
 > row shows a **For Verification** badge (info) under its step, and the Status filter has
 > **For Verification** (`feeForVerification` in `application-list-view.tsx`).

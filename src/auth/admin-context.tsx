@@ -1718,9 +1718,10 @@ export function paymentStatus(payment: PaymentDetails): PaymentStatus {
   if (payment.paidAt) return 'paid';
   return payment.submittedAt ? 'for-verification' : 'for-payment';
 }
-export const PAYMENT_STATUS_COPY: Record<PaymentStatus, { label: string; tone: 'warning' | 'info' | 'success' }> = {
-  // Approved, waiting for the payment (Submit Payment) — 2026-11-26.
-  'for-payment': { label: 'Pending Payment', tone: 'warning' },
+export const PAYMENT_STATUS_COPY: Record<PaymentStatus, { label: string; tone: 'neutral' | 'info' | 'success' }> = {
+  // Approved, waiting for the payment (Submit Payment) — 2026-11-26; grey, apart from For
+  // Approval's amber.
+  'for-payment': { label: 'Pending Payment', tone: 'neutral' },
   'for-verification': { label: 'For Verification', tone: 'info' },
   paid: { label: 'Paid', tone: 'success' },
 };

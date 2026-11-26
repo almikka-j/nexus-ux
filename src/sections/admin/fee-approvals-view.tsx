@@ -47,7 +47,9 @@ import { getAppraisalNumber } from 'src/utils/get-appraisal-number';
 
 import { APPRAISAL_DOC_META } from './requirement-checklist-docs';
 import { SAMPLE_APPLICATION } from './sample-application';
-import { SubmitPaymentDialog, VerifyPaymentDialog, type SubmittedPayment } from './submit-payment-dialog';
+import { SAMPLE_APPLICATIONS } from './sample-applications';
+import { SAMPLE_FEES } from './sample-fees';
+import { SubmitPaymentDialog, type SubmittedPayment } from './submit-payment-dialog';
 
 import type { CiFeeStatus, PaymentDetails, FeeApprovalStatus } from 'src/auth/admin-context';
 
@@ -104,6 +106,9 @@ const APPRAISAL_FEE_ROW_STATUS_COPY: Record<FeeApprovalStatus, { label: string; 
   declined: { label: 'Declined', tone: 'error' },
 };
 
+// Sample fee rows (2026-11-26) — the Application List's sample applicants: one For Approval, one
+// Pending Payment (its Submit Payment works on this page only, kept in the page's state). The
+// For Verification / Paid samples are in Payment Verification (sample-fees.ts).
 export function FeeApprovalsView() {
   const router = useRouter();
   const { signUpData, application, hydrated, loadSample } = useRegistration();
@@ -114,26 +119,21 @@ export function FeeApprovalsView() {
     submitAppraisalBundleFeeForApproval,
     setCiFeePayment,
     setAppraisalBundleFeePayment,
-    markCiFeeAsPaid,
-    markAppraisalBundleFeeAsPaid,
   } = useAdmin();
-  // Verify Payment here too (2026-11-26): the fee whose submitted payment is being verified.
-  const [verifying, setVerifying] = useState<{ kind: 'ci-fee' | 'appraisal-fee'; bundleId?: string; subtitle: string; payment: PaymentDetails } | null>(null);
-  const verifyPayment = () => {
-    if (!verifying) return;
-    if (verifying.kind === 'ci-fee') markCiFeeAsPaid();
-    else if (verifying.bundleId) markAppraisalBundleFeeAsPaid(verifying.bundleId);
-    setVerifying(null);
-  };
   // Submit Payment (2026-11-26): the fee whose payment is being submitted (null = closed).
+  const [samplePayments, setSamplePayments] = useState<Record<string, PaymentDetails>>(() =>
+    Object.fromEntries(SAMPLE_FEES.filter((fee) => fee.list === 'fee-approvals').map((fee) => [`sample-${fee.sample}`, fee.payment]))
+  );
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState<'all' | 'ci-fee' | 'appraisal-fee'>('all');
-  const [paying, setPaying] = useState<{ kind: 'ci-fee' | 'appraisal-fee'; bundleId?: string; subtitle: string } | null>(null);
+  const [paying, setPaying] = useState<{ kind: 'ci-fee' | 'appraisal-fee'; bundleId?: string; sampleKey?: string; subtitle: string } | null>(null);
   const submitPayment = (payment: SubmittedPayment) => {
     if (!paying) return;
     const data = { ...payment, submittedAt: new Date().toISOString(), submittedBy: application.assignedOfficer ?? null };
-    if (paying.kind === 'ci-fee') setCiFeePayment(data);
+    const { sampleKey } = paying;
+    if (sampleKey) setSamplePayments((current) => ({ ...current, [sampleKey]: { ...current[sampleKey], ...data } }));
+    else if (paying.kind === 'ci-fee') setCiFeePayment(data);
     else if (paying.bundleId) setAppraisalBundleFeePayment(paying.bundleId, data);
     setPaying(null);
   };
@@ -226,23 +226,9 @@ export function FeeApprovalsView() {
     const status = paymentStatus(payment);
     return PAYMENT_STATUS_COPY[status];
   };
-  // The row's last cell: Submit Payment once approved and not yet submitted; Verify Payment once
-  // submitted; else the chevron.
-  const rowAction = (approved: boolean, payment: PaymentDetails, open: () => void, verify: () => void) =>
-    approved && paymentStatus(payment) === 'for-verification' ? (
-      <Button
-        size="small"
-        variant="outlined"
-        onClick={(event) => {
-          event.stopPropagation();
-          verify();
-        }}
-        startIcon={<Iconify icon="solar:check-circle-bold-duotone" width={16} />}
-        sx={{ ...outlinedNavyButtonSx, px: 1.5, py: 0.4, fontSize: 12.5, whiteSpace: 'nowrap' }}
-      >
-        Verify Payment
-      </Button>
-    ) : approved && paymentStatus(payment) === 'for-payment' ? (
+  // The row's last cell: Submit Payment once approved (Pending Payment); else the chevron.
+  const rowAction = (approved: boolean, payment: PaymentDetails, open: () => void) =>
+    approved && paymentStatus(payment) === 'for-payment' ? (
       <Button
         size="small"
         variant="contained"
@@ -272,6 +258,12 @@ export function FeeApprovalsView() {
   // filters work over both alike.
   type FeeRow = {
     key: string;
+    name: string;
+    email: string;
+    loanNo: string;
+    officer: string;
+    /** A sample row (not the live application). */
+    sampleKey?: string;
     kind: 'ci-fee' | 'appraisal-fee';
     bundleId?: string;
     details: string;
@@ -283,6 +275,10 @@ export function FeeApprovalsView() {
   const rows: FeeRow[] = [
     {
       key: 'ci-fee',
+      name: applicantName,
+      email: signUpData?.email ?? '',
+      loanNo: appNo,
+      officer: requestedByDisplay,
       kind: 'ci-fee',
       details: ciFeeAmountDescription || '—',
       amount: ciFeeAmount,
@@ -296,6 +292,10 @@ export function FeeApprovalsView() {
         const count = bundle.tctGroupIds.length;
         return {
           key: bundle.id,
+          name: applicantName,
+          email: signUpData?.email ?? '',
+          loanNo: appNo,
+          officer: requestedByDisplay,
           kind: 'appraisal-fee' as const,
           bundleId: bundle.id,
           details: `${getAppraisalNumber(bundle.tctGroupIds)} · ${count} ${count === 1 ? 'property' : 'properties'} · ${bundle.appraiserName ?? 'No appraiser assigned'}`,
@@ -305,15 +305,42 @@ export function FeeApprovalsView() {
           status: rowStatus(bundle.feeApprovalStatus === 'approved', bundle.feePayment, APPRAISAL_FEE_ROW_STATUS_COPY[bundle.feeApprovalStatus]),
         };
       }),
+    ...SAMPLE_FEES.filter((fee) => fee.list === 'fee-approvals').flatMap((fee): FeeRow[] => {
+      const entry = SAMPLE_APPLICATIONS[fee.sample];
+      const person = entry?.registration.signUpData;
+      if (!person) return [];
+      const sampleKey = `sample-${fee.sample}`;
+      const payment = samplePayments[sampleKey] ?? fee.payment;
+      const approved = fee.status === 'approved';
+      return [
+        {
+          key: sampleKey,
+          sampleKey,
+          name: `${person.firstName} ${person.lastName}`,
+          email: person.email,
+          loanNo: getLoanNumber(person.email),
+          officer: entry.registration.application.assignedOfficer ?? '—',
+          kind: fee.kind,
+          details: fee.details,
+          amount: fee.amount,
+          approved,
+          payment,
+          status: approved ? PAYMENT_STATUS_COPY[paymentStatus(payment)] : { label: 'For Approval', tone: 'warning' },
+        },
+      ];
+    }),
   ];
   const typeLabel = (kind: FeeRow['kind']) => (kind === 'ci-fee' ? 'Credit Investigation Fee' : 'Appraisal Fee');
   // The table filter bar (like the Application List's): search, Status, Type.
-  const statusOptions = Array.from(new Set(rows.map((row) => row.status.label)));
+  const statusOptions = ['For Approval', PAYMENT_STATUS_COPY['for-payment'].label];
   const needle = search.trim().toLocaleLowerCase();
+  // Fee Approvals holds only For Approval and Pending Payment (2026-11-26) — once its payment is
+  // submitted a fee moves to Payment Verification (For Verification → Paid).
   const shownRows = rows
+    .filter((row) => (row.approved ? paymentStatus(row.payment) === 'for-payment' : row.status.label === 'For Approval'))
     .filter((row) => statusFilter === 'all' || row.status.label === statusFilter)
     .filter((row) => typeFilter === 'all' || row.kind === typeFilter)
-    .filter((row) => !needle || [applicantName, appNo, typeLabel(row.kind), row.details, requestedByDisplay, row.status.label].join(' ').toLocaleLowerCase().includes(needle));
+    .filter((row) => !needle || [row.name, row.loanNo, typeLabel(row.kind), row.details, row.officer, row.status.label].join(' ').toLocaleLowerCase().includes(needle));
   const filterSelectSx = {
     height: 36,
     borderRadius: '10px',
@@ -326,14 +353,13 @@ export function FeeApprovalsView() {
   return (
     <Container disableGutters maxWidth={false} sx={{ ...adminPageSx, px: { xs: 2, md: 5 } }}>
       <SubmitPaymentDialog open={!!paying} subtitle={paying?.subtitle ?? ''} onClose={() => setPaying(null)} onSubmit={submitPayment} />
-      <VerifyPaymentDialog open={!!verifying} subtitle={verifying?.subtitle ?? ''} payment={verifying?.payment ?? null} onClose={() => setVerifying(null)} onVerify={verifyPayment} />
       <Stack spacing={3}>
         <Box sx={{ px: 1 }}>
           <Typography sx={{ fontSize: 30, fontWeight: 800, color: '#14172A', letterSpacing: '-0.02em' }}>
             Fee Approvals
           </Typography>
           <Typography sx={{ fontSize: 14, color: '#5A6273', mt: 0.5 }}>
-            Credit Investigation and Appraisal fees — approve each request, submit its payment, then verify it.
+            Credit Investigation and Appraisal fee requests — approve them, then submit each one&apos;s payment for verification.
           </Typography>
         </Box>
 
@@ -410,23 +436,57 @@ export function FeeApprovalsView() {
                     <TableRow
                       key={row.key}
                       hover
-                      onClick={() => router.push(row.kind === 'ci-fee' ? paths.admin.feeApprovalsDetail('ci-fee') : paths.admin.feeApprovalsDetail('appraisal-fee', row.bundleId))}
+                      // A sample row opens its applicant's profile (no fee detail page for samples).
+                      onClick={() =>
+                        router.push(
+                          row.sampleKey
+                            ? paths.admin.applicantProfile(encodeURIComponent(row.email))
+                            : row.kind === 'ci-fee'
+                              ? paths.admin.feeApprovalsDetail('ci-fee')
+                              : paths.admin.feeApprovalsDetail('appraisal-fee', row.bundleId)
+                        )
+                      }
                       sx={adminTableBodyRowSx({ clickable: true })}
                     >
                       <TableCell>
                         {/* Like the Application List: the name opens the Applicant Profile, the loan number the Application Profile. */}
                         <AdminTablePrimaryCell
-                          seed={signUpData.email}
-                          title={applicantName}
-                          subtitle={appNo}
+                          seed={row.email}
+                          title={row.name}
+                          subtitle={row.loanNo}
                           onTitleClick={(event) => {
                             event.stopPropagation();
-                            router.push(paths.admin.applicantProfile(encodeURIComponent(signUpData.email)));
+                            router.push(paths.admin.applicantProfile(encodeURIComponent(row.email)));
                           }}
-                          onSubtitleClick={(event) => {
-                            event.stopPropagation();
-                            router.push(paths.admin.applicationProfile(encodeURIComponent(signUpData.email)));
-                          }}
+                          // The loan number opens the Application Profile — the live application's only.
+                          onSubtitleClick={
+                            row.sampleKey
+                              ? undefined
+                              : (event) => {
+                                  event.stopPropagation();
+                                  router.push(paths.admin.applicationProfile(encodeURIComponent(row.email)));
+                                }
+                          }
+                          badge={
+                            row.sampleKey && (
+                              <Box
+                                sx={{
+                                  px: 0.75,
+                                  py: 0.1,
+                                  borderRadius: '5px',
+                                  bgcolor: '#F5F6FA',
+                                  color: '#8891A6',
+                                  fontSize: 9.5,
+                                  fontWeight: 700,
+                                  textTransform: 'uppercase',
+                                  letterSpacing: '0.04em',
+                                  flexShrink: 0,
+                                }}
+                              >
+                                Sample
+                              </Box>
+                            )
+                          }
                         />
                       </TableCell>
                       <TableCell>
@@ -438,8 +498,8 @@ export function FeeApprovalsView() {
                         </Typography>
                       </TableCell>
                       <TableCell>
-                        <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={requestedByDisplay}>
-                          {requestedByDisplay}
+                        <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={row.officer}>
+                          {row.officer}
                         </Typography>
                       </TableCell>
                       <TableCell align="right">
@@ -456,15 +516,9 @@ export function FeeApprovalsView() {
                             setPaying({
                               kind: row.kind,
                               bundleId: row.bundleId,
-                              subtitle: `${applicantName} · ${row.kind === 'ci-fee' ? 'Credit Investigation fee' : 'Appraisal fee'} · ${fCurrency(row.amount)}`,
+                              sampleKey: row.sampleKey,
+                              subtitle: `${row.name} · ${row.kind === 'ci-fee' ? 'Credit Investigation fee' : 'Appraisal fee'} · ${fCurrency(row.amount)}`,
                             }),
-                          () =>
-                            setVerifying({
-                              kind: row.kind,
-                              bundleId: row.bundleId,
-                              payment: row.payment,
-                              subtitle: `${applicantName} · ${row.kind === 'ci-fee' ? 'Credit Investigation fee' : 'Appraisal fee'} · ${fCurrency(row.amount)}`,
-                            })
                         )}
                       </TableCell>
                     </TableRow>
