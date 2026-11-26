@@ -92,9 +92,12 @@ export type ApplicationProfile = {
   businessName: string;
   businessAddress: string;
   yearsInOperation: string;
-  // Business Information (business loans, 2026-11-26 — the staging Business tab). The
-  // business's Reg. / Contr. Employees and Unionized use the work fields below.
+  // Business Information (2026-11-26 — the staging Business tab; every loan type): the
+  // business's own counts, apart from the employer's in Work Information.
   withActiveCheck: string;
+  businessRegEmployees: string;
+  businessContrEmployees: string;
+  businessUnionized: string;
   businessMobile: string;
   businessTel: string;
   businessEmail: string;
@@ -232,6 +235,9 @@ export function createApplicationProfile(): ApplicationProfile {
     businessAddress: '',
     yearsInOperation: '',
     withActiveCheck: '',
+    businessRegEmployees: '',
+    businessContrEmployees: '',
+    businessUnionized: '',
     businessMobile: '',
     businessTel: '',
     businessEmail: '',
@@ -459,25 +465,26 @@ export function buildSampleApplicationProfile(source: SampleProfileSource): Appl
   const employerAddress = sampleMakati('6750 Ayala Avenue', 'Barangay San Lorenzo');
   return {
     ...createApplicationProfile(),
-    addressParts: source.isBusinessLoan ? { businessAddress } : {},
+    addressParts: { businessAddress },
     branch,
     industryType: source.isBusinessLoan ? 'Wholesale and Retail Trade' : 'Employed / Salaried',
     aveSalesIncome: String(source.monthlyIncome || 45000),
     otherSourceOfFunds: 'Rental Income',
+    // Business Information — every loan type (a personal borrower's own business, 2026-11-26).
+    businessName: source.isBusinessLoan ? 'Santos General Merchandise' : 'Santos Online Store',
+    businessAddress: composeAddress(businessAddress),
+    yearsInOperation: source.isBusinessLoan ? '6' : '2',
+    withActiveCheck: 'No',
+    businessRegEmployees: source.isBusinessLoan ? '8' : '1',
+    businessContrEmployees: source.isBusinessLoan ? '4' : '2',
+    businessUnionized: 'No',
+    businessMobile: '+63 917 555 0123',
+    businessTel: '(02) 8555 0142',
+    businessEmail: 'santos.store@example.com',
+    businessAddressType: 'Own',
+    businessAddressInsured: 'Yes',
     ...(source.isBusinessLoan
       ? {
-          businessName: 'Santos General Merchandise',
-          businessAddress: composeAddress(businessAddress),
-          yearsInOperation: '6',
-          withActiveCheck: 'No',
-          regEmployees: '8',
-          contrEmployees: '4',
-          unionized: 'No',
-          businessMobile: '+63 917 555 0123',
-          businessTel: '(02) 8555 0142',
-          businessEmail: 'santos.merchandise@example.com',
-          businessAddressType: 'Own',
-          businessAddressInsured: 'Yes',
           representativeName: 'Marco Santos',
           representativePosition: 'Co-owner',
           representativeContact: '+63 917 555 0199',
@@ -619,12 +626,13 @@ export function buildSampleBorrowerProfile(isBusinessLoan: boolean, hasSpouse = 
           spouseResidentialAddressInsured: 'No',
         }
       : {}),
-    companyWebsite: isBusinessLoan ? 'www.santosmerchandise.ph' : '',
+    // Business Information's website and DTI — the business loan's, or a personal borrower's own business.
+    companyWebsite: isBusinessLoan ? 'www.santosmerchandise.ph' : 'www.santosonlinestore.ph',
     // A personal borrower's own SSS / GSIS / UMID No.; a business's SSS No.
     sssUmidNo: '34-5678901-2',
-    secDtiRegNo: isBusinessLoan ? 'DTI-2020-0456789' : '',
-    secDateRegistered: isBusinessLoan ? '2020-03-15' : '',
-    secDateExpiration: isBusinessLoan ? '2030-03-15' : '',
+    secDtiRegNo: isBusinessLoan ? 'DTI-2020-0456789' : 'DTI-2024-0123456',
+    secDateRegistered: isBusinessLoan ? '2020-03-15' : '2024-06-10',
+    secDateExpiration: isBusinessLoan ? '2030-03-15' : '2029-06-10',
   };
 }
 

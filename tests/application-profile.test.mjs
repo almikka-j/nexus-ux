@@ -98,7 +98,9 @@ test('sample profile matches the application: personal / no collateral fills onl
   const sample = buildSampleApplicationProfile({ monthlyIncome: 45000, city: 'Makati', ...context });
   assert.equal(sample.branch, 'Makati Branch');
   assert.equal(sample.aveSalesIncome, '45000');
-  assert.equal(sample.businessName, '');
+  // Business Information shows on every loan type — the sample fills a personal borrower's own business too.
+  assert.equal(sample.businessName, 'Santos Online Store');
+  assert.equal(sample.representativeName, '');
   assert.equal(sample.collaterals.length, 1); // one sample row even when none was offered
   assert.equal(profileCompleteness(sample, context).missing.length, 0);
   assert.equal(isProfileEmpty(createApplicationProfile()), true);
@@ -731,12 +733,18 @@ test('business loan: Business Information like the staging Business tab — thre
   for (const key of ['withActiveCheck', 'businessMobile', 'businessTel', 'businessEmail', 'businessAddressType', 'businessAddressInsured']) assert.equal(createApplicationProfile()[key], '', key);
   // Sample data fills them.
   const sample = buildSampleApplicationProfile({ monthlyIncome: 50000, city: 'Makati', isBusinessLoan: true, hasCollateral: false, hasSpouse: false, officer: 'X' });
-  for (const key of ['withActiveCheck', 'businessMobile', 'businessTel', 'businessEmail', 'businessAddressType', 'businessAddressInsured', 'regEmployees', 'contrEmployees', 'unionized']) assert.ok(sample[key], key);
+  for (const key of ['withActiveCheck', 'businessMobile', 'businessTel', 'businessEmail', 'businessAddressType', 'businessAddressInsured', 'businessRegEmployees', 'businessContrEmployees', 'businessUnionized']) assert.ok(sample[key], key);
+  // The business's own counts, apart from the employer's (Work Information).
+  assert.ok(view.includes("fBusiness.cell('businessRegEmployees'") && view.includes("fBusiness.selectCell('businessUnionized'"));
   assert.ok(buildSampleBorrowerProfile(true, false).companyWebsite);
 });
 
-test('personal loan: Work Information comes before Spouse Information (page and nav)', () => {
+test('personal loan: Work Information, Business Information, then Spouse Information (page and nav)', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  // Business Information on both loan types — one shared builder.
+  assert.equal((view.match(/\{businessInformation\(\)\}/g) ?? []).length, 2);
+  assert.ok(view.indexOf("label: 'Work Information'") < view.indexOf("label: 'Business Information', done: !!profile.businessName.trim()"));
+  assert.ok(view.indexOf("label: 'Business Information', done: !!profile.businessName.trim()") < view.indexOf("label: 'Spouse Information'"));
   assert.ok(view.indexOf('title="Work Information"') < view.indexOf('title="Spouse Information"'));
   assert.ok(view.indexOf("label: 'Work Information'") < view.indexOf("label: 'Spouse Information'"));
 });
