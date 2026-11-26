@@ -54,6 +54,11 @@ export const applicationItems = [
     step: 'presentation',
     path: paths.admin.applicationsByStep('presentation'),
   },
+  {
+    title: 'Legal',
+    step: 'legal',
+    path: paths.admin.applicationsByStep('legal'),
+  },
 ];
 
 // Request-role screens: each is a dedicated queue for one specific
@@ -105,7 +110,7 @@ export function getAdminReviewStep(pathname: string, searchStep: string | null) 
   }
 
   const routeStep = pathname.match(
-    /^\/admin\/applications\/[^/]+\/(credit-checking|reconsideration|call-report|requirement-checklist|credit-investigation|appraisal|financial-evaluation|credit-scoring|credit-approval|presentation)$/
+    /^\/admin\/applications\/[^/]+\/(credit-checking|reconsideration|call-report|requirement-checklist|credit-investigation|appraisal|financial-evaluation|credit-scoring|credit-approval|presentation|legal)$/
   )?.[1];
 
   return {
@@ -119,6 +124,7 @@ export function getAdminReviewStep(pathname: string, searchStep: string | null) 
     'credit-scoring': 'creditScoring',
     'credit-approval': 'creditApproval',
     presentation: 'presentation',
+    legal: 'legal',
   }[routeStep ?? ''] ?? null;
 }
 

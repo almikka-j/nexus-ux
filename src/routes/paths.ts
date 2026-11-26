@@ -147,6 +147,7 @@ export const paths = {
     creditApproval: (id: string) => `/admin/applications/${id}/credit-approval`,
     creditApprovalResult: (id: string) => `/admin/applications/${id}/credit-approval/result`,
     presentation: (id: string) => `/admin/applications/${id}/presentation`,
+    legal: (id: string) => `/admin/applications/${id}/legal`,
     fullApplication: (id: string) => `/admin/applications/${id}/full-application`,
   },
 };

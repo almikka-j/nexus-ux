@@ -19,6 +19,8 @@ export const STEP_COMPLETED: Record<ReviewStep, (review: ApplicationReview) => b
   creditApproval: (review) => review.creditApproval.decision !== '' && review.creditApproval.decision !== 'returned',
   // No outcome rule yet and no "presented" step: never stamped completed (2026-11-26).
   presentation: () => false,
+  // Legal is done once the legal team decides Docs in Order (docs/220-legal.md).
+  legal: (review) => review.legal.decision === 'docs-in-order',
 };
 
 /** The completion stamps for `review` — the same object when nothing changed. */

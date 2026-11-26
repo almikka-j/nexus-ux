@@ -78,6 +78,11 @@ import {
   createInitialPresentation,
 } from 'src/sections/admin/presentation/presentation-state';
 import { buildSampleVotes, buildSamplePresentation } from 'src/sections/admin/presentation/sample-presentation';
+import { legalRows, canDecide, hydrateLegal, allGenerated, createLegalDoc, createInitialLegal } from 'src/sections/admin/legal/legal-state';
+import { buildSampleLegal } from 'src/sections/admin/legal/sample-legal';
+import type { LegalContext } from 'src/sections/admin/legal/legal-templates';
+import type { LegalDraft, LegalDecision } from 'src/sections/admin/legal/legal-types';
+import type { LegalDocument } from 'src/sections/admin/credit-approval/credit-approval-types';
 import type {
   Committee,
   AttendeeVote,
@@ -2031,7 +2036,8 @@ export type ReviewStep =
   | 'financialEvaluation'
   | 'creditScoring'
   | 'creditApproval'
-  | 'presentation';
+  | 'presentation'
+  | 'legal';
 
 export type StepTimestamps = Partial<Record<ReviewStep, string>>;
 
@@ -2069,6 +2075,8 @@ export type ApplicationReview = {
   creditApproval: CreditApprovalDraft;
   // The presentation to the committee after the Credit Approval (docs/215-presentation.md).
   presentation: PresentationDraft;
+  // The legal documents and the legal team's decision, after the Presentation (docs/220-legal.md).
+  legal: LegalDraft;
   // Per-report approvals for Financial Statement / Financial Highlights /
   // Cash Flow Statement (Request → Report Approvals) — see
   // src/sections/admin/financial-report-approvals.ts.
@@ -2259,6 +2267,15 @@ type AdminContextValue = AdminState & {
   /** The sample plus every attendee present and voted (one declined). */
   fillPresentationSampleVotes: (officer: string | null) => void;
   clearPresentationSample: () => void;
+  // Legal (docs/220-legal.md): generate the requested documents, send them for signing, upload
+  // the signed copies, decide.
+  generateLegalDocument: (key: LegalDocument, fields: Record<string, string>) => void;
+  markLegalForSigning: () => void;
+  uploadSignedLegalDocument: (key: LegalDocument, fileName: string, fileData: string) => void;
+  decideLegal: (decision: LegalDecision, remarks: string, by: string | null) => void;
+  /** `context` — the application's details for the templates (the page knows them). */
+  fillLegalSample: (context: LegalContext, officer: string | null) => void;
+  clearLegalSample: () => void;
   createAppraisalReportBundle: (
     tctGroupIds: string[],
     appraiserType: AppraiserType,
@@ -3676,6 +3693,7 @@ export function createInitialReview(): ApplicationReview {
     creditScoring: createInitialCreditScoring(),
     creditApproval: createInitialCreditApproval(),
     presentation: createInitialPresentation(),
+    legal: createInitialLegal(),
     financialReportApprovals: createInitialFinancialReportApprovals(),
     stepTimestamps: {},
     stepCompletedAt: {},
@@ -3975,6 +3993,7 @@ function readStoredState(): AdminState {
         creditScoring: hydrateCreditScoring(storedReview.creditScoring),
         creditApproval: hydrateCreditApproval(storedReview.creditApproval),
         presentation: hydratePresentation(storedReview.presentation),
+        legal: hydrateLegal(storedReview.legal),
         financialReportApprovals: hydrateFinancialReportApprovals(
           (storedReview as { financialReportApprovals?: unknown }).financialReportApprovals
         ),
@@ -4916,6 +4935,57 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       // Resets only a sample presentation — a real one (with real votes) is never wiped.
       clearPresentationSample: () =>
         setState((prev) => (prev.review.presentation.sampleData ? { ...prev, review: { ...prev.review, presentation: createInitialPresentation() } } : prev)),
+      // Legal — Generate (or regenerate while Generated; not once it is out for signing).
+      generateLegalDocument: (key, fields) =>
+        setState((prev) => {
+          const current = prev.review.legal;
+          const doc = current.documents[key] ?? createLegalDoc(key);
+          if (doc.status !== 'requested' && doc.status !== 'generated') return prev;
+          const now = new Date().toISOString();
+          const next = { ...doc, status: 'generated' as const, fields, generatedAt: now, updatedAt: now };
+          return { ...prev, review: { ...prev.review, legal: { ...current, documents: { ...current.documents, [key]: next } } } };
+        }),
+      // For Document Signing — only once every requested document is generated.
+      markLegalForSigning: () =>
+        setState((prev) => {
+          const current = prev.review.legal;
+          const rows = legalRows(current, prev.review.creditApproval.legalDocuments);
+          if (!allGenerated(rows)) return prev;
+          const now = new Date().toISOString();
+          const documents = { ...current.documents };
+          rows.forEach((row) => {
+            if (row.status === 'generated') documents[row.key] = { ...row, status: 'for-signing', updatedAt: now };
+          });
+          return { ...prev, review: { ...prev.review, legal: { ...current, documents } } };
+        }),
+      uploadSignedLegalDocument: (key, fileName, fileData) =>
+        setState((prev) => {
+          const current = prev.review.legal;
+          const doc = current.documents[key];
+          if (!doc || doc.status !== 'for-signing') return prev;
+          const now = new Date().toISOString();
+          const next = { ...doc, status: 'signed' as const, signedFileName: fileName, signedFileData: fileData, signedAt: now, updatedAt: now };
+          return { ...prev, review: { ...prev.review, legal: { ...current, documents: { ...current.documents, [key]: next } } } };
+        }),
+      // Docs in Order needs every document Signed; For Deviation / Incomplete need remarks.
+      decideLegal: (decision, remarks, by) =>
+        setState((prev) => {
+          const current = prev.review.legal;
+          const rows = legalRows(current, prev.review.creditApproval.legalDocuments);
+          if (!canDecide(decision, rows, remarks)) return prev;
+          return {
+            ...prev,
+            review: { ...prev.review, legal: { ...current, decision, remarks: remarks.trim(), decidedAt: new Date().toISOString(), decidedBy: by } },
+          };
+        }),
+      fillLegalSample: (context, officer) =>
+        setState((prev) => ({
+          ...prev,
+          review: { ...prev.review, legal: buildSampleLegal(prev.review.creditApproval.legalDocuments, context, officer) },
+        })),
+      // Resets only a sample — real legal work is never wiped.
+      clearLegalSample: () =>
+        setState((prev) => (prev.review.legal.sampleData ? { ...prev, review: { ...prev.review, legal: createInitialLegal() } } : prev)),
       createAppraisalReportBundle: (tctGroupIds, appraiserType, appraiserName, targetCompletionDate, fee) =>
         setState((prev) => {
           const bundle = createAppraisalReportBundle(

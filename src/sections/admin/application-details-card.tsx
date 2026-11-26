@@ -412,6 +412,7 @@ const PIPELINE_ORDER: ReviewStep[] = [
   'creditScoring',
   'creditApproval',
   'presentation',
+  'legal',
 ];
 
 export function ApplicationDetailsCard({

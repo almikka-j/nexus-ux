@@ -23,6 +23,7 @@ const review = (overrides = {}) => ({
   cashFlowStatement: { decision: 'pending' },
   creditScoring: { approvalStatus: 'draft' },
   creditApproval: { decision: '' },
+  legal: { decision: '' },
   stepCompletedAt: {},
   ...overrides,
 });
