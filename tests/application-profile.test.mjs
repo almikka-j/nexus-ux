@@ -100,7 +100,7 @@ test('sample profile matches the application: personal / no collateral fills onl
   assert.equal(sample.aveSalesIncome, '45000');
   // Business Information shows on every loan type — the sample fills a personal borrower's own business too.
   assert.equal(sample.businessName, 'Santos Online Store');
-  assert.equal(sample.representativeName, '');
+  assert.equal(sample.representativeName, 'Elena Santos');
   assert.equal(sample.collaterals.length, 1); // one sample row even when none was offered
   assert.equal(profileCompleteness(sample, context).missing.length, 0);
   assert.equal(isProfileEmpty(createApplicationProfile()), true);
@@ -523,7 +523,9 @@ test('Co-Maker: added on the profile with the staging fields (no Age); Call Repo
 test('an empty list shows only its empty state Add — no Edit button', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.match(view, /if \(\(profile\[key\] as unknown\[\]\)\.length\) return \(\) => startListEdit\(key\);\n    \/\/ Only rows from elsewhere: Edit opens a new one to add\.\n    return listExtra\[key\]\?\.length \? \(\) => startListEdit\(key, true\) : undefined;/);
-  for (const key of ['tradeReferences', 'loans', 'creditCards', 'deposits', 'comakers']) assert.ok(view.includes(`onEdit={listEdit('${key}')}`), key);
+  for (const key of ['loans', 'creditCards', 'deposits', 'comakers']) assert.ok(view.includes(`onEdit={listEdit('${key}')}`), key);
+  // Trade References' three lists each have their Edit beside their heading.
+  assert.match(view, /\{listEdit\(key\) && <EditButton onClick=\{\(\) => startListEdit\(key\)\} \/>\}/);
   // Collateral and References have no Edit of their own — their section header's single Edit covers them.
   for (const key of ['collaterals', 'references']) assert.ok(!view.includes(`{listEdit('${key}') && <EditButton`), key);
 });
@@ -747,4 +749,20 @@ test('personal loan: Work Information, Business Information, then Spouse Informa
   assert.ok(view.indexOf("label: 'Business Information', done: !!profile.businessName.trim()") < view.indexOf("label: 'Spouse Information'"));
   assert.ok(view.indexOf('title="Work Information"') < view.indexOf('title="Spouse Information"'));
   assert.ok(view.indexOf("label: 'Work Information'") < view.indexOf("label: 'Spouse Information'"));
+});
+
+test('Representative and Trade References sit under Business Information, like the staging tabs', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  const { createApplicationProfile, hydrateApplicationProfile, buildSampleApplicationProfile } = load();
+  // Business loan and personal loan: Business Information, Representative, Trade References.
+  assert.equal((view.match(/\{businessInformation\(\)\}\s*(?:\{\/\*[\s\S]*?\*\/\}\s*)?\{representativeSection\(\)\}\s*\{tradeReferencesSection\(\)\}/g) ?? []).length, 2);
+  for (const text of ["'Authorized Person'", "'Position / Designation'", "'No. of Dependents'", "\"Spouse's Name\"", "\"Father's Name\"", "\"Mother's Maiden Name\"", "'representativeTel'", "'representativeEmail'", "'Residential Address'", "'Permanent Address'", 'saveLabel="Save Representative"'])
+    assert.ok(view.includes(text), text);
+  for (const text of ["tradeList('topCustomers', 'Top Customer')", "tradeList('topSuppliers', 'Top Supplier')", "tradeList('tradeReferences', 'Business Reference')", "{ key: 'contactPerson', label: 'Contact Person' }", "{ key: 'designation', label: 'Designation' }"])
+    assert.ok(view.includes(text), text);
+  assert.deepEqual([...createApplicationProfile().topCustomers], []);
+  assert.deepEqual([...hydrateApplicationProfile({}).topSuppliers], []);
+  const sample = buildSampleApplicationProfile({ monthlyIncome: 45000, city: 'Makati', isBusinessLoan: false, hasCollateral: false });
+  assert.ok(sample.topCustomers.length && sample.topSuppliers.length && sample.tradeReferences.length);
+  for (const key of ['representativeCivilStatus', 'representativeBirthday', 'representativeDependents', 'representativeFatherName', 'representativeEmail', 'representativeResidentialAddress', 'representativePermanentAddressInsured']) assert.ok(sample[key], key);
 });

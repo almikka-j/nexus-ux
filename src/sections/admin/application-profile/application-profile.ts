@@ -24,6 +24,8 @@ export type ProfileCollateral = {
 // and the Appraiser's "Add Collateral" (COLLATERAL_TYPE_LABEL) — kept in sync manually.
 export const COLLATERAL_TYPES = ['Real Estate', 'Chattel', 'Machineries'];
 export type ProfileTradeReference = { id: string; name: string; relationship: string; contactNumber: string };
+/** Trade References' Top Customer / Top Supplier (the staging tab, 2026-11-26). */
+export type ProfileTradeContact = { id: string; company: string; contactPerson: string; designation: string; contactNumber: string; email: string };
 /** A personal borrower's reference (Work Info → References). */
 export type ProfileReference = { id: string; details: string; relation: string; contact: string };
 // Same Direct / Agency / Self-Employed labels as the CI Report's Employment Type — kept in sync manually.
@@ -106,6 +108,23 @@ export type ApplicationProfile = {
   representativeName: string;
   representativePosition: string;
   representativeContact: string;
+  // Representative (2026-11-26 — the staging Representative tab): details, contact, addresses.
+  representativeCivilStatus: string;
+  representativeBirthday: string;
+  representativeBirthplace: string;
+  representativeCitizenship: string;
+  representativeDependents: string;
+  representativeSpouseName: string;
+  representativeFatherName: string;
+  representativeMothersMaidenName: string;
+  representativeTel: string;
+  representativeEmail: string;
+  representativeResidentialAddress: string;
+  representativeResidentialAddressType: string;
+  representativeResidentialAddressInsured: string;
+  representativePermanentAddress: string;
+  representativePermanentAddressType: string;
+  representativePermanentAddressInsured: string;
   // Work Info — personal loans. Borrower's work (position = Department & Job
   // Title, employerContact = Office Landline No., yearsEmployed = Length of Service).
   employerName: string;
@@ -134,7 +153,10 @@ export type ApplicationProfile = {
   spouseUnionized: string;
   references: ProfileReference[];
   collaterals: ProfileCollateral[];
+  /** Business Reference (Trade References). */
   tradeReferences: ProfileTradeReference[];
+  topCustomers: ProfileTradeContact[];
+  topSuppliers: ProfileTradeContact[];
   loans: ProfileLoan[];
   deposits: ProfileDeposit[];
   creditCards: ProfileCreditCard[];
@@ -246,6 +268,22 @@ export function createApplicationProfile(): ApplicationProfile {
     representativeName: '',
     representativePosition: '',
     representativeContact: '',
+    representativeCivilStatus: '',
+    representativeBirthday: '',
+    representativeBirthplace: '',
+    representativeCitizenship: '',
+    representativeDependents: '',
+    representativeSpouseName: '',
+    representativeFatherName: '',
+    representativeMothersMaidenName: '',
+    representativeTel: '',
+    representativeEmail: '',
+    representativeResidentialAddress: '',
+    representativeResidentialAddressType: '',
+    representativeResidentialAddressInsured: '',
+    representativePermanentAddress: '',
+    representativePermanentAddressType: '',
+    representativePermanentAddressInsured: '',
     employerName: '',
     employerAddress: '',
     employerContact: '',
@@ -272,6 +310,8 @@ export function createApplicationProfile(): ApplicationProfile {
     references: [],
     collaterals: [],
     tradeReferences: [],
+    topCustomers: [],
+    topSuppliers: [],
     loans: [],
     deposits: [],
     creditCards: [],
@@ -342,7 +382,7 @@ export function hydrateApplicationProfile(stored: Partial<ApplicationProfile> | 
   const merged = { ...base, ...stored };
   if (!merged.overrides || typeof merged.overrides !== 'object') merged.overrides = {};
   if (!merged.addressParts || typeof merged.addressParts !== 'object') merged.addressParts = {};
-  (['collaterals', 'tradeReferences', 'references', 'loans', 'deposits', 'creditCards', 'comakers', 'promissoryNotes', 'addedDocuments', 'audit'] as const).forEach((key) => {
+  (['collaterals', 'tradeReferences', 'topCustomers', 'topSuppliers', 'references', 'loans', 'deposits', 'creditCards', 'comakers', 'promissoryNotes', 'addedDocuments', 'audit'] as const).forEach((key) => {
     if (!Array.isArray(merged[key])) (merged as Record<string, unknown>)[key] = [];
   });
   return merged;
@@ -462,10 +502,11 @@ const sampleMakati = (street: string, barangay: string): AddressParts => ({ stre
 export function buildSampleApplicationProfile(source: SampleProfileSource): ApplicationProfile {
   const branch = SAMPLE_BRANCH_OPTIONS.find((option) => option.startsWith(source.city)) ?? 'Head Office';
   const businessAddress = sampleMakati('12 Rizal Street', 'Barangay Poblacion');
+  const representativeAddress = sampleMakati('45 Jupiter Street', 'Barangay Bel-Air');
   const employerAddress = sampleMakati('6750 Ayala Avenue', 'Barangay San Lorenzo');
   return {
     ...createApplicationProfile(),
-    addressParts: { businessAddress },
+    addressParts: { businessAddress, representativeResidentialAddress: representativeAddress, representativePermanentAddress: representativeAddress },
     branch,
     industryType: source.isBusinessLoan ? 'Wholesale and Retail Trade' : 'Employed / Salaried',
     aveSalesIncome: String(source.monthlyIncome || 45000),
@@ -483,13 +524,26 @@ export function buildSampleApplicationProfile(source: SampleProfileSource): Appl
     businessEmail: 'santos.store@example.com',
     businessAddressType: 'Own',
     businessAddressInsured: 'Yes',
-    ...(source.isBusinessLoan
-      ? {
-          representativeName: 'Marco Santos',
-          representativePosition: 'Co-owner',
-          representativeContact: '+63 917 555 0199',
-        }
-      : {}),
+    // Representative — every loan type (shown under Business Information, 2026-11-26).
+    representativeName: source.isBusinessLoan ? 'Marco Santos' : 'Elena Santos',
+    representativePosition: source.isBusinessLoan ? 'Co-owner' : 'Store Manager',
+    representativeContact: '+63 917 555 0199',
+    representativeCivilStatus: 'Married',
+    representativeBirthday: '1985-04-12',
+    representativeBirthplace: 'Makati City',
+    representativeCitizenship: 'Filipino',
+    representativeDependents: '2',
+    representativeSpouseName: 'Liza Santos',
+    representativeFatherName: 'Pedro Santos',
+    representativeMothersMaidenName: 'Carmen Reyes',
+    representativeTel: '(02) 8555 0150',
+    representativeEmail: 'representative@example.com',
+    representativeResidentialAddress: composeAddress(representativeAddress),
+    representativeResidentialAddressType: 'Own',
+    representativeResidentialAddressInsured: 'No',
+    representativePermanentAddress: composeAddress(representativeAddress),
+    representativePermanentAddressType: 'Own',
+    representativePermanentAddressInsured: 'No',
     // One sample collateral always, so the Offered Collateral table has a row
     // to look at without typing (optional when none was offered).
     collaterals: [
@@ -534,12 +588,17 @@ export function buildSampleApplicationProfile(source: SampleProfileSource): Appl
             { id: 'sample-reference-2', details: 'Jose Ramirez — Quezon City', relation: 'Friend', contact: '+63 918 555 0122' },
           ],
         }),
-    tradeReferences: source.isBusinessLoan
-      ? [
-          { id: 'sample-ref-1', name: 'ABC Hardware Supply', relationship: 'Supplier', contactNumber: '(02) 8555 0147' },
-          { id: 'sample-ref-2', name: 'Juan Dela Cruz', relationship: 'Customer', contactNumber: '+63 917 555 0123' },
-        ]
-      : [],
+    // Trade References — every loan type (2026-11-26): Top Customer, Top Supplier, Business Reference.
+    topCustomers: [
+      { id: 'sample-customer-1', company: 'PLDT', contactPerson: 'Rosa Mendoza', designation: 'Purchasing Officer', contactNumber: '(02) 8555 0161', email: 'rmendoza@example.com' },
+    ],
+    topSuppliers: [
+      { id: 'sample-supplier-1', company: 'Multi Seal Plastic', contactPerson: 'Daniel Tan', designation: 'Sales Manager', contactNumber: '(02) 8555 0172', email: 'dtan@example.com' },
+    ],
+    tradeReferences: [
+      { id: 'sample-ref-1', name: 'ABC Hardware Supply', relationship: 'Supplier', contactNumber: '(02) 8555 0147' },
+      { id: 'sample-ref-2', name: 'Juan Dela Cruz', relationship: 'Customer', contactNumber: '+63 917 555 0123' },
+    ],
     // A signed promissory note on file — the app's sample PDF, uploaded a day ago.
     promissoryNotes: [
       {
