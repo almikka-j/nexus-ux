@@ -83,7 +83,9 @@ function usePaymentFormFields(resetKey: unknown) {
   };
   const fields = (
     <Stack spacing={2}>
-    <AdminFileDropzone single files={files} onChange={setFiles} label="Drag and drop, or browse — PDF, JPG, PNG" />
+    <AdminLabeledField label={optional('Proof of payment')}>
+        <AdminFileDropzone single files={files} onChange={setFiles} label="Choose the file — PDF, JPG or PNG" />
+      </AdminLabeledField>
     {/* Two per row, like the screenshot: Method · Date, Deposited To · Reference No., then Remarks. */}
     <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' } }}>
       <AdminLabeledField label={required('Payment method')}>
@@ -164,7 +166,7 @@ export function SubmitPaymentDialog({
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
       <Stack direction="row" alignItems="flex-start" justifyContent="space-between" sx={{ px: 3, pt: 2.5, pb: 1.5 }}>
         <Box>
-          <Typography sx={{ fontSize: 18, fontWeight: 700, color: '#14172A' }}>Submit payment</Typography>
+          <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }}>Submit payment</Typography>
           <Typography sx={{ fontSize: 13, color: '#8891A6', mt: 0.25 }}>{subtitle}</Typography>
         </Box>
         <IconButton onClick={onClose} aria-label="Close">
@@ -231,7 +233,7 @@ export function VerifyPaymentDialog({
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
       <Stack direction="row" alignItems="flex-start" justifyContent="space-between" sx={{ px: 3, pt: 2.5, pb: 1.5 }}>
         <Box>
-          <Typography sx={{ fontSize: 18, fontWeight: 700, color: '#14172A' }}>Verify payment</Typography>
+          <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }}>Verify payment</Typography>
           <Typography sx={{ fontSize: 13, color: '#8891A6', mt: 0.25 }}>{subtitle}</Typography>
         </Box>
         <IconButton onClick={onClose} aria-label="Close">

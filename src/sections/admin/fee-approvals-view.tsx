@@ -551,16 +551,18 @@ export function FeeApprovalsView() {
                           };
                           const pendingPayment = row.approved && paymentStatus(row.payment) === 'for-payment';
                           return (
+                            // Both row buttons alike — the Admin table's row button (as the Report List's Present):
+                            // outlined navy, small, the same width so the column lines up.
                             <Button
                               size="small"
-                              variant={pendingPayment ? 'contained' : 'outlined'}
+                              variant="outlined"
                               onClick={(event) => {
                                 event.stopPropagation();
                                 if (pendingPayment) setPaying(target);
                                 else setReviewing(target);
                               }}
-                              startIcon={<Iconify icon={pendingPayment ? 'solar:wallet-money-bold-duotone' : 'solar:checklist-minimalistic-bold-duotone'} width={16} />}
-                              sx={{ ...(pendingPayment ? primaryNavyButtonSx : outlinedNavyButtonSx), px: 1.5, py: 0.4, fontSize: 12.5, whiteSpace: 'nowrap' }}
+                              startIcon={<Iconify icon={pendingPayment ? 'solar:wallet-money-bold-duotone' : 'solar:checklist-minimalistic-bold-duotone'} width={15} />}
+                              sx={{ ...outlinedNavyButtonSx, minWidth: 136, px: 1.5, py: 0.25, fontSize: 12.5, whiteSpace: 'nowrap' }}
                             >
                               {pendingPayment ? 'Submit Payment' : 'Review'}
                             </Button>

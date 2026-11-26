@@ -45,7 +45,7 @@ export function ReviewFeeDialog({
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
       <Stack direction="row" alignItems="flex-start" justifyContent="space-between" sx={{ px: 3, pt: 2.5, pb: 1.5 }}>
         <Box>
-          <Typography sx={{ fontSize: 18, fontWeight: 700, color: '#14172A' }}>Review fee request</Typography>
+          <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }}>Review fee request</Typography>
           <Typography sx={{ fontSize: 13, color: '#8891A6', mt: 0.25 }}>{subtitle}</Typography>
         </Box>
         <IconButton onClick={onClose} aria-label="Close">
