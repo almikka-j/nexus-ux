@@ -42,7 +42,7 @@ import { PAYMENT_METHOD_OPTIONS, DEPOSITED_TO_ROSTER } from 'src/auth/admin-cont
 // Header card matches the same standard summary-card shape as those two
 // reference pages — a 42px icon-avatar + applicant name as the title
 // (15px/800) + "App No. … · email" subtitle, a StatusBadge top-right
-// (For Payment / Paid), then a bordered/tinted FactChip strip (local copy
+// (For Verification / Paid), then a bordered/tinted FactChip strip (local copy
 // of the same unexported FactChip shape those two pages already
 // reimplement, kept in sync manually rather than sharing a module, same
 // as every other admin file with this exact component).

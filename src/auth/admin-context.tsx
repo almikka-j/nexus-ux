@@ -1712,14 +1712,15 @@ export type PaymentDetails = {
   paidAt: string | null;
 };
 
-/** A fee's payment, once approved: For Payment → For Verification (submitted) → Paid (verified). */
+/** A fee's payment, once approved: Pending Payment → For Verification (submitted) → Paid (verified). */
 export type PaymentStatus = 'for-payment' | 'for-verification' | 'paid';
 export function paymentStatus(payment: PaymentDetails): PaymentStatus {
   if (payment.paidAt) return 'paid';
   return payment.submittedAt ? 'for-verification' : 'for-payment';
 }
 export const PAYMENT_STATUS_COPY: Record<PaymentStatus, { label: string; tone: 'warning' | 'info' | 'success' }> = {
-  'for-payment': { label: 'For Payment', tone: 'warning' },
+  // Approved, waiting for the payment (Submit Payment) — 2026-11-26.
+  'for-payment': { label: 'Pending Payment', tone: 'warning' },
   'for-verification': { label: 'For Verification', tone: 'info' },
   paid: { label: 'Paid', tone: 'success' },
 };

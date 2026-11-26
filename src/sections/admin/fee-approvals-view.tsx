@@ -219,12 +219,12 @@ export function FeeApprovalsView() {
   const applicantName = signUpData ? `${signUpData.firstName} ${signUpData.lastName}` : '';
   const appNo = signUpData ? getLoanNumber(signUpData.email) : '';
 
-  // Once approved, the row follows the payment (2026-11-26): Approved (Submit Payment) →
-  // For Verification → Paid.
+  // For Approval → Approve / Decline → once approved the row follows the payment (2026-11-26):
+  // Pending Payment (Submit Payment) → For Verification (Verify Payment) → Paid.
   const rowStatus = (approved: boolean, payment: PaymentDetails, fallback: { label: string; tone: SemanticTone }) => {
     if (!approved) return fallback;
     const status = paymentStatus(payment);
-    return status === 'for-payment' ? { label: 'Approved', tone: 'success' as SemanticTone } : PAYMENT_STATUS_COPY[status];
+    return PAYMENT_STATUS_COPY[status];
   };
   // The row's last cell: Submit Payment once approved and not yet submitted; Verify Payment once
   // submitted; else the chevron.

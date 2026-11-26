@@ -14,7 +14,9 @@ test('payment status: For Payment → For Verification (submitted) → Paid (ver
 test('Fee Approvals: once approved, Submit Payment opens the modal; the row follows the payment', () => {
   const list = read('sections/admin/fee-approvals-view.tsx');
   const dialog = read('sections/admin/submit-payment-dialog.tsx');
-  assert.match(list, /status === 'for-payment' \? \{ label: 'Approved', tone: 'success' as SemanticTone \} : PAYMENT_STATUS_COPY\[status\]/);
+  // For Approval → Approve / Decline → Pending Payment → For Verification → Paid.
+  assert.match(list, /return PAYMENT_STATUS_COPY\[status\];/);
+  assert.match(read('auth/admin-context.tsx'), /'for-payment': \{ label: 'Pending Payment', tone: 'warning' \}/);
   assert.match(list, /approved && paymentStatus\(payment\) === 'for-payment' \?/);
   assert.match(list, /<SubmitPaymentDialog open=\{!!paying\}/);
   assert.match(list, /submittedAt: new Date\(\)\.toISOString\(\)/);
