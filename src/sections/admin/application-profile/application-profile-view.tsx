@@ -754,6 +754,16 @@ export function ApplicationProfileView() {
     setDraftImages({});
     setEditing(group);
   };
+  // Several groups in one form (a section's single Edit): `key` names the open edit.
+  const startGroupsEdit = (key: string, groups: string[]) => {
+    const defs = groups.flatMap((group) => registry[group] ?? []);
+    setDraft(Object.fromEntries(defs.map((def) => [def.id, def.value])));
+    setDraftParts(Object.fromEntries(defs.filter((def) => def.kind === 'address').map((def) => [def.id, partsFor(def)])));
+    setDraftImages({});
+    setEditing(key);
+  };
+  // Spouse Information has one Edit, in its header (2026-11-26): details and work together.
+  const SPOUSE_EDIT = 'spouse+spouse-work';
   const blankEntry = (key: ListKey): Record<string, string> => ({
     id: crypto.randomUUID(),
     ...Object.fromEntries(LISTS[key].fields.filter((field) => !field.derive).flatMap((field) => (field.file ? [[field.key, ''], [`${field.key}Name`, '']] : [[field.key, '']]))),
@@ -787,6 +797,14 @@ export function ApplicationProfileView() {
     startEdit('application-info');
     startListEdit('collaterals', withBlank);
     setEditing(APP_INFO_EDIT);
+  };
+  // Work Information has one Edit, in its header (2026-11-26): the borrower's work and the
+  // References together. `withBlank` adds a new reference row.
+  const WORK_EDIT = 'work-info+references';
+  const startWorkEdit = (withBlank = false) => {
+    startEdit('work-info');
+    startListEdit('references', withBlank);
+    setEditing(WORK_EDIT);
   };
   const saveList = (key: ListKey, title: string, quiet = false) => {
     const before = profile[key] as unknown as Record<string, unknown>[];
@@ -1301,7 +1319,7 @@ export function ApplicationProfileView() {
         icon={config.icon}
         title={config.empty}
         description={emptyText}
-        action={<AdminAddEntryButton label={`Add ${config.entry}`} onClick={() => (key === 'collaterals' ? startAppInfoEdit(true) : startListEdit(key, true))} />}
+        action={<AdminAddEntryButton label={`Add ${config.entry}`} onClick={() => (key === 'collaterals' ? startAppInfoEdit(true) : key === 'references' ? startWorkEdit(true) : startListEdit(key, true))} />}
       />
     );
   };
@@ -1930,16 +1948,11 @@ export function ApplicationProfileView() {
         )}
 
         {/* Spouse Information (2026-11-26): every spouse detail in one section — the spouse's
-            details (contact, addresses) and work — each group with its own Edit. Personal loans only. */}
-        {!isBusiness && (
-          <Section id={sectionId('spouse')} title="Spouse Information">
-            {hasSpouse ? (
-              <>
-                {/* One group for the spouse — details, contact and addresses — with one Edit. */}
-                {groupHeading('spouse', "Spouse's Details")}
-                {editable(
-                  'spouse',
-                  "Spouse's Details",
+            details (contact, addresses) and work — with one Edit in the header for both.
+            Personal loans only. The tables are built first either way, which registers the fields. */}
+        {!isBusiness &&
+          (() => {
+            const spouseDetails = (
                   <FieldTable>
                     <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.auto('spouse', "Spouse's Name", spouseName, 'application'), fSpouse.auto('spouse-birthday', 'Birthdate', personal?.spouseBirthday ?? '', 'application', true, { kind: 'date' })]} />
                     <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerCell('spouseBirthplace', 'Birthplace'), fSpouse.borrowerCell('spouseCitizenship', 'Citizenship')]} />
@@ -1950,11 +1963,8 @@ export function ApplicationProfileView() {
                     <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerCell('spousePermanentAddress', 'Permanent Address', { kind: 'address', wide: true })]} />
                     <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerSelect('spousePermanentAddressType', 'Address Type', ADDRESS_TYPES, { partOf: 'borrower.spousePermanentAddress' }), fSpouse.borrowerSelect('spousePermanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'borrower.spousePermanentAddress' })]} />
                   </FieldTable>
-                )}
-                {groupHeading('spouse-work', "Spouse's Work Information")}
-                {editable(
-                  'spouse-work',
-                  "Spouse's Work Information",
+            );
+            const spouseWork = (
                   <FieldTable>
                     <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.selectCell('spouseEmploymentStatus', 'Employment Status', EMPLOYMENT_STATUSES, { span: 3 }), fSpouseWork.selectCell('spouseEmploymentType', 'Employment Type', EMPLOYMENT_TYPES, { span: 3 })]} />
                     <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseJobTitle', 'Department & Job Title', false, { span: 6 }), fSpouseWork.cell('spouseEmployer', 'Employer / Business Name', false, { span: 6 })]} />
@@ -1964,13 +1974,39 @@ export function ApplicationProfileView() {
                     <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseShipName', 'Shipname (if seafarer)'), fSpouseWork.cell('spouseRegEmployees', 'No. of Reg. Employees', false, { kind: 'integer' })]} />
                     <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseContrEmployees', 'No. of Contr. Employees', false, { kind: 'integer' }), fSpouseWork.selectCell('spouseUnionized', 'Unionized?', YES_NO_OPTIONS)]} />
                   </FieldTable>
+            );
+            return (
+              <Section id={sectionId('spouse')} title="Spouse Information" onEdit={hasSpouse && editing !== SPOUSE_EDIT ? () => startGroupsEdit(SPOUSE_EDIT, ['spouse', 'spouse-work']) : undefined}>
+                {!hasSpouse ? (
+                  <AdminTableEmptyState compact icon="solar:users-group-two-rounded-bold-duotone" title="No spouse on the application" description="Spouse details show here when the application lists a spouse." />
+                ) : editing === SPOUSE_EDIT ? (
+                  <AdminInlineEdit
+                    saveLabel="Save Spouse Information"
+                    onCancel={() => setEditing(null)}
+                    onSave={() => {
+                      saveFields([...(registry.spouse ?? []), ...(registry['spouse-work'] ?? [])], draft, draftParts, {});
+                      setEditing(null);
+                      showToast('Spouse Information saved');
+                    }}
+                  >
+                    <Stack spacing={2}>
+                      <SubHeading>Spouse&apos;s Details</SubHeading>
+                      {groupFormFields('spouse')}
+                      <SubHeading>Spouse&apos;s Work Information</SubHeading>
+                      {groupFormFields('spouse-work')}
+                    </Stack>
+                  </AdminInlineEdit>
+                ) : (
+                  <>
+                    <SubHeading>Spouse&apos;s Details</SubHeading>
+                    {spouseDetails}
+                    <SubHeading>Spouse&apos;s Work Information</SubHeading>
+                    {spouseWork}
+                  </>
                 )}
-              </>
-            ) : (
-              <AdminTableEmptyState compact icon="solar:users-group-two-rounded-bold-duotone" title="No spouse on the application" description="Spouse details show here when the application lists a spouse." />
-            )}
-          </Section>
-        )}
+              </Section>
+            );
+          })()}
 
         {isBusiness ? (
           <>
@@ -2001,31 +2037,57 @@ export function ApplicationProfileView() {
             </Section>
           </>
         ) : (
-          // Like the staging app's Work Info tab: the borrower's work, the
-          // spouse's work, then References — each group with its own Edit.
-          <Section id={sectionId('work-info')} title="Work Information" badge={badgeFor('work-info')}>
-            {groupHeading('work-info', "Borrower's Work Information")}
-            {editable(
-              'work-info',
-              "Borrower's Work Information",
-              <FieldTable>
-                {/* Same order as the staging Work Info form; `span` sets each field's width in the edit form. */}
-                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.auto('employment-status', 'Employment Status', fin?.employmentStatus ?? '', 'application', true, { kind: 'select', options: EMPLOYMENT_STATUSES, span: 3 }), fWork.selectCell('employmentType', 'Employment Type', EMPLOYMENT_TYPES, { span: 3 })]} />
-                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.cell('position', 'Department & Job Title', false, { span: 6 }), fWork.cell('employerName', 'Employer / Business Name', false, { span: 6 })]} />
-                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.cell('employerContact', 'Office Landline No.', false, { placeholder: '(02) 8123 4567', span: 3 }), fWork.cell('officeEmail', 'Office E-mail', false, { kind: 'email', placeholder: 'name@company.com', span: 3 })]} />
-                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.cell('employerAddress', 'Employer / Company Address', false, { wide: true })]} />
-                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.auto('annual-gross-income', 'Annual Gross Income', fin ? String(Number(fin.monthlyIncome) * 12) : '', 'application', true, { kind: 'money', span: 6 }), fWork.cell('yearsEmployed', 'Length of Service / Operation', false, { kind: 'integer', suffix: 'years', span: 6 })]} />
-                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.cell('regEmployees', 'No. of Reg. Employees', false, { kind: 'integer' }), fWork.cell('contrEmployees', 'No. of Contr. Employees', false, { kind: 'integer' })]} />
-                <FieldTableRow labelWidth={labelWidth} pairs={[fWork.selectCell('unionized', 'Unionized?', YES_NO_OPTIONS)]} />
-              </FieldTable>
-            )}
-
-            <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
-              <SubHeading>References</SubHeading>
-              {listEdit('references') && <EditButton onClick={() => startListEdit('references')} />}
-            </Stack>
-            {editableList('references', 'References')}
-          </Section>
+          // Like the staging app's Work Info tab: the borrower's work, then References — one Edit
+          // in the header for both (2026-11-26). The table is built first either way (registers the fields).
+          (() => {
+            const workTable = (
+                  <FieldTable>
+                    {/* Same order as the staging Work Info form; `span` sets each field's width in the edit form. */}
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fWork.auto('employment-status', 'Employment Status', fin?.employmentStatus ?? '', 'application', true, { kind: 'select', options: EMPLOYMENT_STATUSES, span: 3 }), fWork.selectCell('employmentType', 'Employment Type', EMPLOYMENT_TYPES, { span: 3 })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fWork.cell('position', 'Department & Job Title', false, { span: 6 }), fWork.cell('employerName', 'Employer / Business Name', false, { span: 6 })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fWork.cell('employerContact', 'Office Landline No.', false, { placeholder: '(02) 8123 4567', span: 3 }), fWork.cell('officeEmail', 'Office E-mail', false, { kind: 'email', placeholder: 'name@company.com', span: 3 })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fWork.cell('employerAddress', 'Employer / Company Address', false, { wide: true })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fWork.auto('annual-gross-income', 'Annual Gross Income', fin ? String(Number(fin.monthlyIncome) * 12) : '', 'application', true, { kind: 'money', span: 6 }), fWork.cell('yearsEmployed', 'Length of Service / Operation', false, { kind: 'integer', suffix: 'years', span: 6 })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fWork.cell('regEmployees', 'No. of Reg. Employees', false, { kind: 'integer' }), fWork.cell('contrEmployees', 'No. of Contr. Employees', false, { kind: 'integer' })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fWork.selectCell('unionized', 'Unionized?', YES_NO_OPTIONS)]} />
+                  </FieldTable>
+            );
+            return (
+              <Section
+                id={sectionId('work-info')}
+                title="Work Information"
+                badge={badgeFor('work-info')}
+                onEdit={editing === WORK_EDIT ? undefined : () => startWorkEdit()}
+              >
+                {editing === WORK_EDIT ? (
+                  <AdminInlineEdit
+                    saveLabel="Save Work Information"
+                    onCancel={() => setEditing(null)}
+                    onSave={() => {
+                      saveFields(registry['work-info'] ?? [], draft, draftParts, {});
+                      saveList('references', 'References', true);
+                      setEditing(null);
+                      showToast('Work Information saved');
+                    }}
+                  >
+                    <Stack spacing={2}>
+                      <SubHeading>Borrower&apos;s Work Information</SubHeading>
+                      {groupFormFields('work-info')}
+                      <SubHeading>References</SubHeading>
+                      {listFormRows('references')}
+                    </Stack>
+                  </AdminInlineEdit>
+                ) : (
+                  <>
+                    <SubHeading>Borrower&apos;s Work Information</SubHeading>
+                    {workTable}
+                    <SubHeading>References</SubHeading>
+                    {listTable('references')}
+                  </>
+                )}
+              </Section>
+            );
+          })()
         )}
 
         <Section id={sectionId('loans')} title="Loans" onEdit={listEdit('loans')} badge={badgeFor('loans')}>

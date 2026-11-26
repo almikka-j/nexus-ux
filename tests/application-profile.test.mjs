@@ -118,16 +118,18 @@ test('a personal borrower gets the staging Personal Info sections; business keep
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   // One Personal Info section; the staging groups are sub-headings inside it.
   assert.ok(view.includes('title="Personal Information"'));
-  for (const [group, title] of [['contact', 'Contact Details'], ['addresses', 'Addresses'], ['ids', 'Presented IDs'], ['spouse', "Spouse's Details"]])
+  for (const [group, title] of [['contact', 'Contact Details'], ['addresses', 'Addresses'], ['ids', 'Presented IDs']])
     assert.ok(view.includes(`groupHeading('${group}', ${title.includes("'") ? `"${title}"` : `'${title}'`})`), group);
   for (const field of ["'birthplace', 'Birthplace'", "'citizenship', 'Citizenship'", "'mothersMaidenName', \"Mother's Maiden Name\"", "'landlineNo', 'Tel. Number'", "'residentialAddressType', 'Address Type'", "'permanentAddress', 'Permanent Address'", "'secondaryIdExpiry'"])
     assert.ok(view.includes(field), field);
   assert.match(view, /isBusiness \? \(\s*<Section\s+id=\{sectionId\('borrower'\)\}\s+title="Borrower Profile"/);
   assert.match(view, /title="Work Information"/);
-  // Spouse Information (2026-11-26): its own section — the spouse's details and work, each with its Edit.
-  const spouse = view.slice(view.indexOf('<Section id={sectionId(\'spouse\')} title="Spouse Information">'), view.indexOf('{isBusiness ? (', view.indexOf('title="Spouse Information"')));
+  // Spouse Information (2026-11-26): its own section — the spouse's details and work, one Edit in its header.
+  const spouse = view.slice(view.indexOf('title="Spouse Information"'), view.indexOf('{isBusiness ? (', view.indexOf('title="Spouse Information"')));
   assert.ok(spouse.length > 100, 'Spouse Information section');
-  assert.ok(spouse.includes("groupHeading('spouse', \"Spouse's Details\")") && spouse.includes("groupHeading('spouse-work', \"Spouse's Work Information\")"));
+  assert.ok(spouse.includes("startGroupsEdit(SPOUSE_EDIT, ['spouse', 'spouse-work'])"));
+  assert.ok(spouse.includes('saveLabel="Save Spouse Information"') && spouse.includes("{groupFormFields('spouse')}") && spouse.includes("{groupFormFields('spouse-work')}"));
+  assert.ok(!view.includes("groupHeading('spouse'") && !view.includes("groupHeading('spouse-work'"));
   assert.match(view, /\{ id: sectionId\('spouse'\), label: 'Spouse Information', done: true \}/);
 });
 
@@ -360,7 +362,7 @@ test('an empty profile list uses the shared table empty state with an Add button
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.match(view, /<AdminTableEmptyState\s+compact\s+icon=\{config\.icon\}\s+title=\{config\.empty\}/);
   // Collateral's Add opens the section's single edit with a new row.
-  assert.match(view, /action=\{<AdminAddEntryButton label=\{`Add \$\{config\.entry\}`\} onClick=\{\(\) => \(key === 'collaterals' \? startAppInfoEdit\(true\) : startListEdit\(key, true\)\)\} \/>\}/);
+  assert.match(view, /action=\{<AdminAddEntryButton label=\{`Add \$\{config\.entry\}`\} onClick=\{\(\) => \(key === 'collaterals' \? startAppInfoEdit\(true\) : key === 'references' \? startWorkEdit\(true\) : startListEdit\(key, true\)\)\} \/>\}/);
   assert.match(view, /No collateral was offered on this application\. Use Add to record one\./);
 });
 
@@ -390,12 +392,13 @@ test('Application Information comes before Personal Information; the sample-list
 test('Work Info: borrower and spouse work like the staging tab, then References', () => {
   const { createApplicationProfile, hydrateApplicationProfile, buildSampleApplicationProfile, EMPLOYMENT_TYPES } = load();
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
-  for (const heading of ["groupHeading('work-info', \"Borrower's Work Information\")", "groupHeading('spouse-work', \"Spouse's Work Information\")", '<SubHeading>References</SubHeading>'])
+  // Work Information: one Edit in its header for the borrower's work and References (2026-11-26).
+  for (const heading of ['<SubHeading>Borrower&apos;s Work Information</SubHeading>', '<SubHeading>Spouse&apos;s Work Information</SubHeading>', '<SubHeading>References</SubHeading>', 'saveLabel="Save Work Information"', "onEdit={editing === WORK_EDIT ? undefined : () => startWorkEdit()}"])
     assert.ok(view.includes(heading), heading);
   for (const text of ['Department & Job Title', 'Annual Gross Income', 'Length of Service / Operation', 'Employer / Business Name', 'Office Landline No.', 'Office E-mail', 'Employment Type', 'No. of Reg. Employees', 'No. of Contr. Employees', 'Unionized?', 'Shipname (if seafarer)'])
     assert.ok(view.includes(`'${text}'`), text);
   assert.deepEqual([...EMPLOYMENT_TYPES], ['Direct', 'Agency', 'Self-Employed']);
-  assert.match(view, /editableList\('references', 'References'\)/);
+  assert.match(view, /saveFields\(registry\['work-info'\] \?\? \[\], draft, draftParts, \{\}\);\s*saveList\('references', 'References', true\);/);
   // Work forms: job → employment → address → office contact → company; a pair fills its row.
   assert.match(view, /'work-info': \['employment-status', 'employmentType', 'position', 'employerName', 'employerContact', 'officeEmail', 'employerAddress'/);
   // The staging form's widths: a 12-track grid, each field a quarter / third / half / whole row.
@@ -507,9 +510,8 @@ test('an empty list shows only its empty state Add — no Edit button', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.match(view, /if \(\(profile\[key\] as unknown\[\]\)\.length\) return \(\) => startListEdit\(key\);\n    \/\/ Only rows from elsewhere: Edit opens a new one to add\.\n    return listExtra\[key\]\?\.length \? \(\) => startListEdit\(key, true\) : undefined;/);
   for (const key of ['tradeReferences', 'loans', 'creditCards', 'deposits', 'comakers']) assert.ok(view.includes(`onEdit={listEdit('${key}')}`), key);
-  for (const key of ['references']) assert.ok(view.includes(`{listEdit('${key}') && <EditButton`), key);
-  // Collateral has no Edit of its own — the Application Information header's Edit covers it.
-  assert.ok(!view.includes("{listEdit('collaterals') && <EditButton"));
+  // Collateral and References have no Edit of their own — their section header's single Edit covers them.
+  for (const key of ['collaterals', 'references']) assert.ok(!view.includes(`{listEdit('${key}') && <EditButton`), key);
 });
 
 test('optional sections carry no "Optional" badge', () => {
