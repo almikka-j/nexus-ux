@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { SampleFeeDetailView } from 'src/sections/admin/sample-fee-detail-view';
 import { CiFeeApprovalBundleView } from 'src/sections/admin/ci-fee-approval-bundle-view';
 import { AppraisalFeeApprovalBundleView } from 'src/sections/admin/appraisal-fee-approval-bundle-view';
 
@@ -17,6 +18,8 @@ export default function Page({ params }: { params: { kind: string; bundleId?: st
   // docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md),
   // so it needs a real bundleId from the optional catch-all segment; CI
   // Fee has no bundle concept and ignores it.
+  // A sample fee row's own page (2026-11-26).
+  if (params.kind === 'sample') return <SampleFeeDetailView sample={Number(params.bundleId?.[0] ?? -1)} />;
   if (params.kind === 'appraisal-fee') {
     return <AppraisalFeeApprovalBundleView bundleId={params.bundleId?.[0] ?? ''} />;
   }

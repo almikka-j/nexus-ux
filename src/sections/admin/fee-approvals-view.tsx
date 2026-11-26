@@ -106,7 +106,7 @@ const APPRAISAL_FEE_ROW_STATUS_COPY: Record<FeeApprovalStatus, { label: string; 
 };
 
 // Sample fee rows (2026-11-26) — the Application List's sample applicants: one For Approval, one
-// Pending Payment (a sample opens its applicant's profile — Submit Payment is on a live fee's page). The
+// Pending Payment — a sample row opens its own fee page (sample-fee-detail-view.tsx). The
 // For Verification / Paid samples are in Payment Verification (sample-fees.ts).
 export function FeeApprovalsView() {
   const router = useRouter();
@@ -398,11 +398,11 @@ export function FeeApprovalsView() {
                     <TableRow
                       key={row.key}
                       hover
-                      // A sample row opens its applicant's profile (no fee detail page for samples).
+                      // A sample row opens its own fee page too (2026-11-26).
                       onClick={() =>
                         router.push(
                           row.sampleKey
-                            ? paths.admin.applicantProfile(encodeURIComponent(row.email))
+                            ? paths.admin.feeApprovalsSample(Number(row.sampleKey.replace('sample-', '')))
                             : row.kind === 'ci-fee'
                               ? paths.admin.feeApprovalsDetail('ci-fee')
                               : paths.admin.feeApprovalsDetail('appraisal-fee', row.bundleId)

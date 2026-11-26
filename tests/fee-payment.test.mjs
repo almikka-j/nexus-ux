@@ -79,3 +79,13 @@ test('Applicant Profile: Back returns to where it was opened from (not always Ac
   assert.match(view, /onClick=\{\(\) => \(window\.history\.length > 1 \? router\.back\(\) : router\.push\(paths\.admin\.accountSolicitation\)\)\}/);
   assert.doesNotMatch(view, /href=\{paths\.admin\.accountSolicitation\}/);
 });
+
+test('Fee Approvals: a sample row opens its own fee page (Approve / Decline, Submit Payment) — not the profile', () => {
+  const list = read('sections/admin/fee-approvals-view.tsx');
+  const page = read('sections/admin/sample-fee-detail-view.tsx');
+  const route = read('app/admin/fee-approvals/[kind]/[[...bundleId]]/page.tsx');
+  assert.match(list, /row\.sampleKey\s*\? paths\.admin\.feeApprovalsSample\(/);
+  assert.match(route, /if \(params\.kind === 'sample'\) return <SampleFeeDetailView/);
+  assert.match(page, /<FeePaymentAction/);
+  assert.match(page, /Approve \{feeLabel\}/);
+});
