@@ -169,7 +169,7 @@ until the official ones are set).
   `borrowerProfile.residentialSameAsPermanent` Yes / No, audited): ticked, no
   typing — the permanent address (and its type / insured) shows instead (nothing while it is blank), and
   on save the residential address, its parts, type and insured take the
-  permanent's. Sample data: No. Each address's Type / Insured
+  permanent's. Sample data: No. **The same on every Residential / Permanent pair** (2026-11-26) — the spouse's (Spouse's Details; `spouseResidentialSameAsPermanent`) and the representative's (Address Details; `representativeResidentialSameAsPermanent`, sample Yes): Permanent first, Residential with the checkbox (`SAME_ADDRESS_PAIRS`, applied on every save). Each address's Type / Insured
   row sits right under it (labels "Address Type" / "Address is Insured",
   short enough for one line; the same in Spouse's Information). Every
   field table's label column fits the page's longest label (`labelWidth`:

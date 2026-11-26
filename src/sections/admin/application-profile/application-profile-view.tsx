@@ -435,7 +435,7 @@ const FORM_ORDER: Record<string, string[]> = {
   // Permanent first, then Residential (with "Same as Permanent Address") — 2026-11-26.
   addresses: ['borrower.permanentAddress', 'residential-address'],
   borrower: ['business-type', 'business-tin', 'borrower.sssUmidNo', 'borrower.secDtiRegNo', 'borrower.secDateRegistered', 'borrower.secDateExpiration', 'borrower.cisNo', 'borrower.companyWebsite', 'discovery'],
-  spouse: ['spouse', 'spouse-birthday', 'borrower.spouseBirthplace', 'borrower.spouseCitizenship', 'borrower.spouseMothersMaidenName', 'borrower.spouseMobile', 'borrower.spouseTel', 'borrower.spouseEmail', 'spouse-address', 'borrower.spousePermanentAddress'],
+  spouse: ['spouse', 'spouse-birthday', 'borrower.spouseBirthplace', 'borrower.spouseCitizenship', 'borrower.spouseMothersMaidenName', 'borrower.spouseMobile', 'borrower.spouseTel', 'borrower.spouseEmail', 'borrower.spousePermanentAddress', 'spouse-address'],
   // Work — the staging form's rows: Status ¼ · Type ¼ · Job Title ½ → Employer ½ ·
   // Landline ¼ · E-mail ¼ → Address → Income · Length of Service (spouse: + Shipname)
   // → Reg. · Contr. Employees · Unionized?
@@ -712,6 +712,7 @@ export function ApplicationProfileView() {
   fAddresses.borrowerSelect('residentialSameAsPermanent', 'Same as Permanent Address', YES_NO_OPTIONS, { partOf: 'residential-address' });
   const fIds = fieldsFor('ids');
   const fSpouse = fieldsFor('spouse');
+  fSpouse.borrowerSelect('spouseResidentialSameAsPermanent', 'Same as Permanent Address', YES_NO_OPTIONS, { partOf: 'spouse-address' });
   const fInfo = fieldsFor('application-info');
   const fBusiness = fieldsFor('business');
   const fBusinessContact = fieldsFor('business-contact');
@@ -719,6 +720,7 @@ export function ApplicationProfileView() {
   const fRep = fieldsFor('representative');
   const fRepContact = fieldsFor('representative-contact');
   const fRepAddress = fieldsFor('representative-addresses');
+  fRepAddress.selectCell('representativeResidentialSameAsPermanent', 'Same as Permanent Address', YES_NO_OPTIONS, { partOf: 'representativeResidentialAddress' });
   const fWork = fieldsFor('work-info');
   const fSpouseWork = fieldsFor('spouse-work');
 
@@ -1004,39 +1006,47 @@ export function ApplicationProfileView() {
       </Box>
     );
   };
-  const SAME_AS_PERMANENT = 'borrower.residentialSameAsPermanent';
+  // Residential / Permanent pairs (2026-11-26): Permanent comes first; Residential has "Same
+  // as Permanent Address" — no typing, the permanent address shows instead, and on save the
+  // residential address, its parts, type and insured take the permanent's.
+  const SAME_ADDRESS_PAIRS = [
+    { residential: 'residential-address', permanent: 'borrower.permanentAddress', flag: 'borrower.residentialSameAsPermanent', resType: 'borrower.residentialAddressType', resInsured: 'borrower.residentialAddressInsured', permType: 'borrower.permanentAddressType', permInsured: 'borrower.permanentAddressInsured' },
+    { residential: 'spouse-address', permanent: 'borrower.spousePermanentAddress', flag: 'borrower.spouseResidentialSameAsPermanent', resType: 'borrower.spouseResidentialAddressType', resInsured: 'borrower.spouseResidentialAddressInsured', permType: 'borrower.spousePermanentAddressType', permInsured: 'borrower.spousePermanentAddressInsured' },
+    { residential: 'representativeResidentialAddress', permanent: 'representativePermanentAddress', flag: 'representativeResidentialSameAsPermanent', resType: 'representativeResidentialAddressType', resInsured: 'representativeResidentialAddressInsured', permType: 'representativePermanentAddressType', permInsured: 'representativePermanentAddressInsured' },
+  ];
+  const SAME_FLAGS = SAME_ADDRESS_PAIRS.map((pair) => pair.flag);
   const addressInput = (def: FieldDef) => {
     // An address's Type / Insured fields — looked up in every group, so a section's single
     // Edit (several groups in one form) keeps them.
     const related = Object.values(registry)
       .flat()
-      .filter((item) => item.partOf === def.id && item.id !== SAME_AS_PERMANENT);
-    // Residential: "Same as Permanent Address" — no typing; the permanent address shows instead.
-    const sameAsPermanent = def.id === 'residential-address' && draft[SAME_AS_PERMANENT] === 'Yes';
+      .filter((item) => item.partOf === def.id && !SAME_FLAGS.includes(item.id));
+    const pair = SAME_ADDRESS_PAIRS.find((item) => item.residential === def.id);
+    const sameAsPermanent = !!pair && draft[pair.flag] === 'Yes';
     return (
       <Box>
         <Typography sx={{ ...adminTypographySx.fieldLabel, mb: 1.5 }}>{label(def.label, def.required ? String(def.id) : undefined)}</Typography>
-        {def.id === 'residential-address' && (
+        {pair && (
           <Box sx={{ mb: 1.5 }}>
             <AdminChecklist
               row
               options={[{ value: 'Yes', label: 'Same as Permanent Address' }]}
               selected={sameAsPermanent ? ['Yes'] : []}
-              onChange={(ticked) => setDraft((current) => ({ ...current, [SAME_AS_PERMANENT]: ticked.length ? 'Yes' : 'No' }))}
+              onChange={(ticked) => setDraft((current) => ({ ...current, [pair.flag]: ticked.length ? 'Yes' : 'No' }))}
             />
           </Box>
         )}
-        {sameAsPermanent ? (
+        {pair && sameAsPermanent ? (
           // The permanent address shows here — nothing while it is still blank.
-          draft['borrower.permanentAddress'] ? (
-          <Box sx={{ px: 1.5, py: 1.25, border: '1px solid #EEF0F5', borderRadius: '10px', bgcolor: '#FAFBFD' }}>
-            <Typography sx={{ fontSize: 13, color: '#14172A' }}>{draft['borrower.permanentAddress']}</Typography>
-            {(draft['borrower.permanentAddressType'] || draft['borrower.permanentAddressInsured']) && (
-              <Typography sx={{ fontSize: 12, color: '#8891A6', mt: 0.25 }}>
-                {[draft['borrower.permanentAddressType'], draft['borrower.permanentAddressInsured'] && `Insured: ${draft['borrower.permanentAddressInsured']}`].filter(Boolean).join(' · ')}
-              </Typography>
-            )}
-          </Box>
+          draft[pair.permanent] ? (
+            <Box sx={{ px: 1.5, py: 1.25, border: '1px solid #EEF0F5', borderRadius: '10px', bgcolor: '#FAFBFD' }}>
+              <Typography sx={{ fontSize: 13, color: '#14172A' }}>{draft[pair.permanent]}</Typography>
+              {(draft[pair.permType] || draft[pair.permInsured]) && (
+                <Typography sx={{ fontSize: 12, color: '#8891A6', mt: 0.25 }}>
+                  {[draft[pair.permType], draft[pair.permInsured] && `Insured: ${draft[pair.permInsured]}`].filter(Boolean).join(' · ')}
+                </Typography>
+              )}
+            </Box>
           ) : null
         ) : (
           addressParts(
@@ -1055,20 +1065,23 @@ export function ApplicationProfileView() {
       </Box>
     );
   };
-  // Same as Permanent Address: on save the residential address, its parts, type and insured
-  // take the permanent address's.
+  // Applied on every save: each ticked pair copies the permanent address into the residential.
   const withSameAddress = (values: Record<string, string>, parts: Record<string, AddressParts>) =>
-    values[SAME_AS_PERMANENT] === 'Yes'
-      ? {
-          values: {
-            ...values,
-            'residential-address': values['borrower.permanentAddress'] ?? '',
-            'borrower.residentialAddressType': values['borrower.permanentAddressType'] ?? '',
-            'borrower.residentialAddressInsured': values['borrower.permanentAddressInsured'] ?? '',
-          },
-          parts: { ...parts, 'residential-address': parts['borrower.permanentAddress'] ?? EMPTY_ADDRESS },
-        }
-      : { values, parts };
+    SAME_ADDRESS_PAIRS.reduce(
+      (acc, pair) =>
+        acc.values[pair.flag] === 'Yes'
+          ? {
+              values: {
+                ...acc.values,
+                [pair.residential]: acc.values[pair.permanent] ?? '',
+                [pair.resType]: acc.values[pair.permType] ?? '',
+                [pair.resInsured]: acc.values[pair.permInsured] ?? '',
+              },
+              parts: { ...acc.parts, [pair.residential]: acc.parts[pair.permanent] ?? EMPTY_ADDRESS },
+            }
+          : acc,
+      { values, parts }
+    );
 
   // ID images: one uploaded on the profile wins; otherwise the application's
   // own upload (primary front / back — no secondary image is collected).
@@ -1226,7 +1239,7 @@ export function ApplicationProfileView() {
                 .map(async ([slot, files]) => [slot, await fileToDataUrl((files as File[])[0])])
             )
           ) as Partial<Record<IdImageSlot, string>>;
-          const { values, parts } = group === 'addresses' ? withSameAddress(draft, draftParts) : { values: draft, parts: draftParts };
+          const { values, parts } = withSameAddress(draft, draftParts);
           saveFields(registry[group] ?? [], values, parts, images);
           setEditing(null);
           showToast(`${title} saved`);
@@ -1721,10 +1734,10 @@ export function ApplicationProfileView() {
     );
     const addresses = (
       <FieldTable>
-        <FieldTableRow labelWidth={labelWidth} pairs={[fRepAddress.cell('representativeResidentialAddress', 'Residential Address', false, { kind: 'address', wide: true })]} />
-        <FieldTableRow labelWidth={labelWidth} pairs={[fRepAddress.selectCell('representativeResidentialAddressType', 'Address Type', ADDRESS_TYPES, { partOf: 'representativeResidentialAddress' }), fRepAddress.selectCell('representativeResidentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'representativeResidentialAddress' })]} />
         <FieldTableRow labelWidth={labelWidth} pairs={[fRepAddress.cell('representativePermanentAddress', 'Permanent Address', false, { kind: 'address', wide: true })]} />
         <FieldTableRow labelWidth={labelWidth} pairs={[fRepAddress.selectCell('representativePermanentAddressType', 'Address Type', ADDRESS_TYPES, { partOf: 'representativePermanentAddress' }), fRepAddress.selectCell('representativePermanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'representativePermanentAddress' })]} />
+        <FieldTableRow labelWidth={labelWidth} pairs={[fRepAddress.cell('representativeResidentialAddress', 'Residential Address', false, { kind: 'address', wide: true })]} />
+        <FieldTableRow labelWidth={labelWidth} pairs={[fRepAddress.selectCell('representativeResidentialAddressType', 'Address Type', ADDRESS_TYPES, { partOf: 'representativeResidentialAddress' }), fRepAddress.selectCell('representativeResidentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'representativeResidentialAddress' })]} />
       </FieldTable>
     );
     const groups = ['representative', 'representative-contact', 'representative-addresses'];
@@ -1740,7 +1753,8 @@ export function ApplicationProfileView() {
             saveLabel="Save Representative"
             onCancel={() => setEditing(null)}
             onSave={() => {
-              saveFields(groups.flatMap((group) => registry[group] ?? []), draft, draftParts, {});
+              const same = withSameAddress(draft, draftParts);
+              saveFields(groups.flatMap((group) => registry[group] ?? []), same.values, same.parts, {});
               setEditing(null);
               showToast('Representative saved');
             }}
@@ -2290,10 +2304,10 @@ export function ApplicationProfileView() {
                     <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerCell('spouseBirthplace', 'Birthplace'), fSpouse.borrowerCell('spouseCitizenship', 'Citizenship')]} />
                     <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerCell('spouseMothersMaidenName', "Mother's Maiden Name"), fSpouse.borrowerCell('spouseMobile', 'Mobile Number', { kind: 'mobile' })]} />
                     <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerCell('spouseTel', 'Tel. Number', { placeholder: '(02) 8123 4567' }), fSpouse.borrowerCell('spouseEmail', 'Email Address', { kind: 'email', placeholder: 'name@example.com' })]} />
-                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.auto('spouse-address', 'Residential Address', personal?.spouseAddress ?? '', 'application', true, { kind: 'address', wide: true })]} />
-                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerSelect('spouseResidentialAddressType', 'Address Type', ADDRESS_TYPES, { partOf: 'spouse-address' }), fSpouse.borrowerSelect('spouseResidentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'spouse-address' })]} />
                     <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerCell('spousePermanentAddress', 'Permanent Address', { kind: 'address', wide: true })]} />
                     <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerSelect('spousePermanentAddressType', 'Address Type', ADDRESS_TYPES, { partOf: 'borrower.spousePermanentAddress' }), fSpouse.borrowerSelect('spousePermanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'borrower.spousePermanentAddress' })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.auto('spouse-address', 'Residential Address', personal?.spouseAddress ?? '', 'application', true, { kind: 'address', wide: true })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerSelect('spouseResidentialAddressType', 'Address Type', ADDRESS_TYPES, { partOf: 'spouse-address' }), fSpouse.borrowerSelect('spouseResidentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'spouse-address' })]} />
                   </FieldTable>
             );
             const spouseWork = (
@@ -2316,7 +2330,8 @@ export function ApplicationProfileView() {
                     saveLabel="Save Spouse Information"
                     onCancel={() => setEditing(null)}
                     onSave={() => {
-                      saveFields([...(registry.spouse ?? []), ...(registry['spouse-work'] ?? [])], draft, draftParts, {});
+                      const same = withSameAddress(draft, draftParts);
+                      saveFields([...(registry.spouse ?? []), ...(registry['spouse-work'] ?? [])], same.values, same.parts, {});
                       setEditing(null);
                       showToast('Spouse Information saved');
                     }}

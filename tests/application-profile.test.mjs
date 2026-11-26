@@ -277,7 +277,7 @@ test('edit forms follow a set order; an address type / insured are edited inside
   assert.match(view, /personal: \['birthday', 'borrower\.birthplace', 'gender', 'civil-status'/);
   assert.match(view, /borrowerSelect\('residentialAddressType', 'Address Type', ADDRESS_TYPES, \{ partOf: 'residential-address' \}\)/);
   // Looked up in every group, so a section's single Edit (several groups) keeps them.
-  assert.match(view, /Object\.values\(registry\)\s*\.flat\(\)\s*\.filter\(\(item\) => item\.partOf === def\.id && item\.id !== SAME_AS_PERMANENT\)/);
+  assert.match(view, /Object\.values\(registry\)\s*\.flat\(\)\s*\.filter\(\(item\) => item\.partOf === def\.id && !SAME_FLAGS\.includes\(item\.id\)\)/);
 });
 
 test('addresses: Permanent first, then Residential with "Same as Permanent Address" (copied on save)', () => {
@@ -287,8 +287,18 @@ test('addresses: Permanent first, then Residential with "Same as Permanent Addre
   assert.match(view, /addresses: \['borrower\.permanentAddress', 'residential-address'\]/);
   assert.ok(view.indexOf("fAddresses.borrowerCell('permanentAddress'") < view.indexOf("fAddresses.auto('residential-address'"), 'table: permanent first');
   assert.match(view, /options=\{\[\{ value: 'Yes', label: 'Same as Permanent Address' \}\]\}/);
-  assert.match(view, /'residential-address': values\['borrower\.permanentAddress'\] \?\? ''/);
-  assert.match(view, /group === 'addresses' \? withSameAddress\(draft, draftParts\)/);
+  // Every Residential / Permanent pair — the borrower's, the spouse's and the representative's.
+  for (const pair of ["residential: 'residential-address', permanent: 'borrower.permanentAddress'", "residential: 'spouse-address', permanent: 'borrower.spousePermanentAddress'", "residential: 'representativeResidentialAddress', permanent: 'representativePermanentAddress'"])
+    assert.ok(view.includes(pair), pair);
+  assert.match(view, /\[pair\.residential\]: acc\.values\[pair\.permanent\] \?\? ''/);
+  // Applied on every save (group, Spouse Information, Representative).
+  assert.equal((view.match(/withSameAddress\(draft, draftParts\)/g) ?? []).length, 3);
+  // Permanent first in the spouse's and the representative's tables too.
+  assert.ok(view.indexOf("fSpouse.borrowerCell('spousePermanentAddress'") < view.indexOf("fSpouse.auto('spouse-address'"));
+  assert.ok(view.indexOf("fRepAddress.cell('representativePermanentAddress'") < view.indexOf("fRepAddress.cell('representativeResidentialAddress'"));
+  const { createApplicationProfile: createApp } = load();
+  assert.equal(createApp().representativeResidentialSameAsPermanent, '');
+  assert.equal(createBorrowerProfile().spouseResidentialSameAsPermanent, '');
   assert.doesNotMatch(view, /Address Type: sample list until the official one is set/);
 });
 

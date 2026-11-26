@@ -120,6 +120,8 @@ export type ApplicationProfile = {
   representativeTel: string;
   representativeEmail: string;
   representativeResidentialAddress: string;
+  /** 'Yes' — the residential address is the permanent one (copied on save). */
+  representativeResidentialSameAsPermanent: string;
   representativeResidentialAddressType: string;
   representativeResidentialAddressInsured: string;
   representativePermanentAddress: string;
@@ -214,6 +216,8 @@ export type BorrowerProfile = {
   permanentAddressInsured: string;
   /** 'Yes' — the residential address is the permanent one (copied on save; 2026-11-26). */
   residentialSameAsPermanent: string;
+  /** The spouse's: 'Yes' — residential = permanent (copied on save). */
+  spouseResidentialSameAsPermanent: string;
   // Presented IDs — primary comes from the application
   primaryIdExpiry: string;
   secondaryIdType: string;
@@ -279,6 +283,7 @@ export function createApplicationProfile(): ApplicationProfile {
     representativeTel: '',
     representativeEmail: '',
     representativeResidentialAddress: '',
+    representativeResidentialSameAsPermanent: '',
     representativeResidentialAddressType: '',
     representativeResidentialAddressInsured: '',
     representativePermanentAddress: '',
@@ -337,6 +342,7 @@ export function createBorrowerProfile(): BorrowerProfile {
     permanentAddressType: '',
     permanentAddressInsured: '',
     residentialSameAsPermanent: '',
+    spouseResidentialSameAsPermanent: '',
     primaryIdExpiry: '',
     secondaryIdType: '',
     secondaryIdNo: '',
@@ -539,6 +545,8 @@ export function buildSampleApplicationProfile(source: SampleProfileSource): Appl
     representativeTel: '(02) 8555 0150',
     representativeEmail: 'representative@example.com',
     representativeResidentialAddress: composeAddress(representativeAddress),
+    // The sample representative lives at the permanent address — shows the checkbox ticked.
+    representativeResidentialSameAsPermanent: 'Yes',
     representativeResidentialAddressType: 'Own',
     representativeResidentialAddressInsured: 'No',
     representativePermanentAddress: composeAddress(representativeAddress),
@@ -683,6 +691,7 @@ export function buildSampleBorrowerProfile(isBusinessLoan: boolean, hasSpouse = 
           spouseEmail: 'marco.santos@example.com',
           spouseResidentialAddressType: 'Own',
           spouseResidentialAddressInsured: 'No',
+          spouseResidentialSameAsPermanent: 'No',
         }
       : {}),
     // Business Information's website and DTI — the business loan's, or a personal borrower's own business.
