@@ -16,8 +16,9 @@ import { BankStatementModal } from '../bank-statement-modal';
 import { FinancialStatementModal } from '../financial-statement-modal';
 import { FinancialHighlightsModal } from '../financial-highlights-modal';
 
-// Revise Report (docs/215-presentation.md, 2026-11-26): during the presentation the
-// presenter can correct a Financial Evaluation report — the dropdown opens the same
+// Revise Financial Evaluation Report (docs/215-presentation.md, 2026-11-26): during the
+// presentation the presenter can correct the Financial Evaluation report — the dropdown
+// lists its parts and opens the same
 // edit modal the Financial Evaluation page uses (changes save there, so every report
 // that reads them shows the revision). One Bank Statement entry per statement.
 
@@ -54,7 +55,7 @@ export function PresentationReviseReport() {
         endIcon={<Iconify icon="eva:arrow-ios-downward-fill" width={14} />}
         sx={{ ...outlinedNavyButtonSx, px: 1.5, py: 0.5, fontSize: 12.5 }}
       >
-        Revise Report
+        Revise Financial Evaluation Report
       </Button>
       <Menu
         anchorEl={anchor}
