@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = (path) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
+
+test('payment status: For Payment → For Verification (submitted) → Paid (verified)', () => {
+  const context = read('auth/admin-context.tsx');
+  assert.match(context, /submittedAt\?: string \| null;/);
+  assert.match(context, /if \(payment\.paidAt\) return 'paid';\s*return payment\.submittedAt \? 'for-verification' : 'for-payment';/);
+  assert.match(context, /'for-verification': \{ label: 'For Verification', tone: 'info' \}/);
+});
+
+test('Fee Approvals: once approved, Submit Payment opens the modal; the row follows the payment', () => {
+  const list = read('sections/admin/fee-approvals-view.tsx');
+  const dialog = read('sections/admin/submit-payment-dialog.tsx');
+  assert.match(list, /status === 'for-payment' \? \{ label: 'Approved', tone: 'success' as SemanticTone \} : PAYMENT_STATUS_COPY\[status\]/);
+  assert.match(list, /approved && paymentStatus\(payment\) === 'for-payment' \?/);
+  assert.match(list, /<SubmitPaymentDialog open=\{!!paying\}/);
+  assert.match(list, /submittedAt: new Date\(\)\.toISOString\(\)/);
+  // The modal: required Method, Date, Reference No.; optional Deposited To, Remarks, the proof.
+  for (const text of ['Submit payment', "required('Payment method')", "required('Payment date')", "optional('Deposited to')", "required('Reference no.')", "optional('Remarks')", 'Submit for verification'])
+    assert.ok(dialog.includes(text), text);
+  assert.match(dialog, /const canSubmit = !!paymentMethod && !!paymentDate && !!referenceNo\.trim\(\);/);
+  // The detail pages show it too once approved.
+  for (const page of ['ci-fee-approval-bundle-view.tsx', 'appraisal-fee-approval-bundle-view.tsx']) assert.match(read(`sections/admin/${page}`), /<FeePaymentAction/);
+});
+
+test('Payment Verification: only submitted payments; read-only details; Verify Payment', () => {
+  const list = read('sections/admin/payment-view.tsx');
+  const detail = read('sections/admin/payment-detail-view.tsx');
+  assert.match(list, /\.filter\(\(row\) => paymentStatus\(row\.payment\) !== 'for-payment'\)/);
+  assert.match(detail, /const editable = false;/);
+  assert.match(detail, /Verify Payment/);
+  assert.doesNotMatch(detail, /Mark as Paid/);
+});

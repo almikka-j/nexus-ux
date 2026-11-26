@@ -1704,8 +1704,24 @@ export type PaymentDetails = {
   attachmentFileName: string | null;
   attachmentFileUrl: string | null;
   remarks: string;
-  // Stamped by "Mark as Paid"; null means still pending payment.
+  // Submit Payment (Fee Approvals, 2026-11-26): stamped when the officer submits the payment
+  // for verification; null = not submitted yet.
+  submittedAt?: string | null;
+  submittedBy?: string | null;
+  // Stamped by Verify Payment (Payment Verification); null means not verified yet.
   paidAt: string | null;
+};
+
+/** A fee's payment, once approved: For Payment → For Verification (submitted) → Paid (verified). */
+export type PaymentStatus = 'for-payment' | 'for-verification' | 'paid';
+export function paymentStatus(payment: PaymentDetails): PaymentStatus {
+  if (payment.paidAt) return 'paid';
+  return payment.submittedAt ? 'for-verification' : 'for-payment';
+}
+export const PAYMENT_STATUS_COPY: Record<PaymentStatus, { label: string; tone: 'warning' | 'info' | 'success' }> = {
+  'for-payment': { label: 'For Payment', tone: 'warning' },
+  'for-verification': { label: 'For Verification', tone: 'info' },
+  paid: { label: 'Paid', tone: 'success' },
 };
 
 export function createEmptyPaymentDetails(): PaymentDetails {
@@ -1717,6 +1733,8 @@ export function createEmptyPaymentDetails(): PaymentDetails {
     attachmentFileName: null,
     attachmentFileUrl: null,
     remarks: '',
+    submittedAt: null,
+    submittedBy: null,
     paidAt: null,
   };
 }

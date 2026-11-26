@@ -36,6 +36,7 @@ import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import { APPRAISAL_DOC_META } from './requirement-checklist-docs';
 import { ReadOnlyRequirementDocRow } from './credit-investigation/credit-investigation-doc-row';
+import { FeePaymentAction } from './submit-payment-dialog';
 
 // ----------------------------------------------------------------------
 // Detail page for the Appraisal Fee Approver — reached by clicking one
@@ -132,8 +133,8 @@ function FactChip({ label, value }: { label: string; value?: string }) {
 }
 
 export function AppraisalFeeApprovalBundleView({ bundleId }: { bundleId: string }) {
-  const { signUpData } = useRegistration();
-  const { review, approveAppraisalBundleFee, declineAppraisalBundleFee } = useAdmin();
+  const { signUpData, application } = useRegistration();
+  const { review, approveAppraisalBundleFee, declineAppraisalBundleFee, setAppraisalBundleFeePayment } = useAdmin();
   const { appraisalGroups } = review.requirementChecklist;
   const { reportBundles } = review.appraisal;
 
@@ -349,6 +350,18 @@ export function AppraisalFeeApprovalBundleView({ bundleId }: { bundleId: string 
                     : `No Appraisal Fee has been submitted for ${applicantName} yet.`}
               </Typography>
             </Stack>
+          )}
+          {/* Approved → Submit Payment for verification (2026-11-26). */}
+          {bundle.feeApprovalStatus === 'approved' && (
+            <Box sx={{ mt: 2 }}>
+              <FeePaymentAction
+                payment={bundle.feePayment}
+                subtitle={`${applicantName} · Appraisal fee · ${fCurrency(bundle.feeAmount)}`}
+                onSubmit={(payment) =>
+                  setAppraisalBundleFeePayment(bundle.id, { ...payment, submittedAt: new Date().toISOString(), submittedBy: application.assignedOfficer ?? null })
+                }
+              />
+            </Box>
           )}
         </Box>
       </Stack>

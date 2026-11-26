@@ -15,7 +15,7 @@ import Typography from '@mui/material/Typography';
 import { useRouter } from 'src/routes/hooks';
 import { paths } from 'src/routes/paths';
 
-import { useAdmin } from 'src/auth/admin-context';
+import { useAdmin, paymentStatus, PAYMENT_STATUS_COPY } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 import { fCurrency } from 'src/utils/format-number';
 
@@ -110,7 +110,10 @@ export function PaymentView() {
     }
     // Unpaid rows first, paid rows sink to the bottom — nothing is ever
     // hidden once paid.
-    return result.sort((a, b) => Number(!!a.payment.paidAt) - Number(!!b.payment.paidAt));
+    // Only payments the officer submitted from Fee Approvals (or already paid) — 2026-11-26.
+    return result
+      .filter((row) => paymentStatus(row.payment) !== 'for-payment')
+      .sort((a, b) => Number(!!a.payment.paidAt) - Number(!!b.payment.paidAt));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signUpData, ciFeeStatus, ciFeeAmount, ciFeeApprovedAt, ciFeePayment, approvedFeeBundles]);
 
@@ -132,7 +135,7 @@ export function PaymentView() {
               Payment
             </Typography>
             <Typography sx={{ fontSize: 14, color: '#5A6273', mt: 0.5 }}>
-              Every approved Credit Investigation Fee and Appraisal Fee request, in one place, ready to be paid.
+              Credit Investigation and Appraisal fee payments submitted from Fee Approvals, waiting to be verified.
             </Typography>
           </Box>
           <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#3448B0', textTransform: 'uppercase', letterSpacing: '0.06em', flexShrink: 0 }}>
@@ -189,7 +192,7 @@ export function PaymentView() {
                           </Typography>
                         </TableCell>
                         <TableCell>
-                          <StatusBadge tone={row.payment.paidAt ? 'success' : 'warning'} label={row.payment.paidAt ? 'Paid' : 'For Payment'} />
+                          <StatusBadge tone={PAYMENT_STATUS_COPY[paymentStatus(row.payment)].tone} label={PAYMENT_STATUS_COPY[paymentStatus(row.payment)].label} />
                         </TableCell>
                         <TableCell align="right">
                           <IconButton size="small">
@@ -203,7 +206,7 @@ export function PaymentView() {
           ) : (
             <Box sx={{ ...adminCardSx, p: { xs: 3, md: 4 }, textAlign: 'center' }}>
               <Typography sx={{ fontSize: 13.5, color: '#8891A6' }}>
-                No fee requests are ready for payment yet.
+                No payments submitted for verification yet.
               </Typography>
             </Box>
           )}

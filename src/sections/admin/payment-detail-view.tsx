@@ -16,7 +16,7 @@ import Typography from '@mui/material/Typography';
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
-import { useAdmin } from 'src/auth/admin-context';
+import { useAdmin, paymentStatus, PAYMENT_STATUS_COPY } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 import { fCurrency } from 'src/utils/format-number';
 import { getLoanNumber } from 'src/utils/get-loan-number';
@@ -195,8 +195,10 @@ export function PaymentDetailView({ kind, bundleId }: { kind: PaymentKind; bundl
     ? appraisalGroups.filter((group) => bundle.tctGroupIds.includes(group.id)).map((group) => group.tctNumber)
     : [];
 
-  const requestExists =
-    kind === 'ci-fee' ? ciFeeStatus === 'approved' : !!bundle && bundle.feeApprovalStatus === 'approved';
+  // Only a payment the officer submitted from Fee Approvals (2026-11-26) is verified here.
+  const approved = kind === 'ci-fee' ? ciFeeStatus === 'approved' : !!bundle && bundle.feeApprovalStatus === 'approved';
+  const candidate = kind === 'ci-fee' ? ciFeePayment : bundle?.feePayment;
+  const requestExists = approved && !!candidate && paymentStatus(candidate) !== 'for-payment';
 
   if (!signUpData || !requestExists || (kind === 'appraisal-fee' && !bundle)) {
     return (
@@ -207,7 +209,7 @@ export function PaymentDetailView({ kind, bundleId }: { kind: PaymentKind; bundl
             Request not found
           </Typography>
           <Typography sx={{ fontSize: 14, color: '#8891A6', mb: 2.5 }}>
-            This request isn&apos;t in your current session.
+            This payment isn&apos;t in your current session, or it hasn&apos;t been submitted for verification from Fee Approvals yet.
           </Typography>
           <Button component={RouterLink} href={paths.admin.payment} variant="outlined">
             Back to Payment
@@ -232,7 +234,10 @@ export function PaymentDetailView({ kind, bundleId }: { kind: PaymentKind; bundl
   const requestedBy = application.assignedOfficer;
   const payment = kind === 'ci-fee' ? ciFeePayment : activeBundle.feePayment;
   const isPaid = !!payment.paidAt;
-  const editable = !isPaid;
+  // The officer submitted these details from Fee Approvals — read-only here; the only
+  // action is Verify Payment (2026-11-26).
+  const editable = false;
+  const statusCopy = PAYMENT_STATUS_COPY[paymentStatus(payment)];
 
   const setPayment = (data: Partial<PaymentDetails>) =>
     kind === 'ci-fee' ? setCiFeePayment(data) : setAppraisalBundleFeePayment(activeBundle.id, data);
@@ -247,8 +252,7 @@ export function PaymentDetailView({ kind, bundleId }: { kind: PaymentKind; bundl
     setPayment({ attachmentFileName: file.name, attachmentFileUrl: URL.createObjectURL(file) });
   };
 
-  const canMarkPaid =
-    !!payment.paymentMethod && !!payment.depositedTo && !!payment.orNumber.trim() && !!payment.orDate && !!payment.attachmentFileName;
+  const canMarkPaid = !isPaid && !!payment.submittedAt;
 
   return (
     <Container maxWidth="md" sx={adminPageSx}>
@@ -295,7 +299,7 @@ export function PaymentDetailView({ kind, bundleId }: { kind: PaymentKind; bundl
                 </Typography>
               </Box>
             </Stack>
-            <StatusBadge tone={isPaid ? 'success' : 'warning'} label={isPaid ? 'Paid' : 'For Payment'} />
+            <StatusBadge tone={statusCopy.tone} label={statusCopy.label} />
           </Stack>
 
           <Stack
@@ -378,7 +382,9 @@ export function PaymentDetailView({ kind, bundleId }: { kind: PaymentKind; bundl
         <Box sx={{ ...adminCardSx }}>
           <Typography sx={adminTypographySx.cardTitle}>Payment Details</Typography>
           <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>
-            Record how this fee was paid, then mark it paid.
+            Submitted from Fee Approvals
+            {payment.submittedAt ? ` on ${new Date(payment.submittedAt).toLocaleString()}` : ''}
+            {payment.submittedBy ? ` by ${payment.submittedBy}` : ''}. Check it against the proof, then verify it.
           </Typography>
 
           {isPaid && (
@@ -390,7 +396,7 @@ export function PaymentDetailView({ kind, bundleId }: { kind: PaymentKind; bundl
             >
               <Iconify icon="solar:check-circle-bold-duotone" width={20} sx={{ color: '#0C8A4F' }} />
               <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#0C8A4F' }}>
-                Marked as paid — {payment.paidAt && new Date(payment.paidAt).toLocaleString()}
+                Verified — {payment.paidAt && new Date(payment.paidAt).toLocaleString()}
               </Typography>
             </Stack>
           )}
@@ -418,7 +424,7 @@ export function PaymentDetailView({ kind, bundleId }: { kind: PaymentKind; bundl
             </Stack>
 
             <Stack spacing={0.75}>
-              <FieldLabel>Deposited To</FieldLabel>
+              <FieldLabel>Deposited To (optional)</FieldLabel>
               <Select
                 value={payment.depositedTo ?? ''}
                 onChange={(event) => setPayment({ depositedTo: event.target.value })}
@@ -440,7 +446,7 @@ export function PaymentDetailView({ kind, bundleId }: { kind: PaymentKind; bundl
 
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
               <Stack spacing={0.75} sx={{ flex: 1 }}>
-                <FieldLabel>Official Receipt No.</FieldLabel>
+                <FieldLabel>Reference No.</FieldLabel>
                 <TextField
                   fullWidth
                   size="small"
@@ -451,7 +457,7 @@ export function PaymentDetailView({ kind, bundleId }: { kind: PaymentKind; bundl
                 />
               </Stack>
               <Stack spacing={0.75} sx={{ flex: 1 }}>
-                <FieldLabel>OR Date</FieldLabel>
+                <FieldLabel>Payment Date</FieldLabel>
                 <TextField
                   fullWidth
                   size="small"
@@ -465,7 +471,7 @@ export function PaymentDetailView({ kind, bundleId }: { kind: PaymentKind; bundl
             </Stack>
 
             <Stack spacing={0.75}>
-              <FieldLabel>Payment Attachment</FieldLabel>
+              <FieldLabel>Proof of Payment</FieldLabel>
               <ReportFileDropzone value={attachmentFile} onChange={handleAttachmentChange} disabled={!editable} />
             </Stack>
 
@@ -484,7 +490,7 @@ export function PaymentDetailView({ kind, bundleId }: { kind: PaymentKind; bundl
             </Stack>
           </Stack>
 
-          {editable && (
+          {!isPaid && (
             <Button
               onClick={markAsPaid}
               disabled={!canMarkPaid}
@@ -492,7 +498,7 @@ export function PaymentDetailView({ kind, bundleId }: { kind: PaymentKind; bundl
               startIcon={<Iconify icon="solar:check-circle-bold-duotone" width={18} />}
               sx={{ mt: 3, ...primaryNavyButtonSx, px: 2.5 }}
             >
-              Mark as Paid
+              Verify Payment
             </Button>
           )}
         </Box>

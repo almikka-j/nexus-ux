@@ -106,6 +106,10 @@ showing "Nothing waiting on you yet" with a "Go to Application List"
 button — CI Fee's row still always shows in that case once an
 application exists, even if no Appraisal Fee row does yet.
 
+## Submit Payment (2026-11-26)
+
+Statuses: **For Approval** → (approve) **Approved** → (Submit Payment) **For Verification** → (verified in Payment Verification) **Paid**. Once a fee is approved, its row's last cell is a **Submit Payment** button (the chevron otherwise), and the detail page shows the same button under its "Approved…" line (`FeePaymentAction`); after submitting, both show where the payment stands. The button opens **`SubmitPaymentDialog`** (`submit-payment-dialog.tsx`): title "Submit payment", subtitle "{applicant} · {fee} · ₱{amount}", the proof (`AdminFileDropzone`, optional), **Payment method\*** (`PAYMENT_METHOD_OPTIONS`), **Payment date\***, Deposited to (optional, `DEPOSITED_TO_ROSTER`), **Reference no.\***, Remarks (optional) — label above each field (`AdminLabeledField`), two per row; Cancel / **Submit for verification** (disabled until the three required fields are in). It saves into the fee's `PaymentDetails` (`orNumber` = reference no., `orDate` = payment date) with `submittedAt` / `submittedBy` (the assigned officer). Status helper: `paymentStatus(payment)` / `PAYMENT_STATUS_COPY` in admin-context.
+
 ## Auto-seed on hydrate
 
 - **CI Fee**: unchanged — if the session hydrates with no live

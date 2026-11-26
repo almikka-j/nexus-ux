@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useEffect } from 'react';
+import { useRef, useState, useEffect } from 'react';
 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
@@ -17,7 +17,7 @@ import { useRouter } from 'src/routes/hooks';
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
-import { useAdmin, APPRAISER_ROSTER } from 'src/auth/admin-context';
+import { useAdmin, paymentStatus, APPRAISER_ROSTER, PAYMENT_STATUS_COPY } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 import { fCurrency } from 'src/utils/format-number';
 
@@ -26,6 +26,7 @@ import {
   adminCardSx,
   StatusBadge,
   outlinedNavyButtonSx,
+  primaryNavyButtonSx,
   type SemanticTone,
   adminTypographySx,
   adminPageSx,
@@ -39,8 +40,9 @@ import { getAppraisalNumber } from 'src/utils/get-appraisal-number';
 
 import { APPRAISAL_DOC_META } from './requirement-checklist-docs';
 import { SAMPLE_APPLICATION } from './sample-application';
+import { SubmitPaymentDialog, type SubmittedPayment } from './submit-payment-dialog';
 
-import type { CiFeeStatus, FeeApprovalStatus } from 'src/auth/admin-context';
+import type { CiFeeStatus, PaymentDetails, FeeApprovalStatus } from 'src/auth/admin-context';
 
 // ----------------------------------------------------------------------
 // Merged "Fee Approvals" list — replaces the two former separate list
@@ -103,7 +105,18 @@ export function FeeApprovalsView() {
     setCreditInvestigation,
     createAppraisalReportBundle,
     submitAppraisalBundleFeeForApproval,
+    setCiFeePayment,
+    setAppraisalBundleFeePayment,
   } = useAdmin();
+  // Submit Payment (2026-11-26): the fee whose payment is being submitted (null = closed).
+  const [paying, setPaying] = useState<{ kind: 'ci-fee' | 'appraisal-fee'; bundleId?: string; subtitle: string } | null>(null);
+  const submitPayment = (payment: SubmittedPayment) => {
+    if (!paying) return;
+    const data = { ...payment, submittedAt: new Date().toISOString(), submittedBy: application.assignedOfficer ?? null };
+    if (paying.kind === 'ci-fee') setCiFeePayment(data);
+    else if (paying.bundleId) setAppraisalBundleFeePayment(paying.bundleId, data);
+    setPaying(null);
+  };
   const { ciFeeStatus, ciFeeAmount, ciFeeAmountDescription } = review.creditInvestigation;
   const { appraisalGroups } = review.requirementChecklist;
   const { reportBundles } = review.appraisal;
@@ -186,7 +199,34 @@ export function FeeApprovalsView() {
   const applicantName = signUpData ? `${signUpData.firstName} ${signUpData.lastName}` : '';
   const appNo = signUpData ? getLoanNumber(signUpData.email) : '';
 
-  const ciRowStatusCopy = CI_FEE_ROW_STATUS_COPY[ciFeeStatus];
+  // Once approved, the row follows the payment (2026-11-26): Approved (Submit Payment) →
+  // For Verification → Paid.
+  const rowStatus = (approved: boolean, payment: PaymentDetails, fallback: { label: string; tone: SemanticTone }) => {
+    if (!approved) return fallback;
+    const status = paymentStatus(payment);
+    return status === 'for-payment' ? { label: 'Approved', tone: 'success' as SemanticTone } : PAYMENT_STATUS_COPY[status];
+  };
+  const ciRowStatusCopy = rowStatus(ciFeeStatus === 'approved', review.creditInvestigation.ciFeePayment, CI_FEE_ROW_STATUS_COPY[ciFeeStatus]);
+  // The row's last cell: Submit Payment once approved and not yet submitted; else the chevron.
+  const rowAction = (approved: boolean, payment: PaymentDetails, open: () => void) =>
+    approved && paymentStatus(payment) === 'for-payment' ? (
+      <Button
+        size="small"
+        variant="contained"
+        onClick={(event) => {
+          event.stopPropagation();
+          open();
+        }}
+        startIcon={<Iconify icon="solar:wallet-money-bold-duotone" width={16} />}
+        sx={{ ...primaryNavyButtonSx, px: 1.5, py: 0.4, fontSize: 12.5, whiteSpace: 'nowrap' }}
+      >
+        Submit Payment
+      </Button>
+    ) : (
+      <IconButton size="small" sx={{ color: '#8891A6' }}>
+        <Iconify icon="eva:arrow-ios-forward-fill" width={18} />
+      </IconButton>
+    );
 
   // One row per bundle that actually needs a fee decision and has been
   // submitted at least once — a bundle with feeNeeded !== 'yes', or one
@@ -203,6 +243,7 @@ export function FeeApprovalsView() {
 
   return (
     <Container disableGutters maxWidth={false} sx={{ ...adminPageSx, px: { xs: 2, md: 5 } }}>
+      <SubmitPaymentDialog open={!!paying} subtitle={paying?.subtitle ?? ''} onClose={() => setPaying(null)} onSubmit={submitPayment} />
       <Stack spacing={3}>
         <Box sx={{ px: 1 }}>
           <Typography sx={{ fontSize: 30, fontWeight: 800, color: '#14172A', letterSpacing: '-0.02em' }}>
@@ -243,7 +284,7 @@ export function FeeApprovalsView() {
                     <TableCell sx={{ width: '15%' }}>Requested By</TableCell>
                     <TableCell sx={{ width: '12%' }}>Amount</TableCell>
                     <TableCell sx={{ width: '16%' }}>Status</TableCell>
-                    <TableCell sx={{ width: 44 }} />
+                    <TableCell align="right" sx={{ width: 150 }} />
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -279,14 +320,15 @@ export function FeeApprovalsView() {
                     <TableCell>
                       <StatusBadge tone={ciRowStatusCopy.tone} label={ciRowStatusCopy.label} />
                     </TableCell>
-                    <TableCell>
-                      <IconButton size="small" sx={{ color: '#8891A6' }}>
-                        <Iconify icon="eva:arrow-ios-forward-fill" width={18} />
-                      </IconButton>
+                    <TableCell align="right">
+                      {rowAction(ciFeeStatus === 'approved', review.creditInvestigation.ciFeePayment, () =>
+                        setPaying({ kind: 'ci-fee', subtitle: `${applicantName} · Credit Investigation fee · ${fCurrency(ciFeeAmount)}` })
+                      )}
                     </TableCell>
                   </TableRow>
                   {appraisalFeeRows.map((bundle) => {
-                    const appraisalRowStatusCopy = APPRAISAL_FEE_ROW_STATUS_COPY[bundle.feeApprovalStatus];
+                    const bundleApproved = bundle.feeApprovalStatus === 'approved';
+                    const appraisalRowStatusCopy = rowStatus(bundleApproved, bundle.feePayment, APPRAISAL_FEE_ROW_STATUS_COPY[bundle.feeApprovalStatus]);
                     const propertyCount = bundle.tctGroupIds.length;
                     const appraisalDetails = `${getAppraisalNumber(bundle.tctGroupIds)} · ${propertyCount} ${propertyCount === 1 ? 'property' : 'properties'} · ${bundle.appraiserName ?? 'No appraiser assigned'}`;
                     return (
@@ -323,10 +365,10 @@ export function FeeApprovalsView() {
                         <TableCell>
                           <StatusBadge tone={appraisalRowStatusCopy.tone} label={appraisalRowStatusCopy.label} />
                         </TableCell>
-                        <TableCell>
-                          <IconButton size="small" sx={{ color: '#8891A6' }}>
-                            <Iconify icon="eva:arrow-ios-forward-fill" width={18} />
-                          </IconButton>
+                        <TableCell align="right">
+                          {rowAction(bundleApproved, bundle.feePayment, () =>
+                            setPaying({ kind: 'appraisal-fee', bundleId: bundle.id, subtitle: `${applicantName} · Appraisal fee · ${fCurrency(bundle.feeAmount)}` })
+                          )}
                         </TableCell>
                       </TableRow>
                     );

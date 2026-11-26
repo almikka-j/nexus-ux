@@ -20,6 +20,15 @@
 > (`ciFee*`, `CiFeeCard`, the `ci-fee` route kind) and this doc's
 > shorthand are unchanged.
 
+> **Change (2026-11-26) — Payment Verification verifies, it no longer records:** the officer
+> submits the payment from **Fee Approvals** (Submit Payment modal — see
+> `docs/155-request-fee-approvals.md`), which stamps `PaymentDetails.submittedAt` /
+> `submittedBy`. This list shows **only submitted payments** (status **For Verification**,
+> then **Paid**); the detail page shows the submitted details **read-only** (Payment Method,
+> Deposited To (optional), Reference No. = `orNumber`, Payment Date = `orDate`, Proof of
+> Payment, Remarks, "Submitted … by …") with one action, **Verify Payment** (stamps `paidAt`;
+> the banner reads "Verified — …"). The form / "Mark as Paid" described below is superseded.
+
 ## What this is
 
 A dedicated admin nav page, nav label **"Payment Verification"**

@@ -33,6 +33,7 @@ import { getLoanNumber } from 'src/utils/get-loan-number';
 import { CiReportPreviewDialog } from './credit-investigation/ci-report-preview-dialog';
 
 import type { CiFeeStatus } from 'src/auth/admin-context';
+import { FeePaymentAction } from './submit-payment-dialog';
 
 // ----------------------------------------------------------------------
 // Detail page for the CI Fee Approver — reached by clicking the CI Fee row
@@ -114,8 +115,8 @@ function FactChip({ label, value }: { label: string; value?: string }) {
 }
 
 export function CiFeeApprovalBundleView() {
-  const { signUpData } = useRegistration();
-  const { review, setCreditInvestigation } = useAdmin();
+  const { signUpData, application } = useRegistration();
+  const { review, setCreditInvestigation, setCiFeePayment } = useAdmin();
   const { ciFeeStatus, ciFeeAmount, ciFeeAmountDescription, ciFeeRemarks } = review.creditInvestigation;
 
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -346,6 +347,18 @@ export function CiFeeApprovalBundleView() {
                     : `No Credit Investigation Fee has been requested for ${applicantName} yet.`}
               </Typography>
             </Stack>
+          )}
+          {/* Approved → Submit Payment for verification (2026-11-26). */}
+          {ciFeeStatus === 'approved' && (
+            <Box sx={{ mt: 2 }}>
+              <FeePaymentAction
+                payment={review.creditInvestigation.ciFeePayment}
+                subtitle={`${applicantName} · Credit Investigation fee · ${fCurrency(ciFeeAmount)}`}
+                onSubmit={(payment) =>
+                  setCiFeePayment({ ...payment, submittedAt: new Date().toISOString(), submittedBy: application.assignedOfficer ?? null })
+                }
+              />
+            </Box>
           )}
         </Box>
       </Stack>
