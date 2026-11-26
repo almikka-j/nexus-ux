@@ -8,7 +8,8 @@ import type { LegalDocument } from '../credit-approval/credit-approval-types';
 // the blank ones filled), all signed with the app's sample PDF, and the decision Docs in Order.
 
 const SAMPLE_PDF = '/assets/documents/sample-local-pdf.pdf';
-const EXTRA: Record<string, string> = { charges: '12500', signatory: 'Maria Santos' };
+// Values for fields the application doesn't give (or gives blank) — so the sample fills everything.
+const EXTRA: Record<string, string> = { charges: '12500', signatory: 'Maria Santos', rate: '18', spouse: 'Jose Santos', surety: 'Jose Santos', tct: 'TCT-2024-00981', chattel: 'Toyota Hilux 2022, Plate ABC 1234', assigned: 'Receivables from Santos General Merchandise', location: 'Lot 5 Block 2, Mabini Street, Poblacion, Makati' };
 
 export function buildSampleLegal(requested: LegalDocument[], context: LegalContext, officer: string | null): LegalDraft {
   const now = Date.now();

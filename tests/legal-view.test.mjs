@@ -22,3 +22,34 @@ test('Export: PDF by printing the rendered document, DOCX as a Word-readable fil
   const pkg = readFileSync(new URL('../package.json', import.meta.url), 'utf8');
   assert.doesNotMatch(pkg, /"docx"|"jspdf"|"pdf-lib"/);
 });
+
+test('the Legal page: one page of cards — Report List, Documents, Presented IDs, Legal Documents, Legal Decision', () => {
+  const sections = read('legal-sections.tsx');
+  const view = read('legal-view.tsx');
+  for (const title of ['Report List', 'Documents', 'Presented IDs', 'Legal Documents', 'Legal Decision'])
+    assert.ok(sections.includes(`title="${title}"`), title);
+  assert.match(view, /<AdminSectionNav items=\{LEGAL_SECTIONS\} \/>/);
+  assert.match(view, /legalRows\(review\.legal, review\.creditApproval\.legalDocuments\)/);
+  assert.match(view, /useRegisterPageActions/);
+  assert.match(sections, /collectStepDocuments\(application, review\)|documents: StepDocument\[\]/);
+  assert.match(sections, /<PresentationPresenterDialog/);
+  assert.match(sections, /<AdminImagePreviewDialog/);
+});
+
+test('Legal Documents: actions by status, For Document Signing once all are generated, an empty state', () => {
+  const sections = read('legal-sections.tsx');
+  assert.match(sections, /row\.status === 'requested'[\s\S]*Generate/);
+  // Regenerate only while Generated (Review Focus 3).
+  assert.match(sections, /row\.status === 'generated' && \(/);
+  assert.match(sections, /row\.status === 'for-signing' && \(/);
+  assert.match(sections, /Upload Signed/);
+  assert.match(sections, /row\.status === 'signed' && \(/);
+  assert.match(sections, /disabled=\{!allGenerated\(rows\) \|\| !rows\.some\(\(row\) => row\.status === 'generated'\)\}/);
+  assert.match(sections, /No legal documents were requested in the Credit Approval/);
+});
+
+test('Legal Decision: Docs in Order / For Deviation / Incomplete; Save only when it can be decided', () => {
+  const sections = read('legal-sections.tsx');
+  assert.match(sections, /<AdminSegmentedControl value=\{decision\} options=\{LEGAL_DECISION_OPTIONS\}/);
+  assert.match(sections, /disabled: !canDecide\(decision, rows, remarks\)/);
+});
