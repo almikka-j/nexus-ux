@@ -18,6 +18,13 @@ export type SampleFee = {
   /** 'for-approval' — waiting on the approver; 'approved' — its payment tells the rest. */
   status: 'for-approval' | 'approved';
   approvedAt: string | null;
+  /** When the officer requested it (Requested On). */
+  requestedAt: string;
+  /** The fee's description (the approval page's line item). */
+  description: string;
+  /** Appraisal Fee: the bundle's TCT numbers and appraiser. */
+  tctNumbers?: string[];
+  appraiserName?: string;
   payment: PaymentDetails;
 };
 
@@ -30,6 +37,8 @@ export const SAMPLE_FEES: SampleFee[] = [
     amount: '3500',
     status: 'for-approval',
     approvedAt: null,
+    requestedAt: daysAgo(1),
+    description: 'Field verification + report preparation fee',
     payment: createEmptyPaymentDetails(),
   },
   {
@@ -40,6 +49,10 @@ export const SAMPLE_FEES: SampleFee[] = [
     amount: '5000',
     status: 'approved',
     approvedAt: daysAgo(1),
+    requestedAt: daysAgo(2),
+    description: 'Site visit + valuation fee',
+    tctNumbers: ['TCT-2024-00512'],
+    appraiserName: 'Juan Reyes Appraisal',
     payment: createEmptyPaymentDetails(),
   },
   {
@@ -50,6 +63,8 @@ export const SAMPLE_FEES: SampleFee[] = [
     amount: '3500',
     status: 'approved',
     approvedAt: daysAgo(3),
+    requestedAt: daysAgo(4),
+    description: 'Field verification + report preparation fee',
     payment: {
       ...createEmptyPaymentDetails(),
       paymentMethod: 'bank-transfer',
@@ -69,6 +84,10 @@ export const SAMPLE_FEES: SampleFee[] = [
     amount: '7500',
     status: 'approved',
     approvedAt: daysAgo(6),
+    requestedAt: daysAgo(7),
+    description: 'Site visit + valuation fee (2 properties)',
+    tctNumbers: ['TCT-2023-00871', 'TCT-2023-00872'],
+    appraiserName: 'Juan Reyes Appraisal',
     payment: {
       ...createEmptyPaymentDetails(),
       paymentMethod: 'gcash',

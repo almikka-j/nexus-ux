@@ -5,6 +5,7 @@ import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
+import Divider from '@mui/material/Divider';
 import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
 
@@ -18,12 +19,12 @@ import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import { Iconify } from 'src/components/iconify';
 import {
+  StatusBadge,
   adminCardSx,
   adminPageSx,
   adminTypographySx,
   primaryNavyButtonSx,
   AdminTableEmptyState,
-  AdminApprovalHeaderCard,
   ADMIN_CARD_STACK_SPACING,
 } from 'src/components/admin-ui';
 
@@ -31,10 +32,41 @@ import { SAMPLE_FEES } from './sample-fees';
 import { FeePaymentAction } from './submit-payment-dialog';
 import { SAMPLE_APPLICATIONS } from './sample-applications';
 
-// A sample fee's page (2026-11-26) — what a sample row in Fee Approvals opens, like a live fee's
-// page: the request, then Approve / Decline (For Approval) or Submit Payment (Pending Payment).
-// Everything happens on this page only (page state) — a sample never touches the live
-// application, and reloading starts it over.
+// A sample fee's page (2026-11-26) — what a sample row in Fee Approvals opens, laid out like
+// the live approval pages (ci-fee-approval-bundle-view / appraisal-fee-approval-bundle-view):
+// the header card (icon tile, applicant, App No. · email, status, fact strip), then the
+// "{Fee} Details" card (the line item, the total) with Approve / Decline (For Approval) or
+// Submit Payment (Pending Payment) at its foot. Everything happens on this page only (page
+// state) — a sample never touches the live application, and reloading starts it over.
+
+// Same label-over-value chip as the live approval pages' FactChip.
+function FactChip({ label, value }: { label: string; value?: string }) {
+  return (
+    <Stack spacing={0.35} sx={{ px: 1.75, py: 1, minWidth: 0, flex: '1 1 128px' }}>
+      <Typography
+        sx={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#9AA2B4', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+        title={label}
+      >
+        {label}
+      </Typography>
+      <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={value}>
+        {value || '—'}
+      </Typography>
+    </Stack>
+  );
+}
+
+const SAMPLE_BADGE_SX = {
+  px: 0.75,
+  py: 0.1,
+  borderRadius: '5px',
+  bgcolor: '#F5F6FA',
+  color: '#8891A6',
+  fontSize: 9.5,
+  fontWeight: 700,
+  textTransform: 'uppercase',
+  letterSpacing: '0.04em',
+} as const;
 
 export function SampleFeeDetailView({ sample }: { sample: number }) {
   const fee = SAMPLE_FEES.find((item) => item.sample === sample && item.list === 'fee-approvals');
@@ -68,7 +100,8 @@ export function SampleFeeDetailView({ sample }: { sample: number }) {
   }
 
   const name = `${person.firstName} ${person.lastName}`;
-  const feeLabel = fee.kind === 'ci-fee' ? 'Credit Investigation Fee' : 'Appraisal Fee';
+  const isCi = fee.kind === 'ci-fee';
+  const feeLabel = isCi ? 'Credit Investigation Fee' : 'Appraisal Fee';
   const officer = entry.registration.application.assignedOfficer ?? '—';
   const status =
     decision === 'approved'
@@ -76,40 +109,92 @@ export function SampleFeeDetailView({ sample }: { sample: number }) {
       : decision === 'declined'
         ? { label: 'Declined', tone: 'error' as const }
         : { label: 'For Approval', tone: 'warning' as const };
+  const tcts = fee.tctNumbers ?? [];
 
   return (
     <Container maxWidth="md" sx={adminPageSx}>
-      <Stack spacing={ADMIN_CARD_STACK_SPACING}>
+      <Stack spacing={3}>
         {backLink}
-        <AdminApprovalHeaderCard
-          icon="solar:wallet-money-bold-duotone"
-          title={`${name} · Sample`}
-          subtitle={`App No. ${getLoanNumber(person.email)} · ${person.email}`}
-          status={status}
-          chips={[
-            { label: 'Type', value: feeLabel },
-            { label: 'Amount', value: fCurrency(fee.amount) },
-            { label: 'Requested By', value: officer },
-          ]}
-        />
 
-        <Box sx={adminCardSx}>
-          <Typography sx={adminTypographySx.cardTitle}>{feeLabel}</Typography>
-          <Typography sx={{ ...adminTypographySx.denseSubtitle, mb: 2 }}>The fee the officer requested for this application.</Typography>
-          <Stack
-            direction="row"
-            alignItems="center"
-            justifyContent="space-between"
-            spacing={2}
-            sx={{ px: 1.75, py: 1.5, border: '1px solid #EEF0F5', borderRadius: '12px', bgcolor: '#FAFBFD' }}
-          >
-            <Typography sx={{ fontSize: 13.5, color: '#14172A', fontWeight: 600 }}>{fee.details}</Typography>
-            <Typography sx={{ fontSize: 15, fontWeight: 800, color: '#1C2A6E', flexShrink: 0 }}>{fCurrency(fee.amount)}</Typography>
+        {/* The header card — as on the live approval pages. */}
+        <Box sx={{ ...adminCardSx, p: { xs: 2.5, md: 3 } }}>
+          <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ xs: 'flex-start', sm: 'center' }} justifyContent="space-between" spacing={1}>
+            <Stack direction="row" spacing={1.75} alignItems="center">
+              <Box sx={{ width: 42, height: 42, flexShrink: 0, borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: '#EEF1FE' }}>
+                <Iconify icon="solar:wallet-money-bold-duotone" width={20} sx={{ color: '#1C2A6E' }} />
+              </Box>
+              <Box>
+                <Stack direction="row" spacing={1} alignItems="center">
+                  <Typography sx={adminTypographySx.cardTitle}>{name}</Typography>
+                  <Box component="span" sx={SAMPLE_BADGE_SX}>
+                    Sample
+                  </Box>
+                </Stack>
+                <Typography sx={adminTypographySx.denseSubtitle}>
+                  App No. {getLoanNumber(person.email)} · {person.email}
+                </Typography>
+              </Box>
+            </Stack>
+            <StatusBadge tone={status.tone} label={status.label} />
           </Stack>
 
-          <Box sx={{ mt: 3 }}>
-            {decision === 'for-approval' && (
-              <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
+          <Stack
+            direction="row"
+            flexWrap="wrap"
+            sx={{
+              mt: 2.5,
+              border: '1px solid #EEF0F5',
+              borderRadius: '12px',
+              bgcolor: '#FAFBFD',
+              '& > div:not(:last-of-type)': { borderRight: { xs: 'none', sm: '1px solid #EEF0F5' } },
+            }}
+          >
+            {isCi ? (
+              <>
+                <FactChip label="Description" value={fee.description} />
+                <FactChip label="Credit Investigation Fee Amount" value={fCurrency(fee.amount)} />
+              </>
+            ) : (
+              <>
+                <FactChip label="Properties" value={String(tcts.length)} />
+                <FactChip label="Appraisal Fee" value={fCurrency(fee.amount)} />
+                <FactChip label="Requested On" value={new Date(fee.requestedAt).toLocaleDateString()} />
+              </>
+            )}
+          </Stack>
+        </Box>
+
+        {/* "{Fee} Details" — the line item and the total, then the decision / payment. */}
+        <Box sx={{ ...adminCardSx }}>
+          <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A', mb: 2.5 }}>{feeLabel} Details</Typography>
+
+          <Stack
+            direction={{ xs: 'column', sm: 'row' }}
+            alignItems={{ xs: 'flex-start', sm: 'center' }}
+            justifyContent="space-between"
+            spacing={1.5}
+            sx={{ p: 1.75, borderRadius: '10px', border: '1px solid #EEF0F5', bgcolor: '#F9FAFC' }}
+          >
+            <Box sx={{ minWidth: 0 }}>
+              <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>{isCi ? name : tcts.join(', ')}</Typography>
+              {!isCi && <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#1C2A6E', mt: 0.5 }}>{fee.appraiserName ?? 'No appraiser assigned'}</Typography>}
+              <Typography sx={{ fontSize: 12, color: '#8891A6', mt: 0.5 }}>{fee.description}</Typography>
+            </Box>
+            <Typography sx={{ fontSize: 14, fontWeight: 800, color: '#1C2A6E', flexShrink: 0 }}>{fCurrency(fee.amount)}</Typography>
+          </Stack>
+
+          <Divider sx={{ my: 1.5, borderColor: '#EEF0F5' }} />
+          <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ px: 0.5, py: 0.75 }}>
+            <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#5A6273' }}>Total {feeLabel}</Typography>
+            <Typography sx={{ fontSize: 18, fontWeight: 800, color: '#1C2A6E' }}>{fCurrency(fee.amount)}</Typography>
+          </Stack>
+
+          {decision === 'for-approval' && (
+            <Stack spacing={1.25} sx={{ mt: 3 }}>
+              <Typography sx={{ fontSize: 12.5, color: '#5A6273' }}>
+                This request is waiting on your decision. Requested by {officer} on {new Date(fee.requestedAt).toLocaleDateString()}.
+              </Typography>
+              <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap sx={{ mt: 0.75 }}>
                 <Button
                   variant="contained"
                   onClick={() => setDecision('approved')}
@@ -128,27 +213,32 @@ export function SampleFeeDetailView({ sample }: { sample: number }) {
                   Decline {feeLabel}
                 </Button>
               </Stack>
-            )}
-            {decision === 'declined' && (
+            </Stack>
+          )}
+          {decision === 'declined' && (
+            <Stack direction="row" spacing={1.25} alignItems="center" sx={{ mt: 3 }}>
+              <Iconify icon="solar:info-circle-bold-duotone" width={20} sx={{ color: '#8891A6' }} />
               <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#14172A' }}>This sample request was declined.</Typography>
-            )}
-            {decision === 'approved' && (
-              <Stack spacing={2}>
-                <Stack direction="row" spacing={1.25} alignItems="center">
-                  <Iconify icon="solar:check-circle-bold-duotone" width={20} sx={{ color: '#0C8A4F' }} />
-                  <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#14172A' }}>
-                    Approved the {feeLabel} for {name}.
-                  </Typography>
-                </Stack>
-                {/* Pending Payment → Submit Payment, like a live fee's page. */}
+            </Stack>
+          )}
+          {decision === 'approved' && (
+            <>
+              <Stack direction="row" spacing={1.25} alignItems="center" sx={{ mt: 3 }}>
+                <Iconify icon="solar:check-circle-bold-duotone" width={20} sx={{ color: '#0C8A4F' }} />
+                <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#14172A' }}>
+                  Approved the {feeLabel} for {name}.
+                </Typography>
+              </Stack>
+              {/* Pending Payment → Submit Payment, like a live fee's page. */}
+              <Box sx={{ mt: 2 }}>
                 <FeePaymentAction
                   payment={payment}
-                  subtitle={`${name} · ${fee.kind === 'ci-fee' ? 'Credit Investigation fee' : 'Appraisal fee'} · ${fCurrency(fee.amount)}`}
+                  subtitle={`${name} · ${isCi ? 'Credit Investigation fee' : 'Appraisal fee'} · ${fCurrency(fee.amount)}`}
                   onSubmit={(data) => setPayment((current) => current && { ...current, ...data, submittedAt: new Date().toISOString(), submittedBy: officer })}
                 />
-              </Stack>
-            )}
-          </Box>
+              </Box>
+            </>
+          )}
         </Box>
       </Stack>
     </Container>
