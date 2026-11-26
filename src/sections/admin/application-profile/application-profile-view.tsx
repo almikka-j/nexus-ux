@@ -689,6 +689,8 @@ export function ApplicationProfileView() {
   const fSpouse = fieldsFor('spouse');
   const fInfo = fieldsFor('application-info');
   const fBusiness = fieldsFor('business');
+  const fBusinessContact = fieldsFor('business-contact');
+  const fBusinessAddress = fieldsFor('business-address');
   const fRep = fieldsFor('representative');
   const fWork = fieldsFor('work-info');
   const fSpouseWork = fieldsFor('spouse-work');
@@ -768,6 +770,8 @@ export function ApplicationProfileView() {
     setDraftImages({});
     setEditing(key);
   };
+  // Business Information has one Edit, in its header (2026-11-26): its three groups together.
+  const BUSINESS_EDIT = 'business+contact+address';
   // Spouse Information has one Edit, in its header (2026-11-26): details and work together.
   const SPOUSE_EDIT = 'spouse+spouse-work';
   const blankEntry = (key: ListKey): Record<string, string> => ({
@@ -1643,14 +1647,17 @@ export function ApplicationProfileView() {
       done: !flagged('application-info') && !flagged('collateral'),
     },
     { id: sectionId('borrower'), label: isBusiness ? 'Borrower Profile' : 'Personal Information', done: true },
-    ...(isBusiness ? [] : [{ id: sectionId('spouse'), label: 'Spouse Information', done: true }]),
     ...(isBusiness
       ? [
-          { id: sectionId('business'), label: 'Business', ...required('business') },
+          { id: sectionId('business'), label: 'Business Information', ...required('business') },
           { id: sectionId('representative'), label: 'Representative', ...required('representative') },
           { id: sectionId('trade-references'), label: 'Trade References', ...required('trade-references') },
         ]
-      : [{ id: sectionId('work-info'), label: 'Work Information', ...required('work-info') }]),
+      : [
+          { id: sectionId('work-info'), label: 'Work Information', ...required('work-info') },
+          // Work Information, then Spouse Information (2026-11-26).
+          { id: sectionId('spouse'), label: 'Spouse Information', done: true },
+        ]),
     { id: sectionId('loans'), label: 'Loans', ...listDone(profile.loans.length) },
     ...(isBusiness ? [] : [{ id: sectionId('credit-cards'), label: 'Credit Cards', ...listDone(profile.creditCards.length) }]),
     { id: sectionId('deposits'), label: 'Deposits', ...listDone(profile.deposits.length) },
@@ -1928,11 +1935,9 @@ export function ApplicationProfileView() {
               'borrower',
               'Borrower Profile',
               <FieldTable>
-                <FieldTableRow labelWidth={labelWidth} pairs={[fBorrowerBiz.borrowerCell('cisNo', 'CIS No.'), fBorrowerBiz.borrowerCell('companyWebsite', 'Company Website', { placeholder: 'www.example.com' })]} />
-                <FieldTableRow labelWidth={labelWidth} pairs={[fBorrowerBiz.auto('business-type', 'Business Type', fin?.businessType ?? '', 'application'), fBorrowerBiz.borrowerCell('sssUmidNo', 'Business SSS / UMID No.')]} />
-                <FieldTableRow labelWidth={labelWidth} pairs={[fBorrowerBiz.auto('business-tin', 'Business TIN', personal?.tinNumber ?? '', 'application', true, { kind: 'tin' }), fBorrowerBiz.auto('discovery', 'Discovery', personal?.referralSource ?? '', 'application', true, { kind: 'select', options: REFERRAL_SOURCES })]} />
-                <FieldTableRow labelWidth={labelWidth} pairs={[fBorrowerBiz.borrowerCell('secDtiRegNo', 'SEC / DTI Registration No.'), fBorrowerBiz.borrowerCell('secDateRegistered', 'SEC Date Registered', 'date')]} />
-                <FieldTableRow labelWidth={labelWidth} pairs={[fBorrowerBiz.borrowerCell('secDateExpiration', 'SEC Date Expiration', 'date')]} />
+                {/* The business's own details (type, SEC / DTI, SSS / UMID, TIN, website) moved to
+                    Business Information (2026-11-26). */}
+                <FieldTableRow labelWidth={labelWidth} pairs={[fBorrowerBiz.borrowerCell('cisNo', 'CIS No.'), fBorrowerBiz.auto('discovery', 'Discovery', personal?.referralSource ?? '', 'application', true, { kind: 'select', options: REFERRAL_SOURCES })]} />
               </FieldTable>
             )}
           </Section>
@@ -2017,79 +2022,75 @@ export function ApplicationProfileView() {
           </Section>
         )}
 
-        {/* Spouse Information (2026-11-26): every spouse detail in one section — the spouse's
-            details (contact, addresses) and work — with one Edit in the header for both.
-            Personal loans only. The tables are built first either way, which registers the fields. */}
-        {!isBusiness &&
-          (() => {
-            const spouseDetails = (
-                  <FieldTable>
-                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.auto('spouse', "Spouse's Name", spouseName, 'application'), fSpouse.auto('spouse-birthday', 'Birthdate', personal?.spouseBirthday ?? '', 'application', true, { kind: 'date' })]} />
-                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerCell('spouseBirthplace', 'Birthplace'), fSpouse.borrowerCell('spouseCitizenship', 'Citizenship')]} />
-                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerCell('spouseMothersMaidenName', "Mother's Maiden Name"), fSpouse.borrowerCell('spouseMobile', 'Mobile Number', { kind: 'mobile' })]} />
-                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerCell('spouseTel', 'Tel. Number', { placeholder: '(02) 8123 4567' }), fSpouse.borrowerCell('spouseEmail', 'Email Address', { kind: 'email', placeholder: 'name@example.com' })]} />
-                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.auto('spouse-address', 'Residential Address', personal?.spouseAddress ?? '', 'application', true, { kind: 'address', wide: true })]} />
-                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerSelect('spouseResidentialAddressType', 'Address Type', ADDRESS_TYPES, { partOf: 'spouse-address' }), fSpouse.borrowerSelect('spouseResidentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'spouse-address' })]} />
-                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerCell('spousePermanentAddress', 'Permanent Address', { kind: 'address', wide: true })]} />
-                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerSelect('spousePermanentAddressType', 'Address Type', ADDRESS_TYPES, { partOf: 'borrower.spousePermanentAddress' }), fSpouse.borrowerSelect('spousePermanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'borrower.spousePermanentAddress' })]} />
-                  </FieldTable>
-            );
-            const spouseWork = (
-                  <FieldTable>
-                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.selectCell('spouseEmploymentStatus', 'Employment Status', EMPLOYMENT_STATUSES, { span: 3 }), fSpouseWork.selectCell('spouseEmploymentType', 'Employment Type', EMPLOYMENT_TYPES, { span: 3 })]} />
-                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseJobTitle', 'Department & Job Title', false, { span: 6 }), fSpouseWork.cell('spouseEmployer', 'Employer / Business Name', false, { span: 6 })]} />
-                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseOfficeLandline', 'Office Landline No.', false, { placeholder: '(02) 8123 4567', span: 3 }), fSpouseWork.cell('spouseOfficeEmail', 'Office E-mail', false, { kind: 'email', placeholder: 'name@company.com', span: 3 })]} />
-                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseEmployerAddress', 'Employer / Company Address', false, { wide: true })]} />
-                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseAnnualIncome', 'Annual Gross Income', true), fSpouseWork.cell('spouseLengthOfService', 'Length of Service / Operation', false, { kind: 'integer', suffix: 'years' })]} />
-                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseShipName', 'Shipname (if seafarer)'), fSpouseWork.cell('spouseRegEmployees', 'No. of Reg. Employees', false, { kind: 'integer' })]} />
-                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseContrEmployees', 'No. of Contr. Employees', false, { kind: 'integer' }), fSpouseWork.selectCell('spouseUnionized', 'Unionized?', YES_NO_OPTIONS)]} />
-                  </FieldTable>
-            );
-            return (
-              <Section id={sectionId('spouse')} title="Spouse Information" onEdit={hasSpouse && editing !== SPOUSE_EDIT ? () => startGroupsEdit(SPOUSE_EDIT, ['spouse', 'spouse-work']) : undefined}>
-                {!hasSpouse ? (
-                  <AdminTableEmptyState compact icon="solar:users-group-two-rounded-bold-duotone" title="No spouse on the application" description="Spouse details show here when the application lists a spouse." />
-                ) : editing === SPOUSE_EDIT ? (
-                  <AdminInlineEdit
-                    saveLabel="Save Spouse Information"
-                    onCancel={() => setEditing(null)}
-                    onSave={() => {
-                      saveFields([...(registry.spouse ?? []), ...(registry['spouse-work'] ?? [])], draft, draftParts, {});
-                      setEditing(null);
-                      showToast('Spouse Information saved');
-                    }}
-                  >
-                    <Stack spacing={2}>
-                      <SubHeading>Spouse&apos;s Details</SubHeading>
-                      {groupFormFields('spouse')}
-                      <SubHeading>Spouse&apos;s Work Information</SubHeading>
-                      {groupFormFields('spouse-work')}
-                    </Stack>
-                  </AdminInlineEdit>
-                ) : (
-                  <>
-                    <SubHeading>Spouse&apos;s Details</SubHeading>
-                    {spouseDetails}
-                    <SubHeading>Spouse&apos;s Work Information</SubHeading>
-                    {spouseWork}
-                  </>
-                )}
-              </Section>
-            );
-          })()}
-
         {isBusiness ? (
           <>
-            <Section id={sectionId('business')} title="Business" badge={badgeFor('business')} onEdit={editing === 'business' ? undefined : () => startEdit('business')}>
-              {editable(
-                'business',
-                'Business',
+            {/* Business Information (2026-11-26) — like the staging Business tab: Business Details,
+                Contact Details, Business Address Details — one Edit in the header for all three.
+                The tables are built first either way (that registers the fields). */}
+            {(() => {
+              const businessDetails = (
                 <FieldTable>
-                  <FieldTableRow labelWidth={labelWidth} pairs={[fBusiness.cell('businessName', 'Business Name'), fBusiness.cell('yearsInOperation', 'Years in Operation', false, { kind: 'integer', suffix: 'years' })]} />
-                  <FieldTableRow labelWidth={labelWidth} pairs={[fBusiness.cell('businessAddress', 'Business Address', false, { kind: 'address', wide: true })]} />
+                  <FieldTableRow labelWidth={labelWidth} pairs={[fBusiness.cell('businessName', 'Business Name'), fBusiness.auto('business-owner', 'Business Owner', fullName, 'application')]} />
+                  <FieldTableRow labelWidth={labelWidth} pairs={[fBusiness.auto('business-type', 'Type of Business', fin?.businessType ?? '', 'application'), fBusiness.cell('yearsInOperation', 'Years in Operation', false, { kind: 'integer', suffix: 'years' })]} />
+                  <FieldTableRow labelWidth={labelWidth} pairs={[fBusiness.borrowerCell('secDtiRegNo', 'SEC / DTI Registration No.'), fBusiness.borrowerCell('secDateRegistered', 'SEC / DTI Date Registered', 'date')]} />
+                  <FieldTableRow labelWidth={labelWidth} pairs={[fBusiness.borrowerCell('secDateExpiration', 'SEC / DTI Expiry Date', 'date'), fBusiness.borrowerCell('sssUmidNo', 'UMID / SSS No.')]} />
+                  <FieldTableRow labelWidth={labelWidth} pairs={[fBusiness.auto('business-tin', 'TIN', personal?.tinNumber ?? '', 'application', true, { kind: 'tin' }), fBusiness.selectCell('withActiveCheck', 'With Active Check', YES_NO_OPTIONS)]} />
+                  <FieldTableRow labelWidth={labelWidth} pairs={[fBusiness.cell('regEmployees', 'No. of Reg. Employees', false, { kind: 'integer' }), fBusiness.cell('contrEmployees', 'No. of Contr. Employees', false, { kind: 'integer' })]} />
+                  <FieldTableRow labelWidth={labelWidth} pairs={[fBusiness.selectCell('unionized', 'Unionized?', YES_NO_OPTIONS), fBusiness.borrowerCell('companyWebsite', 'Business Website', { placeholder: 'www.example.com' })]} />
                 </FieldTable>
-              )}
-            </Section>
+              );
+              const businessContact = (
+                <FieldTable>
+                  <FieldTableRow labelWidth={labelWidth} pairs={[fBusinessContact.cell('businessMobile', 'Mobile Number', false, { kind: 'mobile' }), fBusinessContact.cell('businessTel', 'Tel. No.', false, { placeholder: '(02) 8123 4567' })]} />
+                  <FieldTableRow labelWidth={labelWidth} pairs={[fBusinessContact.cell('businessEmail', 'Email Address', false, { kind: 'email', placeholder: 'name@company.com' })]} />
+                </FieldTable>
+              );
+              const businessAddressTable = (
+                <FieldTable>
+                  <FieldTableRow labelWidth={labelWidth} pairs={[fBusinessAddress.cell('businessAddress', 'Business Address', false, { kind: 'address', wide: true })]} />
+                  <FieldTableRow labelWidth={labelWidth} pairs={[fBusinessAddress.selectCell('businessAddressType', 'Address Type', ADDRESS_TYPES, { partOf: 'businessAddress' }), fBusinessAddress.selectCell('businessAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'businessAddress' })]} />
+                </FieldTable>
+              );
+              const groups = ['business', 'business-contact', 'business-address'];
+              return (
+                <Section
+                  id={sectionId('business')}
+                  title="Business Information"
+                  badge={badgeFor('business')}
+                  onEdit={editing === BUSINESS_EDIT ? undefined : () => startGroupsEdit(BUSINESS_EDIT, groups)}
+                >
+                  {editing === BUSINESS_EDIT ? (
+                    <AdminInlineEdit
+                      saveLabel="Save Business Information"
+                      onCancel={() => setEditing(null)}
+                      onSave={() => {
+                        saveFields(groups.flatMap((group) => registry[group] ?? []), draft, draftParts, {});
+                        setEditing(null);
+                        showToast('Business Information saved');
+                      }}
+                    >
+                      <Stack spacing={2}>
+                        <SubHeading>Business Details</SubHeading>
+                        {groupFormFields('business')}
+                        <SubHeading>Contact Details</SubHeading>
+                        {groupFormFields('business-contact')}
+                        <SubHeading>Business Address Details</SubHeading>
+                        {groupFormFields('business-address')}
+                      </Stack>
+                    </AdminInlineEdit>
+                  ) : (
+                    <>
+                      <SubHeading>Business Details</SubHeading>
+                      {businessDetails}
+                      <SubHeading>Contact Details</SubHeading>
+                      {businessContact}
+                      <SubHeading>Business Address Details</SubHeading>
+                      {businessAddressTable}
+                    </>
+                  )}
+                </Section>
+              );
+            })()}
 
             <Section id={sectionId('representative')} title="Representative" badge={badgeFor('representative')} onEdit={editing === 'representative' ? undefined : () => startEdit('representative')}>
               {editable(
@@ -2159,6 +2160,67 @@ export function ApplicationProfileView() {
             );
           })()
         )}
+
+        {/* Spouse Information (2026-11-26; after Work Information): every spouse detail in one section — the spouse's
+            details (contact, addresses) and work — with one Edit in the header for both.
+            Personal loans only. The tables are built first either way, which registers the fields. */}
+        {!isBusiness &&
+          (() => {
+            const spouseDetails = (
+                  <FieldTable>
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.auto('spouse', "Spouse's Name", spouseName, 'application'), fSpouse.auto('spouse-birthday', 'Birthdate', personal?.spouseBirthday ?? '', 'application', true, { kind: 'date' })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerCell('spouseBirthplace', 'Birthplace'), fSpouse.borrowerCell('spouseCitizenship', 'Citizenship')]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerCell('spouseMothersMaidenName', "Mother's Maiden Name"), fSpouse.borrowerCell('spouseMobile', 'Mobile Number', { kind: 'mobile' })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerCell('spouseTel', 'Tel. Number', { placeholder: '(02) 8123 4567' }), fSpouse.borrowerCell('spouseEmail', 'Email Address', { kind: 'email', placeholder: 'name@example.com' })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.auto('spouse-address', 'Residential Address', personal?.spouseAddress ?? '', 'application', true, { kind: 'address', wide: true })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerSelect('spouseResidentialAddressType', 'Address Type', ADDRESS_TYPES, { partOf: 'spouse-address' }), fSpouse.borrowerSelect('spouseResidentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'spouse-address' })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerCell('spousePermanentAddress', 'Permanent Address', { kind: 'address', wide: true })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouse.borrowerSelect('spousePermanentAddressType', 'Address Type', ADDRESS_TYPES, { partOf: 'borrower.spousePermanentAddress' }), fSpouse.borrowerSelect('spousePermanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'borrower.spousePermanentAddress' })]} />
+                  </FieldTable>
+            );
+            const spouseWork = (
+                  <FieldTable>
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.selectCell('spouseEmploymentStatus', 'Employment Status', EMPLOYMENT_STATUSES, { span: 3 }), fSpouseWork.selectCell('spouseEmploymentType', 'Employment Type', EMPLOYMENT_TYPES, { span: 3 })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseJobTitle', 'Department & Job Title', false, { span: 6 }), fSpouseWork.cell('spouseEmployer', 'Employer / Business Name', false, { span: 6 })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseOfficeLandline', 'Office Landline No.', false, { placeholder: '(02) 8123 4567', span: 3 }), fSpouseWork.cell('spouseOfficeEmail', 'Office E-mail', false, { kind: 'email', placeholder: 'name@company.com', span: 3 })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseEmployerAddress', 'Employer / Company Address', false, { wide: true })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseAnnualIncome', 'Annual Gross Income', true), fSpouseWork.cell('spouseLengthOfService', 'Length of Service / Operation', false, { kind: 'integer', suffix: 'years' })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseShipName', 'Shipname (if seafarer)'), fSpouseWork.cell('spouseRegEmployees', 'No. of Reg. Employees', false, { kind: 'integer' })]} />
+                    <FieldTableRow labelWidth={labelWidth} pairs={[fSpouseWork.cell('spouseContrEmployees', 'No. of Contr. Employees', false, { kind: 'integer' }), fSpouseWork.selectCell('spouseUnionized', 'Unionized?', YES_NO_OPTIONS)]} />
+                  </FieldTable>
+            );
+            return (
+              <Section id={sectionId('spouse')} title="Spouse Information" onEdit={hasSpouse && editing !== SPOUSE_EDIT ? () => startGroupsEdit(SPOUSE_EDIT, ['spouse', 'spouse-work']) : undefined}>
+                {!hasSpouse ? (
+                  <AdminTableEmptyState compact icon="solar:users-group-two-rounded-bold-duotone" title="No spouse on the application" description="Spouse details show here when the application lists a spouse." />
+                ) : editing === SPOUSE_EDIT ? (
+                  <AdminInlineEdit
+                    saveLabel="Save Spouse Information"
+                    onCancel={() => setEditing(null)}
+                    onSave={() => {
+                      saveFields([...(registry.spouse ?? []), ...(registry['spouse-work'] ?? [])], draft, draftParts, {});
+                      setEditing(null);
+                      showToast('Spouse Information saved');
+                    }}
+                  >
+                    <Stack spacing={2}>
+                      <SubHeading>Spouse&apos;s Details</SubHeading>
+                      {groupFormFields('spouse')}
+                      <SubHeading>Spouse&apos;s Work Information</SubHeading>
+                      {groupFormFields('spouse-work')}
+                    </Stack>
+                  </AdminInlineEdit>
+                ) : (
+                  <>
+                    <SubHeading>Spouse&apos;s Details</SubHeading>
+                    {spouseDetails}
+                    <SubHeading>Spouse&apos;s Work Information</SubHeading>
+                    {spouseWork}
+                  </>
+                )}
+              </Section>
+            );
+          })()}
 
         <Section id={sectionId('loans')} title="Loans" onEdit={listEdit('loans')} badge={badgeFor('loans')}>
           {editableList('loans', 'Loans')}

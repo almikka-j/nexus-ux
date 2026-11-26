@@ -92,6 +92,14 @@ export type ApplicationProfile = {
   businessName: string;
   businessAddress: string;
   yearsInOperation: string;
+  // Business Information (business loans, 2026-11-26 — the staging Business tab). The
+  // business's Reg. / Contr. Employees and Unionized use the work fields below.
+  withActiveCheck: string;
+  businessMobile: string;
+  businessTel: string;
+  businessEmail: string;
+  businessAddressType: string;
+  businessAddressInsured: string;
   representativeName: string;
   representativePosition: string;
   representativeContact: string;
@@ -223,6 +231,12 @@ export function createApplicationProfile(): ApplicationProfile {
     businessName: '',
     businessAddress: '',
     yearsInOperation: '',
+    withActiveCheck: '',
+    businessMobile: '',
+    businessTel: '',
+    businessEmail: '',
+    businessAddressType: '',
+    businessAddressInsured: '',
     representativeName: '',
     representativePosition: '',
     representativeContact: '',
@@ -455,6 +469,15 @@ export function buildSampleApplicationProfile(source: SampleProfileSource): Appl
           businessName: 'Santos General Merchandise',
           businessAddress: composeAddress(businessAddress),
           yearsInOperation: '6',
+          withActiveCheck: 'No',
+          regEmployees: '8',
+          contrEmployees: '4',
+          unionized: 'No',
+          businessMobile: '+63 917 555 0123',
+          businessTel: '(02) 8555 0142',
+          businessEmail: 'santos.merchandise@example.com',
+          businessAddressType: 'Own',
+          businessAddressInsured: 'Yes',
           representativeName: 'Marco Santos',
           representativePosition: 'Co-owner',
           representativeContact: '+63 917 555 0199',
@@ -596,7 +619,7 @@ export function buildSampleBorrowerProfile(isBusinessLoan: boolean, hasSpouse = 
           spouseResidentialAddressInsured: 'No',
         }
       : {}),
-    companyWebsite: '',
+    companyWebsite: isBusinessLoan ? 'www.santosmerchandise.ph' : '',
     // A personal borrower's own SSS / GSIS / UMID No.; a business's SSS No.
     sssUmidNo: '34-5678901-2',
     secDtiRegNo: isBusinessLoan ? 'DTI-2020-0456789' : '',

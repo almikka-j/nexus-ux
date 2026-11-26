@@ -716,3 +716,27 @@ test('Presented IDs: one View opens Front and Back together in one modal', () =>
   assert.match(view, /images=\{imagePreview\?\.images\}/);
   assert.match(dialog, /images\?: \{ src: string; label: string \}\[\];/);
 });
+
+test('business loan: Business Information like the staging Business tab — three groups, one Edit', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  const { createApplicationProfile, buildSampleApplicationProfile, buildSampleBorrowerProfile } = load();
+  assert.match(view, /title="Business Information"/);
+  assert.match(view, /\{ id: sectionId\('business'\), label: 'Business Information'/);
+  for (const heading of ['<SubHeading>Business Details</SubHeading>', '<SubHeading>Contact Details</SubHeading>', '<SubHeading>Business Address Details</SubHeading>', 'saveLabel="Save Business Information"'])
+    assert.ok(view.includes(heading), heading);
+  for (const field of ["'Business Owner'", "'Type of Business'", "'SEC / DTI Registration No.'", "'SEC / DTI Date Registered'", "'SEC / DTI Expiry Date'", "'UMID / SSS No.'", "'With Active Check'", "'No. of Reg. Employees'", "'No. of Contr. Employees'", "'Unionized?'", "'Business Website'", "fBusinessContact.cell('businessMobile'", "fBusinessContact.cell('businessEmail'", "{ partOf: 'businessAddress' }"])
+    assert.ok(view.includes(field), field);
+  // The business details left the business Borrower Profile.
+  assert.ok(!view.includes("fBorrowerBiz.borrowerCell('secDtiRegNo'") && !view.includes("fBorrowerBiz.auto('business-type'"));
+  for (const key of ['withActiveCheck', 'businessMobile', 'businessTel', 'businessEmail', 'businessAddressType', 'businessAddressInsured']) assert.equal(createApplicationProfile()[key], '', key);
+  // Sample data fills them.
+  const sample = buildSampleApplicationProfile({ monthlyIncome: 50000, city: 'Makati', isBusinessLoan: true, hasCollateral: false, hasSpouse: false, officer: 'X' });
+  for (const key of ['withActiveCheck', 'businessMobile', 'businessTel', 'businessEmail', 'businessAddressType', 'businessAddressInsured', 'regEmployees', 'contrEmployees', 'unionized']) assert.ok(sample[key], key);
+  assert.ok(buildSampleBorrowerProfile(true, false).companyWebsite);
+});
+
+test('personal loan: Work Information comes before Spouse Information (page and nav)', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  assert.ok(view.indexOf('title="Work Information"') < view.indexOf('title="Spouse Information"'));
+  assert.ok(view.indexOf("label: 'Work Information'") < view.indexOf("label: 'Spouse Information'"));
+});
