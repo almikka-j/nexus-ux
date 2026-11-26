@@ -479,7 +479,8 @@ export function FeeApprovalsView() {
                     <TableCell sx={{ width: '12%' }}>Requested By</TableCell>
                     <TableCell align="right" sx={{ width: '10%' }}>Amount</TableCell>
                     <TableCell sx={{ width: '13%' }}>Status</TableCell>
-                    <TableCell align="right" sx={{ width: 160 }} />
+                    {/* Room for the widest button (Submit Payment ~145px) plus the cell's 16px padding each side. */}
+                    <TableCell align="right" sx={{ width: 184 }} />
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -542,7 +543,7 @@ export function FeeApprovalsView() {
                           }}
                           startIcon={<Iconify icon={pendingPayment(row) ? 'solar:wallet-money-bold-duotone' : 'solar:checklist-minimalistic-bold-duotone'} width={15} />}
                           // Both row buttons alike — outlined navy, small, the same width (as the Report List's Present).
-                          sx={{ ...outlinedNavyButtonSx, minWidth: 136, px: 1.5, py: 0.25, fontSize: 12.5, whiteSpace: 'nowrap' }}
+                          sx={{ ...outlinedNavyButtonSx, width: 148, px: 1.25, py: 0.25, fontSize: 12.5, whiteSpace: 'nowrap' }}
                         >
                           {pendingPayment(row) ? 'Submit Payment' : 'Review'}
                         </Button>

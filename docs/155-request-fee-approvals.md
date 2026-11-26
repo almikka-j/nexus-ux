@@ -116,7 +116,7 @@ application exists, even if no Appraisal Fee row does yet.
 
 ## Modal only — no fee page from the list (2026-11-26, latest)
 
-The list is the whole flow: **clicking a row opens the same modal as its button** — Review (For Approval → `ReviewFeeDialog`: Approve, or Decline with a reason) or Submit Payment (Pending Payment → `SubmitPaymentDialog`). The list no longer links to the fee detail pages (they still exist at their URLs) and the sample fee page was removed. **One row for the live application**: its first fee waiting on an action (CI Fee, then the Appraisal Fee bundles; the next shows once that one moves on). Sample rows carry **no "Sample" label**. The table **fits the card — no horizontal scroll** (no `minWidth`; fixed layout; Details takes the rest, long text ends in an ellipsis; the button column 160px).
+The list is the whole flow: **clicking a row opens the same modal as its button** — Review (For Approval → `ReviewFeeDialog`: Approve, or Decline with a reason) or Submit Payment (Pending Payment → `SubmitPaymentDialog`). The list no longer links to the fee detail pages (they still exist at their URLs) and the sample fee page was removed. **One row for the live application**: its first fee waiting on an action (CI Fee, then the Appraisal Fee bundles; the next shows once that one moves on). Sample rows carry **no "Sample" label**. The table **fits the card — no horizontal scroll** (no `minWidth`; fixed layout; Details takes the rest, long text ends in an ellipsis; the button column 184px — room for the 148px button plus the cell's 16px padding each side, so it never touches the table's edge).
 
 ## Submit Payment (2026-11-26)
 

@@ -238,7 +238,8 @@ export function PaymentView() {
                 <TableCell align="right" sx={{ width: '11%' }}>Amount</TableCell>
                 <TableCell sx={{ width: '11%' }}>Submitted</TableCell>
                 <TableCell sx={{ width: '13%' }}>Status</TableCell>
-                <TableCell align="right" sx={{ width: 160 }} />
+                {/* Room for the Verify Payment button plus the cell's 16px padding each side. */}
+                <TableCell align="right" sx={{ width: 184 }} />
               </TableRow>
             </TableHead>
             <TableBody>
@@ -301,7 +302,7 @@ export function PaymentView() {
                             setVerifying(row);
                           }}
                           startIcon={<Iconify icon="solar:check-circle-bold-duotone" width={16} />}
-                          sx={{ ...outlinedNavyButtonSx, px: 1.5, py: 0.4, fontSize: 12.5, whiteSpace: 'nowrap' }}
+                          sx={{ ...outlinedNavyButtonSx, width: 148, px: 1.25, py: 0.25, fontSize: 12.5, whiteSpace: 'nowrap' }}
                         >
                           Verify Payment
                         </Button>
