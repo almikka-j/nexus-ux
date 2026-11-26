@@ -130,12 +130,11 @@ test('Additional Files: Attach Additional Files for the presenter, View for ever
   assert.match(sections, /\{editable && \(\s*<IconButton size="small" aria-label=\{`Remove \$\{file\.fileName\}`\}/);
 });
 
-test('Revise Financial Evaluation Report: a dropdown beside Present all opening the Financial Evaluation edit modals', () => {
+test('Revise Financial Evaluation Report: one button beside Present all opening the Financial Evaluation page', () => {
   const sections = read('presentation-sections.tsx');
-  assert.match(sections, /editable \? \(\s*<Stack direction="row" spacing=\{1\} alignItems="center">\s*<PresentationReviseReport \/>/);
+  assert.match(sections, /editable \? \(\s*<Stack direction="row" spacing=\{1\} alignItems="center">\s*<PresentationReviseReport applicantId=\{applicantId\} \/>/);
   const revise = read('presentation-revise-report.tsx');
   assert.match(revise, />\s*Revise Financial Evaluation Report\s*</);
-  for (const label of ['Financial Statement', 'Financial Highlights', 'Bank Loans', 'Bank Statement']) assert.ok(revise.includes(label), label);
-  for (const modal of ['<FinancialStatementModal', '<FinancialHighlightsModal', '<BankLoansModal', '<BankStatementModal']) assert.ok(revise.includes(modal), modal);
-  assert.match(revise, /statements\.map\(\(statement, index\) =>/);
+  assert.match(revise, /window\.open\(paths\.admin\.financialEvaluation\(applicantId\), '_blank'/);
+  assert.doesNotMatch(revise, /<Menu|Modal/);
 });

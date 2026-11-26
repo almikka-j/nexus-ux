@@ -253,11 +253,11 @@ export function PresentationContent({
             : `All ${reports.length} system-generated reports. View opens a report full screen.`
         }
         // The approver views the reports; only the presenter presents them (2026-11-26).
-        // Revise Financial Evaluation Report (its parts' edit modals) beside Present all — presenter only.
+        // Revise Financial Evaluation Report (opens the Financial Evaluation page) beside Present all — presenter only.
         action={
           editable ? (
             <Stack direction="row" spacing={1} alignItems="center">
-            <PresentationReviseReport />
+            <PresentationReviseReport applicantId={applicantId} />
             <Button
               size="small"
               variant="contained"
