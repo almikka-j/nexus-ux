@@ -105,3 +105,10 @@ test('approver: Report Approvals row and the vote screen', () => {
   const context = readFileSync(new URL('../src/auth/admin-context.tsx', import.meta.url), 'utf8');
   assert.match(context, /clearPresentationSample: \(\) =>\s*setState\(\(prev\) => \(prev\.review\.presentation\.sampleData \?/);
 });
+
+test('presentation page: manage actions beside View full application (old Management Approval Reports bar)', () => {
+  const view = read('presentation-view.tsx');
+  for (const label of ['Adjust Collateral', 'Manage Credit Approval', 'View Credit Approval', 'Manage Pre-Screening']) assert.ok(view.includes(`label: '${label}'`), label);
+  assert.match(view, /paths\.admin\.applicationProfile\(id, 'collateral'\)/);
+  assert.match(view, /reports=\{manageLinks\(applicantId\)\}/);
+});

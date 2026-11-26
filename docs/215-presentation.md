@@ -55,6 +55,7 @@ right) — no section pill bars and
 no outer "Presentation" card (2026-11-26). The Status section, the
 Presentation File and Mark as Presented were removed. Order:
 
+- **Application Details card actions** (2026-11-26, from the old "Manage Management Approval Reports" bar): beside View full application, on one line (`AdminOverflowActions`, overflow → ⋯) — **Adjust Collateral** (Application Profile → Loan Collateral), **Manage Credit Approval**, **View Credit Approval** (its report), **Manage Pre-Screening** (Initial Credit Checking), then View all officer notes; each opens in a new tab. The step reports are not repeated there — they are in the Report List.
 - **Report List** (card; **Present all** on the right) — the 11
   system-generated reports as **one list, no numbers or categories**, in the
   admin table pattern, **compact** (a "Report" column and Present on the right; 2026-11-26): Initial Credit Checking, Call Report, Credit Investigation
