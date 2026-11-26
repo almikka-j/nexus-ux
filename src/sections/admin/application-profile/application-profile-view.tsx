@@ -72,6 +72,7 @@ import { CollapsibleSection } from 'src/components/collapsible-section';
 
 import { ResultPageHeader } from '../result-page-header';
 import { collectStepDocuments, DOCUMENT_NAME_SUGGESTIONS } from './application-documents';
+import { StepDocumentsBrowser } from './step-documents-browser';
 import type { StepDocument } from './application-documents';
 import { OfficerNotesDialog } from '../officer-notes-history';
 import { buildActivityLog } from './application-activity';
@@ -479,8 +480,6 @@ export function ApplicationProfileView() {
   const [newDocument, setNewDocument] = useState<{ name: string; remarks: string; file: string; fileName: string } | null>(null);
   const [newDocumentFiles, setNewDocumentFiles] = useState<File[]>([]);
   // Documents: the search, and which step / group cards are open (by step, or `${step}/${group}`).
-  const [documentQuery, setDocumentQuery] = useState('');
-  const [openDocumentGroups, setOpenDocumentGroups] = useState<Record<string, boolean>>({});
   // Layout 1 ('buttons', default): Reports + Activity Log as buttons that
   // open dialogs, on a narrower centred page. Layout 2 ('side'): a right column.
   // A per-viewer preference, kept in this browser.
@@ -1474,67 +1473,6 @@ export function ApplicationProfileView() {
     ...stepDocuments.map((doc) => ({ ...doc, added: false })),
     ...promissoryRows,
   ];
-  // Documents filtered by the search, then grouped by step (in the steps' order).
-  const documentMatches = (doc: (typeof allDocuments)[number]) =>
-    !documentQuery.trim() ||
-    [doc.label, doc.fileName, doc.remarks ?? '', doc.group ?? ''].some((text) => text.toLowerCase().includes(documentQuery.trim().toLowerCase()));
-  const shownDocuments = allDocuments.filter(documentMatches);
-  const documentSteps = shownDocuments
-    .map((doc) => doc.step)
-    .filter((step, index, steps) => steps.indexOf(step) === index)
-    .map((step) => ({ step, docs: shownDocuments.filter((doc) => doc.step === step) }));
-  const shortDate = (at: string) => new Date(at).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
-  // Option 1 — a file list: type icon, the document name, then file · date · who, the remark
-  // under it when there is one; View / Download / Delete on the right.
-  const documentTable = (
-    rows: typeof allDocuments,
-    // A promissory note deletes from the notes; any other added document from the documents.
-    onDelete: (id: string) => void = (docId) => (promissoryIds.has(docId) ? setNoteToDelete(docId) : setDocumentToDelete(docId))
-  ) => (
-    <Box sx={{ border: '1px solid #EEF0F5', borderRadius: '12px', bgcolor: 'common.white', overflow: 'hidden' }}>
-      {rows.map((doc) => (
-        <Stack
-          key={doc.id}
-          direction="row"
-          spacing={1.5}
-          alignItems="center"
-          sx={{ px: 1.5, py: 1.1, '&:not(:last-of-type)': { borderBottom: '1px dashed #EEF0F5' }, '&:hover': { bgcolor: '#FAFBFD' } }}
-        >
-          <AdminFileTypeBadge fileName={doc.fileName} href={doc.href} />
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A', wordBreak: 'break-word' }}>{doc.label}</Typography>
-            <Typography sx={{ fontSize: 12.5, color: '#8891A6', wordBreak: 'break-word' }}>
-              {[doc.fileName, doc.uploadedAt ? shortDate(doc.uploadedAt) : null, doc.uploadedBy].filter(Boolean).join(' · ')}
-            </Typography>
-            {doc.remarks && <Typography sx={{ fontSize: 12.5, color: '#3B4256', fontStyle: 'italic', mt: 0.25, wordBreak: 'break-word' }}>“{doc.remarks}”</Typography>}
-          </Box>
-          <Stack direction="row" spacing={0.25} sx={{ flexShrink: 0 }}>
-            <Tooltip title={doc.href ? 'View' : 'Only the file name was kept'}>
-              <span>
-                <IconButton size="small" disabled={!doc.href} aria-label={`View ${doc.label}`} onClick={() => doc.href && (doc.href.startsWith('data:image') ? setImagePreview({ src: doc.href, name: doc.label }) : openAdminDocument(doc.href, doc.fileName))}>
-                  <Iconify icon="solar:eye-bold-duotone" width={18} />
-                </IconButton>
-              </span>
-            </Tooltip>
-            <Tooltip title={doc.href ? 'Download' : 'Only the file name was kept'}>
-              <span>
-                <IconButton size="small" disabled={!doc.href} aria-label={`Download ${doc.label}`} onClick={() => doc.href && downloadAdminFile(doc.href, doc.fileName)}>
-                  <Iconify icon="solar:download-minimalistic-bold-duotone" width={18} />
-                </IconButton>
-              </span>
-            </Tooltip>
-            <Tooltip title={doc.added ? 'Delete' : `Kept by ${doc.step} — delete it there`}>
-              <span>
-                <IconButton size="small" disabled={!doc.added} aria-label={`Delete ${doc.label}`} onClick={() => onDelete(doc.id)}>
-                  <Iconify icon="solar:trash-bin-trash-bold-duotone" width={18} />
-                </IconButton>
-              </span>
-            </Tooltip>
-          </Stack>
-        </Stack>
-      ))}
-    </Box>
-  );
   // "Promissory Note" is a suggestion too — saved under that name it joins the promissory notes.
   const documentNameOptions = ['Promissory Note', ...DOCUMENT_NAME_SUGGESTIONS, ...profile.addedDocuments.map((doc) => doc.name)]
     .filter((name, index, names) => name && names.indexOf(name) === index)
@@ -2437,65 +2375,13 @@ export function ApplicationProfileView() {
             </AdminInlineEdit>
           )}
           {allDocuments.length ? (
-            <Stack spacing={1.25}>
-              {/* Search across every step; matching groups open. */}
-              <TextField
-                fullWidth
-                size="small"
-                placeholder="Search a document, file name or remark…"
-                value={documentQuery}
-                onChange={(event) => setDocumentQuery(event.target.value)}
-                InputProps={{ startAdornment: <InputAdornment position="start"><Iconify icon="solar:magnifer-bold-duotone" width={18} sx={{ color: '#8891A6' }} /></InputAdornment> }}
-                sx={adminFieldSx}
-              />
-              {/* One collapsible card per step (closed until opened, except what was added here);
-                  inside, a group per collateral etc. */}
-              {documentSteps.map(({ step, docs }) => {
-                const open = documentQuery ? true : (openDocumentGroups[step] ?? (step === 'Added on the profile' || step === 'Promissory Notes'));
-                const groups = docs.map((doc) => doc.group ?? '').filter((group, index, list) => list.indexOf(group) === index);
-                const last = docs.reduce<string | null>((latest, doc) => (doc.uploadedAt && (!latest || doc.uploadedAt > latest) ? doc.uploadedAt : latest), null);
-                return (
-                  <Box key={step} sx={{ border: '1px solid #EEF0F5', borderRadius: '12px', bgcolor: 'common.white', px: 2, py: 1.25 }}>
-                    <CollapsibleSection
-                      title={step}
-                      titleFontSize={14}
-                      badge={<StatusBadge tone="neutral" label={`${docs.length} ${docs.length === 1 ? 'file' : 'files'}`} />}
-                      subtitle={last ? `Last uploaded ${shortDate(last)}` : undefined}
-                      subtitleSx={{ fontSize: 12.5 }}
-                      expanded={open}
-                      onToggle={() => setOpenDocumentGroups((current) => ({ ...current, [step]: !open }))}
-                      bodySx={{ pt: 1.5 }}
-                    >
-                      <Stack spacing={1.25}>
-                        {groups.map((group) => {
-                          const rows = docs.filter((doc) => (doc.group ?? '') === group);
-                          if (!group) return <Box key="all">{documentTable(rows)}</Box>;
-                          const key = `${step}/${group}`;
-                          // A step's own groups (e.g. each collateral) open on their own; the first one starts open.
-                          const groupOpen = documentQuery ? true : (openDocumentGroups[key] ?? group === groups[0]);
-                          return (
-                            <CollapsibleSection
-                              key={key}
-                              title={group}
-                              titleFontSize={13}
-                              badge={<StatusBadge tone="neutral" label={String(rows.length)} />}
-                              expanded={groupOpen}
-                              onToggle={() => setOpenDocumentGroups((current) => ({ ...current, [key]: !groupOpen }))}
-                              bodySx={{ pt: 1 }}
-                            >
-                              {documentTable(rows)}
-                            </CollapsibleSection>
-                          );
-                        })}
-                      </Stack>
-                    </CollapsibleSection>
-                  </Box>
-                );
-              })}
-              {documentQuery && !documentSteps.length && (
-                <AdminTableEmptyState compact icon="solar:magnifer-bold-duotone" title="No matching documents" description={`Nothing matches “${documentQuery}”. Try a document name, file name or remark.`} />
-              )}
-            </Stack>
+            // The shared documents view (also the Legal page's) — search, a card per step, the file list.
+            <StepDocumentsBrowser
+              documents={allDocuments}
+              openSteps={['Added on the profile', 'Promissory Notes']}
+              // A promissory note deletes from the notes; any other added document from the documents.
+              onDelete={(doc) => (promissoryIds.has(doc.id) ? setNoteToDelete(doc.id) : setDocumentToDelete(doc.id))}
+            />
           ) : (
             !newDocument && (
               <AdminTableEmptyState

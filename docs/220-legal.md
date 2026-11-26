@@ -22,8 +22,10 @@ notarization and the client's signature, upload the signed copies, then decide. 
 
 1. **Report List** — the Presentation's 11 reports (`presentationReports`), **View** per row opens
    the full-screen report viewer (`PresentationPresenterDialog`).
-2. **Documents** — every file on the application (`collectStepDocuments`, the Application
-   Profile's source): file badge, name, file name, step, uploaded; **View** / **Download**.
+2. **Documents** — every file on the application (`collectStepDocuments`), **displayed as the
+   Application Profile does** (2026-11-26, the shared `StepDocumentsBrowser`): search, one collapsible
+   card per step ("N files", "Last uploaded"), groups inside, the file list with View / Download
+   (no Delete here).
 3. **Presented IDs** — Primary (application's type / no., profile expiry), Secondary (profile),
    Selfie with ID; **View** opens Front + Back together (`AdminImagePreviewDialog images`); the
    profile's ID images win, else the application's upload.

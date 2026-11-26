@@ -555,7 +555,7 @@ test('Promissory Notes are a group in Documents (no section of their own); Add D
   assert.match(view, /\.\.\.stepDocuments\.map\(\(doc\) => \(\{ \.\.\.doc, added: false \}\)\),\n    \.\.\.promissoryRows,\n  \];/);
   assert.match(view, /step: 'Promissory Notes',/);
   // Delete routes a note to the notes, anything else added to the documents.
-  assert.match(view, /promissoryIds\.has\(docId\) \? setNoteToDelete\(docId\) : setDocumentToDelete\(docId\)/);
+  assert.match(view, /promissoryIds\.has\(doc\.id\) \? setNoteToDelete\(doc\.id\) : setDocumentToDelete\(doc\.id\)/);
   assert.match(view, /title="Delete this promissory note\?"/);
   assert.match(view, /if \(\/\^promissory notes\?\$\/i\.test\(added\.name\)\)/);
   assert.match(view, /showToast\('Promissory note added'\);/);
@@ -611,20 +611,23 @@ test('Documents collects every file uploaded in the steps, with what can be open
 
 test('Documents section: every file grouped by step, View / Download, Delete for added ones, Add with remarks', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  // The documents view is shared with the Legal page (2026-11-26): step-documents-browser.tsx.
+  const browser = read('src/sections/admin/application-profile/step-documents-browser.tsx');
   assert.match(view, /const stepDocuments = collectStepDocuments\(application, review\);/);
+  assert.match(view, /<StepDocumentsBrowser\s+documents=\{allDocuments\}\s+openSteps=\{\['Added on the profile', 'Promissory Notes'\]\}/);
   // Option 1 — a file list (not a table): type icon, name, file · date · who, the remark when present.
-  assert.match(view, /<AdminFileTypeBadge fileName=\{doc\.fileName\} href=\{doc\.href\} \/>/);
+  assert.match(browser, /<AdminFileTypeBadge fileName=\{doc\.fileName\} href=\{doc\.href\} \/>/);
   // The same badge for a picked file in the upload dropzone.
   assert.match(read('src/components/admin-ui/admin-file-dropzone.tsx'), /<AdminFileTypeBadge fileName=\{file\.name\} \/>/);
-  assert.match(view, /\[doc\.fileName, doc\.uploadedAt \? shortDate\(doc\.uploadedAt\) : null, doc\.uploadedBy/);
-  // Option A: one collapsible card per step (closed except "Added on the profile"), groups inside
+  assert.match(browser, /\[doc\.fileName, doc\.uploadedAt \? shortDate\(doc\.uploadedAt\) : null, doc\.uploadedBy/);
+  // Option A: one collapsible card per step (closed except the openSteps), groups inside
   // (Main documents / each collateral), and a search that opens the matching groups.
-  assert.match(view, /const open = documentQuery \? true : \(openDocumentGroups\[step\] \?\? \(step === 'Added on the profile' \|\| step === 'Promissory Notes'\)\);/);
-  assert.match(view, /<CollapsibleSection\s+title=\{step\}/);
-  assert.match(view, /placeholder="Search a document, file name or remark…"/);
-  assert.match(view, /title="No matching documents"/);
-  assert.match(view, /downloadAdminFile\(doc\.href, doc\.fileName\)/);
-  assert.match(view, /disabled=\{!doc\.added\}/);
+  assert.match(browser, /const open = needle \? true : \(openGroups\[step\] \?\? openSteps\.includes\(step\)\);/);
+  assert.match(browser, /<CollapsibleSection\s+title=\{step\}/);
+  assert.match(browser, /placeholder="Search a document, file name or remark…"/);
+  assert.match(browser, /title="No matching documents"/);
+  assert.match(browser, /downloadAdminFile\(doc\.href, doc\.fileName\)/);
+  assert.match(browser, /disabled=\{!doc\.added\}/);
   assert.match(view, /title="Delete this document\?"/);
   // Add Document: a header button opens one new document above the list (which stays in view);
   // Save stays disabled until it has a name and a file.
@@ -681,9 +684,9 @@ test('Documents: "Added on the profile" is the first group, newest first', () =>
 });
 
 test('the Delete icon in the file lists is the same colour as View / Download (the confirm button stays red)', () => {
-  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
-  assert.match(view, /onClick=\{\(\) => onDelete\(doc\.id\)\}>/);
-  assert.doesNotMatch(view, /onDelete\(doc\.id\)\} sx=\{\{ color: '#D92D20' \}\}/);
+  const browser = read('src/sections/admin/application-profile/step-documents-browser.tsx');
+  assert.match(browser, /onClick=\{\(\) => onDelete\(doc\)\}>/);
+  assert.doesNotMatch(browser, /onDelete\(doc\)\} sx=\{\{ color: '#D92D20' \}\}/);
 });
 
 test('Deposits table: bank over branch, contact person over number', () => {

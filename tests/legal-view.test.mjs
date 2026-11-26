@@ -62,3 +62,8 @@ test('the Legal page always has Legal Documents: no picks in the Credit Approval
   assert.match(view, /if \(signUpData && !review\.creditApproval\.legalDocuments\.length\) setCreditApproval\(\{ legalDocuments: SAMPLE_LEGAL_DOCUMENTS \}\);/);
   assert.match(context, /const requested = prev\.review\.creditApproval\.legalDocuments\.length \? prev\.review\.creditApproval\.legalDocuments : SAMPLE_LEGAL_DOCUMENTS;/);
 });
+
+test('Documents on the Legal page: displayed as the Application Profile does (the shared browser, no Delete)', () => {
+  const sections = read('legal-sections.tsx');
+  assert.match(sections, /<StepDocumentsBrowser documents=\{documents\} \/>/);
+});

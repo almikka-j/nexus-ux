@@ -38,6 +38,7 @@ import {
 } from 'src/components/admin-ui';
 
 import { LegalGenerateDialog } from './legal-generate-dialog';
+import { StepDocumentsBrowser } from '../application-profile/step-documents-browser';
 import { downloadLegalPdf, downloadLegalDocx } from './legal-export';
 import { PresentationPresenterDialog } from '../presentation/presentation-presenter-dialog';
 import { canDecide, allGenerated, legalDocLabel, LEGAL_DOC_STATUS_COPY, LEGAL_DECISION_OPTIONS } from './legal-state';
@@ -107,52 +108,9 @@ export function LegalReportList({ reports }: { reports: PresentationReport[] }) 
 export function LegalDocumentFiles({ documents }: { documents: StepDocument[] }) {
   return (
     <Section id="legal-documents-files" title="Documents" subtitle="Every file uploaded for the application, across the steps.">
+      {/* Displayed as the Application Profile does (2026-11-26): search, a card per step, the file list. */}
       {documents.length ? (
-        <AdminTableCard compact>
-          <TableHead>
-            <TableRow sx={adminTableHeadRowSx}>
-              <TableCell>Document</TableCell>
-              <TableCell sx={{ width: '24%' }}>Step</TableCell>
-              <TableCell sx={{ width: 120 }}>Uploaded</TableCell>
-              <TableCell align="right" sx={{ width: 190 }} />
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {documents.map((doc) => (
-              <TableRow key={doc.id} sx={adminTableBodyRowSx()}>
-                <TableCell>
-                  <Stack direction="row" spacing={1.25} alignItems="center" sx={{ minWidth: 0 }}>
-                    <AdminFileTypeBadge fileName={doc.fileName} href={doc.href} />
-                    <Box sx={{ minWidth: 0 }}>
-                      <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#14172A' }} noWrap title={doc.label}>
-                        {doc.label}
-                      </Typography>
-                      <Typography sx={{ fontSize: 12, color: '#8891A6' }} noWrap title={doc.fileName}>
-                        {doc.fileName}
-                      </Typography>
-                    </Box>
-                  </Stack>
-                </TableCell>
-                <TableCell>
-                  <Typography sx={{ fontSize: 12.5, color: '#5A6273' }} noWrap title={doc.group ? `${doc.step} · ${doc.group}` : doc.step}>
-                    {doc.step}
-                  </Typography>
-                </TableCell>
-                <TableCell sx={{ fontSize: 12.5, color: '#8891A6' }}>{doc.uploadedAt ? formatAdminDate(doc.uploadedAt) : '—'}</TableCell>
-                <TableCell align="right">
-                  <Stack direction="row" spacing={0.75} justifyContent="flex-end">
-                    <Button size="small" variant="outlined" disabled={!doc.href} onClick={() => doc.href && openAdminDocument(doc.href, doc.fileName)} sx={rowButtonSx}>
-                      View
-                    </Button>
-                    <Button size="small" variant="outlined" disabled={!doc.href} onClick={() => doc.href && downloadAdminFile(doc.href, doc.fileName)} sx={rowButtonSx}>
-                      Download
-                    </Button>
-                  </Stack>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </AdminTableCard>
+        <StepDocumentsBrowser documents={documents} />
       ) : (
         <AdminTableEmptyState compact icon="solar:folder-with-files-bold-duotone" title="No documents uploaded yet" />
       )}
