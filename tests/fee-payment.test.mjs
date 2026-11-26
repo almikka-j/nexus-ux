@@ -90,11 +90,12 @@ test('Fee Approvals: a sample row opens its own fee page (Approve / Decline, Sub
   assert.match(page, /Approve \{feeLabel\}/);
 });
 
-test('Pending Payment: the Submit payment form is right on the fee page (no modal); sample page like the approval pages', () => {
+test('Pending Payment: Submit Payment button opens the modal; sample page like the approval pages', () => {
   const dialog = read('sections/admin/submit-payment-dialog.tsx');
   const sample = read('sections/admin/sample-fee-detail-view.tsx');
-  assert.match(dialog, /export function SubmitPaymentForm/);
-  assert.match(dialog, /return <SubmitPaymentForm subtitle=\{subtitle\} onSubmit=\{onSubmit\} \/>;/);
+  // Back to a button + modal (2026-11-26): Submit Payment opens the Submit payment modal.
+  assert.doesNotMatch(dialog, /export function SubmitPaymentForm/);
+  assert.match(dialog, /Submit Payment\s*<\/Button>\s*<SubmitPaymentDialog/);
   assert.match(dialog, /function usePaymentFormFields\(resetKey: unknown\)/);
   // The sample page mirrors the approval pages: fact strip, "{Fee} Details", total.
   for (const text of ['<FactChip label="Description"', '<FactChip label="Properties"', '{feeLabel} Details', 'Total {feeLabel}']) assert.ok(sample.includes(text), text);

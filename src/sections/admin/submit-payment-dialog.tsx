@@ -184,26 +184,6 @@ export function SubmitPaymentDialog({
   );
 }
 
-/** The Submit payment form inline on the fee's page (Pending Payment) — no modal (2026-11-26). */
-export function SubmitPaymentForm({ subtitle, onSubmit }: { subtitle: string; onSubmit: (payment: SubmittedPayment) => void }) {
-  const { fields, canSubmit, build } = usePaymentFormFields('inline');
-  const submit = async () => {
-    if (canSubmit) onSubmit(await build());
-  };
-  return (
-    <Box sx={{ p: 2, border: '1px solid #EEF0F5', borderRadius: '12px', bgcolor: '#FAFBFD' }}>
-      <Typography sx={{ fontSize: 15, fontWeight: 700, color: '#14172A' }}>Submit payment</Typography>
-      <Typography sx={{ fontSize: 12.5, color: '#8891A6', mt: 0.25, mb: 2 }}>{subtitle}</Typography>
-      {fields}
-      <Stack direction="row" justifyContent="flex-end" sx={{ mt: 2 }}>
-        <Button variant="contained" disabled={!canSubmit} onClick={submit} sx={{ ...primaryNavyButtonSx, px: 2.5 }}>
-          Submit for verification
-        </Button>
-      </Stack>
-    </Box>
-  );
-}
-
 /** Verify Payment (2026-11-26) — the submitted payment, read-only, with Verify Payment (→ Paid). */
 export function VerifyPaymentDialog({
   open,
@@ -306,6 +286,7 @@ export function FeePaymentAction({
   /** Verify Payment on the same page — off on Fee Approvals (verified in Payment Verification). */
   onVerify?: () => void;
 }) {
+  const [open, setOpen] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const status = paymentStatus(payment);
   if (status === 'for-verification' && !onVerify)
@@ -355,6 +336,26 @@ export function FeePaymentAction({
         </Typography>
       </Stack>
     );
-  // Pending Payment: the Submit payment form is right on the page (2026-11-26).
-  return <SubmitPaymentForm subtitle={subtitle} onSubmit={onSubmit} />;
+  // Pending Payment: a Submit Payment button that opens the Submit payment modal (2026-11-26).
+  return (
+    <>
+      <Button
+        variant="contained"
+        onClick={() => setOpen(true)}
+        startIcon={<Iconify icon="solar:wallet-money-bold-duotone" width={18} />}
+        sx={{ ...primaryNavyButtonSx, px: 2.5, alignSelf: 'flex-start' }}
+      >
+        Submit Payment
+      </Button>
+      <SubmitPaymentDialog
+        open={open}
+        subtitle={subtitle}
+        onClose={() => setOpen(false)}
+        onSubmit={(data) => {
+          onSubmit(data);
+          setOpen(false);
+        }}
+      />
+    </>
+  );
 }
