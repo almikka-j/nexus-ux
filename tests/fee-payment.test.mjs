@@ -34,3 +34,13 @@ test('Payment Verification: only submitted payments; read-only details; Verify P
   assert.match(detail, /Verify Payment/);
   assert.doesNotMatch(detail, /Mark as Paid/);
 });
+
+test('Fee Approvals table: the Admin table pattern with a filter bar (search, Status, Type)', () => {
+  const list = read('sections/admin/fee-approvals-view.tsx');
+  assert.match(list, /sx=\{adminTableToolbarSx\}/);
+  assert.match(list, /placeholder="Search borrower, fee, officer…"/);
+  assert.match(list, /<MenuItem value="all">Status: All<\/MenuItem>/);
+  assert.match(list, /<MenuItem value="all">Type: All fees<\/MenuItem>/);
+  assert.match(list, /<AdminTablePrimaryCell[\s\S]*onTitleClick[\s\S]*onSubtitleClick/);
+  assert.match(list, /title="No fee requests match"/);
+});

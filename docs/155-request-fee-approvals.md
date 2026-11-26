@@ -66,6 +66,14 @@ it.
 
 ## The list page
 
+> **Table (2026-11-26):** the Admin table pattern like the Application List — a **filter bar**
+> on top (`adminTableToolbarSx`): search (borrower, loan no., fee type, details, officer,
+> status), **Status** (the statuses on screen) and **Type** (Credit Investigation / Appraisal
+> Fee); the **Borrower** cell is `AdminTablePrimaryCell` (avatar, name → Applicant Profile,
+> loan number → Application Profile); Amount right-aligned; nothing matching → "No fee
+> requests match". The rows are one list (`FeeRow`: CI Fee, then each submitted Appraisal Fee
+> bundle).
+
 CI Fee's row is unchanged from before the merge. Appraisal Fee's rows are
 **one per bundle whose own fee has actually been proposed and submitted**
 (`feeNeeded === 'yes' && feeApprovalStatus !== 'not-submitted'`) — a

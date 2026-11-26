@@ -12,6 +12,10 @@ import TableCell from '@mui/material/TableCell';
 import TableHead from '@mui/material/TableHead';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
+import Select from '@mui/material/Select';
+import MenuItem from '@mui/material/MenuItem';
+import TextField from '@mui/material/TextField';
+import InputAdornment from '@mui/material/InputAdornment';
 
 import { useRouter } from 'src/routes/hooks';
 import { paths } from 'src/routes/paths';
@@ -34,6 +38,9 @@ import {
   adminTableBodyRowSx,
   AdminTableCard,
   AdminTypePill,
+  AdminTablePrimaryCell,
+  AdminTableEmptyState,
+  adminTableToolbarSx,
 } from 'src/components/admin-ui';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 import { getAppraisalNumber } from 'src/utils/get-appraisal-number';
@@ -109,6 +116,9 @@ export function FeeApprovalsView() {
     setAppraisalBundleFeePayment,
   } = useAdmin();
   // Submit Payment (2026-11-26): the fee whose payment is being submitted (null = closed).
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [typeFilter, setTypeFilter] = useState<'all' | 'ci-fee' | 'appraisal-fee'>('all');
   const [paying, setPaying] = useState<{ kind: 'ci-fee' | 'appraisal-fee'; bundleId?: string; subtitle: string } | null>(null);
   const submitPayment = (payment: SubmittedPayment) => {
     if (!paying) return;
@@ -206,7 +216,6 @@ export function FeeApprovalsView() {
     const status = paymentStatus(payment);
     return status === 'for-payment' ? { label: 'Approved', tone: 'success' as SemanticTone } : PAYMENT_STATUS_COPY[status];
   };
-  const ciRowStatusCopy = rowStatus(ciFeeStatus === 'approved', review.creditInvestigation.ciFeePayment, CI_FEE_ROW_STATUS_COPY[ciFeeStatus]);
   // The row's last cell: Submit Payment once approved and not yet submitted; else the chevron.
   const rowAction = (approved: boolean, payment: PaymentDetails, open: () => void) =>
     approved && paymentStatus(payment) === 'for-payment' ? (
@@ -228,18 +237,67 @@ export function FeeApprovalsView() {
       </IconButton>
     );
 
-  // One row per bundle that actually needs a fee decision and has been
-  // submitted at least once — a bundle with feeNeeded !== 'yes', or one
-  // whose fee hasn't been submitted yet, has nothing to show here.
-  const appraisalFeeRows = reportBundles.filter(
-    (bundle) => bundle.feeNeeded === 'yes' && bundle.feeApprovalStatus !== 'not-submitted'
-  );
-
   // Same "Requested By" source payment-detail-view.tsx already uses
   // (`application.assignedOfficer`) — the officer who owns this
   // application, not a separate per-fee-request field (neither
   // CreditInvestigation nor Appraisal track who submitted the request).
   const requestedByDisplay = application.assignedOfficer ?? '—';
+
+  // One list of rows (2026-11-26) — the CI Fee row, then one per Appraisal Fee bundle that
+  // has been submitted (feeNeeded 'yes', past 'not-submitted') — so the search and the
+  // filters work over both alike.
+  type FeeRow = {
+    key: string;
+    kind: 'ci-fee' | 'appraisal-fee';
+    bundleId?: string;
+    details: string;
+    amount: string;
+    approved: boolean;
+    payment: PaymentDetails;
+    status: { label: string; tone: SemanticTone };
+  };
+  const rows: FeeRow[] = [
+    {
+      key: 'ci-fee',
+      kind: 'ci-fee',
+      details: ciFeeAmountDescription || '—',
+      amount: ciFeeAmount,
+      approved: ciFeeStatus === 'approved',
+      payment: review.creditInvestigation.ciFeePayment,
+      status: rowStatus(ciFeeStatus === 'approved', review.creditInvestigation.ciFeePayment, CI_FEE_ROW_STATUS_COPY[ciFeeStatus]),
+    },
+    ...reportBundles
+      .filter((bundle) => bundle.feeNeeded === 'yes' && bundle.feeApprovalStatus !== 'not-submitted')
+      .map((bundle) => {
+        const count = bundle.tctGroupIds.length;
+        return {
+          key: bundle.id,
+          kind: 'appraisal-fee' as const,
+          bundleId: bundle.id,
+          details: `${getAppraisalNumber(bundle.tctGroupIds)} · ${count} ${count === 1 ? 'property' : 'properties'} · ${bundle.appraiserName ?? 'No appraiser assigned'}`,
+          amount: bundle.feeAmount,
+          approved: bundle.feeApprovalStatus === 'approved',
+          payment: bundle.feePayment,
+          status: rowStatus(bundle.feeApprovalStatus === 'approved', bundle.feePayment, APPRAISAL_FEE_ROW_STATUS_COPY[bundle.feeApprovalStatus]),
+        };
+      }),
+  ];
+  const typeLabel = (kind: FeeRow['kind']) => (kind === 'ci-fee' ? 'Credit Investigation Fee' : 'Appraisal Fee');
+  // The table filter bar (like the Application List's): search, Status, Type.
+  const statusOptions = Array.from(new Set(rows.map((row) => row.status.label)));
+  const needle = search.trim().toLocaleLowerCase();
+  const shownRows = rows
+    .filter((row) => statusFilter === 'all' || row.status.label === statusFilter)
+    .filter((row) => typeFilter === 'all' || row.kind === typeFilter)
+    .filter((row) => !needle || [applicantName, appNo, typeLabel(row.kind), row.details, requestedByDisplay, row.status.label].join(' ').toLocaleLowerCase().includes(needle));
+  const filterSelectSx = {
+    height: 36,
+    borderRadius: '10px',
+    fontSize: 13.5,
+    bgcolor: 'common.white',
+    minWidth: 160,
+    '& .MuiOutlinedInput-notchedOutline': { borderColor: '#E1E4ED' },
+  };
 
   return (
     <Container disableGutters maxWidth={false} sx={{ ...adminPageSx, px: { xs: 2, md: 5 } }}>
@@ -273,108 +331,115 @@ export function FeeApprovalsView() {
             </Button>
           </Box>
         ) : (
-          <AdminTableCard>
+          <Stack spacing={2}>
+            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" rowGap={1} sx={adminTableToolbarSx}>
+              <TextField
+                size="small"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search borrower, fee, officer…"
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <Iconify icon="solar:magnifer-bold-duotone" width={17} sx={{ color: '#8891A6' }} />
+                    </InputAdornment>
+                  ),
+                }}
+                sx={{
+                  flex: { xs: 1, sm: 'initial' },
+                  minWidth: { sm: 260 },
+                  '& .MuiOutlinedInput-root': { height: 36, borderRadius: '10px', fontSize: 13.5, bgcolor: 'common.white', '& fieldset': { borderColor: '#E1E4ED' } },
+                }}
+              />
+              <Box sx={{ width: '1px', height: 20, bgcolor: '#E1E4ED', mx: 0.25, display: { xs: 'none', sm: 'block' } }} />
+              <Select size="small" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} sx={filterSelectSx}>
+                <MenuItem value="all">Status: All</MenuItem>
+                {statusOptions.map((label) => (
+                  <MenuItem key={label} value={label}>
+                    {label}
+                  </MenuItem>
+                ))}
+              </Select>
+              <Select size="small" value={typeFilter} onChange={(event) => setTypeFilter(event.target.value as typeof typeFilter)} sx={filterSelectSx}>
+                <MenuItem value="all">Type: All fees</MenuItem>
+                <MenuItem value="ci-fee">Credit Investigation Fee</MenuItem>
+                <MenuItem value="appraisal-fee">Appraisal Fee</MenuItem>
+              </Select>
+            </Stack>
+
+            {shownRows.length ? (
+              <AdminTableCard minWidth={1040}>
                 <TableHead>
-                  <TableRow
-                    sx={adminTableHeadRowSx}
-                  >
-                    <TableCell sx={{ width: '19%' }}>Applicant</TableCell>
-                    <TableCell sx={{ width: '12%' }}>Type</TableCell>
-                    <TableCell sx={{ width: '26%' }}>Details</TableCell>
-                    <TableCell sx={{ width: '15%' }}>Requested By</TableCell>
-                    <TableCell sx={{ width: '12%' }}>Amount</TableCell>
-                    <TableCell sx={{ width: '16%' }}>Status</TableCell>
+                  <TableRow sx={adminTableHeadRowSx}>
+                    <TableCell sx={{ width: '21%' }}>Borrower</TableCell>
+                    <TableCell sx={{ width: '14%' }}>Type</TableCell>
+                    <TableCell sx={{ width: '23%' }}>Details</TableCell>
+                    <TableCell sx={{ width: '13%' }}>Requested By</TableCell>
+                    <TableCell align="right" sx={{ width: '10%' }}>Amount</TableCell>
+                    <TableCell sx={{ width: '12%' }}>Status</TableCell>
                     <TableCell align="right" sx={{ width: 150 }} />
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  <TableRow
-                    hover
-                    onClick={() => router.push(paths.admin.feeApprovalsDetail('ci-fee'))}
-                    sx={adminTableBodyRowSx({ clickable: true })}
-                  >
-                    <TableCell>
-                      <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>
-                        {applicantName}
-                      </Typography>
-                      <Typography sx={{ fontSize: 12, color: '#8891A6' }}>App No. {appNo}</Typography>
-                    </TableCell>
-                    <TableCell>
-                      <AdminTypePill label="Credit Investigation Fee" tone="info" />
-                    </TableCell>
-                    <TableCell>
-                      <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={ciFeeAmountDescription}>
-                        {ciFeeAmountDescription || '—'}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={requestedByDisplay}>
-                        {requestedByDisplay}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: '#1C2A6E' }}>
-                        {fCurrency(ciFeeAmount)}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <StatusBadge tone={ciRowStatusCopy.tone} label={ciRowStatusCopy.label} />
-                    </TableCell>
-                    <TableCell align="right">
-                      {rowAction(ciFeeStatus === 'approved', review.creditInvestigation.ciFeePayment, () =>
-                        setPaying({ kind: 'ci-fee', subtitle: `${applicantName} · Credit Investigation fee · ${fCurrency(ciFeeAmount)}` })
-                      )}
-                    </TableCell>
-                  </TableRow>
-                  {appraisalFeeRows.map((bundle) => {
-                    const bundleApproved = bundle.feeApprovalStatus === 'approved';
-                    const appraisalRowStatusCopy = rowStatus(bundleApproved, bundle.feePayment, APPRAISAL_FEE_ROW_STATUS_COPY[bundle.feeApprovalStatus]);
-                    const propertyCount = bundle.tctGroupIds.length;
-                    const appraisalDetails = `${getAppraisalNumber(bundle.tctGroupIds)} · ${propertyCount} ${propertyCount === 1 ? 'property' : 'properties'} · ${bundle.appraiserName ?? 'No appraiser assigned'}`;
-                    return (
-                      <TableRow
-                        key={bundle.id}
-                        hover
-                        onClick={() => router.push(paths.admin.feeApprovalsDetail('appraisal-fee', bundle.id))}
-                        sx={adminTableBodyRowSx({ clickable: true })}
-                      >
-                        <TableCell>
-                          <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>
-                            {applicantName}
-                          </Typography>
-                          <Typography sx={{ fontSize: 12, color: '#8891A6' }}>App No. {appNo}</Typography>
-                        </TableCell>
-                        <TableCell>
-                          <AdminTypePill label="Appraisal Fee" tone="warning" />
-                        </TableCell>
-                        <TableCell>
-                          <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={appraisalDetails}>
-                            {appraisalDetails}
-                          </Typography>
-                        </TableCell>
-                        <TableCell>
-                          <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={requestedByDisplay}>
-                            {requestedByDisplay}
-                          </Typography>
-                        </TableCell>
-                        <TableCell>
-                          <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: '#1C2A6E' }}>
-                            {fCurrency(bundle.feeAmount)}
-                          </Typography>
-                        </TableCell>
-                        <TableCell>
-                          <StatusBadge tone={appraisalRowStatusCopy.tone} label={appraisalRowStatusCopy.label} />
-                        </TableCell>
-                        <TableCell align="right">
-                          {rowAction(bundleApproved, bundle.feePayment, () =>
-                            setPaying({ kind: 'appraisal-fee', bundleId: bundle.id, subtitle: `${applicantName} · Appraisal fee · ${fCurrency(bundle.feeAmount)}` })
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
+                  {shownRows.map((row) => (
+                    <TableRow
+                      key={row.key}
+                      hover
+                      onClick={() => router.push(row.kind === 'ci-fee' ? paths.admin.feeApprovalsDetail('ci-fee') : paths.admin.feeApprovalsDetail('appraisal-fee', row.bundleId))}
+                      sx={adminTableBodyRowSx({ clickable: true })}
+                    >
+                      <TableCell>
+                        {/* Like the Application List: the name opens the Applicant Profile, the loan number the Application Profile. */}
+                        <AdminTablePrimaryCell
+                          seed={signUpData.email}
+                          title={applicantName}
+                          subtitle={appNo}
+                          onTitleClick={(event) => {
+                            event.stopPropagation();
+                            router.push(paths.admin.applicantProfile(encodeURIComponent(signUpData.email)));
+                          }}
+                          onSubtitleClick={(event) => {
+                            event.stopPropagation();
+                            router.push(paths.admin.applicationProfile(encodeURIComponent(signUpData.email)));
+                          }}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <AdminTypePill label={typeLabel(row.kind)} tone={row.kind === 'ci-fee' ? 'info' : 'warning'} />
+                      </TableCell>
+                      <TableCell>
+                        <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={row.details}>
+                          {row.details}
+                        </Typography>
+                      </TableCell>
+                      <TableCell>
+                        <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={requestedByDisplay}>
+                          {requestedByDisplay}
+                        </Typography>
+                      </TableCell>
+                      <TableCell align="right">
+                        <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: '#1C2A6E', fontVariantNumeric: 'tabular-nums' }}>{fCurrency(row.amount)}</Typography>
+                      </TableCell>
+                      <TableCell>
+                        <StatusBadge tone={row.status.tone} label={row.status.label} />
+                      </TableCell>
+                      <TableCell align="right">
+                        {rowAction(row.approved, row.payment, () =>
+                          setPaying({
+                            kind: row.kind,
+                            bundleId: row.bundleId,
+                            subtitle: `${applicantName} · ${row.kind === 'ci-fee' ? 'Credit Investigation fee' : 'Appraisal fee'} · ${fCurrency(row.amount)}`,
+                          })
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
                 </TableBody>
               </AdminTableCard>
+            ) : (
+              <AdminTableEmptyState icon="solar:magnifer-bold-duotone" title="No fee requests match" description="Try a different search or filter." />
+            )}
+          </Stack>
         )}
       </Stack>
     </Container>
