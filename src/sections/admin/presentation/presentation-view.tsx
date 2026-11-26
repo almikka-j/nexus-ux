@@ -127,6 +127,8 @@ export function PresentationView() {
           // No profileStage: no "For this stage, add to the Application Profile" notice here —
           // the profile is complete by the Presentation (2026-11-26).
           reports={manageLinks(applicantId)}
+          // No View full application here for now (2026-11-26).
+          hideFullApplication
         />
 
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5} alignItems="flex-start">

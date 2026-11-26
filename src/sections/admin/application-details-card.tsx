@@ -421,9 +421,12 @@ export function ApplicationDetailsCard({
   officerNotesProcess,
   profileStage,
   reports,
+  hideFullApplication = false,
 }: {
   /** Report pages beside "View full application", one button each on one line (overflow → ⋯) — e.g. Credit Approval's step reports. */
   reports?: { label: string; href: string; icon: string }[];
+  /** Drop "View full application" from the reports line (the Presentation page, 2026-11-26). */
+  hideFullApplication?: boolean;
   collapsible?: boolean;
   showCreditCheckingResultAction?: boolean;
   showCallReportAction?: boolean;
@@ -562,11 +565,15 @@ export function ApplicationDetailsCard({
           {reports?.length ? (
             <AdminOverflowActions
               actions={[
-                {
-                  label: 'View full application',
-                  icon: 'solar:document-text-bold-duotone',
-                  onClick: () => window.open(paths.admin.fullApplication(encodeURIComponent(signUpData.email)), '_blank', 'noopener,noreferrer'),
-                },
+                ...(hideFullApplication
+                  ? []
+                  : [
+                      {
+                        label: 'View full application',
+                        icon: 'solar:document-text-bold-duotone',
+                        onClick: () => window.open(paths.admin.fullApplication(encodeURIComponent(signUpData.email)), '_blank', 'noopener,noreferrer'),
+                      },
+                    ]),
                 ...reports.map((report) => ({
                   label: report.label,
                   icon: report.icon,

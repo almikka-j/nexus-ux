@@ -111,4 +111,6 @@ test('presentation page: manage actions beside View full application (old Manage
   for (const label of ['Adjust Collateral', 'Manage Credit Approval', 'View Credit Approval', 'Manage Pre-Screening']) assert.ok(view.includes(`label: '${label}'`), label);
   assert.match(view, /paths\.admin\.applicationProfile\(id, 'collateral'\)/);
   assert.match(view, /reports=\{manageLinks\(applicantId\)\}/);
+  // No View full application on the Presentation page for now.
+  assert.match(view, /reports=\{manageLinks\(applicantId\)\}[\s\S]*hideFullApplication/);
 });
