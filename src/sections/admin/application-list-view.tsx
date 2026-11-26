@@ -22,7 +22,7 @@ import InputAdornment from '@mui/material/InputAdornment';
 
 import { paths } from 'src/routes/paths';
 
-import { useAdmin } from 'src/auth/admin-context';
+import { useAdmin, paymentStatus } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 
 import { Iconify } from 'src/components/iconify';
@@ -147,6 +147,13 @@ export function ApplicationListView({ accountSolicitation = false }: Application
   const searchParams = useSearchParams();
   const { signUpData, application, hydrated, loadSample, reset } = useRegistration();
   const { review, resetReview } = useAdmin();
+  // A fee payment submitted from Fee Approvals and waiting in Payment Verification (2026-11-26)
+  // — the live application's row shows "For Verification" beside its step.
+  const feeForVerification =
+    (review.creditInvestigation.ciFeeStatus === 'approved' && paymentStatus(review.creditInvestigation.ciFeePayment) === 'for-verification') ||
+    review.appraisal.reportBundles.some(
+      (bundle) => bundle.feeApprovalStatus === 'approved' && paymentStatus(bundle.feePayment) === 'for-verification'
+    );
   const samples = useSampleApplications();
   // Sent back from the Call Report (Revise) — its Initial Credit Checking row says so.
   const forRevision = review.callReport.callReportApprovalStatus === 'for-revision';
@@ -176,7 +183,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
   // application's stage (Initial Credit Checking / Call Report /
   // Requirement Checklist) — not the underlying decision, which no longer
   // shows anywhere in this table since Status was changed to show stage.
-  const [statusFilter, setStatusFilter] = useState<'all' | ReviewStep>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'for-verification' | ReviewStep>('all');
   const [typeFilter, setTypeFilter] = useState<'all' | 'personal' | 'business'>('all');
   const [officerFilter, setOfficerFilter] = useState<string>('all');
 
@@ -260,7 +267,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
 
   const filteredRows = rows
     .filter((row) => stepsToShow.includes(row.step))
-    .filter((row) => statusFilter === 'all' || row.step === statusFilter)
+    .filter((row) => statusFilter === 'all' || (statusFilter === 'for-verification' ? row.isLive && feeForVerification : row.step === statusFilter))
     .filter((row) => typeFilter === 'all' || row.registration.application.loanType === typeFilter)
     .filter((row) => {
       if (officerFilter === 'all') return true;
@@ -482,6 +489,8 @@ export function ApplicationListView({ accountSolicitation = false }: Application
                 {STEP_LABELS[step]}
               </MenuItem>
             ))}
+            {/* A fee payment waiting in Payment Verification (2026-11-26). */}
+            <MenuItem value="for-verification">For Verification</MenuItem>
           </Select>
 
           <Select
@@ -751,6 +760,11 @@ export function ApplicationListView({ accountSolicitation = false }: Application
                           <StatusBadge tone={row.statusOverride.tone} label={row.statusOverride.label} dot />
                         ) : (
                           <StatusBadge tone={STEP_TONE[row.step]} label={STEP_LABELS[row.step]} dot />
+                        )}
+                        {row.isLive && feeForVerification && (
+                          <Box sx={{ mt: 0.5 }}>
+                            <StatusBadge tone="info" label="For Verification" />
+                          </Box>
                         )}
                       </TableCell>
 

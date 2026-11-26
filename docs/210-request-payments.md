@@ -28,6 +28,9 @@
 > Deposited To (optional), Reference No. = `orNumber`, Payment Date = `orDate`, Proof of
 > Payment, Remarks, "Submitted … by …") with one action, **Verify Payment** (stamps `paidAt`;
 > the banner reads "Verified — …"). The form / "Mark as Paid" described below is superseded.
+> **Application List:** while any of the live application's fee payments is For Verification, its
+> row shows a **For Verification** badge (info) under its step, and the Status filter has
+> **For Verification** (`feeForVerification` in `application-list-view.tsx`).
 
 ## What this is
 

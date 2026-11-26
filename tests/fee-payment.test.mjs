@@ -44,3 +44,10 @@ test('Fee Approvals table: the Admin table pattern with a filter bar (search, St
   assert.match(list, /<AdminTablePrimaryCell[\s\S]*onTitleClick[\s\S]*onSubtitleClick/);
   assert.match(list, /title="No fee requests match"/);
 });
+
+test('Application List: the live row shows "For Verification" while a fee payment waits; Status filter has it', () => {
+  const list = read('sections/admin/application-list-view.tsx');
+  assert.match(list, /paymentStatus\(review\.creditInvestigation\.ciFeePayment\) === 'for-verification'/);
+  assert.match(list, /\{row\.isLive && feeForVerification && \(\s*<Box sx=\{\{ mt: 0\.5 \}\}>\s*<StatusBadge tone="info" label="For Verification" \/>/);
+  assert.match(list, /<MenuItem value="for-verification">For Verification<\/MenuItem>/);
+});
