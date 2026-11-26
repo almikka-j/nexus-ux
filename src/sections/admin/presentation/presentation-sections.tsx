@@ -49,6 +49,7 @@ import {
 import { attendeeName, presentVoters, newAttendeeId } from './presentation-state';
 import { VOTE_COPY, COMMITTEES, COMMITTEE_SHORT, AVAILABILITY_OPTIONS } from './presentation-options';
 import { PresentationPresenterDialog } from './presentation-presenter-dialog';
+import { PresentationReviseReport } from './presentation-revise-report';
 
 import type { Committee, PresentationDraft, PresentationAttendee, PresentationAttachment } from './presentation-types';
 
@@ -252,8 +253,11 @@ export function PresentationContent({
             : `All ${reports.length} system-generated reports. View opens a report full screen.`
         }
         // The approver views the reports; only the presenter presents them (2026-11-26).
+        // Revise Report (a Financial Evaluation report's edit modal) beside Present all — presenter only.
         action={
           editable ? (
+            <Stack direction="row" spacing={1} alignItems="center">
+            <PresentationReviseReport />
             <Button
               size="small"
               variant="contained"
@@ -263,6 +267,7 @@ export function PresentationContent({
             >
               Present all
             </Button>
+            </Stack>
           ) : undefined
         }
       >
