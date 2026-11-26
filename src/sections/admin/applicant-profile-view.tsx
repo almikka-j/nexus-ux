@@ -17,6 +17,7 @@ import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
 
 import { paths } from 'src/routes/paths';
+import { useRouter } from 'src/routes/hooks';
 import { RouterLink } from 'src/routes/components';
 
 import { useAdmin } from 'src/auth/admin-context';
@@ -209,6 +210,7 @@ type ApplicantProfileViewProps = {
 };
 
 export function ApplicantProfileView({ email }: ApplicantProfileViewProps) {
+  const router = useRouter();
   const { signUpData: liveSignUpData, application: liveApplication } = useRegistration();
   const { review } = useAdmin();
   const samples = useSampleApplications();
@@ -270,9 +272,12 @@ export function ApplicantProfileView({ email }: ApplicantProfileViewProps) {
   return (
     <Container maxWidth="lg" sx={adminPageSx}>
       <Stack spacing={2.5} sx={{ mb: 4 }}>
+        {/* Back returns to wherever the profile was opened from (Fee Approvals, Payment
+            Verification, a step list …) — 2026-11-26; a fresh tab falls back to Account Solicitation. */}
         <Link
-          component={RouterLink}
-          href={paths.admin.accountSolicitation}
+          component="button"
+          type="button"
+          onClick={() => (window.history.length > 1 ? router.back() : router.push(paths.admin.accountSolicitation))}
           sx={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -281,11 +286,15 @@ export function ApplicantProfileView({ email }: ApplicantProfileViewProps) {
             fontWeight: 600,
             color: '#5A6273',
             width: 'fit-content',
+            border: 0,
+            bgcolor: 'transparent',
+            cursor: 'pointer',
+            textDecoration: 'none',
             '&:hover': { color: '#1C2A6E' },
           }}
         >
           <Iconify icon="eva:arrow-ios-back-fill" width={16} />
-          Application List
+          Back
         </Link>
 
         {!isLive && (

@@ -33,6 +33,8 @@ is a *work* action (go review this step), the name click is an *inspect*
 action (go see who this person is), and they can both exist on the same row
 without conflicting (`stopPropagation` on the name's `onClick`).
 
+**Back** (2026-11-26) returns to the page the profile was opened from (`router.back()` — Fee Approvals, Payment Verification, a step list, the Application List …); opened in a fresh tab it falls back to Account Solicitation. It used to always go to Account Solicitation.
+
 The **loan number** under the name (2026-11-26, `handleLoanNumberClick`) opens
 the **Application Profile** — the live application's row only (the
 Application Profile page shows the live application; sample rows' numbers

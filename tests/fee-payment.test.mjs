@@ -74,3 +74,9 @@ test('Fee Approvals holds For Approval and Pending Payment only; Payment Verific
   assert.match(payments, /sx=\{adminTableToolbarSx\}/);
   assert.match(payments, /<AdminTablePrimaryCell/);
 });
+
+test('Applicant Profile: Back returns to where it was opened from (not always Account Solicitation)', () => {
+  const view = read('sections/admin/applicant-profile-view.tsx');
+  assert.match(view, /onClick=\{\(\) => \(window\.history\.length > 1 \? router\.back\(\) : router\.push\(paths\.admin\.accountSolicitation\)\)\}/);
+  assert.doesNotMatch(view, /href=\{paths\.admin\.accountSolicitation\}/);
+});
