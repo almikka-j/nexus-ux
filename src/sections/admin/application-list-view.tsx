@@ -352,6 +352,13 @@ export function ApplicationListView({ accountSolicitation = false }: Application
     router.push(paths.admin.applicantProfile(encodeURIComponent(row.registration.signUpData!.email)));
   };
 
+  // The loan number opens the Application Profile (2026-11-26) — the live application's only:
+  // the Application Profile page shows the live application.
+  const handleLoanNumberClick = (row: ListRow, event: React.MouseEvent) => {
+    event.stopPropagation();
+    router.push(paths.admin.applicationProfile(encodeURIComponent(row.registration.signUpData!.email)));
+  };
+
   const handleAssignSampleOfficer = (officer: string) => {
     if (!assignmentMenu) return;
     const nextAssignments = {
@@ -610,6 +617,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
                           title={fullName}
                           subtitle={getLoanNumber(rowSignUp!.email)}
                           onTitleClick={(event) => handleNameClick(row, event)}
+                          onSubtitleClick={row.isLive ? (event) => handleLoanNumberClick(row, event) : undefined}
                           badge={
                             !row.isLive && (
                               <Box

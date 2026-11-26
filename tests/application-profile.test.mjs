@@ -776,3 +776,12 @@ test('Representative and Trade References sit under Business Information, like t
   assert.ok(sample.topCustomers.length && sample.topSuppliers.length && sample.tradeReferences.length);
   for (const key of ['representativeCivilStatus', 'representativeBirthday', 'representativeDependents', 'representativeFatherName', 'representativeEmail', 'representativeResidentialAddress', 'representativePermanentAddressInsured']) assert.ok(sample[key], key);
 });
+
+test('application list: the loan number opens the Application Profile, the name the Applicant Profile', () => {
+  const list = read('src/sections/admin/application-list-view.tsx');
+  const cell = read('src/components/admin-ui/admin-table.tsx');
+  assert.match(list, /onTitleClick=\{\(event\) => handleNameClick\(row, event\)\}/);
+  assert.match(list, /onSubtitleClick=\{row\.isLive \? \(event\) => handleLoanNumberClick\(row, event\) : undefined\}/);
+  assert.match(list, /const handleLoanNumberClick = \(row: ListRow, event: React\.MouseEvent\) => \{\s*event\.stopPropagation\(\);\s*router\.push\(paths\.admin\.applicationProfile\(/);
+  assert.match(cell, /onSubtitleClick\?: \(event: React\.MouseEvent\) => void;/);
+});

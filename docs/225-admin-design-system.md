@@ -538,7 +538,9 @@ Every icon is **Solar bold-duotone** (`solar:<name>-bold-duotone`) — the ones 
   ellipsis-clip, with the full value in `title`.
 - **`AdminTablePrimaryCell`:** `AdminAvatar` (30px) + name (13.5px/600) +
   optional sub-line (11.5px `#98A1B3`, tabular-nums) + optional `badge`.
-  `onTitleClick` makes the name a link (e.g. to the Applicant Profile).
+  `onTitleClick` makes the name a link (e.g. to the Applicant Profile);
+  `onSubtitleClick` (2026-11-26) makes the sub-line one too (e.g. the loan
+  number → the Application Profile).
 - **`AdminAvatar` / `getAdminAvatarPalette(seed)`:** initial on a
   deterministic per-seed palette (6 tones), sizes 30 / 52 / 60. *(G4:
   previously duplicated in two files.)*

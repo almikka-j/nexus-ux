@@ -135,12 +135,15 @@ export function AdminTablePrimaryCell({
   subtitle,
   badge,
   onTitleClick,
+  onSubtitleClick,
 }: {
   seed: string;
   title: string;
   subtitle?: ReactNode;
   badge?: ReactNode;
   onTitleClick?: (event: React.MouseEvent) => void;
+  /** Makes the sub-line its own link too (e.g. the loan number → the Application Profile, 2026-11-26). */
+  onSubtitleClick?: (event: React.MouseEvent) => void;
 }) {
   return (
     <Stack direction="row" spacing={1.5} alignItems="center">
@@ -169,7 +172,19 @@ export function AdminTablePrimaryCell({
           {badge}
         </Stack>
         {subtitle && (
-          <Typography sx={{ fontSize: 11.5, color: '#8891A6', fontVariantNumeric: 'tabular-nums' }}>
+          <Typography
+            onClick={onSubtitleClick}
+            sx={{
+              fontSize: 11.5,
+              color: '#8891A6',
+              fontVariantNumeric: 'tabular-nums',
+              ...(onSubtitleClick && {
+                cursor: 'pointer',
+                alignSelf: 'flex-start',
+                '&:hover': { color: '#1C2A6E', textDecoration: 'underline' },
+              }),
+            }}
+          >
             {subtitle}
           </Typography>
         )}

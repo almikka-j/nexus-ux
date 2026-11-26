@@ -33,6 +33,11 @@ is a *work* action (go review this step), the name click is an *inspect*
 action (go see who this person is), and they can both exist on the same row
 without conflicting (`stopPropagation` on the name's `onClick`).
 
+The **loan number** under the name (2026-11-26, `handleLoanNumberClick`) opens
+the **Application Profile** — the live application's row only (the
+Application Profile page shows the live application; sample rows' numbers
+stay plain text).
+
 The applicant's **name in `ApplicationDetailsCard`**, the Application
 details card at the top of every process page (Initial Credit Checking,
 Call Report, Requirement Checklist, Credit Investigation, Financial
