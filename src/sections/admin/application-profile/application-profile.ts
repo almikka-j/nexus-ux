@@ -465,7 +465,6 @@ export const PROFILE_REQUIREMENTS: Requirement[] = [
   { key: 'businessName', label: 'Business Name', tab: 'business', stage: 'callReport', applies: (c) => c.isBusinessLoan, filled: text('businessName') },
   { key: 'businessAddress', label: 'Business Address', tab: 'business', stage: 'callReport', applies: (c) => c.isBusinessLoan, filled: text('businessAddress') },
   { key: 'yearsInOperation', label: 'Years in Operation', tab: 'business', stage: 'callReport', applies: (c) => c.isBusinessLoan, filled: text('yearsInOperation') },
-  { key: 'representativeName', label: 'Representative', tab: 'representative', stage: 'callReport', applies: (c) => c.isBusinessLoan, filled: text('representativeName') },
   { key: 'collaterals', label: 'Offered Collateral', tab: 'collateral', stage: 'requirementChecklist', applies: (c) => c.hasCollateral, filled: (p) => p.collaterals.some((c) => c.type.trim() && c.refNo.trim()) },
   { key: 'aveSalesIncome', label: 'Ave. Sales Income', tab: 'application-info', stage: 'financialEvaluation', applies: always, filled: text('aveSalesIncome') },
   { key: 'otherSourceOfFunds', label: 'Other Source of Funds', tab: 'application-info', stage: 'financialEvaluation', applies: always, filled: text('otherSourceOfFunds') },

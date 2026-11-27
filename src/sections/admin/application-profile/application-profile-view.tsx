@@ -592,7 +592,6 @@ export function ApplicationProfileView() {
   const requiredTabs = new Set<ProfileTab>(['application-info']);
   if (isBusiness) {
     requiredTabs.add('business');
-    requiredTabs.add('representative');
     requiredTabs.add('trade-references');
   } else requiredTabs.add('work-info');
   if (status.context.hasCollateral) requiredTabs.add('collateral');
@@ -718,10 +717,6 @@ export function ApplicationProfileView() {
   const fBusiness = fieldsFor('business');
   const fBusinessContact = fieldsFor('business-contact');
   const fBusinessAddress = fieldsFor('business-address');
-  const fRep = fieldsFor('representative');
-  const fRepContact = fieldsFor('representative-contact');
-  const fRepAddress = fieldsFor('representative-addresses');
-  fRepAddress.selectCell('representativeResidentialSameAsPermanent', 'Same as Permanent Address', YES_NO_OPTIONS, { partOf: 'representativeResidentialAddress' });
   const fWork = fieldsFor('work-info');
   const fSpouseWork = fieldsFor('spouse-work');
 
@@ -1015,7 +1010,6 @@ export function ApplicationProfileView() {
   const SAME_ADDRESS_PAIRS = [
     { residential: 'residential-address', permanent: 'borrower.permanentAddress', flag: 'borrower.residentialSameAsPermanent', resType: 'borrower.residentialAddressType', resInsured: 'borrower.residentialAddressInsured', permType: 'borrower.permanentAddressType', permInsured: 'borrower.permanentAddressInsured' },
     { residential: 'spouse-address', permanent: 'borrower.spousePermanentAddress', flag: 'borrower.spouseResidentialSameAsPermanent', resType: 'borrower.spouseResidentialAddressType', resInsured: 'borrower.spouseResidentialAddressInsured', permType: 'borrower.spousePermanentAddressType', permInsured: 'borrower.spousePermanentAddressInsured' },
-    { residential: 'representativeResidentialAddress', permanent: 'representativePermanentAddress', flag: 'representativeResidentialSameAsPermanent', resType: 'representativeResidentialAddressType', resInsured: 'representativeResidentialAddressInsured', permType: 'representativePermanentAddressType', permInsured: 'representativePermanentAddressInsured' },
   ];
   const SAME_FLAGS = SAME_ADDRESS_PAIRS.map((pair) => pair.flag);
   const addressInput = (def: FieldDef) => {
@@ -1632,14 +1626,12 @@ export function ApplicationProfileView() {
     ...(isBusiness
       ? [
           { id: sectionId('business'), label: 'Business Information', ...required('business') },
-          { id: sectionId('representative'), label: 'Representative', ...required('representative') },
           { id: sectionId('trade-references'), label: 'Trade References', ...required('trade-references') },
         ]
       : [
           { id: sectionId('work-info'), label: 'Work Information', ...required('work-info') },
           // A personal borrower's own business — checked once it has a name.
           { id: sectionId('business'), label: 'Business Information', done: !!profile.businessName.trim() },
-          { id: sectionId('representative'), label: 'Representative', done: !!profile.representativeName.trim() },
           { id: sectionId('trade-references'), label: 'Trade References', ...listDone(profile.topCustomers.length + profile.topSuppliers.length + profile.tradeReferences.length) },
           // Work Information, then Spouse Information (2026-11-26).
           { id: sectionId('spouse'), label: 'Spouse Information', done: true },
@@ -1653,76 +1645,6 @@ export function ApplicationProfileView() {
 
   const scroll = (tab: ProfileTab) => document.getElementById(sectionId(tab))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-  // Representative (2026-11-26) — like the staging Representative tab: details, contact, the
-  // residential and permanent addresses; one Edit in the header. Under Business Information.
-  const REP_EDIT = 'representative+contact+addresses';
-  const representativeSection = () => {
-    const details = (
-      <FieldTable>
-        <FieldTableRow labelWidth={labelWidth} pairs={[fRep.cell('representativeName', 'Authorized Person'), fRep.cell('representativePosition', 'Position / Designation')]} />
-        {/* No Age — the birthdate tells it (as on the Co-Maker). */}
-        <FieldTableRow labelWidth={labelWidth} pairs={[fRep.selectCell('representativeCivilStatus', 'Civil Status', CIVIL_STATUSES), fRep.cell('representativeBirthday', 'Birthdate', false, { kind: 'date' })]} />
-        <FieldTableRow labelWidth={labelWidth} pairs={[fRep.cell('representativeBirthplace', 'Birthplace')]} />
-        <FieldTableRow labelWidth={labelWidth} pairs={[fRep.cell('representativeCitizenship', 'Citizenship'), fRep.cell('representativeDependents', 'No. of Dependents', false, { kind: 'integer' })]} />
-        <FieldTableRow labelWidth={labelWidth} pairs={[fRep.cell('representativeSpouseName', "Spouse's Name"), fRep.cell('representativeFatherName', "Father's Name")]} />
-        <FieldTableRow labelWidth={labelWidth} pairs={[fRep.cell('representativeMothersMaidenName', "Mother's Maiden Name")]} />
-      </FieldTable>
-    );
-    const contact = (
-      <FieldTable>
-        <FieldTableRow labelWidth={labelWidth} pairs={[fRepContact.cell('representativeContact', 'Mobile Number', false, { kind: 'mobile' }), fRepContact.cell('representativeTel', 'Tel. Number', false, { placeholder: '(02) 8123 4567' })]} />
-        <FieldTableRow labelWidth={labelWidth} pairs={[fRepContact.cell('representativeEmail', 'Email Address', false, { kind: 'email', placeholder: 'name@example.com' })]} />
-      </FieldTable>
-    );
-    const addresses = (
-      <FieldTable>
-        <FieldTableRow labelWidth={labelWidth} pairs={[fRepAddress.cell('representativePermanentAddress', 'Permanent Address', false, { kind: 'address', wide: true })]} />
-        <FieldTableRow labelWidth={labelWidth} pairs={[fRepAddress.selectCell('representativePermanentAddressType', 'Address Type', ADDRESS_TYPES, { partOf: 'representativePermanentAddress' }), fRepAddress.selectCell('representativePermanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'representativePermanentAddress' })]} />
-        <FieldTableRow labelWidth={labelWidth} pairs={[fRepAddress.cell('representativeResidentialAddress', 'Residential Address', false, { kind: 'address', wide: true })]} />
-        <FieldTableRow labelWidth={labelWidth} pairs={[fRepAddress.selectCell('representativeResidentialAddressType', 'Address Type', ADDRESS_TYPES, { partOf: 'representativeResidentialAddress' }), fRepAddress.selectCell('representativeResidentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'representativeResidentialAddress' })]} />
-      </FieldTable>
-    );
-    const groups = ['representative', 'representative-contact', 'representative-addresses'];
-    return (
-      <Section
-        id={sectionId('representative')}
-        title="Representative"
-        badge={badgeFor('representative')}
-        onEdit={editing === REP_EDIT ? undefined : () => startGroupsEdit(REP_EDIT, groups)}
-      >
-        {editing === REP_EDIT ? (
-          <AdminInlineEdit
-            saveLabel="Save Representative"
-            onCancel={() => setEditing(null)}
-            onSave={() => {
-              const same = withSameAddress(draft, draftParts);
-              saveFields(groups.flatMap((group) => registry[group] ?? []), same.values, same.parts, {});
-              setEditing(null);
-              showToast('Representative saved');
-            }}
-          >
-            <Stack spacing={2}>
-              <SubHeading>Representative Details</SubHeading>
-              {groupFormFields('representative')}
-              <SubHeading>Contact Details</SubHeading>
-              {groupFormFields('representative-contact')}
-              <SubHeading>Address Details</SubHeading>
-              {groupFormFields('representative-addresses')}
-            </Stack>
-          </AdminInlineEdit>
-        ) : (
-          <>
-            <SubHeading>Representative Details</SubHeading>
-            {details}
-            <SubHeading>Contact Details</SubHeading>
-            {contact}
-            <SubHeading>Address Details</SubHeading>
-            {addresses}
-          </>
-        )}
-      </Section>
-    );
-  };
   // Trade References (2026-11-26) — the staging tab: Top Customer, Top Supplier, Business
   // Reference; each list with its own Edit (an empty one has its Add). Under Business Information.
   const tradeList = (key: 'topCustomers' | 'topSuppliers' | 'tradeReferences', title: string) => (
@@ -2210,8 +2132,7 @@ export function ApplicationProfileView() {
           <>
             {businessInformation()}
 
-            {/* Under Business Information (2026-11-26). */}
-            {representativeSection()}
+            {/* Under Business Information (2026-11-26; Representative removed 2026-11-27). */}
             {tradeReferencesSection()}
           </>
         ) : (
@@ -2270,7 +2191,6 @@ export function ApplicationProfileView() {
           {/* A personal borrower's own business, too (2026-11-26) — with its Representative and
               Trade References under it. */}
           {businessInformation()}
-          {representativeSection()}
           {tradeReferencesSection()}
           </>
         )}

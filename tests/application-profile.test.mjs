@@ -27,10 +27,11 @@ test('a personal, no-collateral application needs the info fields and Work Info'
   assert.equal(status.percent, 0);
 });
 
-test('business loans also need business + representative; collateral when offered', () => {
+test('business loans also need business and trade references (no Representative, 2026-11-27); collateral when offered', () => {
   const { createApplicationProfile, profileCompleteness } = load();
   const keys = profileCompleteness(createApplicationProfile(), { isBusinessLoan: true, hasCollateral: true }).missing.map((item) => item.key);
-  for (const key of ['businessName', 'businessAddress', 'yearsInOperation', 'representativeName', 'tradeReferences', 'collaterals']) assert.ok(keys.includes(key), key);
+  for (const key of ['businessName', 'businessAddress', 'yearsInOperation', 'tradeReferences', 'collaterals']) assert.ok(keys.includes(key), key);
+  assert.ok(!keys.includes('representativeName'));
   assert.ok(!keys.includes('employerName'));
 });
 
@@ -290,15 +291,14 @@ test('addresses: Permanent first, then Residential with "Same as Permanent Addre
   assert.match(view, /addresses: \['borrower\.permanentAddress', 'residential-address'\]/);
   assert.ok(view.indexOf("fAddresses.borrowerCell('permanentAddress'") < view.indexOf("fAddresses.auto('residential-address'"), 'table: permanent first');
   assert.match(view, /options=\{\[\{ value: 'Yes', label: 'Same as Permanent Address' \}\]\}/);
-  // Every Residential / Permanent pair — the borrower's, the spouse's and the representative's.
-  for (const pair of ["residential: 'residential-address', permanent: 'borrower.permanentAddress'", "residential: 'spouse-address', permanent: 'borrower.spousePermanentAddress'", "residential: 'representativeResidentialAddress', permanent: 'representativePermanentAddress'"])
+  // Every Residential / Permanent pair — the borrower's and the spouse's (the Representative section was removed).
+  for (const pair of ["residential: 'residential-address', permanent: 'borrower.permanentAddress'", "residential: 'spouse-address', permanent: 'borrower.spousePermanentAddress'"])
     assert.ok(view.includes(pair), pair);
   assert.match(view, /\[pair\.residential\]: acc\.values\[pair\.permanent\] \?\? ''/);
-  // Applied on every save (group, Spouse Information, Representative).
-  assert.equal((view.match(/withSameAddress\(draft, draftParts\)/g) ?? []).length, 4);
-  // Permanent first in the spouse's and the representative's tables too.
+  // Applied on every save (group, Personal Information, Spouse Information).
+  assert.equal((view.match(/withSameAddress\(draft, draftParts\)/g) ?? []).length, 3);
+  // Permanent first in the spouse's table too.
   assert.ok(view.indexOf("fSpouse.borrowerCell('spousePermanentAddress'") < view.indexOf("fSpouse.auto('spouse-address'"));
-  assert.ok(view.indexOf("fRepAddress.cell('representativePermanentAddress'") < view.indexOf("fRepAddress.cell('representativeResidentialAddress'"));
   const { createApplicationProfile: createApp } = load();
   assert.equal(createApp().representativeResidentialSameAsPermanent, '');
   assert.equal(createBorrowerProfile().spouseResidentialSameAsPermanent, '');
@@ -765,20 +765,18 @@ test('personal loan: Work Information, Business Information, then Spouse Informa
   assert.ok(view.indexOf("label: 'Work Information'") < view.indexOf("label: 'Spouse Information'"));
 });
 
-test('Representative and Trade References sit under Business Information, like the staging tabs', () => {
+test('Trade References sit under Business Information; no Representative section (2026-11-27)', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   const { createApplicationProfile, hydrateApplicationProfile, buildSampleApplicationProfile } = load();
-  // Business loan and personal loan: Business Information, Representative, Trade References.
-  assert.equal((view.match(/\{businessInformation\(\)\}\s*(?:\{\/\*[\s\S]*?\*\/\}\s*)?\{representativeSection\(\)\}\s*\{tradeReferencesSection\(\)\}/g) ?? []).length, 2);
-  for (const text of ["'Authorized Person'", "'Position / Designation'", "'No. of Dependents'", "\"Spouse's Name\"", "\"Father's Name\"", "\"Mother's Maiden Name\"", "'representativeTel'", "'representativeEmail'", "'Residential Address'", "'Permanent Address'", 'saveLabel="Save Representative"'])
-    assert.ok(view.includes(text), text);
+  assert.equal((view.match(/\{businessInformation\(\)\}\s*(?:\{\/\*[\s\S]*?\*\/\}\s*)?\{tradeReferencesSection\(\)\}/g) ?? []).length, 2);
+  assert.match(view, /\{tradeReferencesSection\(\)\}/);
+  assert.doesNotMatch(view, /representativeSection|label: 'Representative'|requiredTabs\.add\('representative'\)/);
   for (const text of ["tradeList('topCustomers', 'Top Customer')", "tradeList('topSuppliers', 'Top Supplier')", "tradeList('tradeReferences', 'Business Reference')", "{ key: 'contactPerson', label: 'Contact Person' }", "{ key: 'designation', label: 'Designation' }"])
     assert.ok(view.includes(text), text);
   assert.deepEqual([...createApplicationProfile().topCustomers], []);
   assert.deepEqual([...hydrateApplicationProfile({}).topSuppliers], []);
   const sample = buildSampleApplicationProfile({ monthlyIncome: 45000, city: 'Makati', isBusinessLoan: false, hasCollateral: false });
   assert.ok(sample.topCustomers.length && sample.topSuppliers.length && sample.tradeReferences.length);
-  for (const key of ['representativeCivilStatus', 'representativeBirthday', 'representativeDependents', 'representativeFatherName', 'representativeEmail', 'representativeResidentialAddress', 'representativePermanentAddressInsured']) assert.ok(sample[key], key);
 });
 
 test('application list: the loan number opens the Application Profile, the name the Applicant Profile', () => {

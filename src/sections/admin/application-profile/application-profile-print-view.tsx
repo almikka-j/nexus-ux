@@ -226,7 +226,6 @@ export function ApplicationProfilePrintView() {
                 <Bar>BUSINESS INFORMATION</Bar>
                 <Row cells={[['Business Name', profile.businessName], ['Business Type', fin?.businessType ?? ''], ['Years in Operation', profile.yearsInOperation]]} />
                 <Row cells={[['Business Address', profile.businessAddress]]} />
-                <Row cells={[['Representative', profile.representativeName], ['Position', profile.representativePosition], ['Contact', profile.representativeContact]]} />
               </>
             ) : (
               <>
