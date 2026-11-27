@@ -466,7 +466,7 @@ test('profile fields use the same pick lists as the other pages', () => {
   assert.match(options, /export const ADDRESS_TYPES = \['Own', 'Rent', 'Rent-free'\]/);
   assert.match(options, /export const INCOME_SOURCE_TYPES = \['Business Income', 'Rental Income', 'Freelance\/Commission', 'Pension', 'Other'\]/);
   assert.match(read('src/sections/admin/credit-investigation/ci-report-consumer-sections.tsx'), /const INCOME_TYPE_OPTIONS = INCOME_SOURCE_TYPES;/);
-  assert.match(view, /fInfo\.selectCell\('otherSourceOfFunds', 'Other Source of Funds', INCOME_SOURCE_TYPES\)/);
+  assert.match(view, /fInfo\.selectCell\('otherSourceOfFunds', 'Other Source of Funds', INCOME_SOURCE_TYPES[,)]/);
   assert.match(view, /key: 'collateral', label: 'Loan Collateral', column: 'Collateral', options: COLLATERAL_DECLARATION_OPTIONS\.map/);
   assert.match(view, /key: 'bank', label: 'Bank', column: 'Bank \/ Branch', options: \[\.\.\.PHILIPPINE_BANKS\], span: 4, width: \d+/);
   assert.doesNotMatch(view, /SAMPLE_ADDRESS_TYPE_OPTIONS/);
@@ -788,4 +788,10 @@ test('application list: the loan number opens the Application Profile, the name 
   assert.match(list, /onSubtitleClick=\{row\.isLive \? \(event\) => handleLoanNumberClick\(row, event\) : undefined\}/);
   assert.match(list, /const handleLoanNumberClick = \(row: ListRow, event: React\.MouseEvent\) => \{\s*event\.stopPropagation\(\);\s*router\.push\(paths\.admin\.applicationProfile\(/);
   assert.match(cell, /onSubtitleClick\?: \(event: React\.MouseEvent\) => void;/);
+});
+
+test('Loan Information: its four editable fields on one line in the form', () => {
+  const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
+  for (const field of ["fInfo.selectCell('branch', 'Branch', SAMPLE_BRANCH_OPTIONS, { span: 3 })", "fInfo.selectCell('industryType', 'Industry Type', SAMPLE_INDUSTRY_OPTIONS, { span: 3 })", "fInfo.cell('aveSalesIncome', 'Ave. Sales Income', true, { span: 3 })", "fInfo.selectCell('otherSourceOfFunds', 'Other Source of Funds', INCOME_SOURCE_TYPES, { span: 3 })"])
+    assert.ok(view.includes(field), field);
 });
