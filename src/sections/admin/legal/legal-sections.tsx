@@ -60,7 +60,9 @@ export const LEGAL_SECTIONS = [
   { id: 'legal-decision', label: 'Legal Decision' },
 ];
 
-function Section({ id, title, subtitle, action, children }: { id: string; title: string; subtitle: ReactNode; action?: ReactNode; children: ReactNode }) {
+// `bare` — just the content, for a side column, a tab or a side panel (the layout gives the frame).
+function Section({ id, title, subtitle, action, children, bare }: { id: string; title: string; subtitle: ReactNode; action?: ReactNode; children: ReactNode; bare?: boolean }) {
+  if (bare) return <Stack spacing={1.5}>{children}</Stack>;
   return (
     <Box id={id} sx={{ ...adminCardSx, scrollMarginTop: 96 }}>
       <AdminCardHeading title={title} subtitle={subtitle} action={action} />
@@ -73,10 +75,10 @@ const rowButtonSx = { ...outlinedNavyButtonSx, px: 1.25, py: 0.25, fontSize: 12.
 
 // ---------------------------------------------------------------- Report List
 
-export function LegalReportList({ reports }: { reports: PresentationReport[] }) {
+export function LegalReportList({ reports, bare }: { reports: PresentationReport[]; bare?: boolean }) {
   const [viewing, setViewing] = useState<number | null>(null);
   return (
-    <Section id="legal-reports" title="Report List" subtitle={`All ${reports.length} system-generated reports. View opens a report full screen.`}>
+    <Section bare={bare} id="legal-reports" title="Report List" subtitle={`All ${reports.length} system-generated reports. View opens a report full screen.`}>
       <AdminTableCard compact>
         <TableHead>
           <TableRow sx={adminTableHeadRowSx}>
@@ -106,9 +108,9 @@ export function LegalReportList({ reports }: { reports: PresentationReport[] }) 
 
 // ---------------------------------------------------------------- Documents
 
-export function LegalDocumentFiles({ documents }: { documents: StepDocument[] }) {
+export function LegalDocumentFiles({ documents, bare }: { documents: StepDocument[]; bare?: boolean }) {
   return (
-    <Section id="legal-documents-files" title="Documents" subtitle="Every file uploaded for the application, across the steps.">
+    <Section bare={bare} id="legal-documents-files" title="Documents" subtitle="Every file uploaded for the application, across the steps.">
       {/* Displayed as the Application Profile does (2026-11-26): search, a card per step, the file list. */}
       {documents.length ? (
         <StepDocumentsBrowser documents={documents} />
@@ -123,10 +125,10 @@ export function LegalDocumentFiles({ documents }: { documents: StepDocument[] })
 
 export type LegalPresentedId = { label: string; type: string; number: string; expiry: string; images: { src: string; label: string }[] };
 
-export function LegalPresentedIds({ ids }: { ids: LegalPresentedId[] }) {
+export function LegalPresentedIds({ ids, bare }: { ids: LegalPresentedId[]; bare?: boolean }) {
   const [preview, setPreview] = useState<LegalPresentedId | null>(null);
   return (
-    <Section id="legal-ids" title="Presented IDs" subtitle="The borrower's IDs — View shows the front and back together.">
+    <Section bare={bare} id="legal-ids" title="Presented IDs" subtitle="The borrower's IDs — View shows the front and back together.">
       <AdminTableCard compact>
         <TableHead>
           <TableRow sx={adminTableHeadRowSx}>
