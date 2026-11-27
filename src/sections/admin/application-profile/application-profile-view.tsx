@@ -800,6 +800,8 @@ export function ApplicationProfileView() {
     setDraftImages({});
     setEditing(key);
   };
+  // Personal Information has one Edit, in its header (2026-11-27): its four groups together.
+  const BORROWER_EDIT = 'personal+contact+addresses+ids';
   // Business Information has one Edit, in its header (2026-11-26): its three groups together.
   const BUSINESS_EDIT = 'business+contact+address';
   // Spouse Information has one Edit, in its header (2026-11-26): details and work together.
@@ -2086,11 +2088,11 @@ export function ApplicationProfileView() {
         ) : (
           // The borrower's own details (Borrower Profile) — kept with the person
           // across applications; each group has its own Edit, in place.
-          <Section id={sectionId('borrower')} title="Personal Information" badge={<StatusBadge tone="neutral" label="Borrower" />}>
-            {groupHeading('personal', 'Personal Information')}
-            {editable(
-              'personal',
-              'Personal Information',
+          // One Edit in the header for the borrower's details (2026-11-27): Personal Information,
+          // Contact Details, Addresses and Presented IDs together, one Save. The tables are built
+          // first either way (that registers the fields).
+          (() => {
+            const personalTable = (
               <FieldTable>
                 <FieldTableRow labelWidth={labelWidth} pairs={[['Name', <AdminCellAuto key="value" ariaLabel="Name" value={fullName} source="application" sourceUrl={paths.admin.fullApplication(id)} />], fPersonal.borrowerCell('cisNo', 'CIS No.')]} />
                 <FieldTableRow labelWidth={labelWidth} pairs={[fPersonal.auto('birthday', 'Birthdate', personal?.birthday ?? '', 'application', true, { kind: 'date' }), fPersonal.borrowerCell('birthplace', 'Birthplace')]} />
@@ -2098,39 +2100,22 @@ export function ApplicationProfileView() {
                 <FieldTableRow labelWidth={labelWidth} pairs={[fPersonal.auto('gender', 'Gender', personal?.gender ?? '', 'application', true, { kind: 'select', options: GENDERS }), fPersonal.borrowerCell('mothersMaidenName', "Mother's Maiden Name")]} />
                 <FieldTableRow labelWidth={labelWidth} pairs={[fPersonal.auto('tin', 'TIN', personal?.tinNumber ?? '', 'application', true, { kind: 'tin' }), fPersonal.auto('discovery', 'Discovery', personal?.referralSource ?? '', 'application', true, { kind: 'select', options: REFERRAL_SOURCES })]} />
               </FieldTable>
-            )}
-
-            <Box id={sectionId('contact')} sx={{ scrollMarginTop: 96 }} />
-            {groupHeading('contact', 'Contact Details')}
-            {editable(
-              'contact',
-              'Contact Details',
+            );
+            const contactTable = (
               <FieldTable>
                 <FieldTableRow labelWidth={labelWidth} pairs={[fContact.auto('mobile-no', 'Mobile Number', signUpData.mobile ? `+63 ${signUpData.mobile}` : '', 'application', true, { kind: 'mobile' }), fContact.borrowerCell('landlineNo', 'Tel. Number', { placeholder: '(02) 8123 4567' })]} />
                 <FieldTableRow labelWidth={labelWidth} pairs={[fContact.auto('email-address', 'Email Address', signUpData.email, 'application', false)]} />
               </FieldTable>
-            )}
-
-            <Box id={sectionId('addresses')} sx={{ scrollMarginTop: 96 }} />
-            {/* Permanent, then Residential Address (2026-11-26) — one group, one Edit; Residential can be
-                "Same as Permanent Address" (a checkbox in the form). */}
-            {groupHeading('addresses', 'Addresses')}
-            {editable(
-              'addresses',
-              'Addresses',
+            );
+            const addressesTable = (
               <FieldTable>
                 <FieldTableRow labelWidth={labelWidth} pairs={[fAddresses.borrowerCell('permanentAddress', 'Permanent Address', { kind: 'address', wide: true })]} />
                 <FieldTableRow labelWidth={labelWidth} pairs={[fAddresses.borrowerSelect('permanentAddressType', 'Address Type', ADDRESS_TYPES, { partOf: 'borrower.permanentAddress' }), fAddresses.borrowerSelect('permanentAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'borrower.permanentAddress' })]} />
                 <FieldTableRow labelWidth={labelWidth} pairs={[fAddresses.auto('residential-address', 'Residential Address', residentialAddress, 'application', true, { kind: 'address', wide: true })]} />
                 <FieldTableRow labelWidth={labelWidth} pairs={[fAddresses.borrowerSelect('residentialAddressType', 'Address Type', ADDRESS_TYPES, { partOf: 'residential-address' }), fAddresses.borrowerSelect('residentialAddressInsured', 'Address is Insured', YES_NO_OPTIONS, { partOf: 'residential-address' })]} />
               </FieldTable>
-            )}
-
-            <Box id={sectionId('ids')} sx={{ scrollMarginTop: 96 }} />
-            {groupHeading('ids', 'Presented IDs')}
-            {editable(
-              'ids',
-              'Presented IDs',
+            );
+            const idsTable = (
               <FieldColumnTable
         labelColumn={false}
         dashed
@@ -2158,10 +2143,66 @@ export function ApplicationProfileView() {
                   ],
                   ['Selfie with ID', flush(<AdminCellValue value="" />), flush(<AdminCellValue value="" />), selfieLink],
                 ]}
-              />,
-              idImagesEditor()
-            )}
-          </Section>
+              />
+            );
+            const groups = ['personal', 'contact', 'addresses', 'ids'];
+            return (
+              <Section
+                id={sectionId('borrower')}
+                title="Personal Information"
+                badge={<StatusBadge tone="neutral" label="Borrower" />}
+                onEdit={editing === BORROWER_EDIT ? undefined : () => startGroupsEdit(BORROWER_EDIT, groups)}
+              >
+                {editing === BORROWER_EDIT ? (
+                  <AdminInlineEdit
+                    saveLabel="Save Personal Information"
+                    onCancel={() => setEditing(null)}
+                    onSave={async () => {
+                      // New ID images are read as data URLs before saving.
+                      const images = Object.fromEntries(
+                        await Promise.all(
+                          Object.entries(draftImages)
+                            .filter(([, files]) => files?.length)
+                            .map(async ([slot, files]) => [slot, await fileToDataUrl((files as File[])[0])])
+                        )
+                      ) as Partial<Record<IdImageSlot, string>>;
+                      const same = withSameAddress(draft, draftParts);
+                      saveFields(groups.flatMap((group) => registry[group] ?? []), same.values, same.parts, images);
+                      setEditing(null);
+                      showToast('Personal Information saved');
+                    }}
+                  >
+                    <Stack spacing={2}>
+                      <SubHeading>Personal Information</SubHeading>
+                      {groupFormFields('personal')}
+                      <SubHeading>Contact Details</SubHeading>
+                      {groupFormFields('contact')}
+                      <SubHeading>Addresses</SubHeading>
+                      {groupFormFields('addresses')}
+                      <SubHeading>Presented IDs</SubHeading>
+                      {groupFormFields('ids')}
+                      {idImagesEditor()}
+                    </Stack>
+                  </AdminInlineEdit>
+                ) : (
+                  <>
+                    <SubHeading>Personal Information</SubHeading>
+                    {personalTable}
+                    <Box id={sectionId('contact')} sx={{ scrollMarginTop: 96 }} />
+                    <SubHeading>Contact Details</SubHeading>
+                    {contactTable}
+                    <Box id={sectionId('addresses')} sx={{ scrollMarginTop: 96 }} />
+                    {/* Permanent, then Residential (with "Same as Permanent Address" in the form). */}
+                    <SubHeading>Addresses</SubHeading>
+                    {addressesTable}
+                    <Box id={sectionId('ids')} sx={{ scrollMarginTop: 96 }} />
+                    <SubHeading>Presented IDs</SubHeading>
+                    {idsTable}
+                  </>
+                )}
+              </Section>
+            );
+          })()
         )}
 
         {isBusiness ? (

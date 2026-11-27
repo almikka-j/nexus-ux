@@ -120,8 +120,11 @@ test('a personal borrower gets the staging Personal Info sections; business keep
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   // One Personal Info section; the staging groups are sub-headings inside it.
   assert.ok(view.includes('title="Personal Information"'));
-  for (const [group, title] of [['contact', 'Contact Details'], ['addresses', 'Addresses'], ['ids', 'Presented IDs']])
-    assert.ok(view.includes(`groupHeading('${group}', ${title.includes("'") ? `"${title}"` : `'${title}'`})`), group);
+  // One Edit in the header for all four groups (2026-11-27); each is a sub-heading with its form.
+  assert.match(view, /onEdit=\{editing === BORROWER_EDIT \? undefined : \(\) => startGroupsEdit\(BORROWER_EDIT, groups\)\}/);
+  for (const group of ['personal', 'contact', 'addresses', 'ids']) assert.ok(view.includes(`{groupFormFields('${group}')}`), group);
+  for (const title of ['Contact Details', 'Addresses', 'Presented IDs']) assert.ok(view.includes(`<SubHeading>${title}</SubHeading>`), title);
+  assert.match(view, /saveLabel="Save Personal Information"/);
   for (const field of ["'birthplace', 'Birthplace'", "'citizenship', 'Citizenship'", "'mothersMaidenName', \"Mother's Maiden Name\"", "'landlineNo', 'Tel. Number'", "'residentialAddressType', 'Address Type'", "'permanentAddress', 'Permanent Address'", "'secondaryIdExpiry'"])
     assert.ok(view.includes(field), field);
   assert.match(view, /isBusiness \? \(\s*<Section\s+id=\{sectionId\('borrower'\)\}\s+title="Borrower Profile"/);
@@ -292,7 +295,7 @@ test('addresses: Permanent first, then Residential with "Same as Permanent Addre
     assert.ok(view.includes(pair), pair);
   assert.match(view, /\[pair\.residential\]: acc\.values\[pair\.permanent\] \?\? ''/);
   // Applied on every save (group, Spouse Information, Representative).
-  assert.equal((view.match(/withSameAddress\(draft, draftParts\)/g) ?? []).length, 3);
+  assert.equal((view.match(/withSameAddress\(draft, draftParts\)/g) ?? []).length, 4);
   // Permanent first in the spouse's and the representative's tables too.
   assert.ok(view.indexOf("fSpouse.borrowerCell('spousePermanentAddress'") < view.indexOf("fSpouse.auto('spouse-address'"));
   assert.ok(view.indexOf("fRepAddress.cell('representativePermanentAddress'") < view.indexOf("fRepAddress.cell('representativeResidentialAddress'"));
@@ -343,10 +346,8 @@ test('a changed ID gets its new image: upload / replace in the IDs edit, warned 
 test('editing is per group, in place: an Edit per group, one group open at a time, no dialog', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.doesNotMatch(view, /AdminCellInput|AdminCellSelect|AdminEditDialog/);
-  // Personal Info: each group (Contact Details, Residential Address, …) has its own Edit.
-  assert.match(view, /groupHeading\('contact', 'Contact Details'\)[\s\S]*editable\(\s*'contact'/);
-  // Residential and Permanent Address are one group with one Edit.
-  assert.match(view, /groupHeading\('addresses', 'Addresses'\)[\s\S]*editable\(\s*'addresses'/);
+  // Personal Info: one Edit for its groups (2026-11-27) — no per-group Edit for contact / addresses.
+  assert.doesNotMatch(view, /groupHeading\('(contact|addresses|ids|personal)'/);
   assert.doesNotMatch(view, /groupHeading\('(residential|permanent)'/);
   // Application Info has one Edit in its header (2026-11-26): Loan Information and Offered
   // Collateral open together, one Save.

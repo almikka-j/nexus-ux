@@ -204,7 +204,7 @@ Details card's clipboard icon tile (not an avatar).
 Sections are **read-only** report tables (`AdminCellValue`, `AdminCellAuto`
 cells). Each **group** has its own **Edit** — inside Personal Info that is
 Personal Information, Contact Details, Addresses (Residential and Permanent
-together), Presented IDs (`groupHeading(group, title)`); Application Information, Spouse Information and Work Information have **one Edit each, in the section header**, opening all their groups / lists in one form (`startGroupsEdit`, `startAppInfoEdit`, `startWorkEdit`, 2026-11-26);
+together), Presented IDs — **since 2026-11-27 Personal Information also has one Edit in its header** for all four (Personal Information, Contact Details, Addresses, Presented IDs with the ID image uploads; one **Save Personal Information**); Application Information, Spouse Information and Work Information have **one Edit each, in the section header**, opening all their groups / lists in one form (`startGroupsEdit`, `startAppInfoEdit`, `startWorkEdit`, 2026-11-26);
 single-group sections (Application Info, Work Info, Business,
 Representative, the business Borrower Profile) keep the Edit in the section
 header. Edit turns **only that group** into a form **in place** — no modal —
