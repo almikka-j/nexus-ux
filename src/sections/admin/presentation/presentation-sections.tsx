@@ -107,11 +107,12 @@ function Section({
  * can remove an added attendee. */
 export function PresentationVotes({
   draft,
-  committee,
+  committees,
   onRemove,
 }: {
   draft: PresentationDraft;
-  committee: Committee | '';
+  /** The required committees (the Credit Approval's Required Approval Authority — several can be). */
+  committees: Committee[];
   onRemove?: (committee: Committee, attendee: PresentationAttendee) => void;
 }) {
   // Every attendee's vote (no Availability — all of them vote, 2026-11-26): approved / declined / deferred / not yet.
@@ -128,7 +129,7 @@ export function PresentationVotes({
   // admin table pattern (docs/225 "Admin table": AdminTableCard and the row tokens; the
   // name with the position under it, no avatar). Vote: their own vote, "No vote yet" when
   // present, else "—".
-  const orderedCommittees = [...COMMITTEES].sort((a, b) => Number(b.value === committee) - Number(a.value === committee));
+  const orderedCommittees = [...COMMITTEES].sort((a, b) => Number(committees.includes(b.value)) - Number(committees.includes(a.value)));
   const attendeeRows = orderedCommittees.flatMap(({ value: key }) =>
     draft.attendees[key].map((attendee) => (
       <TableRow key={attendee.id} sx={adminTableBodyRowSx()}>
@@ -140,7 +141,7 @@ export function PresentationVotes({
           {attendee.name?.trim() && attendee.role && <Typography sx={{ fontSize: 12, color: '#8891A6' }}>{attendee.role}</Typography>}
         </TableCell>
         <TableCell>
-          <StatusBadge tone={key === committee ? 'info' : 'neutral'} label={COMMITTEE_SHORT[key]} />
+          <StatusBadge tone={committees.includes(key) ? 'info' : 'neutral'} label={COMMITTEE_SHORT[key]} />
         </TableCell>
         <TableCell>
           {attendee.vote ? (
@@ -219,8 +220,8 @@ export function PresentationVotes({
 
 export type PresentationContentProps = {
   draft: PresentationDraft;
-  /** The committee that votes (the Credit Approval's Required Approval Authority). */
-  committee: Committee | '';
+  /** The required committees (the Credit Approval's Required Approval Authority — several can be). */
+  committees: Committee[];
   applicantId: string;
   appraisalReportId: string | null;
   officer: string | null;
@@ -234,7 +235,7 @@ export type PresentationContentProps = {
 
 export function PresentationContent({
   draft,
-  committee,
+  committees,
   applicantId,
   appraisalReportId,
   officer,
@@ -307,7 +308,7 @@ export function PresentationContent({
           editable && !adding ? (
             <Button
               size="small"
-              onClick={() => setAdding({ committee: committee || 'smt', name: '', position: '' })}
+              onClick={() => setAdding({ committee: committees[0] ?? 'smt', name: '', position: '' })}
               startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
               sx={{ minWidth: 0, px: 1, py: 0.25, fontSize: 12.5, fontWeight: 700, color: '#1C2A6E', textTransform: 'none' }}
             >
@@ -351,58 +352,64 @@ export function PresentationContent({
         )}
         <PresentationVotes
           draft={draft}
-          committee={committee}
+          committees={committees}
           onRemove={editable ? (key, attendee) => setToRemove({ committee: key, attendee }) : undefined}
         />
       </Section>
 
-      <Section
-        id="presentation-minutes"
-        title="Minutes & Directives"
-        subtitle="Written by the presenter. Approvers read these alongside the reports."
-      >
-        <Stack spacing={2}>
-          {(['minutes', 'directives'] as const).map((key) => (
-            <Stack key={key} spacing={1}>
-              <AdminSubHeading>{key === 'minutes' ? 'Minutes' : 'Directives'}</AdminSubHeading>
-              {editable ? (
-                <RichTextField
-                  value={draft[key]}
-                  placeholder={key === 'minutes' ? 'Summary of the application, key findings from the reports, risks and recommendation' : 'What the committee directed — action items, who is responsible, due dates'}
-                  onChange={(html) => onChange?.({ [key]: html })}
-                />
-              ) : hasText(draft[key]) ? (
-                <Box
-                  sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.6, '& p': { m: 0 }, '& ul, & ol': { my: 0.5, pl: 2.5 }, '& ul': { listStyleType: 'disc' }, '& ol': { listStyleType: 'decimal' } }}
-                  dangerouslySetInnerHTML={{ __html: draft[key] }}
-                />
-              ) : (
-                <Typography sx={{ fontSize: 13, color: '#8891A6', fontStyle: 'italic' }}>
-                  {key === 'minutes' ? 'No minutes yet.' : 'No directives yet.'}
-                </Typography>
-              )}
-            </Stack>
-          ))}
-        </Stack>
-      </Section>
+      {/* Read-only (the approver, while voting) — shown only once the presenter has written
+          something (2026-12-03): no empty Minutes & Directives card. */}
+      {(editable || hasText(draft.minutes) || hasText(draft.directives)) && (
+        <Section
+          id="presentation-minutes"
+          title="Minutes & Directives"
+          subtitle="Written by the presenter. Approvers read these alongside the reports."
+        >
+          <Stack spacing={2}>
+            {(['minutes', 'directives'] as const).map((key) => (
+              <Stack key={key} spacing={1}>
+                <AdminSubHeading>{key === 'minutes' ? 'Minutes' : 'Directives'}</AdminSubHeading>
+                {editable ? (
+                  <RichTextField
+                    value={draft[key]}
+                    placeholder={key === 'minutes' ? 'Summary of the application, key findings from the reports, risks and recommendation' : 'What the committee directed — action items, who is responsible, due dates'}
+                    onChange={(html) => onChange?.({ [key]: html })}
+                  />
+                ) : hasText(draft[key]) ? (
+                  <Box
+                    sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.6, '& p': { m: 0 }, '& ul, & ol': { my: 0.5, pl: 2.5 }, '& ul': { listStyleType: 'disc' }, '& ol': { listStyleType: 'decimal' } }}
+                    dangerouslySetInnerHTML={{ __html: draft[key] }}
+                  />
+                ) : (
+                  <Typography sx={{ fontSize: 13, color: '#8891A6', fontStyle: 'italic' }}>
+                    {key === 'minutes' ? 'No minutes yet.' : 'No directives yet.'}
+                  </Typography>
+                )}
+              </Stack>
+            ))}
+          </Stack>
+        </Section>
+      )}
 
-      {/* Legal Notes (2026-12-02) — the presenter's notes for the legal team. */}
-      <Section id="presentation-legal-notes" title="Legal Notes" subtitle="For the legal team — what to check or prepare for the legal documents.">
-        {editable ? (
-          <RichTextField
-            value={draft.legalNotes}
-            placeholder="e.g. title and lien checks on the collateral, who signs, documents the legal team needs"
-            onChange={(html) => onChange?.({ legalNotes: html })}
-          />
-        ) : hasText(draft.legalNotes) ? (
-          <Box
-            sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.6, '& p': { m: 0 }, '& ul, & ol': { my: 0.5, pl: 2.5 }, '& ul': { listStyleType: 'disc' }, '& ol': { listStyleType: 'decimal' } }}
-            dangerouslySetInnerHTML={{ __html: draft.legalNotes }}
-          />
-        ) : (
-          <Typography sx={{ fontSize: 13, color: '#8891A6', fontStyle: 'italic' }}>No legal notes yet.</Typography>
-        )}
-      </Section>
+      {/* Legal Notes (2026-12-02) — the presenter's notes for the legal team; read-only only when written (2026-12-03). */}
+      {(editable || hasText(draft.legalNotes)) && (
+        <Section id="presentation-legal-notes" title="Legal Notes" subtitle="For the legal team — what to check or prepare for the legal documents.">
+          {editable ? (
+            <RichTextField
+              value={draft.legalNotes}
+              placeholder="e.g. title and lien checks on the collateral, who signs, documents the legal team needs"
+              onChange={(html) => onChange?.({ legalNotes: html })}
+            />
+          ) : hasText(draft.legalNotes) ? (
+            <Box
+              sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.6, '& p': { m: 0 }, '& ul, & ol': { my: 0.5, pl: 2.5 }, '& ul': { listStyleType: 'disc' }, '& ol': { listStyleType: 'decimal' } }}
+              dangerouslySetInnerHTML={{ __html: draft.legalNotes }}
+            />
+          ) : (
+            <Typography sx={{ fontSize: 13, color: '#8891A6', fontStyle: 'italic' }}>No legal notes yet.</Typography>
+          )}
+        </Section>
+      )}
 
       <PresentationPresenterDialog reports={reports} index={presenting} onIndex={setPresenting} onClose={() => setPresenting(null)} />
       <ConfirmDialog

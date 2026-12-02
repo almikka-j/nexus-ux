@@ -28,7 +28,10 @@ import {
   DIGEST_REMINDER_SAMPLE,
   SINGLE_REMINDER_SAMPLE,
   buildDigestReminderEmail,
+  LOAN_APPROVAL_TAGS,
+  LOAN_APPROVAL_SAMPLE,
   buildSingleReminderEmail,
+  buildLoanApprovalEmail,
 } from './approval-reminder-templates';
 
 import type { EmailTemplateOutput } from './approval-reminder-templates';
@@ -48,6 +51,8 @@ type TemplateDef = {
   summary: string;
   trigger: string;
   to: string;
+  /** Attached file, if any (e.g. the Approval Letter). */
+  attachment?: string;
   sample: EmailTemplateOutput;
   source: EmailTemplateOutput;
   tags: string[];
@@ -56,7 +61,7 @@ type TemplateDef = {
 const TEMPLATES: TemplateDef[] = [
   {
     id: 'template-single-reminder',
-    label: 'Per application',
+    label: 'Reminder — per application',
     name: 'Approval reminder — per application',
     summary: 'One email per application whose approval has stayed pending too long.',
     trigger: 'An approval assigned to a Head stays pending past {{threshold_days}} days.',
@@ -67,7 +72,7 @@ const TEMPLATES: TemplateDef[] = [
   },
   {
     id: 'template-digest-reminder',
-    label: 'Grouped applications',
+    label: 'Reminder — grouped',
     name: 'Approval reminder — grouped',
     summary: 'One email listing every application waiting too long on the same Head, oldest first.',
     trigger: 'A Head has one or more approvals pending past {{threshold_days}} days (sent as one summary).',
@@ -75,6 +80,19 @@ const TEMPLATES: TemplateDef[] = [
     sample: buildDigestReminderEmail(DIGEST_REMINDER_SAMPLE),
     source: buildDigestReminderEmail(DIGEST_REMINDER_TAGS),
     tags: ['logo_url', 'logo_white_url', 'year', 'head_name', 'total_pending', 'oldest_days_pending', 'threshold_days', 'approvals_url', 'applications[] → application_no, borrower_name, approval_name, loan_amount, days_pending, review_url'],
+  },
+  // To the client (2026-12-03) — Reviews and Approval.
+  {
+    id: 'template-loan-approval',
+    label: 'Loan approval (client)',
+    name: 'Loan approval — to the client',
+    summary: 'Tells the borrower the loan is approved, with the approved terms and the Approval Letter attached; flags additional collateral when the approval needs it.',
+    trigger: 'Reviews and Approval — after the officer has called the borrower and generated the Approval Letter.',
+    to: 'The borrower ({{borrower_name}}), from the account officer.',
+    attachment: 'The Approval Letter (PDF), generated in Reviews and Approval.',
+    sample: buildLoanApprovalEmail(LOAN_APPROVAL_SAMPLE),
+    source: buildLoanApprovalEmail(LOAN_APPROVAL_TAGS),
+    tags: ['logo_url', 'logo_white_url', 'year', 'borrower_name', 'application_no', 'loan_type', 'approved_amount', 'loan_term', 'interest_rate', 'collateral', 'additional_collateral (optional — row and paragraph left out when blank)', 'officer_name', 'officer_phone', 'branch'],
   },
 ];
 
@@ -113,6 +131,7 @@ function TemplateCard({ template }: { template: TemplateDef }) {
         <FieldTableRow pairs={[['To', template.to]]} />
         <FieldTableRow pairs={[['Subject', template.source.subject]]} />
         <FieldTableRow pairs={[['Preheader', template.source.preheader]]} />
+        {template.attachment && <FieldTableRow pairs={[['Attachment', template.attachment]]} />}
       </FieldTable>
 
       <Box sx={{ mt: 2 }}>
@@ -187,14 +206,14 @@ export function EmailTemplatesView() {
           </Typography>
         </Box>
         <AdminNotice tone="info" title="Still to be decided">
-          The reminder threshold, how often it repeats, and which Head receives each approval.
+          The reminder threshold, how often it repeats, and which Head receives each approval; whether the loan approval email is sent by the system or by the officer.
         </AdminNotice>
       </Stack>
 
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5} alignItems="flex-start">
         <Box sx={{ width: { xs: 1, md: 240 }, flexShrink: 0, position: { md: 'sticky' }, top: { md: 92 } }}>
           {/* A picker: clicking a template swaps the card on the right. */}
-          <AdminSectionNav items={NAV_ITEMS} title="Approval reminders" value={selectedId} onSelect={setSelectedId} />
+          <AdminSectionNav items={NAV_ITEMS} title="Templates" value={selectedId} onSelect={setSelectedId} />
         </Box>
         <Box sx={{ flex: 1, minWidth: 0, width: 1 }}>
           <TemplateCard key={selected.id} template={selected} />

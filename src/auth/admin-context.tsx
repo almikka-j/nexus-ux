@@ -74,14 +74,19 @@ import type {
 import {
   allVoted,
   canDecline,
+  newAttendeeId,
   createAttendee,
   presentationStatus,
   hydratePresentation,
   createInitialPresentation,
 } from 'src/sections/admin/presentation/presentation-state';
 import { buildSampleVotes, buildSamplePresentation } from 'src/sections/admin/presentation/sample-presentation';
-import { legalRows, canDecide, hydrateLegal, allGenerated, createLegalDoc, createInitialLegal } from 'src/sections/admin/legal/legal-state';
-import { buildSampleLegal } from 'src/sections/admin/legal/sample-legal';
+import { legalRows, generateDoc, uploadSignedDoc, sendDocForSigning, canDecide, hydrateLegal, allGenerated, createLegalDoc, createInitialLegal } from 'src/sections/admin/legal/legal-state';
+import { buildSampleLegal, SAMPLE_LEGAL_COLLATERALS, SAMPLE_LEGAL_COLLATERAL_PREFIX } from 'src/sections/admin/legal/sample-legal';
+import { newAnnotationId, annotationChanges, createAnnotationFee, annotatedCollateralIds, type AnnotationFeeDraft } from 'src/sections/admin/legal/annotation-fee';
+import { pendingAmendments, canProceedToLegal, hydrateReviewsApproval, createInitialReviewsApproval } from 'src/sections/admin/reviews-approval/reviews-approval-state';
+import { buildSampleReviewsApproval } from 'src/sections/admin/reviews-approval/sample-reviews-approval';
+import type { CollateralAmendment, ReviewsApprovalDraft, ReviewsApprovalDecision } from 'src/sections/admin/reviews-approval/reviews-approval-types';
 import { SAMPLE_LEGAL_DOCUMENTS } from 'src/sections/admin/credit-approval/sample-credit-approval';
 import type { LegalContext } from 'src/sections/admin/legal/legal-templates';
 import type { LegalDraft, LegalDecision } from 'src/sections/admin/legal/legal-types';
@@ -2079,6 +2084,8 @@ export type ApplicationReview = {
   creditApproval: CreditApprovalDraft;
   // The presentation to the committee after the Credit Approval (docs/215-presentation.md).
   presentation: PresentationDraft;
+  // Collateral amendments and the Approval Letter — after the Presentation (docs/218-reviews-and-approval.md).
+  reviewsApproval: ReviewsApprovalDraft;
   // The legal documents and the legal team's decision, after Reviews and Approval (docs/220-legal.md).
   legal: LegalDraft;
   // Per-report approvals for Financial Statement / Financial Highlights /
@@ -2277,12 +2284,33 @@ type AdminContextValue = AdminState & {
   escalatePresentation: (committee: 'crecom' | 'execom', people: { name: string; position: string }[], by: string | null) => void;
   /** Decline — remarks required. */
   declinePresentation: (remarks: string, by: string | null) => void;
+  // Reviews and Approval (docs/218-reviews-and-approval.md): collateral amendments and the
+  // Approval Letter (the shared generator's steps, like the Legal documents).
+  addCollateralAmendment: (entry: Pick<CollateralAmendment, 'type' | 'refNo' | 'marketValue' | 'location' | 'locationParts'>, by: string | null) => void;
+  updateCollateralAmendment: (id: string, entry: Pick<CollateralAmendment, 'type' | 'refNo' | 'marketValue' | 'location' | 'locationParts'>) => void;
+  removeCollateralAmendment: (id: string) => void;
+  /** Proceed to Legal / Revise Credit Approval / Amendment Rejected (a reason for the last two). */
+  decideReviewsApproval: (decision: Exclude<ReviewsApprovalDecision, ''>, remarks: string, by: string | null) => void;
+  generateApprovalLetter: (fields: Record<string, string>) => void;
+  sendApprovalLetterForSigning: () => void;
+  uploadSignedApprovalLetter: (fileName: string, fileData: string) => void;
+  fillReviewsApprovalSample: (context: LegalContext, collateral: string, officer: string | null) => void;
+  clearReviewsApprovalSample: () => void;
   // Legal (docs/220-legal.md): generate the requested documents, send them for signing, upload
   // the signed copies, decide.
   generateLegalDocument: (key: LegalDocument, fields: Record<string, string>) => void;
   markLegalForSigning: () => void;
   uploadSignedLegalDocument: (key: LegalDocument, fileName: string, fileData: string) => void;
   decideLegal: (decision: LegalDecision, remarks: string, by: string | null) => void;
+  // Annotation Fee (docs/220-legal.md, 2026-12-03): encode → Submit for Approval → Fee Approvals
+  // (approve / decline) → payment submitted → verified (Payment Verification).
+  createAnnotationFee: (data: Pick<AnnotationFeeDraft, 'collateralIds' | 'propertyOwner' | 'propertyDescription' | 'mortgageType' | 'loanAmount' | 'inputs'>) => void;
+  resubmitAnnotationFee: (id: string, data: Pick<AnnotationFeeDraft, 'propertyOwner' | 'propertyDescription' | 'mortgageType' | 'loanAmount' | 'inputs'>) => void;
+  /** `revision` — the one the approver saw; a later edit stops it (the conflict, 2026-12-03). */
+  approveAnnotationFee: (id: string, revision?: number) => void;
+  declineAnnotationFee: (id: string, reason: string, revision?: number) => void;
+  setAnnotationFeePayment: (id: string, data: Partial<PaymentDetails>) => void;
+  markAnnotationFeeAsPaid: (id: string) => void;
   /** `context` — the application's details for the templates (the page knows them). */
   fillLegalSample: (context: LegalContext, officer: string | null) => void;
   clearLegalSample: () => void;
@@ -3703,6 +3731,7 @@ export function createInitialReview(): ApplicationReview {
     creditScoring: createInitialCreditScoring(),
     creditApproval: createInitialCreditApproval(),
     presentation: createInitialPresentation(),
+    reviewsApproval: createInitialReviewsApproval(),
     legal: createInitialLegal(),
     financialReportApprovals: createInitialFinancialReportApprovals(),
     stepTimestamps: {},
@@ -4003,6 +4032,7 @@ function readStoredState(): AdminState {
         creditScoring: hydrateCreditScoring(storedReview.creditScoring),
         creditApproval: hydrateCreditApproval(storedReview.creditApproval),
         presentation: hydratePresentation(storedReview.presentation),
+        reviewsApproval: hydrateReviewsApproval(storedReview.reviewsApproval),
         legal: hydrateLegal(storedReview.legal),
         financialReportApprovals: hydrateFinancialReportApprovals(
           (storedReview as { financialReportApprovals?: unknown }).financialReportApprovals
@@ -4014,13 +4044,40 @@ function readStoredState(): AdminState {
   }
 }
 
+/** The Application Profile without the collateral a Reviews and Approval sample added (its agreed amendments). */
+function removeSampleAmendments(profile: ApplicationProfile, draft: ReviewsApprovalDraft): ApplicationProfile {
+  if (!draft.sampleData) return profile;
+  const ids = new Set(draft.collateralAmendments.filter((item) => item.status === 'agreed').map((item) => item.id));
+  return ids.size ? { ...profile, collaterals: profile.collaterals.filter((item) => !ids.has(item.id)) } : profile;
+}
+
 export function AdminProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<AdminState>(initialState);
+  // One Annotation Fee changed by id (the change returns the fee itself when it does not apply).
+  const updateAnnotation = (id: string, change: (fee: AnnotationFeeDraft) => AnnotationFeeDraft) =>
+    setState((prev) => {
+      const current = prev.review.legal;
+      const fee = current.annotationFees.find((item) => item.id === id);
+      const next = fee && change(fee);
+      if (!fee || !next || next === fee) return prev;
+      return { ...prev, review: { ...prev.review, legal: { ...current, annotationFees: current.annotationFees.map((item) => (item.id === id ? next : item)) } } };
+    });
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     setState(readStoredState());
     setHydrated(true);
+  }, []);
+
+  // Another tab saved (2026-12-03) — take its state, so this tab never acts on, or writes back,
+  // a stale copy (e.g. the Legal page edits an Annotation Fee while Fee Approvals has it open).
+  // The browser fires `storage` only in the other tabs and only when the value changed.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === STORAGE_KEY && event.newValue) setState(readStoredState());
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
   }, []);
 
   useEffect(() => {
@@ -4935,13 +4992,13 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       // Sample data is a demo — always available on the Presentation page (2026-11-26).
       fillPresentationSample: (officer) =>
         setState((prev) => {
-          const committee = prev.review.creditApproval.approvalAuthority;
-          return { ...prev, review: { ...prev.review, presentation: buildSamplePresentation(prev.review.presentation, committee, officer) } };
+          const committees = prev.review.creditApproval.approvalAuthority;
+          return { ...prev, review: { ...prev.review, presentation: buildSamplePresentation(prev.review.presentation, committees, officer) } };
         }),
       fillPresentationSampleVotes: (officer) =>
         setState((prev) => {
-          const committee = prev.review.creditApproval.approvalAuthority;
-          return { ...prev, review: { ...prev.review, presentation: buildSampleVotes(prev.review.presentation, committee, officer) } };
+          const committees = prev.review.creditApproval.approvalAuthority;
+          return { ...prev, review: { ...prev.review, presentation: buildSampleVotes(prev.review.presentation, committees, officer) } };
         }),
       // Resets only a sample presentation — a real one (with real votes) is never wiped.
       clearPresentationSample: () =>
@@ -4991,14 +5048,123 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             review: { ...prev.review, presentation: { ...current, decision: 'declined', remarks: remarks.trim(), decidedAt: new Date().toISOString(), decidedBy: by } },
           };
         }),
+      addCollateralAmendment: (entry, by) =>
+        setState((prev) => {
+          if (!entry.type.trim() || !entry.refNo.trim()) return prev;
+          const current = prev.review.reviewsApproval;
+          const amendment: CollateralAmendment = {
+            ...entry,
+            id: newAttendeeId(),
+            status: 'pending',
+            remarks: '',
+            addedAt: new Date().toISOString(),
+            addedBy: by,
+            decidedAt: null,
+          };
+          return { ...prev, review: { ...prev.review, reviewsApproval: { ...current, collateralAmendments: [...current.collateralAmendments, amendment] } } };
+        }),
+      // Only additional collateral still waiting on the client can be edited or removed.
+      updateCollateralAmendment: (id, entry) =>
+        setState((prev) => {
+          if (!entry.type.trim() || !entry.refNo.trim()) return prev;
+          const current = prev.review.reviewsApproval;
+          if (!current.collateralAmendments.some((item) => item.id === id && item.status === 'pending')) return prev;
+          const collateralAmendments = current.collateralAmendments.map((item) => (item.id === id ? { ...item, ...entry } : item));
+          return { ...prev, review: { ...prev.review, reviewsApproval: { ...current, collateralAmendments } } };
+        }),
+      removeCollateralAmendment: (id) =>
+        setState((prev) => {
+          const current = prev.review.reviewsApproval;
+          if (!current.collateralAmendments.some((item) => item.id === id && item.status === 'pending')) return prev;
+          return { ...prev, review: { ...prev.review, reviewsApproval: { ...current, collateralAmendments: current.collateralAmendments.filter((item) => item.id !== id) } } };
+        }),
+      // The step's decision (2026-12-03). Proceed to Legal — the letter generated and the borrower
+      // (the letter generated); the pending additional collateral is agreed and joins the Offered Collateral.
+      // Amendment Rejected — the client would not add the collateral (a reason; always available —
+      // any pending additional collateral is marked rejected).
+      // Revise Credit Approval — back to the officer as Returned (a reason), re-approved in Report
+      // Approvals after the resubmit.
+      decideReviewsApproval: (decision, remarks, by) =>
+        setState((prev) => {
+          const current = prev.review.reviewsApproval;
+          const now = new Date().toISOString();
+          const reason = remarks.trim();
+          const pending = pendingAmendments(current);
+          const decided = { ...current, decision, remarks: decision === 'proceed-legal' ? '' : reason, decidedAt: now, decidedBy: by };
+          if (decision === 'proceed-legal') {
+            if (!canProceedToLegal(current)) return prev;
+            const profile = prev.review.applicationProfile;
+            const collaterals = [
+              ...profile.collaterals,
+              ...pending.map((item) => ({ id: item.id, type: item.type, refNo: item.refNo, marketValue: item.marketValue, location: item.location, locationParts: item.locationParts })),
+            ];
+            const collateralAmendments = current.collateralAmendments.map((item) => (item.status === 'pending' ? { ...item, status: 'agreed' as const, decidedAt: now } : item));
+            return { ...prev, review: { ...prev.review, applicationProfile: { ...profile, collaterals }, reviewsApproval: { ...decided, collateralAmendments } } };
+          }
+          if (!reason) return prev;
+          if (decision === 'amendment-rejected') {
+            const collateralAmendments = current.collateralAmendments.map((item) => (item.status === 'pending' ? { ...item, status: 'rejected' as const, remarks: reason, decidedAt: now } : item));
+            return { ...prev, review: { ...prev.review, reviewsApproval: { ...decided, collateralAmendments } } };
+          }
+          if (decision === 'revise-credit-approval') {
+            const creditApproval = {
+              ...prev.review.creditApproval,
+              decision: 'returned' as const,
+              decisionRemarks: `Revision requested in Reviews and Approval: ${reason}`,
+              decidedAt: now,
+              decidedBy: by ?? 'Reviews and Approval',
+            };
+            return { ...prev, review: { ...prev.review, creditApproval, reviewsApproval: decided } };
+          }
+          return prev;
+        }),
+      // The Approval Letter — the Legal page's steps (legal-state.ts), so both follow one process.
+      generateApprovalLetter: (fields) =>
+        setState((prev) => {
+          const current = prev.review.reviewsApproval;
+          const next = generateDoc(current.approvalLetter, fields, new Date().toISOString());
+          return next === current.approvalLetter ? prev : { ...prev, review: { ...prev.review, reviewsApproval: { ...current, approvalLetter: next } } };
+        }),
+      sendApprovalLetterForSigning: () =>
+        setState((prev) => {
+          const current = prev.review.reviewsApproval;
+          const next = sendDocForSigning(current.approvalLetter, new Date().toISOString());
+          return next === current.approvalLetter ? prev : { ...prev, review: { ...prev.review, reviewsApproval: { ...current, approvalLetter: next } } };
+        }),
+      uploadSignedApprovalLetter: (fileName, fileData) =>
+        setState((prev) => {
+          const current = prev.review.reviewsApproval;
+          const next = uploadSignedDoc(current.approvalLetter, fileName, fileData, new Date().toISOString());
+          return next === current.approvalLetter ? prev : { ...prev, review: { ...prev.review, reviewsApproval: { ...current, approvalLetter: next } } };
+        }),
+      // The sample's additional collateral waits on the client (the Decision is left to make). An
+      // earlier sample's agreed collateral is taken back out of the Offered Collateral first.
+      fillReviewsApprovalSample: (context, collateral, officer) =>
+        setState((prev) => {
+          const applicationProfile = removeSampleAmendments(prev.review.applicationProfile, prev.review.reviewsApproval);
+          return { ...prev, review: { ...prev.review, applicationProfile, reviewsApproval: buildSampleReviewsApproval(context, collateral, officer) } };
+        }),
+      clearReviewsApprovalSample: () =>
+        setState((prev) =>
+          prev.review.reviewsApproval.sampleData
+            ? {
+                ...prev,
+                review: {
+                  ...prev.review,
+                  applicationProfile: removeSampleAmendments(prev.review.applicationProfile, prev.review.reviewsApproval),
+                  reviewsApproval: createInitialReviewsApproval(),
+                },
+              }
+            : prev
+        ),
       // Legal — Generate (or regenerate while Generated; not once it is out for signing).
       generateLegalDocument: (key, fields) =>
         setState((prev) => {
           const current = prev.review.legal;
+          // The shared generator's steps (legal-state.ts) — the Approval Letter uses them too.
           const doc = current.documents[key] ?? createLegalDoc(key);
-          if (doc.status !== 'requested' && doc.status !== 'generated') return prev;
-          const now = new Date().toISOString();
-          const next = { ...doc, status: 'generated' as const, fields, generatedAt: now, updatedAt: now };
+          const next = generateDoc(doc, fields, new Date().toISOString());
+          if (next === doc) return prev;
           return { ...prev, review: { ...prev.review, legal: { ...current, documents: { ...current.documents, [key]: next } } } };
         }),
       // For Document Signing — only once every requested document is generated.
@@ -5010,7 +5176,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           const now = new Date().toISOString();
           const documents = { ...current.documents };
           rows.forEach((row) => {
-            if (row.status === 'generated') documents[row.key] = { ...row, status: 'for-signing', updatedAt: now };
+            if (row.status === 'generated') documents[row.key as LegalDocument] = sendDocForSigning(row, now);
           });
           return { ...prev, review: { ...prev.review, legal: { ...current, documents } } };
         }),
@@ -5019,10 +5185,59 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           const current = prev.review.legal;
           const doc = current.documents[key];
           if (!doc || doc.status !== 'for-signing') return prev;
-          const now = new Date().toISOString();
-          const next = { ...doc, status: 'signed' as const, signedFileName: fileName, signedFileData: fileData, signedAt: now, updatedAt: now };
+          const next = uploadSignedDoc(doc, fileName, fileData, new Date().toISOString());
           return { ...prev, review: { ...prev.review, legal: { ...current, documents: { ...current.documents, [key]: next } } } };
         }),
+      // Annotation Fees (one per annotation). Create — selected collateral of one type, none of it
+      // already annotated; resubmit — a declined one, fixed.
+      createAnnotationFee: (data) =>
+        setState((prev) => {
+          const current = prev.review.legal;
+          const collaterals = prev.review.applicationProfile.collaterals.filter((item) => data.collateralIds.includes(item.id));
+          const taken = annotatedCollateralIds(current.annotationFees);
+          if (!collaterals.length || collaterals.length !== data.collateralIds.length) return prev;
+          if (collaterals.some((item) => taken.has(item.id) || item.type !== collaterals[0].type)) return prev;
+          if (!data.propertyDescription.trim() || !(Number(data.loanAmount) > 0)) return prev;
+          const fee = {
+            ...createAnnotationFee(newAnnotationId()),
+            ...data,
+            collateralType: collaterals[0].type,
+            status: 'pending-approval' as const,
+            submittedAt: new Date().toISOString(),
+          };
+          return { ...prev, review: { ...prev.review, legal: { ...current, annotationFees: [...current.annotationFees, fee] } } };
+        }),
+      // Editable until approved (2026-12-03): For Approval — the queued request is updated in place
+      // (stays For Approval); Declined — Re-encode resubmits it. Approved and later are locked.
+      // Each save bumps `revision`. An edit while For Approval keeps it For Approval and records
+      // what changed (`lastEdit`, shown to the approver); nothing changed → nothing saved.
+      resubmitAnnotationFee: (id, data) =>
+        updateAnnotation(id, (fee) => {
+          if (fee.status === 'approved' || !data.propertyDescription.trim() || !(Number(data.loanAmount) > 0)) return fee;
+          const now = new Date().toISOString();
+          if (fee.status === 'pending-approval') {
+            const changes = annotationChanges(fee, data);
+            if (!changes.length) return fee;
+            return { ...fee, ...data, revision: fee.revision + 1, lastEdit: { at: now, changes } };
+          }
+          return { ...fee, ...data, status: 'pending-approval', declineReason: '', submittedAt: now, revision: fee.revision + 1, lastEdit: null };
+        }),
+      // Approve / Decline only the revision the approver saw (the conflict guard, 2026-12-03).
+      approveAnnotationFee: (id, revision) =>
+        updateAnnotation(id, (fee) =>
+          fee.status === 'pending-approval' && (revision === undefined || revision === fee.revision) ? { ...fee, status: 'approved', approvedAt: new Date().toISOString() } : fee
+        ),
+      // Declined — back to the Legal page to fix and resubmit (a reason required).
+      declineAnnotationFee: (id, reason, revision) =>
+        updateAnnotation(id, (fee) =>
+          fee.status === 'pending-approval' && reason.trim() && (revision === undefined || revision === fee.revision) ? { ...fee, status: 'declined', declineReason: reason.trim() } : fee
+        ),
+      setAnnotationFeePayment: (id, data) =>
+        updateAnnotation(id, (fee) => (fee.status === 'approved' ? { ...fee, payment: { ...fee.payment, ...data } } : fee)),
+      markAnnotationFeeAsPaid: (id) =>
+        updateAnnotation(id, (fee) =>
+          fee.status === 'approved' && fee.payment.submittedAt ? { ...fee, payment: { ...fee.payment, paidAt: new Date().toISOString() } } : fee
+        ),
       // Docs in Order needs every document Signed; For Deviation / Incomplete need remarks.
       decideLegal: (decision, remarks, by) =>
         setState((prev) => {
@@ -5038,18 +5253,29 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       fillLegalSample: (context, officer) =>
         setState((prev) => {
           const requested = prev.review.creditApproval.legalDocuments.length ? prev.review.creditApproval.legalDocuments : SAMPLE_LEGAL_DOCUMENTS;
+          // Several titles to annotate (2026-12-03): the sample collateral not yet on the profile.
+          const profile = prev.review.applicationProfile;
+          const have = new Set(profile.collaterals.map((item) => item.id));
+          const collaterals = [...profile.collaterals, ...SAMPLE_LEGAL_COLLATERALS.filter((item) => !have.has(item.id))];
           return {
             ...prev,
             review: {
               ...prev.review,
               creditApproval: { ...prev.review.creditApproval, legalDocuments: requested },
-              legal: buildSampleLegal(requested, context, officer),
+              applicationProfile: { ...profile, collaterals },
+              legal: buildSampleLegal(requested, context, officer, collaterals),
             },
           };
         }),
       // Resets only a sample — real legal work is never wiped.
+      // Also takes the sample's collateral back off the Offered Collateral.
       clearLegalSample: () =>
-        setState((prev) => (prev.review.legal.sampleData ? { ...prev, review: { ...prev.review, legal: createInitialLegal() } } : prev)),
+        setState((prev) => {
+          if (!prev.review.legal.sampleData) return prev;
+          const profile = prev.review.applicationProfile;
+          const collaterals = profile.collaterals.filter((item) => !item.id.startsWith(SAMPLE_LEGAL_COLLATERAL_PREFIX));
+          return { ...prev, review: { ...prev.review, applicationProfile: { ...profile, collaterals }, legal: createInitialLegal() } };
+        }),
       createAppraisalReportBundle: (tctGroupIds, appraiserType, appraiserName, targetCompletionDate, fee) =>
         setState((prev) => {
           const bundle = createAppraisalReportBundle(

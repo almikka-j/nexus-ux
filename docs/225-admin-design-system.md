@@ -448,6 +448,20 @@ Every icon is **Solar bold-duotone** (`solar:<name>-bold-duotone`) — the ones 
 - **Accessibility:** MUI `Dialog` — focus-trapped, `Esc` closes, focus
   returns to the trigger.
 
+### Document view modal (`LegalPreviewDialog`)
+
+- **Source:** `src/sections/admin/legal/legal-preview-dialog.tsx` — `LegalPreviewDialog({ doc, fields, onClose })`.
+- **Purpose:** View a generated document (the Legal Documents and the Loan Approval Letter) as the page itself.
+- **Layout:** `<Dialog maxWidth="md" fullWidth>`. Header: title `16/700 #14172A` + a one-line subtitle
+  `13 #8891A6` on the left; on the right, small outlined navy **PDF** · **DOCX**
+  (`outlinedNavyButtonSx`, download icon 18px, `px 1.5`) then the close X. Body `#F5F6FA` with the
+  white page (max 720px, 6px radius, soft shadow, Times New Roman 15 / line-height 1.7); a Signed
+  document carries a rotated green "Signed · date" stamp.
+- **Rule (2026-12-03):** no footer and no second Close button — the X closes it; a view-only modal's
+  actions sit in the header beside the X.
+- **Screens:** Legal (every document's View), Reviews and Approval (Loan Approval Letter).
+- **Showcase:** Dialogs & modals → "Open document view".
+
 ### Small edit dialog (pattern, not a component)
 
 - `<Dialog maxWidth="sm" fullWidth>`, `DialogTitle` at `16/700`, a
@@ -562,6 +576,27 @@ Every icon is **Solar bold-duotone** (`solar:<name>-bold-duotone`) — the ones 
   (`#FAFBFD`, `px: 2, py: 1.5`, MUI `Collapse`). A `disabled` row has no
   chevron and no toggle. Used by the Applicant Profile's Application
   History for each application's loan releases. *(G6.)*
+- **`AdminTableEditRow({ colSpan, saveLabel?, onCancel, onSave, saveDisabled?, children })`** *(G45,
+  2026-12-03)*: **the standard for editing a row of a table** — Edit opens that row's fields **right
+  under the line, inside the table** (not a form box above it, not a modal), on a **grey band
+  (`#F5F6FA`, the neutral grey) that fills the full width, edge to edge** — no white margin, no card, no border or
+  radius of its own — and **the row being edited takes the same grey**, with no rule between them,
+  so the two read as one (2026-12-03: the user tried an inset card — "random" — and a tint + navy
+  bar, and kept this one). The box alone is **`AdminTableEditPanel`** (fields, then small
+  grey **Cancel** + small navy **Save Changes** via `saveLabel`, Save disabled until valid; 12px
+  sides; a **very subtle dashed line** — `1px dashed #EEF0F5`, the table's own row-rule colour, edge to edge across the table —
+  between the row and its form, 16px above the fields); `AdminTableEditRow` puts it in a full-width cell (padding set on
+  `td.MuiTableCell-root` so a compact table's padding cannot leave white edges). Fields are in-place
+  edit fields (`adminFieldSx`, size small, 12px gaps, three per row). The row being edited takes
+  **`adminTableEditingRowSx`** (MUI table) or **`adminGridEditingRowSx`** (a grid table —
+  `FieldColumnTable rowDetail` applies it itself). One edit at a
+  time: the other rows' actions and the card's Add are disabled meanwhile. **Row actions are small
+  neutral icon buttons** — **`adminRowIconButtonSx`** (pencil `solar:pen-bold-duotone` / trash
+  `solar:trash-bin-minimalistic-bold-duotone`, 18px, light grey `#A0A7B5` → navy `#1C2A6E` with a `#F1F3F8` circle on hover (2026-12-03: `#8891A6` read too dark),
+  never red) — not outlined text buttons. First used by Reviews and Approval's Collateral
+  Amendments; also every Application Profile list (2026-12-03 — `FieldColumnTable` takes
+  **`rowActions`**, a trailing untitled 80px column, and **`rowDetail`**, a full-width block under a
+  row); shown on the showcase under *In-place editing & fields*.
 - **Fit-to-width variant:** `BureauTable` (`bureau-results-tables.tsx`)
   keeps `size="small"`, a per-column `<colgroup>` and hover tooltips. Its
   header and row styling still come from these primitives.
@@ -795,7 +830,9 @@ A spreadsheet-style table for figures entered per period, added
 2026-10-28. It is used by the Financial Statement form; any future
 per-period form should use it.
 
-- **`AdminDataGrid({ columns, labelWidth?, children })`:** the grid shell.
+- **`AdminDataGrid({ columns, labelWidth?, compact?, children })`:** the grid shell. `compact`
+  (2026-12-03, first used by the Annotation Fee's fee grid): tighter rows (3px cell padding, 12.5px),
+  26px inputs and a 240px label column — for a short grid inside a modal, like `AdminTableCard compact`.
   - It scrolls horizontally inside its (caller-provided) card, and the
     label column (300px) stays sticky.
   - Header cells use the admin table header values; each column can carry
@@ -985,7 +1022,12 @@ period.
 
 - **Top nav / side nav:** two modes (`nav-mode-context.tsx`), toggled from
   the floating settings popover. Default is top. Page content is identical
-  in both.
+  in both. Top nav: Dashboard · Application ▾ · Request ▾ · **⋯** — the
+  last is an icon-only 36px `eva:more-horizontal-fill` button (solid, not duotone — the duotone dots had a lighter middle dot) (10px
+  radius, `#F1F3F8` on hover, `#EEF1FE` while open or on one of its pages)
+  whose menu holds the pages that aren't steps or queues: **Negative List**
+  and **Legal Document Management** (`moreItems` in `config-nav-admin.tsx`,
+  `iconOnly: true`; 2026-12-03). The side nav shows it as a "More" section.
 - **Floating settings popover** (`nav-settings-button.tsx`, bottom-right
   gear): "Menu navigation" (the nav-mode toggle), "Page actions" (per-page
   dev/test actions registered via `useRegisterPageActions` — e.g. "Fill
@@ -1192,6 +1234,13 @@ any of these change:
 
 ## 16. Change History
 
+- **2026-12-03** — Document view modal (`LegalPreviewDialog`) added: PDF / DOCX in the header beside the X, no footer or second Close; demo under Dialogs & modals on the showcase.
+- **2026-12-03** — Top nav ⋯ menu (Negative List · Legal Document Management): icon-only 36px solid `eva:more-horizontal-fill`; shown under Navigation & workflow patterns on the showcase.
+- **2026-12-03** — `adminRowIconButtonSx` (G45) lighter: `#A0A7B5` at rest (was `#8891A6` — too dark), navy + `#F1F3F8` on hover. Collateral Amendments' Add Collateral is a card-header action — small contained navy (`primaryNavyButtonSx`, px 1.75 / py 0.5 / 12.5px, add-circle icon) like For Document Signing beside it.
+- **2026-12-03** — G45: a very subtle dashed line (`#EEF0F5`, the row-rule colour), edge to edge, between the edited row and its form (tried inset `#E1E4ED` dashed, `#E9EBF1` dashed and solid — too strong).
+- **2026-12-03** — `AdminTableEditRow` / `AdminTableEditPanel` (G45) settled: back to the first look — a full-width grey band (`#F5F6FA`) under the row, edge to edge with no white margin (the cell padding override), the edited row in the same grey; the inset card and the tint + navy bar were tried and dropped.
+- **2026-12-03** — `AdminTableEditRow` (G45) restyled: the edit is the rounded `AdminInlineEdit` box inset 12px under its row (was a square full-bleed grey band with white edges from the compact table's cell padding).
+- **2026-12-03** — added `AdminTableEditRow` (G45) + `adminTableEditingRowSx` / `adminRowIconButtonSx` (`admin-table.tsx`): editing a table row opens its fields in a full-width row under that line, inside the table; row Edit / Remove stay small neutral icon buttons. First used by Reviews and Approval's Collateral Amendments; demo on the showcase.
 - **2026-11-13** — added `AdminImagePreviewDialog` (G40): image View opens a modal, not a new tab (Presented IDs, document thumbnails). `AdminFileDropzone` gained `single` (one file, replaced on a new pick; the dropzone hides until removed) and `imagesOnly`.
 - **2026-11-13** — extracted `AdminDocumentThumb` (G39) from the Application Details card; the Application Profile's Presented IDs show the ID images with it.
 - **2026-11-13** — added `AdminInlineEdit` (G38): the Application Profile now edits per group in place (Contact Details, Residential Address …) instead of a section dialog.

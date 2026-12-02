@@ -37,6 +37,11 @@ import {
   iconButtonBorderedSx,
   type SemanticTone,
   adminTableHeadRowSx,
+  adminTableBodyRowSx,
+  AdminTableCard,
+  AdminTableEditRow,
+  adminRowIconButtonSx,
+  adminTableEditingRowSx,
   adminFieldSx,
   FieldTable,
   FieldTableRow,
@@ -50,6 +55,11 @@ import {
   useAdminToast,
 } from 'src/components/admin-ui';
 import { CollapsibleSection, CollapsibleSectionBadge } from 'src/components/collapsible-section';
+
+import { prefillFields } from './legal/legal-templates';
+import { LegalPreviewDialog } from './legal/legal-preview-dialog';
+
+import type { LegalDocDraft } from './legal/legal-types';
 
 // ----------------------------------------------------------------------
 // Live showcase of the admin-portal design system — the visual counterpart
@@ -397,8 +407,38 @@ const COMPONENT_REGISTRY: { g: string; name: string; purpose: string; source: st
     purpose: "Floating Saved message (toast)",
     source: "components/admin-ui/admin-toast.tsx",
     usedIn: "application-profile-view, credit-scoring-view"
+  },
+  {
+    g: "G45",
+    name: "AdminTableEditRow",
+    purpose: "Edit a table row in place — a full-width row under that line (+ adminTableEditingRowSx, adminRowIconButtonSx)",
+    source: "components/admin-ui/admin-table.tsx",
+    usedIn: "reviews-approval-collateral"
   }
 ];
+
+// Document view modal demo (2026-12-03) — a made-up borrower, nothing is saved.
+const DEMO_DOC: LegalDocDraft = {
+  key: 'approval-letter',
+  status: 'generated',
+  fields: {},
+  generatedAt: null,
+  signedFileName: null,
+  signedFileData: null,
+  signedAt: null,
+  updatedAt: null,
+};
+const DEMO_DOC_FIELDS = prefillFields('approval-letter', {
+  borrower: 'Juan Dela Cruz',
+  address: '123 Sample St., Quezon City',
+  amount: '1500000',
+  term: '36 months',
+  rate: '1.5% per month',
+  collateral: 'House and lot',
+  tct: 'TCT No. 000-0000',
+  spouse: 'Maria Dela Cruz',
+  date: 'December 3, 2026',
+});
 
 const KNOWN_EXCEPTIONS: string[] = [
   'ConfirmDialog declares a `tone` prop that is never used — colour comes from the `confirmDialogActionToneSx` spread instead. Do not pass `tone`. (Documented, not fixed.)',
@@ -549,9 +589,15 @@ export function DesignSystemView() {
   const [cardExpanded, setCardExpanded] = useState(true);
   const [aiExpanded, setAiExpanded] = useState(true);
   const [confirmTone, setConfirmTone] = useState<'default' | 'destructive' | 'delete' | null>(null);
+  const [demoDocOpen, setDemoDocOpen] = useState(false);
   const { showToast, toastElement } = useAdminToast();
   const [demoFiles, setDemoFiles] = useState<File[]>([]);
   const [demoInline, setDemoInline] = useState<{ name: string; remarks: string } | null>(null);
+  const [demoRows, setDemoRows] = useState([
+    { id: 'a', refNo: 'TCT-2024-00981', type: 'Real Estate', value: '2500000' },
+    { id: 'b', refNo: 'PLT-NBC-4412', type: 'Vehicle', value: '850000' },
+  ]);
+  const [demoRowEdit, setDemoRowEdit] = useState<{ id: string; refNo: string; value: string } | null>(null);
   const [demoEntries, setDemoEntries] = useState(['Entry A']);
   const [demoText, setDemoText] = useState('');
   const [demoAmount, setDemoAmount] = useState('');
@@ -1127,6 +1173,23 @@ export function DesignSystemView() {
             These triggers change no application state. `ConfirmDialog` also declares an unused `tone`
             prop — see Known exceptions.
           </ShowcaseNote>
+
+          <Box sx={{ mt: 3 }}>
+            <SubHeading>Document view modal</SubHeading>
+            <Button variant="outlined" onClick={() => setDemoDocOpen(true)} startIcon={<Iconify icon="solar:eye-bold-duotone" width={18} />} sx={outlinedNavyButtonSx}>
+              Open document view
+            </Button>
+            <Spec
+              rows={[
+                ['Component', <code key="value">LegalPreviewDialog({'{ doc, fields, onClose }'})</code>],
+                ['Source', <code key="value">sections/admin/legal/legal-preview-dialog.tsx</code>],
+                ['Specs', 'Dialog md · header: title 16/700 #14172A + one-line subtitle 13 #8891A6 on the left; on the right small outlined navy PDF · DOCX (download icon 18px, px 1.5) then the close X · body #F5F6FA with the white page (max 720, 6px radius, soft shadow, Times New Roman 15 / 1.7) · a Signed document carries a rotated green “Signed · date” stamp'],
+                ['Rule', 'No footer and no second Close button — the X closes it; the document actions sit in the header beside the X (2026-12-03)'],
+                ['Used in', 'Legal Documents table and Reviews and Approval (Loan Approval Letter) — every View'],
+              ]}
+            />
+          </Box>
+          <LegalPreviewDialog doc={demoDocOpen ? DEMO_DOC : null} fields={DEMO_DOC_FIELDS} onClose={() => setDemoDocOpen(false)} />
         </SectionCard>
 
         {/* Report & list tables (G26) ---------------------------- */}
@@ -1295,6 +1358,76 @@ export function DesignSystemView() {
                 ['Used in', 'application-profile-view (every group, Add Document, Add Promissory Note)'],
               ]}
             />
+            <SubHeading>AdminTableEditRow — edit a table row in place</SubHeading>
+            <AdminTableCard compact>
+              <TableHead>
+                <TableRow sx={adminTableHeadRowSx}>
+                  <TableCell>Collateral</TableCell>
+                  <TableCell align="right" sx={{ width: 150 }}>
+                    Market Value
+                  </TableCell>
+                  <TableCell align="right" sx={{ width: 88 }} />
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {demoRows.map((row) => {
+                  const open = demoRowEdit?.id === row.id;
+                  return [
+                    <TableRow key={row.id} sx={{ ...adminTableBodyRowSx(), ...(open && adminTableEditingRowSx) }}>
+                      <TableCell>
+                        <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#14172A' }}>{row.refNo}</Typography>
+                        <Typography sx={{ fontSize: 12, color: '#8891A6' }}>{row.type}</Typography>
+                      </TableCell>
+                      <TableCell align="right" sx={{ fontSize: 13, fontWeight: 700, color: '#1C2A6E', fontVariantNumeric: 'tabular-nums' }}>
+                        ₱{Number(row.value).toLocaleString()}
+                      </TableCell>
+                      <TableCell align="right">
+                        <IconButton
+                          size="small"
+                          aria-label={`Edit ${row.refNo}`}
+                          disabled={!!demoRowEdit}
+                          onClick={() => setDemoRowEdit({ id: row.id, refNo: row.refNo, value: row.value })}
+                          sx={adminRowIconButtonSx}
+                        >
+                          <Iconify icon="solar:pen-bold-duotone" width={18} />
+                        </IconButton>
+                        <IconButton size="small" aria-label={`Remove ${row.refNo}`} disabled={!!demoRowEdit} onClick={() => showToast('Removed (demo)', 'deleted')} sx={adminRowIconButtonSx}>
+                          <Iconify icon="solar:trash-bin-minimalistic-bold-duotone" width={18} />
+                        </IconButton>
+                      </TableCell>
+                    </TableRow>,
+                    open && demoRowEdit && (
+                      <AdminTableEditRow
+                        key={`${row.id}-edit`}
+                        colSpan={3}
+                        saveDisabled={!demoRowEdit.refNo.trim()}
+                        onCancel={() => setDemoRowEdit(null)}
+                        onSave={() => {
+                          setDemoRows((current) => current.map((item) => (item.id === row.id ? { ...item, refNo: demoRowEdit.refNo.trim(), value: demoRowEdit.value } : item)));
+                          setDemoRowEdit(null);
+                          showToast('Row updated');
+                        }}
+                      >
+                        <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' } }}>
+                          <TextField size="small" label="TCT / Ref. No." value={demoRowEdit.refNo} onChange={(event) => setDemoRowEdit((current) => current && { ...current, refNo: event.target.value })} InputLabelProps={{ shrink: true }} sx={adminFieldSx} />
+                          <TextField size="small" label="Market Value" value={demoRowEdit.value} onChange={(event) => setDemoRowEdit((current) => current && { ...current, value: event.target.value.replace(/\D/g, '') })} InputLabelProps={{ shrink: true }} sx={adminFieldSx} />
+                        </Box>
+                      </AdminTableEditRow>
+                    ),
+                  ];
+                })}
+              </TableBody>
+            </AdminTableCard>
+            <Spec
+              rows={[
+                ['Component', <span key="value"><code>AdminTableEditRow({'{ colSpan, saveLabel?, onCancel, onSave, saveDisabled?, children }'})</code> · G45</span>],
+                ['Source', <code key="value">components/admin-ui/admin-table.tsx</code>],
+                ['Specs', 'Edit opens the fields in a full-width row right under that line, inside the table (colSpan) · a full-width grey band (#F5F6FA) under the row, edge to edge — no white margin, no card · the edited row in the same grey · a very subtle dashed line (#EEF0F5), edge to edge, between the row and its form · Cancel small grey + Save Changes small navy · the edited row takes adminTableEditingRowSx (grid tables: adminGridEditingRowSx) · one edit at a time — the other rows\' actions and Add are disabled'],
+                ['Row actions', <span key="value">small neutral <code>IconButton</code>s with <code>adminRowIconButtonSx</code> — pencil / trash (solar bold-duotone, 18px), light grey #A0A7B5 → navy on hover, never red; no outlined text buttons</span>],
+                ['Fields', 'adminFieldSx, size small, 12px gaps, three per row (the in-place edit fields)'],
+                ['Used in', 'reviews-approval-collateral (Collateral Amendments)'],
+              ]}
+            />
             <SubHeading>AdminEntryCard + AdminAddEntryButton — repeatable entries</SubHeading>
             <Stack spacing={1.5}>
               {demoEntries.map((entry, index) => (
@@ -1343,6 +1476,19 @@ export function DesignSystemView() {
             Bottom-right gear button. Contains: <strong>Menu navigation</strong> (top / side nav-mode
             toggle), <strong>Page actions</strong> (per-page dev/test actions like &ldquo;Fill with
             Sample Data&rdquo;), and <strong>Reference → View design system</strong> (this page).
+          </Typography>
+
+          <SubHeading>Top nav — the ⋯ menu</SubHeading>
+          <Stack direction="row" spacing={3} alignItems="center" sx={{ mb: 1, px: 2, height: 52, borderRadius: '12px', border: '1px solid #EEF0F5', bgcolor: 'common.white', width: 'fit-content' }}>
+            {['Dashboard', 'Application', 'Request'].map((label) => (
+              <Typography key={label} sx={{ fontSize: 14, fontWeight: 600, color: '#5A6273' }}>{label}</Typography>
+            ))}
+            <Box sx={{ width: 36, height: 36, borderRadius: '10px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: '#1C2A6E', bgcolor: '#EEF1FE' }}>
+              <Iconify icon="eva:more-horizontal-fill" width={22} />
+            </Box>
+          </Stack>
+          <Typography sx={{ fontSize: 13, color: '#5A6273', lineHeight: 1.6, mb: 2.5 }}>
+            Icon-only 36px button (solid <code>eva:more-horizontal-fill</code> — the duotone dots had a lighter middle dot), 10px radius, <code>#F1F3F8</code> on hover, <code>#EEF1FE</code> while open or on one of its pages. Menu: <strong>Negative List</strong> · <strong>Legal Document Management</strong> (<code>moreItems</code>, <code>config-nav-admin.tsx</code>). The side nav shows it as a &ldquo;More&rdquo; section.
           </Typography>
 
           <SubHeading>Decision gate — Proceed / Disapprove card</SubHeading>

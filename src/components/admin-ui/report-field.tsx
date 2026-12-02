@@ -161,6 +161,8 @@ export function FieldColumnTable({
   hideHeader,
   labelColumn = true,
   dashed = true,
+  rowActions,
+  rowDetail,
 }: {
   columns: string[];
   rows: React.ReactNode[][];
@@ -172,8 +174,17 @@ export function FieldColumnTable({
   labelColumn?: boolean;
   /** Dashed hairlines between rows (the admin default since 2026-11-14); false = solid. */
   dashed?: boolean;
+  /** A trailing, untitled column with the row's actions (G45: Edit / Remove icon buttons). */
+  rowActions?: (rowIndex: number) => React.ReactNode;
+  /**
+   * A full-width block right under a row — the row's edit (`AdminTableEditPanel`, G45). The row
+   * takes the panel's grey and loses the rule between them.
+   */
+  rowDetail?: (rowIndex: number) => React.ReactNode;
 }) {
-  const gridTemplateColumns = { xs: '1fr', sm: template ?? `repeat(${columns.length}, minmax(0, 1fr))` };
+  const baseTemplate = template ?? `repeat(${columns.length}, minmax(0, 1fr))`;
+  const gridTemplateColumns = { xs: '1fr', sm: rowActions ? `${baseTemplate} 80px` : baseTemplate };
+  const rule = `1px ${dashed ? 'dashed' : 'solid'} #EEF0F5`;
   const cellSx = { px: 1.5, py: 0.75, minWidth: 0, display: 'flex', alignItems: 'center' };
   return (
     <FieldTable>
@@ -187,13 +198,17 @@ export function FieldColumnTable({
               <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#8891A6' }}>{column}</Typography>
             </Box>
           ))}
+          {rowActions && <Box />}
         </Box>
       )}
-      {rows.map((row, rowIndex) => (
+      {rows.map((row, rowIndex) => {
+        const detail = rowDetail?.(rowIndex);
+        return (
+        <Box key={rowIndex} sx={{ '&:not(:last-of-type)': { borderBottom: rule } }}>
         <Box
-          key={rowIndex}
           data-row={rowIndex}
-          sx={{ display: 'grid', gridTemplateColumns, '&:not(:last-of-type)': { borderBottom: `1px ${dashed ? 'dashed' : 'solid'} #EEF0F5` } }}
+          // The row being edited joins its edit below (G45, adminGridEditingRowSx): the same grey.
+          sx={{ display: 'grid', gridTemplateColumns, ...(detail ? { bgcolor: '#F5F6FA' } : {}) }}
         >
           {row.map((cell, cellIndex) => (
             <Box
@@ -223,8 +238,12 @@ export function FieldColumnTable({
               </Typography>
             </Box>
           ))}
+          {rowActions && <Box sx={{ ...cellSx, justifyContent: 'flex-end', px: 1 }}>{rowActions(rowIndex)}</Box>}
         </Box>
-      ))}
+        {detail}
+        </Box>
+        );
+      })}
     </FieldTable>
   );
 }

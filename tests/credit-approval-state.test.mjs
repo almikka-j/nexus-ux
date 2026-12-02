@@ -56,6 +56,10 @@ test('blank draft and hydration of old storage', () => {
   assert.deepEqual(plain(state.hydrateCreditApproval({ loanCycle: 'renewal' })), { ...blank, loanCycle: 'renewal' });
   // The old free-text loan cycle ("2") is not an option, so it clears.
   assert.deepEqual(plain(state.hydrateCreditApproval({ loanCycle: '2' })), blank);
+  // Required Approval Authority is a list now (multi-select, 2026-12-03): one stored committee becomes a list of one.
+  assert.deepEqual(plain(state.hydrateCreditApproval({ approvalAuthority: 'crecom' }).approvalAuthority), ['crecom']);
+  assert.deepEqual(plain(state.hydrateCreditApproval({ approvalAuthority: ['smt', 'execom'] }).approvalAuthority), ['smt', 'execom']);
+  assert.deepEqual(plain(state.hydrateCreditApproval({ approvalAuthority: '' }).approvalAuthority), []);
   // Legal Documents used to be free text; the checklist starts empty.
   assert.deepEqual(plain(state.hydrateCreditApproval({ legalDocuments: 'Promissory Note' })).legalDocuments, []);
   assert.equal('creditConditions' in blank, false);

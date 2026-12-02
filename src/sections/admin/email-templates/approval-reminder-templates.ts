@@ -69,7 +69,14 @@ function escapeHtml(value: string) {
 // with the colour logo, the copyright and the disclaimers.
 type Brand = { logoUrl: string; logoWhiteUrl: string; year: string };
 
-function frame(brand: Brand, header: { title: string; meta: string }, preheader: string, body: string) {
+// The footer's first line: staff reminders are internal and confidential; a client email
+// (Loan approval, 2026-12-03) speaks to the borrower.
+const STAFF_NOTE =
+  'This is an automated reminder from the PG Finance Loan Management System. Please do not reply to this email. CONFIDENTIAL: this message contains borrower information intended only for authorized PG Finance personnel, handled under the Data Privacy Act of 2012. If you received it in error, delete it and notify the sender.';
+const CLIENT_NOTE =
+  'This email was sent by PG Finance about your loan application. Please do not reply to this email — contact your account officer instead. Your personal information is handled under the Data Privacy Act of 2012. PG Finance will never ask for your password or PIN by email.';
+
+function frame(brand: Brand, header: { title: string; meta: string }, preheader: string, body: string, note: string = STAFF_NOTE) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -94,7 +101,7 @@ ${body}
 <tr><td style="padding:28px 40px 36px;border-top:1px solid ${LINE};border-radius:0 0 16px 16px;font-family:${FONT};">
 <img src="${escapeHtml(brand.logoUrl)}" width="96" height="18" alt="PG Finance" style="display:block;border:0;height:18px;width:96px;">
 <p style="margin:12px 0 14px;font-size:13px;color:#8891A6;">&copy; ${escapeHtml(brand.year)} PG Finance. All rights reserved.</p>
-<p style="margin:0 0 10px;font-size:11.5px;line-height:1.6;color:#8891A6;">This is an automated reminder from the PG Finance Loan Management System. Please do not reply to this email. CONFIDENTIAL: this message contains borrower information intended only for authorized PG Finance personnel, handled under the Data Privacy Act of 2012. If you received it in error, delete it and notify the sender.</p>
+<p style="margin:0 0 10px;font-size:11.5px;line-height:1.6;color:#8891A6;">${escapeHtml(note)}</p>
 <p style="margin:0;font-size:11.5px;line-height:1.6;color:#8891A6;">PG Finance puts the security of the client at a high priority. Therefore, we have put efforts into ensuring that the message is error and virus-free. Unfortunately, full security of the email cannot be ensured as, despite our efforts, the data included in emails could be infected, intercepted, or corrupted. Therefore, the recipient should check the email for threats with proper software, as the sender does not accept liability for any damage inflicted by viewing the content of this email.</p>
 </td></tr>
 </table>
@@ -259,4 +266,88 @@ export const DIGEST_REMINDER_TAGS: DigestReminderData = {
   oldestDays: tag('oldest_days_pending'),
   approvalsUrl: tag('approvals_url'),
   applications: [taggedApplication],
+};
+
+// ----------------------------------------------------------------------
+// Template 3 — Loan approval, to the client (2026-12-03, docs/218-reviews-and-approval.md): sent
+// from Reviews and Approval after the officer has told the borrower by phone, with the Approval
+// Letter attached. When the approval needs additional collateral, it says so (highlighted).
+// ----------------------------------------------------------------------
+
+export type LoanApprovalData = EmailBrand & {
+  borrowerName: string;
+  applicationNo: string;
+  loanType: string;
+  approvedAmount: string;
+  term: string;
+  interestRate: string;
+  collateral: string;
+  /** Blank when none is needed — the row and the paragraph are left out. */
+  additionalCollateral: string;
+  officerName: string;
+  officerPhone: string;
+  branch: string;
+};
+
+export function buildLoanApprovalEmail(data: LoanApprovalData): EmailTemplateOutput {
+  const subject = `Your PG Finance loan is approved — ${data.applicationNo}`;
+  const preheader = `Good news, ${data.borrowerName}: your ${data.loanType} of ${data.approvedAmount} is approved. Your approval letter is attached.`;
+  const extra = data.additionalCollateral.trim();
+  const body = `
+<p style="margin:0 0 16px;">Hi ${escapeHtml(data.borrowerName)},</p>
+<p style="margin:0 0 20px;">As ${escapeHtml(data.officerName)} told you over the phone, your loan application has been <span style="font-weight:600;color:${TEXT};">approved</span>. Here are the approved terms — your <span style="font-weight:600;color:${TEXT};">Approval Letter</span> is attached.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ${LINE};border-radius:10px;border-collapse:separate;overflow:hidden;">
+${detailRow('Application No.', data.applicationNo)}
+${detailRow('Loan', data.loanType)}
+${detailRow('Approved Amount', data.approvedAmount)}
+${detailRow('Term', data.term)}
+${detailRow('Interest Rate', data.interestRate)}
+${detailRow('Collateral', data.collateral)}
+${extra ? detailRow('Additional Collateral Needed', extra, true) : ''}
+</table>
+${extra ? `<p style="margin:20px 0 0;">The approval needs the <span style="font-weight:600;color:${ALERT_TEXT};">additional collateral</span> above. Please let your account officer know if you agree to add it.</p>` : ''}
+<p style="margin:20px 0 8px;font-weight:600;color:${TEXT};">Next steps</p>
+<ol style="margin:0;padding-left:20px;">
+<li style="margin-bottom:6px;">Read the attached Approval Letter.</li>
+<li style="margin-bottom:6px;">Sign it to show you agree, and return it to ${escapeHtml(data.branch)} or to your account officer.</li>
+<li>We then prepare your loan documents for signing.</li>
+</ol>
+<p style="margin:20px 0 0;">Questions? Call ${escapeHtml(data.officerName)}, your account officer, at <span style="font-weight:600;color:${TEXT};">${escapeHtml(data.officerPhone)}</span>.</p>`;
+  return {
+    subject,
+    preheader,
+    html: frame(data, { title: 'Your loan is approved', meta: `${data.applicationNo} · ${data.loanType}` }, preheader, body, CLIENT_NOTE),
+  };
+}
+
+export const LOAN_APPROVAL_SAMPLE: LoanApprovalData = {
+  ...SAMPLE_BRAND,
+  borrowerName: 'Maria Santos',
+  applicationNo: 'PGFC-000142',
+  loanType: 'SME Loan',
+  approvedAmount: '₱500,000.00',
+  term: '24 months',
+  interestRate: '18% per annum',
+  collateral: 'Real Estate — TCT-2024-00981 — Makati City',
+  additionalCollateral: 'Real Estate — TCT-2024-01277 — Pasig City',
+  officerName: 'Ramon Cruz',
+  officerPhone: '0917 555 0142',
+  branch: 'PG Finance Makati Branch',
+};
+
+export const LOAN_APPROVAL_TAGS: LoanApprovalData = {
+  logoUrl: tag('logo_url'),
+  logoWhiteUrl: tag('logo_white_url'),
+  year: tag('year'),
+  borrowerName: tag('borrower_name'),
+  applicationNo: tag('application_no'),
+  loanType: tag('loan_type'),
+  approvedAmount: tag('approved_amount'),
+  term: tag('loan_term'),
+  interestRate: tag('interest_rate'),
+  collateral: tag('collateral'),
+  additionalCollateral: tag('additional_collateral'),
+  officerName: tag('officer_name'),
+  officerPhone: tag('officer_phone'),
+  branch: tag('branch'),
 };

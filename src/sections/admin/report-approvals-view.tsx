@@ -112,8 +112,8 @@ export function ReportApprovalsView() {
   const presentationCommittee = review.creditApproval.approvalAuthority;
   const presentationRowStatus = presentationStatus(presentation, creditApprovalStatus(review.creditApproval));
   const presentationCount = approvedCount(presentation);
-  const presentationDetails = presentationCommittee
-    ? `${committeeLabel(presentationCommittee)} · Approved ${presentationCount.approved}/${presentationCount.present}`
+  const presentationDetails = presentationCommittee.length
+    ? `${presentationCommittee.map(committeeLabel).join(', ')} · Approved ${presentationCount.approved}/${presentationCount.present}`
     : '—';
   // Before the Credit Approval is approved it reads "Not ready" (For Approval once it is).
   const presentationRowCopy =

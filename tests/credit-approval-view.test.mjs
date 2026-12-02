@@ -10,7 +10,7 @@ const plain = (value) => JSON.parse(JSON.stringify(value));
 const BLANK_DRAFT = {
   dosri: '', pep: '', loanCycle: '', racCompliance: '', productPolicyCompliance: '', regulatoryCompliance: '',
   riskClassification: '', legalDocuments: [], facilityEdits: {},
-  otherPreReleaseConditions: '', aoJustification: '', approvalAuthority: '', decision: '', decisionRemarks: '',
+  otherPreReleaseConditions: '', aoJustification: '', approvalAuthority: [], decision: '', decisionRemarks: '',
   decidedAt: null, decidedBy: null, submittedAt: null, submittedSnapshot: null,
 };
 
@@ -41,6 +41,7 @@ const OPTIONS = {
   COMPLIANCE_OPTIONS: [{ value: 'compliant', label: 'Compliant' }, { value: 'deviation', label: 'Deviation' }],
   RISK_OPTIONS: [{ value: 'standard', label: 'Standard Risk' }],
   AUTHORITY_OPTIONS: [{ value: 'smt', label: 'SMT Approval' }, { value: 'crecom', label: 'CRECOM Approval' }, { value: 'execom', label: 'EXECOM Approval' }],
+  authorityLabels: (values) => ['SMT Approval', 'CRECOM Approval', 'EXECOM Approval'].filter((_, i) => values.includes(['smt', 'crecom', 'execom'][i])).join(', ') || '—',
   FACILITY_FIELDS: {
     'Loan Purpose': { kind: 'select', options: ['Working Capital'] },
     'Loan Term': { kind: 'months' },
@@ -152,7 +153,7 @@ function renderView(options) {
   return { tree: exports.CreditApprovalView(), calls, actions };
 }
 
-const SUBMITTED = { ...BLANK_DRAFT, aoJustification: 'x', riskClassification: 'standard', approvalAuthority: 'smt', submittedAt: '2026-11-05T00:00:00Z', submittedSnapshot: { source: { ...SOURCE, applicationNo: 'FROZEN' }, report: { ...REPORT, risks: 'Frozen risks' } } };
+const SUBMITTED = { ...BLANK_DRAFT, aoJustification: 'x', riskClassification: 'standard', approvalAuthority: ['smt'], submittedAt: '2026-11-05T00:00:00Z', submittedSnapshot: { source: { ...SOURCE, applicationNo: 'FROZEN' }, report: { ...REPORT, risks: 'Frozen risks' } } };
 
 test('page follows the process-page layout: details card, report card to fill in place, then Submit for Review', () => {
   const { tree } = renderView();
@@ -184,7 +185,7 @@ test('Submit for Review waits for the required fields, then sends the live repor
   const blocked = byType(renderView().tree, 'AdminDecisionCard')[0];
   assert.equal(blocked.props.primary.disabled, true);
   assert.equal(blocked.props.notice, undefined); // no "Complete before submitting" notice
-  const draft = { ...BLANK_DRAFT, aoJustification: 'Strong', riskClassification: 'standard', approvalAuthority: 'crecom', recommendedDecision: 'approved' };
+  const draft = { ...BLANK_DRAFT, aoJustification: 'Strong', riskClassification: 'standard', approvalAuthority: ['crecom'], recommendedDecision: 'approved' };
   const { tree, calls } = renderView({ draft });
   const card = byType(tree, 'AdminDecisionCard')[0];
   assert.equal(card.props.primary.disabled, false);
@@ -324,7 +325,7 @@ test('the open report has fill-in fields in place that save as you type', () => 
 
 test('a decided report reads every entered value back, with no fields', () => {
   const { exports } = load('credit-approval-report-content.tsx');
-  const draft = { ...BLANK_DRAFT, facilityEdits: { 'Loan Purpose': 'Working capital', Facility: 'Housing Loan' }, legalDocuments: ['promissory-note', 'real-estate-mortgage'], loanCycle: 'renewal', dosri: 'no', racCompliance: 'deviation', approvalAuthority: 'crecom', decision: 'approved', submittedAt: 's' };
+  const draft = { ...BLANK_DRAFT, facilityEdits: { 'Loan Purpose': 'Working capital', Facility: 'Housing Loan' }, legalDocuments: ['promissory-note', 'real-estate-mortgage'], loanCycle: 'renewal', dosri: 'no', racCompliance: 'deviation', approvalAuthority: ['crecom'], decision: 'approved', submittedAt: 's' };
   const tree = exports.CreditApprovalReportContent({
     source: SOURCE, report: REPORT, draft, applicantId: 'maria', assignedOfficer: null, editable: false, onChange: () => {},
   });
@@ -472,32 +473,36 @@ test('with sample data on, the page and the report document show the sample-fill
   assert.equal(exports.CreditApprovalDocument().props.source.accountName, 'Sample Name');
 });
 
-test('VII shows the approval authority beside its Financial Evaluation / Credit Review basis', () => {
+test('VII: plain fields on the form (no table), the sheet table on the report', () => {
   const { exports } = load('credit-approval-report-content.tsx');
   const changes = [];
   const tree = exports.CreditApprovalReportContent({
-    source: SOURCE, report: REPORT, draft: { ...BLANK_DRAFT, approvalAuthority: 'smt' }, applicantId: 'maria', assignedOfficer: null, editable: true, onChange: (data) => changes.push(data),
+    source: SOURCE, report: REPORT, draft: { ...BLANK_DRAFT, approvalAuthority: ['smt'] }, applicantId: 'maria', assignedOfficer: null, editable: true, onChange: (data) => changes.push(data),
   });
-  const table = byType(tree, 'FieldColumnTable').find((t) => t.props.columns[2] === 'Financial Evaluation / Credit Review');
-  assert.deepEqual(plain(table.props.columns), ['Particulars', 'Result', 'Financial Evaluation / Credit Review']);
-  assert.equal(table.props.hideHeader, true);
-  const [label, tabs, basis] = table.props.rows[0];
-  assert.deepEqual([label, tabs.type, tabs.props.value, basis], ['Required Approval Authority', 'AdminChoiceTabs', 'smt', 'CRECOM endorsement · Recommendation: Approve · DSCR 1.45x']);
-  tabs.props.onChange('execom');
-  assert.deepEqual(plain(changes), [{ approvalAuthority: 'execom' }]);
-  // On the form the officer ticks one Decision — the recommended decision (final one in Report Approvals).
-  const formDecision = table.props.rows[1];
-  assert.deepEqual([formDecision[0], formDecision[1].type, formDecision[1].props.disabled, plain(formDecision[1].props.selected)], ['Decision', 'AdminChecklist', false, []]);
-  assert.deepEqual(plain(formDecision[1].props.options.map((o) => o.label)), ['Approved', 'Returned / Deferred', 'Declined']);
-  formDecision[1].props.onChange(['approved']);
+  // No table with fields in it on the form (2026-12-03).
+  assert.equal(byType(tree, 'FieldColumnTable').filter((t) => t.props.columns[2] === 'Financial Evaluation / Credit Review').length, 0);
+  // Several committees can be required — a dropdown multi-select (2026-12-03); its basis under it.
+  const authority = byType(tree, 'MultiSelectField').find((field) => field.props.label === 'Required Approval Authority');
+  assert.deepEqual(plain(authority.props.value), ['smt']);
+  authority.props.onChange(['crecom', 'execom']);
+  assert.deepEqual(plain(changes), [{ approvalAuthority: ['crecom', 'execom'] }]);
+  // The basis on top, a read-only row like Credit Conditions (2026-12-03).
+  const basisRow = byType(tree, 'FieldTableRow').find((row) => row.props.pairs[0][0] === 'Basis (Financial Evaluation / Credit Review)');
+  assert.equal(basisRow.props.pairs[0][1], 'CRECOM endorsement · Recommendation: Approve · DSCR 1.45x');
+  // On the form the officer ticks one Recommended Decision (final one in Report Approvals).
+  const labeled = byType(tree, 'AdminLabeledField').find((field) => field.props.label === 'Recommended Decision');
+  const checklist = labeled.props.children;
+  assert.deepEqual([checklist.type, checklist.props.disabled, plain(checklist.props.selected)], ['AdminChecklist', false, []]);
+  assert.deepEqual(plain(checklist.props.options.map((o) => o.label)), ['Approved', 'Returned / Deferred', 'Declined']);
+  checklist.props.onChange(['approved']);
   assert.deepEqual(plain(changes.at(-1)), { recommendedDecision: 'approved' });
   const picked = exports.CreditApprovalReportContent({
-    source: SOURCE, report: REPORT, draft: { ...BLANK_DRAFT, approvalAuthority: 'smt', recommendedDecision: 'approved' }, applicantId: 'maria', assignedOfficer: null, editable: true, onChange: (data) => changes.push(data),
+    source: SOURCE, report: REPORT, draft: { ...BLANK_DRAFT, approvalAuthority: ['smt'], recommendedDecision: 'approved' }, applicantId: 'maria', assignedOfficer: null, editable: true, onChange: (data) => changes.push(data),
   });
-  const pickedRow = byType(picked, 'FieldColumnTable').find((t) => t.props.columns[2] === 'Financial Evaluation / Credit Review').props.rows[1];
+  const pickedList = byType(picked, 'AdminLabeledField').find((field) => field.props.label === 'Recommended Decision').props.children;
   // Ticking another replaces it (one pick); unticking clears it.
-  pickedRow[1].props.onChange(['approved', 'declined']);
-  pickedRow[1].props.onChange([]);
+  pickedList.props.onChange(['approved', 'declined']);
+  pickedList.props.onChange([]);
   assert.deepEqual(plain(changes.slice(-2)), [{ recommendedDecision: 'declined' }, { recommendedDecision: '' }]);
   // The report shows the final decision once made, else the recommended one.
   const returned = exports.CreditApprovalReportContent({
@@ -529,7 +534,7 @@ test('II. Consolidated Credit Assessment: no step statuses and no View column; t
 
 test('the report ends with the Committee / Authority Decision Record (SMT, CRECOM, EXECOM)', () => {
   const { exports } = load('credit-approval-report-content.tsx');
-  const draft = { ...BLANK_DRAFT, approvalAuthority: 'crecom', decision: 'returned', decisionRemarks: 'Submit ITR', decidedBy: 'Jaime Reyes', decidedAt: '2026-11-05T01:00:00Z', submittedAt: 's' };
+  const draft = { ...BLANK_DRAFT, approvalAuthority: ['crecom'], decision: 'returned', decisionRemarks: 'Submit ITR', decidedBy: 'Jaime Reyes', decidedAt: '2026-11-05T01:00:00Z', submittedAt: 's' };
   const tree = exports.CreditApprovalReportContent({
     source: SOURCE, report: REPORT, draft, applicantId: 'maria', assignedOfficer: null, editable: false, onChange: () => {},
   });
@@ -543,7 +548,7 @@ test('the report ends with the Committee / Authority Decision Record (SMT, CRECO
   assert.equal(byType(tree, 'AdminNumberedSectionHeader').at(-1).props.title, 'Committee / Authority Decision Record');
   // For Review: the chosen committee row reads For Review.
   const pending = exports.CreditApprovalReportContent({
-    source: SOURCE, report: REPORT, draft: { ...BLANK_DRAFT, approvalAuthority: 'smt', submittedAt: 's' }, applicantId: 'maria', assignedOfficer: null, editable: false, onChange: () => {},
+    source: SOURCE, report: REPORT, draft: { ...BLANK_DRAFT, approvalAuthority: ['smt'], submittedAt: 's' }, applicantId: 'maria', assignedOfficer: null, editable: false, onChange: () => {},
   });
   assert.deepEqual(plain(byType(pending, 'FieldColumnTable').find((t) => t.props.columns[0] === 'Committee').props.rows[0]).slice(1), ['—', '—', 'For Review', '—']);
 });

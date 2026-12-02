@@ -349,14 +349,15 @@ test('editing is per group, in place: an Edit per group, one group open at a tim
   // Personal Info: one Edit for its groups (2026-11-27) — no per-group Edit for contact / addresses.
   assert.doesNotMatch(view, /groupHeading\('(contact|addresses|ids|personal)'/);
   assert.doesNotMatch(view, /groupHeading\('(residential|permanent)'/);
-  // Application Info has one Edit in its header (2026-11-26): Loan Information and Offered
-  // Collateral open together, one Save.
+  // Application Info has one Edit in its header (2026-11-26): Loan Information; Offered
+  // Collateral edits row by row (2026-12-03, G45).
   assert.match(view, /title="Application Information"[\s\S]{0,300}onEdit=\{editing === APP_INFO_EDIT \? undefined : \(\) => startAppInfoEdit\(\)\}/);
   assert.doesNotMatch(view, /groupHeading\('application-info'/);
-  assert.match(view, /saveLabel="Save Application Information"[\s\S]*\{groupFormFields\('application-info'\)\}[\s\S]*\{listFormRows\('collaterals'\)\}/);
-  assert.match(view, /saveFields\(registry\['application-info'\] \?\? \[\], draft, draftParts, \{\}\);\s*saveList\('collaterals', 'Offered Collateral', true\);/);
+  assert.match(view, /saveLabel="Save Application Information"[\s\S]*\{groupFormFields\('application-info'\)\}/);
+  assert.doesNotMatch(view, /listFormRows/);
+  assert.match(view, /\{listHeading\('collaterals', 'Offered Collateral'\)\}/);
   assert.doesNotMatch(view, /<Section id=\{sectionId\('collateral'\)\}/);
-  assert.match(view, /onEdit=\{listEdit\('loans'\)\}/);
+  assert.match(view, /action=\{listAddButton\('loans'\)\}/);
   assert.match(view, /useState<string \| null>\(null\)/);
   assert.match(view, /<AdminInlineEdit/);
   const inline = read('src/components/admin-ui/admin-edit-dialog.tsx');
@@ -386,8 +387,8 @@ test('edit fields take the same format as elsewhere: ₱ NumericFormat, +63 mobi
 test('an empty profile list uses the shared table empty state with an Add button', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.match(view, /<AdminTableEmptyState\s+compact\s+icon=\{config\.icon\}\s+title=\{config\.empty\}/);
-  // Collateral's Add opens the section's single edit with a new row.
-  assert.match(view, /action=\{<AdminAddEntryButton label=\{`Add \$\{config\.entry\}`\} onClick=\{\(\) => \(key === 'collaterals' \? startAppInfoEdit\(true\) : key === 'references' \? startWorkEdit\(true\) : startListEdit\(key, true\)\)\} \/>\}/);
+  // Every empty list's Add opens a new entry in place (2026-12-03).
+  assert.match(view, /action=\{<AdminAddEntryButton label=\{`Add \$\{config\.entry\}`\} onClick=\{\(\) => startRowAdd\(key\)\} \/>\}/);
   assert.match(view, /No collateral was offered on this application\. Use Add to record one\./);
 });
 
@@ -417,13 +418,13 @@ test('Application Information comes before Personal Information; the sample-list
 test('Work Info: borrower and spouse work like the staging tab, then References', () => {
   const { createApplicationProfile, hydrateApplicationProfile, buildSampleApplicationProfile, EMPLOYMENT_TYPES } = load();
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
-  // Work Information: one Edit in its header for the borrower's work and References (2026-11-26).
-  for (const heading of ['<SubHeading>Borrower&apos;s Work Information</SubHeading>', '<SubHeading>Spouse&apos;s Work Information</SubHeading>', '<SubHeading>References</SubHeading>', 'saveLabel="Save Work Information"', "onEdit={editing === WORK_EDIT ? undefined : () => startWorkEdit()}"])
+  // Work Information: one Edit in its header for the borrower's work; References edit row by row (2026-12-03).
+  for (const heading of ['<SubHeading>Borrower&apos;s Work Information</SubHeading>', '<SubHeading>Spouse&apos;s Work Information</SubHeading>', "{listHeading('references', 'References')}", 'saveLabel="Save Work Information"', "onEdit={editing === WORK_EDIT ? undefined : () => startWorkEdit()}"])
     assert.ok(view.includes(heading), heading);
   for (const text of ['Department & Job Title', 'Annual Gross Income', 'Length of Service / Operation', 'Employer / Business Name', 'Office Landline No.', 'Office E-mail', 'Employment Type', 'No. of Reg. Employees', 'No. of Contr. Employees', 'Unionized?', 'Shipname (if seafarer)'])
     assert.ok(view.includes(`'${text}'`), text);
   assert.deepEqual([...EMPLOYMENT_TYPES], ['Direct', 'Agency', 'Self-Employed']);
-  assert.match(view, /saveFields\(registry\['work-info'\] \?\? \[\], draft, draftParts, \{\}\);\s*saveList\('references', 'References', true\);/);
+  assert.match(view, /saveFields\(registry\['work-info'\] \?\? \[\], draft, draftParts, \{\}\);\s*setEditing\(null\);/);
   // Work forms: job → employment → address → office contact → company; a pair fills its row.
   assert.match(view, /'work-info': \['employment-status', 'employmentType', 'position', 'employerName', 'employerContact', 'officeEmail', 'employerAddress'/);
   // The staging form's widths: a 12-track grid, each field a quarter / third / half / whole row.
@@ -521,24 +522,30 @@ test('Co-Maker: added on the profile with the staging fields (no Age); Call Repo
   assert.match(view, /\{ key: 'civilStatus', label: 'Civil Status', options: CIVIL_STATUSES, span: 6 \}/);
   // Every birthday field is labelled Birthdate.
   assert.doesNotMatch(view, /'Birthday'|'Birth Date'/);
-  assert.match(view, /editableList\('comakers', 'Co-Makers'/);
+  assert.match(view, /listTable\('comakers', 'Co-Makers'/);
   // The Call Report's co-makers are collated into the one Co-Maker table — no "From the Call Report" label.
   assert.doesNotMatch(view, /From the Call Report/);
-  assert.match(view, /const entries = \[\.\.\.\(profile\[key\] as unknown as Record<string, string>\[\]\), \.\.\.\(listExtra\[key\] \?\? \[\]\)\];/);
+  assert.match(view, /const entries = \[\.\.\.stored, \.\.\.\(listExtra\[key\] \?\? \[\]\)\];/);
   assert.match(view, /comakers: review\.callReport\.comakerChanges/);
   // One prefix list for the preliminary application and the profile.
   assert.match(read('src/utils/borrower-options.ts'), /export const PREFIXES = \['Mr\.', 'Ms\.', 'Mrs\.', 'Dr\.', 'Engr\.', 'Atty\.'\]/);
   assert.doesNotMatch(read('src/sections/auth/preliminary-application-view.tsx'), /const PREFIXES = /);
 });
 
-test('an empty list shows only its empty state Add — no Edit button', () => {
+test('profile lists edit row by row in place (G45) — Add beside the heading, Edit / Remove per row', () => {
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
-  assert.match(view, /if \(\(profile\[key\] as unknown\[\]\)\.length\) return \(\) => startListEdit\(key\);\n    \/\/ Only rows from elsewhere: Edit opens a new one to add\.\n    return listExtra\[key\]\?\.length \? \(\) => startListEdit\(key, true\) : undefined;/);
-  for (const key of ['loans', 'creditCards', 'deposits', 'comakers']) assert.ok(view.includes(`onEdit={listEdit('${key}')}`), key);
-  // Trade References' three lists each have their Edit beside their heading.
-  assert.match(view, /\{listEdit\(key\) && <EditButton onClick=\{\(\) => startListEdit\(key\)\} \/>\}/);
-  // Collateral and References have no Edit of their own — their section header's single Edit covers them.
-  for (const key of ['collaterals', 'references']) assert.ok(!view.includes(`{listEdit('${key}') && <EditButton`), key);
+  // An empty list has only its empty state's Add; a list with rows has Add beside its heading.
+  assert.match(view, /if \(!hasRows \|\| rowAddId\(key\)\) return null;/);
+  for (const key of ['loans', 'creditCards', 'deposits', 'comakers']) assert.ok(view.includes(`action={listAddButton('${key}')}`), key);
+  for (const key of ['collaterals', 'references']) assert.ok(view.includes(`{listHeading('${key}'`), key);
+  assert.match(view, /\{listHeading\(key, title\)\}\s*\{listTable\(key, title\)\}/);
+  // Row Edit opens AdminTableEditPanel right under the row; Remove asks first; both neutral icons.
+  assert.match(view, /rowDetail=\{\(index\) =>\s*editId && stored\[index\]\?\.id === editId \? \(\s*<AdminTableEditPanel/);
+  assert.match(view, /onClick=\{\(\) => setRowToRemove\(\{ key, id: stored\[index\]\.id \}\)\}\s*sx=\{adminRowIconButtonSx\}/);
+  assert.match(view, /solar:pen-bold-duotone[\s\S]*solar:trash-bin-minimalistic-bold-duotone/);
+  // The Call Report's co-makers stay read-only — no actions on their rows.
+  assert.match(view, /index < stored\.length \? \(/);
+  assert.doesNotMatch(view, /listEdit\(|editableList\(/);
 });
 
 test('optional sections carry no "Optional" badge', () => {
@@ -673,7 +680,7 @@ test('profile tables: no shaded first column, dashed lines between rows', () => 
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
   assert.equal((view.match(/<FieldColumnTable\s+labelColumn=\{false\}\s+dashed/g) ?? []).length, (view.match(/<FieldColumnTable/g) ?? []).length);
   const field = read('src/components/admin-ui/report-field.tsx');
-  assert.match(field, /borderBottom: `1px \$\{dashed \? 'dashed' : 'solid'\} #EEF0F5`/);
+  assert.match(field, /`1px \$\{dashed \? 'dashed' : 'solid'\} #EEF0F5`/);
   assert.match(field, /bgcolor: labelColumn && cellIndex === 0 \? '#FAFBFD' : 'transparent'/);
 });
 

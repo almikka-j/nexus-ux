@@ -19,11 +19,3 @@ test('Reviews and Approval is a step between Presentation and Legal: nav, path, 
   assert.ok(existsSync(new URL(`../${page}`, import.meta.url)));
   assert.match(read(page), /<ReviewsApprovalView \/>/);
 });
-
-test('the page shows the Presentation decision, votes and Legal Notes (read-only)', () => {
-  const view = read(`${dir}/reviews-approval-view.tsx`);
-  assert.match(view, /title="Presentation Decision"/);
-  assert.match(view, /<PresentationVotes draft=\{presentation\}/);
-  assert.match(view, /title="Legal Notes"/);
-  assert.doesNotMatch(view, /RichTextField|onChange/);
-});

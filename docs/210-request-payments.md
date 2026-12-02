@@ -310,3 +310,9 @@ action in this app.
   logs a duplicate-key warning. Pre-dates this feature and is out of
   scope for it — see `docs/100-credit-investigation.md` for that page's
   own maintenance.
+
+## Annotation Fee (2026-12-03)
+
+Each of the Legal page's Annotation Fees (docs/220) is listed here like the CI and Appraisal fees once its
+payment is submitted from Fee Approvals: type "Annotation Fee" (Type filter too), amount = its
+Total; **Verify Payment** → Paid (`markAnnotationFeeAsPaid`).

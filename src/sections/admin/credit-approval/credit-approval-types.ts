@@ -6,7 +6,8 @@ import type { CreditScoringReportSnapshot } from '../credit-scoring/credit-scori
 
 export type ComplianceStatus = '' | 'compliant' | 'deviation' | 'pending-verification';
 export type RiskClassification = '' | 'standard' | 'elevated' | 'high-endorsable' | 'unacceptable';
-export type ApprovalAuthority = '' | 'smt' | 'crecom' | 'execom';
+/** A committee that must approve — several can be required (multi-select, 2026-12-03). */
+export type ApprovalAuthority = 'smt' | 'crecom' | 'execom';
 export type LegalDocument =
   | 'promissory-note'
   | 'disclosure-statement'
@@ -38,7 +39,7 @@ export type CreditApprovalDraft = {
   collateralIds: string[];
   collateralDescription: string;
   aoJustification: string;
-  approvalAuthority: ApprovalAuthority;
+  approvalAuthority: ApprovalAuthority[];
   // Fill with Sample Data also previews every blank auto value (UI demo).
   sampleData: boolean;
   // The officer's recommended decision (VII's Decision on the form, 2026-11-19);

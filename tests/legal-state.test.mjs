@@ -90,20 +90,15 @@ test('templates: one per legal document; prefill + render leave no placeholder; 
   assert.match(html, /&lt;b&gt;x&lt;\/b&gt;/);
 });
 
-test('sample: every requested document signed with a file; Docs in Order; it can be decided', () => {
-  const draft = sample.buildSampleLegal(['promissory-note', 'real-estate-mortgage'], ctx, 'Ramon Cruz');
-  const rows = state.legalRows(draft, ['promissory-note', 'real-estate-mortgage']);
-  assert.ok(rows.every((row) => row.status === 'signed' && row.signedFileData && row.generatedAt && Object.keys(row.fields).length));
-  assert.equal(draft.decision, 'docs-in-order');
-  assert.ok(draft.remarks && draft.sampleData);
-  assert.equal(state.canDecide(draft.decision, rows, draft.remarks), true);
-});
-
-test('sample with no legal documents requested: a decision it can make (Incomplete with remarks), not Docs in Order', () => {
-  const draft = sample.buildSampleLegal([], ctx, 'Ramon Cruz');
-  const rows = state.legalRows(draft, []);
-  assert.equal(draft.decision, 'incomplete');
-  assert.equal(state.canDecide(draft.decision, rows, draft.remarks), true);
+test('sample: in progress — every requested document generated but the last (still Requested), none signed; no decision (2026-12-03)', () => {
+  const draft = sample.buildSampleLegal(['promissory-note', 'disclosure-statement', 'real-estate-mortgage'], ctx, 'Ramon Cruz');
+  const rows = state.legalRows(draft, ['promissory-note', 'disclosure-statement', 'real-estate-mortgage']);
+  assert.deepEqual(plain(rows.map((row) => row.status)), ['generated', 'generated', 'requested']);
+  assert.ok(rows.slice(0, 2).every((row) => row.generatedAt && Object.keys(row.fields).length && !row.signedFileData));
+  assert.equal(draft.decision, '');
+  assert.equal(state.allGenerated(rows), false);
+  assert.equal(state.canDecide('docs-in-order', rows, ''), false);
+  assert.ok(draft.sampleData);
 });
 
 test('templates: a money field reads with separators and centavos', () => {

@@ -6,6 +6,7 @@ import type { SxProps, Theme } from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Table from '@mui/material/Table';
+import Button from '@mui/material/Button';
 import Collapse from '@mui/material/Collapse';
 import TableRow from '@mui/material/TableRow';
 import TableCell from '@mui/material/TableCell';
@@ -14,7 +15,7 @@ import TableContainer from '@mui/material/TableContainer';
 
 import { Iconify } from 'src/components/iconify';
 
-import { TONE_COLORS, adminCardSx, adminTypographySx, type SemanticTone } from './admin-tokens';
+import { TONE_COLORS, adminCardSx, adminTypographySx, primaryNavyButtonSx, type SemanticTone } from './admin-tokens';
 
 // ----------------------------------------------------------------------
 // The global admin table, extracted from Account Solicitation's queue table
@@ -292,5 +293,83 @@ export function AdminTableExpandableRow({
         </TableCell>
       </TableRow>
     </>
+  );
+}
+
+// ----------------------------------------------------------------------
+// Editing a table row in place (G45, 2026-12-03 — first used by Reviews and Approval's Collateral
+// Amendments): Edit opens the row's fields right under that line, inside the table, on a grey band
+// (#F5F6FA) that fills the full width edge to edge — no white margin, no card — and the row being
+// edited takes the same grey, so the two read as one. Fields are the in-place edit fields
+// (adminFieldSx, 12px gaps, three per row); small grey Cancel + small navy Save on the right. Row
+// actions stay small neutral icon buttons (`adminRowIconButtonSx` — pencil / trash, light grey → navy on
+// hover, never red).
+
+const EDITING_GREY = '#F5F6FA';
+
+/** The row being edited (an MUI table row) — the edit's grey, no rule under it. Spread after `adminTableBodyRowSx()`. */
+export const adminTableEditingRowSx = { '& td': { borderBottom: 0, bgcolor: EDITING_GREY } } as const;
+
+/** The row being edited in a grid table (`FieldColumnTable`) — the edit's grey. */
+export const adminGridEditingRowSx = { bgcolor: EDITING_GREY } as const;
+
+/** A row's Edit / Remove icon buttons (18px duotone icons). */
+export const adminRowIconButtonSx = { color: '#A0A7B5', '&:hover': { color: '#1C2A6E', bgcolor: '#F1F3F8' } } as const;
+
+/**
+ * The edit itself — the fields and Cancel / Save on the full-width grey band, continuing the row
+ * above it. `AdminTableEditRow` puts it in a table row; a grid table (`FieldColumnTable
+ * rowDetail`, the Application Profile's lists) uses it directly under the row being edited.
+ */
+export function AdminTableEditPanel({
+  saveLabel = 'Save Changes',
+  onCancel,
+  onSave,
+  saveDisabled = false,
+  children,
+}: {
+  saveLabel?: string;
+  onCancel: () => void;
+  onSave: () => void;
+  /** Save stays disabled until the required inputs are in. */
+  saveDisabled?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    // Full width, edge to edge; 12px sides like the cells. A very subtle dashed line, edge to edge,
+    // separates the row above from its form; 16px under it for the outlined labels.
+    <Box sx={{ ...adminGridEditingRowSx, borderTop: '1px dashed #EEF0F5', px: 1.5, pt: 2, pb: 1.5 }}>
+      {children}
+      <Stack direction="row" spacing={1} justifyContent="flex-end" sx={{ mt: 1.5 }}>
+        <Button size="small" onClick={onCancel} sx={{ color: '#5A6273' }}>
+          Cancel
+        </Button>
+        <Button size="small" variant="contained" onClick={onSave} disabled={saveDisabled} sx={{ ...primaryNavyButtonSx, px: 2, fontWeight: 700 }}>
+          {saveLabel}
+        </Button>
+      </Stack>
+    </Box>
+  );
+}
+
+export function AdminTableEditRow({
+  colSpan,
+  ...panel
+}: {
+  colSpan: number;
+  saveLabel?: string;
+  onCancel: () => void;
+  onSave: () => void;
+  /** Save stays disabled until the required inputs are in. */
+  saveDisabled?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    // `td.MuiTableCell-root` outranks a compact table's `tbody td` padding (the white edges).
+    <TableRow sx={{ '& > td.MuiTableCell-root': { p: 0, borderBottom: '1px dashed #EEF0F5' }, '&:last-of-type > td.MuiTableCell-root': { borderBottom: 0 } }}>
+      <TableCell colSpan={colSpan}>
+        <AdminTableEditPanel {...panel} />
+      </TableCell>
+    </TableRow>
   );
 }

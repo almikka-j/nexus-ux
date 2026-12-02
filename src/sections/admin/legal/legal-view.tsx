@@ -26,12 +26,16 @@ import {
 
 import { ApplicationReviewHeader } from '../application-review-header';
 import { ApplicationDetailsCard } from '../application-details-card';
-import { withFacilityEdits } from '../credit-approval/credit-approval-report';
 import { SAMPLE_LEGAL_DOCUMENTS } from '../credit-approval/sample-credit-approval';
 import { presentationReports } from '../presentation/presentation-sections';
 import { collectStepDocuments } from '../application-profile/application-documents';
 import { legalRows } from './legal-state';
-import { prefillFields, type LegalContext } from './legal-templates';
+import { prefillFields } from './legal-templates';
+import { useLegalContext } from './use-legal-context';
+import { SAMPLE_LEGAL_COLLATERALS } from './sample-legal';
+import { LegalAnnotationFeeCard } from './legal-annotation-fee';
+
+import type { LegalDocument } from '../credit-approval/credit-approval-types';
 import {
   LEGAL_SECTIONS,
   LegalReportList,
@@ -51,7 +55,7 @@ type RefKey = 'reports' | 'documents' | 'ids';
 export function LegalView() {
   const { signUpData, application } = useRegistration();
   const admin = useAdmin();
-  const { review, setCreditApproval, generateLegalDocument, markLegalForSigning, uploadSignedLegalDocument, decideLegal, fillLegalSample, clearLegalSample } = admin;
+  const { review, setCreditApproval, setApplicationProfile, createAnnotationFee, resubmitAnnotationFee, generateLegalDocument, markLegalForSigning, uploadSignedLegalDocument, decideLegal, fillLegalSample, clearLegalSample } = admin;
   const { showToast, toastElement } = useAdminToast();
   const officer = application?.assignedOfficer ?? null;
   // Layout samples (2026-11-26, to choose one): ?layout=a — references in a right column;
@@ -60,26 +64,8 @@ export function LegalView() {
   const [refTab, setRefTab] = useState<RefKey>('reports');
   const [panel, setPanel] = useState<RefKey | null>(null);
 
-  // The application's details the templates are prefilled with.
-  const context: LegalContext = useMemo(() => {
-    const info = application.personalInfo;
-    const fin = application.financialInfo;
-    const snapshot = review.creditApproval.submittedSnapshot;
-    const recommendation = snapshot ? withFacilityEdits(snapshot.report, review.creditApproval.facilityEdits).recommendation : null;
-    const [collateral] = review.applicationProfile.collaterals;
-    const number = (value: string | undefined) => (value ?? '').replace(/[^\d.]/g, '');
-    return {
-      borrower: signUpData ? [signUpData.firstName, signUpData.middleName, signUpData.lastName].filter(Boolean).join(' ') : '',
-      address: info ? [info.address, info.barangay, info.city, info.province].filter(Boolean).join(', ') : '',
-      amount: number(recommendation?.loanAmount) || (fin ? String(fin.desiredLoanAmount) : ''),
-      term: number(recommendation?.term) || (fin ? String(fin.loanTermMonths) : ''),
-      rate: number(recommendation?.interestRate),
-      collateral: collateral ? [collateral.type, collateral.location].filter(Boolean).join(' — ') : '',
-      tct: collateral?.refNo ?? '',
-      spouse: info?.spouseFirstName ? `${info.spouseFirstName} ${info.spouseLastName ?? ''}`.trim() : '',
-      date: new Date().toISOString().slice(0, 10),
-    };
-  }, [application, signUpData, review.creditApproval, review.applicationProfile.collaterals]);
+  // The application's details the templates are prefilled with (shared with the Approval Letter).
+  const context = useLegalContext();
 
   // By the Legal step the Credit Approval has picked its legal documents (2026-11-26): opening the
   // page with none picked takes the Credit Approval sample's, so the table always has documents.
@@ -87,6 +73,18 @@ export function LegalView() {
     if (signUpData && !review.creditApproval.legalDocuments.length) setCreditApproval({ legalDocuments: SAMPLE_LEGAL_DOCUMENTS });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signUpData?.email, review.creditApproval.legalDocuments.length]);
+
+  // Several titles to request annotation fees for (2026-12-03): with fewer than three on the Offered
+  // Collateral, opening the page adds the sample titles (six Real Estate, two Chattels) not yet there.
+  const collateralCount = review.applicationProfile.collaterals.length;
+  useEffect(() => {
+    if (!signUpData || collateralCount >= 3) return;
+    setApplicationProfile((profile) => {
+      const have = new Set(profile.collaterals.map((item) => item.id));
+      return { ...profile, collaterals: [...profile.collaterals, ...SAMPLE_LEGAL_COLLATERALS.filter((item) => !have.has(item.id))] };
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signUpData?.email, collateralCount]);
 
   // Sample data — always available here, like the Presentation page.
   useRegisterPageActions(
@@ -142,7 +140,7 @@ export function LegalView() {
               rows={rows}
               prefill={(key) => prefillFields(key, context)}
               onGenerate={(key, fields) => {
-                generateLegalDocument(key, fields);
+                generateLegalDocument(key as LegalDocument, fields);
                 showToast('Document generated');
               }}
               onForSigning={() => {
@@ -150,8 +148,22 @@ export function LegalView() {
                 showToast('Sent for document signing');
               }}
               onUploadSigned={(key, fileName, fileData) => {
-                uploadSignedLegalDocument(key, fileName, fileData);
+                uploadSignedLegalDocument(key as LegalDocument, fileName, fileData);
                 showToast('Signed document uploaded');
+              }}
+            />
+            <LegalAnnotationFeeCard
+              fees={review.legal.annotationFees}
+              collaterals={review.applicationProfile.collaterals}
+              defaults={{ propertyOwner: context.borrower, loanAmount: context.amount }}
+              onCreate={(data) => {
+                createAnnotationFee(data);
+                showToast('Annotation fee submitted for approval');
+              }}
+              onResubmit={(id, data) => {
+                const wasDeclined = review.legal.annotationFees.find((fee) => fee.id === id)?.status === 'declined';
+                resubmitAnnotationFee(id, data);
+                showToast(wasDeclined ? 'Annotation fee resubmitted for approval' : 'Annotation fee updated');
               }}
             />
             <LegalDecisionCard
@@ -175,7 +187,9 @@ export function LegalView() {
   const refContent = (key: RefKey, bare: boolean) =>
     key === 'reports' ? <LegalReportList reports={reports} bare={bare} /> : key === 'documents' ? <LegalDocumentFiles documents={documents} bare={bare} /> : <LegalPresentedIds ids={ids} bare={bare} />;
   // Legal Documents and Legal Decision first in the nav when the references step aside.
-  const legalFirstNav = [LEGAL_SECTIONS[3], LEGAL_SECTIONS[4], ...LEGAL_SECTIONS.slice(0, 3)];
+  // The legal work (Legal Documents, Annotation Fee, Legal Decision), then the references.
+  const legalWorkNav = LEGAL_SECTIONS.slice(3);
+  const legalFirstNav = [...legalWorkNav, ...LEGAL_SECTIONS.slice(0, 3)];
   const nav = (items: typeof LEGAL_SECTIONS) => (
     <Box sx={{ position: { lg: 'sticky' }, top: { lg: 92 } }}>
       <AdminSectionNav items={items} />
@@ -205,7 +219,7 @@ export function LegalView() {
         ) : layout === 'b' ? (
           // B — the legal work, then one References card with tabs (AdminChoiceTabs).
           <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5} alignItems="flex-start">
-            <Box sx={{ width: { xs: 1, md: 240 }, flexShrink: 0 }}>{nav([LEGAL_SECTIONS[3], LEGAL_SECTIONS[4], { id: 'legal-references', label: 'References' }])}</Box>
+            <Box sx={{ width: { xs: 1, md: 240 }, flexShrink: 0 }}>{nav([...legalWorkNav, { id: 'legal-references', label: 'References' }])}</Box>
             <Stack spacing={ADMIN_CARD_STACK_SPACING} sx={{ flex: 1, minWidth: 0, width: 1 }}>
               {legalWork}
               <Box id="legal-references" sx={{ ...adminCardSx, scrollMarginTop: 96 }}>
@@ -222,7 +236,7 @@ export function LegalView() {
         ) : layout === 'c' ? (
           // C — only the legal work on the page; each reference opens the side panel (AdminSidePanel).
           <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5} alignItems="flex-start">
-            <Box sx={{ width: { xs: 1, md: 240 }, flexShrink: 0 }}>{nav([LEGAL_SECTIONS[3], LEGAL_SECTIONS[4]])}</Box>
+            <Box sx={{ width: { xs: 1, md: 240 }, flexShrink: 0 }}>{nav(legalWorkNav)}</Box>
             <Stack spacing={ADMIN_CARD_STACK_SPACING} sx={{ flex: 1, minWidth: 0, width: 1 }}>
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
                 {refs.map((ref) => (

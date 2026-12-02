@@ -33,7 +33,7 @@ export function buildSampleCreditApproval(
     collateralDescription:
       '<p><strong>Residential house and lot</strong>, covered by the title(s) above, registered in the borrower’s name.</p><ul><li>Two-storey concrete house, about 120 sq m floor area, on a 150 sq m lot</li><li>Well maintained; road access and utilities in place</li><li>No encumbrances on the title other than the proposed PGFC mortgage</li></ul>',
     aoJustification: 'Repayment capacity is supported by verified cash flow and the collateral comfortably covers the exposure. Recommend approval as proposed.',
-    approvalAuthority: 'crecom',
+    approvalAuthority: ['crecom'],
     recommendedDecision: 'approved',
   };
 }

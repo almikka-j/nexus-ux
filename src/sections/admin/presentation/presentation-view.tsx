@@ -57,7 +57,7 @@ export function PresentationView() {
   const router = useRouter();
   const { showToast, toastElement } = useAdminToast();
   const draft = review.presentation;
-  const committee = review.creditApproval.approvalAuthority;
+  const committees = review.creditApproval.approvalAuthority;
   const status = presentationStatus(draft, creditApprovalStatus(review.creditApproval));
   const officer = application?.assignedOfficer ?? null;
   // By the Presentation the Application Profile is already 100% (2026-11-26): opening
@@ -135,7 +135,7 @@ export function PresentationView() {
           <Stack spacing={ADMIN_CARD_STACK_SPACING} sx={{ flex: 1, minWidth: 0, width: 1 }}>
             <PresentationContent
               draft={draft}
-              committee={committee}
+              committees={committees}
               applicantId={applicantId}
               appraisalReportId={appraisalReportId}
               officer={officer}

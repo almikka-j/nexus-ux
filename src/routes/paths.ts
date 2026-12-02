@@ -69,6 +69,8 @@ export const paths = {
     // being generalized past sample-only rows.
     applicantProfile: (email: string) => `/admin/applications/profile/${email}`,
     negativeList: '/admin/negative-list',
+    // Legal Document Management — the legal template library, reached from the nav's "⋯" menu.
+    legalDocuments: '/admin/legal-documents',
     appraisalAppraiser: '/admin/appraisal-appraiser',
     appraisalAppraiserBundle: (bundleId: string) => `/admin/appraisal-appraiser/${bundleId}`,
     // Read-only Appraisal Report view for one bundle — opened in a new tab
@@ -147,6 +149,7 @@ export const paths = {
     creditApproval: (id: string) => `/admin/applications/${id}/credit-approval`,
     creditApprovalResult: (id: string) => `/admin/applications/${id}/credit-approval/result`,
     presentation: (id: string) => `/admin/applications/${id}/presentation`,
+    presentationResult: (id: string) => `/admin/applications/${id}/presentation/result`,
     reviewsApproval: (id: string) => `/admin/applications/${id}/reviews-and-approval`,
     legal: (id: string) => `/admin/applications/${id}/legal`,
     fullApplication: (id: string) => `/admin/applications/${id}/full-application`,

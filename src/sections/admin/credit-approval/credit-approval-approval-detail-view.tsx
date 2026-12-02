@@ -30,7 +30,7 @@ import {
 import { withFacilityEdits } from './credit-approval-report';
 import { creditApprovalStatus } from './credit-approval-state';
 import { CreditApprovalReportContent } from './credit-approval-report-content';
-import {
+import { authorityLabels,
   RISK_OPTIONS,
   optionLabel,
   DECISION_OPTIONS,
@@ -131,7 +131,7 @@ export function CreditApprovalApprovalDetailView() {
           chips={[
             { label: 'Loan Amount', value: withFacilityEdits(snapshot.report, draft.facilityEdits).recommendation.loanAmount },
             { label: 'Risk Classification', value: optionLabel(RISK_OPTIONS, draft.riskClassification) },
-            { label: 'Approval Authority', value: optionLabel(AUTHORITY_OPTIONS, draft.approvalAuthority) },
+            { label: 'Approval Authority', value: authorityLabels(draft.approvalAuthority) },
             { label: 'Requested By', value: application.assignedOfficer ?? '—' },
             { label: 'Submitted On', value: formatDate(draft.submittedAt) },
           ]}

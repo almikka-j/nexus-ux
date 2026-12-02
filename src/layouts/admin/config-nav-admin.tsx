@@ -15,10 +15,11 @@ import { paths } from 'src/routes/paths';
 // Reconsideration is deliberately NOT included — being sent to
 // Reconsideration means the application was already rejected at Initial
 // Credit Checking, so it isn't a forward step in "the process." There is
-// no nav entry for it (or Negative List) at all — the "For Reconsideration"
-// sidebar section that used to hold both was removed; both pages are still
-// real routes (`paths.admin.applicationsByStep('reconsideration')`,
-// `paths.admin.negativeList`), just reached without a sidebar link now
+// no nav entry for it — the "For Reconsideration" sidebar section that used
+// to hold it and Negative List was removed (Negative List is back under the
+// "⋯" menu, `moreItems`, since 2026-12-03); Reconsideration is still a
+// real route (`paths.admin.applicationsByStep('reconsideration')`), just
+// reached without a nav link
 // (Reconsideration itself is routed to directly from Initial Credit
 // Checking's own "Not Approved" outcome). See
 // `docs/130-sales-reject-application.md`.
@@ -86,6 +87,13 @@ export const approvalItems = [
   { title: 'Payment Verification', step: null, path: paths.admin.payment },
 ];
 
+// The nav's "⋯" (more) menu (2026-12-03): pages that aren't steps or
+// request queues — Negative List and Legal Document Management.
+export const moreItems = [
+  { title: 'Negative List', step: null, path: paths.admin.negativeList },
+  { title: 'Legal Document Management', step: null, path: paths.admin.legalDocuments },
+];
+
 export const adminNavData = [
   {
     title: 'Dashboard',
@@ -103,6 +111,14 @@ export const adminNavData = [
     path: null,
     icon: <Iconify width={24} icon="solar:wallet-money-bold-duotone" />,
     children: approvalItems,
+  },
+  {
+    // Rendered as an icon-only "⋯" button in the top nav (`iconOnly`).
+    title: 'More',
+    path: null,
+    iconOnly: true,
+    icon: <Iconify width={24} icon="eva:more-horizontal-fill" />,
+    children: moreItems,
   },
 ];
 
@@ -135,7 +151,10 @@ export function getAdminReviewStep(pathname: string, searchStep: string | null) 
 }
 
 export function isAdminNavChildActive(
-  child: (typeof applicationItems)[number] | (typeof approvalItems)[number],
+  child:
+    | (typeof applicationItems)[number]
+    | (typeof approvalItems)[number]
+    | (typeof moreItems)[number],
   pathname: string,
   searchStep: string | null
 ) {

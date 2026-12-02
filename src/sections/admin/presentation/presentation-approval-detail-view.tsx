@@ -2,7 +2,7 @@
 
 import type { AttendeeVote } from './presentation-types';
 
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
@@ -19,6 +19,7 @@ import { useRegistration } from 'src/auth/registration-context';
 import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
 
 import { Iconify } from 'src/components/iconify';
+import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
 import {
   adminPageSx,
   useAdminToast,
@@ -26,18 +27,19 @@ import {
   AdminDecisionCard,
   outlinedNavyButtonSx,
   AdminTableEmptyState,
-  AdminSegmentedControl,
+  AdminNotice,
   AdminApprovalHeaderCard,
   ADMIN_CARD_STACK_SPACING,
 } from 'src/components/admin-ui';
 
+import { fCurrency } from 'src/utils/format-number';
 import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import { creditApprovalStatus } from '../credit-approval/credit-approval-state';
 import { withFacilityEdits } from '../credit-approval/credit-approval-report';
 import { PresentationContent } from './presentation-sections';
 import { approverVoter, approvedCount, presentationStatus, PRESENTATION_APPROVER } from './presentation-state';
-import { VOTE_OPTIONS, COMMITTEE_SHORT, committeeLabel, voteNeedsRemarks, PRESENTATION_STATUS_COPY } from './presentation-options';
+import { VOTE_COPY, COMMITTEE_SHORT, PRESENTATION_STATUS_COPY } from './presentation-options';
 
 // Request → Report Approvals → Presentation (docs/215-presentation.md): the
 // committee member reviews the presentation and casts their vote — as
@@ -46,9 +48,6 @@ import { VOTE_OPTIONS, COMMITTEE_SHORT, committeeLabel, voteNeedsRemarks, PRESEN
 // pages. Approved / Declined / Deferred. No outcome rule: votes are recorded
 // and counted ("Approved n/m"), never turned into a decision.
 
-// The field look of the other Decision cards (credit-approval-approval-detail-view).
-const decisionFieldSx = { '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13, bgcolor: 'common.white' } };
-
 export function PresentationApprovalDetailView() {
   const { review, votePresentation, fillPresentationSample, fillPresentationSampleVotes, clearPresentationSample } = useAdmin();
   const { signUpData, application } = useRegistration();
@@ -56,14 +55,14 @@ export function PresentationApprovalDetailView() {
   const draft = review.presentation;
   // The approver's own attendee row (null when they are not on the list).
   const me = approverVoter(draft);
-  const [vote, setVote] = useState<AttendeeVote>(me?.attendee.vote ?? '');
-  const [remarks, setRemarks] = useState(me?.attendee.remarks ?? '');
-  // Stored data (or a sample) can load after the first render — show their saved vote then.
-  useEffect(() => {
-    setVote(me?.attendee.vote ?? '');
-    setRemarks(me?.attendee.remarks ?? '');
-  }, [me?.attendee.id, me?.attendee.vote, me?.attendee.remarks]);
-  const committee = review.creditApproval.approvalAuthority;
+  // Decline / Defer ask for remarks in a dialog (2026-12-03).
+  const [asking, setAsking] = useState<'declined' | 'deferred' | null>(null);
+  const [reason, setReason] = useState('');
+  const closeAsking = () => {
+    setAsking(null);
+    setReason('');
+  };
+  const committees = review.creditApproval.approvalAuthority;
   const status = presentationStatus(draft, creditApprovalStatus(review.creditApproval));
   const officer = application?.assignedOfficer ?? null;
 
@@ -123,10 +122,15 @@ export function PresentationApprovalDetailView() {
 
   const { approved, present } = approvedCount(draft);
   const snapshot = review.creditApproval.submittedSnapshot;
-  const loanAmount = snapshot ? withFacilityEdits(snapshot.report, review.creditApproval.facilityEdits).recommendation.loanAmount : '—';
+  // The Credit Approval's recommended amount once submitted, else the amount applied for (2026-12-03 —
+  // the presentation is always open, so the header never reads "—" for want of a snapshot).
+  const recommended = snapshot ? withFacilityEdits(snapshot.report, review.creditApproval.facilityEdits).recommendation.loanAmount : '';
+  const desired = application?.financialInfo?.desiredLoanAmount;
+  const loanAmount = recommended && recommended !== '—' ? recommended : desired ? fCurrency(desired) : '—';
+  const creditApprovalDate = review.creditApproval.decidedAt ?? review.creditApproval.submittedAt;
   const statusCopy = PRESENTATION_STATUS_COPY[status];
 
-  const saveVote = () => {
+  const saveVote = (vote: AttendeeVote, remarks: string) => {
     if (!me) return;
     votePresentation(me.committee, me.attendee.id, vote, remarks);
     // The saved vote stays shown (it can be changed).
@@ -134,7 +138,7 @@ export function PresentationApprovalDetailView() {
   };
 
   return (
-    <Container maxWidth="md" sx={adminPageSx}>
+    <Container maxWidth="lg" sx={adminPageSx}>
       {toastElement}
       <Stack spacing={ADMIN_CARD_STACK_SPACING}>
         {backLink}
@@ -143,54 +147,80 @@ export function PresentationApprovalDetailView() {
           subtitle={`App No. ${getLoanNumber(signUpData.email)} · ${signUpData.email}`}
           status={statusCopy}
           chips={[
+            // Five facts like the other approval headers (2026-12-03); committees by their short names.
             { label: 'Loan Amount', value: loanAmount },
-            { label: 'Committee', value: committeeLabel(committee) },
-            { label: 'Approved', value: `${approved} of ${present} attendees` },
-            { label: 'Credit Approval Date', value: review.creditApproval.decidedAt ? formatAdminDate(review.creditApproval.decidedAt) : '—' },
+            { label: 'Committee', value: committees.length ? committees.map((key) => COMMITTEE_SHORT[key]).join(', ') : '—' },
+            { label: 'Votes', value: `${approved} of ${present} approved` },
+            { label: 'Presented By', value: application?.assignedOfficer ?? '—' },
+            { label: 'Credit Approval', value: creditApprovalDate ? formatAdminDate(creditApprovalDate) : '—' },
           ]}
         />
 
           <PresentationContent
             draft={draft}
-            committee={committee}
+            committees={committees}
             applicantId={encodeURIComponent(signUpData.email)}
             appraisalReportId={review.appraisal.reportBundles[0]?.id ?? null}
             officer={application?.assignedOfficer ?? null}
             editable={false}
           />
 
+        {/* Your Vote — the standard decision card (docs/225 G10, 2026-12-03), like Your Decision on
+            the other approval pages: Approve (green); Decline / Defer ask for remarks in a dialog.
+            The saved vote shows above the buttons and can be changed. */}
         <AdminDecisionCard
           title="Your Vote"
           subtitle={
             me
-              ? `Voting as ${me.attendee.name} — ${me.attendee.role} · ${COMMITTEE_SHORT[me.committee]}. Approved may be saved as is; Declined and Deferred need remarks. Your vote can be changed.`
+              ? `Voting as ${me.attendee.name} — ${me.attendee.role} · ${COMMITTEE_SHORT[me.committee]}. Decline and Defer need remarks; your vote can be changed.`
               : `${PRESENTATION_APPROVER} is not on the attendee list of this presentation.`
           }
           notice={
-            me ? (
-              <Stack spacing={2}>
-                <Box sx={{ overflowX: 'auto' }}>
-                  <AdminSegmentedControl value={vote} options={VOTE_OPTIONS} onChange={setVote} />
-                </Box>
-                <TextField
-                  fullWidth
-                  size="small"
-                  multiline
-                  minRows={3}
-                  value={remarks}
-                  placeholder={voteNeedsRemarks(vote) ? 'Remarks (required)' : 'Remarks'}
-                  onChange={(event) => setRemarks(event.target.value)}
-                  inputProps={{ 'aria-label': 'Remarks' }}
-                  sx={decisionFieldSx}
-                />
-              </Stack>
+            me?.attendee.vote ? (
+              <AdminNotice
+                tone={VOTE_COPY[me.attendee.vote].tone}
+                title={`You voted ${VOTE_COPY[me.attendee.vote].label}${me.attendee.updatedAt ? ` — ${formatAdminDate(me.attendee.updatedAt, { time: true })}` : ''}`}
+              >
+                {me.attendee.remarks || 'No remarks.'}
+              </AdminNotice>
             ) : undefined
           }
-          primary={
-            me ? { label: 'Save Vote', onClick: saveVote, disabled: !vote || (voteNeedsRemarks(vote) && !remarks.trim()) } : undefined
-          }
+          primary={me ? { label: 'Approve', onClick: () => saveVote('approved', ''), disabled: me.attendee.vote === 'approved' } : undefined}
+          secondary={me ? { label: 'Decline', tone: 'destructive', onClick: () => setAsking('declined') } : undefined}
+          more={me ? [{ label: 'Defer', tone: 'neutral', icon: 'solar:clock-circle-bold-duotone', onClick: () => setAsking('deferred') }] : undefined}
         />
       </Stack>
+
+      <ConfirmDialog
+        open={!!asking}
+        onClose={closeAsking}
+        title={asking === 'declined' ? 'Reason for declining' : 'Reason for deferring'}
+        content={
+          <TextField
+            autoFocus
+            fullWidth
+            multiline
+            minRows={3}
+            placeholder="Explain why…"
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            sx={{ mt: 1, '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
+          />
+        }
+        action={
+          <Button
+            variant="contained"
+            disabled={!reason.trim()}
+            onClick={() => {
+              if (asking) saveVote(asking, reason);
+              closeAsking();
+            }}
+            sx={asking === 'declined' ? confirmDialogActionToneSx.destructive : confirmDialogActionToneSx.default}
+          >
+            Confirm
+          </Button>
+        }
+      />
     </Container>
   );
 }

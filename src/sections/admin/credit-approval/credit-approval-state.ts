@@ -20,7 +20,7 @@ export function createInitialCreditApproval(): CreditApprovalDraft {
     collateralIds: [],
     collateralDescription: '',
     aoJustification: '',
-    approvalAuthority: '',
+    approvalAuthority: [],
     sampleData: false,
     recommendedDecision: '',
     decision: '',
@@ -47,6 +47,12 @@ export function hydrateCreditApproval(value: Partial<CreditApprovalDraft> | null
     loanCycle: LOAN_CYCLES.includes(draft.loanCycle) ? draft.loanCycle : '',
     legalDocuments: Array.isArray(draft.legalDocuments) ? draft.legalDocuments : [],
     collateralIds: Array.isArray(draft.collateralIds) ? draft.collateralIds : [],
+    // Required Approval Authority was one committee; now several can be picked (2026-12-03).
+    approvalAuthority: Array.isArray(draft.approvalAuthority)
+      ? draft.approvalAuthority
+      : typeof draft.approvalAuthority === 'string' && draft.approvalAuthority
+        ? [draft.approvalAuthority]
+        : [],
     facilityEdits:
       draft.facilityEdits && typeof draft.facilityEdits === 'object' && !Array.isArray(draft.facilityEdits)
         ? draft.facilityEdits

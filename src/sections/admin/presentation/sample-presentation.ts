@@ -13,14 +13,14 @@ const SAMPLE_LEGAL_NOTES =
 // availability (the required committee present). No votes: the committee votes
 // in Report Approvals (there is no "presented" step, 2026-11-26).
 
-export function buildSamplePresentation(prev: PresentationDraft, committee: Committee | '', officer: string | null): PresentationDraft {
+export function buildSamplePresentation(prev: PresentationDraft, committees: Committee[], officer: string | null): PresentationDraft {
   // Every attendee gets an availability (the required committee present).
   const attendees = { ...prev.attendees };
   (Object.keys(attendees) as Committee[]).forEach((key) => {
     attendees[key] = prev.attendees[key].map((attendee) => ({
       ...attendee,
       name: attendee.name || DEFAULT_NAMES[attendee.role] || '',
-      availability: key === committee ? ('present' as const) : attendee.availability || ('present' as const),
+      availability: committees.includes(key) ? ('present' as const) : attendee.availability || ('present' as const),
     }));
   });
   return {
@@ -41,8 +41,8 @@ export function buildSamplePresentation(prev: PresentationDraft, committee: Comm
 // Fill with Sample Votes — the presentation sample, then every attendee present and
 // voted (2026-11-26): all approve except the last two — one defers, the last declines,
 // each with a remark — so the tables and counts show each result. Votes are stamped a few minutes apart.
-export function buildSampleVotes(prev: PresentationDraft, committee: Committee | '', officer: string | null): PresentationDraft {
-  const base = buildSamplePresentation(prev, committee, officer);
+export function buildSampleVotes(prev: PresentationDraft, committees: Committee[], officer: string | null): PresentationDraft {
+  const base = buildSamplePresentation(prev, committees, officer);
   const keys: Committee[] = ['smt', 'crecom', 'execom'];
   const total = keys.reduce((count, key) => count + base.attendees[key].length, 0);
   let index = 0;

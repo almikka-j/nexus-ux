@@ -118,7 +118,25 @@ application exists, even if no Appraisal Fee row does yet.
 
 The list is the whole flow: **clicking a row opens the same modal as its button** — Review (For Approval → `ReviewFeeDialog`: Approve, or Decline with a reason) or Submit Payment (Pending Payment → `SubmitPaymentDialog`). The list no longer links to the fee detail pages (they still exist at their URLs) and the sample fee page was removed. **One row for the live application**: its first fee waiting on an action (CI Fee, then the Appraisal Fee bundles; the next shows once that one moves on). Sample rows carry **no "Sample" label**. The table **fits the card — no horizontal scroll** (no `minWidth`; fixed layout; Details takes the rest, long text ends in an ellipsis; the button column 184px — room for the 148px button plus the cell's 16px padding each side, so it never touches the table's edge).
 
+## Annotation Fee (2026-12-03)
+
+A third fee type, **Annotation Fee** (`fee-kinds.ts` holds the three names and type-pill tones), from
+the Legal page (docs/220): **one row per annotation**, once submitted (For Approval) — **beside
+the live application's first CI / Appraisal fee** — with the details "{REM | CM} · {titles}" and the
+Total. Approve → Pending Payment → Payment Verification (the payment modal); Decline sends it back
+to the Legal page with the reason. The Type filter has "Annotation Fee". **Edited while For Approval** (2026-12-03): the Legal
+page can still edit a fee until it is approved — the row then shows "Edited <date time>" under the
+status (hover lists the changes) and the Review dialog an **Edited** line (each change, from → to).
+**Conflict guard:** Approve / Decline carry the revision the dialog showed; if the fee was edited in
+between (even while the dialog is open — another tab's save syncs in), nothing is decided, the dialog
+reloads the latest version under a warning ("This request was edited while you were reviewing it"),
+and the approver decides again. `ReviewFeeDialog` takes an optional `notice`. Details in docs/220.
+
 ## Submit Payment (2026-11-26)
+
+**Renamed 2026-12-03:** the button (on the row and on the fee page) and the modal's title now read
+**Payment Verification** (was "Submit Payment" / "Submit payment"); the row button is 168px (column
+204px) to fit it. The flow, the statuses and the modal's fields are unchanged.
 
 Statuses: **For Approval** → (approve / decline) **Pending Payment** → (Submit Payment) **For Verification** → (Verify Payment) **Paid**. Once a fee is approved (Pending Payment), **Submit Payment is a button on the fee's detail page** — under its "Approved…" line; it opens the Submit payment modal (`FeePaymentAction` → `SubmitPaymentDialog`; fields in `usePaymentFormFields`); and **the row ends with the button too** (2026-11-26): both row buttons alike — outlined navy, small, 136px min width, like the Report List's Present; **Review** on a For Approval row → `ReviewFeeDialog` (the request read-only — Type, Details, Amount, Requested by — Reason (required to decline), Decline / Approve; same actions as the fee page: CI approve sets `approved`, CI decline re-seeds a fresh request, Appraisal uses `approveAppraisalBundleFee` / `declineAppraisalBundleFee`), **Submit Payment** on a Pending Payment row → the Submit payment modal; sample rows act in page state (a declined sample leaves the list); after submitting, both show where the payment stands. The button opens **`SubmitPaymentDialog`** (`submit-payment-dialog.tsx`): title "Submit payment" (16/700 like the other admin dialogs), subtitle "{applicant} · {fee} · ₱{amount}", Proof of payment (optional, labelled above like the other fields; `AdminFileDropzone` "Choose the file — PDF, JPG or PNG"), **Payment method\*** (`PAYMENT_METHOD_OPTIONS`), **Payment date\***, Deposited to (optional, `DEPOSITED_TO_ROSTER`), **Reference no.\***, Remarks (optional) — label above each field (`AdminLabeledField`), two per row; Cancel / **Submit for verification** (disabled until the three required fields are in). It saves into the fee's `PaymentDetails` (`orNumber` = reference no., `orDate` = payment date) with `submittedAt` / `submittedBy` (the assigned officer). Status helper: `paymentStatus(payment)` / `PAYMENT_STATUS_COPY` in admin-context.
 

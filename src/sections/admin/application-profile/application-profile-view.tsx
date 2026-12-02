@@ -49,7 +49,8 @@ import {
   useAdminToast,
   AdminSubHeading,
   AdminNotice,
-  AdminEntryCard,
+  AdminTableEditPanel,
+  adminRowIconButtonSx,
   adminFieldSx,
   FieldColumnTable,
   adminTypographySx,
@@ -149,6 +150,19 @@ type ListField = {
   file?: true;
   /** Longer text (e.g. remarks) — a multi-line field. */
   multiline?: true;
+};
+
+// Each list's title — its audit entries and toasts ("Loans — 1 entry → 2 entries").
+const LIST_TITLES: Record<ListKey, string> = {
+  collaterals: 'Offered Collateral',
+  topCustomers: 'Top Customer',
+  topSuppliers: 'Top Supplier',
+  tradeReferences: 'Business Reference',
+  references: 'References',
+  loans: 'Loans',
+  creditCards: 'Credit Cards',
+  deposits: 'Deposits',
+  comakers: 'Co-Makers',
 };
 
 // `icon` / `empty` feed the list's empty state (AdminTableEmptyState, G3).
@@ -339,11 +353,12 @@ function EditButton({ onClick }: { onClick: () => void }) {
 }
 
 // "Add …" in a section header — the same small navy text button as Edit.
-function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
+function AddButton({ label, onClick, disabled }: { label: string; onClick: () => void; disabled?: boolean }) {
   return (
     <Button
       size="small"
       onClick={onClick}
+      disabled={disabled}
       startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}
       sx={{ minWidth: 0, px: 1, py: 0.25, fontSize: 12.5, fontWeight: 700, color: '#1C2A6E', textTransform: 'none' }}
     >
@@ -475,6 +490,8 @@ export function ApplicationProfileView() {
   const [listFiles, setListFiles] = useState<Record<string, File[]>>({});
   const [documentToDelete, setDocumentToDelete] = useState<string | null>(null);
   // Promissory notes live in Documents (their own group); the one to delete.
+  // A list row waiting on its Remove confirmation (G45 row actions).
+  const [rowToRemove, setRowToRemove] = useState<{ key: ListKey; id: string } | null>(null);
   const [noteToDelete, setNoteToDelete] = useState<string | null>(null);
   // The floating "Saved" message after every save / add / delete (AdminToast, G42).
   const { showToast, toastElement } = useAdminToast();
@@ -829,21 +846,47 @@ export function ApplicationProfileView() {
     );
     setEditing(`list:${key}`);
   };
-  // Application Information has one Edit, in its header (2026-11-26): Loan Information and
-  // Offered Collateral open together, saved with one Save. `withBlank` adds a new collateral row.
-  const APP_INFO_EDIT = 'application-info+collaterals';
-  const startAppInfoEdit = (withBlank = false) => {
-    startEdit('application-info');
-    startListEdit('collaterals', withBlank);
-    setEditing(APP_INFO_EDIT);
+  // Application Information's Edit (in its header) opens Loan Information; Work Information's the
+  // borrower's work. Their lists — Offered Collateral, References — edit row by row like every other
+  // list (2026-12-03, G45).
+  const APP_INFO_EDIT = 'application-info';
+  const startAppInfoEdit = () => startEdit('application-info');
+  const WORK_EDIT = 'work-info';
+  const startWorkEdit = () => startEdit('work-info');
+  // Lists edit one row at a time, in place (2026-12-03, docs/225 G45 — like Reviews and Approval's
+  // Collateral Amendments): a row's pencil opens its fields in a full-width row right under it,
+  // inside the table; Add opens a new entry above the table; the trash asks, then removes the row.
+  // The whole list is kept in `listDraft` so Save goes through `saveList` (one audit entry).
+  const rowEditId = (key: ListKey) => (editing?.startsWith(`row:${key}:`) ? editing.slice(`row:${key}:`.length) : null);
+  const rowAddId = (key: ListKey) => (editing?.startsWith(`add:${key}:`) ? editing.slice(`add:${key}:`.length) : null);
+  const startRowEdit = (key: ListKey, id: string) => {
+    startListEdit(key);
+    setEditing(`row:${key}:${id}`);
   };
-  // Work Information has one Edit, in its header (2026-11-26): the borrower's work and the
-  // References together. `withBlank` adds a new reference row.
-  const WORK_EDIT = 'work-info+references';
-  const startWorkEdit = (withBlank = false) => {
-    startEdit('work-info');
-    startListEdit('references', withBlank);
-    setEditing(WORK_EDIT);
+  const startRowAdd = (key: ListKey) => {
+    const entry = blankEntry(key);
+    startListEdit(key);
+    setListDraft((current) => [...current, entry]);
+    setEditing(`add:${key}:${entry.id}`);
+  };
+  // Something typed — an entry with every field blank isn't saved.
+  const rowHasValue = (id: string) =>
+    Object.entries(listDraft.find((entry) => entry.id === id) ?? {}).some(([field, value]) => field !== 'id' && String(value ?? '').trim());
+  const saveRow = (key: ListKey, title: string, added: boolean) => {
+    saveList(key, title, true);
+    setEditing(null);
+    showToast(`${LISTS[key].entry} ${added ? 'added' : 'saved'}`);
+  };
+  const removeRow = (key: ListKey, id: string, title: string) => {
+    const before = profile[key] as unknown as Record<string, unknown>[];
+    const after = before.filter((entry) => entry.id !== id);
+    const count = (n: number) => `${n} ${n === 1 ? 'entry' : 'entries'}`;
+    setApplicationProfile((current) => ({
+      ...current,
+      [key]: after,
+      audit: [...current.audit, auditEntry(key, title, count(before.length), count(after.length))],
+    }));
+    showToast(`${LISTS[key].entry} removed`, 'deleted');
   };
   const saveList = (key: ListKey, title: string, quiet = false) => {
     const before = profile[key] as unknown as Record<string, unknown>[];
@@ -1272,24 +1315,13 @@ export function ApplicationProfileView() {
         relation: comaker.relationshipToBorrower,
       })),
   };
-  const listEdit = (key: ListKey) => {
-    if (editing === `list:${key}`) return undefined;
-    if ((profile[key] as unknown[]).length) return () => startListEdit(key);
-    // Only rows from elsewhere: Edit opens a new one to add.
-    return listExtra[key]?.length ? () => startListEdit(key, true) : undefined;
-  };
-  // A list: its read-only table, or its rows in place with Add / Remove.
-  // A list's rows as a form, with Add (inside a list's own edit or a section's single Edit).
-  const listFormRows = (key: ListKey) => (
-        <Stack spacing={1.5}>
-          {listDraft.map((entry, index) => (
-            <AdminEntryCard
-              key={entry.id}
-              label={`${LISTS[key].entry} ${index + 1}`}
-              onRemove={() => setListDraft((current) => current.filter((item) => item.id !== entry.id))}
-            >
-              {/* 12 tracks on desktop: a field's `span`, else the row shared equally (up to 4 per row). */}
-              <Box sx={{ ...editGridSx(3), gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(12, minmax(0, 1fr))' }, pt: 1 }}>
+  // One list entry's fields (a row's edit, or a new entry). 12 tracks on desktop: a field's
+  // `span`, else the row shared equally (up to 4 per row).
+  const entryFields = (key: ListKey, id: string) => {
+    const entry = listDraft.find((item) => item.id === id);
+    if (!entry) return null;
+    return (
+              <Box sx={{ ...editGridSx(3), gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(12, minmax(0, 1fr))' } }}>
                 {LISTS[key].fields.filter((field) => field.inForm !== false).map((field) => {
                   const setValue = (next: string) =>
                     setListDraft((current) => current.map((item) => (item.id === entry.id ? { ...item, [field.key]: next } : item)));
@@ -1369,34 +1401,98 @@ export function ApplicationProfileView() {
                   );
                 })}
               </Box>
-            </AdminEntryCard>
-          ))}
-          <AdminAddEntryButton
-            label={`Add ${LISTS[key].entry}`}
-            onClick={() => setListDraft((current) => [...current, blankEntry(key)])}
-          />
-        </Stack>
-  );
-  const editableList = (key: ListKey, title: string, emptyText?: string) =>
-    editing === `list:${key}` ? (
-      <AdminInlineEdit saveLabel={`Save ${title}`} onCancel={() => setEditing(null)} onSave={() => saveList(key, title)}>
-        {listFormRows(key)}
-      </AdminInlineEdit>
-    ) : (
-      listTable(key, emptyText)
     );
+  };
+  // "Add {entry}" beside a list's heading — once it has rows (an empty list has its empty
+  // state's Add); hidden while that list's new entry is open, disabled while anything is edited.
+  const listAddButton = (key: ListKey) => {
+    const hasRows = (profile[key] as unknown[]).length + (listExtra[key]?.length ?? 0) > 0;
+    if (!hasRows || rowAddId(key)) return null;
+    return <AddButton label={`Add ${LISTS[key].entry}`} disabled={!!editing} onClick={() => startRowAdd(key)} />;
+  };
+  // A list heading inside a section (Offered Collateral, References, the Trade References' lists) with its Add.
+  const listHeading = (key: ListKey, title: string) => (
+    <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
+      <SubHeading>{title}</SubHeading>
+      {listAddButton(key)}
+    </Stack>
+  );
 
-  // A list as a read-only report column table; its section's Edit opens the rows.
-  const listTable = (key: ListKey, emptyText = 'Use Add to record one.') => {
+  // A list as a read-only report column table with each row's Edit / Remove (G45).
+  const listTable = (key: ListKey, title: string, emptyText = 'Use Add to record one.') => {
     const config = LISTS[key];
     const shown = config.fields.filter((field) => field.inTable !== false);
     const order = config.tableOrder;
     const fields = order ? [...shown].sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key)) : shown;
-    const entries = [...(profile[key] as unknown as Record<string, string>[]), ...(listExtra[key] ?? [])];
-    return entries.length ? (
+    const stored = profile[key] as unknown as Record<string, string>[];
+    const entries = [...stored, ...(listExtra[key] ?? [])];
+    const addId = rowAddId(key);
+    const editId = rowEditId(key);
+    const addForm = addId && (
+      <AdminInlineEdit
+        saveLabel={`Add ${config.entry}`}
+        saveDisabled={!rowHasValue(addId)}
+        onCancel={() => setEditing(null)}
+        onSave={() => saveRow(key, title, true)}
+      >
+        {entryFields(key, addId)}
+      </AdminInlineEdit>
+    );
+    if (!entries.length)
+      return (
+        addForm || (
+          <AdminTableEmptyState
+            compact
+            icon={config.icon}
+            title={config.empty}
+            description={emptyText}
+            action={<AdminAddEntryButton label={`Add ${config.entry}`} onClick={() => startRowAdd(key)} />}
+          />
+        )
+      );
+    return (
+      <Stack spacing={1.5}>
+      {addForm}
       <FieldColumnTable
         labelColumn={false}
         dashed
+        // Edit / Remove for the entries recorded here (the Call Report's co-makers stay read-only).
+        rowActions={(index) =>
+          index < stored.length ? (
+            <Stack direction="row" spacing={0.25}>
+              <IconButton
+                size="small"
+                aria-label={`Edit ${config.entry} ${index + 1}`}
+                disabled={!!editing}
+                onClick={() => startRowEdit(key, stored[index].id)}
+                sx={adminRowIconButtonSx}
+              >
+                <Iconify icon="solar:pen-bold-duotone" width={18} />
+              </IconButton>
+              <IconButton
+                size="small"
+                aria-label={`Remove ${config.entry} ${index + 1}`}
+                disabled={!!editing}
+                onClick={() => setRowToRemove({ key, id: stored[index].id })}
+                sx={adminRowIconButtonSx}
+              >
+                <Iconify icon="solar:trash-bin-minimalistic-bold-duotone" width={18} />
+              </IconButton>
+            </Stack>
+          ) : null
+        }
+        // The edit, right under its row — full width, inside the table.
+        rowDetail={(index) =>
+          editId && stored[index]?.id === editId ? (
+            <AdminTableEditPanel
+              saveDisabled={!rowHasValue(editId)}
+              onCancel={() => setEditing(null)}
+              onSave={() => saveRow(key, title, false)}
+            >
+              {entryFields(key, editId)}
+            </AdminTableEditPanel>
+          ) : null
+        }
         columns={fields.map((field) => field.column ?? field.label)}
         // A column's `width` is its minimum, and the spare room is shared equally, so the
         // columns stay evenly spaced; a list with an address keeps the others at their width
@@ -1425,14 +1521,7 @@ export function ApplicationProfileView() {
           })
         )}
       />
-    ) : (
-      <AdminTableEmptyState
-        compact
-        icon={config.icon}
-        title={config.empty}
-        description={emptyText}
-        action={<AdminAddEntryButton label={`Add ${config.entry}`} onClick={() => (key === 'collaterals' ? startAppInfoEdit(true) : key === 'references' ? startWorkEdit(true) : startListEdit(key, true))} />}
-      />
+      </Stack>
     );
   };
 
@@ -1651,11 +1740,8 @@ export function ApplicationProfileView() {
   // Reference; each list with its own Edit (an empty one has its Add). Under Business Information.
   const tradeList = (key: 'topCustomers' | 'topSuppliers' | 'tradeReferences', title: string) => (
     <>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
-        <SubHeading>{title}</SubHeading>
-        {listEdit(key) && <EditButton onClick={() => startListEdit(key)} />}
-      </Stack>
-      {editableList(key, title)}
+      {listHeading(key, title)}
+      {listTable(key, title)}
     </>
   );
   const tradeReferencesSection = () => (
@@ -1970,7 +2056,6 @@ export function ApplicationProfileView() {
                 onCancel={() => setEditing(null)}
                 onSave={() => {
                   saveFields(registry['application-info'] ?? [], draft, draftParts, {});
-                  saveList('collaterals', 'Offered Collateral', true);
                   setEditing(null);
                   showToast('Application Information saved');
                 }}
@@ -1978,20 +2063,18 @@ export function ApplicationProfileView() {
                 <Stack spacing={2}>
                   <SubHeading>Loan Information</SubHeading>
                   {groupFormFields('application-info')}
-                  <SubHeading>Offered Collateral</SubHeading>
-                  {listFormRows('collaterals')}
                 </Stack>
               </AdminInlineEdit>
             ) : (
               <>
                 <SubHeading>Loan Information</SubHeading>
                 {loanTable}
-                <Box id={sectionId('collateral')} sx={{ scrollMarginTop: 96 }} />
-                <SubHeading>Offered Collateral</SubHeading>
-                {listTable('collaterals', status.context.hasCollateral ? undefined : 'No collateral was offered on this application. Use Add to record one.')}
               </>
             );
           })()}
+          <Box id={sectionId('collateral')} sx={{ scrollMarginTop: 96 }} />
+          {listHeading('collaterals', 'Offered Collateral')}
+          {listTable('collaterals', 'Offered Collateral', status.context.hasCollateral ? undefined : 'No collateral was offered on this application. Use Add to record one.')}
         </Section>
 
         {isBusiness ? (
@@ -2167,7 +2250,6 @@ export function ApplicationProfileView() {
                     onCancel={() => setEditing(null)}
                     onSave={() => {
                       saveFields(registry['work-info'] ?? [], draft, draftParts, {});
-                      saveList('references', 'References', true);
                       setEditing(null);
                       showToast('Work Information saved');
                     }}
@@ -2175,18 +2257,16 @@ export function ApplicationProfileView() {
                     <Stack spacing={2}>
                       <SubHeading>Borrower&apos;s Work Information</SubHeading>
                       {groupFormFields('work-info')}
-                      <SubHeading>References</SubHeading>
-                      {listFormRows('references')}
                     </Stack>
                   </AdminInlineEdit>
                 ) : (
                   <>
                     <SubHeading>Borrower&apos;s Work Information</SubHeading>
                     {workTable}
-                    <SubHeading>References</SubHeading>
-                    {listTable('references')}
                   </>
                 )}
+                {listHeading('references', 'References')}
+                {listTable('references', 'References')}
               </Section>
             );
           })()}
@@ -2259,18 +2339,18 @@ export function ApplicationProfileView() {
             );
           })()}
 
-        <Section id={sectionId('loans')} title="Loans" onEdit={listEdit('loans')} badge={badgeFor('loans')}>
-          {editableList('loans', 'Loans')}
+        <Section id={sectionId('loans')} title="Loans" action={listAddButton('loans')} badge={badgeFor('loans')}>
+          {listTable('loans', 'Loans')}
         </Section>
 
         {!isBusiness && (
-          <Section id={sectionId('credit-cards')} title="Credit Cards" onEdit={listEdit('creditCards')} badge={badgeFor('credit-cards')}>
-            {editableList('creditCards', 'Credit Cards')}
+          <Section id={sectionId('credit-cards')} title="Credit Cards" action={listAddButton('creditCards')} badge={badgeFor('credit-cards')}>
+            {listTable('creditCards', 'Credit Cards')}
           </Section>
         )}
 
-        <Section id={sectionId('deposits')} title="Deposits" onEdit={listEdit('deposits')} badge={badgeFor('deposits')}>
-          {editableList('deposits', 'Deposits')}
+        <Section id={sectionId('deposits')} title="Deposits" action={listAddButton('deposits')} badge={badgeFor('deposits')}>
+          {listTable('deposits', 'Deposits')}
         </Section>
 
         {!isBusiness && (
@@ -2278,9 +2358,9 @@ export function ApplicationProfileView() {
           <Section
             id={sectionId('co-maker')}
             title="Co-Maker"
-            onEdit={listEdit('comakers')}
+            action={listAddButton('comakers')}
           >
-            {editableList('comakers', 'Co-Makers', 'Use Add to record a co-maker for this application.')}
+            {listTable('comakers', 'Co-Makers', 'Use Add to record a co-maker for this application.')}
           </Section>
         )}
 
@@ -2373,6 +2453,25 @@ export function ApplicationProfileView() {
               }}
             >
               Delete
+            </Button>
+          }
+        />
+
+        <ConfirmDialog
+          open={!!rowToRemove}
+          onClose={() => setRowToRemove(null)}
+          title={`Remove this ${rowToRemove ? LISTS[rowToRemove.key].entry.toLowerCase() : 'entry'}?`}
+          content="It is removed from the Application Profile. The change is kept in the Activity Log."
+          action={
+            <Button
+              variant="contained"
+              sx={confirmDialogActionToneSx.default}
+              onClick={() => {
+                if (rowToRemove) removeRow(rowToRemove.key, rowToRemove.id, LIST_TITLES[rowToRemove.key]);
+                setRowToRemove(null);
+              }}
+            >
+              Remove
             </Button>
           }
         />

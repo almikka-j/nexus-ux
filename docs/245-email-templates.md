@@ -55,6 +55,18 @@ clients don't render SVG) and must be hosted, absolute URLs. Values are HTML-esc
    + Review link per row — the row repeats per application); **Open Report
    Approvals** button.
 
+3. **Loan approval — to the client** (2026-12-03, docs/218). Sent from Reviews and Approval after the
+   officer has told the borrower by phone and generated the Approval Letter (**attached**; the card
+   shows an Attachment row). Subject "Your PG Finance loan is approved — {{application_no}}"; a
+   details table (Application No., Loan, Approved Amount, Term, Interest Rate, Collateral) and, when
+   the approval needs it, a highlighted **Additional Collateral Needed** row with a line asking the
+   client to tell their officer if they agree (both left out when `{{additional_collateral}}` is
+   blank); Next steps (read, sign and return the letter; loan documents next); the officer's name and
+   phone. Its footer speaks to the client (no reply; contact your officer; Data Privacy Act; we never
+   ask for your password or PIN) instead of the staff confidentiality line (`frame(..., note)`).
+   The list on the left is now titled **Templates** (Reminder — per application · Reminder — grouped
+   · Loan approval (client)).
+
 ## Open items (need a business decision)
 
 - The pending **threshold** that triggers a reminder (`{{threshold_days}}`;

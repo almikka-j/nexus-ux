@@ -103,3 +103,7 @@ export const CREDIT_APPROVAL_STATUS_COPY: Record<CreditApprovalStatus, { label: 
   returned: { label: 'Returned / Deferred', tone: 'warning' },
   declined: { label: 'Declined', tone: 'error' },
 };
+
+/** The required approval authorities as shown — "CRECOM Approval, EXECOM Approval", or — when none. */
+export const authorityLabels = (values: ApprovalAuthority[]) =>
+  AUTHORITY_OPTIONS.filter((option) => values.includes(option.value)).map((option) => option.label).join(', ') || '—';

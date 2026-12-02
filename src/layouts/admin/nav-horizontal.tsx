@@ -18,6 +18,7 @@ import { LogoFull } from 'src/components/logo/logo-full';
 import {
   adminNavData,
   isAdminNavChildActive,
+  isAdminNavSectionActive,
 } from './config-nav-admin';
 import { AdminHeaderActions } from './header';
 
@@ -95,6 +96,30 @@ export function AdminNavHorizontal({ displayName }: AdminNavHorizontalProps) {
               fontWeight: 700,
             }),
           };
+
+          if (hasChildren && 'iconOnly' in item && item.iconOnly) {
+            return (
+              <ButtonBase
+                key={item.title}
+                aria-label={item.title}
+                onClick={(event) => handleOpenMenu(event, item.title)}
+                sx={{
+                  ...commonSx,
+                  height: 36,
+                  width: 36,
+                  alignSelf: 'center',
+                  borderRadius: '10px',
+                  '&:hover': { color: '#1C2A6E', bgcolor: '#F1F3F8' },
+                  ...((isMenuOpen || isAdminNavSectionActive(item, pathname, searchStep)) && {
+                    color: '#1C2A6E',
+                    bgcolor: '#EEF1FE',
+                  }),
+                }}
+              >
+                <Iconify icon="eva:more-horizontal-fill" width={22} />
+              </ButtonBase>
+            );
+          }
 
           if (hasChildren) {
             return (

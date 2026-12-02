@@ -15,9 +15,9 @@ import DialogActions from '@mui/material/DialogActions';
 import { Iconify } from 'src/components/iconify';
 import { adminFieldSx, primaryNavyButtonSx } from 'src/components/admin-ui';
 
-import { LEGAL_TEMPLATES } from './legal-templates';
+import { DOCUMENT_TEMPLATES } from './legal-templates';
 
-import type { LegalDocument } from '../credit-approval/credit-approval-types';
+import type { GeneratedDocKey } from './legal-types';
 
 // Generate a legal document (docs/220-legal.md): the template's fields — three per row, outlined
 // labels, prefilled from the application — then Generate. Every required field must be filled.
@@ -30,7 +30,7 @@ export function LegalGenerateDialog({
   onGenerate,
 }: {
   open: boolean;
-  docKey: LegalDocument | null;
+  docKey: GeneratedDocKey | null;
   initial: Record<string, string>;
   onClose: () => void;
   onGenerate: (fields: Record<string, string>) => void;
@@ -42,7 +42,7 @@ export function LegalGenerateDialog({
   }, [open, docKey]);
 
   if (!docKey) return null;
-  const template = LEGAL_TEMPLATES[docKey];
+  const template = DOCUMENT_TEMPLATES[docKey];
   const missing = template.fields.some((field) => field.required && !values[field.key]?.trim());
 
   return (

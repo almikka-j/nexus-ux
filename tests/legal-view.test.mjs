@@ -26,8 +26,10 @@ test('Export: PDF by printing the rendered document, DOCX as a Word-readable fil
 test('the Legal page: one page of cards — Report List, Documents, Presented IDs, Legal Documents, Legal Decision', () => {
   const sections = read('legal-sections.tsx');
   const view = read('legal-view.tsx');
-  for (const title of ['Report List', 'Documents', 'Presented IDs', 'Legal Documents', 'Legal Decision'])
+  for (const title of ['Report List', 'Documents', 'Presented IDs', 'Legal Decision'])
     assert.ok(sections.includes(`title="${title}"`), title);
+  // Legal Documents is the table's default title (the same table makes the Approval Letter, 2026-12-03).
+  assert.match(sections, /title = 'Legal Documents',/);
   assert.match(view, /<AdminSectionNav items=\{LEGAL_SECTIONS\} \/>/);
   assert.match(view, /legalRows\(review\.legal, review\.creditApproval\.legalDocuments\)/);
   assert.match(view, /useRegisterPageActions/);
@@ -50,8 +52,12 @@ test('Legal Documents: actions by status, For Document Signing once all are gene
 
 test('Legal Decision: Docs in Order / For Deviation / Incomplete; Save only when it can be decided', () => {
   const sections = read('legal-sections.tsx');
-  assert.match(sections, /<AdminSegmentedControl value=\{decision\} options=\{LEGAL_DECISION_OPTIONS\}/);
-  assert.match(sections, /disabled: !canDecide\(decision, rows, remarks\)/);
+  // The standard decision card (docs/225 G10, 2026-12-02): buttons, a reason dialog for the other two.
+  assert.doesNotMatch(sections, /AdminSegmentedControl/);
+  assert.match(sections, /primary=\{\{ label: 'Docs in Order', onClick: \(\) => onSave\('docs-in-order', ''\), disabled: !canDecide\('docs-in-order', rows, ''\) \}\}/);
+  assert.match(sections, /label: 'For Deviation'[\s\S]{0,140}onClick: \(\) => setAsking\('for-deviation'\)/);
+  assert.match(sections, /label: 'Incomplete'[\s\S]{0,80}onClick: \(\) => setAsking\('incomplete'\)/);
+  assert.match(sections, /disabled=\{!asking \|\| !canDecide\(asking, rows, reason\)\}/);
 });
 
 test('the Legal page always has Legal Documents: no picks in the Credit Approval → its sample picks (on open and on Fill with Sample Data)', () => {

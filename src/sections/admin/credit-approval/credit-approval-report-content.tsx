@@ -13,6 +13,7 @@ import {
   formatSignOffDate,
   AdminChoiceTabs,
   AdminChecklist,
+  AdminLabeledField,
   FieldTableRow,
   FieldColumnTable,
   adminTypographySx,
@@ -23,6 +24,7 @@ import { facilityNumber, withFacilityEdits, creditRecommendationSentence } from 
 import { CollateralOfferedSection } from './credit-approval-collateral';
 import { TextInput, FacilityField, MultiSelectField } from './credit-approval-fields';
 import {
+  authorityLabels,
   RISK_OPTIONS,
   DOSRI_OPTIONS,
   FACILITY_FIELDS,
@@ -172,6 +174,29 @@ export function CreditApprovalReportContent({
   const facility = draft.facilityEdits.Facility ?? '';
   // PEP (Yes / No, same options as DOSRI): the officer's answer, else the Call Report's.
   const pep = draft.pep || (source.pep === 'Yes' ? 'yes' : source.pep === 'No' ? 'no' : '');
+
+  // The sheet's decision checkboxes (VII). On the form the officer ticks one — the recommended
+  // decision; Report Approvals reviews it and makes the final one. The report shows the final
+  // decision once made, else the recommended one.
+  const decisionChecklist = (
+    <AdminChecklist
+      key="decision"
+      options={DECISION_OPTIONS.filter((option) => option.value)}
+      selected={
+        editable
+          ? draft.recommendedDecision
+            ? [draft.recommendedDecision]
+            : []
+          : (draft.decision || draft.recommendedDecision)
+            ? [draft.decision || draft.recommendedDecision]
+            : []
+      }
+      disabled={!editable}
+      row
+      // One pick: the newly ticked one (unticking clears it).
+      onChange={(picked) => onChange({ recommendedDecision: picked.find((value) => value !== draft.recommendedDecision) ?? '' })}
+    />
+  );
 
   return (
     <Stack spacing={2.5}>
@@ -423,52 +448,37 @@ export function CreditApprovalReportContent({
       </Section>
 
       <Section anchors={anchors} index="VII" title="Final Credit Approval Facility">
-        <FieldColumnTable
-          columns={['Particulars', 'Result', 'Financial Evaluation / Credit Review']}
-          hideHeader
-          template="minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 1.3fr)"
-          rows={[
-            [
-              'Required Approval Authority',
-              editable ? (
-                <AdminChoiceTabs
-                  key="authority"
-                  value={draft.approvalAuthority}
-                  options={AUTHORITY_OPTIONS}
-                  onChange={(approvalAuthority) => onChange({ approvalAuthority })}
-                />
-              ) : (
-                optionLabel(AUTHORITY_OPTIONS, draft.approvalAuthority)
-              ),
-              text(report.authorityBasis ?? ''),
-            ],
-            // The sheet's decision checkboxes. On the form the officer ticks one — the
-            // recommended decision; Report Approvals reviews it and makes the final one.
-            // The report shows the final decision once made, else the recommended one.
-            [
-              'Decision',
-              <AdminChecklist
-                key="decision"
-                options={DECISION_OPTIONS.filter((option) => option.value)}
-                selected={
-                  editable
-                    ? draft.recommendedDecision
-                      ? [draft.recommendedDecision]
-                      : []
-                    : (draft.decision || draft.recommendedDecision)
-                      ? [draft.decision || draft.recommendedDecision]
-                      : []
-                }
-                disabled={!editable}
-                row
-                // One pick: the newly ticked one (unticking clears it).
-                onChange={(picked) =>
-                  onChange({ recommendedDecision: picked.find((value) => value !== draft.recommendedDecision) ?? '' })
-                }
-              />,
-            ],
-          ]}
-        />
+        {editable ? (
+          // The form: plain fields, like V and VI — no table with fields in it (2026-12-03). The
+          // report keeps the sheet's table.
+          <Stack spacing={2}>
+            {/* The basis on top, read-only like Credit Conditions (2026-12-03). */}
+            <FieldTable>
+              <FieldTableRow pairs={[['Basis (Financial Evaluation / Credit Review)', text(report.authorityBasis ?? '')]]} />
+            </FieldTable>
+            {/* Several committees can be required — the app's dropdown multi-select (2026-12-03). */}
+            <MultiSelectField
+              label="Required Approval Authority"
+              options={AUTHORITY_OPTIONS}
+              value={draft.approvalAuthority}
+              placeholder="Select approval authority"
+              onChange={(approvalAuthority) => onChange({ approvalAuthority })}
+            />
+            {/* The officer ticks one — the recommended decision; Report Approvals makes the final one. */}
+            <AdminLabeledField label="Recommended Decision">{decisionChecklist}</AdminLabeledField>
+          </Stack>
+        ) : (
+          <FieldColumnTable
+            columns={['Particulars', 'Result', 'Financial Evaluation / Credit Review']}
+            hideHeader
+            template="minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 1.3fr)"
+            rows={[
+              ['Required Approval Authority', authorityLabels(draft.approvalAuthority), text(report.authorityBasis ?? '')],
+              // The report shows the final decision once made, else the recommended one.
+              ['Decision', decisionChecklist],
+            ]}
+          />
+        )}
         {/* The sign-off belongs to the report, not the form. */}
         {!editable && (
           <AdminSignOff
@@ -499,7 +509,7 @@ export function CreditApprovalReportContent({
             columns={['Committee', 'Name', 'Date Approval', 'Status', 'Remarks']}
             template="minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr)"
             rows={COMMITTEES.map(({ value, label }) => {
-              if (value !== draft.approvalAuthority) return [label, '—', '—', '—', '—'];
+              if (!draft.approvalAuthority.includes(value)) return [label, '—', '—', '—', '—'];
               return [
                 label,
                 draft.decidedBy ?? '—',

@@ -24,6 +24,7 @@ export function ReviewFeeDialog({
   open,
   subtitle,
   details,
+  notice,
   onClose,
   onApprove,
   onDecline,
@@ -32,6 +33,8 @@ export function ReviewFeeDialog({
   /** e.g. "Maria Santos · Appraisal fee · ₱5,000". */
   subtitle: string;
   details: [string, ReactNode][];
+  /** Above the request — e.g. it was edited while open (Annotation Fee conflict, 2026-12-03). */
+  notice?: ReactNode;
   onClose: () => void;
   onApprove: () => void;
   onDecline: (reason: string) => void;
@@ -54,6 +57,7 @@ export function ReviewFeeDialog({
       </Stack>
       <DialogContent sx={{ px: 3, pt: 0.5 }}>
         <Stack spacing={2}>
+          {notice}
           <Box sx={{ border: '1px solid #EEF0F5', borderRadius: '12px', overflow: 'hidden' }}>
             {details.map(([label, value], index) => (
               <Stack

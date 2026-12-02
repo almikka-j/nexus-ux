@@ -48,7 +48,8 @@ test('FieldColumnTable: a short row stretches its last cell over the remaining c
   const { FieldColumnTable } = load();
   const tree = FieldColumnTable({ columns: ['A', 'B', 'C'], rows: [['Label', 'Wide value'], ['x', 'y', 'z']] });
   const rows = findAll(tree, (node) => node.props?.['data-row'] !== undefined);
-  const cells = (row) => row.props.children;
+  // children: the cells, then the optional row-actions cell (G45).
+  const cells = (row) => row.props.children[0];
   assert.deepEqual(JSON.parse(JSON.stringify(cells(rows[1])[1].props.sx.gridColumn)), { sm: 'span 2' });
   assert.equal(cells(rows[1])[0].props.sx.gridColumn, undefined);
   assert.equal(cells(rows[2])[2].props.sx.gridColumn, undefined);

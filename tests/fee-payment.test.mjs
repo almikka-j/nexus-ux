@@ -19,13 +19,13 @@ test('Fee Approvals: once approved, Submit Payment (inside the fee page) opens t
   // Pending Payment is grey — apart from For Approval's amber.
   assert.match(read('auth/admin-context.tsx'), /'for-payment': \{ label: 'Pending Payment', tone: 'neutral' \}/);
   // The row's button at the end (2026-11-26): Review (For Approval) or Submit Payment (Pending Payment), each a modal.
-  assert.match(list, /\{pendingPayment\(row\) \? 'Submit Payment' : 'Review'\}/);
+  assert.match(list, /\{pendingPayment\(row\) \? 'Payment Verification' : 'Review'\}/);
   assert.match(list, /<ReviewFeeDialog/);
   assert.match(list, /<SubmitPaymentDialog open=\{!!paying\}/);
   assert.match(list, /else if \(reviewing\.bundleId\) approveAppraisalBundleFee\(reviewing\.bundleId\);/);
   assert.match(read('sections/admin/review-fee-dialog.tsx'), /disabled=\{!reason\.trim\(\)\}/);
   // The modal: required Method, Date, Reference No.; optional Deposited To, Remarks, the proof.
-  for (const text of ['Submit payment', "required('Payment method')", "required('Payment date')", "optional('Deposited to')", "required('Reference no.')", "optional('Remarks')", 'Submit for verification'])
+  for (const text of ['Payment Verification', "required('Payment method')", "required('Payment date')", "optional('Deposited to')", "required('Reference no.')", "optional('Remarks')", 'Submit for verification'])
     assert.ok(dialog.includes(text), text);
   assert.match(dialog, /const canSubmit = !!paymentMethod && !!paymentDate && !!referenceNo\.trim\(\);/);
   // No fee page from the list (2026-11-26): the row opens the modal; no Sample label.
@@ -89,8 +89,9 @@ test('Applicant Profile: Back returns to where it was opened from (not always Ac
 
 test('Fee Approvals: one row for the live application — its first fee waiting on an action', () => {
   const list = read('sections/admin/fee-approvals-view.tsx');
-  assert.match(list, /const firstLive = rows\.find\(\(row\) => !row\.sampleKey && actionable\(row\)\);/);
-  assert.match(list, /\.filter\(\(row\) => actionable\(row\) && \(row\.sampleKey \|\| row === firstLive\)\)/);
+  // The Annotation Fee is its own row beside the first live fee (2026-12-03).
+  assert.match(list, /const firstLive = rows\.find\(\(row\) => !row\.sampleKey && row\.kind !== 'annotation-fee' && actionable\(row\)\);/);
+  assert.match(list, /\.filter\(\(row\) => actionable\(row\) && \(row\.sampleKey \|\| row === firstLive \|\| row\.kind === 'annotation-fee'\)\)/);
 });
 
 test('Payment Verification: the row opens the payment modal (Verify, or read-only once Paid); no Sample label; no scroll', () => {

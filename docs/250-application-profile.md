@@ -42,8 +42,10 @@ app's tabs, then briefly used the Sections-nav layout):
    table edited in place**: `FieldTable` rows whose values are
    `AdminCellInput` / `AdminCellSelect` (G35), with values from earlier
    steps shown as `AdminCellSource` ("₱450,000 from application"). Lists
-   (Collateral, Trade References, Loans, Deposits) are `FieldColumnTable`s
-   with a remove button per row and **+ Add** below.
+   (Offered Collateral, References, Top Customer / Supplier, Business
+   Reference, Loans, Credit Cards, Deposits, Co-Maker) are `FieldColumnTable`s
+   with **Edit / Remove icons per row** and **Add {entry}** beside the heading —
+   see *List rows — edited in place* below.
 
 Sections follow the **loan type** (after the staging personal-loan
 sample):
@@ -215,12 +217,42 @@ while the tables render (`fieldsFor(group)`), so the table and its form
 can't drift. Saving writes each changed field where it belongs and audits
 it (`saveFields`): application fields on `applicationProfile`, the
 borrower's details on `borrowerProfile`, and corrections to application
-values in `borrowerProfile.overrides`. Lists (Offered Collateral, Trade
-References, Loans, Credit Cards, Deposits) edit their rows in place as
-entry cards with Add / Remove; saving records one audit entry ("Loans — 1
-entry → 2 entries"). Loan details from the application / Call Report,
+values in `borrowerProfile.overrides`. Lists are edited row by row — see
+*List rows — edited in place* below. Loan details from the application / Call Report,
 Email and Gross Monthly Income are not editable here. (Replaces the
 per-section `AdminEditDialog` and, before it, inline cell editing.)
+
+### List rows — edited in place (2026-12-03, docs/225 G45)
+
+Every profile list — Offered Collateral, References, Top Customer, Top
+Supplier, Business Reference, Loans, Credit Cards, Deposits, Co-Maker — edits
+**one row at a time, like Reviews and Approval's Collateral Amendments**:
+
+- **Per row:** small neutral icon buttons at the row's end
+  (`adminRowIconButtonSx`, pencil / trash, grey → navy, never red) in
+  `FieldColumnTable rowActions`. **Edit** opens that row's fields in a
+  full-width box **right under the row, inside the table**
+  (`AdminTableEditPanel` via `rowDetail`) with Cancel / **Save Changes**.
+  **Remove** asks first (`ConfirmDialog`, neutral "Remove") — "Remove this
+  loan?" — then removes it, audits it and shows "{Entry} removed".
+- **Add:** an **Add {entry}** button beside the list's heading (section
+  header for Loans / Credit Cards / Deposits / Co-Maker; beside the
+  sub-heading for Offered Collateral, References and the three Trade
+  References lists) opens a new entry above the table (`AdminInlineEdit`,
+  **Add {entry}**). An empty list keeps its empty state's Add, which opens
+  the same form. Save stays disabled until something is typed.
+- **One edit at a time:** while anything on the page is being edited the
+  row icons and Add buttons are disabled.
+- **No section-level list editing any more:** the Application Information
+  and Work Information header Edit now open only Loan Information /
+  Borrower's Work Information; Offered Collateral and References edit row
+  by row like the rest. The list-only sections (Loans, Credit Cards,
+  Deposits, Co-Maker) have no header Edit — just Add.
+- The Call Report's co-makers in the Co-Maker table stay read-only (no
+  icons). Each save / remove records one audit entry ("Loans — 1 entry →
+  2 entries"). State: `editing` = `row:{list}:{id}` / `add:{list}:{id}`
+  over the shared `listDraft`; `startRowEdit`, `startRowAdd`, `saveRow`,
+  `removeRow`, `entryFields`, `listAddButton`, `listHeading`.
 
 **Save / Cancel** sit under the fields like the Credit Investigation's
 "Add document" form: 12px above, small buttons, grey Cancel, navy Save.

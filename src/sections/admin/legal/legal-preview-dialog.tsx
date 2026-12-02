@@ -7,19 +7,18 @@ import Dialog from '@mui/material/Dialog';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import DialogContent from '@mui/material/DialogContent';
-import DialogActions from '@mui/material/DialogActions';
 
 import { Iconify } from 'src/components/iconify';
 import { formatAdminDate, outlinedNavyButtonSx } from 'src/components/admin-ui';
 
-import { renderTemplate, LEGAL_TEMPLATES } from './legal-templates';
+import { renderTemplate, DOCUMENT_TEMPLATES } from './legal-templates';
 import { downloadLegalPdf, downloadLegalDocx } from './legal-export';
 
 import type { LegalDocDraft } from './legal-types';
 
 // View a legal document (2026-11-26): the document itself — the template with its fields put in
 // (from the Generate modal, or prefilled from the application while still Requested) — on a
-// page, with PDF / DOCX; a Signed one carries a "Signed" stamp.
+// page, with PDF / DOCX in the header beside the X; a Signed one carries a "Signed" stamp.
 
 export function LegalPreviewDialog({
   doc,
@@ -32,7 +31,7 @@ export function LegalPreviewDialog({
   onClose: () => void;
 }) {
   if (!doc) return null;
-  const template = LEGAL_TEMPLATES[doc.key];
+  const template = DOCUMENT_TEMPLATES[doc.key];
   const signed = doc.status === 'signed';
   return (
     <Dialog open={!!doc} onClose={onClose} fullWidth maxWidth="md">
@@ -43,9 +42,18 @@ export function LegalPreviewDialog({
             {doc.status === 'requested' ? 'Preview — filled from the application; Generate to fix the fields.' : 'The generated document.'}
           </Typography>
         </Box>
-        <IconButton onClick={onClose} aria-label="Close">
-          <Iconify icon="mingcute:close-line" width={20} />
-        </IconButton>
+        {/* PDF / DOCX sit in the header beside the X (2026-12-03) — no footer, no second Close. */}
+        <Stack direction="row" spacing={1} alignItems="center" sx={{ flexShrink: 0, ml: 2 }}>
+          <Button size="small" variant="outlined" onClick={() => downloadLegalPdf(doc.key, fields)} startIcon={<Iconify icon="solar:file-download-bold-duotone" width={18} />} sx={{ ...outlinedNavyButtonSx, px: 1.5 }}>
+            PDF
+          </Button>
+          <Button size="small" variant="outlined" onClick={() => downloadLegalDocx(doc.key, fields)} startIcon={<Iconify icon="solar:file-download-bold-duotone" width={18} />} sx={{ ...outlinedNavyButtonSx, px: 1.5 }}>
+            DOCX
+          </Button>
+          <IconButton onClick={onClose} aria-label="Close">
+            <Iconify icon="mingcute:close-line" width={20} />
+          </IconButton>
+        </Stack>
       </Stack>
       <DialogContent dividers sx={{ bgcolor: '#F5F6FA', p: { xs: 2, md: 3 } }}>
         {/* The page — serif, like the printed document. */}
@@ -89,35 +97,20 @@ export function LegalPreviewDialog({
               Signed{doc.signedAt ? ` · ${formatAdminDate(doc.signedAt)}` : ''}
             </Box>
           )}
-          <Typography component="h1" sx={{ fontFamily: 'inherit', fontSize: 18, fontWeight: 700, textAlign: 'center', textTransform: 'uppercase', letterSpacing: '0.04em', mb: 3 }}>
-            {template.title}
-          </Typography>
+          {/* A letter has its own letterhead (2026-12-03); the instruments a centred title. */}
+          {!template.letter && (
+            <Typography component="h1" sx={{ fontFamily: 'inherit', fontSize: 18, fontWeight: 700, textAlign: 'center', textTransform: 'uppercase', letterSpacing: '0.04em', mb: 3 }}>
+              {template.title}
+            </Typography>
+          )}
           {/* renderTemplate escapes every field; the template body itself is ours. */}
           {/* eslint-disable-next-line react/no-danger */}
           <Box dangerouslySetInnerHTML={{ __html: renderTemplate(doc.key, fields) }} />
-          <Stack direction="row" spacing={6} sx={{ mt: 8 }}>
-            {['Borrower / Signatory', 'For Prime Global Finance Corp.'].map((line) => (
-              <Box key={line} sx={{ flex: 1, borderTop: '1px solid #111', pt: 0.5, textAlign: 'center', fontSize: 12 }}>
-                {line}
-              </Box>
-            ))}
-          </Stack>
           <Typography sx={{ fontFamily: 'inherit', fontSize: 11, color: '#999', textAlign: 'center', mt: 6 }}>
-            Sample template — to be replaced by the legal team&apos;s template.
+            Sample template for legal review — to be replaced by the legal team&apos;s template.
           </Typography>
         </Box>
       </DialogContent>
-      <DialogActions sx={{ px: 3, py: 2 }}>
-        <Button variant="outlined" onClick={() => downloadLegalPdf(doc.key, fields)} startIcon={<Iconify icon="solar:file-download-bold-duotone" width={18} />} sx={outlinedNavyButtonSx}>
-          PDF
-        </Button>
-        <Button variant="outlined" onClick={() => downloadLegalDocx(doc.key, fields)} startIcon={<Iconify icon="solar:file-download-bold-duotone" width={18} />} sx={outlinedNavyButtonSx}>
-          DOCX
-        </Button>
-        <Button variant="outlined" color="inherit" onClick={onClose}>
-          Close
-        </Button>
-      </DialogActions>
     </Dialog>
   );
 }

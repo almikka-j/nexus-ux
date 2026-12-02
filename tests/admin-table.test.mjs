@@ -5,6 +5,7 @@ import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 
 const jsx = (type, props) => ({ type, props: props ?? {} });
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
 function loadAdminTable(state = {}) {
   const source = readFileSync(new URL('../src/components/admin-ui/admin-table.tsx', import.meta.url), 'utf8');
@@ -154,4 +155,22 @@ test('AdminTableExpandableRow toggles and hides the chevron when disabled', () =
   const [disabledRow] = disabled.props.children;
   assert.equal(disabledRow.props.onClick, undefined);
   assert.equal(findAll(disabledRow, (node) => node.type === 'Iconify').length, 0);
+});
+
+test('AdminTableEditRow (G45): a row edits in place — a full-width row under the line, inside the table', () => {
+  const table = read('src/components/admin-ui/admin-table.tsx');
+  assert.match(table, /export function AdminTableEditRow\(/);
+  // A full-width grey band (no white edges, no card); the edited row takes the same grey.
+  assert.match(table, /const EDITING_GREY = '#F5F6FA';/);
+  assert.match(table, /export const adminTableEditingRowSx = \{ '& td': \{ borderBottom: 0, bgcolor: EDITING_GREY \} \}/);
+  // A very subtle dashed line, edge to edge, between the row and its form.
+  assert.match(table, /<Box sx=\{\{ \.\.\.adminGridEditingRowSx, borderTop: '1px dashed #EEF0F5', px: 1\.5, pt: 2, pb: 1\.5 \}\}>/);
+  assert.doesNotMatch(table, /EDITING_BAR|#F7F8FE/);
+  assert.doesNotMatch(table, /AdminInlineEdit/);
+  assert.match(table, /'& > td\.MuiTableCell-root': \{ p: 0, borderBottom: '1px dashed #EEF0F5' \}/);
+  assert.match(table, /<TableCell colSpan=\{colSpan\}>\s*<AdminTableEditPanel \{\.\.\.panel\} \/>/);
+  assert.match(table, /saveLabel = 'Save Changes'/);
+  assert.match(table, /export const adminRowIconButtonSx = \{ color: '#A0A7B5', '&:hover': \{ color: '#1C2A6E', bgcolor: '#F1F3F8' \} \}/);
+  assert.match(read('docs/225-admin-design-system.md'), /AdminTableEditRow[\s\S]{0,40}G45/);
+  assert.match(read('src/sections/admin/design-system-view.tsx'), /g: "G45",\s*name: "AdminTableEditRow"/);
 });

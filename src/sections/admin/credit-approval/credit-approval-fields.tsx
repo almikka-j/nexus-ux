@@ -135,21 +135,29 @@ export function MultiSelectField<T extends string>({
   options,
   value,
   placeholder,
+  disabled,
   onChange,
 }: {
   label: string;
-  options: { value: T; label: string }[];
+  /** `secondary` — a second line under the option; `disabled` + `hint` — why it can't be picked
+   * (2026-12-03, the Annotation Fee's collateral). */
+  options: { value: T; label: string; secondary?: string; disabled?: boolean; hint?: string; chip?: string }[];
   value: T[];
   placeholder?: string;
+  disabled?: boolean;
   onChange: (value: T[]) => void;
 }) {
-  const labelOf = (key: T) => options.find((option) => option.value === key)?.label ?? key;
+  const labelOf = (key: T) => {
+    const option = options.find((item) => item.value === key);
+    return option?.chip ?? option?.label ?? key;
+  };
   return (
     <AdminLabeledField label={label}>
       <TextField
         fullWidth
         select
         value={value}
+        disabled={disabled}
         inputProps={{ 'aria-label': label }}
         SelectProps={{
           multiple: true,
@@ -191,10 +199,16 @@ export function MultiSelectField<T extends string>({
           <MenuItem
             key={option.value}
             value={option.value}
+            disabled={option.disabled}
             sx={{ fontSize: 13, py: 0.25, '&.Mui-selected, &.Mui-selected.Mui-focusVisible': { bgcolor: 'transparent' }, '&.Mui-selected:hover': { bgcolor: 'action.hover' } }}
           >
             <Checkbox size="small" checked={value.includes(option.value)} />
-            <ListItemText primary={option.label} primaryTypographyProps={{ fontSize: 13 }} />
+            <ListItemText
+              primary={option.label}
+              secondary={option.hint ?? option.secondary}
+              primaryTypographyProps={{ fontSize: 13 }}
+              secondaryTypographyProps={{ fontSize: 12, noWrap: true }}
+            />
           </MenuItem>
         ))}
       </TextField>

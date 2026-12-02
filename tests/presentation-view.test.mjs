@@ -96,12 +96,25 @@ test('approver: Report Approvals row and the vote screen', () => {
   // Always open (no Credit Approval gate); "Request not found" only without an application.
   assert.match(detail, /if \(!signUpData\) \{/);
   assert.doesNotMatch(detail, /status !== 'for-approval'/);
-  for (const chip of ["'Loan Amount'", "'Committee'", "'Approved'", "'Credit Approval Date'"]) assert.ok(detail.includes(`label: ${chip}`), chip);
+  for (const chip of ["'Loan Amount'", "'Committee'", "'Votes'", "'Presented By'", "'Credit Approval'"]) assert.ok(detail.includes(`label: ${chip}`), chip);
+  // No "—" for want of a snapshot: the amount applied for; committees by their short names (2026-12-03).
+  assert.match(detail, /desired \? fCurrency\(desired\)/);
+  assert.match(detail, /committees\.map\(\(key\) => COMMITTEE_SHORT\[key\]\)\.join\(', '\)/);
   // No attendee field: the approver votes as themselves; Approved / Declined / Deferred.
   assert.doesNotMatch(detail, /Select yourself|label="Attendee"/);
   assert.match(detail, /const me = approverVoter\(draft\);/);
   assert.match(detail, /votePresentation\(me\.committee, me\.attendee\.id, vote, remarks\)/);
-  assert.match(detail, /disabled: !vote \|\| \(voteNeedsRemarks\(vote\) && !remarks\.trim\(\)\)/);
+  // Your Vote is the standard decision card (2026-12-03): Approve; Decline / Defer ask for remarks in a dialog.
+  assert.doesNotMatch(detail, /AdminSegmentedControl/);
+  assert.match(detail, /primary=\{me \? \{ label: 'Approve', onClick: \(\) => saveVote\('approved', ''\)/);
+  assert.match(detail, /label: 'Decline', tone: 'destructive', onClick: \(\) => setAsking\('declined'\)/);
+  assert.match(detail, /label: 'Defer'[\s\S]{0,100}onClick: \(\) => setAsking\('deferred'\)/);
+  assert.match(detail, /disabled=\{!reason\.trim\(\)\}/);
+  // Wider (lg) so the Voting table fits; Minutes & Directives / Legal Notes only once written.
+  assert.match(detail, /<Container maxWidth="lg" sx=\{adminPageSx\}>\n      \{toastElement\}/);
+  const sections = read('presentation-sections.tsx');
+  assert.match(sections, /\{\(editable \|\| hasText\(draft\.minutes\) \|\| hasText\(draft\.directives\)\) && \(/);
+  assert.match(sections, /\{\(editable \|\| hasText\(draft\.legalNotes\)\) && \(/);
   const options = read('presentation-options.ts');
   assert.match(options, /value: 'approved' as const, label: 'Approved'[\s\S]*value: 'declined' as const, label: 'Declined'[\s\S]*value: 'deferred' as const, label: 'Deferred'/);
   assert.match(detail, /<PresentationContent[\s\S]*editable=\{false\}/);

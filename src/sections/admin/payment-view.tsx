@@ -44,6 +44,8 @@ import { getLoanNumber } from 'src/utils/get-loan-number';
 import type { PaymentDetails } from 'src/auth/admin-context';
 
 import { SAMPLE_FEES } from './sample-fees';
+import { annotationTotal } from './legal/annotation-fee';
+import { feeNoun, feeTypeTone, feeTypeLabel, type FeeKind } from './fee-kinds';
 import { SAMPLE_APPLICATIONS } from './sample-applications';
 import { VerifyPaymentDialog } from './submit-payment-dialog';
 
@@ -78,8 +80,10 @@ import { VerifyPaymentDialog } from './submit-payment-dialog';
 
 type PaymentRow = {
   key: string;
-  kind: 'ci-fee' | 'appraisal-fee';
+  kind: FeeKind;
   bundleId?: string;
+  /** The Annotation Fee's id. */
+  feeId?: string;
   /** A sample row (2026-11-26) — not the live application; verified on this page only. */
   sampleKey?: string;
   name: string;
@@ -102,7 +106,8 @@ const filterSelectSx = {
 export function PaymentView() {
   const router = useRouter();
   const { signUpData } = useRegistration();
-  const { review, markCiFeeAsPaid, markAppraisalBundleFeeAsPaid } = useAdmin();
+  const { review, markCiFeeAsPaid, markAppraisalBundleFeeAsPaid, markAnnotationFeeAsPaid } = useAdmin();
+  const annotations = review.legal.annotationFees;
   const { ciFeeStatus, ciFeeAmount, ciFeeApprovedAt, ciFeePayment } = review.creditInvestigation;
   const { reportBundles } = review.appraisal;
 
@@ -112,7 +117,7 @@ export function PaymentView() {
   );
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [typeFilter, setTypeFilter] = useState<'all' | 'ci-fee' | 'appraisal-fee'>('all');
+  const [typeFilter, setTypeFilter] = useState<'all' | FeeKind>('all');
   const [verifying, setVerifying] = useState<PaymentRow | null>(null);
 
   const applicantName = signUpData ? `${signUpData.firstName} ${signUpData.lastName}` : '';
@@ -134,6 +139,10 @@ export function PaymentView() {
             approvedAt: bundle.feeApprovedAt,
             payment: bundle.feePayment,
           })),
+        // The Annotation Fees (2026-12-03) — from the Legal page, once approved; one row each.
+        ...annotations
+          .filter((fee) => fee.status === 'approved')
+          .map((fee) => ({ key: fee.id, kind: 'annotation-fee' as const, feeId: fee.id, ...live, amount: annotationTotal(fee), approvedAt: fee.approvedAt, payment: fee.payment })),
       ]
     : [];
   const sampleRows: PaymentRow[] = SAMPLE_FEES.filter((fee) => fee.list === 'payment-verification').flatMap((fee) => {
@@ -159,7 +168,7 @@ export function PaymentView() {
   const rows = [...liveRows, ...sampleRows]
     .filter((row) => paymentStatus(row.payment) !== 'for-payment')
     .sort((a, b) => Number(!!a.sampleKey) - Number(!!b.sampleKey) || Number(!!a.payment.paidAt) - Number(!!b.payment.paidAt));
-  const typeLabel = (kind: PaymentRow['kind']) => (kind === 'ci-fee' ? 'Credit Investigation Fee' : 'Appraisal Fee');
+  const typeLabel = (kind: PaymentRow['kind']) => feeTypeLabel(kind);
   const needle = search.trim().toLocaleLowerCase();
   const shownRows = rows
     .filter((row) => statusFilter === 'all' || paymentStatus(row.payment) === statusFilter)
@@ -171,6 +180,7 @@ export function PaymentView() {
     const { sampleKey } = verifying;
     if (sampleKey) setSamplePayments((current) => ({ ...current, [sampleKey]: { ...current[sampleKey], paidAt: new Date().toISOString() } }));
     else if (verifying.kind === 'ci-fee') markCiFeeAsPaid();
+    else if (verifying.kind === 'annotation-fee' && verifying.feeId) markAnnotationFeeAsPaid(verifying.feeId);
     else if (verifying.bundleId) markAppraisalBundleFeeAsPaid(verifying.bundleId);
     setVerifying(null);
   };
@@ -179,7 +189,7 @@ export function PaymentView() {
     <Container disableGutters maxWidth={false} sx={{ ...adminPageSx, px: { xs: 2, md: 5 } }}>
       <VerifyPaymentDialog
         open={!!verifying}
-        subtitle={verifying ? `${verifying.name} · ${verifying.kind === 'ci-fee' ? 'Credit Investigation fee' : 'Appraisal fee'} · ${fCurrency(verifying.amount)}` : ''}
+        subtitle={verifying ? `${verifying.name} · ${feeNoun(verifying.kind)} · ${fCurrency(verifying.amount)}` : ''}
         payment={verifying?.payment ?? null}
         onClose={() => setVerifying(null)}
         onVerify={verifying && paymentStatus(verifying.payment) === 'for-verification' ? verify : undefined}
@@ -223,6 +233,7 @@ export function PaymentView() {
             <MenuItem value="all">Type: All fees</MenuItem>
             <MenuItem value="ci-fee">Credit Investigation Fee</MenuItem>
             <MenuItem value="appraisal-fee">Appraisal Fee</MenuItem>
+            <MenuItem value="annotation-fee">Annotation Fee</MenuItem>
           </Select>
         </Stack>
 
@@ -274,7 +285,7 @@ export function PaymentView() {
                       />
                     </TableCell>
                     <TableCell>
-                      <AdminTypePill label={typeLabel(row.kind)} tone={row.kind === 'ci-fee' ? 'info' : 'warning'} />
+                      <AdminTypePill label={typeLabel(row.kind)} tone={feeTypeTone(row.kind)} />
                     </TableCell>
                     <TableCell>
                       <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap>

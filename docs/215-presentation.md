@@ -11,8 +11,9 @@
 ## What this is
 
 After the Credit Approval is approved, the loan is presented to the
-management committee named as its **Required Approval Authority** (SMT,
-CRECOM or EXECOM). One person **manages the presentation**; the committee's
+management committee(s) named as its **Required Approval Authority** (SMT,
+CRECOM and / or EXECOM — several can be required, 2026-12-03; every required committee is
+highlighted and listed first in the Voting table, the approver header lists them all). One person **manages the presentation**; the committee's
 **present attendees vote**. Reference: the staging "Management Approval
 Reports" page — content only, the look is the design system's.
 
@@ -101,6 +102,18 @@ Presentation File and Mark as Presented were removed. Order:
 - Toasts for add / remove.
 
 ## Approver (Report Approvals)
+
+**2026-12-03 (latest):** the header card's facts (five, like the other approval headers): **Loan
+Amount** (the submitted Credit Approval's recommendation, else the amount applied for — never "—"
+for want of a snapshot), **Committee** (short names: "CRECOM, EXECOM"), **Votes** ("n of m
+approved"), **Presented By** (the assigned officer), **Credit Approval** (decided, else submitted
+date). The page is wider (`maxWidth="lg"`, was `md`) so the Voting table fits;
+**Minutes & Directives** and **Legal Notes** show read-only only once the presenter has written
+something (no empty cards while voting); **Your Vote** is the standard decision card (docs/225 G10,
+like Your Decision on the other approval pages) — **Approve** (green), **Decline** (outlined,
+destructive) and **Defer** — Decline / Defer open a "Reason for declining / deferring" dialog
+(Confirm needs the reason); the saved vote shows as a notice above the buttons (toned by the vote,
+with the remarks) and can be changed. The segmented control and the Remarks box are gone.
 
 `AdminApprovalHeaderCard` (Loan Amount from the submitted Credit Approval,
 Committee, Approved n of m, Credit Approval Date) → the presentation read-only

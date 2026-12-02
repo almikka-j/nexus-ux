@@ -44,19 +44,35 @@ const cellSx = { borderColor: '#EEF0F5', py: 0.75, px: 1.5, fontSize: 13 } as co
 
 export function AdminDataGrid({
   columns,
-  labelWidth = LABEL_WIDTH,
+  labelWidth,
+  compact = false,
   children,
 }: {
   columns: AdminDataGridColumn[];
   labelWidth?: number;
+  /** Tighter rows and inputs and a narrower label column, for a short grid inside a modal
+   * (2026-12-03, the Annotation Fee) — like `AdminTableCard compact`. */
+  compact?: boolean;
   children: ReactNode;
 }) {
+  const labelColumn = labelWidth ?? (compact ? 240 : LABEL_WIDTH);
   return (
-    <TableContainer sx={{ overflowX: 'auto', borderRadius: '12px', border: '1px solid #EEF0F5' }}>
-      <Table sx={{ minWidth: labelWidth + columns.length * COLUMN_MIN_WIDTH, tableLayout: 'fixed', borderCollapse: 'separate' }}>
+    <TableContainer
+      sx={{
+        overflowX: 'auto',
+        borderRadius: '12px',
+        border: '1px solid #EEF0F5',
+        ...(compact && {
+          '& .MuiTableCell-root': { py: '3px', fontSize: 12.5 },
+          '& thead .MuiTableCell-root': { py: '6px' },
+          '& .MuiInputBase-root': { height: 26, fontSize: 12.5 },
+        }),
+      }}
+    >
+      <Table sx={{ minWidth: labelColumn + columns.length * COLUMN_MIN_WIDTH, tableLayout: 'fixed', borderCollapse: 'separate' }}>
         <TableHead>
           <TableRow sx={adminTableHeadRowSx}>
-            <TableCell sx={{ ...stickyLabelSx, width: labelWidth, bgcolor: '#FBFBFD' }} />
+            <TableCell sx={{ ...stickyLabelSx, width: labelColumn, bgcolor: '#FBFBFD' }} />
             {columns.map((column) => (
               <TableCell key={column.key} align="right">
                 {column.label}
