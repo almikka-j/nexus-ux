@@ -20,6 +20,8 @@ export const STEP_COMPLETED: Record<ReviewStep, (review: ApplicationReview) => b
   // No outcome rule yet and no "presented" step: never stamped completed (2026-11-26).
   presentation: () => false,
   // Legal is done once the legal team decides Docs in Order (docs/220-legal.md).
+  // Reviews and Approval: no outcome rule yet (votes after CRECOM / EXECOM) — never stamped completed.
+  reviewsApproval: () => false,
   legal: (review) => review.legal.decision === 'docs-in-order',
 };
 

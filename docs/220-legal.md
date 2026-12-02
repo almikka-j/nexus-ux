@@ -8,8 +8,8 @@
 
 ## What it is
 
-A step **after the Presentation** (`ReviewStep` `'legal'`; route `/admin/applications/[id]/legal`,
-`paths.admin.legal(id)`; nav **Legal** after Presentation; its own listing
+A step **after Reviews and Approval** (2026-12-02; `docs/218-reviews-and-approval.md`) (`ReviewStep` `'legal'`; route `/admin/applications/[id]/legal`,
+`paths.admin.legal(id)`; nav **Legal** after Reviews and Approval; its own listing
 `applicationsByStep('legal')`). The **legal team** prepares the **legal documents the Credit
 Approval asked for**, on **one page**: generate each from a template, send them out for
 notarization and the client's signature, upload the signed copies, then decide. It is always open

@@ -38,9 +38,14 @@ export const COMMITTEE_SHORT: Record<Committee, string> = { smt: 'SMT', crecom: 
 
 export const committeeLabel = (value: Committee | '') => COMMITTEES.find((item) => item.value === value)?.label ?? '—';
 
-// The presenter's decision (2026-11-26).
+// The presenter's decision (2026-12-02).
 export const PRESENTATION_DECISION_OPTIONS: { value: Exclude<PresentationDecision, ''>; label: string }[] = [
-  { value: 'proceed', label: 'Proceed' },
+  { value: 'proceed', label: 'Proceed to Reviews and Approval' },
   { value: 'proceed-crecom', label: 'Proceed to CRECOM' },
   { value: 'proceed-execom', label: 'Proceed to EXECOM' },
+  { value: 'declined', label: 'Decline' },
 ];
+
+/** The saved decision as shown ("Declined" rather than "Decline"). */
+export const presentationDecisionLabel = (value: PresentationDecision) =>
+  value === 'declined' ? 'Declined' : PRESENTATION_DECISION_OPTIONS.find((option) => option.value === value)?.label ?? '';

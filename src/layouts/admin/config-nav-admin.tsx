@@ -55,6 +55,11 @@ export const applicationItems = [
     path: paths.admin.applicationsByStep('presentation'),
   },
   {
+    title: 'Reviews and Approval',
+    step: 'reviewsApproval',
+    path: paths.admin.applicationsByStep('reviewsApproval'),
+  },
+  {
     title: 'Legal',
     step: 'legal',
     path: paths.admin.applicationsByStep('legal'),
@@ -110,7 +115,7 @@ export function getAdminReviewStep(pathname: string, searchStep: string | null) 
   }
 
   const routeStep = pathname.match(
-    /^\/admin\/applications\/[^/]+\/(credit-checking|reconsideration|call-report|requirement-checklist|credit-investigation|appraisal|financial-evaluation|credit-scoring|credit-approval|presentation|legal)$/
+    /^\/admin\/applications\/[^/]+\/(credit-checking|reconsideration|call-report|requirement-checklist|credit-investigation|appraisal|financial-evaluation|credit-scoring|credit-approval|presentation|reviews-and-approval|legal)$/
   )?.[1];
 
   return {
@@ -124,6 +129,7 @@ export function getAdminReviewStep(pathname: string, searchStep: string | null) 
     'credit-scoring': 'creditScoring',
     'credit-approval': 'creditApproval',
     presentation: 'presentation',
+    'reviews-and-approval': 'reviewsApproval',
     legal: 'legal',
   }[routeStep ?? ''] ?? null;
 }

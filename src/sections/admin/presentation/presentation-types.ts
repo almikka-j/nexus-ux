@@ -27,17 +27,17 @@ export type PresentationAttendee = {
 
 export type PresentationFile = { fileName: string; fileData: string; uploadedAt: string; uploadedBy: string | null };
 
-/** A file the presenter attaches to the presentation (Attach Additional Files, 2026-11-26). */
-export type PresentationAttachment = {
-  id: string;
-  /** The name the presenter gives the document (e.g. Presentation Deck); older files may lack it. */
-  documentName?: string;
-  fileName: string; fileData: string; uploadedAt: string; uploadedBy: string | null };
-
-/** The presenter's decision (2026-11-26): Proceed (to Legal), or take it to CRECOM / EXECOM —
- * their attendees are added to the vote and the presentation waits for their votes. */
-export type PresentationDecision = '' | 'proceed' | 'proceed-crecom' | 'proceed-execom';
-export type PresentationEscalation = { committee: 'crecom' | 'execom'; attendees: string[]; at: string; by: string | null };
+/** The presenter's decision (2026-12-02): Proceed to Reviews and Approval (every attendee voted),
+ * Proceed to CRECOM / EXECOM (the selected members join the vote), or Decline (remarks). */
+export type PresentationDecision = '' | 'proceed' | 'proceed-crecom' | 'proceed-execom' | 'declined';
+export type PresentationEscalation = {
+  committee: 'crecom' | 'execom';
+  attendees: string[];
+  /** Their attendee ids on the vote (older entries may lack them). */
+  attendeeIds?: string[];
+  at: string;
+  by: string | null;
+};
 
 export type PresentationDraft = {
   file: PresentationFile | null;
@@ -48,10 +48,12 @@ export type PresentationDraft = {
   decision: PresentationDecision;
   decidedAt: string | null;
   decidedBy: string | null;
+  /** Decline's remarks (required for Decline). */
+  remarks: string;
   /** Every Proceed to CRECOM / EXECOM, oldest first. */
   escalations: PresentationEscalation[];
-  /** Additional files attached by the presenter; approvers view them. */
-  attachments: PresentationAttachment[];
+  /** HTML (RichTextField) — notes for the legal team (2026-12-02). */
+  legalNotes: string;
   sampleData: boolean;
   /** 2 = a sample without votes (older samples had sample votes — reset on load). */
   sampleVersion: number;

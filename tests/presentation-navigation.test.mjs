@@ -12,9 +12,9 @@ test('Presentation is a step after Credit Approval: nav, path, list, page', () =
   assert.match(paths, /presentation: \(id: string\) => `\/admin\/applications\/\$\{id\}\/presentation`/);
   assert.match(paths, /'credit-approval' \| 'financial-report' \| 'presentation'/);
   const list = read('src/sections/admin/application-list-view.tsx');
-  assert.match(list, /'creditApproval',\n  'presentation',\n  'legal',\n\];/);
+  assert.match(list, /'creditApproval',\n  'presentation',\n  'reviewsApproval',\n  'legal',\n\];/);
   assert.match(list, /presentation: paths\.admin\.presentation,/);
-  assert.match(read('src/auth/admin-context.tsx'), /\| 'creditApproval'\n  \| 'presentation'\n  \| 'legal';/);
+  assert.match(read('src/auth/admin-context.tsx'), /\| 'creditApproval'\n  \| 'presentation'\n  \| 'reviewsApproval'\n  \| 'legal';/);
   const page = 'src/app/admin/applications/[id]/presentation/page.tsx';
   assert.ok(existsSync(new URL(`../${page}`, import.meta.url)));
   assert.match(read(page), /<PresentationView \/>/);

@@ -305,6 +305,7 @@ const STEP_PAGE: Partial<Record<ReviewStep, (id: string) => string>> = {
   creditScoring: paths.admin.creditScoring,
   creditApproval: paths.admin.creditApproval,
   presentation: paths.admin.presentation,
+  reviewsApproval: paths.admin.reviewsApproval,
   legal: paths.admin.legal,
 };
 
@@ -319,6 +320,7 @@ const STEP_LABELS: Record<string, string> = {
   creditScoring: 'Credit Scoring',
   creditApproval: 'Credit Approval',
   presentation: 'Presentation',
+  reviewsApproval: 'Reviews and Approval',
   legal: 'Legal',
 };
 

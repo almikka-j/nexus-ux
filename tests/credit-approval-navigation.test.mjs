@@ -9,7 +9,7 @@ test('creditApproval is a canonical ReviewStep with list label, route, and tone'
   const list = read('src/sections/admin/application-list-view.tsx');
   const tokens = read('src/components/admin-ui/admin-tokens.ts');
   const profile = read('src/sections/admin/applicant-profile-view.tsx');
-  assert.match(context, /export type ReviewStep =[\s\S]*\| 'creditScoring'[\s\n]*\| 'creditApproval'[\s\n]*\| 'presentation'[\s\n]*\| 'legal';/);
+  assert.match(context, /export type ReviewStep =[\s\S]*\| 'creditScoring'[\s\n]*\| 'creditApproval'[\s\n]*\| 'presentation'[\s\n]*\| 'reviewsApproval'[\s\n]*\| 'legal';/);
   assert.match(list, /const STEP_ORDER[\s\S]*'creditScoring',[\s\n]*'creditApproval'/);
   assert.match(list, /creditApproval: 'Credit Approval'/);
   assert.match(list, /creditApproval: paths\.admin\.creditApproval/);
@@ -23,7 +23,7 @@ test('Application menu places Credit Approval immediately after Credit Scoring',
     nav,
     /title: 'Credit Scoring'[\s\S]*?\},\s*\{\s*title: 'Credit Approval',\s*step: 'creditApproval',\s*path: paths\.admin\.applicationsByStep\('creditApproval'\)/
   );
-  assert.match(nav, /\|credit-approval\|presentation\|legal\)\$/);
+  assert.match(nav, /\|credit-approval\|presentation\|reviews-and-approval\|legal\)\$/);
   assert.match(nav, /'credit-approval': 'creditApproval'/);
 });
 

@@ -10,9 +10,9 @@ test('Legal is a step after Presentation: nav, path, list, step maps, page', () 
   assert.match(nav, /path: paths\.admin\.applicationsByStep\('legal'\)/);
   assert.match(read('src/routes/paths.ts'), /legal: \(id: string\) => `\/admin\/applications\/\$\{id\}\/legal`/);
   const list = read('src/sections/admin/application-list-view.tsx');
-  assert.match(list, /'presentation',\n  'legal',\n\];/);
+  assert.match(list, /'reviewsApproval',\n  'legal',\n\];/);
   assert.match(list, /legal: paths\.admin\.legal,/);
-  assert.match(read('src/auth/admin-context.tsx'), /\| 'presentation'\n  \| 'legal';/);
+  assert.match(read('src/auth/admin-context.tsx'), /\| 'reviewsApproval'\n  \| 'legal';/);
   assert.match(read('src/auth/step-completion.ts'), /legal: \(review\) => review\.legal\.decision === 'docs-in-order'/);
   const page = 'src/app/admin/applications/[id]/legal/page.tsx';
   assert.ok(existsSync(new URL(`../${page}`, import.meta.url)));

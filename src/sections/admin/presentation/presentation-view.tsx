@@ -6,6 +6,9 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Container from '@mui/material/Container';
 
+import { paths } from 'src/routes/paths';
+import { useRouter } from 'src/routes/hooks';
+
 import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
 import {
@@ -49,7 +52,9 @@ export function PresentationView() {
     clearPresentationSample,
     decidePresentation,
     escalatePresentation,
+    declinePresentation,
   } = useAdmin();
+  const router = useRouter();
   const { showToast, toastElement } = useAdminToast();
   const draft = review.presentation;
   const committee = review.creditApproval.approvalAuthority;
@@ -146,11 +151,15 @@ export function PresentationView() {
               draft={draft}
               onProceed={() => {
                 decidePresentation(officer);
-                showToast('Proceeding to Legal');
+                router.push(paths.admin.reviewsApproval(applicantId));
               }}
-              onEscalate={(committee, people) => {
-                escalatePresentation(committee, people, officer);
-                showToast(`Added to the vote — waiting for ${committee === 'crecom' ? 'CRECOM' : 'EXECOM'}`);
+              onEscalate={(key, people) => {
+                escalatePresentation(key, people, officer);
+                showToast(`Added to the vote — waiting for ${key === 'crecom' ? 'CRECOM' : 'EXECOM'}`);
+              }}
+              onDecline={(remarks) => {
+                declinePresentation(remarks, officer);
+                showToast('Application declined');
               }}
             />
           </Stack>

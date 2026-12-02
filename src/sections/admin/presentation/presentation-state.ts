@@ -39,7 +39,7 @@ const defaultAttendees = (): Record<Committee, PresentationAttendee[]> => ({
 });
 
 export function createInitialPresentation(): PresentationDraft {
-  return { file: null, minutes: '', directives: '', attendees: defaultAttendees(), attachments: [], decision: '', decidedAt: null, decidedBy: null, escalations: [], sampleData: false, sampleVersion: 0 };
+  return { file: null, minutes: '', directives: '', attendees: defaultAttendees(), decision: '', decidedAt: null, decidedBy: null, remarks: '', escalations: [], legalNotes: '', sampleData: false, sampleVersion: 0 };
 }
 
 /** The current sample version — a sample has no votes (2026-11-26). */
@@ -59,7 +59,6 @@ export function hydratePresentation(value: Partial<PresentationDraft> | null | u
     ...initial,
     ...stored,
     attendees,
-    attachments: Array.isArray(stored.attachments) ? stored.attachments : [],
     escalations: Array.isArray(stored.escalations) ? stored.escalations : [],
   };
   // An older sample carried sample votes: load it back without them.
@@ -101,6 +100,35 @@ export function approvedCount(draft: PresentationDraft) {
   const present = presentVoters(draft);
   return { approved: present.filter(({ attendee }) => attendee.vote === 'approved').length, present: present.length };
 }
+
+/** Who can be selected to attend when the presentation proceeds to CRECOM / EXECOM — prototype
+ * names until the business gives the real rosters (like DEFAULT_ROSTER). */
+export const COMMITTEE_MEMBERS: Record<'crecom' | 'execom', { name: string; position: string }[]> = {
+  crecom: [
+    { name: 'Jaime Reyes', position: 'Credit Head' },
+    { name: 'Ana Dizon', position: 'AMD Head' },
+    { name: 'Roberto Lim', position: 'General Manager' },
+    { name: 'Miguel Torres', position: 'Risk Management Head' },
+    { name: 'Grace Villanueva', position: 'Finance Head' },
+  ],
+  execom: [
+    { name: 'Roberto Lim', position: 'General Manager' },
+    { name: 'Carmela Santos', position: 'Legal Head' },
+    { name: 'Antonio Cruz', position: 'President & COO' },
+    { name: 'Teresa Gomez', position: 'Chief Finance Officer' },
+  ],
+};
+
+/** Everyone who can be suggested in Add Attendee (2026-12-02): the default roster and the
+ * CRECOM / EXECOM members, once each — prototype names until the business gives the real list. */
+export const PEOPLE_DIRECTORY: { name: string; position: string }[] = [
+  ...Object.entries(DEFAULT_NAMES).map(([position, name]) => ({ name, position })),
+  ...COMMITTEE_MEMBERS.crecom,
+  ...COMMITTEE_MEMBERS.execom,
+].filter((person, index, all) => all.findIndex((other) => other.name === person.name) === index);
+
+/** Decline needs remarks. */
+export const canDecline = (remarks: string) => remarks.trim().length > 0;
 
 /** Every attendee has voted — the presenter can Proceed (2026-11-26). */
 export function allVoted(draft: PresentationDraft) {

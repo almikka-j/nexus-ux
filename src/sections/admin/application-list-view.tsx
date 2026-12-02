@@ -64,6 +64,7 @@ const STEP_ORDER: ReviewStep[] = [
   'creditScoring',
   'creditApproval',
   'presentation',
+  'reviewsApproval',
   'legal',
 ];
 
@@ -78,6 +79,7 @@ const STEP_LABELS: Record<ReviewStep, string> = {
   creditScoring: 'Credit Scoring',
   creditApproval: 'Credit Approval',
   presentation: 'Presentation',
+  reviewsApproval: 'Reviews and Approval',
   legal: 'Legal',
 };
 
@@ -320,6 +322,7 @@ export function ApplicationListView({ accountSolicitation = false }: Application
     creditScoring: paths.admin.creditScoring,
     creditApproval: paths.admin.creditApproval,
     presentation: paths.admin.presentation,
+    reviewsApproval: paths.admin.reviewsApproval,
     legal: paths.admin.legal,
   };
 

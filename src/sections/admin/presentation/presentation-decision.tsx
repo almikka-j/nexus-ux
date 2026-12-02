@@ -13,147 +13,166 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 
 import { Iconify } from 'src/components/iconify';
+import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
 import {
-  adminFieldSx,
+  AdminNotice,
   formatAdminDate,
   AdminDecisionCard,
   primaryNavyButtonSx,
-  AdminAddEntryButton,
-  AdminSegmentedControl,
 } from 'src/components/admin-ui';
 
-import { allVoted } from './presentation-state';
-import { COMMITTEE_SHORT, PRESENTATION_DECISION_OPTIONS } from './presentation-options';
+import { MultiSelectField } from '../credit-approval/credit-approval-fields';
+import { allVoted, canDecline, COMMITTEE_MEMBERS } from './presentation-state';
+import { COMMITTEE_SHORT, presentationDecisionLabel } from './presentation-options';
 
-import type { PresentationDraft, PresentationDecision } from './presentation-types';
+import type { PresentationDraft } from './presentation-types';
 
-// The presenter's decision (docs/215-presentation.md, 2026-11-26), at the bottom of the
-// Presentation page: Proceed (to Legal) once every attendee has voted, or Proceed to CRECOM /
-// EXECOM — a modal adds that committee's attendees to the vote, and the presentation waits for
-// their votes again.
+// The presenter's decision (docs/215-presentation.md, 2026-12-02), at the bottom of the
+// Presentation page, in the standard decision card (docs/225 G10): Proceed to Reviews and Approval
+// (once every attendee has voted), Proceed to CRECOM / EXECOM — a modal to select who attends
+// (multiple); they join the vote — or Decline (a reason, like Financial Evaluation's Disapprove).
 
-type Person = { name: string; position: string };
-const blank = (): Person => ({ name: '', position: '' });
+type Escalate = 'crecom' | 'execom';
+type Member = { name: string; position: string };
 
 export function PresentationDecisionCard({
   draft,
   onProceed,
   onEscalate,
+  onDecline,
 }: {
   draft: PresentationDraft;
   onProceed: () => void;
-  onEscalate: (committee: 'crecom' | 'execom', people: Person[]) => void;
+  onEscalate: (committee: Escalate, people: Member[]) => void;
+  onDecline: (remarks: string) => void;
 }) {
-  const [decision, setDecision] = useState<PresentationDecision>(draft.decision);
-  const [adding, setAdding] = useState<'crecom' | 'execom' | null>(null);
-  const [people, setPeople] = useState<Person[]>([blank()]);
+  const [selecting, setSelecting] = useState<Escalate | null>(null);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [declineOpen, setDeclineOpen] = useState(false);
+  const [declineReason, setDeclineReason] = useState('');
   const voted = allVoted(draft);
-  const saved = PRESENTATION_DECISION_OPTIONS.find((option) => option.value === draft.decision)?.label;
   const last = draft.escalations[draft.escalations.length - 1];
-  const ready = people.some((person) => person.name.trim() && person.position.trim());
-  const incomplete = people.some((person) => (person.name.trim() ? !person.position.trim() : !!person.position.trim()));
+  const waiting = (draft.decision === 'proceed-crecom' || draft.decision === 'proceed-execom') && last;
+  const when = draft.decidedAt ? ` — ${formatAdminDate(draft.decidedAt, { time: true })}` : '';
 
-  const save = () => {
-    if (decision === 'proceed') onProceed();
-    else if (decision === 'proceed-crecom' || decision === 'proceed-execom') {
-      setPeople([blank()]);
-      setAdding(decision === 'proceed-crecom' ? 'crecom' : 'execom');
-    }
+  // The committee's members not yet on its vote — selecting someone twice would double their vote.
+  const members = selecting ? COMMITTEE_MEMBERS[selecting] : [];
+  const onVote = new Set(selecting ? draft.attendees[selecting].map((attendee) => (attendee.name ?? '').trim().toLowerCase()) : []);
+  const options = members
+    .filter((member) => !onVote.has(member.name.toLowerCase()))
+    .map((member) => ({ value: member.name, label: `${member.name} — ${member.position}` }));
+  const alreadyNames = members.filter((member) => onVote.has(member.name.toLowerCase())).map((member) => member.name);
+
+  const select = (committee: Escalate) => {
+    setSelected([]);
+    setSelecting(committee);
+  };
+  const closeDecline = () => {
+    setDeclineOpen(false);
+    setDeclineReason('');
   };
 
   return (
     <Box id="presentation-decision" sx={{ scrollMarginTop: 96 }}>
+      {/* The standard decision card (docs/225 G10), like Financial Evaluation / Call Report: the
+          forward action green, the others outlined; Decline asks for a reason. */}
       <AdminDecisionCard
-        title="Decision"
-        subtitle={
-          saved
-            ? `${saved}${draft.decidedAt ? ` — ${formatAdminDate(draft.decidedAt, { time: true })}` : ''}${
-                draft.decision !== 'proceed' && last ? ` · waiting for ${last.attendees.join(', ')} (${COMMITTEE_SHORT[last.committee]}) to vote` : ''
-              }.`
-            : 'Proceed once every attendee has voted, or take it to CRECOM / EXECOM — you add their attendees to the vote.'
-        }
+        title="Proceed application?"
+        subtitle="Proceed to Reviews and Approval once every attendee has voted, take it to CRECOM or EXECOM, or decline it."
         notice={
-          <Stack spacing={1.5}>
-            <Box sx={{ overflowX: 'auto' }}>
-              <AdminSegmentedControl value={decision} options={PRESENTATION_DECISION_OPTIONS} onChange={setDecision} />
-            </Box>
-            {decision === 'proceed' && !voted && (
-              <Typography sx={{ fontSize: 12.5, color: '#8891A6' }}>Waiting for every attendee to vote before it can proceed.</Typography>
-            )}
-          </Stack>
+          waiting ? (
+            <AdminNotice tone="info" title={`${presentationDecisionLabel(draft.decision)}${when}`}>
+              Waiting for {last.attendees.join(', ')} ({COMMITTEE_SHORT[last.committee]}) to vote.
+            </AdminNotice>
+          ) : !voted && draft.decision !== 'proceed' && draft.decision !== 'declined' ? (
+            <AdminNotice tone="info" title="Votes needed before proceeding">
+              Every attendee votes in Request → Report Approvals before it can proceed to Reviews and Approval.
+            </AdminNotice>
+          ) : undefined
         }
-        primary={{
-          label: decision === 'proceed' ? 'Proceed' : 'Continue',
-          onClick: save,
-          disabled: !decision || (decision === 'proceed' && (!voted || draft.decision === 'proceed')),
-        }}
+        primary={{ label: 'Proceed to Reviews and Approval', onClick: onProceed, disabled: !voted }}
+        more={[
+          { label: 'Proceed to CRECOM', icon: 'solar:users-group-rounded-bold-duotone', onClick: () => select('crecom') },
+          { label: 'Proceed to EXECOM', icon: 'solar:users-group-rounded-bold-duotone', onClick: () => select('execom') },
+          { label: 'Decline', tone: 'neutral', onClick: () => setDeclineOpen(true) },
+        ]}
+        resolved={
+          draft.decision === 'proceed'
+            ? { tone: 'success', message: `Proceeded to Reviews and Approval${when}.` }
+            : draft.decision === 'declined'
+              ? { tone: 'error', message: `Declined${when}${draft.remarks ? ` — ${draft.remarks}` : ''}` }
+              : undefined
+        }
       />
 
-      {/* Proceed to CRECOM / EXECOM — add that committee's attendees; they join the vote. */}
-      <Dialog open={!!adding} onClose={() => setAdding(null)} fullWidth maxWidth="sm">
+      <ConfirmDialog
+        open={declineOpen}
+        onClose={closeDecline}
+        title="Reason for declining"
+        content={
+          <TextField
+            autoFocus
+            fullWidth
+            multiline
+            minRows={3}
+            placeholder="Explain why…"
+            value={declineReason}
+            onChange={(event) => setDeclineReason(event.target.value)}
+            sx={{ mt: 1, '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
+          />
+        }
+        action={
+          <Button
+            variant="contained"
+            disabled={!canDecline(declineReason)}
+            onClick={() => {
+              onDecline(declineReason);
+              closeDecline();
+            }}
+            sx={confirmDialogActionToneSx.destructive}
+          >
+            Confirm
+          </Button>
+        }
+      />
+
+      {/* Proceed to CRECOM / EXECOM — select who attends (multiple); they join the vote. */}
+      <Dialog open={!!selecting} onClose={() => setSelecting(null)} fullWidth maxWidth="sm">
         <Stack direction="row" alignItems="flex-start" justifyContent="space-between" sx={{ px: 3, pt: 2.5, pb: 1.5 }}>
           <Box>
-            <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }}>Proceed to {adding ? COMMITTEE_SHORT[adding] : ''}</Typography>
+            <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }}>Proceed to {selecting ? COMMITTEE_SHORT[selecting] : ''}</Typography>
             <Typography sx={{ fontSize: 13, color: '#8891A6', mt: 0.25 }}>
-              Add the {adding ? COMMITTEE_SHORT[adding] : ''} attendees — they join the vote, and the presentation waits for their votes.
+              Select who will attend — they join the vote, and the presentation waits for their votes.
             </Typography>
           </Box>
-          <IconButton onClick={() => setAdding(null)} aria-label="Close">
+          <IconButton onClick={() => setSelecting(null)} aria-label="Close">
             <Iconify icon="mingcute:close-line" width={20} />
           </IconButton>
         </Stack>
         <DialogContent sx={{ px: 3, pt: 1 }}>
-          <Stack spacing={1.5} sx={{ pt: 1 }}>
-            {people.map((person, index) => (
-              // eslint-disable-next-line react/no-array-index-key
-              <Stack key={index} direction="row" spacing={1.5} alignItems="center">
-                <TextField
-                  fullWidth
-                  size="small"
-                  label="Name"
-                  placeholder="e.g. Juan Dela Cruz"
-                  value={person.name}
-                  onChange={(event) => setPeople((current) => current.map((item, at) => (at === index ? { ...item, name: event.target.value } : item)))}
-                  InputLabelProps={{ shrink: true }}
-                  sx={adminFieldSx}
-                />
-                <TextField
-                  fullWidth
-                  size="small"
-                  label="Position"
-                  placeholder="e.g. President"
-                  value={person.position}
-                  onChange={(event) => setPeople((current) => current.map((item, at) => (at === index ? { ...item, position: event.target.value } : item)))}
-                  InputLabelProps={{ shrink: true }}
-                  sx={adminFieldSx}
-                />
-                {/* Remove — neutral, like every remove in the app. */}
-                <IconButton
-                  size="small"
-                  aria-label="Remove attendee"
-                  disabled={people.length === 1}
-                  onClick={() => setPeople((current) => current.filter((_, at) => at !== index))}
-                  sx={{ color: '#8891A6', '&:hover': { color: '#1C2A6E' } }}
-                >
-                  <Iconify icon="solar:trash-bin-minimalistic-bold-duotone" width={18} />
-                </IconButton>
-              </Stack>
-            ))}
-            <Box>
-              <AdminAddEntryButton label="Add Attendee" onClick={() => setPeople((current) => [...current, blank()])} />
+          {options.length ? (
+            // The app's dropdown multi-select (as the Credit Approval's Legal Documents) — 2026-12-02.
+            <Box sx={{ pt: 1 }}>
+              <MultiSelectField label="Attendees" options={options} value={selected} placeholder="Select attendees" onChange={setSelected} />
             </Box>
-          </Stack>
+          ) : (
+            <Typography sx={{ fontSize: 13, color: '#8891A6' }}>Every {selecting ? COMMITTEE_SHORT[selecting] : ''} member is already on the vote.</Typography>
+          )}
+          {alreadyNames.length > 0 && (
+            <Typography sx={{ fontSize: 12.5, color: '#8891A6', mt: 1 }}>Already on the vote: {alreadyNames.join(', ')}</Typography>
+          )}
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 2 }}>
-          <Button variant="outlined" color="inherit" onClick={() => setAdding(null)}>
+          <Typography sx={{ flex: 1, fontSize: 12.5, color: '#5A6273' }}>{selected.length} selected</Typography>
+          <Button variant="outlined" color="inherit" onClick={() => setSelecting(null)}>
             Cancel
           </Button>
           <Button
             variant="contained"
-            disabled={!ready || incomplete}
+            disabled={!selected.length}
             onClick={() => {
-              if (adding) onEscalate(adding, people);
-              setAdding(null);
+              if (selecting) onEscalate(selecting, members.filter((member) => selected.includes(member.name)));
+              setSelecting(null);
             }}
             startIcon={<Iconify icon="solar:users-group-rounded-bold-duotone" width={18} />}
             sx={{ ...primaryNavyButtonSx, px: 2.5 }}

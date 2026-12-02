@@ -72,6 +72,7 @@ const STEP_LABELS: Record<ReviewStep, string> = {
   creditScoring: 'Credit Scoring',
   creditApproval: 'Credit Approval',
   presentation: 'Presentation',
+  reviewsApproval: 'Reviews and Approval',
   legal: 'Legal',
 };
 

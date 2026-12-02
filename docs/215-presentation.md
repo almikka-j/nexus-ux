@@ -56,7 +56,8 @@ no outer "Presentation" card (2026-11-26). The Status section, the
 Presentation File and Mark as Presented were removed. Order:
 
 - **Application Details card actions** (2026-11-26, latest): just **View full application** and **View all officer notes** — the manage buttons (Adjust Collateral, Manage / View Credit Approval, Manage Pre-Screening) were removed.
-- **Changes (2026-11-26, latest):** **no Availability** — every attendee votes (`presentVoters` = all attendees; "Approved n of m attendees"); the Report List has **View Report** per row (no Present / Present all, no Revise Financial Evaluation Report — `presentation-revise-report.tsx` removed); a **Decision** card at the bottom (`presentation-decision.tsx`, Sections nav "Decision"): **Proceed** (to Legal — `decidePresentation`, only once every attendee has voted: `allVoted`), **Proceed to CRECOM**, **Proceed to EXECOM** — those open a modal to add that committee's attendees (Name, Position, Add Attendee; **Add to the Vote**): they join the Voting list as "No vote yet" (`escalatePresentation` — adds them, records `decision`, `decidedAt` / `decidedBy` and an `escalations` entry) and the card reads "waiting for … to vote". Proceed then waits for their votes too.
+- **Changes (2026-12-02, latest):** **Additional Files removed** (card, Sections nav item, `attachments` state and sample). **Decision** (`presentation-decision.tsx`) is the standard decision card (docs/225 G10, like Financial Evaluation / Call Report — "Proceed application?", buttons, no segmented control; `resolved` once Proceeded or Declined) with four buttons: **Proceed to Reviews and Approval** (only once every attendee has voted — `decidePresentation`; opens the new Reviews and Approval page, `docs/218-reviews-and-approval.md`), **Proceed to CRECOM** / **Proceed to EXECOM** (a modal to **select who attends — a dropdown multi-select** (`MultiSelectField`, as the Credit Approval's Legal Documents: chips in the field, a checkbox per option) from `COMMITTEE_MEMBERS` (prototype names); anyone already on that committee's vote is left out; **Add to the Vote** → `escalatePresentation`), **Decline** (outlined; a "Reason for declining" dialog, reason required — `declinePresentation`). While waiting on CRECOM / EXECOM an info notice names who still has to vote. New **Legal Notes** card after Minutes & Directives (`RichTextField`, auto-saved, `draft.legalNotes`; read-only for approvers and on Reviews and Approval). Sample data fills Legal Notes; Fill with Sample Votes also decides Proceed to Reviews and Approval.
+- **Changes (2026-11-26):** **no Availability** — every attendee votes (`presentVoters` = all attendees; "Approved n of m attendees"); the Report List has **View Report** per row (no Present / Present all, no Revise Financial Evaluation Report — `presentation-revise-report.tsx` removed); a **Decision** card at the bottom (`presentation-decision.tsx`, Sections nav "Decision"): **Proceed** (to Legal — `decidePresentation`, only once every attendee has voted: `allVoted`), **Proceed to CRECOM**, **Proceed to EXECOM** — those open a modal to add that committee's attendees (Name, Position, Add Attendee; **Add to the Vote**): they join the Voting list as "No vote yet" (`escalatePresentation` — adds them, records `decision`, `decidedAt` / `decidedBy` and an `escalations` entry) and the card reads "waiting for … to vote". Proceed then waits for their votes too.
 - **Report List** (card; **Present all** on the right) — the 11
   system-generated reports as **one list, no numbers or categories**, in the
   admin table pattern, **compact** (a "Report" column and Present on the right; 2026-11-26): Initial Credit Checking, Call Report, Credit Investigation
@@ -74,7 +75,7 @@ Presentation File and Mark as Presented were removed. Order:
   and the report name on top, **Previous / Next** (← / → keys too; Finish on the last), a progress
   line, open-in-new-tab and close. Present all starts at report 1.
 - **Revise Financial Evaluation Report** (2026-11-26, presenter only — beside Present all in the Report List header; `presentation-revise-report.tsx`): one button, no dropdown — opens the Financial Evaluation page in a new tab (the presentation stays open), where the Financial Statement, Financial Highlights, Bank Loans and Bank Statement are revised; the report pages then show the revision.
-- **Additional Files** (card after the Report List, 2026-11-26) — **Attach Additional Files** in the header (presenter only) opens an inline form (`AdminInlineEdit`, like the Application Profile's Add Document): **Document Name** (type-ahead `Autocomplete freeSolo` — Presentation Deck, Collateral Photos, Site Visit Photos, Business Photos, Supporting Documents, Other; any name works) and the file (`AdminFileDropzone single`, image or PDF) → **Upload Document** (needs both). Stored in `draft.attachments` (document name, file name, data URL, when, by the officer). Compact admin table: Document (`AdminFileTypeBadge` + the document name, the file name under it) · Attached (date-time, officer under it) · **View** (`openAdminDocument`) and, for the presenter, a neutral Remove (confirm dialog). Approvers see the list read-only with View. Empty: "No additional files attached". Sample data attaches Presentation Deck and Collateral Photos (the sample PDF). Sections nav: Report List, Additional Files, Voting, Minutes & Directives.
+- ~~**Additional Files**~~ (removed 2026-12-02) (card after the Report List, 2026-11-26) — **Attach Additional Files** in the header (presenter only) opens an inline form (`AdminInlineEdit`, like the Application Profile's Add Document): **Document Name** (type-ahead `Autocomplete freeSolo` — Presentation Deck, Collateral Photos, Site Visit Photos, Business Photos, Supporting Documents, Other; any name works) and the file (`AdminFileDropzone single`, image or PDF) → **Upload Document** (needs both). Stored in `draft.attachments` (document name, file name, data URL, when, by the officer). Compact admin table: Document (`AdminFileTypeBadge` + the document name, the file name under it) · Attached (date-time, officer under it) · **View** (`openAdminDocument`) and, for the presenter, a neutral Remove (confirm dialog). Approvers see the list read-only with View. Empty: "No additional files attached". Sample data attaches Presentation Deck and Collateral Photos (the sample PDF). Sections nav: Report List, Additional Files, Voting, Minutes & Directives.
 - **Voting** (card; **Add Attendee** on the right) — the progress / result
   ("n of m present attendees approved", a bar, Approved / Declined / Not
   yet) and **one attendee list, categorized by committee**, in the **admin
@@ -91,7 +92,10 @@ Presentation File and Mark as Presented were removed. Order:
   business gives the real one: SMT — Ana Dizon (AMD Head), Roberto Lim
   (General Manager); CRECOM — Jaime Reyes (Credit Head); EXECOM — Roberto Lim
   (General Manager), Carmela Santos (Legal Head). **Add Attendee** opens
-  Name · Position · Committee (three per row); only added attendees can be
+  just **Name** (2026-12-02; was Name · Position · Committee) — a type-ahead (`Autocomplete
+  freeSolo`) suggesting `PEOPLE_DIRECTORY` (the roster and the CRECOM / EXECOM members, name with
+  the position under it, anyone already on the vote left out); a suggested person brings their
+  position, any other name is added without one; they join the required committee; only added attendees can be
   removed (confirm; their vote goes with them).
 - **Minutes & Directives** (card, at the bottom) — the presenter's form: two `RichTextField`s with placeholders ("Summary of the application, key findings from the reports, risks and recommendation" / "What the committee directed — action items, who is responsible, due dates"), auto-saved.
 - Toasts for add / remove.
@@ -107,12 +111,15 @@ Committee, Approved n of m, Credit Approval Date) → the presentation read-only
 `review.presentation: PresentationDraft` (`presentation-types.ts`):
 `minutes`, `directives` (HTML), `attendees: Record<'smt' | 'crecom' |
 'execom', PresentationAttendee[]>` (`name`, `role` = position, `availability`, `vote`,
-`remarks`, `updatedAt`, `added?`), `sampleData`, `sampleVersion` (and a
-`file` field no longer shown). Helpers in `presentation-state.ts`
+`remarks`, `updatedAt`, `added?`), `decision` ('' | proceed | proceed-crecom | proceed-execom |
+declined), `remarks` (Decline's), `decidedAt` / `decidedBy`, `escalations` (committee, names,
+attendee ids, when, by), `legalNotes` (HTML), `sampleData`, `sampleVersion` (and a `file` field no
+longer shown; `attachments` removed 2026-12-02). Helpers in `presentation-state.ts`
 (`createInitialPresentation`, `hydratePresentation`, `presentationStatus`,
 `approvedCount`). Context: `setPresentation`, `setPresentationAttendee`,
 `addPresentationAttendee`, `removePresentationAttendee` (added only),
-`votePresentation` (open, any Present attendee, decline needs remarks), `fillPresentationSample`, `clearPresentationSample`.
+`votePresentation` (open, any Present attendee, decline needs remarks), `decidePresentation`,
+`escalatePresentation`, `declinePresentation` (2026-12-02), `fillPresentationSample`, `clearPresentationSample`.
 
 **Sample data** (floating settings — always available on the Presentation
 page and the approver screen, 2026-11-26; it is a demo): minutes and directives, every attendee's availability (the

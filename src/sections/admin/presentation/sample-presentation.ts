@@ -1,9 +1,13 @@
 import type { Committee, PresentationDraft } from './presentation-types';
 
-import { DEFAULT_NAMES, SAMPLE_VERSION, newAttendeeId } from './presentation-state';
+import { DEFAULT_NAMES, SAMPLE_VERSION } from './presentation-state';
 
-// The sample PDF the other samples use (Initial Credit Checking).
-const SAMPLE_PDF = '/assets/documents/sample-local-pdf.pdf';
+/** Legal Notes for the legal team (2026-12-02). */
+const SAMPLE_LEGAL_NOTES =
+  "<p>Collateral is a residential lot in the borrower's name — check the TCT for liens and annotations before the Real Estate Mortgage is drafted.</p>" +
+  '<ul><li>Spouse to sign the Real Estate Mortgage and the Promissory Note (conjugal property)</li>' +
+  "<li>Secretary's Certificate needed for the business account</li>" +
+  '<li>Fire insurance on the collateral, endorsed to the lender, before release</li></ul>';
 
 // Fill with Sample Data — minutes, directives and every attendee's
 // availability (the required committee present). No votes: the committee votes
@@ -29,18 +33,8 @@ export function buildSamplePresentation(prev: PresentationDraft, committee: Comm
     directives:
       prev.directives ||
       '<ul><li>Annotate the real estate mortgage on the title before release</li><li>Submit the endorsed fire insurance policy</li><li>Review the account after the first six amortizations</li></ul>',
+    legalNotes: prev.legalNotes || SAMPLE_LEGAL_NOTES,
     attendees,
-    // Additional files: a deck and the collateral photos (2026-11-26) — kept when files exist.
-    attachments: prev.attachments.length
-      ? prev.attachments
-      : ['Presentation Deck', 'Collateral Photos'].map((documentName, index) => ({
-          id: newAttendeeId(),
-          documentName,
-          fileName: `${documentName.toLowerCase().replace(/ /g, '-')}.pdf`,
-          fileData: SAMPLE_PDF,
-          uploadedAt: new Date(Date.now() - (2 - index) * 10 * 60 * 1000).toISOString(),
-          uploadedBy: officer,
-        })),
   };
 }
 
@@ -71,5 +65,9 @@ export function buildSampleVotes(prev: PresentationDraft, committee: Committee |
       };
     });
   });
-  return { ...base, attendees };
+  // Every attendee voted: the sample has proceeded to Reviews and Approval (nothing left pending).
+  const decided = base.decision
+    ? {}
+    : { decision: 'proceed' as const, decidedAt: new Date().toISOString(), decidedBy: officer };
+  return { ...base, attendees, ...decided };
 }

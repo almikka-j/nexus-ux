@@ -32,7 +32,7 @@ test('sections: Report List (one list) with View Report, Voting, then Minutes & 
   assert.match(sections, /title="Report List"/);
   assert.doesNotMatch(sections, /AdminNumberedSectionHeader/);
   assert.ok(order.every((index, i) => index > 0 && (i === 0 || index > order[i - 1])), JSON.stringify(order));
-  // No Presentation File (removed); Additional Files uses its own dropzone (2026-11-26).
+  // No Presentation File (removed), no Additional Files (removed 2026-12-02).
   assert.doesNotMatch(sections, /presentation-file\b|Presentation File/);
   assert.match(sections, /title="Voting"/);
   for (const label of ['Initial Credit Checking', 'Call Report', 'Credit Investigation Report', 'Appraisal Report', 'Financial Evaluation Report', 'Bank Statement Analysis', 'Credit Score', 'CIC Check', 'CMAP Check', 'NFIS/BAP Check', 'Loandex Check'])
@@ -51,19 +51,23 @@ test('sections: Report List (one list) with View Report, Voting, then Minutes & 
   // Attendees: one list categorized by committee (required first); name with the position under it.
   // The admin table pattern (docs/225): AdminTableCard + head / body row tokens + primary cell (name, position under it).
   // Both tables compact (2026-11-26).
-  // Report List, Additional Files and the attendees — all compact.
-  assert.equal((sections.match(/<AdminTableCard compact/g) ?? []).length, 3);
+  // Report List and the attendees — both compact (Additional Files removed 2026-12-02).
+  assert.equal((sections.match(/<AdminTableCard compact/g) ?? []).length, 2);
   assert.match(readFileSync(new URL('../src/components/admin-ui/admin-table.tsx', import.meta.url), 'utf8'), /compact && \{ '& thead th': \{ py: 1, px: 1\.5 \}, '& tbody td': \{ py: 0\.75, px: 1\.5 \} \}/);
   assert.match(sections, /<TableRow sx=\{adminTableHeadRowSx\}>/);
   // Name with the position under it, no avatar.
   assert.doesNotMatch(sections, /AdminTablePrimaryCell|AdminAvatar/);
-  assert.match(sections, /\{attendee\.name\?\.trim\(\) && <Typography sx=\{\{ fontSize: 12, color: '#8891A6' \}\}>\{attendee\.role\}<\/Typography>\}/);
+  assert.match(sections, /\{attendee\.name\?\.trim\(\) && attendee\.role && <Typography sx=\{\{ fontSize: 12, color: '#8891A6' \}\}>\{attendee\.role\}<\/Typography>\}/);
   for (const head of ['>Attendee<', '>Committee<', '>Vote<', '>Last Update<', '>Remarks<']) assert.ok(sections.includes(head), head);
   assert.match(sections, /label=\{COMMITTEE_SHORT\[key\]\}/);
   // Everyone's own vote shows — never "Not required".
   assert.doesNotMatch(sections, /Not required|FieldColumnTable/);
   assert.match(sections, /saveLabel="Add Attendee"/);
-  for (const field of ['label="Name"', 'label="Position"', 'label="Committee"']) assert.ok(sections.includes(field), field);
+  // Add Attendee: Name only, with type-ahead suggestions — no Position, no Committee (2026-12-02).
+  assert.ok(sections.includes('label="Name"'));
+  assert.ok(!sections.includes('label="Position"') && !sections.includes('label="Committee"'));
+  assert.match(sections, /<Autocomplete\s+freeSolo\s+options=\{suggestions\}/);
+  assert.match(sections, /saveDisabled=\{!adding\.name\.trim\(\)\}/);
   assert.match(sections, /confirmDialogActionToneSx\.default/);
 });
 
@@ -118,30 +122,38 @@ test('presentation page: only View full application and View all officer notes (
   assert.doesNotMatch(view, /manageLinks|hideFullApplication|reports=\{/);
 });
 
-test('Additional Files: Attach Additional Files for the presenter, View for everyone', () => {
+test('no Additional Files (removed 2026-12-02)', () => {
   const sections = read('presentation-sections.tsx');
-  assert.match(sections, /\{ id: 'presentation-attachments', label: 'Additional Files' \}/);
-  assert.match(sections, /editable && !attaching \? \([\s\S]{0,400}Attach Additional Files/);
-  assert.match(sections, /openAdminDocument\(file\.fileData, file\.fileName\)/);
-  // One document at a time: a Document Name and its file, then Upload Document.
-  assert.match(sections, /label="Document Name"/);
-  assert.match(sections, /saveLabel="Upload Document"/);
-  assert.match(sections, /saveDisabled=\{!attaching\.name\.trim\(\) \|\| !attaching\.files\.length\}/);
-  assert.match(sections, /<AdminFileDropzone\s+single/);
-  assert.match(sections, /\{editable && \(\s*<IconButton size="small" aria-label=\{`Remove \$\{file\.fileName\}`\}/);
+  assert.doesNotMatch(sections, /Additional Files|presentation-attachments|attachments/);
 });
 
-test('Decision at the bottom: Proceed (every attendee voted), or Proceed to CRECOM / EXECOM — a modal adds their attendees to the vote', () => {
+test('Decision: Proceed to Reviews and Approval / Proceed to CRECOM / Proceed to EXECOM / Decline; Legal Notes', () => {
   const card = read('presentation-decision.tsx');
   const view = read('presentation-view.tsx');
   const options = read('presentation-options.ts');
-  assert.match(options, /\{ value: 'proceed', label: 'Proceed' \},\s*\{ value: 'proceed-crecom', label: 'Proceed to CRECOM' \},\s*\{ value: 'proceed-execom', label: 'Proceed to EXECOM' \}/);
+  assert.match(options, /\{ value: 'proceed', label: 'Proceed to Reviews and Approval' \},\s*\{ value: 'proceed-crecom', label: 'Proceed to CRECOM' \},\s*\{ value: 'proceed-execom', label: 'Proceed to EXECOM' \},\s*\{ value: 'declined', label: 'Decline' \}/);
   assert.match(view, /<PresentationDecisionCard/);
   assert.match(view, /\{ id: 'presentation-decision', label: 'Decision' \}/);
-  assert.match(card, /disabled: !decision \|\| \(decision === 'proceed' && \(!voted \|\| draft\.decision === 'proceed'\)\)/);
-  assert.match(card, /setAdding\(decision === 'proceed-crecom' \? 'crecom' : 'execom'\)/);
-  assert.match(card, /Add to the Vote/);
+  assert.match(view, /router\.push\(paths\.admin\.reviewsApproval\(applicantId\)\)/);
+  // The standard decision card (docs/225 G10) — buttons, not a segmented control: Proceed (green,
+  // waits for every vote), CRECOM / EXECOM (open the multi-select modal), Decline (a reason dialog).
+  assert.doesNotMatch(card, /AdminSegmentedControl/);
+  assert.match(card, /title="Proceed application\?"/);
+  assert.match(card, /primary=\{\{ label: 'Proceed to Reviews and Approval', onClick: onProceed, disabled: !voted \}\}/);
+  assert.match(card, /label: 'Proceed to CRECOM'[\s\S]{0,120}onClick: \(\) => select\('crecom'\)/);
+  assert.match(card, /label: 'Proceed to EXECOM'[\s\S]{0,120}onClick: \(\) => select\('execom'\)/);
+  assert.match(card, /\{ label: 'Decline', tone: 'neutral', onClick: \(\) => setDeclineOpen\(true\) \}/);
+  assert.match(card, /title="Reason for declining"/);
+  assert.match(card, /disabled=\{!canDecline\(declineReason\)\}/);
+  assert.match(card, /<MultiSelectField label="Attendees" options=\{options\} value=\{selected\}/);
+  assert.doesNotMatch(card, /AdminChecklist/);
+  assert.match(card, /disabled=\{!selected\.length\}/);
+  const sections = read('presentation-sections.tsx');
+  assert.match(sections, /\{ id: 'presentation-legal-notes', label: 'Legal Notes' \}/);
+  assert.match(sections, /onChange=\{\(html\) => onChange\?\.\(\{ legalNotes: html \}\)\}/);
   const context = readFileSync(new URL('../src/auth/admin-context.tsx', import.meta.url), 'utf8');
   assert.match(context, /decidePresentation: \(by\) =>[\s\S]{0,200}if \(!allVoted\(current\)\) return prev;/);
   assert.match(context, /escalatePresentation: \(committee, people, by\) =>/);
+  assert.match(context, /!onVote\.has\(person\.name\.trim\(\)\.toLowerCase\(\)\)/);
+  assert.match(context, /declinePresentation: \(remarks, by\) =>[\s\S]{0,120}if \(!canDecline\(remarks\)\) return prev;/);
 });

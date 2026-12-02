@@ -73,6 +73,7 @@ import type {
 } from 'src/sections/admin/credit-approval/credit-approval-types';
 import {
   allVoted,
+  canDecline,
   createAttendee,
   presentationStatus,
   hydratePresentation,
@@ -2039,6 +2040,7 @@ export type ReviewStep =
   | 'creditScoring'
   | 'creditApproval'
   | 'presentation'
+  | 'reviewsApproval'
   | 'legal';
 
 export type StepTimestamps = Partial<Record<ReviewStep, string>>;
@@ -2077,7 +2079,7 @@ export type ApplicationReview = {
   creditApproval: CreditApprovalDraft;
   // The presentation to the committee after the Credit Approval (docs/215-presentation.md).
   presentation: PresentationDraft;
-  // The legal documents and the legal team's decision, after the Presentation (docs/220-legal.md).
+  // The legal documents and the legal team's decision, after Reviews and Approval (docs/220-legal.md).
   legal: LegalDraft;
   // Per-report approvals for Financial Statement / Financial Highlights /
   // Cash Flow Statement (Request → Report Approvals) — see
@@ -2271,8 +2273,10 @@ type AdminContextValue = AdminState & {
   clearPresentationSample: () => void;
   /** Proceed (to Legal) — only once every attendee has voted (2026-11-26). */
   decidePresentation: (by: string | null) => void;
-  /** Proceed to CRECOM / EXECOM — adds their attendees to the vote; the presentation waits for them. */
+  /** Proceed to CRECOM / EXECOM — the selected members join the vote. */
   escalatePresentation: (committee: 'crecom' | 'execom', people: { name: string; position: string }[], by: string | null) => void;
+  /** Decline — remarks required. */
+  declinePresentation: (remarks: string, by: string | null) => void;
   // Legal (docs/220-legal.md): generate the requested documents, send them for signing, upload
   // the signed copies, decide.
   generateLegalDocument: (key: LegalDocument, fields: Record<string, string>) => void;
@@ -4900,7 +4904,8 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         }),
       addPresentationAttendee: (committee, name, position) =>
         setState((prev) => {
-          if (!name.trim() || !position.trim()) return prev;
+          // Name only (2026-12-02) — the position comes from the directory, blank for anyone else.
+          if (!name.trim()) return prev;
           const current = prev.review.presentation;
           const list = [...current.attendees[committee], createAttendee(position.trim(), true, name.trim())];
           return { ...prev, review: { ...prev.review, presentation: { ...current, attendees: { ...current.attendees, [committee]: list } } } };
@@ -4947,11 +4952,13 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           if (!allVoted(current)) return prev;
           return { ...prev, review: { ...prev.review, presentation: { ...current, decision: 'proceed', decidedAt: new Date().toISOString(), decidedBy: by } } };
         }),
+      // Proceed to CRECOM / EXECOM — the selected members join the vote (once each per committee).
       escalatePresentation: (committee, people, by) =>
         setState((prev) => {
           const current = prev.review.presentation;
+          const onVote = new Set(current.attendees[committee].map((attendee) => (attendee.name ?? '').trim().toLowerCase()));
           const added = people
-            .filter((person) => person.name.trim() && person.position.trim())
+            .filter((person) => person.name.trim() && person.position.trim() && !onVote.has(person.name.trim().toLowerCase()))
             .map((person) => createAttendee(person.position.trim(), true, person.name.trim()));
           if (!added.length) return prev;
           const now = new Date().toISOString();
@@ -4963,11 +4970,25 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
                 ...current,
                 attendees: { ...current.attendees, [committee]: [...current.attendees[committee], ...added] },
                 decision: committee === 'crecom' ? 'proceed-crecom' : 'proceed-execom',
+                remarks: '',
                 decidedAt: now,
                 decidedBy: by,
-                escalations: [...current.escalations, { committee, attendees: added.map((attendee) => attendee.name ?? attendee.role), at: now, by }],
+                escalations: [
+                  ...current.escalations,
+                  { committee, attendees: added.map((attendee) => attendee.name ?? attendee.role), attendeeIds: added.map((attendee) => attendee.id), at: now, by },
+                ],
               },
             },
+          };
+        }),
+      // Decline — remarks required.
+      declinePresentation: (remarks, by) =>
+        setState((prev) => {
+          if (!canDecline(remarks)) return prev;
+          const current = prev.review.presentation;
+          return {
+            ...prev,
+            review: { ...prev.review, presentation: { ...current, decision: 'declined', remarks: remarks.trim(), decidedAt: new Date().toISOString(), decidedBy: by } },
           };
         }),
       // Legal — Generate (or regenerate while Generated; not once it is out for signing).
