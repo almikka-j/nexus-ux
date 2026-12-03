@@ -98,11 +98,7 @@ function renderView({ review = makeReview(), state = {} } = {}) {
       useEffect: () => {},
     },
     'react/jsx-runtime': jsxRuntime,
-    'next/navigation': { useRouter: () => ({ push: () => {} }) },
     'react-dropzone': { useDropzone: () => ({ getRootProps: () => ({}), getInputProps: () => ({}) }) },
-    'src/routes/paths': {
-      paths: { admin: { appraisal: () => '/appraisal', reconsideration: () => '/reconsideration' } },
-    },
     'src/auth/admin-context': {
       useAdmin: () => ({
         review,
@@ -138,13 +134,12 @@ function renderView({ review = makeReview(), state = {} } = {}) {
     './requirement-doc-row': { RequirementDocRow: 'RequirementDocRow' },
     './request-documents-drawer': { RequestDocumentsDrawer: 'RequestDocumentsDrawer' },
     './credit-investigation/ci-fee-card': { CiFeeCard: 'CiFeeCard' },
-    './credit-investigation/ci-report-card': { CiReportCard: 'CiReportCard' },
-    './credit-investigation/ci-report-preview-dialog': { CiReportPreviewDialog: 'CiReportPreviewDialog' },
-    './credit-investigation/sample-ci-report': {
-      buildSampleCiReportFields: () => ({}),
-      buildClearedSampleCiReportFields: () => ({}),
-      SAMPLE_CI_TRANSCRIPT_FILE_NAME: 'sample.txt',
+    './credit-investigation/ci-report-type-picker': { CiReportTypePicker: 'CiReportTypePicker' },
+    './credit-investigation/ci-report-actions': { CiDecisionCard: 'CiDecisionCard' },
+    './credit-investigation/use-ci-sample-data': {
+      useCiSampleData: () => ({ isSampleFilled: false, fill: () => {}, clear: () => {}, buildReport: () => ({}) }),
     },
+    './credit-investigation/sample-ci-report': { SAMPLE_CI_TRANSCRIPT_FILE_NAME: 'sample.txt' },
     './credit-investigation/credit-investigation-doc-row': {
       ReadOnlyRequirementDocRow: 'ReadOnlyRequirementDocRow',
     },
@@ -267,29 +262,80 @@ test('AI Review renders in compact density with the shared card shell', () => {
   assert.equal(aiReview.props.recommendation, 'Do it.');
 });
 
-test('the CI Report locks until the CI Fee is resolved', () => {
+test('the CI Report picker locks until the CI Fee is resolved', () => {
   const locked = renderView({ review: makeReview({ ciFeeStatus: 'not-requested' }) });
-  assert.equal(findAll(locked, (node) => node.type === 'CiReportCard').length, 0);
+  assert.equal(findAll(locked, (node) => node.type === 'CiReportTypePicker').length, 0);
   const notice = findAll(
     locked,
     (node) => node.type === 'Typography' && textContent(node).startsWith('Resolve the Credit Investigation Fee above')
   )[0];
   assert.equal(notice.props.sx.fontSize, 13);
+  assert.equal(findAll(locked, (node) => node.type === 'CiDecisionCard').length, 1, 'decision shows while locked');
 
+  // Unlocked: Commercial and Consumer (either or both) open on their own
+  // pages from the picker, so no CiReportCard renders on this page.
   const unlocked = renderView({ review: makeReview({ ciFeeStatus: 'not-applicable' }) });
-  assert.equal(findAll(unlocked, (node) => node.type === 'CiReportCard').length, 1);
-  // Preview and the decision card live in the CI Report's column (footer).
-  const footer = findAll(unlocked, (node) => node.type === 'CiReportCard')[0].props.footer;
-  assert.ok(findButton(footer, 'Preview Report'));
-  assert.ok(findButton(footer, 'Proceed'));
-  assert.ok(findButton(locked, 'Proceed'), 'decision card still shows while locked');
-  assert.equal(findButton(unlocked, 'Preview Report').props.disabled, true);
-  const typed = renderView({ review: makeReview({ reportType: 'consumer' }) });
-  assert.equal(findButton(typed, 'Preview Report').props.disabled, false);
+  assert.equal(findAll(unlocked, (node) => node.type === 'CiReportTypePicker').length, 1);
+  assert.equal(findAll(unlocked, (node) => node.type === 'CiDecisionCard').length, 1);
+  assert.equal(findAll(unlocked, (node) => node.type === 'CiReportCard').length, 0);
 });
 
+test('dialogs use compact field and heading roles', () => {
+  const tree = renderView({ review: makeReview({ reportType: 'consumer' }) });
+  // Decline Credit Investigation Fee lives on this page; Disapprove is in
+  // the shared CiDecisionCard.
+  const dialogs = findAll(tree, (node) => node.type === 'ConfirmDialog');
+  assert.equal(dialogs.length, 1);
+  for (const dialog of [...dialogs, ...findAll(renderDecisionCard(), (node) => node.type === 'ConfirmDialog')]) {
+    const field = dialog.props.content;
+    assert.equal(field.props.multiline, true);
+    assert.equal(field.props.sx['& .MuiOutlinedInput-root'].fontSize, 13);
+  }
+});
+
+// ----------------------------------------------------------------------
+// Shared Preview / decision cards (Credit Investigation page + report pages).
+
+function loadActions(reportType = '', decision = 'pending') {
+  const modules = {
+    react: { useState: (initial) => [initial, () => {}] },
+    'react/jsx-runtime': jsxRuntime,
+    'next/navigation': { useRouter: () => ({ push: () => {} }) },
+    'src/routes/paths': {
+      paths: { admin: { appraisal: () => '/appraisal', reconsideration: () => '/reconsideration' } },
+    },
+    'src/auth/admin-context': {
+      useAdmin: () => {
+        const review = makeReview({ reportType });
+        review.creditInvestigation.decision = decision;
+        review.creditInvestigation.decisionReason = '';
+        return { review, setCreditInvestigation: () => {} };
+      },
+    },
+    'src/auth/registration-context': {
+      useRegistration: () => ({ signUpData: { email: 'maria@example.com', firstName: 'Maria', lastName: 'Santos' } }),
+    },
+    'src/components/iconify': { Iconify: 'Iconify' },
+    'src/components/custom-dialog': {
+      ConfirmDialog: 'ConfirmDialog',
+      confirmDialogActionToneSx: { default: {}, destructive: {} },
+    },
+    'src/components/admin-ui': {
+      AdminPreviewCard: 'AdminPreviewCard',
+      TONE_COLORS: { success: { text: '#0C8A4F' }, error: { text: '#B32C22' } },
+      ...layoutTokens,
+    },
+    './ci-report-preview-dialog': { CiReportPreviewDialog: 'CiReportPreviewDialog' },
+  };
+  return loadModule('../src/sections/admin/credit-investigation/ci-report-actions.tsx', modules);
+}
+
+function renderDecisionCard() {
+  return loadActions().CiDecisionCard();
+}
+
 test('Decision card uses the compact heading and a 16px gap before actions', () => {
-  const tree = renderView();
+  const tree = renderDecisionCard();
   assertCompactHeading(tree, 'Proceed application?', 'Decide whether to proceed');
   const actions = findAll(
     tree,
@@ -302,18 +348,62 @@ test('Decision card uses the compact heading and a 16px gap before actions', () 
   assert.equal(actions.props.sx.mt, 2);
 });
 
-test('dialogs use compact field and heading roles', () => {
-  const tree = renderView({ review: makeReview({ reportType: 'consumer' }) });
-  const dialogs = findAll(tree, (node) => node.type === 'ConfirmDialog');
-  assert.equal(dialogs.length, 2);
-  for (const dialog of dialogs) {
-    const field = dialog.props.content;
-    assert.equal(field.props.multiline, true);
-    assert.equal(field.props.sx['& .MuiOutlinedInput-root'].fontSize, 13);
-  }
-  // The preview dialog is the shared CiReportPreviewDialog (also used by
-  // the CI Fee approval page); its 16/800 cardTitle is guarded at source level.
-  assert.equal(findAll(tree, (node) => node.type === 'CiReportPreviewDialog').length, 1);
+test('after Proceed the decision card shows the outcome, not the actions', () => {
+  const tree = loadActions('', 'approved').CiDecisionCard();
+  assert.equal(findButton(tree, 'Proceed'), undefined);
+  assert.ok(findText(tree, 'Proceeded — this application moved on to Appraisal.'));
+});
+
+test("Preview Report previews the report page's own type", () => {
+  // Last-opened type is Commercial; the Consumer page still previews Consumer.
+  const tree = loadActions('commercial').CiReportPreviewCard({ type: 'consumer' });
+  const card = findAll(tree, (node) => node.type === 'AdminPreviewCard')[0];
+  assert.equal(card.props.buttonLabel, 'Preview Report');
+  assert.match(card.props.text, /Consumer report/);
+  const dialog = findAll(tree, (node) => node.type === 'CiReportPreviewDialog')[0];
+  assert.equal(dialog.props.type, 'consumer');
+});
+
+function renderPicker(decision = 'pending', pushed = []) {
+  const review = makeReview({ reportType: 'commercial' });
+  review.creditInvestigation.decision = decision;
+  const modules = {
+    'react/jsx-runtime': jsxRuntime,
+    'next/navigation': { useRouter: () => ({ push: (url) => pushed.push(url) }) },
+    'src/routes/paths': {
+      paths: {
+        admin: {
+          creditInvestigationReport: (id, type) => `/ci/${type}`,
+          creditInvestigationResult: (id, type, fromStep) => `/result/${type}${fromStep ? '/from-ci' : ''}`,
+        },
+      },
+    },
+    'src/auth/admin-context': { useAdmin: () => ({ review, setCiReport: () => {} }) },
+    'src/auth/registration-context': {
+      useRegistration: () => ({ signUpData: { email: 'maria@example.com', firstName: 'Maria', lastName: 'Santos' } }),
+    },
+    'src/components/iconify': { Iconify: 'Iconify' },
+    'src/components/admin-ui': layoutTokens,
+  };
+  return loadModule('../src/sections/admin/credit-investigation/ci-report-type-picker.tsx', modules).CiReportTypePicker();
+}
+
+const buttonLabels = (tree) =>
+  findAll(tree, (node) => node.type === 'Button').map((node) => textContent(node.props.children));
+
+test('CI Report card is one row with a Consumer and a Commercial button', () => {
+  const tree = renderPicker();
+  assertCompactHeading(tree, 'CI Report', 'Site-visit findings');
+  // Both stay available — the officer can do either or both.
+  assert.deepEqual(buttonLabels(tree), ['Consumer', 'Commercial']);
+});
+
+test('after Proceed the CI Report buttons become View … Report and go to the report page', () => {
+  const pushed = [];
+  const tree = renderPicker('approved', pushed);
+  assert.deepEqual(buttonLabels(tree), ['View Consumer Report', 'View Commercial Report']);
+  findAll(tree, (node) => node.type === 'Button')[1].props.onClick();
+  assert.deepEqual(pushed, ['/result/commercial/from-ci']);
 });
 
 // ----------------------------------------------------------------------
@@ -388,7 +478,7 @@ function loadCiReportCard(reportType = '') {
       useEffect: () => {},
     },
     'react/jsx-runtime': jsxRuntime,
-    'src/routes/paths': { paths: { admin: {} } },
+    'src/routes/paths': { paths: { admin: { creditChecking: () => '/credit-checking' } } },
     'src/routes/components': { RouterLink: 'RouterLink' },
     'src/auth/admin-context': {
       useAdmin: () => ({
@@ -428,10 +518,27 @@ function loadCiReportCard(reportType = '') {
 }
 
 test('CI Report card uses the compact heading and 13px fields', () => {
-  const { CiReportCard, fieldSx } = loadCiReportCard();
+  const { CiReportCard, fieldSx } = loadCiReportCard('consumer');
   assert.equal(fieldSx['& .MuiOutlinedInput-root'].fontSize, 13);
-  const tree = CiReportCard();
-  assertCompactHeading(tree, 'CI Report', 'Upload the site-visit transcript');
-  const prompt = findText(tree, 'Select a report type to continue.');
-  assert.equal(prompt.props.sx.fontSize, 13);
+  const tree = CiReportCard({ type: 'consumer' });
+  assertCompactHeading(tree, 'Consumer CI Report', 'Upload the site-visit transcript');
+  // The type comes from the page — no Commercial/Consumer toggle in the card.
+  assert.equal(findAll(tree, (node) => node.type === 'ToggleButtonGroup').length, 0);
+  assert.equal(findAll(tree, (node) => node.type === 'ConsumerReportSections').length, 1);
+  const commercial = CiReportCard({ type: 'commercial' });
+  assertCompactHeading(commercial, 'Commercial CI Report', 'Upload the site-visit transcript');
+  assert.equal(findAll(commercial, (node) => node.type === 'CommercialReportSections').length, 1);
+});
+
+// The CI Report page (View … Report) has Download, Revise and Mark as Reviewed.
+test('CI Report page has Download, Revise and Mark as Reviewed', () => {
+  const source = readFileSync(
+    new URL('../src/sections/admin/credit-investigation/ci-report-result-view.tsx', import.meta.url),
+    'utf8'
+  );
+  assert.match(source, /window\.print\(\)[\s\S]*Download/);
+  // Revise and Mark as Reviewed only when opened from Credit Investigation.
+  assert.match(source, /\{fromStep && reportType && \([\s\S]*Revise[\s\S]*Mark as Reviewed/);
+  assert.match(source, /reviewed: \{ \.\.\.stored\.reviewed, \[reportType\]: null \}/);
+  assert.match(source, /paths\.admin\.creditInvestigationReport\(id, reportType\)/);
 });

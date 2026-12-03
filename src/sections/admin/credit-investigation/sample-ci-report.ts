@@ -352,6 +352,7 @@ export function buildSampleCiReportFields({
 export function buildClearedSampleCiReportFields(): Partial<CiReport> {
   return {
     type: '',
+    reviewed: { commercial: null, consumer: null },
     visitDate: '',
     subjectAsOf: '',
     spouseNotes: '',

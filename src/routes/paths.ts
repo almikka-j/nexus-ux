@@ -140,7 +140,16 @@ export const paths = {
     callReportResult: (id: string) => `/admin/applications/${id}/call-report/result`,
     requirementChecklist: (id: string) => `/admin/applications/${id}/requirement-checklist`,
     creditInvestigation: (id: string) => `/admin/applications/${id}/credit-investigation`,
-    creditInvestigationResult: (id: string) => `/admin/applications/${id}/credit-investigation/result`,
+    // `type` shows that CI Report (an officer can do both); omitted, the last
+    // opened. `fromStep` = opened in the same tab from Credit Investigation, so
+    // Back returns there instead of closing the tab.
+    creditInvestigationResult: (id: string, type?: 'commercial' | 'consumer', fromStep = false) =>
+      `/admin/applications/${id}/credit-investigation/result${
+        type || fromStep ? `?${[type && `type=${type}`, fromStep && 'from=credit-investigation'].filter(Boolean).join('&')}` : ''
+      }`,
+    // The Commercial / Consumer CI Report form, each on its own page.
+    creditInvestigationReport: (id: string, type: 'commercial' | 'consumer') =>
+      `/admin/applications/${id}/credit-investigation/${type}`,
     appraisal: (id: string) => `/admin/applications/${id}/appraisal`,
     financialEvaluation: (id: string) => `/admin/applications/${id}/financial-evaluation`,
     financialEvaluationResult: (id: string) => `/admin/applications/${id}/financial-evaluation/result`,

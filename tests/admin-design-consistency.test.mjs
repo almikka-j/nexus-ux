@@ -208,10 +208,10 @@ test('Request menu list pages use the Application pages full-width container', (
 // side nav), like Credit Scoring's Preview and Draft actions.
 test('bottom preview and action cards follow the form column', () => {
   const ciCard = read('sections/admin/credit-investigation/ci-report-card.tsx');
-  const ciView = read('sections/admin/credit-investigation-view.tsx');
-  assert.match(ciCard, /export function CiReportCard\(\{ footer \}/);
+  const ciForm = read('sections/admin/credit-investigation/ci-report-form-view.tsx');
+  assert.match(ciCard, /export function CiReportCard\(\{ type, footer \}/);
   assert.match(ciCard, /\{footer\}/);
-  assert.match(ciView, /<CiReportCard\s+footer=\{/);
+  assert.match(ciForm, /<CiReportCard\s+type=\{type\}\s+footer=\{/);
 
   const appraiserCard = read('sections/admin/appraisal/appraiser-assignment-card.tsx');
   const bundleView = read('sections/admin/appraisal-appraiser-bundle-view.tsx');
@@ -223,7 +223,8 @@ test('bottom preview and action cards follow the form column', () => {
 // entry, the same label Credit Scoring's nav uses.
 test('CI Report and Appraiser navs end with a Preview & Submit entry', () => {
   const ciCard = read('sections/admin/credit-investigation/ci-report-card.tsx');
-  assert.match(ciCard, /label: 'Preview & Submit'/);
+  // CI Report pages have no decision (it stays on Credit Investigation).
+  assert.match(ciCard, /label: 'Preview Report'/);
   assert.match(ciCard, /sectionRefs\.current\.set\(PREVIEW_SUBMIT_KEY, el\)/);
   const appraiserCard = read('sections/admin/appraisal/appraiser-assignment-card.tsx');
   assert.match(appraiserCard, /label: 'Preview & Submit'/);
@@ -240,9 +241,9 @@ test('CI Fee approval header card has a View CI Report button', () => {
   const feeView = read('sections/admin/ci-fee-approval-bundle-view.tsx');
   assert.match(feeView, />\s*View CI Report\s*</);
   assert.match(feeView, /<CiReportPreviewDialog/);
-  const ciView = read('sections/admin/credit-investigation-view.tsx');
-  assert.match(ciView, /<CiReportPreviewDialog/);
-  assert.doesNotMatch(ciView, /<CiReportPreview\s/);
+  const ciActions = read('sections/admin/credit-investigation/ci-report-actions.tsx');
+  assert.match(ciActions, /<CiReportPreviewDialog/);
+  assert.doesNotMatch(ciActions, /<CiReportPreview\s/);
 });
 
 // The applicant's name on every process page's Application details card

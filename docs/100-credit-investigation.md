@@ -6,6 +6,10 @@
 > `credit-investigation/ci-report-card.tsx`,
 > `credit-investigation/ci-report-commercial-sections.tsx`,
 > `credit-investigation/ci-report-preview.tsx`,
+> `credit-investigation/ci-report-type-picker.tsx`,
+> `credit-investigation/ci-report-form-view.tsx`,
+> `credit-investigation/ci-report-actions.tsx`,
+> `credit-investigation/use-ci-sample-data.ts`,
 > `credit-investigation/credit-investigation-doc-row.tsx`,
 > `components/rich-text-field/rich-text-field.tsx`) change. Companion to
 > `docs/230-project-overview.md`,
@@ -87,22 +91,39 @@ fill, Proceed/Disapprove routing) is unchanged;
    live-transition behavior as Document Checklist above, gated on
    `ciFeeStatus === 'approved'` (`credit-investigation-view.tsx`).
 5. **CI Fee** card (see `docs/140-request-credit-investigation-fee.md`).
-6. **CI Report** card (visible once CI Fee is approved; otherwise a locked
-   placeholder).
-   Directly under it (only while unlocked), a small **Preview Report**
-   footer card — see "CI Report preview" below.
-7. **Proceed application?** decision card.
+6. **CI Report** card (`CiReportTypePicker`, visible once CI Fee is
+   approved or not applicable; otherwise a locked placeholder) — one row
+   with **Consumer** and **Commercial** buttons; see "Report Type —
+   separate pages" below.
+7. **Proceed application?** decision card (`CiDecisionCard`), always shown.
+   Once decided, the Proceed / Disapprove buttons are replaced by the
+   outcome line (the `AdminDecisionCard` resolved style): "✓ Proceeded —
+   this application moved on to Appraisal." or "✕ Disapproved — {reason}".
+   **Remove Sample Data** now also resets `decision` to `'pending'` (and
+   clears both reports' Reviewed marks), so the CI Report card offers
+   Consumer / Commercial again.
+8. Dialogs mounted outside the stack: Decline Credit Investigation Fee
+   reason, `RequestDocumentsDrawer`. (Disapprove and the CI Report preview
+   dialogs now belong to `CiDecisionCard`/`CiReportPreviewCard`.)
 
-   While the CI Report is unlocked, the Preview Report card and this
-   decision card are passed into `CiReportCard`'s `footer` slot. They
-   render in the same content column as the report, beside its section
-   nav (the Credit Scoring layout), instead of spanning the full page
-   width. While locked, the decision card renders full-width under the
-   locked placeholder. The CI Report's section nav gains a last entry,
-   **"Preview & Submit"** (the same label Credit Scoring uses), which jumps
-   to that footer.
-8. Dialogs mounted outside the stack: Disapprove reason, CI Report
-   preview, `RequestDocumentsDrawer`.
+The CI Report **form itself is no longer on this page** (2026-12-04). It
+lives on its own page per type —
+`/admin/applications/[id]/credit-investigation/commercial` and
+`/credit-investigation/consumer` (`paths.admin.creditInvestigationReport(id,
+type)`, rendered by `CiReportFormView`). That page is **the form only** —
+no `ApplicationReviewHeader`, no applicant card. A top row holds a
+**"‹ Back to Credit Investigation"** link on the left and, on the right, the
+autosave note **"Auto-saved — changes save as you type."** (green check,
+`TONE_COLORS.success.text`, the same wording as the Bank Loans modal; every
+edit is written to state as it is typed). Then `CiReportCard`
+with the Preview Report card in its `footer` slot — same content column as
+the form, beside its section nav, with the nav's last entry **"Preview
+Report"** jumping there. **"Proceed application?" is not on the report
+pages** — it stays on the Credit Investigation page only. While the CI Fee is still unresolved the report page shows a locked
+notice with a **"Go to Credit Investigation Fee"** button instead of the
+form. It registers the same **Fill with Sample Data / Remove Sample Data**
+action (`useCiSampleData`, shared with this page), keeping the page's own
+report type when filling.
 
 ## Document Checklist
 
@@ -269,17 +290,47 @@ rendered by `CiReportCard`
 was substantially redesigned from an earlier 5-section version (Site Visit
 Details, Borrower/Residence Verification, Neighborhood Check, Findings &
 Assessment, Recommendation) into a much fuller ~15-section report, matching
-a reference CI Report layout. Full rationale and section-by-section spec:
-`docs/superpowers/specs/2026-08-06-ci-report-redesign-design.md`.
+a reference CI Report layout (sections described below).
 
-**Report Type.** Before any section renders, the officer must pick a
-**Report Type** — Commercial or Consumer — via a `ToggleButtonGroup` placed
-beside the card's title/description in its header row (`report.type:
-CiReportType`, `'' | 'commercial' | 'consumer'`, defaults to
-`''`/undecided). While `type === ''`, only the header and a plain "Select a
-report type to continue." message render — no transcript upload row, no
-sections. This is a manually-picked field, not inferred from any existing
-application data (loan type, employment status, etc.).
+**Report Type — separate pages (2026-12-04).** An officer can do the
+**Commercial report, the Consumer report, or both** — they are not a
+pick-one choice. On the Credit Investigation page the **CI Report** card
+(`CiReportTypePicker`) is a single row: the document icon, "CI Report" and
+the subtitle "Site-visit findings, employment and residence checks, and the
+preliminary recommendation." on the left; two outlined-navy buttons,
+**Consumer** and **Commercial** (document icon each), on the right (stacked
+under the text on xs). Each button opens that report on its own page (see
+"Page order" above). Neither is marked "selected"; Preview lives on each
+report page. **After Proceed** (`creditInvestigation.decision ===
+'approved'`) the buttons read **"View Consumer Report"** / **"View
+Commercial Report"** and go, in the same tab, to that report's read-only
+**CI Report page** (`paths.admin.creditInvestigationResult(id, type, true)` →
+`/credit-investigation/result?type={type}&from=credit-investigation`) instead
+of the form. On that page Back returns to Credit Investigation, and the navy
+banner carries three actions:
+
+- **Download** — the browser's print dialog (Save as PDF); a print-only
+  style prints just the report card. Always shown (also when the page is
+  opened in a new tab from Credit Approval).
+- **Revise** — back to that report's form page; clears its reviewed mark.
+- **Mark as Reviewed** — records `report.reviewed[type] = { at, by }`
+  (new `CiReport.reviewed`, `{ commercial, consumer }`, default nulls); the
+  button is replaced by "✓ Reviewed · {date}".
+
+Revise and Mark as Reviewed show only when the page was opened from Credit
+Investigation (`?from=credit-investigation`). `CiReportPreviewDialog` takes an optional `type` to preview a
+given report; the report pages' Preview Report card passes its own type.
+`CiReportCard` takes a required `type` prop from its page and has no
+Commercial/Consumer toggle; its title reads "Commercial CI Report" /
+"Consumer CI Report".
+
+`report.type` (`CiReportType`, `'' | 'commercial' | 'consumer'`) now just
+records the **last report opened** (set by Open or by visiting a report
+page). Pages that still show one CI Report — the CI Fee approval's "View CI
+Report" and the CI Report result page linked from Credit Approval — read it.
+**Open item:** those pages show only the last-opened report, not both. The
+on-open sample auto-fill keeps `report.type` as is; **Fill with Sample
+Data** fills the sample report (the report page keeps its own type).
 
 Switching the type later only changes which section set is visible —
 nothing is cleared. Both types' fields coexist on the same `CiReport`
@@ -743,17 +794,26 @@ fields auto-fill already wrote; they stay as regular editable fields.
 
 ### CI Report preview
 
-A footer card right after `CiReportCard` (rendered only while the CI
-Report is unlocked) reads "View the full formatted report generated from
-everything above." with an outlined-navy **Preview Report** button — the
-same row shape as Appraisal's "Preview Appraisal Report" and Initial
-Credit Checking's result footer. The button is disabled (and the text
-asks for a type) until `report.type` is picked. It opens a `maxWidth="md"`
+Preview is on the report pages only: `CiReportPreviewCard({ type })` (`ci-report-actions.tsx`,
+the shared `AdminPreviewCard`) sits in the footer and reads "View the full
+formatted {Type} report generated from everything above." with an
+outlined-navy **Preview Report** button for that page's type. It opens a `maxWidth="md"`
 `Dialog` (header: "Credit Investigation Report" + type and applicant-name pills) containing
 `CiReportPreview` (`credit-investigation/ci-report-preview.tsx`) — a
 plain, always-expanded, read-only renderer modeled on
 `appraisal-report-preview.tsx` (local `SectionCard`/`FieldRow`/
 `FactChip` helpers). It never writes state.
+
+
+**Modal shell (2026-12-04)** — same as the other report previews (Call
+Report, Credit Approval): `Dialog maxWidth="md" scroll="paper"` (the header
+stays put while the report scrolls); title **"{Commercial | Consumer} CI
+Report"** at 18/700 `#14172A` with the applicant's name under it (13
+`#8891A6`) — replacing the old 16/800 title + type/name pills; on the right
+an **open the report page** icon button (`solar:square-top-down-bold-duotone`,
+opens `paths.admin.creditInvestigationResult(id, type)` in a new tab) and the
+close X. The result page reads `?type=commercial|consumer` to show that
+report (an officer can do both); without it, the last-opened report.
 
 - Branches on `report.type` like `CiReportCard`, covering the same
   sections in `COMMERCIAL_SECTION_NAV_ITEMS`/`CONSUMER_SECTION_NAV_ITEMS`
@@ -825,6 +885,39 @@ applicant" success screen is unaffected.
   simulated action for the same officer, not a distinct workflow role.
 
 ## History
+
+### 2026-12-04 (Commercial / Consumer forms moved to their own pages)
+
+- The CI Report card on this page now lists **both** reports
+  (`CiReportTypePicker`) — the officer can do Commercial, Consumer, or
+  both. It is one row with Consumer and Commercial buttons, each opening its own page ( `/credit-investigation/commercial` or
+  `/credit-investigation/consumer` — `CiReportFormView`,
+  `paths.admin.creditInvestigationReport`); Preview is on each report page.
+  `CiReportPreviewDialog` gained an optional `type`.
+- Report pages are the form only: no review header or applicant card — just
+  "‹ Back to Credit Investigation" and the "Auto-saved — changes save as you
+  type." note above the form. Section-nav labels wrap instead of truncating,
+  and the Commercial info fields (Authorized Capital
+  Stock, Territory, Regular/Contractual Employees, Owner, Date Inspected)
+  are three per row.
+- "Proceed application?" stays on the Credit Investigation page only (removed
+  from the report pages' footer; their nav entry is now "Preview Report").
+  After Proceed, the CI Report card's buttons become "View Consumer Report" /
+  "View Commercial Report", which open that report's CI Report page in the
+  same tab (Back → Credit Investigation) with Download, Revise and Mark as
+  Reviewed; new `CiReport.reviewed` per report.
+- After a decision the "Proceed application?" card shows the outcome
+  instead of the buttons; Remove Sample Data resets the decision and the
+  Reviewed marks.
+- The CI Report preview modal now uses the other report previews' shell
+  (18/700 title + applicant, open-report-page button, close X, sticky
+  header); the result page takes `?type=`.
+- `CiReportCard` takes a required `type` prop; its Commercial/Consumer
+  toggle and "Select a report type to continue." prompt were removed.
+- Preview Report and the decision card were extracted into
+  `ci-report-actions.tsx` (`CiReportPreviewCard`, `CiDecisionCard`) so both
+  pages share them; sample data moved to `useCiSampleData`.
+- The on-open sample auto-fill no longer presets `report.type`.
 
 ### 2026-10-11 (Consumer form space-saving pass, Trade Checking removed)
 
@@ -1132,8 +1225,7 @@ applicant" success screen is unaffected.
   Comments), moved into a new file
   (`credit-investigation/ci-report-commercial-sections.tsx`) to keep
   `ci-report-card.tsx`'s size in check. Switching type never clears data
-  on either side. See `docs/superpowers/specs/2026-10-05-ci-report-
-  commercial-consumer-types-design.md` for the full design rationale.
+  on either side.
 
 ### Date not confirmed
 

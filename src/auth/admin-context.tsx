@@ -1173,6 +1173,10 @@ export type CiReport = {
   // Transcript
   transcriptFileName: string | null;
   transcriptUploadedAt: string | null;
+
+  // "Mark as Reviewed" on each report's page (an officer can do both
+  // reports); null until marked. Revise clears it for that report.
+  reviewed: Record<'commercial' | 'consumer', { at: string; by: string } | null>;
 };
 
 // Whether a bundle needs an Appraisal Fee at all, and its proposed amount
@@ -2686,6 +2690,7 @@ function createInitialCiReport(): CiReport {
     commercialDocuments: [],
     transcriptFileName: null,
     transcriptUploadedAt: null,
+    reviewed: { commercial: null, consumer: null },
   };
 }
 

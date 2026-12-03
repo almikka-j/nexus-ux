@@ -2,7 +2,6 @@
 'use client';
 
 import { useMemo, useState, useEffect, useRef } from 'react';
-import { useRouter } from 'next/navigation';
 import { useDropzone } from 'react-dropzone';
 
 import Box from '@mui/material/Box';
@@ -12,8 +11,6 @@ import TextField from '@mui/material/TextField';
 import Container from '@mui/material/Container';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
-
-import { paths } from 'src/routes/paths';
 
 import { useAdmin, createEmptyPaymentDetails } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
@@ -41,13 +38,10 @@ import { ApplicationDetailsCard } from './application-details-card';
 import { RequirementDocRow } from './requirement-doc-row';
 import { RequestDocumentsDrawer } from './request-documents-drawer';
 import { CiFeeCard } from './credit-investigation/ci-fee-card';
-import { CiReportCard } from './credit-investigation/ci-report-card';
-import { CiReportPreviewDialog } from './credit-investigation/ci-report-preview-dialog';
-import {
-  buildSampleCiReportFields,
-  SAMPLE_CI_TRANSCRIPT_FILE_NAME,
-  buildClearedSampleCiReportFields,
-} from './credit-investigation/sample-ci-report';
+import { CiReportTypePicker } from './credit-investigation/ci-report-type-picker';
+import { CiDecisionCard } from './credit-investigation/ci-report-actions';
+import { useCiSampleData } from './credit-investigation/use-ci-sample-data';
+import { SAMPLE_CI_TRANSCRIPT_FILE_NAME } from './credit-investigation/sample-ci-report';
 import { ReadOnlyRequirementDocRow } from './credit-investigation/credit-investigation-doc-row';
 import { buildCreditInvestigationSummary } from './credit-investigation-risk';
 import {
@@ -139,8 +133,7 @@ function AddDocFileDropzone({ value, onChange }: { value: File | null; onChange:
 }
 
 export function CreditInvestigationView() {
-  const router = useRouter();
-  const { signUpData, application } = useRegistration();
+  const { signUpData } = useRegistration();
   const {
     review,
     adminUser,
@@ -155,11 +148,8 @@ export function CreditInvestigationView() {
   const [addDocOpen, setAddDocOpen] = useState(false);
   const [newDocLabel, setNewDocLabel] = useState('');
   const [newDocFile, setNewDocFile] = useState<File | null>(null);
-  const [disapproveOpen, setDisapproveOpen] = useState(false);
-  const [disapproveReason, setDisapproveReason] = useState('');
   const [declineCiFeeOpen, setDeclineCiFeeOpen] = useState(false);
   const [declineCiFeeReason, setDeclineCiFeeReason] = useState('');
-  const [ciReportPreviewOpen, setCiReportPreviewOpen] = useState(false);
   const { documents: customDocuments, ciFeeStatus } = review.creditInvestigation;
 
   // Document Checklist and the AI review card start collapsed whenever the
@@ -251,40 +241,9 @@ export function CreditInvestigationView() {
 
   // Dev/test shortcut, scoped to CI Fee + CI Report only — the Document
   // Checklist above is read-only on this page (sourced from Requirement
-  // Checklist) so there's nothing left here for a sample-data feature to
-  // fill for documents. Mirrors the "Fill with Sample Data"/"Remove Sample
-  // Data" convention already used on Requirement Checklist.
-  //
-  // Must NOT be derived from ciFeeStatus: ciFeeStatus also moves to
-  // 'pending-approval'/'approved' via the normal, real officer workflow
-  // (requesting an actual CI Fee and getting it approved), which has
-  // nothing to do with sample data. Deriving isSampleFilled from ciFeeStatus
-  // mislabels the action "Remove Sample Data" after real work and would
-  // wipe genuine hand-entered CI Report fields if clicked. Instead, key off
-  // the literal transcriptFileName value that only handleFillSampleData
-  // itself ever sets — a real transcript upload elsewhere never produces
-  // this exact filename.
-  const isSampleFilled = review.creditInvestigation.report.transcriptFileName === SAMPLE_CI_TRANSCRIPT_FILE_NAME;
-
-  const handleFillSampleData = () => {
-    setCreditInvestigation({
-      ciFeeStatus: 'approved',
-      ciFeeAmount: '2500',
-      ciFeeAmountDescription: 'Site visit + verification fee',
-      ciFeeRemarks: '',
-      ciFeeSubmittedAt: new Date().toISOString(),
-      ciFeeApprovedAt: new Date().toISOString(),
-    });
-
-    setCiReport(
-      buildSampleCiReportFields({
-        email: signUpData?.email ?? '',
-        applicantName,
-        personalInfo: application.personalInfo,
-        financialInfo: application.financialInfo,
-      })
-    );
-  };
+  // Checklist). Shared with the Commercial / Consumer report pages.
+  const sampleData = useCiSampleData();
+  const { isSampleFilled } = sampleData;
 
   // Auto-fill on open: populates ONLY the CI Report's field data (the
   // setCiReport half of handleFillSampleData) once per mount, when the report
@@ -311,30 +270,11 @@ export function CreditInvestigationView() {
       !!report.recommendationNotes;
     if (alreadyFilled) return;
 
-    setCiReport(
-      buildSampleCiReportFields({
-        email: signUpData.email,
-        applicantName,
-        personalInfo: application.personalInfo,
-        financialInfo: application.financialInfo,
-      })
-    );
+    // Keeps report.type as is — choosing Commercial or Consumer is the
+    // officer's own pick in the CI Report card.
+    setCiReport({ ...sampleData.buildReport(), type: report.type });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signUpData?.email]);
-
-  const handleClearSampleData = () => {
-    setCreditInvestigation({
-      ciFeeStatus: 'not-requested',
-      ciFeeAmount: '',
-      ciFeeAmountDescription: '',
-      ciFeeRemarks: '',
-      ciFeeSubmittedAt: null,
-      ciFeeApprovedAt: null,
-      ciFeePayment: createEmptyPaymentDetails(),
-    });
-
-    setCiReport(buildClearedSampleCiReportFields());
-  };
 
   useRegisterPageActions(
     useMemo(
@@ -370,7 +310,7 @@ export function CreditInvestigationView() {
           key: 'sample-data',
           label: isSampleFilled ? 'Remove Sample Data' : 'Fill with Sample Data',
           icon: 'solar:magic-stick-3-bold-duotone',
-          onClick: isSampleFilled ? handleClearSampleData : handleFillSampleData,
+          onClick: isSampleFilled ? () => sampleData.clear() : () => sampleData.fill(),
         },
       ],
       // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -380,24 +320,7 @@ export function CreditInvestigationView() {
 
   if (!signUpData) return null;
 
-  const ciReport = review.creditInvestigation.report;
   const ciReportUnlocked = ciFeeStatus === 'approved' || ciFeeStatus === 'not-applicable';
-
-  const handleProceed = () => {
-    setCreditInvestigation({ decision: 'approved' });
-    router.push(paths.admin.appraisal(encodeURIComponent(signUpData.email)));
-  };
-
-  const closeDisapprove = () => {
-    setDisapproveOpen(false);
-    setDisapproveReason('');
-  };
-
-  const confirmDisapprove = () => {
-    if (!disapproveReason.trim()) return;
-    setCreditInvestigation({ decision: 'rejected', decisionReason: disapproveReason.trim() });
-    router.push(paths.admin.reconsideration(encodeURIComponent(signUpData.email)));
-  };
 
   const closeDeclineCiFee = () => {
     setDeclineCiFeeOpen(false);
@@ -423,68 +346,6 @@ export function CreditInvestigationView() {
     setDeclineCiFeeOpen(false);
     setDeclineCiFeeReason('');
   };
-
-  // Read-only "Preview Report" footer — same text + outlined-navy button row
-  // as Appraisal's "Preview Appraisal Report" and Initial Credit Checking's
-  // result footer, as its own card directly under the CI Report it previews.
-  // Dialog (not inline expand) since the report is long and multi-section.
-  const previewCard = (
-    <Box sx={adminCardSx}>
-      <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        alignItems={{ xs: 'stretch', sm: 'center' }}
-        justifyContent="space-between"
-        spacing={1.5}
-      >
-        <Stack direction="row" spacing={1} alignItems="center">
-          <Iconify icon="solar:document-text-bold-duotone" width={18} sx={{ color: '#5A6273' }} />
-          <Typography sx={{ fontSize: 13, color: '#5A6273' }}>
-            {ciReport.type
-              ? 'View the full formatted report generated from everything above.'
-              : 'Select a report type in the CI Report above to preview the full formatted report.'}
-          </Typography>
-        </Stack>
-        <Button
-          onClick={() => setCiReportPreviewOpen(true)}
-          disabled={!ciReport.type}
-          variant="outlined"
-          startIcon={<Iconify icon="solar:document-text-bold-duotone" width={18} />}
-          sx={{ ...outlinedNavyButtonSx, px: 2, flexShrink: 0 }}
-        >
-          Preview Report
-        </Button>
-      </Stack>
-    </Box>
-  );
-
-  const decisionCard = (
-    <Box sx={adminCardSx}>
-      <Typography sx={adminTypographySx.cardTitle}>
-        Proceed application?
-      </Typography>
-      <Typography sx={adminTypographySx.denseSubtitle}>
-        Decide whether to proceed or disapprove this application.
-      </Typography>
-      <Stack direction="row" spacing={1.5} flexWrap="wrap" rowGap={1.5} sx={{ mt: 2 }}>
-        <Button
-          onClick={handleProceed}
-          variant="contained"
-          startIcon={<Iconify icon="solar:check-circle-bold-duotone" width={18} />}
-          sx={{ bgcolor: '#12B76A', borderRadius: '10px', px: 2.5, '&:hover': { bgcolor: '#0C8A4F' } }}
-        >
-          Proceed
-        </Button>
-        <Button
-          onClick={() => setDisapproveOpen(true)}
-          variant="outlined"
-          startIcon={<Iconify icon="solar:close-circle-bold-duotone" width={18} />}
-          sx={{ color: '#5A6273', borderColor: '#C7CCDA', borderRadius: '10px', px: 2.5, '&:hover': { color: '#1C2A6E', borderColor: '#1C2A6E', bgcolor: '#F5F7FF' } }}
-        >
-          Disapprove
-        </Button>
-      </Stack>
-    </Box>
-  );
 
   return (
     <Container maxWidth="lg" sx={adminPageSx}>
@@ -679,58 +540,21 @@ export function CreditInvestigationView() {
 
         <CiFeeCard />
 
+        {/* Commercial and Consumer reports — the officer can do either or
+            both; each form opens on its own page (credit-investigation/{type}). */}
         {ciReportUnlocked ? (
-          // Preview and the decision sit in the CI Report's content column,
-          // beside its section nav — same as Credit Scoring's Preview and
-          // Draft actions.
-          <CiReportCard
-            footer={
-              <>
-                {previewCard}
-                {decisionCard}
-              </>
-            }
-          />
+          <CiReportTypePicker />
         ) : (
-          <>
-            <Box sx={{ ...adminCardSx, bgcolor: '#F9FAFC', border: '1px dashed #E1E4ED', boxShadow: 'none', textAlign: 'center' }}>
-              <Iconify icon="solar:lock-keyhole-bold-duotone" width={26} sx={{ color: '#C7CCDA', mb: 1 }} />
-              <Typography sx={{ fontSize: 13, color: '#8891A6' }}>
-                Resolve the Credit Investigation Fee above — approve the request or mark it as not applicable — to unlock the CI Report.
-              </Typography>
-            </Box>
-            {decisionCard}
-          </>
+          <Box sx={{ ...adminCardSx, bgcolor: '#F9FAFC', border: '1px dashed #E1E4ED', boxShadow: 'none', textAlign: 'center' }}>
+            <Iconify icon="solar:lock-keyhole-bold-duotone" width={26} sx={{ color: '#C7CCDA', mb: 1 }} />
+            <Typography sx={{ fontSize: 13, color: '#8891A6' }}>
+              Resolve the Credit Investigation Fee above — approve the request or mark it as not applicable — to unlock the CI Report.
+            </Typography>
+          </Box>
         )}
-      </Stack>
 
-      <ConfirmDialog
-        open={disapproveOpen}
-        onClose={closeDisapprove}
-        title="Reason for disapproval"
-        content={
-          <TextField
-            autoFocus
-            fullWidth
-            multiline
-            minRows={3}
-            placeholder="Explain why…"
-            value={disapproveReason}
-            onChange={(event) => setDisapproveReason(event.target.value)}
-            sx={{ mt: 1, '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
-          />
-        }
-        action={
-          <Button
-            variant="contained"
-            disabled={!disapproveReason.trim()}
-            onClick={confirmDisapprove}
-            sx={confirmDialogActionToneSx.destructive}
-          >
-            Confirm
-          </Button>
-        }
-      />
+        <CiDecisionCard />
+      </Stack>
 
       <ConfirmDialog
         open={declineCiFeeOpen}
@@ -759,8 +583,6 @@ export function CreditInvestigationView() {
           </Button>
         }
       />
-
-      <CiReportPreviewDialog open={ciReportPreviewOpen} onClose={() => setCiReportPreviewOpen(false)} />
 
       <RequestDocumentsDrawer
         open={requestDrawerOpen}

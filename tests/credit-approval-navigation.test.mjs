@@ -56,7 +56,8 @@ test('CI, Financial Evaluation and Credit Scoring each have a report page for th
     ['financialEvaluationResult', 'financial-evaluation', 'Financial Evaluation Report', 'FinancialEvaluationResultView', 'src/sections/admin/financial-evaluation-result-view.tsx', /<FinancialStatementReportContent \/>[\s\S]*<FinancialHighlightsReportContent \/>[\s\S]*<CashFlowStatementReportContent \/>/],
     ['creditScoringResult', 'credit-scoring', 'Credit Scoring Report', 'CreditScoringResultView', 'src/sections/admin/credit-scoring/credit-scoring-result-view.tsx', /<CreditScoringReport report=/],
   ]) {
-    assert.match(paths, new RegExp(`${key}: \\(id: string\\) => \`/admin/applications/\\$\\{id\\}/${slug}/result\``), key);
+    // CI's takes an optional report type (?type=) — an officer can do both reports.
+    assert.match(paths, new RegExp(`${key}: \\(id: string(, type\\?: [^)]+)?\\) =>\\s+\`/admin/applications/\\$\\{id\\}/${slug}/result`), key);
     const page = read(`src/app/admin/applications/[id]/${slug}/result/page.tsx`);
     assert.match(page, new RegExp(`title: '${title} \\| HHC LMS Admin'`));
     assert.match(page, new RegExp(`<${view} />`));

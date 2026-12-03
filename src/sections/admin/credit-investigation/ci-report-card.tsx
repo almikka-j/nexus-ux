@@ -12,8 +12,6 @@ import MenuItem from '@mui/material/MenuItem';
 import ButtonBase from '@mui/material/ButtonBase';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import ToggleButton from '@mui/material/ToggleButton';
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
@@ -31,7 +29,6 @@ import {
   outlinedNavyButtonSx,
   ADMIN_CARD_STACK_SPACING,
   formatAdminDate,
-  primaryNavyButtonSx,
 } from 'src/components/admin-ui';
 
 import { buildTranscriptAutoFill } from '../credit-investigation-transcript';
@@ -52,8 +49,7 @@ import {
 // The ~15-section CI Report. Replaces the old 5-section version
 // (Site Visit Details, Borrower/Residence Verification, Neighborhood
 // Check, Findings & Assessment, Recommendation) with the fuller
-// structure below. See docs/superpowers/specs/2026-08-06-ci-report-
-// redesign-design.md for the full rationale.
+// structure below. See docs/100-credit-investigation.md (CI Report).
 //
 // Three kinds of fields:
 // - Read-only, pre-filled from application/Call Report data (header
@@ -163,9 +159,9 @@ function CiSectionNav<K extends string>({
               }}
             >
               <Typography
-                noWrap
                 sx={{
                   fontSize: 13,
+                  lineHeight: 1.35,
                   fontWeight: isActive ? 700 : 600,
                   color: isActive ? '#1C2A6E' : '#14172A',
                 }}
@@ -453,82 +449,88 @@ function CommercialInfoChips({
         />
       </FactChipRow>
 
-      <Stack spacing={2} sx={{ mt: 2.5 }}>
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
-          <TextField
-            label={requiredLabel('Authorized Capital Stock')}
-            value={report.businessAuthorizedCapitalStock}
-            onChange={(event) => onChange({ businessAuthorizedCapitalStock: event.target.value })}
-            placeholder="Capital Stock"
-            fullWidth
-            size="small"
-            sx={fieldSx}
-          />
-          <TextField
-            label={requiredLabel('Territory')}
-            value={report.businessTerritory}
-            onChange={(event) => onChange({ businessTerritory: event.target.value })}
-            placeholder="Territory"
-            fullWidth
-            size="small"
-            sx={fieldSx}
-          />
-        </Stack>
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
-          <TextField
-            label="Regular Employees"
-            value={report.businessRegularEmployees}
-            onChange={(event) => onChange({ businessRegularEmployees: event.target.value })}
-            placeholder="0"
-            fullWidth
-            size="small"
-            sx={fieldSx}
-          />
-          <TextField
-            label="Contractual Employees"
-            value={report.businessContractualEmployees}
-            onChange={(event) => onChange({ businessContractualEmployees: event.target.value })}
-            placeholder="0"
-            fullWidth
-            size="small"
-            sx={fieldSx}
-          />
-        </Stack>
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
-          <TextField
-            label={requiredLabel('Owner')}
-            value={report.businessOwner}
-            onChange={(event) => onChange({ businessOwner: event.target.value })}
-            placeholder="Owner"
-            fullWidth
-            size="small"
-            sx={fieldSx}
-          />
-          <TextField
-            label={requiredLabel('Date Inspected')}
-            type="date"
-            InputLabelProps={{ shrink: true }}
-            value={report.visitDate}
-            onChange={(event) => onChange({ visitDate: event.target.value })}
-            fullWidth
-            size="small"
-            sx={fieldSx}
-          />
-        </Stack>
-      </Stack>
+      {/* Three per row (two rows) — the admin form standard. */}
+      <Box
+        sx={{
+          mt: 2.5,
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' },
+          columnGap: 1.5,
+          rowGap: 2,
+        }}
+      >
+        <TextField
+          label={requiredLabel('Authorized Capital Stock')}
+          value={report.businessAuthorizedCapitalStock}
+          onChange={(event) => onChange({ businessAuthorizedCapitalStock: event.target.value })}
+          placeholder="Capital Stock"
+          fullWidth
+          size="small"
+          sx={fieldSx}
+        />
+        <TextField
+          label={requiredLabel('Territory')}
+          value={report.businessTerritory}
+          onChange={(event) => onChange({ businessTerritory: event.target.value })}
+          placeholder="Territory"
+          fullWidth
+          size="small"
+          sx={fieldSx}
+        />
+        <TextField
+          label="Regular Employees"
+          value={report.businessRegularEmployees}
+          onChange={(event) => onChange({ businessRegularEmployees: event.target.value })}
+          placeholder="0"
+          fullWidth
+          size="small"
+          sx={fieldSx}
+        />
+        <TextField
+          label="Contractual Employees"
+          value={report.businessContractualEmployees}
+          onChange={(event) => onChange({ businessContractualEmployees: event.target.value })}
+          placeholder="0"
+          fullWidth
+          size="small"
+          sx={fieldSx}
+        />
+        <TextField
+          label={requiredLabel('Owner')}
+          value={report.businessOwner}
+          onChange={(event) => onChange({ businessOwner: event.target.value })}
+          placeholder="Owner"
+          fullWidth
+          size="small"
+          sx={fieldSx}
+        />
+        <TextField
+          label={requiredLabel('Date Inspected')}
+          type="date"
+          InputLabelProps={{ shrink: true }}
+          value={report.visitDate}
+          onChange={(event) => onChange({ visitDate: event.target.value })}
+          fullWidth
+          size="small"
+          sx={fieldSx}
+        />
+      </Box>
     </Box>
   );
 }
 
-// Last side-nav entry, pointing at the footer (Preview Report + decision) —
-// same label Credit Scoring's nav uses for its own preview/actions area.
+// Last side-nav entry, pointing at the footer (Preview Report). The decision
+// lives on the Credit Investigation page, so there's nothing to submit here.
 const PREVIEW_SUBMIT_KEY = 'previewSubmit';
-const PREVIEW_SUBMIT_NAV_ITEM = { key: PREVIEW_SUBMIT_KEY, label: 'Preview & Submit' } as const;
+const PREVIEW_SUBMIT_NAV_ITEM = { key: PREVIEW_SUBMIT_KEY, label: 'Preview Report' } as const;
 
-// `footer` renders below the report card in the same content column (beside
-// the section nav), so the page's Preview and decision cards line up with
-// the form instead of spanning the full width.
-export function CiReportCard({ footer }: { footer?: React.ReactNode } = {}) {
+// `type` is the report this page shows — Commercial and Consumer each have
+// their own page (paths.admin.creditInvestigationReport); the officer picks
+// one on the Credit Investigation page. `footer` renders below the report
+// card in the same content column (beside the section nav), so the page's
+// Preview and decision cards line up with the form instead of spanning the
+// full width.
+export function CiReportCard({ type, footer }: { type: 'commercial' | 'consumer'; footer?: React.ReactNode }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const { signUpData, application } = useRegistration();
   const { review, setCiReport } = useAdmin();
@@ -556,7 +558,7 @@ export function CiReportCard({ footer }: { footer?: React.ReactNode } = {}) {
   const commercialActiveKey = useCiActiveSection(
     commercialSectionRefs,
     commercialNavItems.map((item) => item.key),
-    report.type
+    type
   );
   const handleToggleCommercialSection = (key: CommercialSectionKey) =>
     setCommercialExpanded((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -571,7 +573,7 @@ export function CiReportCard({ footer }: { footer?: React.ReactNode } = {}) {
   const consumerActiveKey = useCiActiveSection(
     consumerSectionRefs,
     consumerNavItems.map((item) => item.key),
-    report.type
+    type
   );
   const handleJumpToConsumerSection = (key: ConsumerSectionKey | typeof PREVIEW_SUBMIT_KEY) => {
     requestAnimationFrame(() => {
@@ -652,7 +654,7 @@ export function CiReportCard({ footer }: { footer?: React.ReactNode } = {}) {
 
   return (
     <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5} alignItems="flex-start">
-      {report.type === 'commercial' && (
+      {type === 'commercial' && (
         <Box
           sx={{
             width: { xs: 1, md: 220 },
@@ -669,7 +671,7 @@ export function CiReportCard({ footer }: { footer?: React.ReactNode } = {}) {
           />
         </Box>
       )}
-      {report.type === 'consumer' && (
+      {type === 'consumer' && (
         <Box
           sx={{
             width: { xs: 1, md: 220 },
@@ -688,57 +690,18 @@ export function CiReportCard({ footer }: { footer?: React.ReactNode } = {}) {
       )}
       <Stack spacing={ADMIN_CARD_STACK_SPACING} sx={{ flex: 1, minWidth: 0, width: 1 }}>
       <Box sx={adminCardSx}>
-      <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        justifyContent="space-between"
-        alignItems={{ xs: 'flex-start', sm: 'center' }}
-        spacing={1.5}
-        sx={{ mb: report.type ? 2.5 : 1.5 }}
-      >
-        <Box>
-          <Stack direction="row" alignItems="center" spacing={1}>
-            <Iconify icon="solar:document-text-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
-            <Typography sx={adminTypographySx.cardTitle}>CI Report</Typography>
-          </Stack>
-          <Typography sx={adminTypographySx.denseSubtitle}>
-            Upload the site-visit transcript to auto-fill applicable fields, or type directly into any field below.
+      <Box sx={{ mb: 2.5 }}>
+        <Stack direction="row" alignItems="center" spacing={1}>
+          <Iconify icon="solar:document-text-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
+          <Typography sx={adminTypographySx.cardTitle}>
+            {type === 'commercial' ? 'Commercial' : 'Consumer'} CI Report
           </Typography>
-        </Box>
-        <ToggleButtonGroup
-          value={report.type || null}
-          exclusive
-          size="small"
-          onChange={(_event, value) => {
-            if (value) setCiReport({ type: value });
-          }}
-          sx={{
-            flexShrink: 0,
-            '& .MuiToggleButton-root': {
-              textTransform: 'none',
-              fontSize: 13,
-              fontWeight: 700,
-              px: 2,
-              borderColor: '#DDE1EA',
-              color: '#5A6273',
-              '&.Mui-selected': {
-                ...primaryNavyButtonSx, color: 'common.white',
-              },
-            },
-          }}
-        >
-          <ToggleButton value="commercial">Commercial</ToggleButton>
-          <ToggleButton value="consumer">Consumer</ToggleButton>
-        </ToggleButtonGroup>
-      </Stack>
-
-      {!report.type && (
-        <Typography sx={{ fontSize: 13, color: '#8891A6', fontStyle: 'italic' }}>
-          Select a report type to continue.
+        </Stack>
+        <Typography sx={adminTypographySx.denseSubtitle}>
+          Upload the site-visit transcript to auto-fill applicable fields, or type directly into any field below.
         </Typography>
-      )}
+      </Box>
 
-      {report.type !== '' && (
-        <>
           <Stack
             direction="row"
             alignItems="center"
@@ -787,7 +750,7 @@ export function CiReportCard({ footer }: { footer?: React.ReactNode } = {}) {
             </Box>
           )}
 
-          {report.type === 'commercial' && (
+          {type === 'commercial' && (
             <>
               <CommercialInfoChips
                 report={report}
@@ -807,7 +770,7 @@ export function CiReportCard({ footer }: { footer?: React.ReactNode } = {}) {
             </>
           )}
 
-          {report.type === 'consumer' && (
+          {type === 'consumer' && (
             <>
               <ConsumerInfoHeader
                 applicantName={applicantName}
@@ -842,8 +805,6 @@ export function CiReportCard({ footer }: { footer?: React.ReactNode } = {}) {
               />
             </>
           )}
-        </>
-      )}
       </Box>
       {footer && (
         <Stack
