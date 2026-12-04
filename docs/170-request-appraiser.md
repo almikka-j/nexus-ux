@@ -21,7 +21,7 @@
 > workspace makes heavy use of `CollapsibleSection` /
 > `CollapsibleSectionBadge`, `adminCardSx`, and the §6 modal/table
 > patterns), and
-> `docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md`
+> this doc's "Appraisal Fee → Data model" section
 > (the design doc for the restructure that moved Appraisal Fee approval from a
 > single whole-application `Appraisal.feeApprovalStatus` down onto each
 > `AppraisalReportBundle` itself — every fee-approval field/method this doc
@@ -418,7 +418,7 @@ reintroducing a third inline-card variant.)
 
 Each pledged property's fee is decided **and approved per bundle** — there
 is no app-wide flat fee, and (as of the per-bundle restructure — see
-`docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md`)
+this doc's "Appraisal Fee → Data model" section)
 no longer a shared batch state either. `AppraisalReportBundle` itself
 carries the whole fee-approval data model: `feeNeeded: 'yes' | 'no' |
 null`, `feeAmount`, `feeDescription`, `feeRemarks` (the proposed fee, set
@@ -529,7 +529,7 @@ the bundle detail page, since advising the client and confirming payment
 are whole-application actions with no natural "which bundle" framing,
 unlike the fee decision itself which is inherently per-bundle. This is a
 deliberate scope boundary from the per-bundle restructure (see
-`docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md`):
+this doc's "Appraisal Fee → Data model" section):
 `clientNotifiedAt`/`sentToOdooAt`/`paymentReceivedAt` stayed on
 `Appraisal` itself rather than moving down onto the bundle, since the
 client is advised once per application regardless of how many separate
@@ -1574,7 +1574,7 @@ Pass/Fail terminal decision. The gating that does happen here:
 - **No batch approval across bundles** — approving, declining, or
   resetting one bundle's fee never touches any other bundle on the same
   application; there is no "decide everything at once" action anymore
-  (see `docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md`).
+  (see this doc's "Appraisal Fee → Data model" section).
 - **Simulated Sendit/Odoo integrations** — the payment link and the
   request sent to Odoo when advising the client to settle the fee are both
   simulated button clicks triggered from this page's list view, not real

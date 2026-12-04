@@ -17,8 +17,6 @@
 >
 > **Plans and specs:**
 > - `docs/superpowers/specs/2026-10-27-credit-scoring-design.md`
-> - `docs/superpowers/plans/2026-10-27-credit-scoring.md`
-> - `docs/superpowers/plans/2026-10-28-requirement-checklist-design-consistency.md`
 
 ---
 
@@ -363,7 +361,7 @@ diff was reviewed before commit.
 
 ### 13.4 Global table and Applicant Profile (2026-10-28)
 
-Implemented from `docs/superpowers/plans/2026-10-28-profile-application-history-and-global-tables.md`:
+Implemented:
 
 - **Global table primitives:** `src/components/admin-ui/admin-table.tsx`, extracted from Account Solicitation.
 - **Tables migrated** onto the primitives: Account Solicitation, Fee Approvals, Payment, Report Approvals, Appraiser, Collateral, Bureau, and the Design System demo.
@@ -372,7 +370,7 @@ Implemented from `docs/superpowers/plans/2026-10-28-profile-application-history-
 
 ### 13.5 Approvals, previews and financial report approvals (2026-10-28)
 
-Implemented from `docs/superpowers/plans/2026-10-28-approvals-previews-and-financial-report-approvals.md`:
+Implemented:
 
 - **New shared components:** `AdminPreviewCard`, `AdminDecisionCard` (with `more` actions and a `resolved` icon), `AdminFactChip(Row)`, `AdminNotice`, `APPROVAL_STATUS_COPY` (G9–G13, in `docs/225`).
 - **Preview & Submit:**

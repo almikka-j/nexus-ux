@@ -83,7 +83,7 @@ function usePaymentFormFields(resetKey: unknown) {
   };
   const fields = (
     <Stack spacing={2}>
-    <AdminLabeledField label={optional('Proof of payment')}>
+    <AdminLabeledField label={optional('Upload Proof of Payment')}>
         <AdminFileDropzone single files={files} onChange={setFiles} label="Choose the file — PDF, JPG or PNG" />
       </AdminLabeledField>
     {/* Two per row, like the screenshot: Method · Date, Deposited To · Reference No., then Remarks. */}
@@ -166,7 +166,7 @@ export function SubmitPaymentDialog({
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
       <Stack direction="row" alignItems="flex-start" justifyContent="space-between" sx={{ px: 3, pt: 2.5, pb: 1.5 }}>
         <Box>
-          <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }}>Payment Verification</Typography>
+          <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }}>Submit Proof of Payment</Typography>
           <Typography sx={{ fontSize: 13, color: '#8891A6', mt: 0.25 }}>{subtitle}</Typography>
         </Box>
         <IconButton onClick={onClose} aria-label="Close">
@@ -341,7 +341,7 @@ export function FeePaymentAction({
         </Typography>
       </Stack>
     );
-  // Pending Payment: a Payment Verification button (was "Submit Payment", renamed 2026-12-03) that opens the payment modal.
+  // Pending Payment: a Submit Proof of Payment button (was "Submit Payment", then "Payment Verification"; 2026-12-03) that opens the payment modal.
   return (
     <>
       <Button
@@ -350,7 +350,7 @@ export function FeePaymentAction({
         startIcon={<Iconify icon="solar:wallet-money-bold-duotone" width={18} />}
         sx={{ ...primaryNavyButtonSx, px: 2.5, alignSelf: 'flex-start' }}
       >
-        Payment Verification
+        Submit Proof of Payment
       </Button>
       <SubmitPaymentDialog
         open={open}

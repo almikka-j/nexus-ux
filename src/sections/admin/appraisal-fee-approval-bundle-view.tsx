@@ -44,7 +44,7 @@ import { FeePaymentAction } from './submit-payment-dialog';
 // (fee-approvals-view.tsx), at
 // paths.admin.feeApprovalsDetail('appraisal-fee', bundleId). Fee approval
 // moved from one whole-application batch status to one status PER bundle
-// (see docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md),
+// (see docs/170-request-appraiser.md (Appraisal Fee → Data model)),
 // so this page now looks up ONE bundle by `bundleId` — same convention
 // appraisal-appraiser-bundle-view.tsx already uses for its own per-bundle
 // lookup — instead of reading review.appraisal's old batch fields

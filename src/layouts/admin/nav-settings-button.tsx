@@ -44,7 +44,9 @@ export function AdminNavSettingsButton() {
             width: 52,
             height: 52,
             borderRadius: '50%',
-            zIndex: (theme) => theme.zIndex.speedDial,
+            // Above modals (2026-12-04): the settings — and a modal's own "Fill with Sample Data"
+            // page action — stay reachable while a modal is open. Its popover opens over the modal.
+            zIndex: (theme) => theme.zIndex.modal + 1,
             bgcolor: '#1C2A6E',
             color: 'common.white',
             boxShadow: '0 8px 20px rgba(28,42,110,0.35)',

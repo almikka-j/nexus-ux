@@ -350,20 +350,24 @@ export function LegalDocumentsTable({
 
 export function LegalDecisionCard({
   rows,
+  annotationPending = '',
   saved,
   savedRemarks,
   decidedAt,
   onSave,
 }: {
   rows: LegalDocDraft[];
+  /** What keeps the annotation fees from being done ('' once done) — Docs in Order waits for it (2026-12-04). */
+  annotationPending?: string;
   saved: LegalDecision;
   savedRemarks: string;
   decidedAt: string | null;
   onSave: (decision: LegalDecision, remarks: string) => void;
 }) {
   // The standard decision card (docs/225 G10, 2026-12-02) — buttons like Financial Evaluation /
-  // Call Report, not a segmented control: Docs in Order (green, every document Signed); For
-  // Deviation / Incomplete (outlined) ask for a reason in a dialog.
+  // Call Report, not a segmented control: Docs in Order (green, every document Signed and the
+  // annotation fees done — every title annotated, every fee Paid, 2026-12-04); For Deviation /
+  // Incomplete (outlined) ask for a reason in a dialog.
   const [asking, setAsking] = useState<'for-deviation' | 'incomplete' | null>(null);
   const [reason, setReason] = useState('');
   const label = (value: LegalDecision) => LEGAL_DECISION_OPTIONS.find((option) => option.value === value)?.label ?? '';
@@ -372,23 +376,28 @@ export function LegalDecisionCard({
     setAsking(null);
     setReason('');
   };
+  // What Docs in Order still waits for — the documents, the annotation fees, or both.
+  const waitingFor = [
+    !allSigned(rows) && 'every legal document is Signed',
+    annotationPending && `every title is annotated and its fee Paid — ${annotationPending}`,
+  ].filter(Boolean);
   return (
     <Box id="legal-decision" sx={{ scrollMarginTop: 96 }}>
       <AdminDecisionCard
         title="Legal Decision"
-        subtitle="Docs in Order once every document is signed; For Deviation or Incomplete need a reason."
+        subtitle="Docs in Order once every document is signed and the annotation fees are paid; For Deviation or Incomplete need a reason."
         notice={
           saved === 'for-deviation' || saved === 'incomplete' ? (
             <AdminNotice tone="warning" title={`${label(saved)}${when}`}>
               {savedRemarks}
             </AdminNotice>
-          ) : !allSigned(rows) ? (
-            <AdminNotice tone="info" title="Signed documents needed">
-              Docs in Order is available once every legal document is Signed.
+          ) : waitingFor.length ? (
+            <AdminNotice tone="info" title={annotationPending ? (allSigned(rows) ? 'Annotation fees needed' : 'Signed documents and annotation fees needed') : 'Signed documents needed'}>
+              Docs in Order is available once {waitingFor.join(', and ')}.
             </AdminNotice>
           ) : undefined
         }
-        primary={{ label: 'Docs in Order', onClick: () => onSave('docs-in-order', ''), disabled: !canDecide('docs-in-order', rows, '') }}
+        primary={{ label: 'Docs in Order', onClick: () => onSave('docs-in-order', ''), disabled: !canDecide('docs-in-order', rows, '', annotationPending) }}
         more={[
           { label: 'For Deviation', tone: 'neutral', icon: 'solar:danger-triangle-bold-duotone', onClick: () => setAsking('for-deviation') },
           { label: 'Incomplete', tone: 'neutral', onClick: () => setAsking('incomplete') },

@@ -5,7 +5,7 @@
 //
 // Translates the PDF template's "8. AUTOMATED DECISION LOGIC" 6-condition
 // table into real if/else branches (see
-// docs/superpowers/specs/2026-08-29-bureau-reports-results-design.md), and
+// docs/070-account-solicitation-initial-credit-checking.md (Bureau reports)), and
 // the "AI RECOMMENDATION" block's field structure (Overall Assessment / AI
 // Risk Level / AI Summary sub-bullets / AI Recommended Action / Reason for
 // Recommendation / AI Review Basis / Required Verification or Next Steps).

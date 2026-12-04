@@ -76,7 +76,7 @@ import { createEmptyPaymentDetails } from 'src/auth/admin-context';
 // batch status down onto each AppraisalReportBundle itself, so two
 // bundles on the same application can be at different approval states
 // and are approved/declined independently. See
-// docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md
+// docs/170-request-appraiser.md (Appraisal Fee → Data model)
 // and docs/155-request-fee-approvals.md. A bundle only gets a row once
 // its own fee has actually been proposed and submitted
 // (`feeNeeded === 'yes' && feeApprovalStatus !== 'not-submitted'`) — a
@@ -584,8 +584,8 @@ export function FeeApprovalsView() {
                     <TableCell sx={{ width: '12%' }}>Requested By</TableCell>
                     <TableCell align="right" sx={{ width: '10%' }}>Amount</TableCell>
                     <TableCell sx={{ width: '13%' }}>Status</TableCell>
-                    {/* Room for the widest button (Payment Verification) plus the cell's 16px padding each side. */}
-                    <TableCell align="right" sx={{ width: 204 }} />
+                    {/* Room for the widest button (Submit Proof of Payment) plus the cell's 16px padding each side. */}
+                    <TableCell align="right" sx={{ width: 224 }} />
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -644,7 +644,7 @@ export function FeeApprovalsView() {
                         )}
                       </TableCell>
                       <TableCell align="right">
-                        {/* The row's button (2026-11-26): Review (For Approval) or Payment Verification (Pending Payment; was "Submit Payment", renamed 2026-12-03). */}
+                        {/* The row's button (2026-11-26): Review (For Approval) or Submit Proof of Payment (Pending Payment; was "Submit Payment", then "Payment Verification"; 2026-12-03). */}
                         <Button
                           size="small"
                           variant="outlined"
@@ -654,9 +654,9 @@ export function FeeApprovalsView() {
                           }}
                           startIcon={<Iconify icon={pendingPayment(row) ? 'solar:wallet-money-bold-duotone' : 'solar:checklist-minimalistic-bold-duotone'} width={15} />}
                           // Both row buttons alike — outlined navy, small, the same width (as the Report List's Present).
-                          sx={{ ...outlinedNavyButtonSx, width: 168, px: 1.25, py: 0.25, fontSize: 12.5, whiteSpace: 'nowrap' }}
+                          sx={{ ...outlinedNavyButtonSx, width: 192, px: 1.25, py: 0.25, fontSize: 12.5, whiteSpace: 'nowrap' }}
                         >
-                          {pendingPayment(row) ? 'Payment Verification' : 'Review'}
+                          {pendingPayment(row) ? 'Submit Proof of Payment' : 'Review'}
                         </Button>
                       </TableCell>
                     </TableRow>

@@ -96,7 +96,7 @@ export const paths = {
     // CI Fee has no bundle concept (one flat per-application request), so
     // its detail route takes no id. Appraisal Fee approval moved from one
     // whole-application batch status to one status PER bundle (see
-    // docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md),
+    // docs/170-request-appraiser.md (Appraisal Fee → Data model)),
     // so its detail route now needs a real bundleId — the second
     // argument is required for 'appraisal-fee' and ignored for 'ci-fee'.
     feeApprovalsDetail: (kind: 'ci-fee' | 'appraisal-fee', bundleId?: string) =>

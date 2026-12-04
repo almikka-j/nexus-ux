@@ -69,6 +69,9 @@ test('canDecide: Docs in Order needs every document Signed; the others need rema
   assert.equal(state.allGenerated(rows.map((row) => ({ ...row, status: 'generated' }))), true);
   assert.equal(state.allGenerated([]), false);
   assert.equal(state.allSigned(signed), true);
+  // Docs in Order also waits for the annotation fees (2026-12-04).
+  assert.equal(state.canDecide('docs-in-order', signed, '', '7 of 9 titles not yet annotated'), false);
+  assert.equal(state.canDecide('incomplete', rows, 'x', '7 of 9 titles not yet annotated'), true);
 });
 
 test('hydrateLegal: missing state → a fresh draft; unknown keys dropped (Review Focus 5)', () => {

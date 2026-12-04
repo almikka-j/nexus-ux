@@ -83,10 +83,10 @@ import {
 import { buildSampleVotes, buildSamplePresentation } from 'src/sections/admin/presentation/sample-presentation';
 import { legalRows, generateDoc, uploadSignedDoc, sendDocForSigning, canDecide, hydrateLegal, allGenerated, createLegalDoc, createInitialLegal } from 'src/sections/admin/legal/legal-state';
 import { buildSampleLegal, SAMPLE_LEGAL_COLLATERALS, SAMPLE_LEGAL_COLLATERAL_PREFIX } from 'src/sections/admin/legal/sample-legal';
-import { newAnnotationId, annotationChanges, createAnnotationFee, annotatedCollateralIds, type AnnotationFeeDraft } from 'src/sections/admin/legal/annotation-fee';
-import { pendingAmendments, canProceedToLegal, hydrateReviewsApproval, createInitialReviewsApproval } from 'src/sections/admin/reviews-approval/reviews-approval-state';
+import { newAnnotationId, annotationPending, annotationChanges, createAnnotationFee, annotatedCollateralIds, type AnnotationFeeDraft } from 'src/sections/admin/legal/annotation-fee';
+import { isSettled, canRespond, pendingAmendments, canProceedToLegal, restartForRevision, sendLetterForSigning, hydrateReviewsApproval, createInitialReviewsApproval } from 'src/sections/admin/reviews-approval/reviews-approval-state';
 import { buildSampleReviewsApproval } from 'src/sections/admin/reviews-approval/sample-reviews-approval';
-import type { CollateralAmendment, ReviewsApprovalDraft, ReviewsApprovalDecision } from 'src/sections/admin/reviews-approval/reviews-approval-types';
+import type { ClientResponse, CollateralAmendment, ReviewsApprovalDraft, ReviewsApprovalDecision } from 'src/sections/admin/reviews-approval/reviews-approval-types';
 import { SAMPLE_LEGAL_DOCUMENTS } from 'src/sections/admin/credit-approval/sample-credit-approval';
 import type { LegalContext } from 'src/sections/admin/legal/legal-templates';
 import type { LegalDraft, LegalDecision } from 'src/sections/admin/legal/legal-types';
@@ -1660,7 +1660,7 @@ export type AppraisalReportBundle = {
   // down from Appraisal (which used to hold a single batch-level status
   // for every bundle at once) so two bundles on the same application can
   // be at different approval states — see
-  // docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md.
+  // docs/170-request-appraiser.md (Appraisal Fee → Data model).
   // A `feeNeeded: 'no'` bundle keeps these fields (default
   // 'not-submitted') but is never shown on the Fee Approvals list — same
   // convention every `feeBundles = reportBundles.filter(b =>
@@ -1763,7 +1763,7 @@ export type Appraisal = {
   // moved down onto AppraisalReportBundle itself (feeApprovalStatus,
   // feeDeclineReason, feeSubmittedAt, feeApprovedAt, feePayment) so each
   // bundle (appraiser assignment) has its own independent decision. See
-  // docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md.
+  // docs/170-request-appraiser.md (Appraisal Fee → Data model).
   //
   // clientNotifiedAt/sentToOdooAt/paymentReceivedAt deliberately stay
   // here, whole-application — the simulated Sendit/Odoo client-advisory
@@ -2295,10 +2295,10 @@ type AdminContextValue = AdminState & {
   removeCollateralAmendment: (id: string) => void;
   /** Proceed to Legal / Revise Credit Approval / Amendment Rejected (a reason for the last two). */
   decideReviewsApproval: (decision: Exclude<ReviewsApprovalDecision, ''>, remarks: string, by: string | null) => void;
-  generateApprovalLetter: (fields: Record<string, string>) => void;
-  sendApprovalLetterForSigning: () => void;
+  respondReviewsApprovalClient: (response: ClientResponse, remarks: string, by: string | null) => void;
+  sendApprovalLetterForSigning: (fields: Record<string, string>) => void;
   uploadSignedApprovalLetter: (fileName: string, fileData: string) => void;
-  fillReviewsApprovalSample: (context: LegalContext, collateral: string, officer: string | null) => void;
+  fillReviewsApprovalSample: (officer: string | null) => void;
   clearReviewsApprovalSample: () => void;
   // Legal (docs/220-legal.md): generate the requested documents, send them for signing, upload
   // the signed copies, decide.
@@ -2402,7 +2402,7 @@ type AdminContextValue = AdminState & {
   // Per-bundle fee-approval actions — each bundle (appraiser assignment)
   // has its OWN feeApprovalStatus now, submitted/approved/declined
   // independently of every other bundle on the same application. See
-  // docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md.
+  // docs/170-request-appraiser.md (Appraisal Fee → Data model).
   // A bundle submits on its own once its own fee decision is filled in
   // (feeNeeded !== null) — no whole-application gate requiring every
   // sibling bundle to also have a decision first.
@@ -5083,18 +5083,33 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           if (!current.collateralAmendments.some((item) => item.id === id && item.status === 'pending')) return prev;
           return { ...prev, review: { ...prev.review, reviewsApproval: { ...current, collateralAmendments: current.collateralAmendments.filter((item) => item.id !== id) } } };
         }),
-      // The step's decision (2026-12-03). Proceed to Legal — the letter generated and the borrower
-      // (the letter generated); the pending additional collateral is agreed and joins the Offered Collateral.
-      // Amendment Rejected — the client would not add the collateral (a reason; always available —
-      // any pending additional collateral is marked rejected).
-      // Revise Credit Approval — back to the officer as Returned (a reason), re-approved in Report
-      // Approvals after the resubmit.
+      // The client's response (2026-12-04, a checklist row in the Decision card): Accepted, or
+      // Deferred / Declined (a reason); '' clears it. It can change until the step is decided.
+      respondReviewsApprovalClient: (response, remarks, by) =>
+        setState((prev) => {
+          const current = prev.review.reviewsApproval;
+          const reason = remarks.trim();
+          const needsReason = response === 'deferred' || response === 'declined';
+          if (!canRespond(current) || (needsReason && !reason)) return prev;
+          const next = response
+            ? { ...current, clientResponse: response, clientRemarks: needsReason ? reason : '', clientRespondedAt: new Date().toISOString(), clientRespondedBy: by }
+            : { ...current, clientResponse: '' as const, clientRemarks: '', clientRespondedAt: null, clientRespondedBy: null };
+          return { ...prev, review: { ...prev.review, reviewsApproval: next } };
+        }),
+      // The step's decision. Proceed to Legal — the signed Approval Letter uploaded and the client
+      // accepted; the pending additional collateral is agreed and joins the Offered Collateral.
+      // Amendment Rejected — the client would not add the collateral (a reason; any pending
+      // additional collateral is marked rejected).
+      // Revise Credit Approval — the process loops: the Credit Approval back to the officer as
+      // Returned (a reason) to revise and resubmit → Report Approvals → a fresh Presentation → this
+      // step again, started over (restartForRevision keeps the round).
       decideReviewsApproval: (decision, remarks, by) =>
         setState((prev) => {
           const current = prev.review.reviewsApproval;
           const now = new Date().toISOString();
           const reason = remarks.trim();
           const pending = pendingAmendments(current);
+          if (isSettled(current)) return prev;
           const decided = { ...current, decision, remarks: decision === 'proceed-legal' ? '' : reason, decidedAt: now, decidedBy: by };
           if (decision === 'proceed-legal') {
             if (!canProceedToLegal(current)) return prev;
@@ -5119,21 +5134,25 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
               decidedAt: now,
               decidedBy: by ?? 'Reviews and Approval',
             };
-            return { ...prev, review: { ...prev.review, creditApproval, reviewsApproval: decided } };
+            return {
+              ...prev,
+              review: {
+                ...prev.review,
+                creditApproval,
+                // The revised Credit Approval is presented again — a fresh Presentation round.
+                presentation: createInitialPresentation(),
+                reviewsApproval: restartForRevision(current, reason, now, by),
+              },
+            };
           }
           return prev;
         }),
-      // The Approval Letter — the Legal page's steps (legal-state.ts), so both follow one process.
-      generateApprovalLetter: (fields) =>
+      // The Approval Letter (2026-12-04): downloaded as it stands, then For Signing (the letter as
+      // sent is kept) → Upload Signed. No Generate step.
+      sendApprovalLetterForSigning: (fields) =>
         setState((prev) => {
           const current = prev.review.reviewsApproval;
-          const next = generateDoc(current.approvalLetter, fields, new Date().toISOString());
-          return next === current.approvalLetter ? prev : { ...prev, review: { ...prev.review, reviewsApproval: { ...current, approvalLetter: next } } };
-        }),
-      sendApprovalLetterForSigning: () =>
-        setState((prev) => {
-          const current = prev.review.reviewsApproval;
-          const next = sendDocForSigning(current.approvalLetter, new Date().toISOString());
+          const next = sendLetterForSigning(current.approvalLetter, fields, new Date().toISOString());
           return next === current.approvalLetter ? prev : { ...prev, review: { ...prev.review, reviewsApproval: { ...current, approvalLetter: next } } };
         }),
       uploadSignedApprovalLetter: (fileName, fileData) =>
@@ -5144,10 +5163,10 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         }),
       // The sample's additional collateral waits on the client (the Decision is left to make). An
       // earlier sample's agreed collateral is taken back out of the Offered Collateral first.
-      fillReviewsApprovalSample: (context, collateral, officer) =>
+      fillReviewsApprovalSample: (officer) =>
         setState((prev) => {
           const applicationProfile = removeSampleAmendments(prev.review.applicationProfile, prev.review.reviewsApproval);
-          return { ...prev, review: { ...prev.review, applicationProfile, reviewsApproval: buildSampleReviewsApproval(context, collateral, officer) } };
+          return { ...prev, review: { ...prev.review, applicationProfile, reviewsApproval: buildSampleReviewsApproval(officer, prev.review.reviewsApproval.revisions) } };
         }),
       clearReviewsApprovalSample: () =>
         setState((prev) =>
@@ -5157,7 +5176,8 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
                 review: {
                   ...prev.review,
                   applicationProfile: removeSampleAmendments(prev.review.applicationProfile, prev.review.reviewsApproval),
-                  reviewsApproval: createInitialReviewsApproval(),
+                  // Revise rounds are real history — kept.
+                  reviewsApproval: { ...createInitialReviewsApproval(), revisions: prev.review.reviewsApproval.revisions },
                 },
               }
             : prev
@@ -5243,21 +5263,24 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         updateAnnotation(id, (fee) =>
           fee.status === 'approved' && fee.payment.submittedAt ? { ...fee, payment: { ...fee.payment, paidAt: new Date().toISOString() } } : fee
         ),
-      // Docs in Order needs every document Signed; For Deviation / Incomplete need remarks.
+      // Docs in Order needs every document Signed and the annotation fees done (every title
+      // annotated, every fee Paid — 2026-12-04); For Deviation / Incomplete need remarks.
       decideLegal: (decision, remarks, by) =>
         setState((prev) => {
           const current = prev.review.legal;
           const rows = legalRows(current, prev.review.creditApproval.legalDocuments);
-          if (!canDecide(decision, rows, remarks)) return prev;
+          const annotation = annotationPending(current.annotationFees, prev.review.applicationProfile.collaterals.map((item) => item.id));
+          if (!canDecide(decision, rows, remarks, annotation)) return prev;
           return {
             ...prev,
             review: { ...prev.review, legal: { ...current, decision, remarks: remarks.trim(), decidedAt: new Date().toISOString(), decidedBy: by } },
           };
         }),
-      // No picks in the Credit Approval → its sample picks, so the table always has documents.
+      // Exactly the sample's documents (2026-12-04: the ones fitting the sample collateral while still
+      // in loan processing — no Promissory Note), set on the Credit Approval too.
       fillLegalSample: (context, officer) =>
         setState((prev) => {
-          const requested = prev.review.creditApproval.legalDocuments.length ? prev.review.creditApproval.legalDocuments : SAMPLE_LEGAL_DOCUMENTS;
+          const requested = [...SAMPLE_LEGAL_DOCUMENTS];
           // Several titles to annotate (2026-12-03): the sample collateral not yet on the profile.
           const profile = prev.review.applicationProfile;
           const have = new Set(profile.collaterals.map((item) => item.id));

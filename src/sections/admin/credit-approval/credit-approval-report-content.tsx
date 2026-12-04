@@ -23,6 +23,7 @@ import {
 import { facilityNumber, withFacilityEdits, creditRecommendationSentence } from './credit-approval-report';
 import { CollateralOfferedSection } from './credit-approval-collateral';
 import { TextInput, FacilityField, MultiSelectField } from './credit-approval-fields';
+import { LegalDocumentsAddField } from './legal-documents-add-field';
 import {
   authorityLabels,
   RISK_OPTIONS,
@@ -397,9 +398,10 @@ export function CreditApprovalReportContent({
                   [
                     'Legal Documents',
                     text(
-                      LEGAL_DOCUMENT_OPTIONS.filter((option) => draft.legalDocuments.includes(option.value))
-                        .map((option) => option.label)
-                        .join(', ')
+                      [
+                        ...LEGAL_DOCUMENT_OPTIONS.filter((option) => draft.legalDocuments.includes(option.value)).map((option) => option.label),
+                        ...(draft.otherLegalDocuments ?? []),
+                      ].join(', ')
                     ),
                   ],
                 ]}
@@ -410,12 +412,12 @@ export function CreditApprovalReportContent({
         </FieldTable>
         {editable && (
           <Stack spacing={2}>
-            <MultiSelectField
-              label="Legal Documents"
-              placeholder="Select legal documents"
+            {/* Added by name with suggestions as you type (2026-12-04) — not picked from a list. */}
+            <LegalDocumentsAddField
               options={LEGAL_DOCUMENT_OPTIONS}
               value={draft.legalDocuments}
-              onChange={(legalDocuments) => onChange({ legalDocuments })}
+              others={draft.otherLegalDocuments ?? []}
+              onChange={(legalDocuments, otherLegalDocuments) => onChange({ legalDocuments, otherLegalDocuments })}
             />
             <TextInput
               outlined

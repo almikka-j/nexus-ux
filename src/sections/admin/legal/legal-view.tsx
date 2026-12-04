@@ -34,6 +34,7 @@ import { prefillFields } from './legal-templates';
 import { useLegalContext } from './use-legal-context';
 import { SAMPLE_LEGAL_COLLATERALS } from './sample-legal';
 import { LegalAnnotationFeeCard } from './legal-annotation-fee';
+import { annotationPending } from './annotation-fee';
 
 import type { LegalDocument } from '../credit-approval/credit-approval-types';
 import {
@@ -169,6 +170,7 @@ export function LegalView() {
             <LegalDecisionCard
               key={`${review.legal.decision}-${review.legal.decidedAt ?? ''}`}
               rows={rows}
+              annotationPending={annotationPending(review.legal.annotationFees, review.applicationProfile.collaterals.map((item) => item.id))}
               saved={review.legal.decision}
               savedRemarks={review.legal.remarks}
               decidedAt={review.legal.decidedAt}

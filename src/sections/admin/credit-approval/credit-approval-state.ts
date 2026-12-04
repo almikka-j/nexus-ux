@@ -15,6 +15,7 @@ export function createInitialCreditApproval(): CreditApprovalDraft {
     regulatoryCompliance: '',
     riskClassification: '',
     legalDocuments: [],
+    otherLegalDocuments: [],
     facilityEdits: {},
     otherPreReleaseConditions: '',
     collateralIds: [],
@@ -46,6 +47,7 @@ export function hydrateCreditApproval(value: Partial<CreditApprovalDraft> | null
     // dropdown's / checklist's values carry over.
     loanCycle: LOAN_CYCLES.includes(draft.loanCycle) ? draft.loanCycle : '',
     legalDocuments: Array.isArray(draft.legalDocuments) ? draft.legalDocuments : [],
+    otherLegalDocuments: Array.isArray(draft.otherLegalDocuments) ? draft.otherLegalDocuments.filter((name) => typeof name === 'string' && name.trim()) : [],
     collateralIds: Array.isArray(draft.collateralIds) ? draft.collateralIds : [],
     // Required Approval Authority was one committee; now several can be picked (2026-12-03).
     approvalAuthority: Array.isArray(draft.approvalAuthority)

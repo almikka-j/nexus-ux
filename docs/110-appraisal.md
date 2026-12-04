@@ -37,7 +37,7 @@
 > **independently** of every other bundle on the same application — fee
 > approval used to be one whole-application batch status shared by every
 > bundle, but moved to one status per bundle (see
-> `docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md`),
+> `docs/170-request-appraiser.md` (Appraisal Fee → Data model)),
 > so the Head/Approver reviews and decides each bundle's fee on its own,
 > not the whole request in one action. There is no standalone
 > `AppraisalFeeCard` component any more — its contents were dissolved into
@@ -490,7 +490,7 @@ The **right side** of each row shows a status pill computed per bundle by
 stamped; in that priority order: a submitted report always
 wins, overriding whatever the fee state would otherwise imply). Fee
 approval is per-bundle (see
-`docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md`),
+`docs/170-request-appraiser.md` (Appraisal Fee → Data model)),
 so this status is entirely this bundle's own — a sibling bundle on the
 same application can be at a completely different stage:
 

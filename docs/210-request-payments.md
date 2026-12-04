@@ -7,7 +7,7 @@
 > per-bundle `feePayment` fields change. Companion to
 > `docs/100-credit-investigation.md` (CI Fee), `docs/170-request-appraiser.md`
 > (Appraisal Fee) — these pages read both flows' approved-fee state but own
-> no fee-decision fields themselves — `docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md`
+> no fee-decision fields themselves — `docs/170-request-appraiser.md` (Appraisal Fee → Data model)
 > (the design doc that moved Appraisal Fee's payment down onto each bundle,
 > described below), and `docs/225-admin-design-system.md` (the admin
 > design system — the payment-detail form follows §8 form patterns;
@@ -72,7 +72,7 @@ ever exist in a live session (no real multi-application backend):
   `feeNeeded === 'yes'` and `feeApprovalStatus === 'approved'`. Fee
   approval moved from a single whole-application batch status down onto
   each bundle (see
-  `docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md`),
+  `docs/170-request-appraiser.md` (Appraisal Fee → Data model)),
   so Payment follows the same shape: two bundles on the same application
   can each be paid independently, on their own schedule. A `feeNeeded !==
   'yes'` bundle, or one whose own fee isn't yet approved, never gets a
@@ -143,7 +143,7 @@ the UI itself ever produces).
    bold navy, same emphasis convention as the Approval detail page — fee
    description/amount) — no loop over multiple bundles and no running
    total, since payment is per-bundle now (see
-   `docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md`).
+   `docs/170-request-appraiser.md` (Appraisal Fee → Data model)).
    This content is read-only — there is no Approve/Decline here, the fee
    is already approved by the time it reaches Payment; it exists purely
    so the officer sees full request context without navigating back to
@@ -252,7 +252,7 @@ export function createEmptyPaymentDetails(): PaymentDetails;
   bundle**, not one for the whole application (moved down from
   `Appraisal.feePayment` alongside the rest of the per-bundle
   fee-approval restructure — see
-  `docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md`).
+  `docs/170-request-appraiser.md` (Appraisal Fee → Data model)).
 - Both factory-initialized via `createEmptyPaymentDetails()`, same
   convention as every other nested object in `createInitialReview()`/
   the bundle factory.

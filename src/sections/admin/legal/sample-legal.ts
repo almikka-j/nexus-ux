@@ -1,8 +1,8 @@
 import { createLegalDoc } from './legal-state';
-import { mortgageTypeFor, createAnnotationFee } from './annotation-fee';
+import { mortgageTypeFor, createAnnotationFee, SAMPLE_ANNOTATION_INPUTS } from './annotation-fee';
 
 import type { PaymentDetails } from 'src/auth/admin-context';
-import { prefillFields, type LegalContext } from './legal-templates';
+import { templateFor, prefillFields, LEGAL_SIGNATORIES, type LegalContext } from './legal-templates';
 
 import type { LegalDraft } from './legal-types';
 import type { LegalDocument } from '../credit-approval/credit-approval-types';
@@ -13,7 +13,8 @@ import type { LegalDocument } from '../credit-approval/credit-approval-types';
 
 const SAMPLE_PDF = '/assets/documents/sample-local-pdf.pdf';
 // Values for fields the application doesn't give (or gives blank) — so the sample fills everything.
-const EXTRA: Record<string, string> = { charges: '12500', signatory: 'Maria Santos', rate: '18', spouse: 'Jose Santos', surety: 'Jose Santos', tct: 'TCT-2024-00981', chattel: 'Toyota Hilux 2022, Plate ABC 1234', assigned: 'Receivables from Santos General Merchandise', location: 'Lot 5 Block 2, Mabini Street, Poblacion, Makati' };
+// (2026-12-04: the titles, location and vehicles are the sample collateral's — see collateralFields.)
+const EXTRA: Record<string, string> = { charges: '12500', signatory: 'Maria Santos', rate: '18', spouse: 'Jose Santos', surety: 'Jose Santos', tct: 'TCT 057-2015030190', chattel: 'Toyota Hilux 2022, Plate NBC 4521', assigned: 'Receivables from Santos General Merchandise', location: 'Lot 1 Blk 9, Hyacinth St. cor. Iris St., Sta. Cecilia Subdivision, Brgy. Mulawin, Tanza, Cavite' };
 
 /** Sample Offered Collateral for the Legal page (2026-12-03) — several titles, two types — so the
  * Annotation Fee has collateral to select. Added to the Application Profile with the sample (only
@@ -44,8 +45,20 @@ export function buildSampleLegal(
   requested: LegalDocument[],
   context: LegalContext,
   officer: string | null,
-  collaterals: { id: string; type: string; refNo: string }[] = []
+  collaterals: { id: string; type: string; refNo: string; location?: string }[] = []
 ): LegalDraft {
+  // Each mortgage describes its own collateral (2026-12-04): the REM every Real Estate title and where
+  // they are; the Chattel Mortgage the vehicles (not the first collateral, a house and lot).
+  const realEstate = collaterals.filter((item) => item.type === 'Real Estate');
+  const chattels = collaterals.filter((item) => item.type !== 'Real Estate');
+  const collateralFields: Partial<Record<LegalDocument, Record<string, string>>> = {
+    'real-estate-mortgage': realEstate.length
+      ? { tct: realEstate.map((item) => item.refNo).filter(Boolean).join(', '), location: realEstate[0].location || EXTRA.location }
+      : {},
+    'chattel-mortgage': chattels.length
+      ? { chattel: chattels.map((item) => [item.location?.split(' — ')[0], item.refNo].filter(Boolean).join(', ')).join('; ') }
+      : {},
+  };
   const now = Date.now();
   const at = (hoursAgo: number) => new Date(now - hoursAgo * 60 * 60 * 1000).toISOString();
   const documents: LegalDraft['documents'] = {};
@@ -54,7 +67,19 @@ export function buildSampleLegal(
   requested.forEach((key, index) => {
     if (index === requested.length - 1 && requested.length > 1) return;
     const prefilled = prefillFields(key, context);
-    const fields = Object.fromEntries(Object.entries(prefilled).map(([name, value]) => [name, value || EXTRA[name] || '—']));
+    // An uploaded template's typed fields (2026-12-04) get a value of their type.
+    const kinds = new Map(templateFor(key).fields.map((field) => [field.key, field.kind]));
+    const sampleOf = (name: string) => {
+      const kind = kinds.get(name);
+      if (kind === 'signatory') return LEGAL_SIGNATORIES[0].name;
+      if (kind === 'date') return context.date;
+      if (kind === 'money') return context.amount || '500000';
+      if (kind === 'number') return '1';
+      if (kind === 'image') return '[]';
+      return EXTRA[name] || '—';
+    };
+    const own = collateralFields[key as LegalDocument] ?? {};
+    const fields = Object.fromEntries(Object.entries(prefilled).map(([name, value]) => [name, own[name] || value || sampleOf(name)]));
     documents[key] = { ...createLegalDoc(key), status: 'generated', fields, generatedAt: at(48 - index), updatedAt: at(48 - index) };
   });
   // The Annotation Fee (2026-12-03): one annotation over two Real Estate titles, approved and paid
@@ -69,7 +94,7 @@ export function buildSampleLegal(
     propertyOwner: context.borrower || 'Maria Santos',
     propertyDescription: annotated.map((item) => item.refNo).filter(Boolean).join(', ') || context.tct || EXTRA.tct,
     loanAmount: context.amount || '500000',
-    inputs: { certifiedTrueCopy: '500', taxMapping: '300', representation: '1500', itEntryFee: '50', legalResearchFund: '60', judicialFormFees: '330', cancellationFee: '0', transportation: '800', others: '0' },
+    inputs: { ...SAMPLE_ANNOTATION_INPUTS },
     status: 'approved' as const,
     submittedAt: at(30),
     approvedAt: at(26),

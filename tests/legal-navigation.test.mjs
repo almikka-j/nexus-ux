@@ -28,5 +28,5 @@ test('the context keeps review.legal with guarded actions', () => {
   // Guards: For Signing only once all are generated; upload only while For Signing; a decision only when it can be made.
   assert.match(context, /if \(!allGenerated\(rows\)\) return prev;/);
   assert.match(context, /if \(!doc \|\| doc\.status !== 'for-signing'\) return prev;/);
-  assert.match(context, /if \(!canDecide\(decision, rows, remarks\)\) return prev;/);
+  assert.match(context, /if \(!canDecide\(decision, rows, remarks, annotation\)\) return prev;/);
 });

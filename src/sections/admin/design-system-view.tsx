@@ -56,7 +56,7 @@ import {
 } from 'src/components/admin-ui';
 import { CollapsibleSection, CollapsibleSectionBadge } from 'src/components/collapsible-section';
 
-import { prefillFields } from './legal/legal-templates';
+import { approvalLetterFields } from './reviews-approval/approval-letter-fields';
 import { LegalPreviewDialog } from './legal/legal-preview-dialog';
 
 import type { LegalDocDraft } from './legal/legal-types';
@@ -428,16 +428,15 @@ const DEMO_DOC: LegalDocDraft = {
   signedAt: null,
   updatedAt: null,
 };
-const DEMO_DOC_FIELDS = prefillFields('approval-letter', {
-  borrower: 'Juan Dela Cruz',
+const DEMO_DOC_FIELDS = approvalLetterFields({
+  date: new Date(2026, 11, 4),
+  accountName: 'Juan Dela Cruz',
   address: '123 Sample St., Quezon City',
-  amount: '1500000',
+  facility: 'Term Loan',
+  amount: '₱1,500,000.00',
   term: '36 months',
-  rate: '1.5% per month',
-  collateral: 'House and lot',
-  tct: 'TCT No. 000-0000',
-  spouse: 'Maria Dela Cruz',
-  date: 'December 3, 2026',
+  securities: [{ tct: 'TCT No. 000-0000', owner: 'Juan Dela Cruz', location: 'Quezon City', lotArea: '250 sq.m.' }],
+  legalDocuments: ['Promissory Note', 'Real Estate Mortgage'],
 });
 
 const KNOWN_EXCEPTIONS: string[] = [
@@ -1185,7 +1184,7 @@ export function DesignSystemView() {
                 ['Source', <code key="value">sections/admin/legal/legal-preview-dialog.tsx</code>],
                 ['Specs', 'Dialog md · header: title 16/700 #14172A + one-line subtitle 13 #8891A6 on the left; on the right small outlined navy PDF · DOCX (download icon 18px, px 1.5) then the close X · body #F5F6FA with the white page (max 720, 6px radius, soft shadow, Times New Roman 15 / 1.7) · a Signed document carries a rotated green “Signed · date” stamp'],
                 ['Rule', 'No footer and no second Close button — the X closes it; the document actions sit in the header beside the X (2026-12-03)'],
-                ['Used in', 'Legal Documents table and Reviews and Approval (Loan Approval Letter) — every View'],
+                ['Used in', 'Legal Documents table — every View (Reviews and Approval has its own Approval Letter view, 2026-12-04)'],
               ]}
             />
           </Box>
@@ -1271,11 +1270,12 @@ export function DesignSystemView() {
             </Box>
             <Spec
               rows={[
-                ['Component', <span key="value"><code>AdminFileDropzone({'{ files, onChange, label?, single?, imagesOnly? }'})</code> · G32</span>],
+                ['Component', <span key="value"><code>AdminFileDropzone({'{ files, onChange, label?, single?, imagesOnly?, accept? }'})</code> · G32</span>],
+                ['accept', 'optional react-dropzone accept map (2026-12-04) — other file types, e.g. .docx; wins over imagesOnly'],
                 ['Source', <code key="value">components/admin-ui/admin-file-dropzone.tsx</code>],
                 ['Specs', 'picked file row: #F9FAFC, 1px #EEF0F5, radius 10px, file badge + name (fieldLabel, #344054) + ✕ · drop row: 1.5px dashed #B0B8CC, #EEF1FE, radius 10px, min-height 44, upload icon + navy label; hover border #1C2A6E'],
                 ['Stored as', 'data URL (fileToDataUrl) — no real upload in the prototype'],
-                ['Used in', 'reconsideration-view, application-profile-view (ID images, Add Document, Add Promissory Note)'],
+                ['Used in', 'reconsideration-view, application-profile-view (ID images, Add Document, Add Promissory Note), legal-template-dialog (.docx template, Legal Document Management)'],
               ]}
             />
             <SubHeading>File-list row (Documents / Promissory Notes)</SubHeading>
@@ -1476,6 +1476,9 @@ export function DesignSystemView() {
             Bottom-right gear button. Contains: <strong>Menu navigation</strong> (top / side nav-mode
             toggle), <strong>Page actions</strong> (per-page dev/test actions like &ldquo;Fill with
             Sample Data&rdquo;), and <strong>Reference → View design system</strong> (this page).
+            It stays on top of modals (<code>zIndex.modal + 1</code>; its popover opens over the
+            modal), so a modal registers its own sample action while open. Fill with Sample Data is
+            only ever here — never a button inside a modal or card.
           </Typography>
 
           <SubHeading>Top nav — the ⋯ menu</SubHeading>

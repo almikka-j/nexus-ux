@@ -56,9 +56,10 @@ export function uploadSignedDoc(doc: LegalDocDraft, fileName: string, fileData: 
 export const allGenerated = (rows: LegalDocDraft[]) => rows.length > 0 && rows.every((row) => row.status !== 'requested');
 export const allSigned = (rows: LegalDocDraft[]) => rows.length > 0 && rows.every((row) => row.status === 'signed');
 
-/** Docs in Order needs every document Signed; For Deviation / Incomplete need remarks. */
-export function canDecide(decision: LegalDecision, rows: LegalDocDraft[], remarks: string): boolean {
-  if (decision === 'docs-in-order') return allSigned(rows);
+/** Docs in Order needs every document Signed and the annotation fees done (2026-12-04 — every title
+ * annotated, every fee Paid: `annotationPending` is ''); For Deviation / Incomplete need remarks. */
+export function canDecide(decision: LegalDecision, rows: LegalDocDraft[], remarks: string, annotationPendingReason = ''): boolean {
+  if (decision === 'docs-in-order') return allSigned(rows) && !annotationPendingReason;
   if (decision === 'for-deviation' || decision === 'incomplete') return !!remarks.trim();
   return false;
 }

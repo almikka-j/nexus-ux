@@ -59,7 +59,7 @@ import { VerifyPaymentDialog } from './submit-payment-dialog';
 // row exists PER BUNDLE whose own feeApprovalStatus === 'approved' —
 // since fee approval moved from one whole-application batch status down
 // onto each bundle (see
-// docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md),
+// docs/170-request-appraiser.md (Appraisal Fee → Data model)),
 // Payment follows the same per-bundle shape: two bundles on the same
 // application can each be paid independently, on their own schedule. A
 // `feeNeeded !== 'yes'` bundle never gets a row (nothing to pay).

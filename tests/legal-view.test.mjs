@@ -7,7 +7,8 @@ const read = (path) => readFileSync(new URL(`../src/sections/admin/legal/${path}
 test('Generate modal: the template fields, three per row, Generate disabled until every required field is filled (Review Focus 4)', () => {
   const dialog = read('legal-generate-dialog.tsx');
   assert.match(dialog, /export function LegalGenerateDialog/);
-  assert.match(dialog, /const missing = template\.fields\.some\(\(field\) => field\.required && !values\[field\.key\]\?\.trim\(\)\);/);
+  // An image field counts as filled once it has a picture (uploaded templates, 2026-12-04).
+  assert.match(dialog, /const missing = template\.fields\.some\(\(field\) => field\.required && !filled\(field\)\);/);
   assert.match(dialog, /disabled=\{missing\}/);
   assert.match(dialog, /md: 'repeat\(3, minmax\(0, 1fr\)\)'/);
 });
@@ -54,7 +55,7 @@ test('Legal Decision: Docs in Order / For Deviation / Incomplete; Save only when
   const sections = read('legal-sections.tsx');
   // The standard decision card (docs/225 G10, 2026-12-02): buttons, a reason dialog for the other two.
   assert.doesNotMatch(sections, /AdminSegmentedControl/);
-  assert.match(sections, /primary=\{\{ label: 'Docs in Order', onClick: \(\) => onSave\('docs-in-order', ''\), disabled: !canDecide\('docs-in-order', rows, ''\) \}\}/);
+  assert.match(sections, /primary=\{\{ label: 'Docs in Order', onClick: \(\) => onSave\('docs-in-order', ''\), disabled: !canDecide\('docs-in-order', rows, '', annotationPending\) \}\}/);
   assert.match(sections, /label: 'For Deviation'[\s\S]{0,140}onClick: \(\) => setAsking\('for-deviation'\)/);
   assert.match(sections, /label: 'Incomplete'[\s\S]{0,80}onClick: \(\) => setAsking\('incomplete'\)/);
   assert.match(sections, /disabled=\{!asking \|\| !canDecide\(asking, rows, reason\)\}/);
@@ -64,9 +65,10 @@ test('the Legal page always has Legal Documents: no picks in the Credit Approval
   const view = read('legal-view.tsx');
   const context = readFileSync(new URL('../src/auth/admin-context.tsx', import.meta.url), 'utf8');
   const caSample = readFileSync(new URL('../src/sections/admin/credit-approval/sample-credit-approval.ts', import.meta.url), 'utf8');
-  assert.match(caSample, /export const SAMPLE_LEGAL_DOCUMENTS: LegalDocument\[\] = \['promissory-note', 'disclosure-statement', 'real-estate-mortgage', 'spousal-consent'\];/);
+  assert.match(caSample, /export const SAMPLE_LEGAL_DOCUMENTS: LegalDocument\[\] = \[\s*'real-estate-mortgage',\s*'chattel-mortgage',\s*'spousal-consent',\s*'continuing-suretyship',\s*\];/);
   assert.match(view, /if \(signUpData && !review\.creditApproval\.legalDocuments\.length\) setCreditApproval\(\{ legalDocuments: SAMPLE_LEGAL_DOCUMENTS \}\);/);
-  assert.match(context, /const requested = prev\.review\.creditApproval\.legalDocuments\.length \? prev\.review\.creditApproval\.legalDocuments : SAMPLE_LEGAL_DOCUMENTS;/);
+  assert.match(context, /const requested = \[\.\.\.SAMPLE_LEGAL_DOCUMENTS\];/);
+  assert.doesNotMatch(caSample, /SAMPLE_LEGAL_DOCUMENTS[^;]*'promissory-note'/);
 });
 
 test('Documents on the Legal page: displayed as the Application Profile does (the shared browser, no Delete)', () => {

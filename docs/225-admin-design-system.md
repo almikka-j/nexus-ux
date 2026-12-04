@@ -459,7 +459,7 @@ Every icon is **Solar bold-duotone** (`solar:<name>-bold-duotone`) — the ones 
   document carries a rotated green "Signed · date" stamp.
 - **Rule (2026-12-03):** no footer and no second Close button — the X closes it; a view-only modal's
   actions sit in the header beside the X.
-- **Screens:** Legal (every document's View), Reviews and Approval (Loan Approval Letter).
+- **Screens:** Legal (every document's View). Reviews and Approval's Approval Letter has its own view modal since 2026-12-04 (`ApprovalLetterViewDialog` — same page look, Download only).
 - **Showcase:** Dialogs & modals → "Open document view".
 
 ### Small edit dialog (pattern, not a component)
@@ -471,7 +471,7 @@ Every icon is **Solar bold-duotone** (`solar:<name>-bold-duotone`) — the ones 
 - **Screens:** `RequirementDocRow` "Add/Edit remarks",
   `AdditionalFinancialFilesCard` "Add/Edit remarks".
 - **Status:** extracted on 2026-11-13 as ~~`AdminEditDialog`~~ *(G37 — removed 2026-11-14: nothing used it; edits happen in place with `AdminInlineEdit`, G38)* — `md` for a section with many fields; first used by the Application Profile's section Edit buttons.
-- **`AdminDocumentThumb({ label, src, placeholderIcon?, caption? })`** *(G39, 2026-11-13, `admin-document-thumb.tsx`)*: an uploaded image as a 76px rounded thumbnail (`ADMIN_THUMB_SIZE`) beside its label and "Provided" (green) / "Not provided"; a dashed placeholder with an icon when nothing was uploaded. Click views it full size in a modal — **`AdminImagePreviewDialog({ open, onClose, src, title })`** *(G40, same file)*: the admin dialog shell (16/700 title, close icon, Close) with the image centred on grey, max 70vh; optional `images: { src, label }[]` (2026-11-26) shows several side by side, each under its small uppercase label (two per row from md, `lg` dialog) — an ID's Front and Back in one modal; use it for any image View instead of a new tab. `openAdminDocument(src, label)` still opens a non-image file (PDF) in a new tab. **Type-ahead text field** (2026-11-14): MUI `Autocomplete freeSolo` around a `TextField` with `adminFieldSx` (outlined label, shrunk) — suggests known values as you type and still accepts a new one; first used by the Application Profile's Add Document name. `downloadAdminFile(src, fileName)` (2026-11-14) saves a data URL / URL under its file name — the Download beside a View (first used by the Application Profile's Documents). Optional `caption` (replaces Provided / Not provided) and `action` (e.g. Upload / Replace buttons under the caption). Extracted from the Application Details card's "Uploaded documents"; also the Application Profile's Presented IDs (ID front / back, selfie with ID).
+- **`AdminDocumentThumb({ label, src, placeholderIcon?, caption? })`** *(G39, 2026-11-13, `admin-document-thumb.tsx`)*: an uploaded image as a 76px rounded thumbnail (`ADMIN_THUMB_SIZE`) beside its label and "Provided" (green) / "Not provided"; a dashed placeholder with an icon when nothing was uploaded. Click views it full size in a modal — **`AdminImagePreviewDialog({ open, onClose, src, title })`** *(G40, same file)*: the admin dialog shell (16/700 title, close icon, Close) with the image centred on grey, max 70vh; optional `images: { src, label }[]` (2026-11-26) shows several side by side, each under its small uppercase label (two per row from md, `lg` dialog) — an ID's Front and Back in one modal; use it for any image View instead of a new tab. `openAdminDocument(src, label)` still opens a non-image file (PDF) in a new tab. **Type-ahead text field** (2026-11-14): MUI `Autocomplete freeSolo` around a `TextField` with `adminFieldSx` (outlined label, shrunk) — suggests known values as you type and still accepts a new one; first used by the Application Profile's Add Document name; also the Credit Approval's Legal Documents (2026-12-04 — type, **Add** / Enter, the added names as removable info-tone chips). `downloadAdminFile(src, fileName)` (2026-11-14) saves a data URL / URL under its file name — the Download beside a View (first used by the Application Profile's Documents). Optional `caption` (replaces Provided / Not provided) and `action` (e.g. Upload / Replace buttons under the caption). Extracted from the Application Details card's "Uploaded documents"; also the Application Profile's Presented IDs (ID front / back, selfie with ID).
 - **In-place variant:** **`AdminInlineEdit({ saveLabel, onCancel, onSave, saveDisabled?, children })`** (`saveDisabled` 2026-11-14: Save stays disabled until the required inputs are in) *(G38, same file)* — the same fields and actions without the modal: the standard gray box (`#FAFBFD`, `#EEF0F5` hairline, 12px radius — same as `AdminEntryCard` and the AI Review box) under the group heading, 12px padding like the CIBI form (20px on top for the outlined labels), 12px field gaps, small grey **Cancel** + small navy **Save {group}** (10px radius), 16px under the fields — the Credit Investigation "Add document" buttons. Use when only one small group is edited and the reader should keep the surrounding report in view (Application Profile groups — Contact Details, Residential Address …). Its fields carry their name on the border (outlined label), like the Call Report's Interaction Record. **Open item:** the admin has two label styles — outlined label (Call Report, Application Profile) and label-above `AdminLabeledField` (G28 — Credit Scoring, Proposed Loan Package, Credit Approval); pick one as the standard.
 
 ### Form fields (pattern, not a component)
@@ -735,10 +735,11 @@ these instead of re-typing the pattern.
 - **`AdminCardHeading({ title, subtitle?, action? })`** *(G44, 2026-11-26, `admin-card-heading.tsx`)*: the heading a process-page card opens with — `cardTitle` + `denseSubtitle` on the left, the action (button, badge, note) on the right in a non-shrinking slot, `mb: 2`; stacks on xs. Put it first inside an `adminCardSx` box. Extracted from Credit Scoring's `CreditScoringCardHeading` (now a wrapper); used by Credit Scoring and Presentation (Report List · Voting · Minutes & Directives). Lists inside those cards use the **Admin table** pieces (`AdminTableCard`, `adminTableHeadRowSx`, `adminTableBodyRowSx`), not `FieldColumnTable` (which is for report tables).
 - **`AdminOverflowActions({ actions })`** *(G43, 2026-11-19, `admin-overflow-actions.tsx`)*: one line of outlined navy action buttons (`{ label, icon, onClick }`, 13px, 10px radius, `#C7CEEA` border, 10px gap); the ones that don't fit move into a 40px "⋯" button (`solar:menu-dots-bold-duotone`) with a menu — measured from an off-screen copy and a `ResizeObserver`, so a wider screen shows more; the first action always stays. Used by the Application Details card when a page passes `reports` (Credit Approval: View full application · the six step reports · View all officer notes).
 - **`AdminFileTypeBadge({ fileName, href? })`** *(G41, 2026-11-14, `admin-file-type-badge.tsx`)*: the one icon for an uploaded file — an 18×22 page with a folded corner and its type (PDF / JPG / PNG …, `adminFileType(fileName, href)`: the extension, else a data URL's type) in navy on `#EEF1FE` with a `#D5DCF7` edge. Used by `AdminFileDropzone`'s picked files and the Application Profile's Documents list (replaced the coloured `FileThumbnail` there).
-- **`AdminFileDropzone({ files, onChange, label?, single?, imagesOnly? })`** *(G32,
+- **`AdminFileDropzone({ files, onChange, label?, single?, imagesOnly?, accept? })`** *(G32,
   2026-11-12)*: compact multi-file upload — picked files listed (each
   removable) above a dashed "Choose files" row; images and PDF. First
-  used by Initial Credit Checking's Reconsider dialog.
+  used by Initial Credit Checking's Reconsider dialog. **`accept`** (2026-12-04): another
+  react-dropzone accept map (wins over `imagesOnly`) — Legal Document Management's `.docx` template.
 - **`AdminDecisionHistory({ items })`** *(G33, 2026-11-12)*: the
   Decision history list — per entry a toned badge (Sales Reject / Reconsidered — Proceed / Rejected on Reconsideration),
   step · officer · time, Remarks, and Proof files as buttons that open the
@@ -1031,7 +1032,12 @@ period.
 - **Floating settings popover** (`nav-settings-button.tsx`, bottom-right
   gear): "Menu navigation" (the nav-mode toggle), "Page actions" (per-page
   dev/test actions registered via `useRegisterPageActions` — e.g. "Fill
-  with Sample Data"), and "Reference → View design system".
+  with Sample Data"), and "Reference → View design system". **It stays on
+  top of modals** (2026-12-04: `zIndex.modal + 1`; its popover opens over
+  the modal), so a modal can register its own sample action while open
+  (e.g. Legal's Request Annotation Fee → "Fill Annotation Fee with Sample
+  Data"). **Fill with Sample Data is only ever here** — never a button
+  inside a modal or card.
 - **Breadcrumbs / tabs / steppers:** none. Period switching inside a modal
   uses a button-group selector, not `Tabs`.
 - **Back / Continue:** `ApplicationReviewHeader` carries the back-to-list
@@ -1234,6 +1240,7 @@ any of these change:
 
 ## 16. Change History
 
+- **2026-12-04** — `AdminFileDropzone` (G32) gained `accept` (another react-dropzone accept map, wins over `imagesOnly`) — first used for Legal Document Management's `.docx` template; showcase Spec updated.
 - **2026-12-03** — Document view modal (`LegalPreviewDialog`) added: PDF / DOCX in the header beside the X, no footer or second Close; demo under Dialogs & modals on the showcase.
 - **2026-12-03** — Top nav ⋯ menu (Negative List · Legal Document Management): icon-only 36px solid `eva:more-horizontal-fill`; shown under Navigation & workflow patterns on the showcase.
 - **2026-12-03** — `adminRowIconButtonSx` (G45) lighter: `#A0A7B5` at rest (was `#8891A6` — too dark), navy + `#F1F3F8` on hover. Collateral Amendments' Add Collateral is a card-header action — small contained navy (`primaryNavyButtonSx`, px 1.75 / py 0.5 / 12.5px, add-circle icon) like For Document Signing beside it.

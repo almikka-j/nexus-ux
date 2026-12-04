@@ -31,6 +31,9 @@ export type CreditApprovalDraft = {
   regulatoryCompliance: ComplianceStatus;
   riskClassification: RiskClassification;
   legalDocuments: LegalDocument[];
+  /** Legal documents added by a name outside the standard templates (2026-12-04 — added by typing,
+   * not picked); listed on the report and the Approval Letter, not generated on the Legal page. */
+  otherLegalDocuments: string[];
   // The officer's edits to the auto-filled Credit Facility Summary, by label.
   facilityEdits: Record<string, string>;
   otherPreReleaseConditions: string;

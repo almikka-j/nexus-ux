@@ -1,15 +1,17 @@
 import { createLegalDoc } from '../legal/legal-state';
-import { prefillFields, type LegalContext } from '../legal/legal-templates';
+import { securityHtml } from './approval-letter-fields';
 
 import { EMPTY_ADDRESS, composeAddress, type AddressParts } from '../application-profile/application-profile';
 
-import type { CollateralAmendment, ReviewsApprovalDraft } from './reviews-approval-types';
+import type { CollateralAmendment, ReviewsApprovalDraft, CreditApprovalRevision } from './reviews-approval-types';
 
-// Fill with Sample Data (docs/218-reviews-and-approval.md): the Approval Letter generated — not yet
-// signed, so For Document Signing and Upload Signed can be tried (2026-12-03) — and five additional collateral waiting on the client (three Real
-// Estate with their location in parts — so Edit opens them filled — one Chattel, one Machineries;
-// 2026-12-03) — the Decision is left to make, so Proceed to Legal, Revise Credit Approval and
-// Amendment Rejected all show and can be tried.
+// Fill with Sample Data (docs/218-reviews-and-approval.md): the Approval Letter Ready (2026-12-04 —
+// auto-populated, so Download, For Document Signing and Upload Signed can all be tried) and five
+// additional collateral waiting on the client (three Real Estate with their location in parts — so
+// Edit opens them filled — one Chattel, one Machineries) — the Client's Response and the Decision
+// are left to make, so Accept / Defer / Decline and Proceed to Legal (after Upload Signed and
+// Accept), Revise Credit Approval and Amendment Rejected can all be tried. Earlier Revise rounds are
+// kept.
 
 const SAMPLE_AMENDMENTS: { type: string; refNo: string; marketValue: string; parts?: AddressParts; hoursAgo: number }[] = [
   { type: 'Real Estate', refNo: 'TCT-2024-01277', marketValue: '850000', parts: { street: 'Lot 9 Block 4, Rizal Street', barangay: 'Barangay Poblacion', city: 'Makati', province: 'Metro Manila', zip: '1200' }, hoursAgo: 30 },
@@ -19,7 +21,7 @@ const SAMPLE_AMENDMENTS: { type: string; refNo: string; marketValue: string; par
   { type: 'Machineries', refNo: 'SN-KMT-PC200-55821', marketValue: '1800000', hoursAgo: 26 },
 ];
 
-export function buildSampleReviewsApproval(context: LegalContext, collateral: string, officer: string | null): ReviewsApprovalDraft {
+export function buildSampleReviewsApproval(officer: string | null, revisions: CreditApprovalRevision[] = []): ReviewsApprovalDraft {
   const now = Date.now();
   const at = (hoursAgo: number) => new Date(now - hoursAgo * 60 * 60 * 1000).toISOString();
   const amendments: CollateralAmendment[] = SAMPLE_AMENDMENTS.map((item, index) => {
@@ -38,26 +40,37 @@ export function buildSampleReviewsApproval(context: LegalContext, collateral: st
       decidedAt: null,
     };
   });
-  const prefilled = prefillFields('approval-letter', { ...context, collateral });
-  const fields = {
-    ...prefilled,
-    rate: prefilled.rate || '18',
-    conditions: 'Real Estate Mortgage annotated on both titles; fire insurance endorsed to the lender before release.',
-  };
   return {
     decision: '',
     remarks: '',
     decidedAt: null,
     decidedBy: null,
+    clientResponse: '',
+    clientRemarks: '',
+    clientRespondedAt: null,
+    clientRespondedBy: null,
     collateralAmendments: amendments,
-    approvalLetter: {
-      ...createLegalDoc('approval-letter'),
-      // Generated, not yet out for signing (2026-12-03) — For Document Signing / Upload Signed can be tried.
-      status: 'generated',
-      fields: Object.fromEntries(Object.entries(fields).map(([name, value]) => [name, value || '—'])),
-      generatedAt: at(20),
-      updatedAt: at(20),
-    },
+    // Ready — not yet out for signing — so For Document Signing / Upload Signed can be tried.
+    approvalLetter: createLegalDoc('approval-letter'),
+    revisions,
     sampleData: true,
   };
+}
+
+// With sample data on, a letter field the application can't fill yet (no Credit Approval or
+// Appraisal Report) reads a sample value, so the downloaded letter has no blanks.
+const SAMPLE_LETTER: Record<string, string> = {
+  borrower: 'Juan Dela Cruz',
+  address: '123 Sample Street, Barangay Poblacion, Makati, Metro Manila',
+  facility: 'Term Loan',
+  amount: '₱1,500,000.00',
+  term: '36 months',
+  security: securityHtml([
+    { tct: 'TCT-2026-00001', owner: 'Juan Dela Cruz', location: 'Lot 7, Mabini Street, Quezon City, Metro Manila', lotArea: '250 sq.m.' },
+  ]),
+  legal_documents: 'Promissory Note, Disclosure Statement, Real Estate Mortgage',
+};
+
+export function withSampleLetterFields(fields: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(Object.entries({ ...SAMPLE_LETTER, ...fields }).map(([key, value]) => [key, value.trim() ? value : (SAMPLE_LETTER[key] ?? value)]));
 }

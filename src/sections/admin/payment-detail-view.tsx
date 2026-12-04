@@ -35,7 +35,7 @@ import { PAYMENT_METHOD_OPTIONS, DEPOSITED_TO_ROSTER } from 'src/auth/admin-cont
 // appraisal-fee-approval-bundle-view.tsx) — `kind` ('ci-fee' |
 // 'appraisal-fee') is a real discriminator. Appraisal Fee's approval (and
 // now its payment) is per-bundle — see
-// docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md
+// docs/170-request-appraiser.md (Appraisal Fee → Data model)
 // — so this page looks up ONE bundle by `bundleId` for that kind; CI Fee
 // has no bundle concept and ignores the id entirely (one flat request).
 //

@@ -19,13 +19,13 @@ test('Fee Approvals: once approved, Submit Payment (inside the fee page) opens t
   // Pending Payment is grey — apart from For Approval's amber.
   assert.match(read('auth/admin-context.tsx'), /'for-payment': \{ label: 'Pending Payment', tone: 'neutral' \}/);
   // The row's button at the end (2026-11-26): Review (For Approval) or Submit Payment (Pending Payment), each a modal.
-  assert.match(list, /\{pendingPayment\(row\) \? 'Payment Verification' : 'Review'\}/);
+  assert.match(list, /\{pendingPayment\(row\) \? 'Submit Proof of Payment' : 'Review'\}/);
   assert.match(list, /<ReviewFeeDialog/);
   assert.match(list, /<SubmitPaymentDialog open=\{!!paying\}/);
   assert.match(list, /else if \(reviewing\.bundleId\) approveAppraisalBundleFee\(reviewing\.bundleId\);/);
   assert.match(read('sections/admin/review-fee-dialog.tsx'), /disabled=\{!reason\.trim\(\)\}/);
   // The modal: required Method, Date, Reference No.; optional Deposited To, Remarks, the proof.
-  for (const text of ['Payment Verification', "required('Payment method')", "required('Payment date')", "optional('Deposited to')", "required('Reference no.')", "optional('Remarks')", 'Submit for verification'])
+  for (const text of ['Submit Proof of Payment', "required('Payment method')", "required('Payment date')", "optional('Deposited to')", "required('Reference no.')", "optional('Remarks')", 'Submit for verification'])
     assert.ok(dialog.includes(text), text);
   assert.match(dialog, /const canSubmit = !!paymentMethod && !!paymentDate && !!referenceNo\.trim\(\);/);
   // No fee page from the list (2026-11-26): the row opens the modal; no Sample label.

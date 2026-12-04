@@ -192,7 +192,7 @@ Exposed via `useAdmin()` (grouped by area):
   `setAppraisalBundleReport`, `setAppraisalBundleLandTitle`,
   `deleteAppraisalReportBundle`, `clearAllAppraisalBundleReports`. Fee
   approval/payment are per-bundle (each takes a `bundleId` — see
-  `docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md`):
+  `docs/170-request-appraiser.md` (Appraisal Fee → Data model)):
   `submitAppraisalBundleFeeForApproval`, `approveAppraisalBundleFee`,
   `declineAppraisalBundleFee`, `resetAppraisalBundleFees`,
   `setAppraisalBundleFeePayment`, `markAppraisalBundleFeeAsPaid`.

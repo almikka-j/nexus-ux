@@ -119,6 +119,32 @@ export function hydrateAnnotationFees(list: unknown, single: unknown): Annotatio
 /** The collateral already in an annotation (it can't be picked again). */
 export const annotatedCollateralIds = (fees: AnnotationFeeDraft[]) => new Set(fees.flatMap((fee) => fee.collateralIds));
 
+/** What still keeps the annotation fees from being done (2026-12-04) — Docs in Order waits for it:
+ * every title of the Offered Collateral annotated and every annotation fee Paid. '' once done (or
+ * when there is no collateral to annotate). */
+export function annotationPending(fees: AnnotationFeeDraft[], collateralIds: string[]): string {
+  if (!collateralIds.length) return '';
+  const annotated = annotatedCollateralIds(fees);
+  const free = collateralIds.filter((id) => !annotated.has(id)).length;
+  const titles = (n: number) => `${n} ${n === 1 ? 'title' : 'titles'}`;
+  if (free) return `${free} of ${titles(collateralIds.length)} not yet annotated`;
+  const unpaid = fees.filter((fee) => fee.collateralIds.some((id) => collateralIds.includes(id)) && !(fee.status === 'approved' && fee.payment.paidAt)).length;
+  return unpaid ? `${unpaid} annotation ${unpaid === 1 ? 'fee' : 'fees'} not yet paid` : '';
+}
+
+/** Sample fees typed in (Fill with Sample Data — the page's and the modal's, 2026-12-04). */
+export const SAMPLE_ANNOTATION_INPUTS: Record<AnnotationInputKey, string> = {
+  certifiedTrueCopy: '500',
+  taxMapping: '300',
+  representation: '1500',
+  itEntryFee: '50',
+  legalResearchFund: '60',
+  judicialFormFees: '330',
+  cancellationFee: '0',
+  transportation: '800',
+  others: '0',
+};
+
 /** Real Estate → REM; Chattel and Machineries → CM. */
 export const mortgageTypeFor = (collateralType: string): MortgageType => (collateralType === 'Real Estate' ? 'REM' : 'CM');
 

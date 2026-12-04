@@ -18,7 +18,8 @@ import { AdminFileTypeBadge } from './admin-file-type-badge';
 // Images and PDFs. First used by Initial Credit Checking's Reconsider
 // dialog (proof files). `single`: one file — a new pick replaces it and
 // the dropzone hides until it's removed (like the CI's Add document);
-// `imagesOnly`: images only (e.g. an ID image).
+// `imagesOnly`: images only (e.g. an ID image); `accept` (2026-12-04): other
+// file types — e.g. { '.docx': [...] } for Legal Document Management's templates.
 // ----------------------------------------------------------------------
 
 export function AdminFileDropzone({
@@ -27,16 +28,19 @@ export function AdminFileDropzone({
   label = 'Choose files — images or PDF',
   single = false,
   imagesOnly = false,
+  accept,
 }: {
   files: File[];
   onChange: (files: File[]) => void;
   label?: string;
   single?: boolean;
   imagesOnly?: boolean;
+  /** react-dropzone's accept map; wins over imagesOnly. */
+  accept?: Record<string, string[]>;
 }) {
   const { getRootProps, getInputProps } = useDropzone({
     multiple: !single,
-    accept: imagesOnly ? { 'image/*': [] } : { 'image/*': [], 'application/pdf': [] },
+    accept: accept ?? (imagesOnly ? { 'image/*': [] } : { 'image/*': [], 'application/pdf': [] }),
     onDrop: (accepted) => onChange(single ? accepted.slice(0, 1) : [...files, ...accepted]),
   });
 

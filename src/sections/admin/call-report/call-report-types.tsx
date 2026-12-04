@@ -41,7 +41,7 @@ import type {
 // option list here, so every card component imports labels from one place
 // instead of repeating display strings inline. Rewritten from scratch to
 // match the new PDF template's own field set — see
-// docs/superpowers/specs/2026-08-24-call-report-nexus-kyc-design.md.
+// docs/080-account-solicitation-call-report.md.
 // ----------------------------------------------------------------------
 
 export type Option<T extends string> = { value: T; label: string };

@@ -765,7 +765,7 @@ confirmation screen, not an actual message sent to anyone.
   documents on those two cards regardless of employment status, loan type,
   income, or any other application field. This was a deliberate, explicit
   scope limitation from the original design spec (see
-  `docs/superpowers/specs/2026-07-20-requirement-checklist-rebuild-design.md`'s
+  the original Requirement Checklist rebuild spec's
   "Non-goals"). Appraisal's per-property groups (see "Appraisal: per-property"
   above) are a later, explicitly-requested exception to that limitation, not
   a quiet erosion of it — the officer adding/removing TCT groups is a real,

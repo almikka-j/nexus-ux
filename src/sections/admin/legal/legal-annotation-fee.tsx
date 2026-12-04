@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
@@ -17,6 +17,8 @@ import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
 
 import { fCurrency } from 'src/utils/format-number';
+
+import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
 
 import { paymentStatus, PAYMENT_STATUS_COPY } from 'src/auth/admin-context';
 
@@ -47,6 +49,7 @@ import {
   annotationTotal,
   ANNOTATION_INPUTS,
   MORTGAGE_TYPE_OPTIONS,
+  SAMPLE_ANNOTATION_INPUTS,
   ANNOTATION_RATES_NOTE,
 } from './annotation-fee';
 
@@ -147,6 +150,31 @@ function EncodeAnnotationDialog({
     return { value: item.id, label: `${item.refNo || 'No ref. no.'} · ${item.type}`, chip: item.refNo || item.type, secondary: item.location, disabled: !!hint, hint };
   });
   const missing = !titles.length ? 'Select the collateral first' : loan > 0 ? '' : 'No loan amount yet';
+  // Fill with Sample Data — in the floating settings, never a button in the modal (2026-12-04): while
+  // the modal is open (not View) it fills this request — a new one with nothing picked takes the
+  // titles still free of the first free title's type; every request gets the sample fees.
+  useRegisterPageActions(
+    useMemo(
+      () =>
+        readOnly
+          ? []
+          : [
+              {
+                key: 'annotation-fee-sample',
+                label: 'Fill Annotation Fee with Sample Data',
+                icon: 'solar:magic-stick-3-bold-duotone',
+                onClick: () => {
+                  if (creating && !selected.length) {
+                    const free = collaterals.filter((item) => !inAnnotation.has(item.id));
+                    setSelected(free.filter((item) => item.type === free[0]?.type).map((item) => item.id));
+                  }
+                  setInputs({ ...SAMPLE_ANNOTATION_INPUTS });
+                },
+              },
+            ],
+      [readOnly, creating, selected, collaterals, inAnnotation]
+    )
+  );
   const computed = (label: string, value: number, emphasis?: 'total') => (
     <AdminDataGridComputedRow key={label} label={label} columns={AMOUNT_COLUMN} values={{ amount: peso(value) }} emphasis={emphasis} />
   );
@@ -312,14 +340,7 @@ export function LegalAnnotationFeeCard({
     <Box id="legal-annotation-fee" sx={{ ...adminCardSx, scrollMarginTop: 96 }}>
       <AdminCardHeading
         title="Annotation Fee"
-        // Short (2026-12-03): just where the titles stand — no badge, no long explanation.
-        subtitle={
-          !collaterals.length
-            ? 'No collateral yet'
-            : free
-              ? `${free} of ${collaterals.length} ${collaterals.length === 1 ? 'title' : 'titles'} not yet annotated`
-              : `All ${collaterals.length} ${collaterals.length === 1 ? 'title' : 'titles'} annotated`
-        }
+        // No subtitle (2026-12-04): what is still not annotated shows in the Legal Decision's notice.
         action={
           <Tooltip title={cannotAdd}>
               <span>

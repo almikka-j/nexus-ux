@@ -60,7 +60,7 @@ section blocks carry the jump ids (`credit-approval-header`,
 
 Fill-in fields: DOSRI and Loan Cycle (under the header table); RAC,
 Product & Credit Policy, Regulatory / AML-KYC status and Risk
-Classification (IV); Legal Documents (multiple-selection dropdown, `MultiSelectField`),
+Classification (IV); Legal Documents (added by name — a type-ahead field, 2026-12-04),
 Other Pre-Release Conditions (V); Account Officer Justification (VI);
 Required Approval Authority (VII).
 
@@ -71,10 +71,16 @@ Risk Classification uses the same tabs inside the IV table), Loan Cycle (dropdow
 the Legal Documents dropdown, and
 Other Pre-Release Conditions and the AO Justification as the normal
 label-above fields (`TextInput outlined` → `AdminLabeledField`, multiline);
-Legal Documents (2026-11-19) is a multiple-selection dropdown (`MultiSelectField` in
-`credit-approval-fields.tsx`, the app's multi-select like the Appraisal request's
-Documents): picks show as light navy chips (info tone) in the field, each option
-has a checkbox, no grey fill on picked rows, and picks keep the list's order. The picks are the **Legal step's** documents (2026-11-26, `docs/220-legal.md`): only these are listed there, each starting Requested.
+**Legal Documents (2026-12-04) are added, not picked:** `LegalDocumentsAddField`
+(`legal-documents-add-field.tsx`) — the design system's type-ahead text field (MUI `Autocomplete
+freeSolo` + `adminFieldSx`, like the Application Profile's Add Document name): typing suggests the
+standard documents (`LEGAL_DOCUMENT_OPTIONS`, minus those already added) and any new name works too;
+**Add** (or Enter) puts it in the list as a light navy chip (info tone) with an X to remove it. A name
+matching a standard document (case ignored) is stored in `legalDocuments` (its key, in the list's
+order) — those are the **Legal step's** documents (`docs/220-legal.md`), each starting Requested; any
+other name goes in **`otherLegalDocuments`** (string[]), shown on the report and in the Approval
+Letter's Terms and Conditions but not generated on the Legal page (no template). (2026-11-19 to
+2026-12-04 it was a multiple-selection dropdown, `MultiSelectField`.)
 
 - **III. Key Credit Indicators** is a column table (`FieldColumnTable`,
   G26): Indicator | Result | Policy / Assessment — all auto-populated, never
@@ -126,11 +132,11 @@ has a checkbox, no grey fill on picked rows, and picks keep the list's order. Th
 **Credit Conditions** (V) is auto-populated, not a field: the NEXUS sheet
 sources it from "Financial Evaluation – Conditions", which does not exist
 yet, so the submitted scorecard's Key Conditions / Mitigants (else the Call
-Report's key condition) stand in. **Legal Documents** is a checklist of a
+Report's key condition) stand in. **Legal Documents** suggests a
 standard set (Promissory Note, Disclosure Statement, Real Estate Mortgage,
 Chattel Mortgage, Deed of Assignment, Continuing Suretyship Agreement,
 Spousal Consent, Board Resolution / Secretary's Certificate) until Credit
-Policy issues the per-product list; the report shows the ticked ones.
+Policy issues the per-product list; the report shows the added ones (standard, then any other names).
 Old free-text Loan Cycle / Legal Documents values clear on load.
 
 (History, 2026-11-05: the first build put inputs in loose cards; the

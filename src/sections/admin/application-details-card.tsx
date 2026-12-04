@@ -425,8 +425,10 @@ export function ApplicationDetailsCard({
   reports,
   hideFullApplication = false,
 }: {
-  /** Report pages beside "View full application", one button each on one line (overflow → ⋯) — e.g. Credit Approval's step reports. */
-  reports?: { label: string; href: string; icon: string }[];
+  /** Report pages beside "View full application", one button each on one line (overflow → ⋯) — e.g. Credit Approval's step reports.
+   * An item with `onClick` instead of `href` is an action beside its report (2026-12-04 — Reviews and
+   * Approval's Revise Credit Approval). */
+  reports?: ({ label: string; icon: string } & ({ href: string; onClick?: never } | { onClick: () => void; href?: never }))[];
   /** Drop "View full application" from the reports line (the Presentation page, 2026-11-26). */
   hideFullApplication?: boolean;
   collapsible?: boolean;
@@ -579,7 +581,7 @@ export function ApplicationDetailsCard({
                 ...reports.map((report) => ({
                   label: report.label,
                   icon: report.icon,
-                  onClick: () => window.open(report.href, '_blank', 'noopener,noreferrer'),
+                  onClick: report.onClick ?? (() => window.open(report.href, '_blank', 'noopener,noreferrer')),
                 })),
                 { label: 'View all officer notes', icon: 'solar:notes-bold-duotone', onClick: () => setNotesOpen(true) },
               ]}

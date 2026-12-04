@@ -7,7 +7,16 @@ import type { LegalDocument, CreditApprovalDraft, CreditApprovalSnapshot, Credit
 export const SAMPLE_COLLATERAL_ID = 'sample:collateral';
 
 /** The sample's legal documents — also what the Legal step falls back to when none were picked (2026-11-26). */
-export const SAMPLE_LEGAL_DOCUMENTS: LegalDocument[] = ['promissory-note', 'disclosure-statement', 'real-estate-mortgage', 'spousal-consent'];
+// Fitting the sample application while it is still in loan processing (2026-12-04): a secured
+// business loan over Real Estate titles and vehicles (Chattel), a married borrower — a mortgage for
+// each collateral type, the spouse's consent and the spouse as surety. No Promissory Note /
+// Disclosure Statement: those are signed at release / booking, not yet.
+export const SAMPLE_LEGAL_DOCUMENTS: LegalDocument[] = [
+  'real-estate-mortgage',
+  'chattel-mortgage',
+  'spousal-consent',
+  'continuing-suretyship',
+];
 
 export function buildSampleCreditApproval(
   prev: CreditApprovalDraft,

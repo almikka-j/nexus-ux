@@ -90,7 +90,7 @@ import { getAppraisalBundleStatus, APPRAISAL_BUNDLE_STATUS_COPY } from './apprai
 // inside an assignment's own page, not duplicated on the list too. The
 // "Advise Client" / "Payment Received" card, though, still stays here —
 // fee approval is per-bundle (see
-// docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md),
+// docs/170-request-appraiser.md (Appraisal Fee → Data model)),
 // but "Advise Client"/"Payment Received" themselves stay whole-
 // application (paymentReceivedAt has no per-bundle framing), so this
 // card shows whenever ANY bundle's own fee is approved and unsettled —
@@ -192,7 +192,7 @@ export function AppraisalAppraiserView() {
   // "Approved and unsettled" now spans every bundle whose OWN fee is
   // approved but payment hasn't been received yet — fee approval moved
   // from one whole-application batch status to one per bundle (see
-  // docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md).
+  // docs/170-request-appraiser.md (Appraisal Fee → Data model)).
   // paymentReceivedAt itself stays whole-application (the client-advisory
   // step never had a per-bundle framing), so once it's set every
   // approved bundle is considered settled together.

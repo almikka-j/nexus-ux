@@ -14,7 +14,7 @@
 > (the report side of the same Approver's two duties),
 > `docs/210-request-payments.md` (where an approved fee is actually
 > recorded as paid — per-bundle now too),
-> `docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md`
+> `docs/170-request-appraiser.md` (Appraisal Fee → Data model)
 > (the design doc for the per-bundle restructure this whole page is
 > built around), and `docs/225-admin-design-system.md` (the admin design
 > system — `ConfirmDialog` approve/decline per §6, and the

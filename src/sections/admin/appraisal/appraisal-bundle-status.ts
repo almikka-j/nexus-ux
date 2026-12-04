@@ -17,7 +17,7 @@ import type { AppraisalReportBundle } from 'src/auth/admin-context';
 //
 // `feeApprovalStatus` used to be a whole-application batch value passed
 // in separately; fee approval moved to per-bundle (see
-// docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md),
+// docs/170-request-appraiser.md (Appraisal Fee → Data model)),
 // so this now reads `bundle.feeApprovalStatus` directly instead of
 // taking it as a parameter — one less thing for each call site to wire
 // up, and it can never drift from the bundle it's actually describing.

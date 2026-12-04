@@ -99,7 +99,7 @@ import type { AppraisalCollateralType } from 'src/auth/admin-context';
 // followed by a "Submit Fee for Approval" button — gated on `canSubmit`
 // (this bundle's own fee decision is complete). Fee approval is per-
 // bundle (see
-// docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md):
+// docs/170-request-appraiser.md (Appraisal Fee → Data model)):
 // submitting only sends THIS bundle's own fee, never a sibling bundle's,
 // and there is no whole-application gate requiring every bundle to have
 // a decision first. Once submitted, the same modal instead shows a
@@ -143,7 +143,7 @@ import type { AppraisalCollateralType } from 'src/auth/admin-context';
 // clicked first — every action here only ever touches this one bundle,
 // never a sibling bundle on the same application (fee approval is
 // per-bundle, see
-// docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md).
+// docs/170-request-appraiser.md (Appraisal Fee → Data model)).
 // "Simulate: Another Officer Approves/Declines Appraisal Fee" — repeated
 // here from the sibling list page (appraisal-appraiser-view.tsx) so a
 // tester who navigated straight into a single bundle's detail page
@@ -406,7 +406,7 @@ export function AppraisalAppraiserBundleView({ bundleId }: { bundleId: string })
   // bundle's fee decision (sample ₱2,500 fee) if it's still undecided
   // and submits THIS BUNDLE's own fee if it hasn't been sent yet — fee
   // approval is per-bundle now (see
-  // docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md),
+  // docs/170-request-appraiser.md (Appraisal Fee → Data model)),
   // so this only ever touches the current bundle, never any sibling
   // bundle on the same application.
   const ensureFeeSubmitted = () => {
@@ -723,7 +723,7 @@ export function AppraisalAppraiserBundleView({ bundleId }: { bundleId: string })
   // sibling bundle on the same application — no whole-application gate
   // requiring every bundle to have a fee decision first (that batch-wide
   // gate existed when approval was batch-level; see
-  // docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md).
+  // docs/170-request-appraiser.md (Appraisal Fee → Data model)).
   // It only needs its OWN fee decision to be complete.
   const hasOwnFeeDecision =
     bundle.feeNeeded === 'no' || (bundle.feeNeeded === 'yes' && Number(bundle.feeAmount) > 0 && !!bundle.feeDescription.trim());

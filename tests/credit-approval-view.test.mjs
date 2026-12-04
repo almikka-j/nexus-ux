@@ -9,7 +9,7 @@ const plain = (value) => JSON.parse(JSON.stringify(value));
 
 const BLANK_DRAFT = {
   dosri: '', pep: '', loanCycle: '', racCompliance: '', productPolicyCompliance: '', regulatoryCompliance: '',
-  riskClassification: '', legalDocuments: [], facilityEdits: {},
+  riskClassification: '', legalDocuments: [], otherLegalDocuments: [], facilityEdits: {},
   otherPreReleaseConditions: '', aoJustification: '', approvalAuthority: [], decision: '', decisionRemarks: '',
   decidedAt: null, decidedBy: null, submittedAt: null, submittedSnapshot: null,
 };
@@ -101,6 +101,7 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true, op
     '../application-details-card': { ApplicationDetailsCard: 'ApplicationDetailsCard' },
     './credit-approval-collateral': { CollateralOfferedSection: 'CollateralOfferedSection' },
     './credit-approval-fields': { TextInput: 'TextInput', FacilityField: 'FacilityField', MultiSelectField: 'MultiSelectField' },
+    './legal-documents-add-field': { LegalDocumentsAddField: 'LegalDocumentsAddField' },
     './credit-approval-options': OPTIONS,
     './credit-approval-state': {
       creditApprovalStatus: statusOf,
@@ -288,16 +289,17 @@ test('the open report has fill-in fields in place that save as you type', () => 
   // Three per line from md up (forms are three per row), 2 on sm.
   assert.deepEqual(plain(summaryGrid.props.sx.gridTemplateColumns), { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))' });
   assert.equal(byType(tree, 'FieldColumnTable').some((t) => t.props.columns[1] === 'NEXUS Assessment'), false);
-  // Legal Documents: a multiple-selection dropdown of the standard set.
-  assert.equal(byType(tree, 'MultiSelectField').filter((field) => field.props.label === 'Legal Documents').length, 1);
+  // Legal Documents (2026-12-04): added by name — a type-ahead field suggesting the standard set; not a dropdown.
+  assert.equal(byType(tree, 'LegalDocumentsAddField').length, 1);
+  assert.equal(byType(tree, 'MultiSelectField').filter((field) => field.props.label === 'Legal Documents').length, 0);
   // No choice rows left outside the IV / VII tables.
   assert.equal(byType(tree, 'AdminChoiceRow').length, 0);
   // Credit Conditions is auto-populated, not a field; Legal Documents is a checklist.
   assert.ok(!byType(tree, 'TextInput').some((input) => input.props.label === 'Credit Conditions'));
   assert.equal(Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs))['Credit Conditions'], 'REM on Lot 12');
-  const checklist = byType(tree, 'MultiSelectField')[0];
+  const checklist = byType(tree, 'LegalDocumentsAddField')[0];
   assert.deepEqual(plain(checklist.props.value), []);
-  checklist.props.onChange(['promissory-note']);
+  checklist.props.onChange(['promissory-note'], ['Deed of Undertaking']);
   cycle.props.onChange('Renewal');
   product.props.onChange('SME Loan');
   // Loan Cycle, DOSRI and PEP: three dropdowns on one line; PEP starts from the Call Report's answer.
@@ -309,7 +311,7 @@ test('the open report has fill-in fields in place that save as you type', () => 
   header('DOSRI').props.onChange('No');
   header('Politically Exposed Person (PEP)').props.onChange('Yes');
   facility('Loan Purpose').props.onChange('Working Capital');
-  assert.deepEqual(plain(changes), [{ legalDocuments: ['promissory-note'] }, { loanCycle: 'renewal' }, { facilityEdits: { Facility: 'SME Loan' } }, { dosri: 'no' }, { pep: 'yes' }, { facilityEdits: { 'Loan Purpose': 'Working Capital' } }]);
+  assert.deepEqual(plain(changes), [{ legalDocuments: ['promissory-note'], otherLegalDocuments: ['Deed of Undertaking'] }, { loanCycle: 'renewal' }, { facilityEdits: { Facility: 'SME Loan' } }, { dosri: 'no' }, { pep: 'yes' }, { facilityEdits: { 'Loan Purpose': 'Working Capital' } }]);
   const pairs = Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs.filter(([, v]) => typeof v === 'string')));
   // Header: label–value pairs, two per row (no column table).
   assert.equal(byType(tree, 'FieldColumnTable').some((t) => t.props.columns[0] === 'Application No.'), false);
@@ -325,7 +327,7 @@ test('the open report has fill-in fields in place that save as you type', () => 
 
 test('a decided report reads every entered value back, with no fields', () => {
   const { exports } = load('credit-approval-report-content.tsx');
-  const draft = { ...BLANK_DRAFT, facilityEdits: { 'Loan Purpose': 'Working capital', Facility: 'Housing Loan' }, legalDocuments: ['promissory-note', 'real-estate-mortgage'], loanCycle: 'renewal', dosri: 'no', racCompliance: 'deviation', approvalAuthority: ['crecom'], decision: 'approved', submittedAt: 's' };
+  const draft = { ...BLANK_DRAFT, facilityEdits: { 'Loan Purpose': 'Working capital', Facility: 'Housing Loan' }, legalDocuments: ['promissory-note', 'real-estate-mortgage'], otherLegalDocuments: ['Deed of Undertaking'], loanCycle: 'renewal', dosri: 'no', racCompliance: 'deviation', approvalAuthority: ['crecom'], decision: 'approved', submittedAt: 's' };
   const tree = exports.CreditApprovalReportContent({
     source: SOURCE, report: REPORT, draft, applicantId: 'maria', assignedOfficer: null, editable: false, onChange: () => {},
   });
@@ -336,7 +338,7 @@ test('a decided report reads every entered value back, with no fields', () => {
   // Section I reads back in the sheet's columns, with the officer's edits.
   const summary = byType(tree, 'FieldColumnTable').find((t) => t.props.columns[1] === 'NEXUS Assessment');
   assert.deepEqual(plain(summary.props.rows), [['Loan Purpose', 'Working capital'], ['Loan Term', '24 months'], ['Mode of Payments', 'Post Dated Check'], ['Agent Commission', '—']]);
-  assert.equal(pairs['Legal Documents'], 'Promissory Note, Real Estate Mortgage');
+  assert.equal(pairs['Legal Documents'], 'Promissory Note, Real Estate Mortgage, Deed of Undertaking');
   assert.equal(pairs['Credit Conditions'], 'REM on Lot 12');
   // No Legal Documents checklist (the read-only Decision checkboxes live in the VII table's rows).
   assert.equal(byType(tree, 'AdminChecklist').length, 0);

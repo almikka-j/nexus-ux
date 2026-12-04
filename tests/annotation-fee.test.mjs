@@ -57,8 +57,8 @@ test('Legal page: Encode Annotation — one multi-select field picks the titles 
   assert.match(card, /'Select the collateral first'/);
   // The button is Request Annotation Fee (not Encode).
   assert.match(card, /Request Annotation Fee\s*<\/Button>/);
-  // The card's subtitle is just where the titles stand; no "Annotations · n" label (2026-12-03).
-  assert.match(card, /`\$\{free\} of \$\{collaterals\.length\} \$\{collaterals\.length === 1 \? 'title' : 'titles'\} not yet annotated`/);
+  // No subtitle on the card (2026-12-04) — the Legal Decision's notice says what is not yet annotated; no "Annotations · n" label.
+  assert.doesNotMatch(card, /not yet annotated/);
   assert.doesNotMatch(card, /Annotations · \{fees\.length\}/);
   assert.doesNotMatch(card, />\s*Encode Annotation\s*</);
   assert.match(card, /onSubmit\(\{ \.\.\.values, collateralIds: selected \}\)/);
@@ -134,4 +134,20 @@ test('Edit vs approve conflict: each save bumps the revision; Fee Approvals acts
   assert.match(approvals, /This request was edited while you were reviewing it/);
   assert.match(approvals, /Edited \{formatAdminDate\(row\.edited\.at, \{ time: true \}\)\}/);
   assert.match(read('src/sections/admin/review-fee-dialog.tsx'), /\{notice\}/);
+});
+
+test('annotationPending: Docs in Order waits for every title annotated and every fee Paid (2026-12-04)', () => {
+  const ids = ['c1', 'c2', 'c3'];
+  assert.equal(fee.annotationPending([], []), '');
+  assert.equal(fee.annotationPending([], ids), '3 of 3 titles not yet annotated');
+  const paid = { ...fee.createAnnotationFee('a'), collateralIds: ['c1', 'c2'], status: 'approved', payment: { ...fee.createAnnotationFee().payment, paidAt: '2026-12-04T00:00:00Z' } };
+  assert.equal(fee.annotationPending([paid], ids), '1 of 3 titles not yet annotated');
+  const pending = { ...fee.createAnnotationFee('b'), collateralIds: ['c3'], status: 'pending-approval' };
+  assert.equal(fee.annotationPending([paid, pending], ids), '1 annotation fee not yet paid');
+  assert.equal(fee.annotationPending([paid, { ...pending, status: 'approved', payment: paid.payment }], ids), '');
+  // Fill with Sample Data lives only in the floating settings — never in the modal (2026-12-04).
+  const card = read('src/sections/admin/legal/legal-annotation-fee.tsx');
+  assert.doesNotMatch(card, /<Button[^>]*>\s*Fill/);
+  assert.match(card, /useRegisterPageActions\([\s\S]{0,400}label: 'Fill Annotation Fee with Sample Data'/);
+  assert.match(read('src/layouts/admin/nav-settings-button.tsx'), /zIndex: \(theme\) => theme\.zIndex\.modal \+ 1/);
 });

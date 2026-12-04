@@ -11,7 +11,8 @@ import DialogContent from '@mui/material/DialogContent';
 import { Iconify } from 'src/components/iconify';
 import { formatAdminDate, outlinedNavyButtonSx } from 'src/components/admin-ui';
 
-import { renderTemplate, DOCUMENT_TEMPLATES } from './legal-templates';
+import { templateFor, renderTemplate } from './legal-templates';
+import { useManagedTemplates } from './legal-template-store';
 import { downloadLegalPdf, downloadLegalDocx } from './legal-export';
 
 import type { LegalDocDraft } from './legal-types';
@@ -30,8 +31,11 @@ export function LegalPreviewDialog({
   fields: Record<string, string>;
   onClose: () => void;
 }) {
+  // Re-render when an uploaded template changes (Legal Document Management).
+  useManagedTemplates();
   if (!doc) return null;
-  const template = DOCUMENT_TEMPLATES[doc.key];
+  // The template the document was generated from (or will be, while Requested) — 2026-12-04.
+  const template = templateFor(doc.key, fields);
   const signed = doc.status === 'signed';
   return (
     <Dialog open={!!doc} onClose={onClose} fullWidth maxWidth="md">
@@ -73,6 +77,7 @@ export function LegalPreviewDialog({
             color: '#111',
             '& p': { my: 1.5 },
             '& ul': { pl: 3 },
+            '& img': { maxWidth: '100%' },
           }}
         >
           {signed && (
@@ -98,7 +103,8 @@ export function LegalPreviewDialog({
             </Box>
           )}
           {/* A letter has its own letterhead (2026-12-03); the instruments a centred title. */}
-          {!template.letter && (
+          {/* An uploaded template (2026-12-04) carries its own title. */}
+          {!template.letter && !template.source && (
             <Typography component="h1" sx={{ fontFamily: 'inherit', fontSize: 18, fontWeight: 700, textAlign: 'center', textTransform: 'uppercase', letterSpacing: '0.04em', mb: 3 }}>
               {template.title}
             </Typography>
@@ -106,9 +112,11 @@ export function LegalPreviewDialog({
           {/* renderTemplate escapes every field; the template body itself is ours. */}
           {/* eslint-disable-next-line react/no-danger */}
           <Box dangerouslySetInnerHTML={{ __html: renderTemplate(doc.key, fields) }} />
-          <Typography sx={{ fontFamily: 'inherit', fontSize: 11, color: '#999', textAlign: 'center', mt: 6 }}>
-            Sample template for legal review — to be replaced by the legal team&apos;s template.
-          </Typography>
+          {!template.source && (
+            <Typography sx={{ fontFamily: 'inherit', fontSize: 11, color: '#999', textAlign: 'center', mt: 6 }}>
+              Sample template for legal review — to be replaced by the legal team&apos;s template.
+            </Typography>
+          )}
         </Box>
       </DialogContent>
     </Dialog>

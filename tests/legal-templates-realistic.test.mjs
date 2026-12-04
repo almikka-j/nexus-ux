@@ -42,8 +42,9 @@ test('the instruments read like real ones — parties, WITNESSETH, signatures, w
   assert.match(ds, /Net Proceeds of the Loan \(1 less 2\.b\) PHP 487,500\.00/);
   const letter = t.renderTemplate('approval-letter', fields);
   assert.equal(t.DOCUMENT_TEMPLATES['approval-letter'].letter, true);
-  assert.match(text(letter), /Re: Approval of Loan Application/);
-  assert.match(text(letter), /CONFORME/);
+  // PGFC's own letter (2026-12-04): the terms table and the conditions for all loan facilities.
+  for (const part of ['Congratulations! Your application for loan facility with PRIME GLOBAL FINANCE CORPORATION (PGFC) has been approved.', 'Principal repayment', 'LEGAL DOCUMENTS WILL PROVIDE.', 'CONDITIONS FOR ALL LOAN FACILITIES', 'You have 60 days upon receipt of this letter', 'CONFORME'])
+    assert.ok(text(letter).includes(part), part);
   // Values are escaped; blanks read as lines to fill.
   assert.match(t.renderTemplate('promissory-note', { ...fields, borrower: '<b>x</b>' }), /&lt;b&gt;x&lt;\/b&gt;/);
   assert.match(t.renderTemplate('promissory-note', { ...fields, spouse: '' }), /__________/);
@@ -54,6 +55,7 @@ test('preview and PDF / DOCX: no generic signature lines (each document has its 
   const exporter = readFileSync(new URL('../src/sections/admin/legal/legal-export.ts', import.meta.url), 'utf8');
   assert.doesNotMatch(preview, /'Borrower \/ Signatory'/);
   assert.doesNotMatch(exporter, /class="signatures"/);
-  assert.match(preview, /\{!template\.letter && \(/);
-  assert.match(exporter, /\$\{letter \? '' : `<h1>\$\{title\}<\/h1>`\}/);
+  // An uploaded template (2026-12-04) carries its own title too.
+  assert.match(preview, /\{!template\.letter && !template\.source && \(/);
+  assert.match(exporter, /\$\{letter \|\| source \? '' : `<h1>\$\{title\}<\/h1>`\}/);
 });

@@ -13,7 +13,7 @@
 > lives), `docs/210-request-payments.md` (once either fee is approved,
 > the "record payment / mark as paid" action lives entirely on that
 > page, not here — Appraisal's own payment is per-bundle too now),
-> `docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md`
+> `docs/170-request-appraiser.md` (Appraisal Fee → Data model)
 > (the design doc for the CI Fee-stays-flat / Appraisal-Fee-goes-per-bundle
 > restructure), and `docs/225-admin-design-system.md` (the
 > `StatusBadge`/`FactChip` header and `ConfirmDialog` approve/decline
@@ -48,7 +48,7 @@ single whole-application batch status down onto each
 `AppraisalReportBundle` itself, so two bundles on the same application
 can be at different approval states and are approved/declined
 independently. See
-`docs/superpowers/specs/2026-09-14-per-bundle-appraisal-fee-approval-design.md`.
+`docs/170-request-appraiser.md` (Appraisal Fee → Data model).
 
 Clicking the CI Fee row navigates to
 `paths.admin.feeApprovalsDetail('ci-fee')`
@@ -123,7 +123,7 @@ The list is the whole flow: **clicking a row opens the same modal as its button*
 A third fee type, **Annotation Fee** (`fee-kinds.ts` holds the three names and type-pill tones), from
 the Legal page (docs/220): **one row per annotation**, once submitted (For Approval) — **beside
 the live application's first CI / Appraisal fee** — with the details "{REM | CM} · {titles}" and the
-Total. Approve → Pending Payment → Payment Verification (the payment modal); Decline sends it back
+Total. Approve → Pending Payment → Submit Proof of Payment (the payment modal); Decline sends it back
 to the Legal page with the reason. The Type filter has "Annotation Fee". **Edited while For Approval** (2026-12-03): the Legal
 page can still edit a fee until it is approved — the row then shows "Edited <date time>" under the
 status (hover lists the changes) and the Review dialog an **Edited** line (each change, from → to).
@@ -135,10 +135,10 @@ and the approver decides again. `ReviewFeeDialog` takes an optional `notice`. De
 ## Submit Payment (2026-11-26)
 
 **Renamed 2026-12-03:** the button (on the row and on the fee page) and the modal's title now read
-**Payment Verification** (was "Submit Payment" / "Submit payment"); the row button is 168px (column
-204px) to fit it. The flow, the statuses and the modal's fields are unchanged.
+**Submit Proof of Payment** (was "Submit Payment" / "Submit payment", briefly "Payment Verification"
+the same day); the row button is 192px (column 224px) to fit it. The flow, the statuses and the modal's fields are unchanged.
 
-Statuses: **For Approval** → (approve / decline) **Pending Payment** → (Submit Payment) **For Verification** → (Verify Payment) **Paid**. Once a fee is approved (Pending Payment), **Submit Payment is a button on the fee's detail page** — under its "Approved…" line; it opens the Submit payment modal (`FeePaymentAction` → `SubmitPaymentDialog`; fields in `usePaymentFormFields`); and **the row ends with the button too** (2026-11-26): both row buttons alike — outlined navy, small, 136px min width, like the Report List's Present; **Review** on a For Approval row → `ReviewFeeDialog` (the request read-only — Type, Details, Amount, Requested by — Reason (required to decline), Decline / Approve; same actions as the fee page: CI approve sets `approved`, CI decline re-seeds a fresh request, Appraisal uses `approveAppraisalBundleFee` / `declineAppraisalBundleFee`), **Submit Payment** on a Pending Payment row → the Submit payment modal; sample rows act in page state (a declined sample leaves the list); after submitting, both show where the payment stands. The button opens **`SubmitPaymentDialog`** (`submit-payment-dialog.tsx`): title "Submit payment" (16/700 like the other admin dialogs), subtitle "{applicant} · {fee} · ₱{amount}", Proof of payment (optional, labelled above like the other fields; `AdminFileDropzone` "Choose the file — PDF, JPG or PNG"), **Payment method\*** (`PAYMENT_METHOD_OPTIONS`), **Payment date\***, Deposited to (optional, `DEPOSITED_TO_ROSTER`), **Reference no.\***, Remarks (optional) — label above each field (`AdminLabeledField`), two per row; Cancel / **Submit for verification** (disabled until the three required fields are in). It saves into the fee's `PaymentDetails` (`orNumber` = reference no., `orDate` = payment date) with `submittedAt` / `submittedBy` (the assigned officer). Status helper: `paymentStatus(payment)` / `PAYMENT_STATUS_COPY` in admin-context.
+Statuses: **For Approval** → (approve / decline) **Pending Payment** → (Submit Payment) **For Verification** → (Verify Payment) **Paid**. Once a fee is approved (Pending Payment), **Submit Payment is a button on the fee's detail page** — under its "Approved…" line; it opens the Submit payment modal (`FeePaymentAction` → `SubmitPaymentDialog`; fields in `usePaymentFormFields`); and **the row ends with the button too** (2026-11-26): both row buttons alike — outlined navy, small, 136px min width, like the Report List's Present; **Review** on a For Approval row → `ReviewFeeDialog` (the request read-only — Type, Details, Amount, Requested by — Reason (required to decline), Decline / Approve; same actions as the fee page: CI approve sets `approved`, CI decline re-seeds a fresh request, Appraisal uses `approveAppraisalBundleFee` / `declineAppraisalBundleFee`), **Submit Payment** on a Pending Payment row → the Submit payment modal; sample rows act in page state (a declined sample leaves the list); after submitting, both show where the payment stands. The button opens **`SubmitPaymentDialog`** (`submit-payment-dialog.tsx`): title "Submit payment" (16/700 like the other admin dialogs), subtitle "{applicant} · {fee} · ₱{amount}", Upload Proof of Payment (optional — was "Proof of payment" until 2026-12-03; labelled above like the other fields; `AdminFileDropzone` "Choose the file — PDF, JPG or PNG"), **Payment method\*** (`PAYMENT_METHOD_OPTIONS`), **Payment date\***, Deposited to (optional, `DEPOSITED_TO_ROSTER`), **Reference no.\***, Remarks (optional) — label above each field (`AdminLabeledField`), two per row; Cancel / **Submit for verification** (disabled until the three required fields are in). It saves into the fee's `PaymentDetails` (`orNumber` = reference no., `orDate` = payment date) with `submittedAt` / `submittedBy` (the assigned officer). Status helper: `paymentStatus(payment)` / `PAYMENT_STATUS_COPY` in admin-context.
 
 **This page holds For Approval and Pending Payment only** (2026-11-26, superseding a short-lived Verify Payment here): once a fee's payment is submitted it leaves this list for **Payment Verification** (`docs/210`), where it is verified; the detail page then just says "Payment submitted for verification … — in Payment Verification". Pending Payment is **grey** (neutral), apart from For Approval's amber. **Sample rows** (`sample-fees.ts` — the Application List's sample applicants, "Sample" badge): one For Approval, one Pending Payment; a sample row opens **its own fee page** (`/admin/fee-approvals/sample/{n}`, `paths.admin.feeApprovalsSample`, `sample-fee-detail-view.tsx`) laid out like the live approval pages — the header card (icon tile, applicant + Sample, App No. · email, status, the fact strip: Description / CI Fee Amount, or Properties / Appraisal Fee / Requested On), the "{Fee} Details" card (line item — applicant or TCT numbers + appraiser — description, amount, Total), then Approve / Decline — each opens its dialog like a live fee page (Approve? confirm; Reason for declining) — (For Approval) or Submit Payment → the modal (Pending Payment); all in page state, reload starts it over.
 
