@@ -1,8 +1,8 @@
 # Reviews and Approval (Application → Reviews and Approval)
 
 > **Maintenance rule:** update this file whenever `src/sections/admin/reviews-approval/*` or the
-> Reviews and Approval step wiring change (last: 2026-12-10 — the Memorandum Approval flow from the
-> business's Application Process chart). Companion to `docs/215-presentation.md` (the step before
+> Reviews and Approval step wiring change (last: 2026-12-10 — the Memorandum Approval card shows the
+> status only; the memo opens in a modal). Companion to `docs/215-presentation.md` (the step before
 > — its Decision leads here) and `docs/220-legal.md` (the step after).
 
 ## What it is
@@ -64,9 +64,13 @@ nav beside three cards (2026-12-03):
    client **Deferred**. PGFC's memo (content from the business's
    screenshot, look from the design system): **Memo To · Memo From · Date** / **Subject · Prepared by ·
    Endorsed by** (three per row), then **Background**, **Request** (required) and
-   **Recommendation / Justification** (`RichTextField`, auto-saved). Header: the status badge (Draft →
-   For Approval → Approved / Disapproved). **No Download** (removed 2026-12-10). **Endorse** sits at the bottom
-   right of the form (needs Subject and Request). While the memo is a draft, the floating
+   **Recommendation / Justification** (`RichTextField`, auto-saved). **The card shows the status only
+   (2026-12-10, no table):** one bordered row like the Assigned Appraiser card's — left: the
+   subject + the status badge (Draft → For Approval → Approved / Disapproved), "To <Memo To>", and
+   "x of y approved" once endorsed (`memoCount`); right: **Write Memo** (Draft) / **View Memo**
+   (endorsed) with "Endorsed on <date>" under it. The button opens `MemorandumDialog` (sticky header with the badge, G17): the form while
+   Draft, `MemorandumContent` once endorsed. **No Download** (removed 2026-12-10). **Endorse** sits
+   at the bottom of the modal (`DialogActions`, needs Subject and Request) and closes it. While the memo is a draft, the floating
    **Fill with Sample Data** fills it. Endorse copies
    **every Presentation attendee, by committee**, as the memo's voters (votes cleared). Once endorsed
    the memo reads as a **report** (`MemorandumContent`, 2026-12-10 — the report-page layout, docs/225
