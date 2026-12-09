@@ -65,7 +65,7 @@ export function ApprovalLetterCard({
     if (file) onUploadSigned(file.name, await fileToDataUrl(file));
   };
   // Once sent, View / Download give the letter that went to the client.
-  const fields = letter.status === 'requested' || letter.status === 'generated' ? liveFields : letter.fields;
+  const fields = approvalLetterViewFields(letter, liveFields);
   const copy = APPROVAL_LETTER_STATUS_COPY[letter.status];
 
   return (
@@ -145,8 +145,14 @@ export function ApprovalLetterCard({
   );
 }
 
-/** View — the letter on a page (Arial, like PGFC's template), Download in the header beside the X. */
-function ApprovalLetterViewDialog({ open, fields, onClose }: { open: boolean; fields: Record<string, string>; onClose: () => void }) {
+/** The letter's fields as View / Download give them: as it stands while Ready, as sent once out
+ * for signing. */
+export const approvalLetterViewFields = (letter: LegalDocDraft, liveFields: Record<string, string>) =>
+  letter.status === 'requested' || letter.status === 'generated' ? liveFields : letter.fields;
+
+/** View — the letter on a page (Arial, like PGFC's template), Download in the header beside the X.
+ * Also opened from the Memorandum Approval's reports (2026-12-10). */
+export function ApprovalLetterViewDialog({ open, fields, onClose }: { open: boolean; fields: Record<string, string>; onClose: () => void }) {
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
       <Stack direction="row" alignItems="flex-start" justifyContent="space-between" sx={{ px: 3, pt: 2.5, pb: 1.5 }}>

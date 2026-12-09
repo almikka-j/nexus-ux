@@ -105,6 +105,9 @@ comparison.
 1. `ApplicationReviewHeader` (`step="Step 5 · Appraisal"`,
    `reviewStep="appraisal"`, `hideApplicationCard`).
 2. `ApplicationDetailsCard` (collapsible, `officerNotesProcess="Appraisal"`).
+   *(2026-12-10)* Reviews and Approval's **Endorse to Appraisal** (an approved Memorandum
+   Approval, docs/218) adds each endorsed collateral here as a new row (skipping a number already
+   listed) and sets `appraisal.passed` back to null, so the Appraisal is open again.
 3. **Collateral titles** table — a checkbox row per TCT/CCT, used to select
    properties and assign an appraiser via a modal.
 4. **Assigned Appraiser** card (`AssignedAppraiserCard`) — rendered

@@ -631,9 +631,13 @@ these instead of re-typing the pattern.
 - **`AdminNotice({ tone, title?, children })`** *(G12)*: a tinted inline
   message (`TONE_COLORS[tone].bg`, toned icon, 12.5px body), e.g. why an
   action is blocked.
-- **`AdminApprovalHeaderCard({ icon, title, subtitle, status, chips })`** *(G14, 2026-10-28)*:
+- **`AdminApprovalHeaderCard({ icon, title, subtitle, status, chips, actions? })`** *(G14, 2026-10-28)*:
   the one header card for every Report Approvals detail page (Call
   Report, Appraisal, Credit Scoring, Financial Report).
+  - **`actions`** *(2026-12-10)*: optional report buttons under the chips (a node — pass an
+    `<AdminOverflowActions>`, G43: one line, the rest in ⋯) after a hairline divider, like the process pages' Application
+    Details card. Used by Memorandum Approval (Approval Letter, Credit approval / Presentation /
+    Appraisal / Financial evaluation report).
   - Layout: a 42px icon tile (`TONE_COLORS.info.bg`, always the original
     `solar:document-text-bold-duotone` report icon) with the applicant
     (`cardTitle`) and "App No. · email" (`denseSubtitle`); a `StatusBadge`

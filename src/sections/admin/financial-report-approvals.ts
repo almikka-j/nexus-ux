@@ -1,7 +1,7 @@
 // src/sections/admin/financial-report-approvals.ts
 //
 // Financial Evaluation's financial reports — Financial Statement, Financial
-// Highlights, Cash Flow Statement — are each approved separately through
+// Highlights, Financial Evaluation Overview, Cash Flow Statement — are each approved separately through
 // Request → Report Approvals. At least one must be filled in, and every
 // filled-in report must be approved before the application can be
 // endorsed to Credit Scoring (docs/120-financial-evaluation.md, "Decision
@@ -13,18 +13,21 @@ import type {
   CashFlowStatement,
   FinancialHighlights,
 } from 'src/auth/admin-context';
+import type { FinancialEvaluationOverview } from './financial-overview/financial-overview-types';
 
-export type FinancialReportPart = 'financial-statement' | 'financial-highlights' | 'cash-flow';
+export type FinancialReportPart = 'financial-statement' | 'financial-highlights' | 'overview' | 'cash-flow';
 
 export const FINANCIAL_REPORT_PARTS: { key: FinancialReportPart; label: string }[] = [
   { key: 'financial-statement', label: 'Financial Statement' },
   { key: 'financial-highlights', label: 'Financial Highlights' },
+  { key: 'overview', label: 'Financial Evaluation Overview' },
   { key: 'cash-flow', label: 'Cash Flow Statement' },
 ];
 
 export const FINANCIAL_REPORT_PART_LABEL: Record<FinancialReportPart, string> = {
   'financial-statement': 'Financial Statement',
   'financial-highlights': 'Financial Highlights',
+  overview: 'Financial Evaluation Overview',
   'cash-flow': 'Cash Flow Statement',
 };
 
@@ -48,6 +51,7 @@ export function createInitialFinancialReportApprovals(): FinancialReportApproval
   return {
     'financial-statement': createInitialApproval(),
     'financial-highlights': createInitialApproval(),
+    overview: createInitialApproval(),
     'cash-flow': createInitialApproval(),
   };
 }
@@ -77,6 +81,7 @@ type FinancialReportSources = {
   financialStatement: FinancialStatement;
   financialHighlights: FinancialHighlights;
   cashFlowStatement: Pick<CashFlowStatement, 'savedAt'>;
+  financialEvaluationOverview: FinancialEvaluationOverview;
 };
 
 const hasText = (value: unknown) => typeof value === 'string' && value.trim() !== '';
@@ -84,6 +89,14 @@ const hasText = (value: unknown) => typeof value === 'string' && value.trim() !=
 /** A part counts as filled in once any of its data is non-empty. */
 export function isFinancialReportPartFilled(part: FinancialReportPart, review: FinancialReportSources): boolean {
   if (part === 'cash-flow') return review.cashFlowStatement.savedAt !== null;
+  // Any typed text or ticked box (kept here, not imported, so this module stays dependency-free).
+  if (part === 'overview') {
+    const typed = (value: unknown): boolean =>
+      value === true ||
+      (typeof value === 'string' && hasText(value.replace(/<[^>]*>/g, ''))) ||
+      (!!value && typeof value === 'object' && Object.values(value).some(typed));
+    return typed(review.financialEvaluationOverview);
+  }
   const periods = Object.values(
     part === 'financial-statement' ? review.financialStatement : review.financialHighlights
   ) as Record<string, unknown>[];

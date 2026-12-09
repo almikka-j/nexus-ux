@@ -78,7 +78,7 @@ export function presentationStatus(_draft: PresentationDraft, _creditApproval: C
 }
 
 /** Every attendee, with their committee — all of them vote (2026-11-26: no Availability any more). */
-export function presentVoters(draft: PresentationDraft) {
+export function presentVoters(draft: Pick<PresentationDraft, 'attendees'>) {
   return COMMITTEE_KEYS.flatMap((committee) => draft.attendees[committee].map((attendee) => ({ committee, attendee })));
 }
 

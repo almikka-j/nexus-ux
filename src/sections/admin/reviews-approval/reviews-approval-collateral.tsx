@@ -42,12 +42,12 @@ import { EMPTY_ADDRESS, composeAddress, COLLATERAL_TYPES, type AddressParts } fr
 
 import type { CollateralAmendment } from './reviews-approval-types';
 
-// Collateral Amendments (docs/218-reviews-and-approval.md, 2026-12-03): additional collateral the
-// approval needs — Add Collateral (the Offered Collateral's fields: Type, TCT / Ref. No., Market
-// Value, Location in parts — Real Estate only) → For Client Agreement; the page's Decision settles
-// it: Proceed to Legal → Agreed (it joins the Offered Collateral), Amendment Rejected → rejected
-// with the reason. While For Client Agreement a row can be edited — in place, in a row right under
-// it (`AdminTableEditRow`, docs/225 G45) — or removed.
+// Collateral Amendments (docs/218-reviews-and-approval.md; 2026-12-10 — shown once the Memorandum
+// Approval is approved): the additional collateral the memo asked for — Add Collateral (the Offered
+// Collateral's fields: Type, TCT / Ref. No., Market Value, Location in parts — Real Estate only) →
+// To Endorse; the Decision's Endorse to Appraisal sends it on (Endorsed — it joins the Offered
+// Collateral and the Appraisal). While To Endorse a row can be edited — in place, in a row right
+// under it (`AdminTableEditRow`, docs/225 G45) — or removed.
 
 type Entry = { type: string; refNo: string; marketValue: string; parts: AddressParts };
 type Saved = Pick<CollateralAmendment, 'type' | 'refNo' | 'marketValue' | 'location' | 'locationParts'>;
@@ -139,8 +139,11 @@ export function CollateralAmendmentsCard({
   onAdd,
   onUpdate,
   onRemove,
+  editable = true,
 }: {
   amendments: CollateralAmendment[];
+  /** Only while the approved memo's collateral is being added (earlier rounds read only). */
+  editable?: boolean;
   onAdd: (entry: Saved) => void;
   onUpdate: (id: string, entry: Saved) => void;
   onRemove: (id: string) => void;
@@ -154,11 +157,15 @@ export function CollateralAmendmentsCard({
     <Box id="reviews-approval-collateral" sx={{ ...adminCardSx, scrollMarginTop: 96 }}>
       <AdminCardHeading
         title="Collateral Amendments"
-        subtitle="Optional — only when the approval needs additional collateral. If the client agrees, Proceed to Legal adds it to the Offered Collateral; if not — Amendment Rejected."
+        subtitle={
+          editable
+            ? 'The memo is approved — add the collateral it asked for, then Endorse to Appraisal in the Decision below: it joins the Offered Collateral and goes to the Appraisal.'
+            : 'Collateral endorsed to the Appraisal in an earlier round.'
+        }
         // A card-header action: solid navy, small — like the Approval Letter's For Document Signing
         // just above (and Add bank statement). Hidden while a row is being added or edited.
         action={
-          !busy ? (
+          editable && !busy ? (
             <Button
               size="small"
               variant="contained"
@@ -229,7 +236,7 @@ export function CollateralAmendmentsCard({
                     </TableCell>
                     <TableCell align="right">
                       {/* Edit / Remove — neutral navy (never red); only while still asked of the client. */}
-                      {item.status === 'pending' && (
+                      {editable && item.status === 'pending' && (
                         <Stack direction="row" spacing={0.25} justifyContent="flex-end">
                           <IconButton
                             size="small"
@@ -267,7 +274,7 @@ export function CollateralAmendmentsCard({
             </TableBody>
           </AdminTableCard>
         ) : (
-          !adding && <AdminTableEmptyState compact icon="solar:home-2-bold-duotone" title="No additional collateral needed" />
+          !adding && <AdminTableEmptyState compact icon="solar:home-2-bold-duotone" title="No collateral added yet" />
         )}
       </Stack>
 

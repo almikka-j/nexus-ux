@@ -17,20 +17,22 @@ import { FinancialStatementModal } from './financial-statement-modal';
 import { FinancialStatementReport } from './financial-statement-report';
 import { FinancialHighlightsModal } from './financial-highlights-modal';
 import { FinancialHighlightsReport } from './financial-highlights-report';
+import { FinancialOverviewModal } from './financial-overview/financial-overview-modal';
+import { FinancialOverviewReport } from './financial-overview/financial-overview-report';
 import { FinancialReportApprovalStatus, FinancialReportSubmitButton } from './financial-report-approval-line';
 
 import type { FinancialReportPart } from './financial-report-approvals';
 
 // ----------------------------------------------------------------------
 // Financial Evaluation's Financial Summary card — the workspace for the
-// three legacy sub-tools (Financial Statement, Bank Loans, Financial
-// Highlights). Each row opens a deep data-entry form (Manage) and an
+// four sub-tools (Financial Statement, Bank Loans, Financial Highlights,
+// Financial Evaluation Overview). Each row opens a deep data-entry form (Manage) and an
 // on-screen report view (View). All report figures are pure client-side
 // arithmetic (financial-summary-calcs.ts) — no XLS/PDF export. Informational:
 // does not gate the page's Endorse / Disapprove decision.
 // ----------------------------------------------------------------------
 
-type ToolKey = 'financialStatement' | 'bankLoans' | 'financialHighlights';
+type ToolKey = 'financialStatement' | 'bankLoans' | 'financialHighlights' | 'overview';
 type ActiveTool = ToolKey | null;
 type ActiveMode = 'manage' | 'view';
 
@@ -53,6 +55,12 @@ const ITEMS: { key: ToolKey; label: string; description: string; part?: Financia
     label: 'Financial Highlights',
     description: 'Key metrics table — gross sales, net income, ratios, DSCR, rating.',
   },
+  {
+    key: 'overview',
+    part: 'overview',
+    label: 'Financial Evaluation Overview',
+    description: "The credit analyst's 5C assessment — dashboard, capacity, collateral, compliance, decision & endorsement.",
+  },
 ];
 
 export function FinancialSummaryCard() {
@@ -73,7 +81,7 @@ export function FinancialSummaryCard() {
         titleFontWeight={800}
         subtitleSx={{ fontSize: 12, mt: 0 }}
         bodySx={{ pt: 2 }}
-        subtitle="The three financial work products. Use Manage to enter data and View for the computed report."
+        subtitle="The four financial work products. Use Manage to enter data and View for the computed report."
         expanded={expanded}
         onToggle={() => setExpanded((prev) => !prev)}
       >
@@ -148,6 +156,8 @@ export function FinancialSummaryCard() {
         open={activeTool === 'financialHighlights' && activeMode === 'view'}
         onClose={closeTool}
       />
+      <FinancialOverviewModal open={activeTool === 'overview' && activeMode === 'manage'} onClose={closeTool} />
+      <FinancialOverviewReport open={activeTool === 'overview' && activeMode === 'view'} onClose={closeTool} />
     </Box>
   );
 }

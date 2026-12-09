@@ -46,6 +46,7 @@ import { fCurrency } from 'src/utils/format-number';
 
 import { SAMPLE_APPLICATION } from './sample-application';
 import { isFailedSample, useSampleApplications } from './sample-reconsiderations';
+import { REVIEWS_APPROVAL_DECISION_COPY } from './reviews-approval/reviews-approval-state';
 import type { SampleApplicationEntry } from './sample-applications';
 
 import type { ReviewStep } from 'src/auth/admin-context';
@@ -762,6 +763,13 @@ export function ApplicationListView({ accountSolicitation = false }: Application
                           <StatusBadge tone="error" label="Failed Initial Credit Checking" dot />
                         ) : row.isLive && row.step === 'creditChecking' && forRevision ? (
                           <StatusBadge tone="error" label="For Revision" dot />
+                        ) : row.isLive && row.step === 'reviewsApproval' && (review.reviewsApproval.decision === 'not-availed' || review.reviewsApproval.decision === 'declined') ? (
+                          // Reviews and Approval's endings (docs/218, 2026-12-10).
+                          <StatusBadge
+                            tone={REVIEWS_APPROVAL_DECISION_COPY[review.reviewsApproval.decision].tone}
+                            label={REVIEWS_APPROVAL_DECISION_COPY[review.reviewsApproval.decision].label}
+                            dot
+                          />
                         ) : row.statusOverride ? (
                           <StatusBadge tone={row.statusOverride.tone} label={row.statusOverride.label} dot />
                         ) : (

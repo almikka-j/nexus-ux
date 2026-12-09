@@ -15,6 +15,7 @@ import { APPRAISAL_DOC_META } from './requirement-checklist-docs';
 import { buildSampleCallReportFields } from './call-report/sample-call-report';
 import { nextReportApprovalSampleStep } from './report-approval-sample-steps';
 import { FINANCIAL_REPORT_PARTS, isFinancialReportPartFilled } from './financial-report-approvals';
+import { buildSampleFinancialOverview } from './financial-overview/financial-overview-state';
 import {
   buildSampleChattelReport,
   buildSampleAppraisalReport,
@@ -25,7 +26,7 @@ import type { ReportApprovalSampleInput, ReportApprovalSampleScope } from './rep
 
 // ----------------------------------------------------------------------
 // Report Approvals sample data: every approval request (Call Report,
-// Appraisal Report, the three Financial Reports) opens
+// Appraisal Report, the four Financial Reports) opens
 // filled in and waiting on a decision, so Approve / Decline are there to
 // try. The Report Approvals list fills in every request ('all'); each
 // approval detail page passes its own scope and fills in only its process.
@@ -47,6 +48,7 @@ export function useReportApprovalSamples(scope: ReportApprovalSampleScope = 'all
     setAppraisalBundleChattelReport,
     setAppraisalBundleMachineriesReport,
     fillFinancialEvaluationSample,
+    setFinancialEvaluationOverview,
     submitFinancialReportForApproval,
   } = useAdmin();
 
@@ -83,6 +85,7 @@ export function useReportApprovalSamples(scope: ReportApprovalSampleScope = 'all
     financial: {
       anyFilled: FINANCIAL_REPORT_PARTS.some((part) => isFinancialReportPartFilled(part.key, review)),
       unsubmittedFilledParts,
+      overviewFilled: isFinancialReportPartFilled('overview', review),
     },
   };
   const step = hydrated ? nextReportApprovalSampleStep(input, scope) : null;
@@ -165,6 +168,9 @@ export function useReportApprovalSamples(scope: ReportApprovalSampleScope = 'all
       }
       case 'fill-financial-reports':
         fillFinancialEvaluationSample();
+        break;
+      case 'fill-financial-overview':
+        setFinancialEvaluationOverview(() => buildSampleFinancialOverview());
         break;
       case 'submit-financial-report':
         submitFinancialReportForApproval(unsubmittedFilledParts[0]);

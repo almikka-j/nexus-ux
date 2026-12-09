@@ -101,6 +101,8 @@ Presentation File and Mark as Presented were removed. Order:
 - **Minutes & Directives** (card, at the bottom) — the presenter's form: two `RichTextField`s with placeholders ("Summary of the application, key findings from the reports, risks and recommendation" / "What the committee directed — action items, who is responsible, due dates"), auto-saved.
 - Toasts for add / remove.
 
+- **Reused by Reviews and Approval (2026-12-10):** the Presentation's attendees (every committee) are copied as the voters of Reviews and Approval's **Memorandum Approval**, and `PresentationVotes` now takes any `{ attendees }` (the memo's vote uses the same table) — `docs/218-reviews-and-approval.md`.
+
 ## Approver (Report Approvals)
 
 **2026-12-03 (latest):** the header card's facts (five, like the other approval headers): **Loan

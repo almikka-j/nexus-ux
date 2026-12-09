@@ -42,6 +42,7 @@ import { withFacilityEdits } from './credit-approval/credit-approval-report';
 import { CREDIT_APPROVAL_STATUS_COPY } from './credit-approval/credit-approval-options';
 import { committeeLabel, PRESENTATION_STATUS_COPY } from './presentation/presentation-options';
 import { approvedCount, presentationStatus } from './presentation/presentation-state';
+import { memoCount, memorandumStatus, MEMORANDUM_STATUS_COPY } from './reviews-approval/reviews-approval-state';
 
 import type { CallReportApprovalStatus, HeadApprovalStatus } from 'src/auth/admin-context';
 
@@ -116,6 +117,13 @@ export function ReportApprovalsView() {
     ? `${presentationCommittee.map(committeeLabel).join(', ')} · Approved ${presentationCount.approved}/${presentationCount.present}`
     : '—';
   // Before the Credit Approval is approved it reads "Not ready" (For Approval once it is).
+  // Memorandum Approval (Reviews and Approval, 2026-12-10): always listed (the live row); Not ready
+  // until the officer endorses the memo.
+  const memorandum = review.reviewsApproval.memorandum;
+  const memoStatus = memorandumStatus(memorandum);
+  const memoTally = memoCount(memorandum);
+  const memoDetails = memoStatus === 'draft' ? 'Not endorsed yet' : `${memorandum.subject || 'Memorandum'} · Approved ${memoTally.approved}/${memoTally.total}`;
+  const memoRowCopy = memoStatus === 'draft' ? { label: 'Not ready', tone: 'neutral' as const } : MEMORANDUM_STATUS_COPY[memoStatus];
   const presentationRowCopy =
     presentationRowStatus === 'for-approval' ? PRESENTATION_STATUS_COPY['for-approval'] : { label: 'Not ready', tone: 'neutral' as const };
 
@@ -369,6 +377,44 @@ export function ReportApprovalsView() {
                     </TableCell>
                     <TableCell>
                       <StatusBadge tone={presentationRowCopy.tone} label={presentationRowCopy.label} />
+                    </TableCell>
+                    <TableCell>
+                      <IconButton size="small" sx={{ color: '#8891A6' }}>
+                        <Iconify icon="eva:arrow-ios-forward-fill" width={18} />
+                      </IconButton>
+                    </TableCell>
+                  </TableRow>
+                  <TableRow
+                    hover
+                    onClick={() => router.push(paths.admin.reportApprovalsDetail('memorandum'))}
+                    sx={adminTableBodyRowSx({ clickable: true })}
+                  >
+                    <TableCell>
+                      <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>
+                        {applicantName}
+                      </Typography>
+                      <Typography sx={{ fontSize: 12, color: '#8891A6' }}>App No. {appNo}</Typography>
+                    </TableCell>
+                    <TableCell>
+                      <AdminTypePill label="Memorandum Approval" tone="info" />
+                    </TableCell>
+                    <TableCell>
+                      <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={memoDetails}>
+                        {memoDetails}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      <Typography sx={{ fontSize: 13.5, color: '#5A6273' }} noWrap title={requestedByDisplay}>
+                        {requestedByDisplay}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      <Typography sx={{ fontSize: 13.5, color: '#5A6273' }}>
+                        {memorandum.submittedAt ? new Date(memorandum.submittedAt).toLocaleDateString() : '—'}
+                      </Typography>
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge tone={memoRowCopy.tone} label={memoRowCopy.label} />
                     </TableCell>
                     <TableCell>
                       <IconButton size="small" sx={{ color: '#8891A6' }}>

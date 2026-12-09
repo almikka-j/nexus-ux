@@ -312,7 +312,9 @@ export const APPROVAL_STATUS_COPY: Record<ApprovalStatus, { label: string; tone:
 /**
  * The header card at the top of every approval detail page: an icon tile,
  * the applicant (title) and "App No. · email" (subtitle), the request's
- * status, then a fact-chip strip of the request's key details.
+ * status, then a fact-chip strip of the request's key details — and, optionally (2026-12-10), a
+ * divider and a row of report buttons under it, like the Application Details card of the process
+ * pages (AdminOverflowActions, G43: one line, the rest in ⋯).
  */
 export function AdminApprovalHeaderCard({
   icon = 'solar:document-text-bold-duotone',
@@ -320,6 +322,7 @@ export function AdminApprovalHeaderCard({
   subtitle,
   status,
   chips,
+  actions,
 }: {
   /** Defaults to the original report icon — every approval page uses it. */
   icon?: string;
@@ -327,6 +330,9 @@ export function AdminApprovalHeaderCard({
   subtitle: ReactNode;
   status: { tone: SemanticTone; label: string };
   chips: { label: string; value: ReactNode }[];
+  /** Report buttons under the chips — pass an `<AdminOverflowActions>` (e.g. the reports an
+   * approver weighs the request against). */
+  actions?: ReactNode;
 }) {
   return (
     <Box sx={adminCardSx}>
@@ -366,6 +372,7 @@ export function AdminApprovalHeaderCard({
           ))}
         </AdminFactChipRow>
       </Box>
+      {actions ? <Box sx={{ mt: 2.5, pt: 2.5, borderTop: '1px solid #EEF0F5' }}>{actions}</Box> : null}
     </Box>
   );
 }

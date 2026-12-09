@@ -24,6 +24,7 @@ export type ReportApprovalSampleStep =
   | 'submit-appraisal-fee'
   | 'submit-appraisal-report'
   | 'fill-financial-reports'
+  | 'fill-financial-overview'
   | 'submit-financial-report';
 
 export type ReportApprovalSampleInput = {
@@ -39,7 +40,8 @@ export type ReportApprovalSampleInput = {
     }[];
     paymentReceived: boolean;
   };
-  financial: { anyFilled: boolean; unsubmittedFilledParts: string[] };
+  /** `overviewFilled` false = the Financial Evaluation Overview is still blank (sessions from before it existed). */
+  financial: { anyFilled: boolean; unsubmittedFilledParts: string[]; overviewFilled?: boolean };
 };
 
 export type ReportApprovalSampleScope = 'all' | 'call-report' | 'appraisal' | 'financial-report';
@@ -75,6 +77,7 @@ export function nextReportApprovalSampleStep(
 
   if (includes('financial-report')) {
     if (!input.financial.anyFilled) return 'fill-financial-reports';
+    if (input.financial.overviewFilled === false) return 'fill-financial-overview';
     if (input.financial.unsubmittedFilledParts.length > 0) return 'submit-financial-report';
   }
 

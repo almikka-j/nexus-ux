@@ -236,9 +236,9 @@ const COMPONENT_REGISTRY: { g: string; name: string; purpose: string; source: st
   {
     g: "G14",
     name: "AdminApprovalHeaderCard",
-    purpose: "Approval header card",
+    purpose: "Approval header card (optional report buttons under the chips — actions, AdminOverflowActions)",
     source: "components/admin-ui/admin-cards.tsx",
-    usedIn: "appraisal-approver-bundle-view, call-report-approval-bundle-view, credit-approval-approval-detail-view, credit-scoring-approval-detail-view, financial-report-approval-view"
+    usedIn: "appraisal-approver-bundle-view, call-report-approval-bundle-view, credit-approval-approval-detail-view, credit-scoring-approval-detail-view, financial-report-approval-view, presentation-approval-detail-view, memorandum-approval-detail-view (with actions)"
   },
   {
     g: "G16",

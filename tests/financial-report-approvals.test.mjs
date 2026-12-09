@@ -29,6 +29,7 @@ function emptyReview() {
     financialStatement: Object.fromEntries(PERIODS.map((p) => [p, emptyStatementPeriod()])),
     financialHighlights: Object.fromEntries(PERIODS.map((p) => [p, emptyHighlightsPeriod()])),
     cashFlowStatement: { savedAt: null },
+    financialEvaluationOverview: { dashboard: { character: { riskFlag: '', assessment: '' } }, capital: { fs: { checked: false, remarks: '' } } },
   };
 }
 
@@ -37,10 +38,11 @@ test('fresh approvals are all not submitted', () => {
   assert.deepEqual(plain(FINANCIAL_REPORT_PARTS), [
     { key: 'financial-statement', label: 'Financial Statement' },
     { key: 'financial-highlights', label: 'Financial Highlights' },
+    { key: 'overview', label: 'Financial Evaluation Overview' },
     { key: 'cash-flow', label: 'Cash Flow Statement' },
   ]);
   const initial = plain(createInitialFinancialReportApprovals());
-  for (const part of ['financial-statement', 'financial-highlights', 'cash-flow']) {
+  for (const part of ['financial-statement', 'financial-highlights', 'overview', 'cash-flow']) {
     assert.deepEqual(initial[part], { status: 'not-submitted', submittedAt: null, decidedAt: null, decidedBy: null, declineReason: null });
   }
 });
@@ -65,13 +67,14 @@ test('hydrate fills missing parts and ignores junk', () => {
 test('filled predicates per part', () => {
   const { isFinancialReportPartFilled } = load();
   const review = emptyReview();
-  for (const part of ['financial-statement', 'financial-highlights', 'cash-flow']) {
+  for (const part of ['financial-statement', 'financial-highlights', 'overview', 'cash-flow']) {
     assert.equal(isFinancialReportPartFilled(part, review), false, part);
   }
   review.financialStatement['2024'].grossSales = '100000';
   review.financialHighlights.interim.rating = 'A';
   review.cashFlowStatement.savedAt = '2026-10-28T00:00:00.000Z';
-  for (const part of ['financial-statement', 'financial-highlights', 'cash-flow']) {
+  review.financialEvaluationOverview.capital.fs.checked = true;
+  for (const part of ['financial-statement', 'financial-highlights', 'overview', 'cash-flow']) {
     assert.equal(isFinancialReportPartFilled(part, review), true, part);
   }
   const linesOnly = emptyReview();

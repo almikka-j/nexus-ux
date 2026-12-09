@@ -76,6 +76,7 @@ function renderDetail({ part, status }) {
     './financial-statement-report': { FinancialStatementReportContent: 'FinancialStatementReportContent' },
     './financial-highlights-report': { FinancialHighlightsReportContent: 'FinancialHighlightsReportContent' },
     './cash-flow-statement-card': { CashFlowStatementReportContent: 'CashFlowStatementReportContent' },
+    './financial-overview/financial-overview-report': { FinancialOverviewReportContent: 'FinancialOverviewReportContent' },
   };
   const exports = {};
   runInNewContext(
@@ -104,6 +105,7 @@ test('the detail page renders the matching report inline for each part', () => {
   const expected = {
     'financial-statement': 'FinancialStatementReportContent',
     'financial-highlights': 'FinancialHighlightsReportContent',
+    overview: 'FinancialOverviewReportContent',
     'cash-flow': 'CashFlowStatementReportContent',
   };
   for (const [part, component] of Object.entries(expected)) {

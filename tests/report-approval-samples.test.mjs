@@ -46,6 +46,8 @@ test('steps run in order until every request is actionable', () => {
 
   assert.equal(next({ ...ready(), financial: { anyFilled: false, unsubmittedFilledParts: [] } }), 'fill-financial-reports');
   assert.equal(next({ ...ready(), financial: { anyFilled: true, unsubmittedFilledParts: ['cash-flow'] } }), 'submit-financial-report');
+  // A session from before the Financial Evaluation Overview existed: fill it in, then submit it.
+  assert.equal(next({ ...ready(), financial: { anyFilled: true, unsubmittedFilledParts: [], overviewFilled: false } }), 'fill-financial-overview');
 });
 
 test('real decisions are never overridden', () => {

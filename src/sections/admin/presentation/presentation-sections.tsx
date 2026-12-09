@@ -103,14 +103,15 @@ function Section({
 }
 
 /** The vote's progress and every attendee's vote, by committee (the required one first) — the
- * Presentation's Voting card, and read-only on Reviews and Approval. `onRemove` — the presenter
- * can remove an added attendee. */
+ * Presentation's Voting card, and the Memorandum Approval's vote (Reviews and Approval and its
+ * Report Approvals page, 2026-12-10). `onRemove` — the presenter can remove an added attendee. */
 export function PresentationVotes({
   draft,
   committees,
   onRemove,
 }: {
-  draft: PresentationDraft;
+  /** The attendees by committee — the Presentation's, or the Memorandum Approval's (2026-12-10). */
+  draft: Pick<PresentationDraft, 'attendees'>;
   /** The required committees (the Credit Approval's Required Approval Authority — several can be). */
   committees: Committee[];
   onRemove?: (committee: Committee, attendee: PresentationAttendee) => void;

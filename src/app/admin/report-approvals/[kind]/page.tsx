@@ -6,6 +6,7 @@ import { CreditApprovalApprovalDetailView } from 'src/sections/admin/credit-appr
 import { CreditScoringApprovalDetailView } from 'src/sections/admin/credit-scoring/credit-scoring-approval-detail-view';
 import { FinancialReportApprovalView } from 'src/sections/admin/financial-report-approval-view';
 import { PresentationApprovalDetailView } from 'src/sections/admin/presentation/presentation-approval-detail-view';
+import { MemorandumApprovalDetailView } from 'src/sections/admin/reviews-approval/memorandum-approval-detail-view';
 
 // ----------------------------------------------------------------------
 
@@ -22,5 +23,7 @@ export default function Page({ params }: { params: { kind: string } }) {
   if (params.kind === 'credit-approval') return <CreditApprovalApprovalDetailView />;
   if (params.kind === 'financial-report') return <FinancialReportApprovalView />;
   if (params.kind === 'presentation') return <PresentationApprovalDetailView />;
+  // Reviews and Approval's Memorandum Approval (docs/218, 2026-12-10).
+  if (params.kind === 'memorandum') return <MemorandumApprovalDetailView />;
   return <CallReportApprovalBundleView />;
 }

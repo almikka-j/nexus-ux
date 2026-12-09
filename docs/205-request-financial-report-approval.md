@@ -10,9 +10,10 @@
 
 ## What this is
 
-Financial Evaluation's three financial reports are each approved
-separately: **Financial Statement**, **Financial Highlights**, and **Cash
-Flow Statement**. Added 2026-10-28.
+Financial Evaluation's four financial reports are each approved
+separately: **Financial Statement**, **Financial Highlights**, **Financial
+Evaluation Overview** (added 2026-12-10), and **Cash Flow Statement**. Added
+2026-10-28.
 
 - **On Financial Evaluation:** the officer fills a report in and clicks
   **Submit for Approval** on its row. The report becomes *For Approval*.
@@ -26,7 +27,7 @@ Flow Statement**. Added 2026-10-28.
 
 `review.financialReportApprovals: Record<FinancialReportPart,
 FinancialReportApproval>` in `AdminContext`, where the parts are
-`'financial-statement' | 'financial-highlights' | 'cash-flow'`. Each entry
+`'financial-statement' | 'financial-highlights' | 'overview' | 'cash-flow'`. Each entry
 holds `status`, `submittedAt`, `decidedAt`, `decidedBy`, and
 `declineReason`.
 
@@ -40,10 +41,17 @@ holds `status`, `submittedAt`, `decidedAt`, `decidedBy`, and
 - **Old sessions** hydrate to all *Not Submitted*
   (`hydrateFinancialReportApprovals`).
 - **Sample data:** Fill and Remove Sample Data reset every approval.
+- **Report Approvals sample (2026-12-10):** the list and the detail page
+  fill in and submit every financial report. A session whose Financial
+  Evaluation Overview is still blank (from before it existed) gets the
+  overview sample first (`fill-financial-overview`). So its row opens
+  *For Approval*, with the report inline and Approve / Decline.
 - **"Filled in":**
   - Financial Statement and Financial Highlights: any non-empty value in
     any period (fixed Balance Sheet row values included).
   - Cash Flow Statement: `savedAt !== null`.
+  - Financial Evaluation Overview: any typed text or ticked box (auto values
+    alone don't count).
 
 ## The detail page
 
@@ -53,7 +61,9 @@ Statement.
 
 The page is `Container maxWidth="xl"` (widened from `md` on 2026-11-04) so
 the multi-period reports show without squeezing; every other approval
-detail page stays `md`.
+detail page stays `md`. Since 2026-12-10 every part is full width on the page margins
+(`maxWidth={false}`, `px: { xs: 2, md: 5 }`), aligned with the Report
+Approvals list it opens from.
 
 1. **Back to Report Approvals.**
 2. **Header card:**

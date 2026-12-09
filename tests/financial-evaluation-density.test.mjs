@@ -150,6 +150,8 @@ function renderFinancialSummaryCard() {
     './financial-statement-report': { FinancialStatementReport: 'FinancialStatementReport' },
     './financial-highlights-modal': { FinancialHighlightsModal: 'FinancialHighlightsModal' },
     './financial-highlights-report': { FinancialHighlightsReport: 'FinancialHighlightsReport' },
+    './financial-overview/financial-overview-modal': { FinancialOverviewModal: 'FinancialOverviewModal' },
+    './financial-overview/financial-overview-report': { FinancialOverviewReport: 'FinancialOverviewReport' },
     './financial-report-approval-line': {
       FinancialReportApprovalStatus: 'FinancialReportApprovalStatus',
       FinancialReportSubmitButton: 'FinancialReportSubmitButton',
@@ -278,12 +280,12 @@ test('Financial Summary card uses the compact section and row rhythm', () => {
   const section = findAll(tree, (node) => node.type === 'CollapsibleSection')[0];
   assertCompactSection(section, 'Financial Summary');
   assert.equal(section.props.children.props.spacing, 1);
-  for (const label of ['Financial Statement', 'Bank Loans', 'Financial Highlights']) {
+  for (const label of ['Financial Statement', 'Bank Loans', 'Financial Highlights', 'Financial Evaluation Overview']) {
     const name = findText(section, label);
     assert.equal(name.props.sx.fontSize, 13, label);
   }
   const rows = findAll(section, (node) => node.type === 'Box' && node.props.sx?.border === '1px solid #EBEDF3');
-  assert.equal(rows.length, 3);
+  assert.equal(rows.length, 4);
   for (const row of rows) {
     assert.equal(row.props.sx.px, 1.5);
     assert.equal(row.props.sx.py, 1.25);
@@ -323,8 +325,8 @@ test('financial report rows carry their approval status and submit button; Bank 
   const summary = [renderFinancialSummaryCard().props.children].flat().find((node) => node?.type === 'CollapsibleSection');
   const statuses = findAll(summary, (node) => node.type === 'FinancialReportApprovalStatus').map((node) => node.props.part);
   const submits = findAll(summary, (node) => node.type === 'FinancialReportSubmitButton').map((node) => node.props.part);
-  assert.deepEqual(statuses, ['financial-statement', 'financial-highlights']);
-  assert.deepEqual(submits, ['financial-statement', 'financial-highlights']);
+  assert.deepEqual(statuses, ['financial-statement', 'financial-highlights', 'overview']);
+  assert.deepEqual(submits, ['financial-statement', 'financial-highlights', 'overview']);
   const cashFlow = [renderCashFlowCard().props.children].flat().find((node) => node?.type === 'CollapsibleSection');
   assert.equal(findAll(cashFlow, (node) => node.type === 'FinancialReportApprovalStatus')[0].props.part, 'cash-flow');
   assert.equal(findAll(cashFlow, (node) => node.type === 'FinancialReportSubmitButton')[0].props.part, 'cash-flow');

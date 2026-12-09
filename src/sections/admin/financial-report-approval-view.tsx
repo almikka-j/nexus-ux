@@ -33,6 +33,7 @@ import {
 } from 'src/components/admin-ui';
 
 import { CashFlowStatementReportContent } from './cash-flow-statement-card';
+import { FinancialOverviewReportContent } from './financial-overview/financial-overview-report';
 import { FinancialStatementReportContent } from './financial-statement-report';
 import { FinancialHighlightsReportContent } from './financial-highlights-report';
 import { FINANCIAL_REPORT_PARTS, FINANCIAL_REPORT_PART_LABEL } from './financial-report-approvals';
@@ -42,7 +43,7 @@ import { useReportApprovalSamples } from './report-approval-samples';
 
 // ----------------------------------------------------------------------
 // Report Approvals detail for one financial report (Financial Statement,
-// Financial Highlights, or Cash Flow Statement) — picked by `?part=`.
+// Financial Highlights, Financial Evaluation Overview, or Cash Flow Statement) — picked by `?part=`.
 // Header facts, the report itself inline, then Your Decision. Approving
 // every filled-in report unlocks Financial Evaluation's endorsement
 // (docs/205-request-financial-report-approval.md).
@@ -55,6 +56,7 @@ const APPROVER_NAME = 'Jaime Reyes';
 const REPORT_CONTENT: Record<FinancialReportPart, () => JSX.Element> = {
   'financial-statement': FinancialStatementReportContent,
   'financial-highlights': FinancialHighlightsReportContent,
+  overview: FinancialOverviewReportContent,
   'cash-flow': CashFlowStatementReportContent,
 };
 
@@ -115,7 +117,8 @@ export function FinancialReportApprovalView() {
   }
 
   return (
-    <Container maxWidth="xl" sx={adminPageSx}>
+    // Full width on the page margins, like the Report Approvals list it opens from.
+    <Container disableGutters maxWidth={false} sx={{ ...adminPageSx, px: { xs: 2, md: 5 } }}>
       <Stack spacing={ADMIN_CARD_STACK_SPACING}>
         <Box>
           <Button

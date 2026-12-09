@@ -7,7 +7,8 @@
 > `financial-summary-calcs.ts`, `financial-statement-modal.tsx`,
 > `financial-statement-report.tsx`, `bank-loans-modal.tsx`,
 > `bank-loan-report.tsx`, `financial-highlights-modal.tsx`, or
-> `financial-highlights-report.tsx` change. (`additional-financial-files-card.tsx`
+> `financial-highlights-report.tsx` change, or anything under
+> `src/sections/admin/financial-overview/` (the Financial Evaluation Overview, sub-tool 4). (`additional-financial-files-card.tsx`
 > still exists on disk but is no longer rendered on this page as of
 > 2026-10-21 — see History.) Companion to `docs/230-project-overview.md`,
 > `docs/090-account-solicitation-requirement-checklist.md` (the screen that actually collects
@@ -106,9 +107,10 @@ unchanged; `tests/financial-evaluation-density.test.mjs` guards it.
 A card (`FinancialSummaryCard` in `financial-summary-card.tsx`) — same
 `adminCardSx` + `CollapsibleSection` shell as the other cards
 (`docs/225-admin-design-system.md` §6), `subtitle` under the title,
-defaults expanded. It hosts the three legacy sub-tools — **Financial
+defaults expanded. It hosts four sub-tools — **Financial
 Statement**,
-**Bank Loans**, **Financial Highlights** — each a bordered row with just its
+**Bank Loans**, **Financial Highlights**, and (since 2026-12-10) the
+**Financial Evaluation Overview** — each a bordered row with just its
 name, a one-line description, and a **Manage** button (→ the sub-tool's
 data-entry modal) and a **View** button (→ the sub-tool's on-screen report
 modal). No per-row status pill or Remarks — the card holds **no state** of
@@ -371,6 +373,125 @@ export coming soon"). Footer is now two bordered **Prepared by** /
 Officer · {timestamp}`; Noted by: `—` / `Pending review`) — replacing the
 single centered "Prepared by · {timestamp}" line, matching the Cash Flow
 / Financial Statement reports' footer.
+
+### Financial Evaluation Overview (sub-tool 4)
+
+Added 2026-12-10, from the NEXUS Financial Evaluation v2 form. The credit
+analyst's 5C write-up, laid out like that form: the NEXUS sections in
+order, with unnumbered titles. The report has no separate header table — the
+Snapshot carries Borrower, Facility, Applied Amount and Purpose. No detail
+appears twice: Risk Classification sits only in the dashboard, and the
+recommended amount and tenor only in the Decision.
+
+**Files** (`src/sections/admin/financial-overview/`):
+- `financial-overview-types.ts`: the stored inputs.
+- `financial-overview-state.ts`: labels, create / hydrate / sample, and the
+  auto values.
+- `financial-overview-nexus.ts`: the system's own assessment (NEXUS).
+- `use-financial-overview.ts`: reads everything once for the form and the
+  report.
+- `financial-overview-document.tsx`: the read-only report, using docs/225's
+  report layout (G21 pill headers, G26 / FieldTable, G19 group labels, G29
+  AiReviewBox for NEXUS validation, G27 sign-off). It also exports the
+  read-only tables the form reuses.
+- `financial-overview-modal.tsx` (Manage): built like the Financial
+  Statement form on this page.
+  - Sticky header, then section cards (Overview Details fact chips, then the sections; no numbers in the titles).
+  - Each card: the system's read-only tables, then the analyst's inputs —
+    outlined fields three per row.
+  - AdminDataGrid for the Bank Summary: Credits and ADB tinted, Debits as
+    inputs.
+  - AdminFormTable for the Capital and Conditions checklists. Documents
+    verified in Requirement Checklist show a Verified badge.
+  - RichTextField for each Credit Assessment and the Rationale.
+  - Close and Submit for Approval at the **bottom**.
+- `financial-overview-report.tsx`: View, and inline on Report Approvals.
+- **Sign-off** (section 9 / the report's sign-off) appears only once the
+  overview is endorsed, i.e. submitted for approval.
+
+**State.** `review.financialEvaluationOverview` holds only what the analyst
+decides. Earlier records hydrate cleanly; old keys are dropped, and old
+Bank Summary rows keep only their debits.
+
+**Editable vs display-only (2026-12-10).**
+
+| Editable (the analyst's judgment, or no other source) | Display-only (auto or NEXUS) |
+|---|---|
+| Approval Routing, Overall Disposition | Header, Weighted Score, Risk Flag, NEXUS Assessment, Principal Basis, Risk Classification |
+| Basis Used (capacity) | The whole Snapshot, including Structure (= the tenor) |
+| Bank Summary **Debits** (the Bank Statement has none) | Character results; Bank Summary Month / Credits / ADB; Bank Analysis A; Constructed Cashflow; FS Highlights |
+| Collateral Relationship; Appraisal Credit Conditions | Collateral details from the Appraisal Reports |
+| Capital checklist (except documents already verified in Requirement Checklist) and remarks; Conditions checklist and remarks | Capital items verified in Requirement Checklist (locked as Complied) |
+| A Credit Assessment per section | NEXUS System Validation; the sign-off |
+| Recommendation, Rationale; Recommended Amount, Tenor / Structure, Interest Rate (start from an Auto value) | Primary / Secondary Repayment Source | The setter is
+`setFinancialEvaluationOverview(update)` (functional). Hydrate merges stored
+values over the blank record.
+
+**Auto values.** Display-only. The exception is Recommended Amount, Tenor
+and Interest Rate: these show their Auto value until the analyst types over
+it.
+
+| Where | Comes from |
+|---|---|
+| 1. Weighted Score | Credit Scoring factor scores: the submitted scorecard first, else computed live from the draft. Conditions = Business + Relationship + RAC. One note under the table says when the scores are preliminary or pending (not repeated per row). |
+| 2. Snapshot | Application and Call Report (facility and purpose changes). The recommended amount and structure live only in the Decision section. |
+| 3. Bureau checks (CMAP, NFIS/BAP, CIBI CRIF and Exposure, CIC, Loandex, PGFC Past Due) | The uploaded bureau report rows. |
+| 3. Residence / Business Verification, Reputation | The Credit Scoring scorecard's selections. |
+| 4. Bank Summary | Credits from Bank Statement deposits; ADB from daily balances, by month (P'000, latest 6 months). Debits are typed. |
+| 4A. Bank Analysis | Gross income = average credits; total expenses = average debits; external amort = Cash Flow other loans; existing PGFC amort = PGFC exposure; proposed PGFC amort = Cash Flow amortization. Operating income, net income and DSCR are computed. |
+| 4B. Constructed Cashflow | The Cash Flow Statement's Combined column, once saved. |
+| 4C. FS Highlights | `deriveHighlightsRow` for the five periods. |
+| 5. Collateral | The Appraisal Reports per property (real estate, chattel, machineries). |
+| 6. ITR, Bank Certificate, Bank Authorization | The Requirement Checklist document status (verified = Complied). |
+| 8. Amount, tenor, rate, risk classification, repayment sources | Cash Flow principal / term / rate (else the applied amount); scorecard classification; income source; first collateral. |
+
+**NEXUS (the system's assessment, 2026-12-10).** The **NEXUS Assessment**
+columns (section 1 per 5C, section 3 per check) and the **NEXUS System
+Validation** (section 8) are written by the system, never typed or stored.
+`financial-overview-nexus.ts` uses deterministic rules, with no external
+service. Each read has a status (clear / deviation / pending), shown as a
+green / amber / grey dot.
+- **Bureau checks:** no report → pending. Cases, adverse NFIS history,
+  overdue amounts and PGFC past due → deviation. Otherwise clear. CIBI
+  Exposure states the outstanding as a share of the recommended amount.
+- **Verification and reputation:** a negative, pending or material result is
+  a deviation.
+- **Character (5C):** lists the deviations, else the pending checks, else
+  clean.
+- **Capacity:** the DSCR, using the Credit Scoring scorecard's bands.
+  ≥ 1.25x is adequate, 1.00–1.24x is thin, < 1.00x is a deficit. Adds the
+  Cash Flow debt service ratio.
+- **Capital:** lists the requirements not complied with.
+- **Collateral:** a deviation when the recommended amount is above the max
+  loanable value, or a title has an annotation / lien. Otherwise it gives the
+  appraised value and the LTV.
+- **Conditions:** lists the controls not yet in place.
+- **Validation:** Key Risks = every deviation; Mitigating Factors = every
+  clear dimension.
+- **Risk Flag (per 5C):**
+  - clear → Standard Risk
+  - deviation → Elevated Risk – Policy Deviation – Endorsable
+  - pending → none yet
+  - Red Flag: a Credit Scoring hard stop (Character), or DSCR below 1.00x
+    (Capacity)
+- **Principal Basis (per 5C):** the data the read rests on. Character: the
+  bureau reports uploaded plus CI verification. Capacity: the ticked Basis
+  Used, else what is available. Capital: Requirement Checklist with the
+  complied count. Collateral: the Appraisal Report titles. Conditions: the
+  controls in place.
+- **Risk Classification:** the Credit Scoring classification, else the worst
+  5C flag.
+
+**Approval.** Approved like the other reports: part `'overview'` in
+`financialReportApprovals`, with Submit for Approval on the row and in the
+form. It is filled in once anything is typed or ticked. Editing an overview
+that is For Approval or Approved resets it. Section 9's sign-off is the
+Credit Analyst and Reviewed by (Head), the Report Approvals approver.
+
+**Sample.** Fill with Sample Data fills the analyst's fields only (routing,
+disposition, Basis Used, debits, collateral notes, checklists, Credit
+Assessments, recommendation, rationale) and
+leaves the auto fields blank so the auto values show.
 
 ### Cross-tool reads
 
@@ -696,8 +817,9 @@ gate on:
   disapprove path in this pipeline uses.
 
 **Financial report approval gate (2026-10-28; supersedes the earlier
-"informational only" rule).** Financial Statement, Financial Highlights and
-Cash Flow Statement are each approved separately in Request → Report
+"informational only" rule).** Financial Statement, Financial Highlights,
+Financial Evaluation Overview (since 2026-12-10) and Cash Flow Statement are
+each approved separately in Request → Report
 Approvals.
 
 - **Endorse to Credit Scoring** is enabled only when **at least one of the
