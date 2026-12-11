@@ -101,7 +101,6 @@ function load(file, { draft = BLANK_DRAFT, states = [], confirm = () => true, op
     '../application-details-card': { ApplicationDetailsCard: 'ApplicationDetailsCard' },
     './credit-approval-collateral': { CollateralOfferedSection: 'CollateralOfferedSection' },
     './credit-approval-fields': { TextInput: 'TextInput', FacilityField: 'FacilityField', MultiSelectField: 'MultiSelectField' },
-    './legal-documents-add-field': { LegalDocumentsAddField: 'LegalDocumentsAddField' },
     './credit-approval-options': OPTIONS,
     './credit-approval-state': {
       creditApprovalStatus: statusOf,
@@ -289,17 +288,16 @@ test('the open report has fill-in fields in place that save as you type', () => 
   // Three per line from md up (forms are three per row), 2 on sm.
   assert.deepEqual(plain(summaryGrid.props.sx.gridTemplateColumns), { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))' });
   assert.equal(byType(tree, 'FieldColumnTable').some((t) => t.props.columns[1] === 'NEXUS Assessment'), false);
-  // Legal Documents (2026-12-04): added by name — a type-ahead field suggesting the standard set; not a dropdown.
-  assert.equal(byType(tree, 'LegalDocumentsAddField').length, 1);
-  assert.equal(byType(tree, 'MultiSelectField').filter((field) => field.props.label === 'Legal Documents').length, 0);
+  // Legal Documents (2026-12-11): the dropdown multi-select again — not the type-and-Add field.
+  assert.equal(byType(tree, 'MultiSelectField').filter((field) => field.props.label === 'Legal Documents').length, 1);
   // No choice rows left outside the IV / VII tables.
   assert.equal(byType(tree, 'AdminChoiceRow').length, 0);
   // Credit Conditions is auto-populated, not a field; Legal Documents is a checklist.
   assert.ok(!byType(tree, 'TextInput').some((input) => input.props.label === 'Credit Conditions'));
   assert.equal(Object.fromEntries(byType(tree, 'FieldTableRow').flatMap((row) => row.props.pairs))['Credit Conditions'], 'REM on Lot 12');
-  const checklist = byType(tree, 'LegalDocumentsAddField')[0];
+  const checklist = byType(tree, 'MultiSelectField').find((field) => field.props.label === 'Legal Documents');
   assert.deepEqual(plain(checklist.props.value), []);
-  checklist.props.onChange(['promissory-note'], ['Deed of Undertaking']);
+  checklist.props.onChange(['promissory-note', 'other:Deed of Undertaking']);
   cycle.props.onChange('Renewal');
   product.props.onChange('SME Loan');
   // Loan Cycle, DOSRI and PEP: three dropdowns on one line; PEP starts from the Call Report's answer.

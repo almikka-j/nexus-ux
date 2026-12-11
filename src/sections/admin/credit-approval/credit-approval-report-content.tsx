@@ -23,7 +23,6 @@ import {
 import { facilityNumber, withFacilityEdits, creditRecommendationSentence } from './credit-approval-report';
 import { CollateralOfferedSection } from './credit-approval-collateral';
 import { TextInput, FacilityField, MultiSelectField } from './credit-approval-fields';
-import { LegalDocumentsAddField } from './legal-documents-add-field';
 import {
   authorityLabels,
   RISK_OPTIONS,
@@ -412,12 +411,23 @@ export function CreditApprovalReportContent({
         </FieldTable>
         {editable && (
           <Stack spacing={2}>
-            {/* Added by name with suggestions as you type (2026-12-04) — not picked from a list. */}
-            <LegalDocumentsAddField
-              options={LEGAL_DOCUMENT_OPTIONS}
-              value={draft.legalDocuments}
-              others={draft.otherLegalDocuments ?? []}
-              onChange={(legalDocuments, otherLegalDocuments) => onChange({ legalDocuments, otherLegalDocuments })}
+            {/* The app's dropdown multi-select again (2026-12-11 — was a type-and-Add field). A name added
+                the old way stays listed (`other:` options) until unticked; no new ones. */}
+            <MultiSelectField
+              label="Legal Documents"
+              options={[
+                ...LEGAL_DOCUMENT_OPTIONS,
+                ...(draft.otherLegalDocuments ?? []).map((name) => ({ value: `other:${name}`, label: name })),
+              ]}
+              value={[...draft.legalDocuments, ...(draft.otherLegalDocuments ?? []).map((name) => `other:${name}`)]}
+              placeholder="Select legal documents"
+              onChange={(picked) =>
+                onChange({
+                  // In the list's order.
+                  legalDocuments: LEGAL_DOCUMENT_OPTIONS.map((option) => option.value).filter((key) => picked.includes(key)),
+                  otherLegalDocuments: picked.filter((key) => key.startsWith('other:')).map((key) => key.slice('other:'.length)),
+                })
+              }
             />
             <TextInput
               outlined
