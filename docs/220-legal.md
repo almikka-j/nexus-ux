@@ -49,8 +49,9 @@ notarization and the client's signature, upload the signed copies, then decide. 
    annotate the mortgage on the titles, prepared **in parallel with the Legal Documents**, **one per
    annotation**. **Request Annotation Fee** (card header — renamed from Encode Annotation, 2026-12-03; disabled with a tooltip when there is no Offered
    Collateral or every title is annotated) opens **one modal, laid out like the Financial Statement**
-   (grey modal, sticky white header with **Submit for Approval** — a tooltip says what is missing —
-   and close; section cards). **Select the collateral first** (2026-12-03, latest): *Collateral* — one field, **Collateral**
+   (grey modal, sticky white header with the title and close; section cards; **Submit for Approval**
+   — Save Changes when editing — sits **at the bottom**, right-aligned after the fee (moved out of
+   the header 2026-12-11); a tooltip says what is missing). **Select the collateral first** (2026-12-03, latest): *Collateral* — one field, **Collateral**
    (the app's dropdown multi-select, `MultiSelectField`; each option "ref. no. · type" with the
    location under it; the picked titles are its chips). **The first title picked sets the collateral
    type** — titles of other types and **titles already annotated** are disabled in the list, the
@@ -88,7 +89,9 @@ notarization and the client's signature, upload the signed copies, then decide. 
    State `review.legal.annotationFees` (an older single `annotationFee` carries over); actions
    `createAnnotationFee` (selected collateral of one type, none already annotated),
    `resubmitAnnotationFee`, `approveAnnotationFee`, `declineAnnotationFee`, `setAnnotationFeePayment`,
-   `markAnnotationFeeAsPaid` (by id). Sample data: **six Real Estate titles (Lot / Blk) and two
+   `markAnnotationFeeAsPaid` (by id). **The card memoizes `inAnnotation`** (2026-12-11 fix — the
+   modal's floating-settings action depends on it; a new Map every render re-registered the action
+   in a loop and froze the page once Request Annotation Fee was clicked). Sample data: **six Real Estate titles (Lot / Blk) and two
    Chattels** are added to the Offered Collateral (only those not there; Remove takes them back out —
    ids `sample-legal-col-`); **and opening the Legal page with fewer than three titles on the Offered
    Collateral adds them too** (2026-12-03), so there are always several titles to pick, and one annotation over two Real Estate titles, approved and paid — the

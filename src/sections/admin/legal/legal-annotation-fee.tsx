@@ -192,22 +192,6 @@ function EncodeAnnotationDialog({
             </Typography>
           </Box>
           <Stack direction="row" spacing={1} alignItems="center">
-            {!readOnly && (
-              <Tooltip title={missing}>
-                <span>
-                  <Button
-                    onClick={() => onSubmit({ ...values, collateralIds: selected })}
-                    disabled={!!missing}
-                    variant="contained"
-                    startIcon={<Iconify icon="solar:send-square-bold-duotone" width={18} />}
-                    sx={{ ...primaryNavyButtonSx, px: 2.5, whiteSpace: 'nowrap' }}
-                  >
-                    {/* Editing a request still For Approval updates it in place. */}
-                    {mode === 'resubmit' && fee?.status === 'pending-approval' ? 'Save Changes' : 'Submit for Approval'}
-                  </Button>
-                </span>
-              </Tooltip>
-            )}
             <IconButton onClick={onClose} aria-label="Close">
               <Iconify icon="mingcute:close-line" width={22} />
             </IconButton>
@@ -305,6 +289,25 @@ function EncodeAnnotationDialog({
           </SectionCard>
           </>
           )}
+          {/* Submit at the bottom (2026-12-11), after the fee — not in the header. */}
+          {!readOnly && (
+            <Stack direction="row" justifyContent="flex-end">
+              <Tooltip title={missing}>
+                <span>
+                  <Button
+                    onClick={() => onSubmit({ ...values, collateralIds: selected })}
+                    disabled={!!missing}
+                    variant="contained"
+                    startIcon={<Iconify icon="solar:send-square-bold-duotone" width={18} />}
+                    sx={{ ...primaryNavyButtonSx, px: 2.5, whiteSpace: 'nowrap' }}
+                  >
+                    {/* Editing a request still For Approval updates it in place. */}
+                    {mode === 'resubmit' && fee?.status === 'pending-approval' ? 'Save Changes' : 'Submit for Approval'}
+                  </Button>
+                </span>
+              </Tooltip>
+            </Stack>
+          )}
         </Stack>
       </DialogContent>
     </Dialog>
@@ -331,7 +334,12 @@ export function LegalAnnotationFeeCard({
   onResubmit: (id: string, data: EncodedAnnotation) => void;
 }) {
   const [open, setOpen] = useState<{ mode: Mode; fee?: AnnotationFeeDraft } | null>(null);
-  const inAnnotation = new Map(fees.flatMap((fee) => fee.collateralIds.map((id) => [id, fee] as const)));
+  // Memoized (2026-12-11): the modal's floating-settings action depends on it — a new Map every
+  // render re-registered the action, re-rendered the page, and froze it once the modal opened.
+  const inAnnotation = useMemo(
+    () => new Map(fees.flatMap((fee) => fee.collateralIds.map((id) => [id, fee] as const))),
+    [fees]
+  );
   const free = collaterals.filter((item) => !inAnnotation.has(item.id)).length;
   const rowButtonSx = { px: 1.25, py: 0.25, fontSize: 12.5, minWidth: 0 };
   const cannotAdd = !collaterals.length ? 'Add the collateral in the Application Profile first' : !free ? 'Every title is already annotated' : '';
