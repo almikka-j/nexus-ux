@@ -2,9 +2,10 @@ import { createLegalDoc } from '../legal/legal-state';
 
 import type { SemanticTone } from 'src/components/admin-ui';
 
-import type { LegalDocDraft, LegalDocStatus } from '../legal/legal-types';
+import type { LegalDocDraft } from '../legal/legal-types';
 import type { Committee, PresentationDraft } from '../presentation/presentation-types';
 import type {
+  CreditApprovalRevision,
   ClientResponse,
   MemorandumFields,
   ApprovalMemorandum,
@@ -23,7 +24,7 @@ import type {
 //     Approved    → add the collateral → Endorse to Appraisal (the loop: Appraisal → Credit
 //                   Approval → Presentation → back here)
 //     Disapproved → Retain Credit Approval? Yes → the client is asked again on the first letter
-//                                           No  → Approved Account Not Availed (ends)
+//                                           No  → Approved – Not Availed (ends)
 
 const NO_CLIENT_RESPONSE = { clientResponse: '', clientRemarks: '', clientRespondedAt: null, clientRespondedBy: null } as const;
 const NO_DECISION = { decision: '', remarks: '', decidedAt: null, decidedBy: null } as const;
@@ -74,7 +75,7 @@ function hydrateMemorandum(value: Partial<ApprovalMemorandum> | undefined): Appr
 export function hydrateReviewsApproval(value: Partial<ReviewsApprovalDraft> | null | undefined): ReviewsApprovalDraft {
   const initial = createInitialReviewsApproval();
   const stored = Object.fromEntries(Object.entries(value ?? {}).filter(([key]) => key in initial)) as Partial<ReviewsApprovalDraft>;
-  // Drafts from the 2026-12-04 flow: Amendment Rejected reads as Approved Account Not Availed.
+  // Drafts from the 2026-12-04 flow: Amendment Rejected reads as Approved – Not Availed.
   const decision = (stored.decision as string) === 'amendment-rejected' ? 'not-availed' : (stored.decision as string) === 'revise-credit-approval' ? '' : stored.decision;
   return {
     ...initial,
@@ -94,19 +95,6 @@ function hydrateLetter(letter: LegalDocDraft | undefined): LegalDocDraft | null 
   return letter.status === 'generated' ? { ...letter, status: 'requested', fields: {}, generatedAt: null } : letter;
 }
 
-/** For Signing — the letter goes to the client with the fields as they stand now (kept, so a
- * later download is the letter that was sent). */
-export function sendLetterForSigning(letter: LegalDocDraft, fields: Record<string, string>, now: string): LegalDocDraft {
-  return letter.status === 'requested' ? { ...letter, status: 'for-signing', fields, generatedAt: now, updatedAt: now } : letter;
-}
-
-export const APPROVAL_LETTER_STATUS_COPY: Record<LegalDocStatus, { label: string; tone: SemanticTone }> = {
-  requested: { label: 'Ready', tone: 'info' },
-  generated: { label: 'Ready', tone: 'info' },
-  'for-signing': { label: 'For Signing', tone: 'warning' },
-  signed: { label: 'Signed', tone: 'success' },
-};
-
 /** Endorse to Appraisal (2026-12-10; Revise Credit Approval before it): the step starts over for
  * the next round — the letter, the client's decision, the memo and the decision cleared; the round (with its memo) kept in `revisions`; the collateral stays. */
 export function restartForRevision(
@@ -114,7 +102,7 @@ export function restartForRevision(
   reason: string,
   now: string,
   by: string | null,
-  kind: 'endorsed-appraisal' | 'revise-credit-approval' = 'endorsed-appraisal'
+  kind: NonNullable<CreditApprovalRevision['kind']> = 'endorsed-appraisal'
 ): ReviewsApprovalDraft {
   return {
     ...draft,
@@ -122,7 +110,7 @@ export function restartForRevision(
     ...NO_CLIENT_RESPONSE,
     memorandum: createMemorandum(),
     approvalLetter: createLegalDoc('approval-letter'),
-    revisions: [...draft.revisions, { reason, requestedAt: now, requestedBy: by, kind, ...(kind === 'endorsed-appraisal' && { memorandum: draft.memorandum }) }],
+    revisions: [...draft.revisions, { reason, requestedAt: now, requestedBy: by, kind, ...(kind !== 'revise-credit-approval' && { memorandum: draft.memorandum }) }],
   };
 }
 
@@ -139,11 +127,8 @@ export function retainCreditApproval(draft: ReviewsApprovalDraft, now: string, b
   };
 }
 
-/** The client signed the Approval Letter (CONFORME) and the copy is uploaded. */
-export const letterSigned = (draft: ReviewsApprovalDraft) => draft.approvalLetter.status === 'signed';
-
 export const REVIEWS_APPROVAL_DECISION_COPY: Record<Exclude<ReviewsApprovalDecision, ''>, { label: string; tone: SemanticTone }> = {
-  'proceed-legal': { label: 'Proceeded to Legal', tone: 'success' },
+  'proceed-legal': { label: 'Accepted', tone: 'success' },
   'not-availed': { label: 'Approved – Not Availed', tone: 'neutral' },
   declined: { label: 'Declined by Client', tone: 'error' },
 };
@@ -151,8 +136,9 @@ export const REVIEWS_APPROVAL_DECISION_COPY: Record<Exclude<ReviewsApprovalDecis
 /** Additional collateral not yet endorsed. */
 export const pendingAmendments = (draft: ReviewsApprovalDraft) => draft.collateralAmendments.filter((item) => item.status === 'pending');
 
-/** Proceed to Legal — the client accepted and the signed Approval Letter is uploaded. */
-export const canProceedToLegal = (draft: ReviewsApprovalDraft) => letterSigned(draft) && draft.clientResponse === 'accepted';
+/** Proceed to Legal — the client accepted. The Approval Letter is no longer signed (2026-12-10):
+ * it is read to the client on the call, View / Download only. */
+export const canProceedToLegal = (draft: ReviewsApprovalDraft) => draft.clientResponse === 'accepted';
 
 /** The step has its outcome (Legal / Not Availed / Declined) — nothing more to record. */
 export const isSettled = (draft: ReviewsApprovalDraft) => draft.decision !== '';
@@ -178,8 +164,28 @@ export const AMENDMENT_STATUS_COPY: Record<CollateralAmendmentStatus, { label: s
 const textOf = (html: string) => html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
 const hasMemoText = (memo: MemorandumFields) => Object.values({ ...memo, preparedBy: '', date: '' }).some((value) => typeof value === 'string' && textOf(value));
 
-/** Endorse needs the subject and the request. */
-export const memoReady = (memo: MemorandumFields) => !!memo.subject.trim() && !!textOf(memo.request);
+/** Memo To (2026-12-10) — a multiple select: the committees the memo goes to. Stored as one string,
+ * the picks joined with ", " in the options' order (`memoToList` reads it back). */
+export const MEMO_TO_OPTIONS = ['Senior Management Team (SMT)', 'Credit Committee (CRECOM)', 'Executive Committee (EXECOM)'];
+export const MEMO_TO_SHORT: Record<string, string> = { 'Senior Management Team (SMT)': 'SMT', 'Credit Committee (CRECOM)': 'CRECOM', 'Executive Committee (EXECOM)': 'EXECOM' };
+const MEMO_TO_SEPARATOR = ', ';
+/** A stored Memo To as its picks; free text from before the dropdown stays one pick. */
+export const memoToList = (value: string) => {
+  const parts = value.split(MEMO_TO_SEPARATOR).map((part) => part.trim()).filter(Boolean);
+  return parts.every((part) => MEMO_TO_OPTIONS.includes(part)) ? parts : value.trim() ? [value.trim()] : [];
+};
+export const memoToValue = (picks: string[]) => picks.join(MEMO_TO_SEPARATOR);
+
+/** Endorse needs Memo To, the subject and the request (Memo From, Date, Prepared by and Endorsed by
+ * are stamped on Endorse — the officer and the day, 2026-12-10). */
+export const memoReady = (memo: MemorandumFields) => !!memo.memoTo.trim() && !!memo.subject.trim() && !!textOf(memo.request);
+
+/** What Endorse stamps on the memo — not typed in the form (2026-12-10). */
+export function memoEndorsementStamp(by: string | null, at: Date = new Date()): Pick<MemorandumFields, 'memoFrom' | 'date' | 'preparedBy' | 'endorsedBy'> {
+  const name = by?.trim() || 'Account Officer';
+  const date = `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}`;
+  return { memoFrom: name, date, preparedBy: name, endorsedBy: name };
+}
 
 /** Everyone who votes on the memo, with their committee. */
 export function memoVoters(memo: ApprovalMemorandum) {

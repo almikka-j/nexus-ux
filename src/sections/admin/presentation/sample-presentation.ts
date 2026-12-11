@@ -9,9 +9,9 @@ const SAMPLE_LEGAL_NOTES =
   "<li>Secretary's Certificate needed for the business account</li>" +
   '<li>Fire insurance on the collateral, endorsed to the lender, before release</li></ul>';
 
-// Fill with Sample Data — minutes, directives and every attendee's
-// availability (the required committee present). No votes: the committee votes
-// in Report Approvals (there is no "presented" step, 2026-11-26).
+// Fill with Sample Data — minutes, directives, Legal Notes and every attendee's availability (the
+// required committee present). It fills the text only and never moves the stage (2026-12-10): the
+// officer still Proceeds, Submits the Legal Notes and records the Result. No votes.
 
 export function buildSamplePresentation(prev: PresentationDraft, committees: Committee[], officer: string | null): PresentationDraft {
   // Every attendee gets an availability (the required committee present).
@@ -38,8 +38,46 @@ export function buildSamplePresentation(prev: PresentationDraft, committees: Com
   };
 }
 
-// Fill with Sample Votes — the presentation sample, then every attendee present and
-// voted (2026-11-26): all approve except the last two — one defers, the last declines,
+/** The Legal View's auto-fill (2026-12-10): the vote completed — sent to the vote if it was not,
+ * and every attendee who has not voted yet votes Approved (a remark, stamped a minute apart). Votes
+ * already cast are kept. */
+export function completeVotes(prev: PresentationDraft, officer: string | null): PresentationDraft {
+  const keys: Committee[] = ['smt', 'crecom', 'execom'];
+  const now = Date.now();
+  let index = 0;
+  const attendees = { ...prev.attendees };
+  keys.forEach((key) => {
+    attendees[key] = prev.attendees[key].map((attendee) => {
+      if (attendee.vote) return attendee;
+      index += 1;
+      return {
+        ...attendee,
+        name: attendee.name || DEFAULT_NAMES[attendee.role] || '',
+        availability: 'present' as const,
+        vote: 'approved' as const,
+        remarks: 'Supported — repayment capacity and collateral cover are adequate.',
+        updatedAt: new Date(now - (10 - index) * 60 * 1000).toISOString(),
+      };
+    });
+  });
+  return { ...prev, attendees, sentToVoteAt: prev.sentToVoteAt ?? new Date(now - 15 * 60 * 1000).toISOString(), sentToVoteBy: prev.sentToVoteBy ?? officer };
+}
+
+/** The process views' auto-fill (2026-12-10): opening a later view finishes the steps before it —
+ * `voting` sends it to the vote; `legal-notes` also completes the vote (`completeVotes`); `result`
+ * also submits the Legal Notes (the sample notes when none are written). Never after the result. */
+export function completeThrough(prev: PresentationDraft, target: 'voting' | 'legal-notes' | 'result', officer: string | null): PresentationDraft {
+  if (prev.decision) return prev;
+  if (target === 'voting')
+    return prev.sentToVoteAt ? prev : { ...prev, sentToVoteAt: new Date().toISOString(), sentToVoteBy: officer };
+  const voted = completeVotes(prev, officer);
+  if (target === 'legal-notes' || voted.legalNotesSubmittedAt) return voted;
+  const written = voted.legalNotes.replace(/<[^>]*>/g, '').trim() ? voted.legalNotes : SAMPLE_LEGAL_NOTES;
+  return { ...voted, legalNotes: written, legalNotesSubmittedAt: new Date().toISOString(), legalNotesSubmittedBy: officer };
+}
+
+// Fill with Sample Votes — the presentation sample, sent to the vote (2026-12-10), then every
+// attendee present and voted (2026-11-26): all approve except the last two — one defers, the last declines,
 // each with a remark — so the tables and counts show each result. Votes are stamped a few minutes apart.
 export function buildSampleVotes(prev: PresentationDraft, committees: Committee[], officer: string | null): PresentationDraft {
   const base = buildSamplePresentation(prev, committees, officer);
@@ -65,9 +103,8 @@ export function buildSampleVotes(prev: PresentationDraft, committees: Committee[
       };
     });
   });
-  // Every attendee voted: the sample has proceeded to Reviews and Approval (nothing left pending).
-  const decided = base.decision
-    ? {}
-    : { decision: 'proceed' as const, decidedAt: new Date().toISOString(), decidedBy: officer };
-  return { ...base, attendees, ...decided };
+  // Every attendee voted: the stage moves on to the Legal Notes — the Result is the Admin / AO's
+  // (2026-12-10; no decision recorded here).
+  const now = new Date().toISOString();
+  return { ...base, attendees, sentToVoteAt: base.sentToVoteAt ?? now, sentToVoteBy: base.sentToVoteBy ?? officer };
 }

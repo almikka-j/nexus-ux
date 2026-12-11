@@ -108,6 +108,12 @@ export const paths = {
     // this prototype (at most one row of each kind per session), but which
     // of the two report types the detail page shows is meaningful.
     reportApprovals: '/admin/report-approvals',
+    // Memorandum Approval (2026-12-10) — its own nav item under Reviews and Approval (moved out of
+    // Report Approvals): the list, and one memo's page (`id` — the application, the encoded email).
+    memorandumApprovals: '/admin/memorandum-approvals',
+    memorandumApprovalDetail: (id: string) => `/admin/memorandum-approvals/${id}`,
+    // Loan Processing → Loan Availment (2026-12-11): its own nav dropdown, after Reviews and Approval's Accepted.
+    loanAvailment: '/admin/loan-availment',
     // `part` picks the financial report (financial-report kind only).
     reportApprovalsDetail: (
       kind: 'call-report' | 'appraisal' | 'credit-scoring' | 'credit-approval' | 'financial-report' | 'presentation' | 'memorandum',

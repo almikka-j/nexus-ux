@@ -132,9 +132,13 @@ export function AdminDecisionCard({
   more,
   resolved,
   notice,
+  headerAction,
 }: {
   title: string;
   subtitle: ReactNode;
+  /** Top right of the card, beside the title (2026-12-10) — a small undo-style action that is not
+   * a decision, e.g. Reviews and Approval's Clear Deferred. */
+  headerAction?: ReactNode;
   primary?: AdminDecisionAction;
   secondary?: AdminDecisionAction;
   /** Extra actions after the primary pair: outlined navy (e.g. Reload, Save All), or
@@ -145,8 +149,13 @@ export function AdminDecisionCard({
 }) {
   return (
     <Box sx={adminCardSx}>
-      <Typography sx={adminTypographySx.cardTitle}>{title}</Typography>
-      <Typography sx={adminTypographySx.denseSubtitle}>{subtitle}</Typography>
+      <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems="flex-start" gap={1.5}>
+        <Box sx={{ minWidth: 0 }}>
+          <Typography sx={adminTypographySx.cardTitle}>{title}</Typography>
+          <Typography sx={adminTypographySx.denseSubtitle}>{subtitle}</Typography>
+        </Box>
+        {headerAction && <Box sx={{ flexShrink: 0 }}>{headerAction}</Box>}
+      </Stack>
       {notice && <Box sx={{ mt: 2 }}>{notice}</Box>}
       {resolved ? (
         <Stack direction="row" spacing={1.25} alignItems="center" sx={{ mt: 2 }}>

@@ -7,10 +7,12 @@ import { useAdmin } from 'src/auth/admin-context';
 import { useLegalContext } from '../legal/use-legal-context';
 import { withFacilityEdits } from '../credit-approval/credit-approval-report';
 import { LEGAL_DOCUMENT_OPTIONS } from '../credit-approval/credit-approval-options';
-import { clean, approvalLetterFields, type LetterSecurity } from './approval-letter-fields';
+import { clean, letterEdits, approvalLetterFields, type LetterSecurity } from './approval-letter-fields';
 
 // The Approval Letter's fields for the open application (docs/218-reviews-and-approval.md) — what
-// Download puts in the letter; the pure builder is approval-letter-fields.ts.
+// Download puts in the letter; the pure builder is approval-letter-fields.ts. Legal's edits (Legal View,
+// 2026-12-10 — Account Name, Address, Terms and Conditions) sit in `approvalLetter.fields` and win over
+// the auto-filled values, wherever the letter shows (Reviews and Approval, Memorandum Approval).
 
 /** The letter's fields for the open application — what Download puts in the letter. */
 export function useApprovalLetterFields(): Record<string, string> {
@@ -36,7 +38,7 @@ export function useApprovalLetterFields(): Record<string, string> {
     const fromCollateral: LetterSecurity[] = applicationProfile.collaterals
       .filter((item) => clean(item.refNo))
       .map((item) => ({ tct: clean(item.refNo), owner: '', location: clean(item.location), lotArea: '' }));
-    return approvalLetterFields({
+    const auto = approvalLetterFields({
       date: new Date(),
       accountName: clean(snapshot?.source.accountName) || context.borrower,
       address: clean(snapshot?.source.address) || context.address,
@@ -49,5 +51,6 @@ export function useApprovalLetterFields(): Record<string, string> {
         ...(creditApproval.otherLegalDocuments ?? []),
       ],
     });
+    return { ...auto, ...letterEdits(review.reviewsApproval.approvalLetter.fields) };
   }, [review, context]);
 }

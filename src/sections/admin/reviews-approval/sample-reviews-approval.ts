@@ -1,38 +1,30 @@
 import { securityHtml } from './approval-letter-fields';
-import { memoVoters, memorandumOpen, reviewsApprovalStage } from './reviews-approval-state';
+import { COMMITTEE_MEMBERS, createAttendee } from '../presentation/presentation-state';
+import { memoVoters, memorandumOpen, memoAttendeesFrom, reviewsApprovalStage } from './reviews-approval-state';
 
-import { EMPTY_ADDRESS, composeAddress, type AddressParts } from '../application-profile/application-profile';
-
-import type { MemorandumFields, ApprovalMemorandum, CollateralAmendment, ReviewsApprovalDraft } from './reviews-approval-types';
+import type { PresentationDraft } from '../presentation/presentation-types';
+import type { MemorandumFields, ApprovalMemorandum, ReviewsApprovalDraft } from './reviews-approval-types';
 
 // Fill with Sample Data (docs/218-reviews-and-approval.md, 2026-12-10): fills whatever form is open
 // **where the step stands — it never starts the step over**: the Memorandum Approval's form while it
-// is a draft (the client Deferred), the additional collateral once the memo is approved (five: three
-// Real Estate with their location in parts, one Chattel, one Machineries). With sample data on, a
+// is a draft (the client Deferred), the vote while it is out (no Collateral Amendments since
+// 2026-12-10 — the approved memo goes to the Requirement Checklist or the Credit Approval). With sample data on, a
 // blank Approval Letter field reads a sample value. The decisions are left to make.
-
-const SAMPLE_AMENDMENTS: { type: string; refNo: string; marketValue: string; parts?: AddressParts; hoursAgo: number }[] = [
-  { type: 'Real Estate', refNo: 'TCT-2024-01277', marketValue: '850000', parts: { street: 'Lot 9 Block 4, Rizal Street', barangay: 'Barangay Poblacion', city: 'Makati', province: 'Metro Manila', zip: '1200' }, hoursAgo: 30 },
-  { type: 'Real Estate', refNo: 'TCT-2023-08841', marketValue: '1250000', parts: { street: 'Lot 3 Block 12, Mabini Street', barangay: 'Barangay Holy Spirit', city: 'Quezon City', province: 'Metro Manila', zip: '1121' }, hoursAgo: 29 },
-  { type: 'Real Estate', refNo: 'TCT-2022-11502', marketValue: '640000', parts: { street: 'Lot 15, Acacia Road', barangay: 'Barangay Lahug', city: 'Cebu City', province: 'Cebu', zip: '6000' }, hoursAgo: 28 },
-  { type: 'Chattel', refNo: 'PLT-NDQ-7431', marketValue: '520000', hoursAgo: 27 },
-  { type: 'Machineries', refNo: 'SN-KMT-PC200-55821', marketValue: '1800000', hoursAgo: 26 },
-];
 
 /** The memo's sample (Fill with Sample Data while the memo is a draft). */
 export const sampleMemoFields = (officer: string | null, today: string): MemorandumFields => ({
-  memoTo: 'Credit Committee and Executive Committee',
+  memoTo: 'Credit Committee (CRECOM), Executive Committee (EXECOM)',
   memoFrom: officer ?? 'Account Officer',
   date: today,
   subject: 'Request for amendment — additional collateral on the approved loan',
   background:
     '<p>The loan was approved by the committee at the Presentation and the Approval Letter was read to the client by phone. The client deferred: they asked to amend the terms before signing.</p>',
   request:
-    '<p>The client asks for a higher loan amount against additional collateral — three real estate properties, one vehicle and one unit of heavy equipment (listed in Collateral Amendments once approved).</p>',
+    '<p>The client asks for a higher loan amount against additional collateral — three real estate properties, one vehicle and one unit of heavy equipment (to be added in the Requirement Checklist once approved).</p>',
   recommendation:
     '<p>Recommend approval. The additional collateral covers the requested increase at the policy loan-to-value; the properties are to be appraised before the Credit Approval is revised.</p>',
   preparedBy: officer ?? 'Account Officer',
-  endorsedBy: 'Jaime Reyes — Credit Head',
+  endorsedBy: officer ?? 'Account Officer',
 });
 
 /** Every memo voter votes. Approved: all approve but the last, who declines. Disapproved: all
@@ -48,7 +40,7 @@ export function buildSampleMemoVotes(memo: ApprovalMemorandum, outcome: 'approve
         attendee.id,
         {
           vote: declines ? ('declined' as const) : ('approved' as const),
-          remarks: declines ? 'The added collateral should be appraised first before any increase is considered.' : '',
+          remarks: declines ? 'The added collateral should be appraised first before any increase is considered.' : 'Supported — the added collateral covers the higher amount.',
           updatedAt: new Date(now - (voters.length - index) * 4 * 60 * 1000).toISOString(),
         },
       ];
@@ -60,40 +52,15 @@ export function buildSampleMemoVotes(memo: ApprovalMemorandum, outcome: 'approve
   return { ...memo, attendees };
 }
 
-function sampleAmendments(officer: string | null): CollateralAmendment[] {
-  const now = Date.now();
-  const at = (hoursAgo: number) => new Date(now - hoursAgo * 60 * 60 * 1000).toISOString();
-  return SAMPLE_AMENDMENTS.map((item, index) => {
-    const parts = item.parts ?? EMPTY_ADDRESS;
-    return {
-      id: `sample-amendment-${index + 1}`,
-      type: item.type,
-      refNo: item.refNo,
-      marketValue: item.marketValue,
-      location: composeAddress(parts),
-      locationParts: parts,
-      status: 'pending',
-      remarks: '',
-      addedAt: at(item.hoursAgo),
-      addedBy: officer,
-      decidedAt: null,
-    };
-  });
-}
-
 /** Fill with Sample Data — the open form filled, the step's progress kept. */
 export function fillReviewsApprovalSampleInPlace(draft: ReviewsApprovalDraft, officer: string | null): ReviewsApprovalDraft {
   const stage = reviewsApprovalStage(draft);
   const memoDraft = memorandumOpen(draft) && !draft.memorandum.submittedAt && stage === 'memorandum';
   const memorandum = memoDraft ? { ...draft.memorandum, ...sampleMemoFields(officer, new Date().toISOString().slice(0, 10)) } : draft.memorandum;
-  // The sample collateral joins any already added (each sample once).
-  const known = new Set(draft.collateralAmendments.map((item) => item.id));
-  const collateralAmendments =
-    stage === 'memo-approved' ? [...draft.collateralAmendments, ...sampleAmendments(officer).filter((item) => !known.has(item.id))] : draft.collateralAmendments;
   // While the memo is out for the vote: the vote is filled — Disapproved (2026-12-10), to try Retain
-  // Credit Approval / Approved Account Not Availed; Fill with Sample Votes gives Approved.
+  // Credit Approval / Approved – Not Availed; Fill with Sample Votes gives Approved.
   const voted = draft.memorandum.submittedAt && stage === 'memorandum' ? buildSampleMemoVotes(memorandum, 'disapproved') : memorandum;
-  return { ...draft, memorandum: voted, collateralAmendments, sampleData: true };
+  return { ...draft, memorandum: voted, sampleData: true };
 }
 
 // With sample data on, a letter field the application can't fill yet (no Credit Approval or
@@ -112,4 +79,53 @@ const SAMPLE_LETTER: Record<string, string> = {
 
 export function withSampleLetterFields(fields: Record<string, string>): Record<string, string> {
   return Object.fromEntries(Object.entries({ ...SAMPLE_LETTER, ...fields }).map(([key, value]) => [key, value.trim() ? value : (SAMPLE_LETTER[key] ?? value)]));
+}
+
+/** The Memorandum Approval admin page's floating settings (2026-12-10): Ongoing Vote / Approved /
+ * Declined — a simulation that works whatever the step's state. The client Deferred, the memo filled
+ * (blank fields only) and endorsed, the decision cleared; then the votes: Ongoing — only the first
+ * voter has voted; Approved / Declined — everyone voted (buildSampleMemoVotes). With nobody on the
+ * Presentation's roster, CRECOM's members vote. */
+export function simulateMemorandumOutcome(
+  draft: ReviewsApprovalDraft,
+  presentation: PresentationDraft,
+  outcome: 'ongoing' | 'approved' | 'disapproved',
+  officer: string | null
+): ReviewsApprovalDraft {
+  const now = new Date().toISOString();
+  const sample = sampleMemoFields(officer, now.slice(0, 10));
+  const filled = Object.fromEntries(
+    Object.entries(sample).map(([key, value]) => {
+      const own = draft.memorandum[key as keyof typeof sample];
+      return [key, own && own.replace(/<[^>]*>/g, '').trim() ? own : value];
+    })
+  ) as MemorandumFields;
+  let attendees = memoAttendeesFrom(presentation);
+  if (!Object.values(attendees).some((list) => list.length))
+    attendees = { ...attendees, crecom: COMMITTEE_MEMBERS.crecom.map((member) => ({ ...createAttendee(member.position, false, member.name), availability: 'present' as const })) };
+  const endorsed: ApprovalMemorandum = { ...draft.memorandum, ...filled, submittedAt: draft.memorandum.submittedAt ?? now, submittedBy: draft.memorandum.submittedBy ?? officer, attendees };
+  let memorandum = endorsed;
+  if (outcome === 'ongoing') {
+    const first = memoVoters(endorsed)[0]?.attendee.id;
+    const voted = buildSampleMemoVotes(endorsed, 'approved');
+    memorandum = {
+      ...endorsed,
+      attendees: Object.fromEntries(
+        Object.entries(voted.attendees).map(([committee, list]) => [committee, list.map((attendee) => (attendee.id === first ? attendee : { ...attendee, vote: '' as const, remarks: '', updatedAt: null }))])
+      ) as ApprovalMemorandum['attendees'],
+    };
+  } else memorandum = buildSampleMemoVotes(endorsed, outcome);
+  return {
+    ...draft,
+    decision: '',
+    remarks: '',
+    decidedAt: null,
+    decidedBy: null,
+    clientResponse: 'deferred',
+    clientRemarks: '',
+    clientRespondedAt: draft.clientResponse === 'deferred' ? draft.clientRespondedAt : now,
+    clientRespondedBy: draft.clientResponse === 'deferred' ? draft.clientRespondedBy : officer,
+    memorandum,
+    sampleData: true,
+  };
 }

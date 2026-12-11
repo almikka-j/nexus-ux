@@ -133,3 +133,71 @@ test('no attachments (Additional Files removed 2026-12-02)', () => {
   assert.equal('attachments' in state.createInitialPresentation(), false);
   assert.equal('attachments' in state.hydratePresentation({ attachments: [{ id: 'f1' }] }), false);
 });
+
+test('staged flow (2026-12-10): attendees → voting → legal-notes → result → decided; old decisions migrate', () => {
+  const voteAll = (draft, vote = 'approved') =>
+    Object.fromEntries(['smt', 'crecom', 'execom'].map((c) => [c, draft.attendees[c].map((a) => ({ ...a, vote, updatedAt: '2026-12-10T01:00:00.000Z' }))]));
+  const fresh = state.createInitialPresentation();
+  assert.equal(state.presentationStage(fresh), 'attendees');
+  assert.equal(state.canSendToVote(fresh), true);
+  assert.equal(state.votingOpen(fresh), false);
+  const sent = { ...fresh, sentToVoteAt: '2026-12-10T00:00:00.000Z' };
+  assert.equal(state.presentationStage(sent), 'voting');
+  assert.equal(state.votingOpen(sent), true);
+  const voted = { ...sent, attendees: voteAll(sent) };
+  assert.equal(state.presentationStage(voted), 'legal-notes');
+  assert.equal(state.canSubmitLegalNotes(voted), false);
+  assert.equal(state.canSubmitLegalNotes({ ...voted, legalNotes: '<p>Check the TCT</p>' }), true);
+  const submitted = { ...voted, legalNotes: '<p>x</p>', legalNotesSubmittedAt: '2026-12-10T02:00:00.000Z' };
+  assert.equal(state.presentationStage(submitted), 'result');
+  assert.equal(state.presentationStage({ ...submitted, decision: 'approved' }), 'decided');
+  // Deferred stays on the Result until its next step is picked.
+  assert.equal(state.presentationStage({ ...submitted, decision: 'deferred' }), 'result');
+  assert.equal(state.presentationStage({ ...submitted, decision: 'deferred', deferAction: 'negative-list' }), 'decided');
+  assert.equal(state.votingOpen({ ...submitted, decision: 'approved' }), false);
+  // Defer → back to an earlier step: same attendees, votes cleared, the round kept.
+  const again = state.restartPresentation({ ...submitted, decision: 'deferred', remarks: 'ITR' }, 'credit-approval', 'now', 'AO');
+  assert.equal(state.presentationStage(again), 'attendees');
+  assert.equal(again.rounds.length, 1);
+  assert.equal(again.rounds[0].deferAction, 'credit-approval');
+  assert.equal(state.presentVoters(again).every(({ attendee }) => !attendee.vote), true);
+  // Before the staged flow: Proceed to Reviews and Approval → Approved (decided); CRECOM → none, but
+  // the votes mean it was already sent to the vote.
+  const legacy = state.hydratePresentation({ ...fresh, attendees: voteAll(fresh), decision: 'proceed', decidedAt: '2026-12-09T00:00:00.000Z', escalations: [] });
+  assert.equal(legacy.decision, 'approved');
+  assert.equal(state.presentationStage(legacy), 'decided');
+  const crecom = state.hydratePresentation({ ...fresh, attendees: voteAll(fresh), decision: 'proceed-crecom', decidedAt: 'x' });
+  assert.equal(crecom.decision, '');
+  assert.equal(crecom.decidedAt, null);
+  assert.equal(state.presentationStage(crecom), 'legal-notes');
+  assert.equal(state.hydratePresentation({ ...fresh, decision: 'declined', decidedAt: 'y' }).decision, 'disapproved');
+});
+
+test('Legal View auto-fill (2026-12-10): completes the vote, keeps the votes already cast', () => {
+  const sample = loadTsModule('src/sections/admin/presentation/sample-presentation.ts');
+  const fresh = state.createInitialPresentation();
+  const [first] = fresh.attendees.smt;
+  const oneDeclined = { ...fresh, attendees: { ...fresh.attendees, smt: [{ ...first, vote: 'declined', remarks: 'No', updatedAt: 'x' }, ...fresh.attendees.smt.slice(1)] } };
+  const done = sample.completeVotes(oneDeclined, 'AO');
+  assert.ok(done.sentToVoteAt);
+  assert.equal(done.sentToVoteBy, 'AO');
+  assert.equal(state.allVoted(done), true);
+  assert.equal(state.presentationStage(done), 'legal-notes');
+  assert.equal(done.attendees.smt[0].vote, 'declined');
+  assert.equal(done.attendees.smt[0].remarks, 'No');
+});
+
+test('process views auto-fill (2026-12-10): completeThrough voting / legal-notes / result; never after the result', () => {
+  const sample = loadTsModule('src/sections/admin/presentation/sample-presentation.ts');
+  const fresh = state.createInitialPresentation();
+  assert.equal(state.presentationStage(sample.completeThrough(fresh, 'voting', 'AO')), 'voting');
+  assert.equal(state.presentationStage(sample.completeThrough(fresh, 'legal-notes', 'AO')), 'legal-notes');
+  const toMinutes = sample.completeThrough(fresh, 'result', 'AO');
+  assert.equal(state.presentationStage(toMinutes), 'result');
+  assert.ok(toMinutes.legalNotes.includes('TCT'));
+  // Notes already written are kept.
+  const own = sample.completeThrough({ ...fresh, legalNotes: '<p>Mine</p>' }, 'result', 'AO');
+  assert.equal(own.legalNotes, '<p>Mine</p>');
+  const decided = { ...toMinutes, decision: 'approved' };
+  assert.equal(sample.completeThrough(decided, 'result', 'AO'), decided);
+});

@@ -1,5 +1,5 @@
 import type { CreditApprovalStatus } from '../credit-approval/credit-approval-types';
-import type { Committee, PresentationDraft, PresentationStatus, PresentationAttendee } from './presentation-types';
+import type { Committee, PresentationDraft, PresentationStage, PresentationStatus, PresentationAttendee } from './presentation-types';
 
 // Pure helpers for review.presentation (AdminContext). No outcome rule:
 // nothing here turns votes into an overall decision (2026-11-26).
@@ -39,7 +39,25 @@ const defaultAttendees = (): Record<Committee, PresentationAttendee[]> => ({
 });
 
 export function createInitialPresentation(): PresentationDraft {
-  return { file: null, minutes: '', directives: '', attendees: defaultAttendees(), decision: '', decidedAt: null, decidedBy: null, remarks: '', escalations: [], legalNotes: '', sampleData: false, sampleVersion: 0 };
+  return {
+    file: null,
+    minutes: '',
+    directives: '',
+    attendees: defaultAttendees(),
+    decision: '',
+    decidedAt: null,
+    decidedBy: null,
+    remarks: '',
+    deferAction: '',
+    sentToVoteAt: null,
+    sentToVoteBy: null,
+    legalNotes: '',
+    legalNotesSubmittedAt: null,
+    legalNotesSubmittedBy: null,
+    rounds: [],
+    sampleData: false,
+    sampleVersion: 0,
+  };
 }
 
 /** The current sample version — a sample has no votes (2026-11-26). */
@@ -47,7 +65,8 @@ export const SAMPLE_VERSION = 2;
 
 export function hydratePresentation(value: Partial<PresentationDraft> | null | undefined): PresentationDraft {
   const initial = createInitialPresentation();
-  const stored = Object.fromEntries(Object.entries(value ?? {}).filter(([key]) => key in initial)) as Partial<PresentationDraft>;
+  const raw = (value ?? {}) as Partial<PresentationDraft> & { decision?: string };
+  const stored = Object.fromEntries(Object.entries(raw).filter(([key]) => key in initial)) as Partial<PresentationDraft>;
   const attendees = { ...initial.attendees };
   COMMITTEE_KEYS.forEach((committee) => {
     const list = stored.attendees?.[committee];
@@ -55,18 +74,29 @@ export function hydratePresentation(value: Partial<PresentationDraft> | null | u
     if (Array.isArray(list))
       attendees[committee] = list.map((attendee) => (attendee.name || attendee.added ? attendee : { ...attendee, name: DEFAULT_NAMES[attendee.role] ?? '' }));
   });
-  const draft = {
+  // The decisions before the staged flow (2026-12-10): Proceed to Reviews and Approval → Approved,
+  // Decline → Disapproved; Proceed to CRECOM / EXECOM (removed) → no decision.
+  const legacy = raw.decision as string | undefined;
+  const decision = legacy === 'proceed' ? 'approved' : legacy === 'declined' ? 'disapproved' : legacy === 'approved' || legacy === 'disapproved' || legacy === 'deferred' ? legacy : '';
+  const draft: PresentationDraft = {
     ...initial,
     ...stored,
     attendees,
-    escalations: Array.isArray(stored.escalations) ? stored.escalations : [],
+    decision,
+    rounds: Array.isArray(stored.rounds) ? stored.rounds : [],
   };
+  if (legacy && !decision) Object.assign(draft, { decidedAt: null, decidedBy: null, remarks: '' });
+  // Votes (or a result) from before the staged flow: it was already sent to the vote; a result
+  // means the Legal Notes were in too.
+  const votes = presentVoters(draft).map(({ attendee }) => attendee.updatedAt).filter((at): at is string => !!at).sort();
+  if (!draft.sentToVoteAt && (votes.length || draft.decision)) draft.sentToVoteAt = votes[0] ?? draft.decidedAt ?? new Date().toISOString();
+  if (!draft.legalNotesSubmittedAt && draft.decision) draft.legalNotesSubmittedAt = draft.decidedAt;
   // An older sample carried sample votes: load it back without them.
   if (draft.sampleData && draft.sampleVersion !== SAMPLE_VERSION) {
     COMMITTEE_KEYS.forEach((committee) => {
       draft.attendees[committee] = draft.attendees[committee].map((attendee) => ({ ...attendee, vote: '', remarks: '', updatedAt: null }));
     });
-    return { ...draft, sampleVersion: SAMPLE_VERSION };
+    return { ...draft, sentToVoteAt: draft.decision ? draft.sentToVoteAt : null, sampleVersion: SAMPLE_VERSION };
   }
   return draft;
 }
@@ -127,11 +157,53 @@ export const PEOPLE_DIRECTORY: { name: string; position: string }[] = [
   ...COMMITTEE_MEMBERS.execom,
 ].filter((person, index, all) => all.findIndex((other) => other.name === person.name) === index);
 
-/** Decline needs remarks. */
+/** Disapproved and Deferred need a reason. */
 export const canDecline = (remarks: string) => remarks.trim().length > 0;
 
 /** Every attendee has voted — the presenter can Proceed (2026-11-26). */
 export function allVoted(draft: PresentationDraft) {
   const voters = presentVoters(draft);
   return voters.length > 0 && voters.every(({ attendee }) => !!attendee.vote);
+}
+
+const hasText = (html: string) => html.replace(/<[^>]*>/g, '').trim().length > 0;
+
+/** Where the Presentation stands (2026-12-10) — one screen, the cards open in turn: the attendees
+ * (until Proceed) → the vote (until the last attendee votes) → the Legal Notes (until Submit) →
+ * Minutes & Directives and the Result (until decided; a Deferred one until its next step is
+ * picked) → decided. */
+export function presentationStage(draft: PresentationDraft): PresentationStage {
+  if (draft.decision && (draft.decision !== 'deferred' || draft.deferAction)) return 'decided';
+  if (!draft.sentToVoteAt) return 'attendees';
+  if (!allVoted(draft)) return 'voting';
+  if (!draft.legalNotesSubmittedAt) return 'legal-notes';
+  return 'result';
+}
+
+/** Proceed — at least one attendee, not yet sent. */
+export const canSendToVote = (draft: PresentationDraft) => !draft.sentToVoteAt && presentVoters(draft).length > 0;
+
+/** Votes are cast (and can be changed) once the vote is open, until the result is recorded. */
+export const votingOpen = (draft: PresentationDraft) => !!draft.sentToVoteAt && !draft.decision;
+
+/** Submit the Legal Notes — every attendee voted and something is written. */
+export const canSubmitLegalNotes = (draft: PresentationDraft) => presentationStage(draft) === 'legal-notes' && hasText(draft.legalNotes);
+
+/** The Presentation starts over after Defer → Requirement Checklist / Credit Approval: the same
+ * attendees with their votes cleared, the round kept in `rounds`. */
+export function restartPresentation(draft: PresentationDraft, deferAction: 'requirement-checklist' | 'credit-approval', now: string, by: string | null): PresentationDraft {
+  const initial = createInitialPresentation();
+  const cleared = Object.fromEntries(
+    COMMITTEE_KEYS.map((committee) => [committee, draft.attendees[committee].map((attendee) => ({ ...attendee, vote: '' as const, remarks: '', updatedAt: null }))])
+  ) as PresentationDraft['attendees'];
+  return {
+    ...initial,
+    attendees: cleared,
+    rounds: [
+      ...draft.rounds,
+      { attendees: draft.attendees, minutes: draft.minutes, directives: draft.directives, legalNotes: draft.legalNotes, remarks: draft.remarks, deferAction, decidedAt: now, decidedBy: by },
+    ],
+    sampleData: draft.sampleData,
+    sampleVersion: draft.sampleVersion,
+  };
 }

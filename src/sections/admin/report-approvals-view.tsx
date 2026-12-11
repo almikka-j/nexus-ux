@@ -40,7 +40,7 @@ import { FINANCIAL_REPORT_PARTS } from './financial-report-approvals';
 import { creditApprovalStatus } from './credit-approval/credit-approval-state';
 import { withFacilityEdits } from './credit-approval/credit-approval-report';
 import { CREDIT_APPROVAL_STATUS_COPY } from './credit-approval/credit-approval-options';
-import { committeeLabel, PRESENTATION_STATUS_COPY } from './presentation/presentation-options';
+import { committeeLabel, PRESENTATION_RESULT_COPY, PRESENTATION_STATUS_COPY } from './presentation/presentation-options';
 import { approvedCount, presentationStatus } from './presentation/presentation-state';
 import { memoCount, memorandumStatus, MEMORANDUM_STATUS_COPY } from './reviews-approval/reviews-approval-state';
 
@@ -117,15 +117,20 @@ export function ReportApprovalsView() {
     ? `${presentationCommittee.map(committeeLabel).join(', ')} · Approved ${presentationCount.approved}/${presentationCount.present}`
     : '—';
   // Before the Credit Approval is approved it reads "Not ready" (For Approval once it is).
-  // Memorandum Approval (Reviews and Approval, 2026-12-10): always listed (the live row); Not ready
-  // until the officer endorses the memo.
+  // Memorandum Approval (2026-12-10): the committees' vote — the row opens the voting page; the
+  // admin's result and decision are in the Memorandum Approval nav item. Not ready until endorsed.
   const memorandum = review.reviewsApproval.memorandum;
   const memoStatus = memorandumStatus(memorandum);
   const memoTally = memoCount(memorandum);
   const memoDetails = memoStatus === 'draft' ? 'Not endorsed yet' : `${memorandum.subject || 'Memorandum'} · Approved ${memoTally.approved}/${memoTally.total}`;
   const memoRowCopy = memoStatus === 'draft' ? { label: 'Not ready', tone: 'neutral' as const } : MEMORANDUM_STATUS_COPY[memoStatus];
+  // Not ready until the presenter sets the attendees and Proceeds (2026-12-10); then the result once recorded.
   const presentationRowCopy =
-    presentationRowStatus === 'for-approval' ? PRESENTATION_STATUS_COPY['for-approval'] : { label: 'Not ready', tone: 'neutral' as const };
+    presentationRowStatus === 'for-approval' && presentation.sentToVoteAt
+      ? presentation.decision
+        ? PRESENTATION_RESULT_COPY[presentation.decision]
+        : PRESENTATION_STATUS_COPY['for-approval']
+      : { label: 'Not ready', tone: 'neutral' as const };
 
   // Credit Approval reports submitted for review (credit-approval-view.tsx).
   const creditApproval = review.creditApproval;

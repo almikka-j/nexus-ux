@@ -982,6 +982,15 @@ The admin shell renders one of two nav components depending on the current
   *from* Reconsideration's "No — Notify Client" outcome — see below), just
   with no nav link to either. See `docs/130-sales-reject-application.md`.
 
+- **"Loan Processing"** (2026-12-11, `loanProcessingItems`, after "Request") —
+  what happens once the client Accepts the Approval Letter in Reviews and
+  Approval. One item for now: **Loan Availment** (`/admin/loan-availment`,
+  `loan-availment/loan-availment-list-view.tsx`) — a list that always shows the
+  live application's row (Applicant, Approved Loan Amount, Accepted By, Accepted
+  On, Status): "Not ready" until the client's decision is Accepted, then
+  "Ready for Availment". Legal runs in parallel. The availment page itself is
+  the next build; the row isn't clickable yet.
+
 **"Fee Approvals"** (`path: paths.admin.feeApprovals`) is nested as the
 first entry (`approvalItems`, `config-nav-admin.tsx`) under a separate
 **"Request"** nav dropdown, alongside the Appraisal roster/report-approval

@@ -131,7 +131,7 @@ export function ReconsiderationView() {
     if (isLive) {
       addDecisionHistory(entry);
       setReconsideration({ notes: reason, decision: 'rejected' });
-      addToNegativeList({ email: signUpData.email, name: fullName, reason });
+      addToNegativeList({ email: signUpData.email, name: fullName, reason, process: 'reconsideration', outcome: 'Not Approved — Client Notified', recordedBy: officerName });
       setNotified(true);
     } else {
       saveSampleReconsideration(signUpData.email, { ...entry, id: crypto.randomUUID(), at: new Date().toISOString() });

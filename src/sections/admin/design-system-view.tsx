@@ -208,7 +208,7 @@ const COMPONENT_REGISTRY: { g: string; name: string; purpose: string; source: st
   {
     g: "G10",
     name: "AdminDecisionCard",
-    purpose: "Decision card at the page end",
+    purpose: "Decision card at the page end (headerAction: an undo top right)",
     source: "components/admin-ui/admin-cards.tsx",
     usedIn: "appraisal-approver-bundle-view, call-report-approval-bundle-view, call-report-view, credit-approval-approval-detail-view, credit-approval-view, credit-scoring-approval-detail-view, credit-scoring-view, financial-evaluation-view, financial-report-approval-view, initial-credit-checking-view, reconsideration-view, requirement-checklist-view"
   },
@@ -1483,7 +1483,7 @@ export function DesignSystemView() {
 
           <SubHeading>Top nav — the ⋯ menu</SubHeading>
           <Stack direction="row" spacing={3} alignItems="center" sx={{ mb: 1, px: 2, height: 52, borderRadius: '12px', border: '1px solid #EEF0F5', bgcolor: 'common.white', width: 'fit-content' }}>
-            {['Dashboard', 'Application', 'Request'].map((label) => (
+            {['Dashboard', 'Application', 'Request', 'Loan Processing'].map((label) => (
               <Typography key={label} sx={{ fontSize: 14, fontWeight: 600, color: '#5A6273' }}>{label}</Typography>
             ))}
             <Box sx={{ width: 36, height: 36, borderRadius: '10px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: '#1C2A6E', bgcolor: '#EEF1FE' }}>

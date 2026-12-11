@@ -1,154 +1,219 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useState, useEffect } from 'react';
 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
+import TextField from '@mui/material/TextField';
 import IconButton from '@mui/material/IconButton';
 import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
 import TableRow from '@mui/material/TableRow';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
 import TableHead from '@mui/material/TableHead';
 import Typography from '@mui/material/Typography';
 
-import { fileToDataUrl } from 'src/utils/file-to-data-url';
-
 import { Iconify } from 'src/components/iconify';
 import {
-  StatusBadge,
   adminCardSx,
+  adminFieldSx,
   AdminTableCard,
-  formatAdminDate,
   AdminCardHeading,
-  openAdminDocument,
   adminTableHeadRowSx,
   adminTableBodyRowSx,
-  primaryNavyButtonSx,
   outlinedNavyButtonSx,
+  primaryNavyButtonSx,
 } from 'src/components/admin-ui';
 
 import { downloadLegalPdf } from '../legal/legal-export';
 import { renderTemplate } from '../legal/legal-templates';
-import { APPROVAL_LETTER_STATUS_COPY } from './reviews-approval-state';
+import { LETTER_EDITABLE_FIELDS, type LetterEditableKey } from './approval-letter-fields';
 
-import type { LegalDocDraft } from '../legal/legal-types';
-
-// The Approval Letter (docs/218-reviews-and-approval.md, 2026-12-04) — not generated or viewed on
-// the page any more: PGFC's letter, auto-populated from the Credit Approval and the Appraisal
-// Reports — View (the letter in a modal) and Download (PDF), for the officer to read to the client
-// on the call. It is still signed: For Document Signing (the letter as it stands is kept) → Upload
-// Signed → Signed. Its own View modal and buttons — the Legal page's table and preview are untouched.
+// The Approval Letter (docs/218-reviews-and-approval.md) — not generated or viewed on the page:
+// PGFC's letter, auto-populated from the Credit Approval and the Appraisal Reports — View (the
+// letter in a modal) and Download (PDF), for the officer to read to the client on the call. No
+// signing any more (2026-12-10): nothing is sent to sign or uploaded — Accepted proceeds to
+// Legal without a signed copy. Its own View modal — the Legal page's table and preview are untouched.
 
 const rowButtonSx = { ...outlinedNavyButtonSx, px: 1.25, py: 0.25, fontSize: 12.5, whiteSpace: 'nowrap' } as const;
-const containedRowSx = { ...primaryNavyButtonSx, px: 1.5, py: 0.25, fontSize: 12.5, whiteSpace: 'nowrap' } as const;
 
 export function ApprovalLetterCard({
-  letter,
   liveFields,
-  onForSigning,
-  onUploadSigned,
+  editing = false,
+  edited = false,
+  onSave,
+  onReset,
 }: {
-  letter: LegalDocDraft;
-  /** The letter as it stands now — what View / Download give while it is Ready. */
+  /** The letter as it stands now (Legal's edits included). */
   liveFields: Record<string, string>;
-  onForSigning: () => void;
-  onUploadSigned: (fileName: string, fileData: string) => void;
+  /** Legal View (2026-12-10): an Edit button on the row — the Account Name, Address and Terms and
+   * Conditions in a modal, like Legal's document modal. */
+  editing?: boolean;
+  /** Legal has changed a field — the row says so; the modal offers Use Auto-filled. */
+  edited?: boolean;
+  onSave?: (changes: Partial<Record<LetterEditableKey, string>>) => void;
+  onReset?: () => void;
 }) {
-  const fileInput = useRef<HTMLInputElement>(null);
   const [viewing, setViewing] = useState(false);
-  const upload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const [file] = Array.from(event.target.files ?? []);
-    event.target.value = '';
-    if (file) onUploadSigned(file.name, await fileToDataUrl(file));
-  };
-  // Once sent, View / Download give the letter that went to the client.
-  const fields = approvalLetterViewFields(letter, liveFields);
-  const copy = APPROVAL_LETTER_STATUS_COPY[letter.status];
+  const [editOpen, setEditOpen] = useState(false);
 
   return (
     <Box id="reviews-approval-letter" sx={{ ...adminCardSx, scrollMarginTop: 96 }}>
       <AdminCardHeading
         title="Approval Letter"
-        subtitle="Download the approval letter to read to the client on the call — it fills in from the Credit Approval and the Appraisal Reports. Then send it for the client's signature and upload the signed copy."
+        subtitle="Download the approval letter to read to the client on the call — it fills in from the Credit Approval and the Appraisal Reports."
       />
-      <input ref={fileInput} type="file" accept="image/*,.pdf" hidden onChange={upload} />
       <AdminTableCard compact>
         <TableHead>
           <TableRow sx={adminTableHeadRowSx}>
             <TableCell>Document</TableCell>
-            <TableCell sx={{ width: 140 }}>Status</TableCell>
-            <TableCell sx={{ width: 170 }}>Updated</TableCell>
-            <TableCell align="right" sx={{ width: 380 }} />
+            <TableCell align="right" sx={{ width: 320 }} />
           </TableRow>
         </TableHead>
         <TableBody>
           <TableRow sx={adminTableBodyRowSx()}>
             <TableCell>
               <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#14172A' }}>Loan Approval Letter</Typography>
-              {letter.signedFileName && <Typography sx={{ fontSize: 12, color: '#8891A6' }}>{letter.signedFileName}</Typography>}
+              {edited && <Typography sx={{ fontSize: 12, color: '#8891A6' }}>Edited by Legal</Typography>}
             </TableCell>
-            <TableCell>
-              <StatusBadge tone={copy.tone} label={copy.label} />
-            </TableCell>
-            <TableCell sx={{ fontSize: 12.5, color: '#8891A6', whiteSpace: 'nowrap' }}>{letter.updatedAt ? formatAdminDate(letter.updatedAt, { time: true }) : '—'}</TableCell>
             <TableCell align="right">
-              <Stack direction="row" spacing={0.75} justifyContent="flex-end" alignItems="center" flexWrap={{ xs: 'wrap', md: 'nowrap' }} useFlexGap>
+              <Stack direction="row" spacing={0.75} justifyContent="flex-end" alignItems="center">
                 <Button size="small" variant="outlined" onClick={() => setViewing(true)} endIcon={<Iconify icon="solar:eye-bold-duotone" width={15} />} sx={rowButtonSx}>
                   View
                 </Button>
+                {editing && (
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    onClick={() => setEditOpen(true)}
+                    startIcon={<Iconify icon="solar:pen-bold-duotone" width={15} />}
+                    sx={rowButtonSx}
+                  >
+                    Edit
+                  </Button>
+                )}
                 <Button
                   size="small"
                   variant="outlined"
-                  onClick={() => downloadLegalPdf('approval-letter', fields)}
+                  onClick={() => downloadLegalPdf('approval-letter', liveFields)}
                   startIcon={<Iconify icon="solar:download-minimalistic-bold-duotone" width={15} />}
                   sx={rowButtonSx}
                 >
                   Download
                 </Button>
-                {letter.status === 'requested' && (
-                  <Button size="small" variant="contained" onClick={onForSigning} startIcon={<Iconify icon="solar:pen-2-bold-duotone" width={15} />} sx={containedRowSx}>
-                    For Document Signing
-                  </Button>
-                )}
-                {letter.status === 'for-signing' && (
-                  <Button
-                    size="small"
-                    variant="contained"
-                    onClick={() => fileInput.current?.click()}
-                    startIcon={<Iconify icon="solar:upload-minimalistic-bold-duotone" width={15} />}
-                    sx={containedRowSx}
-                  >
-                    Upload Signed
-                  </Button>
-                )}
-                {letter.status === 'signed' && (
-                  <Button
-                    size="small"
-                    variant="outlined"
-                    onClick={() => letter.signedFileData && openAdminDocument(letter.signedFileData, letter.signedFileName ?? 'Signed approval letter')}
-                    endIcon={<Iconify icon="solar:eye-bold-duotone" width={15} />}
-                    sx={rowButtonSx}
-                  >
-                    View Signed
-                  </Button>
-                )}
               </Stack>
             </TableCell>
           </TableRow>
         </TableBody>
       </AdminTableCard>
-      <ApprovalLetterViewDialog open={viewing} fields={fields} onClose={() => setViewing(false)} />
+      <ApprovalLetterViewDialog open={viewing} fields={liveFields} onClose={() => setViewing(false)} />
+      <ApprovalLetterEditDialog
+        open={editOpen}
+        fields={liveFields}
+        edited={edited}
+        onClose={() => setEditOpen(false)}
+        onSave={(changes) => {
+          onSave?.(changes);
+          setEditOpen(false);
+        }}
+        onReset={() => {
+          onReset?.();
+          setEditOpen(false);
+        }}
+      />
     </Box>
   );
 }
 
-/** The letter's fields as View / Download give them: as it stands while Ready, as sent once out
- * for signing. */
-export const approvalLetterViewFields = (letter: LegalDocDraft, liveFields: Record<string, string>) =>
-  letter.status === 'requested' || letter.status === 'generated' ? liveFields : letter.fields;
+/** Legal View's Edit (2026-12-10) — like Legal's document modal (legal-generate-dialog.tsx): the
+ * fields prefilled with the letter as it stands, Cancel / Save; Use Auto-filled once edited. */
+function ApprovalLetterEditDialog({
+  open,
+  fields,
+  edited,
+  onClose,
+  onSave,
+  onReset,
+}: {
+  open: boolean;
+  fields: Record<string, string>;
+  edited: boolean;
+  onClose: () => void;
+  onSave: (changes: Partial<Record<LetterEditableKey, string>>) => void;
+  onReset: () => void;
+}) {
+  const initial = () => Object.fromEntries(LETTER_EDITABLE_FIELDS.map(({ key }) => [key, fields[key] ?? ''])) as Record<LetterEditableKey, string>;
+  const [values, setValues] = useState<Record<LetterEditableKey, string>>(initial);
+  useEffect(() => {
+    if (open) setValues(initial());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+  // Only what Legal changed is saved — the rest keeps following the Credit Approval.
+  const changes = Object.fromEntries(LETTER_EDITABLE_FIELDS.filter(({ key }) => values[key] !== (fields[key] ?? '')).map(({ key }) => [key, values[key]]));
+
+  return (
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
+      <Stack direction="row" alignItems="flex-start" justifyContent="space-between" sx={{ px: 3, pt: 2.5, pb: 1.5 }}>
+        <Box>
+          <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }}>Edit Loan Approval Letter</Typography>
+          <Typography sx={{ fontSize: 13, color: '#8891A6', mt: 0.25 }}>
+            Filled from the Credit Approval — change the name, address or terms and conditions, then save.
+          </Typography>
+        </Box>
+        <IconButton onClick={onClose} aria-label="Close">
+          <Iconify icon="mingcute:close-line" width={20} />
+        </IconButton>
+      </Stack>
+      <DialogContent sx={{ px: 3, pt: 1.5 }}>
+        {/* Account Name and Address share the first row; Terms and Conditions takes its own. */}
+        <Box sx={{ display: 'grid', gap: 2, pt: 1, gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' } }}>
+          {LETTER_EDITABLE_FIELDS.map(({ key, label }) => (
+            <Box key={key} sx={{ gridColumn: { md: key === 'borrower' ? 'span 1' : key === 'address' ? 'span 2' : '1 / -1' } }}>
+              <TextField
+                fullWidth
+                size="small"
+                label={label}
+                multiline={key === 'legal_documents'}
+                minRows={key === 'legal_documents' ? 3 : undefined}
+                value={values[key]}
+                onChange={(event) => setValues((current) => ({ ...current, [key]: event.target.value }))}
+                InputLabelProps={{ shrink: true }}
+                sx={adminFieldSx}
+              />
+            </Box>
+          ))}
+        </Box>
+      </DialogContent>
+      <DialogActions sx={{ px: 3, py: 2 }}>
+        {edited && (
+          <Button
+            variant="outlined"
+            onClick={onReset}
+            startIcon={<Iconify icon="solar:restart-bold-duotone" width={18} />}
+            sx={{ ...outlinedNavyButtonSx, mr: 'auto' }}
+          >
+            Use Auto-filled
+          </Button>
+        )}
+        <Button variant="outlined" color="inherit" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button
+          variant="contained"
+          disabled={!Object.keys(changes).length}
+          onClick={() => onSave(changes)}
+          startIcon={<Iconify icon="solar:diskette-bold-duotone" width={18} />}
+          sx={{ ...primaryNavyButtonSx, px: 2.5 }}
+        >
+          Save
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
 
 /** View — the letter on a page (Arial, like PGFC's template), Download in the header beside the X.
  * Also opened from the Memorandum Approval's reports (2026-12-10). */

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
@@ -20,9 +20,8 @@ import { ApprovalLetterCard } from './reviews-approval-letter';
 import { useApprovalLetterFields } from './approval-letter';
 import { MemorandumCard } from './reviews-approval-memorandum';
 import { withSampleLetterFields } from './sample-reviews-approval';
-import { CollateralAmendmentsCard } from './reviews-approval-collateral';
-import { memorandumOpen, reviewsApprovalStage } from './reviews-approval-state';
-import { ClientDecisionCard, MemorandumDecisionCard } from './reviews-approval-decision';
+import { isSettled, memorandumOpen, reviewsApprovalStage } from './reviews-approval-state';
+import { ClientDecisionCard } from './reviews-approval-decision';
 
 // Reviews and Approval (Application → Reviews and Approval, after the Presentation) —
 // docs/218-reviews-and-approval.md. The Presentation's "Proceed to Reviews and Approval" lands
@@ -30,8 +29,8 @@ import { ClientDecisionCard, MemorandumDecisionCard } from './reviews-approval-d
 // Approval Letter to the client on the call → the Client's Decision (the page's Decision card):
 // Accepted (signed letter → Legal), Declined (→ the Negative List; ends) or Deferred (the requested
 // amendment) → the Memorandum Approval opens (written here, endorsed; the Presentation's voters
-// vote in Report Approvals) → Approved: add the collateral → Endorse to Appraisal (the loop) /
-// Disapproved → Retain Credit Approval (back to the client) or Approved Account Not Availed (ends).
+// vote in Memorandum Approval) → Approved: Proceed to Requirement Checklist / Credit Approval (the loop) /
+// Disapproved → Retain Credit Approval (back to the client) or Approved – Not Availed (ends).
 
 const CLIENT_TOAST = { deferred: 'Client deferred — write the Memorandum Approval', declined: 'Client declined — added to the Negative List' } as const;
 
@@ -39,21 +38,15 @@ export function ReviewsApprovalView() {
   const { signUpData, application } = useRegistration();
   const {
     review,
-    addCollateralAmendment,
-    updateCollateralAmendment,
-    removeCollateralAmendment,
     decideReviewsApproval,
     respondReviewsApprovalClient,
     setReviewsApprovalMemorandum,
     endorseReviewsApprovalMemorandum,
     fillMemorandumSampleVotes,
-    retainReviewsApprovalCreditApproval,
-    endorseCollateralToAppraisal,
     addToNegativeList,
-    sendApprovalLetterForSigning,
-    uploadSignedApprovalLetter,
     fillReviewsApprovalSample,
     clearReviewsApprovalSample,
+    setReviewsApprovalLetterFields,
   } = useAdmin();
   const { showToast, toastElement } = useAdminToast();
   const router = useRouter();
@@ -64,26 +57,27 @@ export function ReviewsApprovalView() {
   // Reports; with sample data on, a blank reads a sample value.
   const liveLetter = useApprovalLetterFields();
   const letterFields = draft.sampleData ? withSampleLetterFields(liveLetter) : liveLetter;
+  // Legal View (2026-12-10, floating settings): Legal edits the Approval Letter's Account Name,
+  // Address and Terms and Conditions; the page opens in the Admin View.
+  const [legalView, setLegalView] = useState(false);
+  const letterEdited = Object.keys(draft.approvalLetter.fields).length > 0;
   const stage = reviewsApprovalStage(draft);
   const showMemo = memorandumOpen(draft);
-  // Collateral Amendments: once the memo is approved (and, read only, once collateral was endorsed in
-  // an earlier round). Collateral not yet endorsed — e.g. from a draft stored under the 2026-12-04
-  // flow — stays hidden until a memo is approved.
-  const collateralEditable = stage === 'memo-approved';
-  const endorsedBefore = draft.collateralAmendments.filter((item) => item.status !== 'pending');
-  const showCollateral = collateralEditable || endorsedBefore.length > 0;
   const memoVoting = showMemo && !!draft.memorandum.submittedAt && stage === 'memorandum';
+  // The memo's card (2026-12-10): the form while a draft; once endorsed, its status row (View Memo,
+  // Open Memorandum Approval once there is a result).
+  const memoForm = showMemo;
 
-  // The memo's outcome card: once the vote is in (or the step ended Not Availed).
-  const showMemoDecision = stage === 'memo-approved' || stage === 'retain' || draft.decision === 'not-availed';
+  // The memo's outcome is decided on the Memorandum Approval nav's page (2026-12-10), not here.
 
-  const sections = [
+  // Legal View: Legal only edits and saves the letter — no Client's Decision, memo or other decision.
+  const sections = legalView
+    ? [{ id: 'reviews-approval-letter', label: 'Approval Letter' }]
+    : [
     { id: 'reviews-approval-letter', label: 'Approval Letter' },
     { id: 'reviews-approval-decision-card', label: "Client's Decision" },
-    ...(showMemo ? [{ id: 'reviews-approval-memorandum', label: 'Memorandum Approval' }] : []),
-    ...(showCollateral ? [{ id: 'reviews-approval-collateral', label: 'Collateral Amendments' }] : []),
-    ...(showMemoDecision ? [{ id: 'reviews-approval-memo-decision', label: 'Decision' }] : []),
-  ];
+    ...(memoForm ? [{ id: 'reviews-approval-memorandum', label: 'Memorandum Approval' }] : []),
+      ];
 
   useRegisterPageActions(
     useMemo(
@@ -95,8 +89,13 @@ export function ReviewsApprovalView() {
         // While the memo is out for the vote (like the Presentation's Fill with Sample Votes).
         // Fill with Sample Data during the vote gives a Disapproved vote (above); this one, Approved.
         ...(memoVoting ? [{ key: 'reviews-approval-memo-votes', label: 'Fill with Sample Votes', icon: 'solar:like-bold-duotone', onClick: () => fillMemorandumSampleVotes('approved') }] : []),
+        // Always listed, like the Presentation's process views (2026-12-10).
+        // Legal View ⇄ Admin View (2026-12-10): the other view is always offered, to go back.
+        legalView
+          ? { key: 'reviews-approval-admin-view', label: 'Switch to Admin View', icon: 'solar:user-id-bold-duotone', onClick: () => setLegalView(false) }
+          : { key: 'reviews-approval-legal-view', label: 'Switch to Legal View', icon: 'solar:scale-bold-duotone', onClick: () => setLegalView(true) },
       ],
-      [draft.sampleData, clearReviewsApprovalSample, fillReviewsApprovalSample, fillMemorandumSampleVotes, memoVoting, officer]
+      [draft.sampleData, clearReviewsApprovalSample, fillReviewsApprovalSample, fillMemorandumSampleVotes, memoVoting, officer, legalView]
     )
   );
 
@@ -124,23 +123,20 @@ export function ReviewsApprovalView() {
             <AdminSectionNav items={sections} />
           </Box>
           <Stack spacing={ADMIN_CARD_STACK_SPACING} sx={{ flex: 1, minWidth: 0, width: 1 }}>
-            {/* The Approval Letter: View / Download (read to the client on the call) → For Document
-                Signing → Upload Signed. */}
+            {/* The Approval Letter: View / Download, read to the client on the call — no signing
+                (2026-12-10). */}
             <ApprovalLetterCard
-              letter={draft.approvalLetter}
               liveFields={letterFields}
-              onForSigning={() => {
-                sendApprovalLetterForSigning(letterFields);
-                showToast('Sent for signing');
-              }}
-              onUploadSigned={(fileName, fileData) => {
-                uploadSignedApprovalLetter(fileName, fileData);
-                showToast('Signed approval letter uploaded');
-              }}
+              editing={legalView && !isSettled(draft)}
+              edited={letterEdited}
+              onSave={(changes) => setReviewsApprovalLetterFields(changes)}
+              onReset={() => setReviewsApprovalLetterFields(null)}
             />
-            {/* The page's Decision — the client's decision (2026-12-10). */}
+            {/* The page's Decision — the client's decision (2026-12-10); not in Legal View. */}
+            {!legalView && (
             <ClientDecisionCard
               draft={draft}
+              memoHref={paths.admin.memorandumApprovalDetail(id)}
               onAccept={() => {
                 respondReviewsApprovalClient('accepted', '', officer);
                 decideReviewsApproval('proceed-legal', '', officer);
@@ -148,54 +144,23 @@ export function ReviewsApprovalView() {
               }}
               onRespond={(response, remarks) => {
                 respondReviewsApprovalClient(response, remarks, officer);
-                if (response === 'declined') addToNegativeList({ email: signUpData.email, name: `${signUpData.firstName} ${signUpData.lastName}`.trim(), reason: remarks.trim() });
+                if (response === 'declined') addToNegativeList({ email: signUpData.email, name: `${signUpData.firstName} ${signUpData.lastName}`.trim(), reason: remarks.trim(), process: 'reviews-approval', outcome: 'Client Declined', recordedBy: officer });
                 showToast(response ? CLIENT_TOAST[response] : 'Deferred cleared');
               }}
             />
-            {showMemo && (
+            )}
+            {!legalView && memoForm && (
               <MemorandumCard
                 memo={draft.memorandum}
                 committees={committees}
                 onChange={setReviewsApprovalMemorandum}
                 onEndorse={() => {
                   endorseReviewsApprovalMemorandum(officer);
-                  showToast('Memo endorsed — for the committees’ vote');
+                  // Endorse goes to the memo's page (Memorandum Approval nav, 2026-12-10).
+                  router.push(paths.admin.memorandumApprovalDetail(id));
                 }}
-              />
-            )}
-            {showCollateral && (
-              <CollateralAmendmentsCard
-                amendments={collateralEditable ? draft.collateralAmendments : endorsedBefore}
-                editable={collateralEditable}
-                onAdd={(entry) => {
-                  addCollateralAmendment(entry, officer);
-                  showToast('Collateral added');
-                }}
-                onUpdate={(itemId, entry) => {
-                  updateCollateralAmendment(itemId, entry);
-                  showToast('Collateral updated');
-                }}
-                onRemove={(itemId) => {
-                  removeCollateralAmendment(itemId);
-                  showToast('Collateral removed', 'deleted');
-                }}
-              />
-            )}
-            {showMemoDecision && (
-              <MemorandumDecisionCard
-                draft={draft}
-                onEndorse={() => {
-                  endorseCollateralToAppraisal(officer);
-                  router.push(paths.admin.appraisal(id));
-                }}
-                onRetain={() => {
-                  retainReviewsApprovalCreditApproval(officer);
-                  showToast('Credit Approval retained — ask the client again');
-                }}
-                onNotAvailed={(reason) => {
-                  decideReviewsApproval('not-availed', reason, officer);
-                  showToast('Approved – Not Availed — thank-you email sent');
-                }}
+                // The result's decision is on the Memorandum Approval nav's page (2026-12-10).
+                resultHref={paths.admin.memorandumApprovalDetail(id)}
               />
             )}
           </Stack>

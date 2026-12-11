@@ -24,6 +24,7 @@ import { RichTextField } from 'src/components/rich-text-field/rich-text-field';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
 import {
   StatusBadge,
+  AdminNotice,
   adminFieldSx,
   AdminInlineEdit,
   formatAdminDate,
@@ -38,22 +39,33 @@ import {
   ADMIN_CARD_STACK_SPACING,
 } from 'src/components/admin-ui';
 
-import { attendeeName, presentVoters, PEOPLE_DIRECTORY } from './presentation-state';
+import { attendeeName, presentVoters, PEOPLE_DIRECTORY, canSendToVote, canSubmitLegalNotes } from './presentation-state';
 import { VOTE_COPY, COMMITTEES, COMMITTEE_SHORT } from './presentation-options';
 import { PresentationPresenterDialog } from './presentation-presenter-dialog';
 
-import type { Committee, PresentationDraft, PresentationAttendee } from './presentation-types';
+import type { Committee, PresentationDraft, PresentationStage, PresentationAttendee, PresentationProcessView } from './presentation-types';
 
 // The presentation's parts (docs/215-presentation.md): the reports to present,
 // the deck, the attendees per committee and the minutes & directives. The
 // manager's page edits them; Report Approvals shows them read-only.
 
+// In the flow's order (2026-12-10): the vote, then the Legal Notes, then Minutes & Directives.
 export const PRESENTATION_SECTIONS = [
   { id: 'presentation-reports', label: 'Report List' },
   { id: 'presentation-attendees', label: 'Voting' },
-  { id: 'presentation-minutes', label: 'Minutes & Directives' },
   { id: 'presentation-legal-notes', label: 'Legal Notes' },
+  { id: 'presentation-minutes', label: 'Minutes & Directives' },
 ] as const;
+
+/** The presenter's cards shown at a stage (2026-12-10) — one screen, they open in turn. */
+export function presentationSectionsAt(stage: PresentationStage, view: PresentationProcessView = 'admin', hasMinutes = false) {
+  const after = stage === 'result' || stage === 'decided';
+  return PRESENTATION_SECTIONS.filter(
+    (section) =>
+      (section.id !== 'presentation-legal-notes' || view === 'legal' || stage === 'legal-notes' || after) &&
+      (section.id !== 'presentation-minutes' || (stage === 'result' && view === 'minutes') || (stage === 'decided' && (view === 'minutes' || hasMinutes)))
+  );
+}
 
 
 const neutralIconSx = { color: '#8891A6', '&:hover': { color: '#1C2A6E' } };
@@ -232,6 +244,16 @@ export type PresentationContentProps = {
   onAddAttendee?: (committee: Committee, name: string, position: string) => void;
   onRemoveAttendee?: (committee: Committee, id: string) => void;
   onToast?: (message: string, tone?: 'deleted') => void;
+  /** The presenter's stage (2026-12-10) — the cards open in turn; the approver page leaves it out. */
+  stage?: PresentationStage;
+  /** The floating settings' process view (2026-12-10) — each process is done only in its own view. */
+  view?: PresentationProcessView;
+  /** Proceed — the attendees are set; the vote opens. */
+  onSendToVote?: () => void;
+  /** Submit the Legal Notes. */
+  onSubmitLegalNotes?: () => void;
+  /** A card right after Voting (the Voting View's Your Vote). */
+  afterVoting?: ReactNode;
 };
 
 export function PresentationContent({
@@ -246,7 +268,31 @@ export function PresentationContent({
   onAddAttendee,
   onRemoveAttendee,
   onToast,
+  stage,
+  view = 'admin',
+  onSendToVote,
+  onSubmitLegalNotes,
+  afterVoting,
 }: PresentationContentProps) {
+  // The presenter's page opens the cards in turn (2026-12-10); the approver's (no stage) shows
+  // what is written.
+  // Each process only in its own view (2026-12-10).
+  const settingAttendees = editable && stage === 'attendees' && view === 'attendees';
+  // The Legal Notes View writes the notes until they are submitted; the Minutes & Directives View
+  // writes the minutes once they are (someone else's job — Submit does not open it, 2026-12-10).
+  const minutesWritten = hasText(draft.minutes) || hasText(draft.directives);
+  const showLegalNotes = editable ? view === 'legal' || (!!stage && stage !== 'attendees' && stage !== 'voting') : hasText(draft.legalNotes);
+  const writingLegalNotes = editable && view === 'legal' && !draft.legalNotesSubmittedAt;
+  // Only in its own view until the Result is recorded — Submit on the Legal Notes shows just that.
+  const showMinutes = editable ? (stage === 'result' && view === 'minutes') || (stage === 'decided' && (view === 'minutes' || minutesWritten)) : minutesWritten;
+  const writingMinutes = editable && stage === 'result' && view === 'minutes';
+  const votedCount = presentVoters(draft).filter(({ attendee }) => !!attendee.vote).length;
+  const totalVoters = presentVoters(draft).length;
+  // Who still has to vote — named on the Voting card while the vote is open: each person once (one
+  // can sit on two committees), the first three, then "and N more" (the table lists everyone).
+  const notYetVoted = Array.from(new Set(presentVoters(draft).filter(({ attendee }) => !attendee.vote).map(({ attendee }) => attendeeName(attendee))));
+  const waitingFor =
+    notYetVoted.length > 3 ? `${notYetVoted.slice(0, 3).join(', ')} and ${notYetVoted.length - 3} more` : notYetVoted.join(', ');
   const [adding, setAdding] = useState<{ committee: Committee; name: string; position: string } | null>(null);
   // Add Attendee suggestions: the people directory, without anyone already on the vote.
   const onVote = new Set(presentVoters(draft).map(({ attendee }) => (attendee.name ?? '').trim().toLowerCase()));
@@ -301,12 +347,19 @@ export function PresentationContent({
         id="presentation-attendees"
         title="Voting"
         subtitle={
-          editable
-            ? 'Every attendee votes in Request → Report Approvals. Add attendees if needed — Proceed to CRECOM / EXECOM adds theirs.'
-            : 'Who attended and how each one voted. Cast your vote below.'
+          !editable
+            ? 'Who attended and how each one voted. Cast your vote below.'
+            : settingAttendees
+              ? 'Set who attends, then Proceed — the vote opens and the list is locked.'
+              : 'Who is attending and how each one voted.'
         }
         action={
-          editable && !adding ? (
+          editable && stage === 'voting' ? (
+            // After Proceed (2026-12-10): the vote's state on the card itself.
+            <StatusBadge tone="info" label="Voting in Progress" />
+          ) : editable && stage && stage !== 'attendees' ? (
+            <StatusBadge tone="success" label="Voting Complete" />
+          ) : settingAttendees && !adding ? (
             <Button
               size="small"
               onClick={() => setAdding({ committee: committees[0] ?? 'smt', name: '', position: '' })}
@@ -351,16 +404,78 @@ export function PresentationContent({
             />
           </AdminInlineEdit>
         )}
+        {editable && stage === 'voting' && view !== 'voting' && (
+          <AdminNotice tone="info" title={`Voting in progress — ${votedCount} of ${totalVoters} voted`}>
+            {`Waiting for ${waitingFor}.`}
+          </AdminNotice>
+        )}
         <PresentationVotes
           draft={draft}
           committees={committees}
-          onRemove={editable ? (key, attendee) => setToRemove({ committee: key, attendee }) : undefined}
+          onRemove={settingAttendees ? (key, attendee) => setToRemove({ committee: key, attendee }) : undefined}
         />
+        {settingAttendees && (
+          // Proceed at the bottom right, like the other forms' submit.
+          <Stack direction="row" justifyContent="flex-end">
+            <Button
+              variant="contained"
+              disabled={!canSendToVote(draft)}
+              onClick={onSendToVote}
+              startIcon={<Iconify icon="solar:send-square-bold-duotone" width={18} />}
+              sx={{ ...primaryNavyButtonSx, px: 2.5 }}
+            >
+              Proceed
+            </Button>
+          </Stack>
+        )}
       </Section>
 
-      {/* Read-only (the approver, while voting) — shown only once the presenter has written
-          something (2026-12-03): no empty Minutes & Directives card. */}
-      {(editable || hasText(draft.minutes) || hasText(draft.directives)) && (
+      {afterVoting}
+
+      {/* Legal Notes (2026-12-02) — written in the Legal Notes View of the floating settings, then
+          Submit; read-only after that, and for the approver only once written (2026-12-03). */}
+      {showLegalNotes && (
+        <Section id="presentation-legal-notes" title="Legal Notes" subtitle="For the legal team — what to check or prepare for the legal documents.">
+          {writingLegalNotes ? (
+            <>
+              <RichTextField
+                value={draft.legalNotes}
+                placeholder="e.g. title and lien checks on the collateral, who signs, documents the legal team needs"
+                onChange={(html) => onChange?.({ legalNotes: html })}
+              />
+              <Stack direction="row" justifyContent="flex-end">
+                <Button
+                  variant="contained"
+                  disabled={!canSubmitLegalNotes(draft)}
+                  onClick={onSubmitLegalNotes}
+                  startIcon={<Iconify icon="solar:send-square-bold-duotone" width={18} />}
+                  sx={{ ...primaryNavyButtonSx, px: 2.5 }}
+                >
+                  Submit
+                </Button>
+              </Stack>
+            </>
+          ) : hasText(draft.legalNotes) ? (
+            <>
+              <Box
+                sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.6, '& p': { m: 0 }, '& ul, & ol': { my: 0.5, pl: 2.5 }, '& ul': { listStyleType: 'disc' }, '& ol': { listStyleType: 'decimal' } }}
+                dangerouslySetInnerHTML={{ __html: draft.legalNotes }}
+              />
+              {editable && draft.legalNotesSubmittedAt && (
+                <Typography sx={{ fontSize: 12, color: '#8891A6' }}>
+                  {`Submitted ${formatAdminDate(draft.legalNotesSubmittedAt, { time: true })}${draft.legalNotesSubmittedBy ? ` by ${draft.legalNotesSubmittedBy}` : ''}`}
+                </Typography>
+              )}
+            </>
+          ) : (
+            <Typography sx={{ fontSize: 13, color: '#8891A6', fontStyle: 'italic' }}>No legal notes yet.</Typography>
+          )}
+        </Section>
+      )}
+
+      {/* After the Legal Notes are submitted (2026-12-10), with the Result under it; read-only for
+          the approver — shown only once something is written (2026-12-03). */}
+      {showMinutes && (
         <Section
           id="presentation-minutes"
           title="Minutes & Directives"
@@ -370,7 +485,7 @@ export function PresentationContent({
             {(['minutes', 'directives'] as const).map((key) => (
               <Stack key={key} spacing={1}>
                 <AdminSubHeading>{key === 'minutes' ? 'Minutes' : 'Directives'}</AdminSubHeading>
-                {editable ? (
+                {writingMinutes ? (
                   <RichTextField
                     value={draft[key]}
                     placeholder={key === 'minutes' ? 'Summary of the application, key findings from the reports, risks and recommendation' : 'What the committee directed — action items, who is responsible, due dates'}
@@ -389,26 +504,6 @@ export function PresentationContent({
               </Stack>
             ))}
           </Stack>
-        </Section>
-      )}
-
-      {/* Legal Notes (2026-12-02) — the presenter's notes for the legal team; read-only only when written (2026-12-03). */}
-      {(editable || hasText(draft.legalNotes)) && (
-        <Section id="presentation-legal-notes" title="Legal Notes" subtitle="For the legal team — what to check or prepare for the legal documents.">
-          {editable ? (
-            <RichTextField
-              value={draft.legalNotes}
-              placeholder="e.g. title and lien checks on the collateral, who signs, documents the legal team needs"
-              onChange={(html) => onChange?.({ legalNotes: html })}
-            />
-          ) : hasText(draft.legalNotes) ? (
-            <Box
-              sx={{ fontSize: 13.5, color: '#3B4256', lineHeight: 1.6, '& p': { m: 0 }, '& ul, & ol': { my: 0.5, pl: 2.5 }, '& ul': { listStyleType: 'disc' }, '& ol': { listStyleType: 'decimal' } }}
-              dangerouslySetInnerHTML={{ __html: draft.legalNotes }}
-            />
-          ) : (
-            <Typography sx={{ fontSize: 13, color: '#8891A6', fontStyle: 'italic' }}>No legal notes yet.</Typography>
-          )}
         </Section>
       )}
 

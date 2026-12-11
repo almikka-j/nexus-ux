@@ -7,7 +7,6 @@ import { useMemo, useState } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
-import TextField from '@mui/material/TextField';
 import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
 
@@ -19,7 +18,6 @@ import { useRegistration } from 'src/auth/registration-context';
 import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
 
 import { Iconify } from 'src/components/iconify';
-import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
 import {
   adminPageSx,
   useAdminToast,
@@ -38,7 +36,8 @@ import { getLoanNumber } from 'src/utils/get-loan-number';
 import { creditApprovalStatus } from '../credit-approval/credit-approval-state';
 import { withFacilityEdits } from '../credit-approval/credit-approval-report';
 import { PresentationContent } from './presentation-sections';
-import { approverVoter, approvedCount, presentationStatus, PRESENTATION_APPROVER } from './presentation-state';
+import { YourVoteCard } from './presentation-decision';
+import { votingOpen, approverVoter, approvedCount, presentVoters, presentationStatus, PRESENTATION_APPROVER } from './presentation-state';
 import { VOTE_COPY, COMMITTEE_SHORT, PRESENTATION_STATUS_COPY } from './presentation-options';
 
 // Request → Report Approvals → Presentation (docs/215-presentation.md): the
@@ -55,13 +54,9 @@ export function PresentationApprovalDetailView() {
   const draft = review.presentation;
   // The approver's own attendee row (null when they are not on the list).
   const me = approverVoter(draft);
+  // The vote opens when the presenter Proceeds and closes when the Result is recorded (2026-12-10).
+  const open = votingOpen(draft);
   // Decline / Defer ask for remarks in a dialog (2026-12-03).
-  const [asking, setAsking] = useState<'declined' | 'deferred' | null>(null);
-  const [reason, setReason] = useState('');
-  const closeAsking = () => {
-    setAsking(null);
-    setReason('');
-  };
   const committees = review.creditApproval.approvalAuthority;
   const status = presentationStatus(draft, creditApprovalStatus(review.creditApproval));
   const officer = application?.assignedOfficer ?? null;
@@ -165,62 +160,21 @@ export function PresentationApprovalDetailView() {
             editable={false}
           />
 
-        {/* Your Vote — the standard decision card (docs/225 G10, 2026-12-03), like Your Decision on
-            the other approval pages: Approve (green); Decline / Defer ask for remarks in a dialog.
-            The saved vote shows above the buttons and can be changed. */}
-        <AdminDecisionCard
-          title="Your Vote"
-          subtitle={
-            me
-              ? `Voting as ${me.attendee.name} — ${me.attendee.role} · ${COMMITTEE_SHORT[me.committee]}. Decline and Defer need remarks; your vote can be changed.`
-              : `${PRESENTATION_APPROVER} is not on the attendee list of this presentation.`
-          }
-          notice={
-            me?.attendee.vote ? (
-              <AdminNotice
-                tone={VOTE_COPY[me.attendee.vote].tone}
-                title={`You voted ${VOTE_COPY[me.attendee.vote].label}${me.attendee.updatedAt ? ` — ${formatAdminDate(me.attendee.updatedAt, { time: true })}` : ''}`}
-              >
-                {me.attendee.remarks || 'No remarks.'}
-              </AdminNotice>
-            ) : undefined
-          }
-          primary={me ? { label: 'Approve', onClick: () => saveVote('approved', ''), disabled: me.attendee.vote === 'approved' } : undefined}
-          secondary={me ? { label: 'Decline', tone: 'destructive', onClick: () => setAsking('declined') } : undefined}
-          more={me ? [{ label: 'Defer', tone: 'neutral', icon: 'solar:clock-circle-bold-duotone', onClick: () => setAsking('deferred') }] : undefined}
+        {/* Your Vote — the standard decision card (docs/225 G10), like Your Decision on the other
+            approval pages: the Remarks field on the card (optional, 2026-12-10), then Approve /
+            Decline / Defer. The saved vote shows above it and can be changed. */}
+        <YourVoteCard
+          attendee={me?.attendee ?? null}
+          open={open}
+          waitingLabel="This presentation"
+          voted={presentVoters(draft).filter(({ attendee }) => !!attendee.vote).length}
+          total={present}
+          closedMessage={draft.sentToVoteAt ? 'The vote is closed — the result has been recorded.' : 'The vote opens once the presenter sets the attendees and Proceeds.'}
+          notOnListMessage={`${PRESENTATION_APPROVER} is not on the attendee list of this presentation.`}
+          onVote={(vote, remarks) => saveVote(vote, remarks)}
         />
       </Stack>
 
-      <ConfirmDialog
-        open={!!asking}
-        onClose={closeAsking}
-        title={asking === 'declined' ? 'Reason for declining' : 'Reason for deferring'}
-        content={
-          <TextField
-            autoFocus
-            fullWidth
-            multiline
-            minRows={3}
-            placeholder="Explain why…"
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-            sx={{ mt: 1, '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
-          />
-        }
-        action={
-          <Button
-            variant="contained"
-            disabled={!reason.trim()}
-            onClick={() => {
-              if (asking) saveVote(asking, reason);
-              closeAsking();
-            }}
-            sx={asking === 'declined' ? confirmDialogActionToneSx.destructive : confirmDialogActionToneSx.default}
-          >
-            Confirm
-          </Button>
-        }
-      />
     </Container>
   );
 }

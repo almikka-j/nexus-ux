@@ -31,7 +31,7 @@ export type CollateralAmendment = {
  * application ends). */
 export type ClientResponse = '' | 'accepted' | 'deferred' | 'declined';
 
-/** The step's outcome (2026-12-10): Proceeded to Legal, Approved Account Not Availed (the client
+/** The step's outcome (2026-12-10): Proceeded to Legal, Approved – Not Availed (the client
  * did not take the loan), or Declined by the client (the Negative List). Endorse to Appraisal and
  * Retain Credit Approval are not outcomes: they start a new round. */
 export type ReviewsApprovalDecision = '' | 'proceed-legal' | 'not-availed' | 'declined';
@@ -65,8 +65,10 @@ export type CreditApprovalRevision = {
   reason: string;
   requestedAt: string;
   requestedBy: string | null;
-  kind?: 'endorsed-appraisal' | 'revise-credit-approval';
-  /** The approved memo behind Endorse to Appraisal. */
+  /** 2026-12-10: the approved memo sends it back to the Requirement Checklist or the Credit Approval
+   * (`endorsed-appraisal` / `revise-credit-approval` — older rounds). */
+  kind?: 'requirement-checklist' | 'credit-approval' | 'endorsed-appraisal' | 'revise-credit-approval';
+  /** The approved memo behind the round. */
   memorandum?: ApprovalMemorandum;
 };
 
@@ -76,7 +78,7 @@ export type CreditApprovalRetention = { at: string; by: string | null; memorandu
 
 export type ReviewsApprovalDraft = {
   decision: ReviewsApprovalDecision;
-  /** The reason (Approved Account Not Availed / the client's Decline). */
+  /** The reason (Approved – Not Availed / the client's Decline). */
   remarks: string;
   decidedAt: string | null;
   decidedBy: string | null;

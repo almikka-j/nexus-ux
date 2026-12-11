@@ -34,6 +34,22 @@ export function securityHtml(securities: LetterSecurity[]): string {
     .join('<div style="height:6px;"></div>');
 }
 
+/** The fields Legal may edit (Legal View, 2026-12-10); everything else stays auto-populated. */
+export const LETTER_EDITABLE_FIELDS = [
+  { key: 'borrower', label: 'Account Name / Business Name' },
+  { key: 'address', label: 'Address / Business Address' },
+  { key: 'legal_documents', label: 'Terms and Conditions' },
+] as const;
+
+export type LetterEditableKey = (typeof LETTER_EDITABLE_FIELDS)[number]['key'];
+
+/** Legal's edits only — the editable keys stored on the letter (anything else ignored). */
+export function letterEdits(stored: Record<string, string> | undefined): Partial<Record<LetterEditableKey, string>> {
+  return Object.fromEntries(
+    LETTER_EDITABLE_FIELDS.filter(({ key }) => typeof stored?.[key] === 'string').map(({ key }) => [key, stored![key]])
+  );
+}
+
 export function approvalLetterFields(source: ApprovalLetterSource): Record<string, string> {
   return {
     date: source.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),

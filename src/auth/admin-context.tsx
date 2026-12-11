@@ -72,20 +72,24 @@ import type {
   CreditApprovalSnapshot,
 } from 'src/sections/admin/credit-approval/credit-approval-types';
 import {
-  allVoted,
   canDecline,
+  votingOpen,
   newAttendeeId,
   createAttendee,
-  presentationStatus,
+  canSendToVote,
+  presentationStage,
   hydratePresentation,
+  restartPresentation,
+  canSubmitLegalNotes,
   createInitialPresentation,
 } from 'src/sections/admin/presentation/presentation-state';
-import { buildSampleVotes, buildSamplePresentation } from 'src/sections/admin/presentation/sample-presentation';
+import { buildSampleVotes, completeThrough, buildSamplePresentation } from 'src/sections/admin/presentation/sample-presentation';
 import { legalRows, generateDoc, uploadSignedDoc, sendDocForSigning, canDecide, hydrateLegal, allGenerated, createLegalDoc, createInitialLegal } from 'src/sections/admin/legal/legal-state';
 import { buildSampleLegal, SAMPLE_LEGAL_COLLATERALS, SAMPLE_LEGAL_COLLATERAL_PREFIX } from 'src/sections/admin/legal/sample-legal';
 import { newAnnotationId, annotationPending, annotationChanges, createAnnotationFee, annotatedCollateralIds, type AnnotationFeeDraft } from 'src/sections/admin/legal/annotation-fee';
-import { isSettled, canRespond, memoReady, memoAttendeesFrom, pendingAmendments, canProceedToLegal, restartForRevision, retainCreditApproval, reviewsApprovalStage, sendLetterForSigning, hydrateReviewsApproval, createInitialReviewsApproval } from 'src/sections/admin/reviews-approval/reviews-approval-state';
-import { sampleMemoFields, buildSampleMemoVotes, fillReviewsApprovalSampleInPlace } from 'src/sections/admin/reviews-approval/sample-reviews-approval';
+import { isSettled, canRespond, memoReady, memoEndorsementStamp, memoAttendeesFrom, pendingAmendments, canProceedToLegal, restartForRevision, retainCreditApproval, reviewsApprovalStage, hydrateReviewsApproval, createInitialReviewsApproval } from 'src/sections/admin/reviews-approval/reviews-approval-state';
+import { SAMPLE_NEGATIVE_LIST, type NegativeListProcess } from 'src/sections/admin/negative-list';
+import { sampleMemoFields, buildSampleMemoVotes, simulateMemorandumOutcome, fillReviewsApprovalSampleInPlace } from 'src/sections/admin/reviews-approval/sample-reviews-approval';
 import type { ClientResponse, MemorandumFields, CollateralAmendment, ReviewsApprovalDraft } from 'src/sections/admin/reviews-approval/reviews-approval-types';
 import { SAMPLE_LEGAL_DOCUMENTS } from 'src/sections/admin/credit-approval/sample-credit-approval';
 import { hydrateFinancialOverview, buildSampleFinancialOverview, createInitialFinancialOverview } from 'src/sections/admin/financial-overview/financial-overview-state';
@@ -2061,6 +2065,13 @@ export type NegativeListEntry = {
   name: string;
   reason: string;
   recordedAt: string;
+  /** Where in the process (2026-12-10); missing on older entries — Reconsideration, then the only one. */
+  process?: NegativeListProcess;
+  /** The decision that put them here, e.g. "Disapproved", "Client Declined". */
+  outcome?: string;
+  recordedBy?: string | null;
+  /** Fill with Sample Data on the Negative List. */
+  sample?: boolean;
 };
 
 export type ApplicationReview = {
@@ -2288,24 +2299,36 @@ type AdminContextValue = AdminState & {
   /** The sample plus every attendee present and voted (one declined). */
   fillPresentationSampleVotes: (officer: string | null) => void;
   clearPresentationSample: () => void;
-  /** Proceed (to Legal) — only once every attendee has voted (2026-11-26). */
-  decidePresentation: (by: string | null) => void;
-  /** Proceed to CRECOM / EXECOM — the selected members join the vote. */
-  escalatePresentation: (committee: 'crecom' | 'execom', people: { name: string; position: string }[], by: string | null) => void;
-  /** Decline — remarks required. */
-  declinePresentation: (remarks: string, by: string | null) => void;
+  /** Proceed (2026-12-10) — the attendees are set; the vote opens. */
+  sendPresentationToVote: (by: string | null) => void;
+  /** The process views' auto-fill (2026-12-10): opening a later view finishes the steps before it
+   * (sent to the vote → the remaining votes Approved, votes cast kept → the Legal Notes submitted).
+   * Nothing once the result is recorded. */
+  completePresentationThrough: (target: 'voting' | 'legal-notes' | 'result', officer: string | null) => void;
+  /** Submit the Legal Notes (2026-12-10) — once every attendee voted; Minutes & Directives and the
+   * Result open. */
+  submitPresentationLegalNotes: (by: string | null) => void;
+  /** The Result (2026-12-10), the Admin / AO's: Approved, Disapproved or Deferred (both need the
+   * reason). */
+  decidePresentation: (decision: 'approved' | 'disapproved' | 'deferred', remarks: string, by: string | null) => void;
+  /** After Deferred: Requirement Checklist / Credit Approval (the Credit Approval goes back as
+   * Returned and the Presentation starts over) or the Negative List (ends). */
+  deferPresentationTo: (action: 'requirement-checklist' | 'credit-approval' | 'negative-list', by: string | null) => void;
   // Reviews and Approval (docs/218-reviews-and-approval.md): collateral amendments and the
   // Approval Letter (the shared generator's steps, like the Legal documents).
   addCollateralAmendment: (entry: Pick<CollateralAmendment, 'type' | 'refNo' | 'marketValue' | 'location' | 'locationParts'>, by: string | null) => void;
   updateCollateralAmendment: (id: string, entry: Pick<CollateralAmendment, 'type' | 'refNo' | 'marketValue' | 'location' | 'locationParts'>) => void;
   removeCollateralAmendment: (id: string) => void;
-  /** Proceed to Legal (the client accepted, the letter signed) / Approved Account Not Availed (a reason). */
+  /** Proceed to Legal (the client accepted, the letter signed) / Approved – Not Availed (a reason). */
   decideReviewsApproval: (decision: 'proceed-legal' | 'not-availed', remarks: string, by: string | null) => void;
   /** Accepted, Deferred (a reason) or Declined (a reason — settles the step; the page adds the
    * client to the Negative List); '' clears it. */
   respondReviewsApprovalClient: (response: ClientResponse, remarks: string, by: string | null) => void;
   /** The Memorandum Approval's form — until it is endorsed. */
   setReviewsApprovalMemorandum: (fields: Partial<MemorandumFields>) => void;
+  /** Legal View (2026-12-10): Legal's edits to the Approval Letter (Account Name, Address, Terms and
+   * Conditions) — until the step is settled; `null` puts back the auto-filled values. */
+  setReviewsApprovalLetterFields: (fields: Record<string, string> | null) => void;
   /** Endorse — the Presentation's voters vote on the memo (Report Approvals → Memorandum Approval). */
   endorseReviewsApprovalMemorandum: (by: string | null) => void;
   voteReviewsApprovalMemorandum: (committee: Committee, attendeeId: string, vote: AttendeeVote, remarks: string) => void;
@@ -2315,13 +2338,15 @@ type AdminContextValue = AdminState & {
    * client Deferred (an ended step reopened — a simulation), the memo filled with the sample (blank
    * fields only) and endorsed — so there is always a memo to vote on. */
   fillMemorandumApprovalSample: (officer: string | null) => void;
+  /** The Memorandum Approval admin page's floating settings (2026-12-10): Ongoing Vote / Approved /
+   * Declined — the memo endorsed and its votes set (a simulation; an ended step is reopened). */
+  simulateMemorandumOutcome: (outcome: 'ongoing' | 'approved' | 'disapproved', officer: string | null) => void;
   /** Retain Credit Approval — back to the client on the first letter. */
   retainReviewsApprovalCreditApproval: (by: string | null) => void;
-  /** The memo approved: the collateral joins the Offered Collateral and the Appraisal; the Credit
-   * Approval is returned, the Presentation starts over and this step starts a new round. */
-  endorseCollateralToAppraisal: (by: string | null) => void;
-  sendApprovalLetterForSigning: (fields: Record<string, string>) => void;
-  uploadSignedApprovalLetter: (fileName: string, fileData: string) => void;
+  /** The memo approved (2026-12-10): Proceed to Requirement Checklist / Proceed to Credit Approval —
+   * the Credit Approval is returned, the Presentation starts over and this step starts a new round
+   * (the memo kept in `revisions`). Replaces Collateral Amendments → Endorse to Appraisal. */
+  proceedMemorandumTo: (target: 'requirement-checklist' | 'credit-approval', by: string | null) => void;
   fillReviewsApprovalSample: (officer: string | null) => void;
   clearReviewsApprovalSample: () => void;
   // Legal (docs/220-legal.md): generate the requested documents, send them for signing, upload
@@ -2473,6 +2498,9 @@ type AdminContextValue = AdminState & {
   addCiOutreachMessage: (message: { channel: OutreachChannel; text: string }) => void;
   markStepEntered: (step: ReviewStep) => void;
   addToNegativeList: (entry: Omit<NegativeListEntry, 'recordedAt'>) => void;
+  /** The Negative List's floating settings (2026-12-10): sample entries, one per process. */
+  fillNegativeListSample: () => void;
+  clearNegativeListSample: () => void;
   resetReview: () => void;
   logout: () => void;
 };
@@ -5000,8 +5028,9 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       addPresentationAttendee: (committee, name, position) =>
         setState((prev) => {
           // Name only (2026-12-02) — the position comes from the directory, blank for anyone else.
-          if (!name.trim()) return prev;
           const current = prev.review.presentation;
+          // The attendees are set before Proceed (2026-12-10).
+          if (!name.trim() || current.sentToVoteAt) return prev;
           const list = [...current.attendees[committee], createAttendee(position.trim(), true, name.trim())];
           return { ...prev, review: { ...prev.review, presentation: { ...current, attendees: { ...current.attendees, [committee]: list } } } };
         }),
@@ -5009,17 +5038,20 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       removePresentationAttendee: (committee, id) =>
         setState((prev) => {
           const current = prev.review.presentation;
+          if (current.sentToVoteAt) return prev;
           const list = current.attendees[committee].filter((attendee) => attendee.id !== id || !attendee.added);
           return { ...prev, review: { ...prev.review, presentation: { ...current, attendees: { ...current.attendees, [committee]: list } } } };
         }),
-      // Any present attendee votes once the presentation is open (2026-11-26); a decline needs remarks.
+      // Any attendee votes once the vote is open (Proceed — 2026-12-10) until the Result is recorded;
+      // remarks are optional (2026-12-10).
       votePresentation: (committee, id, vote, remarks) =>
         setState((prev) => {
           const current = prev.review.presentation;
           const attendee = current.attendees[committee].find((item) => item.id === id);
-          if (presentationStatus(current, creditApprovalStatus(prev.review.creditApproval)) !== 'for-approval') return prev;
-          // Declined / Deferred need remarks; whoever votes attended — they are marked Present (2026-11-26).
-          if (!attendee || !vote || ((vote === 'declined' || vote === 'deferred') && !remarks.trim())) return prev;
+          if (!votingOpen(current)) return prev;
+          // Whoever votes attended — they are marked Present (2026-11-26).
+          // Remarks are optional (2026-12-10).
+          if (!attendee || !vote) return prev;
           const list = current.attendees[committee].map((item) =>
             item.id === id
               ? { ...item, availability: 'present' as const, vote, remarks: remarks.trim(), updatedAt: new Date().toISOString() }
@@ -5041,49 +5073,59 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       // Resets only a sample presentation — a real one (with real votes) is never wiped.
       clearPresentationSample: () =>
         setState((prev) => (prev.review.presentation.sampleData ? { ...prev, review: { ...prev.review, presentation: createInitialPresentation() } } : prev)),
-      decidePresentation: (by) =>
+      sendPresentationToVote: (by) =>
         setState((prev) => {
           const current = prev.review.presentation;
-          if (!allVoted(current)) return prev;
-          return { ...prev, review: { ...prev.review, presentation: { ...current, decision: 'proceed', decidedAt: new Date().toISOString(), decidedBy: by } } };
+          if (!canSendToVote(current)) return prev;
+          return { ...prev, review: { ...prev.review, presentation: { ...current, sentToVoteAt: new Date().toISOString(), sentToVoteBy: by } } };
         }),
-      // Proceed to CRECOM / EXECOM — the selected members join the vote (once each per committee).
-      escalatePresentation: (committee, people, by) =>
+      completePresentationThrough: (target, officer) =>
         setState((prev) => {
           const current = prev.review.presentation;
-          const onVote = new Set(current.attendees[committee].map((attendee) => (attendee.name ?? '').trim().toLowerCase()));
-          const added = people
-            .filter((person) => person.name.trim() && person.position.trim() && !onVote.has(person.name.trim().toLowerCase()))
-            .map((person) => createAttendee(person.position.trim(), true, person.name.trim()));
-          if (!added.length) return prev;
-          const now = new Date().toISOString();
+          const next = completeThrough(current, target, officer);
+          return next === current ? prev : { ...prev, review: { ...prev.review, presentation: next } };
+        }),
+      submitPresentationLegalNotes: (by) =>
+        setState((prev) => {
+          const current = prev.review.presentation;
+          if (!canSubmitLegalNotes(current)) return prev;
+          return { ...prev, review: { ...prev.review, presentation: { ...current, legalNotesSubmittedAt: new Date().toISOString(), legalNotesSubmittedBy: by } } };
+        }),
+      decidePresentation: (decision, remarks, by) =>
+        setState((prev) => {
+          const current = prev.review.presentation;
+          if (presentationStage(current) !== 'result' || current.decision) return prev;
+          if (decision !== 'approved' && !canDecline(remarks)) return prev;
           return {
             ...prev,
             review: {
               ...prev.review,
-              presentation: {
-                ...current,
-                attendees: { ...current.attendees, [committee]: [...current.attendees[committee], ...added] },
-                decision: committee === 'crecom' ? 'proceed-crecom' : 'proceed-execom',
-                remarks: '',
-                decidedAt: now,
-                decidedBy: by,
-                escalations: [
-                  ...current.escalations,
-                  { committee, attendees: added.map((attendee) => attendee.name ?? attendee.role), attendeeIds: added.map((attendee) => attendee.id), at: now, by },
-                ],
-              },
+              presentation: { ...current, decision, remarks: decision === 'approved' ? '' : remarks.trim(), deferAction: '', decidedAt: new Date().toISOString(), decidedBy: by },
             },
           };
         }),
-      // Decline — remarks required.
-      declinePresentation: (remarks, by) =>
+      deferPresentationTo: (action, by) =>
         setState((prev) => {
-          if (!canDecline(remarks)) return prev;
           const current = prev.review.presentation;
+          if (current.decision !== 'deferred' || current.deferAction) return prev;
+          const now = new Date().toISOString();
+          if (action === 'negative-list')
+            return { ...prev, review: { ...prev.review, presentation: { ...current, deferAction: action, decidedAt: now, decidedBy: by } } };
+          // Back to an earlier step: the Credit Approval is redone (Returned) and the Presentation
+          // starts over when it comes back (the round kept).
           return {
             ...prev,
-            review: { ...prev.review, presentation: { ...current, decision: 'declined', remarks: remarks.trim(), decidedAt: new Date().toISOString(), decidedBy: by } },
+            review: {
+              ...prev.review,
+              creditApproval: {
+                ...prev.review.creditApproval,
+                decision: 'returned' as const,
+                decisionRemarks: `Presentation deferred — ${action === 'credit-approval' ? 'back to the Credit Approval' : 'back to the Requirement Checklist'}: ${current.remarks}`,
+                decidedAt: now,
+                decidedBy: by ?? 'Presentation',
+              },
+              presentation: restartPresentation(current, action, now, by),
+            },
           };
         }),
       addCollateralAmendment: (entry, by) =>
@@ -5140,13 +5182,24 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           if (current.memorandum.submittedAt) return prev;
           return { ...prev, review: { ...prev.review, reviewsApproval: { ...current, memorandum: { ...current.memorandum, ...fields } } } };
         }),
+      setReviewsApprovalLetterFields: (fields) =>
+        setState((prev) => {
+          const current = prev.review.reviewsApproval;
+          if (isSettled(current)) return prev;
+          const approvalLetter = {
+            ...current.approvalLetter,
+            fields: fields ? { ...current.approvalLetter.fields, ...fields } : {},
+            updatedAt: new Date().toISOString(),
+          };
+          return { ...prev, review: { ...prev.review, reviewsApproval: { ...current, approvalLetter } } };
+        }),
       // Endorse: the Presentation's voters (every attendee, by committee) vote again, on the memo.
       endorseReviewsApprovalMemorandum: (by) =>
         setState((prev) => {
           const current = prev.review.reviewsApproval;
           const memo = current.memorandum;
           if (reviewsApprovalStage(current) !== 'memorandum' || memo.submittedAt || !memoReady(memo)) return prev;
-          const memorandum = { ...memo, submittedAt: new Date().toISOString(), submittedBy: by, attendees: memoAttendeesFrom(prev.review.presentation) };
+          const memorandum = { ...memo, ...memoEndorsementStamp(by), submittedAt: new Date().toISOString(), submittedBy: by, attendees: memoAttendeesFrom(prev.review.presentation) };
           return { ...prev, review: { ...prev.review, reviewsApproval: { ...current, memorandum } } };
         }),
       // A vote on the memo — open until everyone has voted (then it is Approved / Disapproved).
@@ -5155,12 +5208,17 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           const current = prev.review.reviewsApproval;
           const memo = current.memorandum;
           if (!memo.submittedAt || isSettled(current) || reviewsApprovalStage(current) !== 'memorandum') return prev;
-          if ((vote === 'declined' || vote === 'deferred') && !remarks.trim()) return prev;
+          // Remarks are optional (2026-12-10), like the Presentation's.
           const list = memo.attendees[committee].map((attendee) =>
             attendee.id === attendeeId ? { ...attendee, vote, remarks: remarks.trim(), updatedAt: new Date().toISOString() } : attendee
           );
           return { ...prev, review: { ...prev.review, reviewsApproval: { ...current, memorandum: { ...memo, attendees: { ...memo.attendees, [committee]: list } } } } };
         }),
+      simulateMemorandumOutcome: (outcome, officer) =>
+        setState((prev) => ({
+          ...prev,
+          review: { ...prev.review, reviewsApproval: simulateMemorandumOutcome(prev.review.reviewsApproval, prev.review.presentation, outcome, officer) },
+        })),
       fillMemorandumApprovalSample: (officer) =>
         setState((prev) => {
           const current = prev.review.reviewsApproval;
@@ -5207,42 +5265,26 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       // Appraisal (a collateral row each, to assign an appraiser; the Appraisal is open again); the
       // Credit Approval goes back as Returned; the Presentation starts over; this step starts a new
       // round (restartForRevision keeps the round and its memo).
-      endorseCollateralToAppraisal: (by) =>
+      proceedMemorandumTo: (target, by) =>
         setState((prev) => {
           const current = prev.review.reviewsApproval;
-          const pending = pendingAmendments(current);
-          if (reviewsApprovalStage(current) !== 'memo-approved' || !pending.length) return prev;
+          if (reviewsApprovalStage(current) !== 'memo-approved') return prev;
           const now = new Date().toISOString();
-          const subject = current.memorandum.subject.trim() || 'Additional collateral';
-          const profile = prev.review.applicationProfile;
-          const collaterals = [
-            ...profile.collaterals,
-            ...pending.map((item) => ({ id: item.id, type: item.type, refNo: item.refNo, marketValue: item.marketValue, location: item.location, locationParts: item.locationParts })),
-          ];
-          const checklist = prev.review.requirementChecklist;
-          const known = new Set(checklist.appraisalGroups.map((group) => group.tctNumber.trim().toLowerCase()));
-          const groupType = (type: string): AppraisalCollateralType => (type === 'Chattel' ? 'chattel' : type === 'Machineries' ? 'machineries' : 'real-estate');
-          const appraisalGroups = [
-            ...checklist.appraisalGroups,
-            ...pending.filter((item) => !known.has(item.refNo.trim().toLowerCase())).map((item) => createAppraisalGroup(item.refNo.trim(), groupType(item.type))),
-          ];
-          const endorsed = { ...current, collateralAmendments: current.collateralAmendments.map((item) => (item.status === 'pending' ? { ...item, status: 'agreed' as const, decidedAt: now } : item)) };
+          const subject = current.memorandum.subject.trim() || 'Requested amendment';
+          const where = target === 'credit-approval' ? 'the Credit Approval' : 'the Requirement Checklist';
           return {
             ...prev,
             review: {
               ...prev.review,
-              applicationProfile: { ...profile, collaterals },
-              requirementChecklist: { ...checklist, appraisalGroups },
-              appraisal: { ...prev.review.appraisal, passed: null },
               creditApproval: {
                 ...prev.review.creditApproval,
                 decision: 'returned' as const,
-                decisionRemarks: `Memorandum approved in Reviews and Approval — additional collateral endorsed to Appraisal: ${subject}`,
+                decisionRemarks: `Memorandum approved in Reviews and Approval — back to ${where}: ${subject}`,
                 decidedAt: now,
                 decidedBy: by ?? 'Reviews and Approval',
               },
               presentation: createInitialPresentation(),
-              reviewsApproval: restartForRevision(endorsed, `Memorandum approved: ${subject}`, now, by),
+              reviewsApproval: restartForRevision(current, `Memorandum approved: ${subject} — back to ${where}`, now, by, target),
             },
           };
         }),
@@ -5272,20 +5314,6 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             return { ...prev, review: { ...prev.review, reviewsApproval: { ...current, decision, remarks: reason, decidedAt: now, decidedBy: by } } };
           }
           return prev;
-        }),
-      // The Approval Letter (2026-12-04): downloaded as it stands, then For Signing (the letter as
-      // sent is kept) → Upload Signed. No Generate step.
-      sendApprovalLetterForSigning: (fields) =>
-        setState((prev) => {
-          const current = prev.review.reviewsApproval;
-          const next = sendLetterForSigning(current.approvalLetter, fields, new Date().toISOString());
-          return next === current.approvalLetter ? prev : { ...prev, review: { ...prev.review, reviewsApproval: { ...current, approvalLetter: next } } };
-        }),
-      uploadSignedApprovalLetter: (fileName, fileData) =>
-        setState((prev) => {
-          const current = prev.review.reviewsApproval;
-          const next = uploadSignedDoc(current.approvalLetter, fileName, fileData, new Date().toISOString());
-          return next === current.approvalLetter ? prev : { ...prev, review: { ...prev.review, reviewsApproval: { ...current, approvalLetter: next } } };
         }),
       // Fill with Sample Data (2026-12-10): the open form filled where the step stands — the memo's
       // form while it is a draft, the collateral once the memo is approved; never starts over.
@@ -6100,6 +6128,18 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             negativeList: [...prev.negativeList, { ...entry, recordedAt: new Date().toISOString() }],
           };
         }),
+      fillNegativeListSample: () =>
+        setState((prev) => {
+          const known = new Set(prev.negativeList.map((item) => item.email));
+          const now = Date.now();
+          const added = SAMPLE_NEGATIVE_LIST.filter((item) => !known.has(item.email)).map(({ hoursAgo, ...item }) => ({
+            ...item,
+            recordedAt: new Date(now - hoursAgo * 60 * 60 * 1000).toISOString(),
+            sample: true,
+          }));
+          return added.length ? { ...prev, negativeList: [...prev.negativeList, ...added] } : prev;
+        }),
+      clearNegativeListSample: () => setState((prev) => ({ ...prev, negativeList: prev.negativeList.filter((item) => !item.sample) })),
       // Clears only the review state (CIBI form, bureau uploads, decisions,
       // step timestamps) back to a blank slate — used when the Application
       // List's "Clear Sample Data" resets the live applicant, since that used

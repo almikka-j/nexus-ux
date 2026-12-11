@@ -5,14 +5,19 @@ import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
-import Dialog from '@mui/material/Dialog';
 import Tooltip from '@mui/material/Tooltip';
+import Chip from '@mui/material/Chip';
+import MenuItem from '@mui/material/MenuItem';
+import Checkbox from '@mui/material/Checkbox';
+import ListItemText from '@mui/material/ListItemText';
+import Dialog from '@mui/material/Dialog';
 import TextField from '@mui/material/TextField';
 import IconButton from '@mui/material/IconButton';
-import Typography from '@mui/material/Typography';
 import DialogTitle from '@mui/material/DialogTitle';
-import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
+import Typography from '@mui/material/Typography';
+
+import { RouterLink } from 'src/routes/components';
 
 import { Iconify } from 'src/components/iconify';
 import { RichTextField } from 'src/components/rich-text-field';
@@ -24,24 +29,26 @@ import {
   FieldTableRow,
   formatAdminDate,
   AdminCardHeading,
-  formatSignOffDate,
   adminTypographySx,
+  outlinedNavyButtonSx,
+  AdminLabeledField,
+  TONE_COLORS,
+  formatSignOffDate,
   AdminReportSignOff,
   AdminNumberedSectionHeader,
   primaryNavyButtonSx,
-  outlinedNavyButtonSx,
 } from 'src/components/admin-ui';
 
 import { PresentationVotes } from '../presentation/presentation-sections';
-import { memoCount, memoReady, memorandumStatus, MEMORANDUM_STATUS_COPY } from './reviews-approval-state';
+import { memoReady, memorandumStatus, MEMO_TO_SHORT, memoToList, memoToValue, MEMO_TO_OPTIONS, MEMORANDUM_STATUS_COPY } from './reviews-approval-state';
 
 import type { Committee } from '../presentation/presentation-types';
 import type { MemorandumFields, ApprovalMemorandum } from './reviews-approval-types';
 
 // The Memorandum Approval (docs/218-reviews-and-approval.md, 2026-12-10) — PGFC's memo (the
 // business's screenshot: content only, the look is the design system's). The client Deferred (the
-// requested amendment) → the officer writes the memo here (three fields per row, the three
-// sections as rich text, auto-saved) → **Endorse** → everyone who voted on the Presentation votes
+// requested amendment) → the officer writes the memo here (a form: three fields per row, the three
+// sections as rich text under labels, auto-saved) → **Endorse** → everyone who voted on the Presentation votes
 // on it in Request → Report Approvals → Memorandum Approval. Once endorsed the memo reads as a report
 // (numbered pill headers, FieldTable, the vote, the sign-off — 2026-12-10); no PDF export.
 
@@ -77,14 +84,24 @@ function Rich({ html }: { html: string }) {
  * the sign-off; docs/225 G21 / G27): I. Memorandum · II. Background · III. Request ·
  * IV. Recommendation / Justification · V. Committee Recommendation (the vote) · Sign-off. Reviews
  * and Approval once endorsed, and the approver's page. */
-export function MemorandumContent({ memo, committees }: { memo: ApprovalMemorandum; committees: Committee[] }) {
+export function MemorandumContent({
+  memo,
+  committees,
+  showVotes = true,
+}: {
+  memo: ApprovalMemorandum;
+  committees: Committee[];
+  /** The committees' votes (section V) — shown on the approval pages (default). */
+  showVotes?: boolean;
+}) {
   return (
     <Stack spacing={3}>
       <Stack spacing={1.25}>
         <AdminNumberedSectionHeader index="I" title="Memorandum" />
         <FieldTable>
           <FieldTableRow pairs={[['Memo To', memo.memoTo || '—'], ['Date', formatMemoDate(memo.date) || '—']]} />
-          <FieldTableRow pairs={[['Memo From', memo.memoFrom || '—'], ['Subject', memo.subject || '—']]} />
+          {/* No Memo From (2026-12-10) — the officer shows in the sign-off as Prepared by. */}
+          <FieldTableRow pairs={[['Subject', memo.subject || '—']]} />
         </FieldTable>
       </Stack>
       {SECTIONS.map((section, index) => (
@@ -93,10 +110,12 @@ export function MemorandumContent({ memo, committees }: { memo: ApprovalMemorand
           <Rich html={memo[section.key]} />
         </Stack>
       ))}
-      <Stack spacing={1.25}>
-        <AdminNumberedSectionHeader index="V" title="Committee Recommendation" />
-        <PresentationVotes draft={memo} committees={committees} />
-      </Stack>
+      {showVotes && (
+        <Stack spacing={1.25}>
+          <AdminNumberedSectionHeader index="V" title="Committee Recommendation" />
+          <PresentationVotes draft={memo} committees={committees} />
+        </Stack>
+      )}
       <AdminReportSignOff
         entries={[
           { label: 'Prepared by', name: memo.preparedBy || '—', meta: `Account Officer · ${formatSignOffDate(memo.submittedAt)}` },
@@ -107,25 +126,30 @@ export function MemorandumContent({ memo, committees }: { memo: ApprovalMemorand
   );
 }
 
-/** The card shows the memo's status only (2026-12-10) — one bordered row like the Assigned
- * Appraiser card (subject + status badge, memo to, votes; button + endorsed date) — no table; the form (Draft) or the endorsed memo opens in a
- * modal. */
+/** Memorandum Approval (2026-12-10): while Draft the form is right on the card (no modal) — Endorse
+ * at the bottom right. Once endorsed the card shows the status only — one bordered row like the
+ * Assigned Appraiser card (subject + status badge, memo to, where it stands; Open Memorandum
+ * Approval once there is a result, View Memo + endorsed date) — View Memo opens the memo in a modal. */
 export function MemorandumCard({
   memo,
   committees,
   onChange,
   onEndorse,
+  resultHref,
 }: {
   memo: ApprovalMemorandum;
   committees: Committee[];
   onChange: (fields: Partial<MemorandumFields>) => void;
   onEndorse: () => void;
+  /** The admin's page (Memorandum Approval nav), where the result is decided (2026-12-10). */
+  resultHref?: string;
 }) {
-  const [open, setOpen] = useState(false);
+  const [viewing, setViewing] = useState(false);
   const status = memorandumStatus(memo);
   const copy = MEMORANDUM_STATUS_COPY[status];
   const editing = status === 'draft';
-  const count = memoCount(memo);
+  // A stored free-text Memo To (before the select) stays as an option.
+  const toOptions = [...MEMO_TO_OPTIONS, ...memoToList(memo.memoTo).filter((pick) => !MEMO_TO_OPTIONS.includes(pick))];
 
   return (
     <Box id="reviews-approval-memorandum" sx={{ ...adminCardSx, scrollMarginTop: 96 }}>
@@ -133,92 +157,154 @@ export function MemorandumCard({
         title="Memorandum Approval"
         subtitle={
           editing
-            ? 'The client deferred — write the memo on the requested amendment, then Endorse it: everyone who voted on the Presentation votes on it in Report Approvals.'
+            ? 'The client deferred — write the memo on the requested amendment, then Endorse it: the committees vote on it in Report Approvals and the result is in Memorandum Approval.'
             : status === 'for-approval'
-              ? 'Endorsed — the committees vote in Report Approvals. Approved when everyone has voted and most approve.'
-              : 'The committees have voted.'
+              ? 'Endorsed — the committees vote in Report Approvals. The result shows here once the vote is in.'
+              : 'The committees have voted — the result is decided in Memorandum Approval.'
         }
+        action={editing ? <StatusBadge tone={copy.tone} label={copy.label} /> : undefined}
       />
-      {/* Status only (2026-12-10): one bordered row like the Assigned Appraiser card's
-          (assigned-appraiser-card.tsx) — the memo on the left, the status and the button on the
-          right; the button opens the memo's modal. No table. */}
-      <Box sx={{ borderRadius: '10px', border: '1px solid #EEF0F5', overflow: 'hidden' }}>
-        <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ xs: 'flex-start', sm: 'center' }} justifyContent="space-between" spacing={1} sx={{ p: 1.5 }}>
-          <Box sx={{ minWidth: 0 }}>
-            <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.25 }}>
-              <Typography sx={{ fontSize: 13, fontWeight: 700, color: memo.subject ? '#14172A' : '#8891A6' }}>{memo.subject || 'No subject yet'}</Typography>
-              <StatusBadge tone={copy.tone} label={copy.label} />
-            </Stack>
-            <Typography sx={{ fontSize: 12, color: '#5A6273' }}>{memo.memoTo ? `To ${memo.memoTo}` : 'Memorandum on the requested amendment'}</Typography>
-            {!editing && (
-              <Typography sx={{ fontSize: 11.5, color: '#8891A6' }}>
-                {count.approved} of {count.total} approved
-              </Typography>
-            )}
+      {editing ? (
+        <Stack spacing={3}>
+          {/* A form like the others (2026-12-10 — not the report layout). Only what the officer
+              decides: Memo To (a dropdown) and the Subject on one row, then Background, Request and
+              Recommendation / Justification. Memo From, Date, Prepared by and Endorsed by are not
+              typed — Endorse stamps them (the officer, the day). Auto-saved. */}
+          <Box sx={{ display: 'grid', gap: 2, pt: 1, gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' } }}>
+            {/* A multiple select like the Credit Approval's (chips, a checkbox per option). */}
+            <TextField
+              select
+              fullWidth
+              size="small"
+              label="Memo To *"
+              value={memoToList(memo.memoTo)}
+              onChange={(event) => {
+                const next = event.target.value as unknown as string[] | string;
+                const picked = typeof next === 'string' ? next.split(',') : next;
+                // Keep the options' order, whatever order they were picked in.
+                onChange({ memoTo: memoToValue(toOptions.filter((option) => picked.includes(option))) });
+              }}
+              InputLabelProps={{ shrink: true }}
+              SelectProps={{
+                multiple: true,
+                displayEmpty: true,
+                renderValue: (selected) => {
+                  const picks = selected as string[];
+                  return picks.length === 0 ? (
+                    <Typography component="span" sx={{ fontSize: 13, color: '#8891A6' }}>
+                      Select committees
+                    </Typography>
+                  ) : (
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                      {picks.map((pick) => (
+                        <Chip
+                          key={pick}
+                          size="small"
+                          label={MEMO_TO_SHORT[pick] ?? pick}
+                          sx={{ fontSize: 11.5, fontWeight: 600, height: 22, bgcolor: TONE_COLORS.info.bg, color: TONE_COLORS.info.text }}
+                        />
+                      ))}
+                    </Box>
+                  );
+                },
+              }}
+              sx={{ ...adminFieldSx, '& .MuiSelect-select': { whiteSpace: 'normal' } }}
+            >
+              {toOptions.map((option) => (
+                <MenuItem
+                  key={option}
+                  value={option}
+                  sx={{ fontSize: 13, py: 0.25, '&.Mui-selected, &.Mui-selected.Mui-focusVisible': { bgcolor: 'transparent' }, '&.Mui-selected:hover': { bgcolor: 'action.hover' } }}
+                >
+                  <Checkbox size="small" checked={memoToList(memo.memoTo).includes(option)} />
+                  <ListItemText primary={option} primaryTypographyProps={{ fontSize: 13 }} />
+                </MenuItem>
+              ))}
+            </TextField>
+            <TextField
+              fullWidth
+              size="small"
+              label="Subject *"
+              placeholder="What the memo is about"
+              value={memo.subject}
+              onChange={(event) => onChange({ subject: event.target.value })}
+              InputLabelProps={{ shrink: true }}
+              sx={{ ...adminFieldSx, gridColumn: { md: 'span 2' } }}
+            />
           </Box>
-          <Stack alignItems={{ xs: 'flex-start', sm: 'flex-end' }} spacing={0.5} sx={{ flexShrink: 0 }}>
-            {editing ? (
-              <Button variant="contained" size="small" onClick={() => setOpen(true)} startIcon={<Iconify icon="solar:pen-2-bold-duotone" width={16} />} sx={{ ...primaryNavyButtonSx, px: 1.5 }}>
-                Write Memo
-              </Button>
-            ) : (
-              <Button variant="outlined" size="small" onClick={() => setOpen(true)} startIcon={<Iconify icon="solar:document-text-bold-duotone" width={16} />} sx={{ ...outlinedNavyButtonSx, px: 1.5 }}>
-                View Memo
-              </Button>
-            )}
-            {memo.submittedAt && <Typography sx={{ fontSize: 11.5, color: '#8891A6' }}>Endorsed on {formatAdminDate(memo.submittedAt, { time: true })}</Typography>}
+          {SECTIONS.map((section) => (
+            <AdminLabeledField key={section.key} label={section.key === 'request' ? `${section.label} *` : section.label}>
+              <RichTextField value={memo[section.key]} placeholder={section.placeholder} onChange={(html) => onChange({ [section.key]: html })} />
+            </AdminLabeledField>
+          ))}
+          {/* The form's submit at the bottom, right — like the other forms. */}
+          <Stack direction="row" justifyContent="flex-end">
+            <Tooltip title={!memoReady(memo) ? 'Fill in Memo To, the Subject and the Request first' : ''}>
+              <span>
+                <Button
+                  variant="contained"
+                  disabled={!memoReady(memo)}
+                  onClick={onEndorse}
+                  startIcon={<Iconify icon="solar:send-square-bold-duotone" width={18} />}
+                  sx={{ ...primaryNavyButtonSx, px: 2.5 }}
+                >
+                  Endorse
+                </Button>
+              </span>
+            </Tooltip>
           </Stack>
         </Stack>
-      </Box>
-      <MemorandumDialog
-        open={open}
-        memo={memo}
-        committees={committees}
-        onChange={onChange}
-        onEndorse={() => {
-          onEndorse();
-          setOpen(false);
-        }}
-        onClose={() => setOpen(false)}
-      />
+      ) : (
+        <>
+          {/* Endorsed: the status only — one bordered row like the Assigned Appraiser card's
+              (assigned-appraiser-card.tsx); View Memo opens the memo in a modal. No votes here —
+              they are in Report Approvals (2026-12-10). */}
+          <Box sx={{ borderRadius: '10px', border: '1px solid #EEF0F5', overflow: 'hidden' }}>
+            <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ xs: 'flex-start', sm: 'center' }} justifyContent="space-between" spacing={1} sx={{ p: 1.5 }}>
+              <Box sx={{ minWidth: 0 }}>
+                <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.25 }}>
+                  <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>{memo.subject || 'Memorandum'}</Typography>
+                  <StatusBadge tone={copy.tone} label={copy.label} />
+                </Stack>
+                <Typography sx={{ fontSize: 12, color: '#5A6273' }}>{memo.memoTo ? `To ${memo.memoTo}` : 'Memorandum on the requested amendment'}</Typography>
+                <Typography sx={{ fontSize: 11.5, color: '#8891A6' }}>
+                  {status === 'for-approval' ? 'Waiting for the result from Report Approvals' : `Result: ${copy.label} — decided in Memorandum Approval`}
+                </Typography>
+              </Box>
+              <Stack alignItems={{ xs: 'flex-start', sm: 'flex-end' }} spacing={0.5} sx={{ flexShrink: 0 }}>
+                <Stack direction="row" spacing={0.75}>
+                  {/* The result is decided on the admin's page (Memorandum Approval nav), not here. */}
+                  {status !== 'for-approval' && resultHref && (
+                    <Button
+                      component={RouterLink}
+                      href={resultHref}
+                      variant="contained"
+                      size="small"
+                      startIcon={<Iconify icon="solar:clipboard-check-bold-duotone" width={16} />}
+                      sx={{ ...primaryNavyButtonSx, px: 1.5 }}
+                    >
+                      Open Memorandum Approval
+                    </Button>
+                  )}
+                  <Button variant="outlined" size="small" onClick={() => setViewing(true)} startIcon={<Iconify icon="solar:document-text-bold-duotone" width={16} />} sx={{ ...outlinedNavyButtonSx, px: 1.5 }}>
+                    View Memo
+                  </Button>
+                </Stack>
+                {memo.submittedAt && <Typography sx={{ fontSize: 11.5, color: '#8891A6' }}>Endorsed on {formatAdminDate(memo.submittedAt, { time: true })}</Typography>}
+              </Stack>
+            </Stack>
+          </Box>
+          <MemorandumViewDialog open={viewing} memo={memo} committees={committees} onClose={() => setViewing(false)} />
+        </>
+      )}
     </Box>
   );
 }
 
-/** The memo's modal — the form while Draft (auto-saved; Endorse at the bottom), the report once
- * endorsed. Sticky header like the other forms (docs/225 G17). */
-function MemorandumDialog({
-  open,
-  memo,
-  committees,
-  onChange,
-  onEndorse,
-  onClose,
-}: {
-  open: boolean;
-  memo: ApprovalMemorandum;
-  committees: Committee[];
-  onChange: (fields: Partial<MemorandumFields>) => void;
-  onEndorse: () => void;
-  onClose: () => void;
-}) {
-  const status = memorandumStatus(memo);
-  const copy = MEMORANDUM_STATUS_COPY[status];
-  const editing = status === 'draft';
-  const field = (key: 'memoTo' | 'memoFrom' | 'date' | 'subject' | 'preparedBy' | 'endorsedBy', label: string, placeholder?: string) => (
-    <TextField
-      fullWidth
-      size="small"
-      label={label}
-      type={key === 'date' ? 'date' : 'text'}
-      placeholder={placeholder}
-      value={memo[key]}
-      onChange={(event) => onChange({ [key]: event.target.value })}
-      InputLabelProps={{ shrink: true }}
-      sx={adminFieldSx}
-    />
-  );
-
+/** The endorsed memo in a modal (read-only report; sticky header, docs/225 G17) — without the votes
+ * (they are in Report Approvals, 2026-12-10). */
+function MemorandumViewDialog({ open, memo, committees, onClose }: { open: boolean; memo: ApprovalMemorandum; committees: Committee[]; onClose: () => void }) {
+  const copy = MEMORANDUM_STATUS_COPY[memorandumStatus(memo)];
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="lg" scroll="paper" PaperProps={{ sx: { borderRadius: '16px' } }}>
       <DialogTitle sx={{ position: 'sticky', top: 0, zIndex: 2, p: { xs: 2, md: 2.5 }, bgcolor: 'common.white', borderBottom: '1px solid #EEF0F5' }}>
@@ -228,9 +314,7 @@ function MemorandumDialog({
               <Typography sx={adminTypographySx.cardTitle}>Memorandum Approval</Typography>
               <StatusBadge tone={copy.tone} label={copy.label} />
             </Stack>
-            <Typography sx={adminTypographySx.denseSubtitle}>
-              {editing ? 'Saved as you type. Endorse sends it to the committees for their vote.' : 'The memo as endorsed, with the committees’ vote.'}
-            </Typography>
+            <Typography sx={adminTypographySx.denseSubtitle}>The memo as endorsed.</Typography>
           </Box>
           <IconButton onClick={onClose} aria-label="Close Memorandum Approval">
             <Iconify icon="mingcute:close-line" width={22} />
@@ -238,54 +322,10 @@ function MemorandumDialog({
         </Stack>
       </DialogTitle>
       <DialogContent sx={{ p: { xs: 2, md: 3 } }}>
-        {editing ? (
-          <Stack spacing={3} sx={{ pt: 1 }}>
-            {/* The same numbered sections as the endorsed memo (the report layout); three per row, no
-                empty slot (two rows of three). */}
-            <Stack spacing={1.25}>
-              <AdminNumberedSectionHeader index="I" title="Memorandum" />
-              <Box sx={grid}>
-                {field('memoTo', 'Memo To', 'e.g. Credit Committee')}
-                {field('memoFrom', 'Memo From')}
-                {field('date', 'Date')}
-                {field('subject', 'Subject', 'Required')}
-                {field('preparedBy', 'Prepared by')}
-                {field('endorsedBy', 'Endorsed by')}
-              </Box>
-            </Stack>
-            {SECTIONS.map((section, index) => (
-              <Stack key={section.key} spacing={1.25}>
-                <AdminNumberedSectionHeader index={ROMAN[index]} title={section.key === 'request' ? `${section.label} (required)` : section.label} />
-                <RichTextField value={memo[section.key]} placeholder={section.placeholder} onChange={(html) => onChange({ [section.key]: html })} />
-              </Stack>
-            ))}
-          </Stack>
-        ) : (
-          <Box sx={{ pt: 1 }}>
-            <MemorandumContent memo={memo} committees={committees} />
-          </Box>
-        )}
+        <Box sx={{ pt: 1 }}>
+          <MemorandumContent memo={memo} committees={committees} showVotes={false} />
+        </Box>
       </DialogContent>
-      <DialogActions sx={{ p: 2.5, bgcolor: 'common.white', borderTop: '1px solid #EEF0F5' }}>
-        <Button onClick={onClose} sx={{ color: '#5A6273', fontWeight: 700 }}>
-          Close
-        </Button>
-        {editing && (
-          <Tooltip title={!memoReady(memo) ? 'Fill in the Subject and the Request first' : ''}>
-            <span>
-              <Button
-                variant="contained"
-                disabled={!memoReady(memo)}
-                onClick={onEndorse}
-                startIcon={<Iconify icon="solar:send-square-bold-duotone" width={18} />}
-                sx={{ ...primaryNavyButtonSx, px: 2.5, fontWeight: 700 }}
-              >
-                Endorse
-              </Button>
-            </span>
-          </Tooltip>
-        )}
-      </DialogActions>
     </Dialog>
   );
 }

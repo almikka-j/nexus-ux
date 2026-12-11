@@ -60,6 +60,8 @@ export const applicationItems = [
     step: 'reviewsApproval',
     path: paths.admin.applicationsByStep('reviewsApproval'),
   },
+  // The memo approvals (2026-12-10) — moved out of Report Approvals, right under Reviews and Approval.
+  { title: 'Memorandum Approval', step: null, path: paths.admin.memorandumApprovals },
   {
     title: 'Legal',
     step: 'legal',
@@ -87,6 +89,12 @@ export const approvalItems = [
   { title: 'Payment Verification', step: null, path: paths.admin.payment },
 ];
 
+// "Loan Processing" (2026-12-11): what happens once the client has accepted the Approval Letter in
+// Reviews and Approval — Loan Availment for now (runs in parallel with Legal).
+export const loanProcessingItems = [
+  { title: 'Loan Availment', step: null, path: paths.admin.loanAvailment },
+];
+
 // The nav's "⋯" (more) menu (2026-12-03): pages that aren't steps or
 // request queues — Negative List and Legal Document Management.
 export const moreItems = [
@@ -111,6 +119,12 @@ export const adminNavData = [
     path: null,
     icon: <Iconify width={24} icon="solar:wallet-money-bold-duotone" />,
     children: approvalItems,
+  },
+  {
+    title: 'Loan Processing',
+    path: null,
+    icon: <Iconify width={24} icon="solar:hand-money-bold-duotone" />,
+    children: loanProcessingItems,
   },
   {
     // Rendered as an icon-only "⋯" button in the top nav (`iconOnly`).
@@ -154,11 +168,17 @@ export function isAdminNavChildActive(
   child:
     | (typeof applicationItems)[number]
     | (typeof approvalItems)[number]
+    | (typeof loanProcessingItems)[number]
     | (typeof moreItems)[number],
   pathname: string,
   searchStep: string | null
 ) {
-  if (child.step === null) return pathname === child.path.split('?')[0];
+  if (child.step === null) {
+    const base = child.path.split('?')[0];
+    // Memorandum Approval (2026-12-10): its memo pages (/admin/memorandum-approvals/[id]) keep the
+    // nav item active too. Only this one — Account Solicitation's path is a prefix of every step's.
+    return pathname === base || (base === paths.admin.memorandumApprovals && pathname.startsWith(`${base}/`));
+  }
   return getAdminReviewStep(pathname, searchStep) === child.step;
 }
 

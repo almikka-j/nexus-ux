@@ -330,7 +330,17 @@ ${jurat('the Corporate Secretary')}`,
  * TCT's registered owner, location, lot area), the conditions for all loan facilities. Not
  * generated in a modal: its fields are put together by approvalLetterFields
  * (reviews-approval/approval-letter.ts) and it is downloaded (PDF / DOCX) for the call with the
- * client, then signed (CONFORME) and the signed copy uploaded. */
+ * client. The closing (2026-12-10): "Sincerely yours," with the President's signature (a sample
+ * image for now) on the left, the client's Conforme on the right, then the system's
+ * electronically-generated disclaimer. Legal can edit the Account Name, Address and Terms and
+ * Conditions (Reviews and Approval → Legal View). */
+const LETTER_SIGNATORY = { name: 'Rico M. De La Cruz', position: 'President', signature: '/assets/signatures/president-signature-sample.svg' };
+const LETTER_CLOSING = `<p style="margin:28px 0 0;">Sincerely yours,</p>
+<table style="width:100%;border-collapse:collapse;margin-top:12px;"><tr>
+<td style="width:50%;vertical-align:top;padding:0;"><img src="${LETTER_SIGNATORY.signature}" alt="Signature" style="height:56px;width:180px;display:block;" /><div style="font-weight:bold;margin-top:6px;">${LETTER_SIGNATORY.name}</div><div>${LETTER_SIGNATORY.position}</div></td>
+<td style="width:50%;vertical-align:top;padding:0;"><div>Conforme:</div><div style="font-weight:bold;margin-top:44px;">${v('borrower')}</div><div>Owner</div></td>
+</tr></table>
+<p style="margin:36px 0 0;font-size:8pt;font-style:italic;text-align:center;">***This is an electronically generated document from the Loan Management System of PGFinance, the authenticity of which can be verified through any of the official contact details of PGFinance. If you are not the intended recipient kindly return to the source immediately. Any unauthorized disclosure to any third person shall be dealt with by law.***</p>`;
 const LETTER_CELL = 'border:1px solid #111;padding:3px 8px;vertical-align:top;';
 const letterRow = (label: string, value: string) =>
   `<tr><td style="${LETTER_CELL}width:24%;font-weight:bold;">${label}</td><td style="${LETTER_CELL}">${value}</td></tr>`;
@@ -371,8 +381,7 @@ ${letterRow('TERMS AND CONDITIONS', `<span style="font-size:8.5pt;">LEGAL DOCUME
 <p style="margin:0 0 20px;">You have 60 days upon receipt of this letter to comply with our requirements and avail of the facility; otherwise you will have to apply again.</p>
 <p style="margin:0 0 20px;">Should you agree to the above-mentioned TERMS &amp; CONDITIONS, please sign on the CONFORME space provided. If you have further inquiries, you may call ${LETTER_CONTACT}.</p>
 <p style="margin:0 0 12px;">Again CONGRATULATIONS, and may we continue this mutually beneficial business relation.</p>
-<p style="margin:28px 0 0;"><b>CONFORME:</b></p>
-${signatures(signature(v('borrower'), 'Signature over Printed Name'), signature('&nbsp;', 'Date'))}`,
+${LETTER_CLOSING}`,
 };
 
 /** Every template the shared generator knows — the legal documents and the Approval Letter. */

@@ -8,9 +8,12 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
-import { AdminNotice, formatAdminDate, AdminDecisionCard } from 'src/components/admin-ui';
+import { AdminNotice, formatAdminDate, AdminDecisionCard, outlinedNavyButtonSx } from 'src/components/admin-ui';
+import { RouterLink } from 'src/routes/components';
 
-import { memoCount, canRespond, letterSigned, pendingAmendments, reviewsApprovalStage } from './reviews-approval-state';
+import { Iconify } from 'src/components/iconify';
+
+import { memoCount, canRespond, reviewsApprovalStage } from './reviews-approval-state';
 
 import type { AdminDecisionAction } from 'src/components/admin-ui';
 import type { ReviewsApprovalDraft } from './reviews-approval-types';
@@ -20,8 +23,8 @@ import type { ReviewsApprovalDraft } from './reviews-approval-types';
 // - the Client's Decision (the page's Decision): Accepted — Proceed to Legal (the signed letter
 //   needed) · Declined (a reason → the Negative List; ends) · Deferred (no modal — the Memorandum
 //   Approval opens below; its Request holds the amendment; written by the officer and voted on).
-// - the Memorandum's outcome, under the memo: Approved → Endorse to Appraisal (after adding the
-//   collateral); Disapproved → Retain Credit Approval / Approved Account Not Availed.
+// - the Memorandum's outcome, under the memo: Approved → Proceed to Requirement Checklist / Proceed
+//   to Credit Approval (2026-12-10); Disapproved → Retain Credit Approval / Approved – Not Availed.
 
 /** A reason modal (Confirm needs the reason). */
 export function ReasonDialog({
@@ -91,9 +94,12 @@ export function ClientDecisionCard({
   draft,
   onAccept,
   onRespond,
+  memoHref,
 }: {
   draft: ReviewsApprovalDraft;
-  /** Accepted — Proceed to Legal. */
+  /** The memo's page (Memorandum Approval nav) — linked once the memo is endorsed (2026-12-10). */
+  memoHref?: string;
+  /** Accepted (2026-12-10: just "Accepted" — Legal and Loan Availment follow in parallel). */
   onAccept: () => void;
   /** Deferred (no modal — the memo's Request holds the amendment), Declined with the reason; ''
    * clears a Deferred one (before its memo is endorsed). */
@@ -103,31 +109,32 @@ export function ClientDecisionCard({
   // Always ongoing for the simulation (2026-12-10): a round sent back to the Appraisal does not
   // lock the page — the new round can be played at once.
   const open = canRespond(draft);
-  const signed = letterSigned(draft);
-  const lastRevision = draft.revisions[draft.revisions.length - 1];
   const when = (at: string | null) => (at ? ` — ${formatAdminDate(at, { time: true })}` : '');
   const round = draft.revisions.length ? `Round ${draft.revisions.length + 1}. ` : '';
   const deferred = draft.clientResponse === 'deferred';
 
   const notice =
     deferred ? (
-      <AdminNotice tone="warning" title={`Deferred${when(draft.clientRespondedAt)}`}>
-        The client asks to amend the terms — write the Memorandum Approval below (the amendment goes in its Request).
-      </AdminNotice>
-    ) : !signed ? (
-      <AdminNotice tone="info" title="Before Accepted">
-        Upload the signed Approval Letter — Accepted proceeds to Legal.
-      </AdminNotice>
-    ) : lastRevision && !draft.clientResponse ? (
-      // The last round, for reference only — nothing is locked.
-      <AdminNotice tone="info" title={`Round ${draft.revisions.length + 1} — sent back${when(lastRevision.requestedAt)}`}>
-        {`${lastRevision.reason}. The collateral went to the Appraisal; this is the new round.`}
+      <AdminNotice
+        tone="warning"
+        title={`Deferred${when(draft.clientRespondedAt)}`}
+        action={
+          memoHref && draft.memorandum.submittedAt ? (
+            <Button component={RouterLink} href={memoHref} size="small" variant="outlined" sx={{ ...outlinedNavyButtonSx, px: 1.5, whiteSpace: 'nowrap' }}>
+              Open Memorandum Approval
+            </Button>
+          ) : undefined
+        }
+      >
+        {draft.memorandum.submittedAt
+          ? 'The client asks to amend the terms — the memo is endorsed; its vote and result are in Memorandum Approval.'
+          : 'The client asks to amend the terms — write the Memorandum Approval below (the amendment goes in its Request).'}
       </AdminNotice>
     ) : undefined;
 
   const resolved =
     draft.decision === 'proceed-legal'
-      ? { tone: 'success' as const, message: `Accepted — proceeded to Legal${when(draft.decidedAt)}.` }
+      ? { tone: 'success' as const, message: `Accepted by the client${when(draft.decidedAt)}.` }
       : draft.decision === 'declined'
         ? { tone: 'error' as const, message: `Declined by the client${when(draft.decidedAt)} — ${draft.remarks}. Added to the Negative List.` }
         : undefined;
@@ -136,19 +143,31 @@ export function ClientDecisionCard({
     <Box id="reviews-approval-decision-card" sx={{ scrollMarginTop: 96 }}>
       <AdminDecisionCard
         title="Client's Decision"
-        subtitle={`${round}What the client decided on the Approval Letter. Accepted proceeds to Legal; Deferred opens the Memorandum Approval; Declined ends the application.`}
+        subtitle={`${round}What the client decided on the Approval Letter. Accepted moves the application on; Deferred opens the Memorandum Approval; Declined ends the application.`}
         notice={notice}
+        // Clear Deferred at the card's top right (2026-12-10) — an undo, not one of the decisions.
+        headerAction={
+          deferred && open ? (
+            <Button
+              size="small"
+              variant="outlined"
+              onClick={() => onRespond('', '')}
+              startIcon={<Iconify icon="solar:restart-bold-duotone" width={16} />}
+              sx={{ ...outlinedNavyButtonSx, px: 1.5, whiteSpace: 'nowrap' }}
+            >
+              Clear Deferred
+            </Button>
+          ) : undefined
+        }
         primary={
           deferred
             ? undefined
-            : { label: 'Accepted — Proceed to Legal', onClick: onAccept, disabled: !open || !signed }
+            : { label: 'Accepted', onClick: onAccept, disabled: !open }
         }
         secondary={deferred ? undefined : { label: 'Declined', tone: 'destructive', onClick: () => setDeclining(true), disabled: !open }}
         more={
           deferred
-            ? open
-              ? [{ label: 'Clear Deferred', tone: 'neutral', icon: 'solar:restart-bold-duotone', onClick: () => onRespond('', '') }]
-              : undefined
+            ? undefined
             : [{ label: 'Deferred', tone: 'neutral', icon: 'solar:clock-circle-bold-duotone', onClick: () => onRespond('deferred', ''), disabled: !open }]
         }
         resolved={resolved}
@@ -168,50 +187,51 @@ export function ClientDecisionCard({
 
 // ---------------------------------------------------------------- The memo's outcome
 
-/** Under the memo once the vote is in (or the step ended Not Availed): Endorse to Appraisal, or
- * Retain Credit Approval / Approved Account Not Availed. */
+/** Under the memo once the vote is in (or the step ended Not Availed) — 2026-12-10: Approved →
+ * Proceed to Requirement Checklist / Proceed to Credit Approval; Disapproved → Retain Credit
+ * Approval / Approved – Not Availed. */
 export function MemorandumDecisionCard({
   draft,
-  onEndorse,
+  onProceed,
   onRetain,
   onNotAvailed,
 }: {
   draft: ReviewsApprovalDraft;
-  onEndorse: () => void;
+  /** The approved memo goes back to an earlier step (the Credit Approval returned, presented again). */
+  onProceed: (target: 'requirement-checklist' | 'credit-approval') => void;
   onRetain: () => void;
   onNotAvailed: (reason: string) => void;
 }) {
   const [asking, setAsking] = useState(false);
   const stage = reviewsApprovalStage(draft);
-  const { approved, total } = memoCount(draft.memorandum);
-  const toEndorse = pendingAmendments(draft).length;
   const when = draft.decidedAt ? ` — ${formatAdminDate(draft.decidedAt, { time: true })}` : '';
 
   const card =
     stage === 'memo-approved' ? (
       <AdminDecisionCard
-        title="Endorse to Appraisal?"
-        subtitle="The memo is approved. The added collateral joins the Offered Collateral and goes to the Appraisal; then the Credit Approval is revised and presented again, and the application comes back here."
+        title="Memorandum Approved"
+        subtitle="Where the amendment goes next: the Requirement Checklist (new collateral or documents) or straight to the Credit Approval. The Credit Approval is returned, presented again, and the application comes back here."
         notice={
-          <AdminNotice tone="success" title={`Memorandum approved — ${approved} of ${total}`}>
-            {toEndorse ? `${toEndorse} collateral to endorse.` : 'Add the collateral in Collateral Amendments above first.'}
+          <AdminNotice tone="success" title="Memorandum approved">
+            {draft.memorandum.subject || 'The requested amendment'}
           </AdminNotice>
         }
-        primary={{ label: 'Endorse to Appraisal', tone: 'primary', icon: 'solar:send-square-bold-duotone', onClick: onEndorse, disabled: !toEndorse }}
+        primary={{ label: 'Proceed to Requirement Checklist', tone: 'primary', icon: 'solar:checklist-minimalistic-bold-duotone', onClick: () => onProceed('requirement-checklist') }}
+        secondary={{ label: 'Proceed to Credit Approval', tone: 'neutral', icon: 'solar:document-text-bold-duotone', onClick: () => onProceed('credit-approval') }}
       />
     ) : (
       <AdminDecisionCard
         title="Retain Credit Approval?"
-        subtitle="Retain: the client is asked again on the Approval Letter as first approved. Otherwise the account is closed as Approved – Not Availed and the client gets a thank-you email."
+        subtitle="Retain: the client is asked again on the Approval Letter as first approved. Otherwise the client does not avail the approved loan (Approved – Not Availed): the application ends and the client gets a thank-you email."
         notice={
           stage === 'retain' ? (
-            <AdminNotice tone="error" title={`Memorandum disapproved — ${approved} of ${total} approved`}>
+            <AdminNotice tone="error" title="Memorandum disapproved">
               The committees did not approve the requested amendment.
             </AdminNotice>
           ) : undefined
         }
         primary={{ label: 'Retain Credit Approval', tone: 'primary', icon: 'solar:refresh-circle-bold-duotone', onClick: onRetain }}
-        secondary={{ label: 'Approved Account Not Availed', tone: 'destructive', onClick: () => setAsking(true) }}
+        secondary={{ label: 'Approved – Not Availed', tone: 'destructive', onClick: () => setAsking(true) }}
         resolved={draft.decision === 'not-availed' ? { tone: 'neutral', message: `Approved – Not Availed${when} — ${draft.remarks}` } : undefined}
       />
     );
@@ -221,9 +241,9 @@ export function MemorandumDecisionCard({
       {card}
       <ReasonDialog
         open={asking}
-        title="Approved Account Not Availed"
-        description="The application ends and the client is sent a thank-you email."
-        placeholder="Why the account is not availed…"
+        title="Approved – Not Availed"
+        description="The client does not avail the approved loan — the application ends and the client is sent a thank-you email."
+        placeholder="Why the client is not availing the approved loan…"
         destructive
         onClose={() => setAsking(false)}
         onConfirm={onNotAvailed}

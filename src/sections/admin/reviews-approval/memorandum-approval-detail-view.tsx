@@ -10,6 +10,7 @@ import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
 
 import { paths } from 'src/routes/paths';
+import { useRouter } from 'src/routes/hooks';
 import { RouterLink } from 'src/routes/components';
 
 import { useAdmin } from 'src/auth/admin-context';
@@ -36,23 +37,42 @@ import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import { withFacilityEdits } from '../credit-approval/credit-approval-report';
 
-import { ReasonDialog } from './reviews-approval-decision';
 import { useApprovalLetterFields } from './approval-letter';
 import { withSampleLetterFields } from './sample-reviews-approval';
-import { ApprovalLetterViewDialog, approvalLetterViewFields } from './reviews-approval-letter';
-import { VOTE_COPY, COMMITTEE_SHORT } from '../presentation/presentation-options';
+import { ApprovalLetterViewDialog } from './reviews-approval-letter';
+import { VOTE_COPY } from '../presentation/presentation-options';
 import { MemorandumContent } from './reviews-approval-memorandum';
+import { YourVoteCard } from '../presentation/presentation-decision';
+import { MemorandumDecisionCard } from './reviews-approval-decision';
 import { PRESENTATION_APPROVER } from '../presentation/presentation-state';
-import { memoCount, memoVoters, memorandumStatus, reviewsApprovalStage, MEMORANDUM_STATUS_COPY } from './reviews-approval-state';
+import { memoCount, memoVoters, memoToList, MEMO_TO_SHORT, memorandumStatus, reviewsApprovalStage, MEMORANDUM_STATUS_COPY } from './reviews-approval-state';
 
 // Request → Report Approvals → Memorandum Approval (docs/218-reviews-and-approval.md, 2026-12-10):
 // the memo the officer endorsed on Reviews and Approval (the client Deferred on the Approval
 // Letter). Everyone who voted on the Presentation votes on it — as themselves (the fixed
 // simulated approver of the other approval pages, no per-user login): Approve / Decline / Defer,
 // the same Your Vote card as the Presentation's. Approved when everyone has voted and most approve.
+//
+// Two pages, one view (2026-12-10): `mode="vote"` — Report Approvals → Memorandum Approval, where the
+// committees vote (Your Vote); `mode="admin"` — the Memorandum Approval nav's page
+// (/admin/memorandum-approvals/[id]), where the admin sees the result and decides — no voting:
+// Disapproved → Retain Credit Approval / Approved – Not Availed; Approved → Proceed to
+// Requirement Checklist / Proceed to Credit Approval (MemorandumDecisionCard).
 
-export function MemorandumApprovalDetailView() {
-  const { review, hydrated, voteReviewsApprovalMemorandum, fillMemorandumSampleVotes, fillMemorandumApprovalSample } = useAdmin();
+export function MemorandumApprovalDetailView({ mode = 'vote' }: { mode?: 'vote' | 'admin' }) {
+  const adminMode = mode === 'admin';
+  const router = useRouter();
+  const {
+    review,
+    hydrated,
+    voteReviewsApprovalMemorandum,
+    fillMemorandumSampleVotes,
+    fillMemorandumApprovalSample,
+    proceedMemorandumTo,
+    retainReviewsApprovalCreditApproval,
+    decideReviewsApproval,
+    simulateMemorandumOutcome,
+  } = useAdmin();
   const { signUpData, application } = useRegistration();
   const { showToast, toastElement } = useAdminToast();
   const draft = review.reviewsApproval;
@@ -60,7 +80,6 @@ export function MemorandumApprovalDetailView() {
   const status = memorandumStatus(memo);
   const open = status === 'for-approval' && reviewsApprovalStage(draft) === 'memorandum';
   const me = memoVoters(memo).find(({ attendee }) => attendee.name?.trim().toLowerCase() === PRESENTATION_APPROVER.toLowerCase()) ?? null;
-  const [asking, setAsking] = useState<'declined' | 'deferred' | null>(null);
   const officer = application?.assignedOfficer ?? null;
   const [viewingLetter, setViewingLetter] = useState(false);
   // The Approval Letter as the R&A page gives it (a sample value for a blank field while sample data is on).
@@ -70,35 +89,48 @@ export function MemorandumApprovalDetailView() {
   // endorses a sample one.
   useEffect(() => {
     // After the stored state has loaded, so the stored draft is not overwritten.
-    if (hydrated && signUpData && status === 'draft') fillMemorandumApprovalSample(officer);
-  }, [hydrated, signUpData, status, officer, fillMemorandumApprovalSample]);
+    // Voting page only — the admin's page must not start a new memo after Retain / Proceed.
+    if (!adminMode && hydrated && signUpData && status === 'draft') fillMemorandumApprovalSample(officer);
+  }, [adminMode, hydrated, signUpData, status, officer, fillMemorandumApprovalSample]);
 
   useRegisterPageActions(
     useMemo(
-      () =>
-        open
+      () => [
+        // The admin's page (2026-12-10): set where the memo stands — to see each result.
+        ...(adminMode
+          ? [
+              { key: 'memorandum-simulate-ongoing', label: 'Ongoing Vote', icon: 'solar:hourglass-bold-duotone', onClick: () => simulateMemorandumOutcome('ongoing', officer) },
+              { key: 'memorandum-simulate-approved', label: 'Approved', icon: 'solar:like-bold-duotone', onClick: () => simulateMemorandumOutcome('approved', officer) },
+              { key: 'memorandum-simulate-declined', label: 'Declined', icon: 'solar:dislike-bold-duotone', onClick: () => simulateMemorandumOutcome('disapproved', officer) },
+            ]
+          : []),
+        ...(open && !adminMode
           ? [
               // Fill with Sample Data: a Disapproved vote; Fill with Sample Votes: Approved.
               { key: 'memorandum-approval-sample', label: 'Fill with Sample Data', icon: 'solar:magic-stick-3-bold-duotone', onClick: () => fillMemorandumSampleVotes('disapproved') },
               { key: 'memorandum-approval-sample-votes', label: 'Fill with Sample Votes', icon: 'solar:like-bold-duotone', onClick: () => fillMemorandumSampleVotes('approved') },
             ]
-          : status === 'draft'
+          : status === 'draft' && !adminMode
             ? // Nothing endorsed yet: a sample memo, endorsed, to vote on (2026-12-10).
               [{ key: 'memorandum-approval-sample', label: 'Fill with Sample Data', icon: 'solar:magic-stick-3-bold-duotone', onClick: () => fillMemorandumApprovalSample(officer) }]
-            : [],
-      [open, status, officer, fillMemorandumSampleVotes, fillMemorandumApprovalSample]
+            : []),
+        // No Legal View here (2026-12-10) — Legal edits the letter on Reviews and Approval only.
+      ],
+      [open, status, officer, adminMode, fillMemorandumSampleVotes, fillMemorandumApprovalSample, simulateMemorandumOutcome]
     )
   );
 
+  const backHref = adminMode ? paths.admin.memorandumApprovals : paths.admin.reportApprovals;
+  const backLabel = adminMode ? 'Back to Memorandum Approval' : 'Back to Report Approvals';
   const backLink = (
     <Box>
       <Button
         component={RouterLink}
-        href={paths.admin.reportApprovals}
+        href={backHref}
         startIcon={<Iconify icon="eva:arrow-ios-back-fill" width={18} />}
         sx={{ color: '#5A6273', fontWeight: 600, fontSize: 13, px: 0.5 }}
       >
-        Back to Report Approvals
+        {backLabel}
       </Button>
     </Box>
   );
@@ -110,11 +142,15 @@ export function MemorandumApprovalDetailView() {
           {backLink}
           <AdminTableEmptyState
             icon="solar:document-text-bold-duotone"
-            title="No memorandum to vote on"
-            description="A memo shows here once the officer endorses it on Reviews and Approval (the client deferred on the Approval Letter). For a demo, Fill with Sample Data in the floating settings endorses a sample memo."
+            title={adminMode ? 'No memorandum endorsed' : 'No memorandum to vote on'}
+            description={
+              adminMode
+                ? 'A memo shows here once the officer endorses it on Reviews and Approval (the client deferred on the Approval Letter); its result comes from the vote in Report Approvals.'
+                : 'A memo shows here once the officer endorses it on Reviews and Approval (the client deferred on the Approval Letter). For a demo, Fill with Sample Data in the floating settings endorses a sample memo.'
+            }
             action={
-              <Button component={RouterLink} href={paths.admin.reportApprovals} variant="outlined" sx={outlinedNavyButtonSx}>
-                Back to Report Approvals
+              <Button component={RouterLink} href={backHref} variant="outlined" sx={outlinedNavyButtonSx}>
+                {backLabel}
               </Button>
             }
           />
@@ -124,6 +160,7 @@ export function MemorandumApprovalDetailView() {
   }
 
   const { approved, total } = memoCount(memo);
+  const votedCount = memoVoters(memo).filter(({ attendee }) => !!attendee.vote).length;
   const committees = review.creditApproval.approvalAuthority;
   const id = encodeURIComponent(signUpData.email);
   const appraisalId = review.appraisal.reportBundles[0]?.id ?? null;
@@ -146,10 +183,14 @@ export function MemorandumApprovalDetailView() {
           title={`${signUpData.firstName} ${signUpData.lastName}`}
           subtitle={`App No. ${getLoanNumber(signUpData.email)} · ${signUpData.email}`}
           status={MEMORANDUM_STATUS_COPY[status]}
-          // Facts the memo itself does not show (its subject, sign-off and votes are in the report below).
+          // The memo at a glance (2026-12-10): what was approved, who it goes to, when and by whom it was
+          // endorsed, and the vote so far — each with a value (the letter's amount when the Credit
+          // Approval has none yet).
           chips={[
-            { label: 'Approved Loan Amount', value: loanAmount },
-            { label: 'Committee', value: committees.length ? committees.map((key) => COMMITTEE_SHORT[key]).join(', ') : '—' },
+            { label: 'Approved Loan Amount', value: loanAmount !== '—' ? loanAmount : letterFields.amount || '—' },
+            { label: 'Memo To', value: memoToList(memo.memoTo).map((pick) => MEMO_TO_SHORT[pick] ?? pick).join(', ') || '—' },
+            { label: 'Endorsed', value: memo.submittedAt ? `${formatAdminDate(memo.submittedAt)} · ${memo.endorsedBy || memo.submittedBy || '—'}` : '—' },
+            { label: 'Votes', value: status === 'for-approval' ? `${votedCount} of ${total} voted` : `${approved} of ${total} approved` },
           ]}
           // The reports the approver weighs the memo against — in the first card, like the process
           // pages' Application Details (each in a new tab; the Approval Letter in its View modal).
@@ -170,29 +211,44 @@ export function MemorandumApprovalDetailView() {
         <Box sx={adminCardSx}>
           <MemorandumContent memo={memo} committees={committees} />
         </Box>
-        <ApprovalLetterViewDialog open={viewingLetter} fields={approvalLetterViewFields(draft.approvalLetter, letterFields)} onClose={() => setViewingLetter(false)} />
+        <ApprovalLetterViewDialog open={viewingLetter} fields={letterFields} onClose={() => setViewingLetter(false)} />
 
-        {/* Your Vote — the Presentation's card (docs/225 G10): Approve; Decline / Defer ask for remarks. */}
-        <AdminDecisionCard
-          title="Your Vote"
-          subtitle={
-            me
-              ? `Voting as ${me.attendee.name} — ${me.attendee.role} · ${COMMITTEE_SHORT[me.committee]}. Decline and Defer need remarks; your vote can be changed until everyone has voted.`
-              : `${PRESENTATION_APPROVER} did not vote on the Presentation, so is not on this memo's vote.`
-          }
-          notice={
-            me?.attendee.vote ? (
-              <AdminNotice
-                tone={VOTE_COPY[me.attendee.vote].tone}
-                title={`You voted ${VOTE_COPY[me.attendee.vote].label}${me.attendee.updatedAt ? ` — ${formatAdminDate(me.attendee.updatedAt, { time: true })}` : ''}`}
-              >
-                {me.attendee.remarks || 'No remarks.'}
-              </AdminNotice>
-            ) : undefined
-          }
-          primary={me && open ? { label: 'Approve', onClick: () => saveVote('approved', ''), disabled: me.attendee.vote === 'approved' } : undefined}
-          secondary={me && open ? { label: 'Decline', tone: 'destructive', onClick: () => setAsking('declined') } : undefined}
-          more={me && open ? [{ label: 'Defer', tone: 'neutral', icon: 'solar:clock-circle-bold-duotone', onClick: () => setAsking('deferred') }] : undefined}
+        {/* Admin (Memorandum Approval nav): the result and the decision — no voting. */}
+        {adminMode &&
+          (status === 'for-approval' ? (
+            <AdminNotice tone="info" title="Waiting for the vote">
+              The committees vote in Report Approvals — the result and its decision show here once everyone has voted.
+            </AdminNotice>
+          ) : (
+            <MemorandumDecisionCard
+              draft={draft}
+              onProceed={(target) => {
+                proceedMemorandumTo(target, officer);
+                router.push(target === 'credit-approval' ? paths.admin.creditApproval(id) : paths.admin.requirementChecklist(id));
+              }}
+              onRetain={() => {
+                retainReviewsApprovalCreditApproval(officer);
+                router.push(paths.admin.reviewsApproval(id));
+              }}
+              onNotAvailed={(reason) => {
+                decideReviewsApproval('not-availed', reason, officer);
+                showToast('Approved – Not Availed — thank-you email sent');
+              }}
+            />
+          ))}
+
+        {/* Your Vote (Report Approvals only) — the Presentation's card (docs/225 G10): the Remarks
+            field on the card (optional, 2026-12-10), then Approve / Decline / Defer. */}
+        {!adminMode && (
+        <YourVoteCard
+          attendee={me?.attendee ?? null}
+          open={open}
+          waitingLabel="This memorandum"
+          voted={memoVoters(memo).filter(({ attendee }) => !!attendee.vote).length}
+          total={total}
+          closedMessage="The vote is closed."
+          notOnListMessage={`${PRESENTATION_APPROVER} did not vote on the Presentation, so is not on this memo's vote.`}
+          onVote={(vote, remarks) => saveVote(vote, remarks)}
           resolved={
             status === 'approved'
               ? { tone: 'success', message: `Memorandum approved — ${approved} of ${total}.` }
@@ -201,16 +257,9 @@ export function MemorandumApprovalDetailView() {
                 : undefined
           }
         />
+        )}
       </Stack>
 
-      <ReasonDialog
-        open={!!asking}
-        title={asking === 'declined' ? 'Reason for declining' : 'Reason for deferring'}
-        placeholder="Explain why…"
-        destructive={asking === 'declined'}
-        onClose={() => setAsking(null)}
-        onConfirm={(reason) => asking && saveVote(asking, reason)}
-      />
     </Container>
   );
 }

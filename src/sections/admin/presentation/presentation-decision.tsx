@@ -5,182 +5,316 @@ import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
-import Dialog from '@mui/material/Dialog';
 import TextField from '@mui/material/TextField';
-import IconButton from '@mui/material/IconButton';
-import Typography from '@mui/material/Typography';
-import DialogContent from '@mui/material/DialogContent';
-import DialogActions from '@mui/material/DialogActions';
 
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-dialog';
 import {
   AdminNotice,
+  adminCardSx,
+  adminFieldSx,
+  AdminCardHeading,
+  outlinedNavyButtonSx,
   formatAdminDate,
   AdminDecisionCard,
-  primaryNavyButtonSx,
 } from 'src/components/admin-ui';
 
-import { MultiSelectField } from '../credit-approval/credit-approval-fields';
-import { allVoted, canDecline, COMMITTEE_MEMBERS } from './presentation-state';
-import { COMMITTEE_SHORT, presentationDecisionLabel } from './presentation-options';
+import type { SemanticTone } from 'src/components/admin-ui';
 
-import type { PresentationDraft } from './presentation-types';
+import { canDecline, approverVoter, presentVoters, PRESENTATION_APPROVER } from './presentation-state';
+import { VOTE_COPY, COMMITTEE_SHORT, DEFER_ACTION_LABEL } from './presentation-options';
 
-// The presenter's decision (docs/215-presentation.md, 2026-12-02), at the bottom of the
-// Presentation page, in the standard decision card (docs/225 G10): Proceed to Reviews and Approval
-// (once every attendee has voted), Proceed to CRECOM / EXECOM — a modal to select who attends
-// (multiple); they join the vote — or Decline (a reason, like Financial Evaluation's Disapprove).
+import type { Committee, AttendeeVote, PresentationDraft, PresentationAttendee } from './presentation-types';
 
-type Escalate = 'crecom' | 'execom';
-type Member = { name: string; position: string };
+// The Presentation's Result and the Voters View (docs/215-presentation.md, 2026-12-10), both the
+// standard decision card (docs/225 G10).
+//
+// Result — on Minutes & Directives once the vote is in and the Legal Notes are submitted; the
+// Admin / AO records it: Approve (→ Reviews and Approval, where the Approval Letter fills in),
+// Disapprove (a reason; the application stops and the client goes to the Negative List) or Defer
+// (a reason; then Proceed to Requirement Checklist, Proceed to Credit Approval or Add to Negative
+// List).
+//
+// Voters View — the floating settings' Switch to Voters View while the vote is open: you vote right
+// on the page as yourself (the fixed simulated approver, like Report Approvals — no per-user login).
+// The Admin View shows the votes but cannot vote.
 
-export function PresentationDecisionCard({
+type DeferAction = 'requirement-checklist' | 'credit-approval' | 'negative-list';
+
+function ReasonDialog({
+  open,
+  title,
+  destructive,
+  onClose,
+  onConfirm,
+}: {
+  open: boolean;
+  title: string;
+  destructive?: boolean;
+  onClose: () => void;
+  onConfirm: (reason: string) => void;
+}) {
+  const [reason, setReason] = useState('');
+  const close = () => {
+    setReason('');
+    onClose();
+  };
+  return (
+    <ConfirmDialog
+      open={open}
+      onClose={close}
+      title={title}
+      content={
+        <TextField
+          autoFocus
+          fullWidth
+          multiline
+          minRows={3}
+          placeholder="Explain why…"
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          sx={{ mt: 1, '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
+        />
+      }
+      action={
+        <Button
+          variant="contained"
+          disabled={!canDecline(reason)}
+          onClick={() => {
+            onConfirm(reason);
+            close();
+          }}
+          sx={destructive ? confirmDialogActionToneSx.destructive : confirmDialogActionToneSx.default}
+        >
+          Confirm
+        </Button>
+      }
+    />
+  );
+}
+
+/** The vote's tally, as the Result card's guide (the Result is still the Admin / AO's). */
+function tally(draft: PresentationDraft) {
+  const voters = presentVoters(draft).map(({ attendee }) => attendee);
+  const count = (vote: AttendeeVote) => voters.filter((attendee) => attendee.vote === vote).length;
+  return { total: voters.length, approved: count('approved'), declined: count('declined'), deferred: count('deferred') };
+}
+
+export function PresentationResultCard({
   draft,
-  onProceed,
-  onEscalate,
-  onDecline,
+  onDecide,
+  onDefer,
 }: {
   draft: PresentationDraft;
-  onProceed: () => void;
-  onEscalate: (committee: Escalate, people: Member[]) => void;
-  onDecline: (remarks: string) => void;
+  onDecide: (decision: 'approved' | 'disapproved' | 'deferred', remarks: string) => void;
+  onDefer: (action: DeferAction) => void;
 }) {
-  const [selecting, setSelecting] = useState<Escalate | null>(null);
-  const [selected, setSelected] = useState<string[]>([]);
-  const [declineOpen, setDeclineOpen] = useState(false);
-  const [declineReason, setDeclineReason] = useState('');
-  const voted = allVoted(draft);
-  const last = draft.escalations[draft.escalations.length - 1];
-  const waiting = (draft.decision === 'proceed-crecom' || draft.decision === 'proceed-execom') && last;
+  const [asking, setAsking] = useState<'disapproved' | 'deferred' | null>(null);
+  const votes = tally(draft);
   const when = draft.decidedAt ? ` — ${formatAdminDate(draft.decidedAt, { time: true })}` : '';
+  const deferredOpen = draft.decision === 'deferred' && !draft.deferAction;
+  const voteNotice = (
+    <AdminNotice tone="info" title={`The vote: ${votes.approved} of ${votes.total} approved`}>
+      {`${votes.approved} approved · ${votes.declined} declined · ${votes.deferred} deferred. The result is yours to record.`}
+    </AdminNotice>
+  );
 
-  // The committee's members not yet on its vote — selecting someone twice would double their vote.
-  const members = selecting ? COMMITTEE_MEMBERS[selecting] : [];
-  const onVote = new Set(selecting ? draft.attendees[selecting].map((attendee) => (attendee.name ?? '').trim().toLowerCase()) : []);
-  const options = members
-    .filter((member) => !onVote.has(member.name.toLowerCase()))
-    .map((member) => ({ value: member.name, label: `${member.name} — ${member.position}` }));
-  const alreadyNames = members.filter((member) => onVote.has(member.name.toLowerCase())).map((member) => member.name);
-
-  const select = (committee: Escalate) => {
-    setSelected([]);
-    setSelecting(committee);
-  };
-  const closeDecline = () => {
-    setDeclineOpen(false);
-    setDeclineReason('');
-  };
+  const resolved =
+    draft.decision === 'approved'
+      ? { tone: 'success' as const, message: `Approved${when} — proceeded to Reviews and Approval.` }
+      : draft.decision === 'disapproved'
+        ? { tone: 'error' as const, message: `Disapproved${when} — ${draft.remarks}. Added to the Negative List.` }
+        : draft.decision === 'deferred' && draft.deferAction === 'negative-list'
+          ? { tone: 'error' as const, message: `Deferred, then added to the Negative List${when} — ${draft.remarks}` }
+          : undefined;
 
   return (
-    <Box id="presentation-decision" sx={{ scrollMarginTop: 96 }}>
-      {/* The standard decision card (docs/225 G10), like Financial Evaluation / Call Report: the
-          forward action green, the others outlined; Decline asks for a reason. */}
-      <AdminDecisionCard
-        title="Proceed application?"
-        subtitle="Proceed to Reviews and Approval once every attendee has voted, take it to CRECOM or EXECOM, or decline it."
-        notice={
-          waiting ? (
-            <AdminNotice tone="info" title={`${presentationDecisionLabel(draft.decision)}${when}`}>
-              Waiting for {last.attendees.join(', ')} ({COMMITTEE_SHORT[last.committee]}) to vote.
+    <Box id="presentation-result" sx={{ scrollMarginTop: 96 }}>
+      {deferredOpen ? (
+        <AdminDecisionCard
+          title="Result"
+          subtitle="Deferred — where does the application go next?"
+          notice={
+            <AdminNotice tone="warning" title={`Deferred${when}`}>
+              {draft.remarks}
             </AdminNotice>
-          ) : !voted && draft.decision !== 'proceed' && draft.decision !== 'declined' ? (
-            <AdminNotice tone="info" title="Votes needed before proceeding">
-              Every attendee votes in Request → Report Approvals before it can proceed to Reviews and Approval.
-            </AdminNotice>
-          ) : undefined
-        }
-        primary={{ label: 'Proceed to Reviews and Approval', onClick: onProceed, disabled: !voted }}
-        more={[
-          { label: 'Proceed to CRECOM', icon: 'solar:users-group-rounded-bold-duotone', onClick: () => select('crecom') },
-          { label: 'Proceed to EXECOM', icon: 'solar:users-group-rounded-bold-duotone', onClick: () => select('execom') },
-          { label: 'Decline', tone: 'neutral', onClick: () => setDeclineOpen(true) },
-        ]}
-        resolved={
-          draft.decision === 'proceed'
-            ? { tone: 'success', message: `Proceeded to Reviews and Approval${when}.` }
-            : draft.decision === 'declined'
-              ? { tone: 'error', message: `Declined${when}${draft.remarks ? ` — ${draft.remarks}` : ''}` }
-              : undefined
-        }
+          }
+          primary={{ label: DEFER_ACTION_LABEL['requirement-checklist'], tone: 'primary', icon: 'solar:checklist-minimalistic-bold-duotone', onClick: () => onDefer('requirement-checklist') }}
+          more={[
+            { label: DEFER_ACTION_LABEL['credit-approval'], icon: 'solar:document-text-bold-duotone', onClick: () => onDefer('credit-approval') },
+            { label: DEFER_ACTION_LABEL['negative-list'], tone: 'neutral', icon: 'solar:user-block-bold-duotone', onClick: () => onDefer('negative-list') },
+          ]}
+        />
+      ) : (
+        <AdminDecisionCard
+          title="Result"
+          subtitle="Record the committee's result. Approve opens Reviews and Approval (the Approval Letter fills in there); Disapprove ends the application; Defer sends it back or to the Negative List."
+          notice={draft.decision ? undefined : voteNotice}
+          primary={{ label: 'Approve', onClick: () => onDecide('approved', '') }}
+          secondary={{ label: 'Disapprove', tone: 'destructive', onClick: () => setAsking('disapproved') }}
+          more={[{ label: 'Defer', tone: 'neutral', icon: 'solar:clock-circle-bold-duotone', onClick: () => setAsking('deferred') }]}
+          resolved={resolved}
+        />
+      )}
+      <ReasonDialog
+        open={!!asking}
+        title={asking === 'disapproved' ? 'Reason for disapproving' : 'Reason for deferring'}
+        destructive={asking === 'disapproved'}
+        onClose={() => setAsking(null)}
+        onConfirm={(reason) => asking && onDecide(asking, reason)}
       />
+    </Box>
+  );
+}
 
-      <ConfirmDialog
-        open={declineOpen}
-        onClose={closeDecline}
-        title="Reason for declining"
-        content={
-          <TextField
-            autoFocus
-            fullWidth
-            multiline
-            minRows={3}
-            placeholder="Explain why…"
-            value={declineReason}
-            onChange={(event) => setDeclineReason(event.target.value)}
-            sx={{ mt: 1, '& .MuiOutlinedInput-root': { borderRadius: '10px', fontSize: 13 } }}
-          />
-        }
-        action={
-          <Button
-            variant="contained"
-            disabled={!canDecline(declineReason)}
-            onClick={() => {
-              onDecline(declineReason);
-              closeDecline();
-            }}
-            sx={confirmDialogActionToneSx.destructive}
-          >
-            Confirm
-          </Button>
-        }
+/** Your Vote (2026-12-10) — one card for the Voters View, Report Approvals' Presentation and
+ * Memorandum Approval (docs/225 G10), as a clear process:
+ * - **not voted:** "waiting on your vote — n of m have voted", an optional Remarks field,
+ *   Approve / Decline / Defer;
+ * - **voted:** "You voted … — date" (with the remarks when there are any) and **Change Vote** at
+ *   the card's upper right — no vote buttons until you choose to change it;
+ * - **changing:** the Remarks field (your remarks kept), the three buttons (your current vote
+ *   disabled) and Cancel;
+ * - **closed / not on the list:** the message only. */
+export function YourVoteCard({
+  attendee,
+  open,
+  waitingLabel,
+  voted,
+  total,
+  closedMessage,
+  notOnListMessage,
+  onVote,
+  resolved,
+}: {
+  /** You on the vote (null when you are not on the list). */
+  attendee: PresentationAttendee | null;
+  /** The vote is open (else only the saved vote / message shows). */
+  open: boolean;
+  /** "This presentation" / "This memorandum". */
+  waitingLabel: string;
+  voted: number;
+  total: number;
+  /** Shown when the vote is not open (not yet / closed). */
+  closedMessage: string;
+  notOnListMessage: string;
+  onVote: (vote: Exclude<AttendeeVote, ''>, remarks: string) => void;
+  resolved?: { tone: SemanticTone; message: string };
+}) {
+  const [changing, setChanging] = useState(false);
+  const [remarks, setRemarks] = useState('');
+  const hasVote = !!attendee?.vote;
+  const editing = !!attendee && open && (!hasVote || changing);
+  const count = `${voted} of ${total} ${total === 1 ? 'has' : 'have'} voted`;
+
+  const vote = (value: Exclude<AttendeeVote, ''>) => {
+    onVote(value, remarks);
+    setRemarks('');
+    setChanging(false);
+  };
+  const startChange = () => {
+    setRemarks(attendee?.remarks ?? '');
+    setChanging(true);
+  };
+
+  const subtitle = !attendee
+    ? notOnListMessage
+    : !open
+      ? closedMessage
+      : hasVote && !changing
+        ? `You have voted — ${count}.`
+        : changing
+          ? `Change your vote — ${count}.`
+          : `${waitingLabel} is waiting on your vote — ${count}.`;
+
+  const savedNotice = attendee?.vote ? (
+    <AdminNotice
+      tone={VOTE_COPY[attendee.vote].tone}
+      title={`You voted ${VOTE_COPY[attendee.vote].label} — ${attendee.updatedAt ? formatAdminDate(attendee.updatedAt, { time: true }) : ''}`.replace(/ — $/, '')}
+    >
+      {attendee.remarks?.trim() && attendee.remarks.trim() !== '-' ? attendee.remarks : null}
+    </AdminNotice>
+  ) : null;
+
+  const notice = (
+    <Stack spacing={1.5}>
+      {savedNotice}
+      {editing && (
+        <TextField
+          fullWidth
+          multiline
+          minRows={2}
+          size="small"
+          label="Remarks (optional)"
+          placeholder="Add a note to your vote"
+          value={remarks}
+          onChange={(event) => setRemarks(event.target.value)}
+          InputLabelProps={{ shrink: true }}
+          sx={{ ...adminFieldSx, '& .MuiInputBase-input': { fontSize: 13 } }}
+        />
+      )}
+    </Stack>
+  );
+
+  const current = attendee?.vote;
+  // Voted (not changing): Change Vote at the card's upper right (AdminCardHeading, G44 — 2026-12-10).
+  if (attendee && open && hasVote && !changing && !resolved)
+    return (
+      <Box sx={adminCardSx}>
+        <AdminCardHeading
+          title="Your Vote"
+          subtitle={subtitle}
+          action={
+            <Button variant="outlined" onClick={startChange} startIcon={<Iconify icon="solar:pen-2-bold-duotone" width={18} />} sx={{ ...outlinedNavyButtonSx, px: 2 }}>
+              Change Vote
+            </Button>
+          }
+        />
+        {savedNotice}
+      </Box>
+    );
+  return (
+    <AdminDecisionCard
+      title="Your Vote"
+      subtitle={subtitle}
+      notice={savedNotice || editing ? notice : undefined}
+      primary={editing ? { label: 'Approve', onClick: () => vote('approved'), disabled: changing && current === 'approved' } : undefined}
+      secondary={editing ? { label: 'Decline', tone: 'destructive', onClick: () => vote('declined'), disabled: changing && current === 'declined' } : undefined}
+      more={
+        editing
+          ? [
+              { label: 'Defer', tone: 'neutral', icon: 'solar:clock-circle-bold-duotone', onClick: () => vote('deferred'), disabled: changing && current === 'deferred' },
+              ...(changing ? [{ label: 'Cancel', tone: 'neutral' as const, icon: 'solar:close-circle-bold-duotone', onClick: () => setChanging(false) }] : []),
+            ]
+          : undefined
+      }
+      resolved={resolved}
+    />
+  );
+}
+
+/** Voters View — you vote here as yourself (the fixed simulated approver, like Report Approvals). */
+export function PresentationVoterCard({
+  draft,
+  onVote,
+}: {
+  draft: PresentationDraft;
+  onVote: (committee: Committee, id: string, vote: AttendeeVote, remarks: string) => void;
+}) {
+  const me = approverVoter(draft);
+  const voters = presentVoters(draft);
+  return (
+    <Box id="presentation-voter" sx={{ scrollMarginTop: 96 }}>
+      <YourVoteCard
+        attendee={me?.attendee ?? null}
+        open
+        waitingLabel="This presentation"
+        voted={voters.filter(({ attendee }) => !!attendee.vote).length}
+        total={voters.length}
+        closedMessage=""
+        notOnListMessage={`${PRESENTATION_APPROVER} is not on the attendee list of this presentation.`}
+        onVote={(vote, remarks) => me && onVote(me.committee, me.attendee.id, vote, remarks)}
       />
-
-      {/* Proceed to CRECOM / EXECOM — select who attends (multiple); they join the vote. */}
-      <Dialog open={!!selecting} onClose={() => setSelecting(null)} fullWidth maxWidth="sm">
-        <Stack direction="row" alignItems="flex-start" justifyContent="space-between" sx={{ px: 3, pt: 2.5, pb: 1.5 }}>
-          <Box>
-            <Typography sx={{ fontSize: 16, fontWeight: 700, color: '#14172A' }}>Proceed to {selecting ? COMMITTEE_SHORT[selecting] : ''}</Typography>
-            <Typography sx={{ fontSize: 13, color: '#8891A6', mt: 0.25 }}>
-              Select who will attend — they join the vote, and the presentation waits for their votes.
-            </Typography>
-          </Box>
-          <IconButton onClick={() => setSelecting(null)} aria-label="Close">
-            <Iconify icon="mingcute:close-line" width={20} />
-          </IconButton>
-        </Stack>
-        <DialogContent sx={{ px: 3, pt: 1 }}>
-          {options.length ? (
-            // The app's dropdown multi-select (as the Credit Approval's Legal Documents) — 2026-12-02.
-            <Box sx={{ pt: 1 }}>
-              <MultiSelectField label="Attendees" options={options} value={selected} placeholder="Select attendees" onChange={setSelected} />
-            </Box>
-          ) : (
-            <Typography sx={{ fontSize: 13, color: '#8891A6' }}>Every {selecting ? COMMITTEE_SHORT[selecting] : ''} member is already on the vote.</Typography>
-          )}
-          {alreadyNames.length > 0 && (
-            <Typography sx={{ fontSize: 12.5, color: '#8891A6', mt: 1 }}>Already on the vote: {alreadyNames.join(', ')}</Typography>
-          )}
-        </DialogContent>
-        <DialogActions sx={{ px: 3, py: 2 }}>
-          <Typography sx={{ flex: 1, fontSize: 12.5, color: '#5A6273' }}>{selected.length} selected</Typography>
-          <Button variant="outlined" color="inherit" onClick={() => setSelecting(null)}>
-            Cancel
-          </Button>
-          <Button
-            variant="contained"
-            disabled={!selected.length}
-            onClick={() => {
-              if (selecting) onEscalate(selecting, members.filter((member) => selected.includes(member.name)));
-              setSelecting(null);
-            }}
-            startIcon={<Iconify icon="solar:users-group-rounded-bold-duotone" width={18} />}
-            sx={{ ...primaryNavyButtonSx, px: 2.5 }}
-          >
-            Add to the Vote
-          </Button>
-        </DialogActions>
-      </Dialog>
     </Box>
   );
 }

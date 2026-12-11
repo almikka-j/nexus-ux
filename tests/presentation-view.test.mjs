@@ -104,22 +104,24 @@ test('approver: Report Approvals row and the vote screen', () => {
   assert.doesNotMatch(detail, /Select yourself|label="Attendee"/);
   assert.match(detail, /const me = approverVoter\(draft\);/);
   assert.match(detail, /votePresentation\(me\.committee, me\.attendee\.id, vote, remarks\)/);
-  // Your Vote is the standard decision card (2026-12-03): Approve; Decline / Defer ask for remarks in a dialog.
-  assert.doesNotMatch(detail, /AdminSegmentedControl/);
-  assert.match(detail, /primary=\{me \? \{ label: 'Approve', onClick: \(\) => saveVote\('approved', ''\)/);
-  assert.match(detail, /label: 'Decline', tone: 'destructive', onClick: \(\) => setAsking\('declined'\)/);
-  assert.match(detail, /label: 'Defer'[\s\S]{0,100}onClick: \(\) => setAsking\('deferred'\)/);
-  assert.match(detail, /disabled=\{!reason\.trim\(\)\}/);
+  // Your Vote — the shared YourVoteCard (2026-12-10): open from Proceed until the Result; optional
+  // remarks on the card; once voted, Change Vote (no live buttons until then).
+  assert.doesNotMatch(detail, /AdminSegmentedControl|ConfirmDialog/);
+  assert.match(detail, /<YourVoteCard[\s\S]{0,120}open=\{open\}/);
+  assert.match(detail, /onVote=\{\(vote, remarks\) => saveVote\(vote, remarks\)\}/);
+  const decision = read('presentation-decision.tsx');
+  assert.match(decision, /const editing = !!attendee && open && \(!hasVote \|\| changing\);/);
+  assert.match(decision, /primary=\{editing \? \{ label: 'Approve', onClick: \(\) => vote\('approved'\), disabled: changing && current === 'approved' \} : undefined\}/);
+  assert.match(decision, /Change Vote/);
+  assert.match(decision, /label="Remarks \(optional\)"/);
   // Wider (lg) so the Voting table fits; Minutes & Directives / Legal Notes only once written.
   assert.match(detail, /<Container maxWidth="lg" sx=\{adminPageSx\}>\n      \{toastElement\}/);
   const sections = read('presentation-sections.tsx');
-  assert.match(sections, /\{\(editable \|\| hasText\(draft\.minutes\) \|\| hasText\(draft\.directives\)\) && \(/);
-  assert.match(sections, /\{\(editable \|\| hasText\(draft\.legalNotes\)\) && \(/);
+  assert.match(sections, /const showMinutes = editable \? \(stage === 'result' && view === 'minutes'\) \|\| \(stage === 'decided' && \(view === 'minutes' \|\| minutesWritten\)\) : minutesWritten;/);
+  assert.match(sections, /const showLegalNotes = editable \? view === 'legal' \|\| \(!!stage && stage !== 'attendees' && stage !== 'voting'\) : hasText\(draft\.legalNotes\);/);
   const options = read('presentation-options.ts');
   assert.match(options, /value: 'approved' as const, label: 'Approved'[\s\S]*value: 'declined' as const, label: 'Declined'[\s\S]*value: 'deferred' as const, label: 'Deferred'/);
   assert.match(detail, /<PresentationContent[\s\S]*editable=\{false\}/);
-  const save = detail.slice(detail.indexOf('const saveVote'), detail.indexOf('return (', detail.indexOf('const saveVote')));
-  assert.doesNotMatch(save, /setVote\(''\)|setRemarks\(''\)/);
   const list = readFileSync(new URL('../src/sections/admin/report-approvals-view.tsx', import.meta.url), 'utf8');
   assert.match(list, /router\.push\(paths\.admin\.reportApprovalsDetail\('presentation'\)\)/);
   const route = readFileSync(new URL('../src/app/admin/report-approvals/[kind]/page.tsx', import.meta.url), 'utf8');
@@ -140,33 +142,46 @@ test('no Additional Files (removed 2026-12-02)', () => {
   assert.doesNotMatch(sections, /Additional Files|presentation-attachments|attachments/);
 });
 
-test('Decision: Proceed to Reviews and Approval / Proceed to CRECOM / Proceed to EXECOM / Decline; Legal Notes', () => {
+test('Staged flow (2026-12-10): attendees → Proceed → vote → Legal Notes → Minutes & Directives and the Result; views in the floating settings', () => {
   const card = read('presentation-decision.tsx');
   const view = read('presentation-view.tsx');
-  const options = read('presentation-options.ts');
-  assert.match(options, /\{ value: 'proceed', label: 'Proceed to Reviews and Approval' \},\s*\{ value: 'proceed-crecom', label: 'Proceed to CRECOM' \},\s*\{ value: 'proceed-execom', label: 'Proceed to EXECOM' \},\s*\{ value: 'declined', label: 'Decline' \}/);
-  assert.match(view, /<PresentationDecisionCard/);
-  assert.match(view, /\{ id: 'presentation-decision', label: 'Decision' \}/);
-  assert.match(view, /router\.push\(paths\.admin\.reviewsApproval\(applicantId\)\)/);
-  // The standard decision card (docs/225 G10) — buttons, not a segmented control: Proceed (green,
-  // waits for every vote), CRECOM / EXECOM (open the multi-select modal), Decline (a reason dialog).
-  assert.doesNotMatch(card, /AdminSegmentedControl/);
-  assert.match(card, /title="Proceed application\?"/);
-  assert.match(card, /primary=\{\{ label: 'Proceed to Reviews and Approval', onClick: onProceed, disabled: !voted \}\}/);
-  assert.match(card, /label: 'Proceed to CRECOM'[\s\S]{0,120}onClick: \(\) => select\('crecom'\)/);
-  assert.match(card, /label: 'Proceed to EXECOM'[\s\S]{0,120}onClick: \(\) => select\('execom'\)/);
-  assert.match(card, /\{ label: 'Decline', tone: 'neutral', onClick: \(\) => setDeclineOpen\(true\) \}/);
-  assert.match(card, /title="Reason for declining"/);
-  assert.match(card, /disabled=\{!canDecline\(declineReason\)\}/);
-  assert.match(card, /<MultiSelectField label="Attendees" options=\{options\} value=\{selected\}/);
-  assert.doesNotMatch(card, /AdminChecklist/);
-  assert.match(card, /disabled=\{!selected\.length\}/);
   const sections = read('presentation-sections.tsx');
-  assert.match(sections, /\{ id: 'presentation-legal-notes', label: 'Legal Notes' \}/);
-  assert.match(sections, /onChange=\{\(html\) => onChange\?\.\(\{ legalNotes: html \}\)\}/);
+  const state = read('presentation-state.ts');
+  const options = read('presentation-options.ts');
+  // One screen, the stages in turn.
+  assert.match(state, /export function presentationStage\(draft: PresentationDraft\): PresentationStage \{/);
+  assert.match(state, /if \(!draft\.sentToVoteAt\) return 'attendees';\s*if \(!allVoted\(draft\)\) return 'voting';\s*if \(!draft\.legalNotesSubmittedAt\) return 'legal-notes';\s*return 'result';/);
+  // Proceed on the Voting card (attendees set only before it); Submit on the Legal Notes.
+  assert.match(sections, /disabled=\{!canSendToVote\(draft\)\}\s*onClick=\{onSendToVote\}/);
+  assert.match(sections, /disabled=\{!canSubmitLegalNotes\(draft\)\}\s*onClick=\{onSubmitLegalNotes\}/);
+  assert.match(sections, /onRemove=\{settingAttendees \?/);
+  assert.match(sections, /\{ id: 'presentation-legal-notes', label: 'Legal Notes' \},\s*\{ id: 'presentation-minutes', label: 'Minutes & Directives' \}/);
+  // The floating settings' views: Voters View / Admin View while voting; Legal View.
+  // The floating settings' process views (2026-12-10): Admin · Attendees · Voting · Legal Notes ·
+  // Minutes & Directives; each process only in its own view; a later view finishes the steps before it.
+  assert.match(view, /const \[view, setView\] = useState<PresentationProcessView>\('admin'\);/);
+  for (const label of ["'Admin View'", "'Add Attendees View'", "'Voting View'", "'Legal Notes View'", "'Minutes & Directives View'"]) assert.ok(view.includes(`label: ${label}`), label);
+  assert.match(view, /if \(option\.complete && !draft\.decision\) completePresentationThrough\(option\.complete, officer\);/);
+  assert.match(view, /view === 'voting' && votingOpen\(draft\) \? \(\s*<PresentationVoterCard/);
+  assert.match(view, /const showResult = stage === 'decided' \|\| \(stage === 'result' && view === 'minutes'\);/);
+  assert.match(sections, /const settingAttendees = editable && stage === 'attendees' && view === 'attendees';/);
+  assert.match(sections, /const writingLegalNotes = editable && view === 'legal' && !draft\.legalNotesSubmittedAt;/);
+  assert.match(sections, /const writingMinutes = editable && stage === 'result' && view === 'minutes';/);
+
+  // The Result: Approve → Reviews and Approval; Disapprove → Negative List; Defer → three ways on.
+  assert.match(card, /primary=\{\{ label: 'Approve', onClick: \(\) => onDecide\('approved', ''\) \}\}/);
+  assert.match(card, /secondary=\{\{ label: 'Disapprove', tone: 'destructive', onClick: \(\) => setAsking\('disapproved'\) \}\}/);
+  assert.match(card, /label: 'Defer', tone: 'neutral'[\s\S]{0,80}onClick: \(\) => setAsking\('deferred'\)/);
+  assert.match(options, /'requirement-checklist': 'Proceed to Requirement Checklist',\s*'credit-approval': 'Proceed to Credit Approval',\s*'negative-list': 'Add to Negative List',/);
+  assert.match(view, /if \(decision === 'approved'\) router\.push\(paths\.admin\.reviewsApproval\(applicantId\)\);/);
+  assert.match(view, /router\.push\(action === 'credit-approval' \? paths\.admin\.creditApproval\(applicantId\) : paths\.admin\.requirementChecklist\(applicantId\)\)/);
+  // No CRECOM / EXECOM escalation any more.
+  assert.doesNotMatch(card + view, /Proceed to CRECOM|Proceed to EXECOM|escalatePresentation|PresentationDecisionCard/);
   const context = readFileSync(new URL('../src/auth/admin-context.tsx', import.meta.url), 'utf8');
-  assert.match(context, /decidePresentation: \(by\) =>[\s\S]{0,200}if \(!allVoted\(current\)\) return prev;/);
-  assert.match(context, /escalatePresentation: \(committee, people, by\) =>/);
-  assert.match(context, /!onVote\.has\(person\.name\.trim\(\)\.toLowerCase\(\)\)/);
-  assert.match(context, /declinePresentation: \(remarks, by\) =>[\s\S]{0,120}if \(!canDecline\(remarks\)\) return prev;/);
+  assert.match(context, /sendPresentationToVote: \(by\) =>[\s\S]{0,120}if \(!canSendToVote\(current\)\) return prev;/);
+  assert.match(context, /submitPresentationLegalNotes: \(by\) =>[\s\S]{0,120}if \(!canSubmitLegalNotes\(current\)\) return prev;/);
+  assert.match(context, /if \(presentationStage\(current\) !== 'result' \|\| current\.decision\) return prev;/);
+  assert.match(context, /presentation: restartPresentation\(current, action, now, by\)/);
+  assert.match(context, /if \(!votingOpen\(current\)\) return prev;/);
+  assert.doesNotMatch(context, /escalatePresentation|declinePresentation/);
 });

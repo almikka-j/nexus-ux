@@ -1,6 +1,6 @@
 import type { SemanticTone } from 'src/components/admin-ui';
 
-import type { Committee, AttendeeVote, PresentationStatus, PresentationDecision } from './presentation-types';
+import type { Committee, AttendeeVote, PresentationStage, PresentationStatus, PresentationDecision, PresentationDeferAction } from './presentation-types';
 
 export const COMMITTEES: { value: Committee; label: string }[] = [
   { value: 'smt', label: 'Senior Management Team (SMT)' },
@@ -31,21 +31,32 @@ export const VOTE_COPY: Record<Exclude<AttendeeVote, ''>, { label: string; tone:
   deferred: { label: 'Deferred', tone: 'warning' },
 };
 
-/** Declined and Deferred need remarks; Approved may be saved as is. */
-export const voteNeedsRemarks = (vote: AttendeeVote) => vote === 'declined' || vote === 'deferred';
-
 export const COMMITTEE_SHORT: Record<Committee, string> = { smt: 'SMT', crecom: 'CRECOM', execom: 'EXECOM' };
 
 export const committeeLabel = (value: Committee | '') => COMMITTEES.find((item) => item.value === value)?.label ?? '—';
 
-// The presenter's decision (2026-12-02).
-export const PRESENTATION_DECISION_OPTIONS: { value: Exclude<PresentationDecision, ''>; label: string }[] = [
-  { value: 'proceed', label: 'Proceed to Reviews and Approval' },
-  { value: 'proceed-crecom', label: 'Proceed to CRECOM' },
-  { value: 'proceed-execom', label: 'Proceed to EXECOM' },
-  { value: 'declined', label: 'Decline' },
-];
+// Where the Presentation stands (2026-12-10) — the header's step and the Admin View's notice.
+export const PRESENTATION_STAGE_COPY: Record<Exclude<PresentationStage, 'decided'>, { label: string; tone: SemanticTone }> = {
+  attendees: { label: 'Setting Attendees', tone: 'neutral' },
+  voting: { label: 'Voting in Progress', tone: 'info' },
+  'legal-notes': { label: 'For Legal Notes', tone: 'warning' },
+  result: { label: 'For Minutes & Directives', tone: 'warning' },
+};
 
-/** The saved decision as shown ("Declined" rather than "Decline"). */
-export const presentationDecisionLabel = (value: PresentationDecision) =>
-  value === 'declined' ? 'Declined' : PRESENTATION_DECISION_OPTIONS.find((option) => option.value === value)?.label ?? '';
+// The result (2026-12-10) — recorded by the Admin / AO once the vote is in.
+export const PRESENTATION_RESULT_COPY: Record<Exclude<PresentationDecision, ''>, { label: string; tone: SemanticTone }> = {
+  approved: { label: 'Approved', tone: 'success' },
+  disapproved: { label: 'Disapproved', tone: 'error' },
+  deferred: { label: 'Deferred', tone: 'warning' },
+};
+
+/** After Deferred (2026-12-10). */
+export const DEFER_ACTION_LABEL: Record<Exclude<PresentationDeferAction, ''>, string> = {
+  'requirement-checklist': 'Proceed to Requirement Checklist',
+  'credit-approval': 'Proceed to Credit Approval',
+  'negative-list': 'Add to Negative List',
+};
+
+/** The saved result as shown ("Deferred — Add to Negative List"). */
+export const presentationDecisionLabel = (value: PresentationDecision, deferAction: PresentationDeferAction = '') =>
+  value ? `${PRESENTATION_RESULT_COPY[value].label}${value === 'deferred' && deferAction ? ` — ${DEFER_ACTION_LABEL[deferAction]}` : ''}` : '';

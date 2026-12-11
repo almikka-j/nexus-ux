@@ -1,7 +1,8 @@
 # Sales — Reject Application (Reconsideration / Negative List)
 
 > **Maintenance rule:** update this file whenever `reconsideration-view.tsx`
-> or `negative-list-view.tsx` change. Companion to
+> or `negative-list-view.tsx` change (last: 2026-12-10 — the Negative List is a table with the
+> process each applicant was rejected in). Companion to
 > `docs/070-account-solicitation-initial-credit-checking.md` (the step whose
 > "Not Approved" outcome routes here),
 > `docs/080-account-solicitation-call-report.md` (a reconsidered "Approved"
@@ -113,26 +114,28 @@ worded terminal screen, not a toast).
 ## Negative List
 
 `negativeList: NegativeListEntry[]` (`src/auth/admin-context.tsx`),
-where `NegativeListEntry = { email, name, reason, recordedAt }`.
-`addToNegativeList(entry)` is idempotent per email — it's a no-op if an
-entry for that email already exists (`prev.negativeList.some((item) =>
-item.email === entry.email)`), otherwise appends with
-`recordedAt: new Date().toISOString()` stamped at insert time.
+where `NegativeListEntry = { email, name, reason, recordedAt, process?, outcome?, recordedBy?, sample? }`.
+`addToNegativeList(entry)` is idempotent per email — a no-op if an entry for that email already
+exists, otherwise appends with `recordedAt` stamped at insert time.
 
-The only writer of this list is Reconsideration's "No — Notify Client"
-outcome above; there is no other admin action that adds to it, and
-nothing on this page itself removes an entry.
+**Where it happened (2026-12-10)** — every writer records the process (`NegativeListProcess`,
+`src/sections/admin/negative-list.ts`) and the decision:
 
-**Layout** — a plain list page (`/admin/negative-list`), no filtering or
-search:
+| Process | Outcome | Writer |
+|---|---|---|
+| Reconsideration | Not Approved — Client Notified | `reconsideration-view.tsx` (No — Notify Client) |
+| Presentation | Disapproved | `presentation-view.tsx` (the Result) |
+| Presentation | Deferred — Added to Negative List | `presentation-view.tsx` (Defer → Add to Negative List) |
+| Reviews and Approval | Client Declined | `reviews-approval-view.tsx` (Client's Decision → Declined) |
 
-- **Has entries**: one bordered card per entry — a red shield-cross icon
-  avatar, the applicant's name, email, the recorded `reason` (falls back
-  to "Not approved on reconsideration" if the officer left Reconsideration
-  Notes blank), and a "Recorded {date/time}" line.
-- **Empty**: a centered placeholder — shield-check icon, "No records
-  yet," "Applicants not approved on reconsideration will be listed
-  here."
+Older entries without a process were written by Reconsideration (then the only writer) and read as
+Reconsideration. Nothing on this page removes a real entry.
+
+**Layout (2026-12-10)** — a normal listing (`/admin/negative-list`, `negative-list-view.tsx`): the
+page header, then one `AdminTableCard`, newest first — **Applicant** (name, App No.), **Process**
+(type pill), **Outcome**, **Reason**, **Recorded By**, **Recorded On**. Empty: the shield-check
+placeholder ("No records yet"). **Fill with Sample Data** (floating settings) adds one sample per
+process (`SAMPLE_NEGATIVE_LIST`, flagged `sample`); **Remove Sample Data** removes only those.
 
 ## Decision Gate
 

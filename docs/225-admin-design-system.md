@@ -614,7 +614,7 @@ these instead of re-typing the pattern.
     stacks on `xs`.
   - Copy pattern: "View the full … generated from everything above." with
     the button "Preview …".
-- **`AdminDecisionCard({ title, subtitle, primary?, secondary?, resolved?, notice? })`** *(G10)*:
+- **`AdminDecisionCard({ title, subtitle, primary?, secondary?, resolved?, notice?, headerAction? })`** *(G10)*:
   the decision at the bottom of a process or approval page.
   - Heading: `cardTitle` + `denseSubtitle`, then an optional `notice`,
     then the actions row (`mt: 2`, `spacing 1.5`, wraps).
@@ -625,6 +625,9 @@ these instead of re-typing the pattern.
     Revise · Decline).
   - `resolved` replaces the actions with a toned icon and message once a
     decision exists.
+  - `headerAction` (2026-12-10): a small outlined action at the card's top
+    right, beside the title — an undo that is not a decision (Reviews and
+    Approval's **Clear Deferred**). Same place as `AdminCardHeading`'s `action`.
   - Approval detail pages title it "Your Decision".
 - **`AdminFactChip` / `AdminFactChipRow`** *(G11)*: the FactChip recipe
   below as components. Approval detail header cards use them.
