@@ -15,6 +15,7 @@ import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
 
 import { fCurrency } from 'src/utils/format-number';
 
@@ -289,27 +290,31 @@ function EncodeAnnotationDialog({
           </SectionCard>
           </>
           )}
-          {/* Submit at the bottom (2026-12-11), after the fee — not in the header. */}
-          {!readOnly && (
-            <Stack direction="row" justifyContent="flex-end">
-              <Tooltip title={missing}>
-                <span>
-                  <Button
-                    onClick={() => onSubmit({ ...values, collateralIds: selected })}
-                    disabled={!!missing}
-                    variant="contained"
-                    startIcon={<Iconify icon="solar:send-square-bold-duotone" width={18} />}
-                    sx={{ ...primaryNavyButtonSx, px: 2.5, whiteSpace: 'nowrap' }}
-                  >
-                    {/* Editing a request still For Approval updates it in place. */}
-                    {mode === 'resubmit' && fee?.status === 'pending-approval' ? 'Save Changes' : 'Submit for Approval'}
-                  </Button>
-                </span>
-              </Tooltip>
-            </Stack>
-          )}
         </Stack>
       </DialogContent>
+      {/* The standard modal footer (2026-12-11, like the other modals): Cancel + the primary, fixed at
+          the bottom outside the scroll. View has none — the X closes it. */}
+      {!readOnly && (
+        <DialogActions disableSpacing sx={{ px: 3, py: 2, gap: 1.5, bgcolor: 'common.white', borderTop: '1px solid #EEF0F5' }}>
+          <Button variant="outlined" color="inherit" onClick={onClose}>
+            Cancel
+          </Button>
+          <Tooltip title={missing}>
+            <span>
+              <Button
+                onClick={() => onSubmit({ ...values, collateralIds: selected })}
+                disabled={!!missing}
+                variant="contained"
+                startIcon={<Iconify icon="solar:send-square-bold-duotone" width={18} />}
+                sx={{ ...primaryNavyButtonSx, px: 2.5, whiteSpace: 'nowrap' }}
+              >
+                {/* Editing a request still For Approval updates it in place. */}
+                {mode === 'resubmit' && fee?.status === 'pending-approval' ? 'Save Changes' : 'Submit for Approval'}
+              </Button>
+            </span>
+          </Tooltip>
+        </DialogActions>
+      )}
     </Dialog>
   );
 }

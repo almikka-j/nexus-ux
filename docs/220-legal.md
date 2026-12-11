@@ -49,9 +49,10 @@ notarization and the client's signature, upload the signed copies, then decide. 
    annotate the mortgage on the titles, prepared **in parallel with the Legal Documents**, **one per
    annotation**. **Request Annotation Fee** (card header — renamed from Encode Annotation, 2026-12-03; disabled with a tooltip when there is no Offered
    Collateral or every title is annotated) opens **one modal, laid out like the Financial Statement**
-   (grey modal, sticky white header with the title and close; section cards; **Submit for Approval**
-   — Save Changes when editing — sits **at the bottom**, right-aligned after the fee (moved out of
-   the header 2026-12-11); a tooltip says what is missing). **Select the collateral first** (2026-12-03, latest): *Collateral* — one field, **Collateral**
+   (grey modal, sticky white header with the title and close; section cards; the standard modal footer
+   (`DialogActions`, fixed at the bottom outside the scroll, 2026-12-11 — like the other modals):
+   **Cancel** + **Submit for Approval** (Save Changes when editing; a tooltip says what is missing);
+   View has no footer). **Select the collateral first** (2026-12-03, latest): *Collateral* — one field, **Collateral**
    (the app's dropdown multi-select, `MultiSelectField`; each option "ref. no. · type" with the
    location under it; the picked titles are its chips). **The first title picked sets the collateral
    type** — titles of other types and **titles already annotated** are disabled in the list, the
