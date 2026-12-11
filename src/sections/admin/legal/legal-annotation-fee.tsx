@@ -348,12 +348,32 @@ export function LegalAnnotationFeeCard({
   const free = collaterals.filter((item) => !inAnnotation.has(item.id)).length;
   const rowButtonSx = { px: 1.25, py: 0.25, fontSize: 12.5, minWidth: 0 };
   const cannotAdd = !collaterals.length ? 'Add the collateral in the Application Profile first' : !free ? 'Every title is already annotated' : '';
+  // The card's status (2026-12-11 — the count is back): how many of the collateral are annotated,
+  // and how many fees are still unpaid. Completed once every title is annotated and every fee Paid.
+  const annotated = collaterals.length - free;
+  const unpaid = fees.filter((fee) => !(fee.status === 'approved' && fee.payment.paidAt)).length;
+  const cardStatus: { label: string; tone: SemanticTone } = !collaterals.length || (!fees.length && !annotated)
+    ? { label: 'Not Started', tone: 'neutral' }
+    : !free && !unpaid
+      ? { label: 'Completed', tone: 'success' }
+      : { label: 'In Progress', tone: 'warning' };
+  const summary = !collaterals.length
+    ? 'No collateral yet'
+    : [
+        `${annotated} of ${collaterals.length} collateral annotated`,
+        unpaid ? `${unpaid} ${unpaid === 1 ? 'fee' : 'fees'} not yet paid` : '',
+      ].filter(Boolean).join(' · ');
 
   return (
     <Box id="legal-annotation-fee" sx={{ ...adminCardSx, scrollMarginTop: 96 }}>
       <AdminCardHeading
-        title="Annotation Fee"
-        // No subtitle (2026-12-04): what is still not annotated shows in the Legal Decision's notice.
+        title={
+          <Stack direction="row" spacing={1} alignItems="center" component="span">
+            <span>Annotation Fee</span>
+            <StatusBadge tone={cardStatus.tone} label={cardStatus.label} />
+          </Stack>
+        }
+        subtitle={summary}
         action={
           <Tooltip title={cannotAdd}>
               <span>
