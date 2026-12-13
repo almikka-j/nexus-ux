@@ -23,11 +23,14 @@ export function AdminCurrencyField({
   value,
   onChange,
   sx,
+  InputLabelProps,
 }: {
   label: React.ReactNode;
   value: string;
   onChange: (value: string) => void;
   sx?: SxProps<Theme>;
+  /** Passed to the TextField — AdminLabeledField sets `shrink` (2026-12-11). */
+  InputLabelProps?: object;
 }) {
   return (
     <NumericFormat
@@ -41,6 +44,7 @@ export function AdminCurrencyField({
       allowNegative={false}
       valueIsNumericString
       placeholder="0.00"
+      InputLabelProps={InputLabelProps}
       InputProps={{
         startAdornment: (
           <InputAdornment position="start">
@@ -52,3 +56,6 @@ export function AdminCurrencyField({
     />
   );
 }
+
+// Inside AdminLabeledField it carries its name on the border, like a TextField (2026-12-11).
+AdminCurrencyField.outlinedLabel = true;

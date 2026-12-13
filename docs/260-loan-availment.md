@@ -1,0 +1,186 @@
+# Loan Availment (Loan Processing → Loan Availment)
+
+> **Maintenance rule:** update this file whenever anything under `src/sections/admin/loan-availment/`
+> or `src/sections/admin/amortization-schedule/`, the `review.loanAvailment` / `review.amortization` state / actions in `admin-context.tsx`, or the Loan Processing nav changes.
+> Companion to `docs/218-reviews-and-approval.md` (the step before: the client Accepts the Approval
+> Letter), `docs/220-legal.md` (runs in parallel), and `docs/225-admin-design-system.md`.
+
+## What it is
+
+The first page of **Loan Processing** (2026-12-11), the nav dropdown after Request. Once the client
+**Accepts** the Approval Letter in Reviews and Approval, Legal and Loan Availment run in parallel; on
+Loan Availment nothing is waited on. Loan
+Availment is where the officer prepares and submits the **Processing Slip**: the amounts and the
+computation for the release. The content follows the business's Processing Slip screenshot; the look is the design
+system's (not the screenshot's).
+
+## Pages
+
+- **List** — `/admin/loan-availment` (`loan-availment-list-view.tsx`). Always shows the live
+  application's row: Applicant (name, App No.), Approved Loan Amount (the Credit Line), Prepared By,
+  Submitted On, Status — **Ready for Availment**, **In Progress** (the slip is started), **Submitted**.
+  **Nothing waits here** (2026-12-14): no "Not ready", no waiting notice — once an application is in
+  Loan Availment everything before it is done. The row opens the slip.
+- **Processing Slip** — `/admin/loan-availment/[id]` (`loan-availment-detail-view.tsx`, `id` = the
+  encoded email). The Loan Availment nav item stays active on it.
+
+## The Processing Slip
+
+1. **Header card** (`AdminApprovalHeaderCard`, 2026-12-14): the account name, App No. · email, status
+   (the list's: **Ready for Availment** / **In Progress** / **Submitted**, `loanAvailmentStatus` — no
+   "Draft", 2026-12-14), and the approved loan as chips — values, never fields:
+   - **Approved Loan Amount** — the Approval Letter's amount (the Credit Approval's recommended amount,
+     else the amount applied for).
+   - **Credit Type** — the Credit Approval's Facility (product), else the snapshot's facility type.
+   - **Loan Facility** — the Credit Approval's Loan Facility (Business / Personal), else the
+     application's loan type.
+   - **Approved Rate · Term** — the Credit Approval's interest rate and term.
+   With sample data on, a value the earlier steps don't have yet takes a sample one (SME Loan, Business
+   Loan, the slip's amount, rate and term) so the header has no blanks (`useSlipSource`,
+   `loan-availment-source.ts`). Date of Request is stamped the first time anything on the slip is typed
+   (shown in the report and the sign-off).
+2. **Processing Slip** card (one form, auto-saved, three fields per row):
+   - **Face Value of PO / Invoices**, **Loanable Amount \***, **Expected Date of Release** (native date).
+     The amounts use `AdminCurrencyField` (₱, thousands separators).
+   - **Computation** (a form group label, `AdminFormGroupLabel` G19 — the pill header is for reports only): **Type of Computation \*** (the Call Report's computation
+     types — Discounted / Balloon / Diminishing Balance / Add-on), **Interest Rate \*** (%), **Processing
+     Fee \*** (%); **Term \*** (a number), **Term Unit** (Days / Months / Years, default Months),
+     **Insurance Type \***. Fields are the Credit Approval's (`FacilityField`), so they look like the
+     other pages.
+   - **Remarks \*** — rich text (`RichTextField`).
+   - No Prepared By box on the form (removed 2026-12-14) — who prepared it (the assigned officer, else
+     the signed-in admin) shows in the report's sign-off.
+3. **Preview & Submit** (2026-12-14) — like the Call Report and the Credit Approval:
+   - the report preview card (`AdminPreviewCard`): "View the full processing slip generated from
+     everything above." + **Preview Processing Slip** — opens the report modal;
+   - the decision card (`AdminDecisionCard`) **Submit Processing Slip**: **Submit**, disabled until the
+     required (\*) fields are in (the subtitle lists what is missing, `loanAvailmentMissing`). Submit
+     stamps `submittedAt` / `submittedBy` and shows the toast "Processing Slip submitted"; the card then
+     reads "Submitted <date time> by <name>." The header status and the Loan Availment list read
+     **Submitted**.
+   - Once submitted the form is hidden (the slip is locked — no edits, no Fill with Sample Data); the
+     preview card stays.
+4. **The report modal** (`loan-availment-report.tsx`) — like the Call Report's
+   (`call-report-result-modal.tsx`): "Processing Slip" + "Submitted <date time>" (or "Preview — not
+   submitted yet") on top with the PDF (coming soon) and close buttons, then numbered pill headers over
+   FieldTables — **I. Account** (Account Name, Credit Line, Credit Type, Loan Facility, Date of Request,
+   Expected Date of Release, Face Value, Loanable Amount), **II. Computation** (Type of Computation,
+   Interest Rate, Term, Processing Fee, Insurance Type), **III. Remarks** — and the **Sign-off**
+   (Prepared By, Submitted By).
+
+**Insurance Type options** are a stand-in until Credit Policy / Insuretayo confirm the list: MRI, CLI,
+Fire, MRI and Fire, Heir Bond, None (from the Financial Evaluation Overview's insurance line).
+
+## State
+
+`review.loanAvailment` (`LoanAvailmentDraft`, `loan-availment-state.ts`): `faceValue`,
+`loanableAmount`, `expectedReleaseDate`, `computationType` (the label), `interestRate`, `term`,
+`termUnit`, `processingFee`, `insuranceType`, `remarks` (HTML), `requestedAt`, `preparedBy`,
+`submittedAt`, `submittedBy`, `sampleData`. Hydrated with `hydrateLoanAvailment`. Actions: `setLoanAvailment(fields, by)` (the first
+edit stamps `requestedAt` / `preparedBy`; ignored once submitted), `submitLoanAvailment(by)` (only when
+nothing required is missing), `fillLoanAvailmentSample(source, officer)`,
+`clearLoanAvailmentSample()`.
+
+**Sample data** — only in the floating settings: **Fill with Sample Data** fills every field
+(amounts = the approved amount, rate / term from the Credit Approval, Diminishing Balance, 3%
+processing fee, MRI and Fire, release in 8 days, remarks) — only while the slip is open; **Remove
+Sample Data** clears the slip, submitted or not (it resets the demo).
+
+## Amortization Schedule (2026-12-14)
+
+Loan Processing's second page, after Loan Availment: `/admin/amortization-schedule` (list, live row:
+Applicant, Principal, Release Date, No. of Amortization, Status) → `/admin/amortization-schedule/[id]`.
+Code: `src/sections/admin/amortization-schedule/` — `amortization-state.ts` (types, formulas, schedule
+edits), `amortization-source.ts` (defaults + account values), `amortization-figures.tsx`,
+`amortization-detail-view.tsx`, `amortization-report.tsx`, `amortization-list-view.tsx`.
+
+**Form** (one card, three fields per row, saved as you type). Grey items on the business's screenshot
+are computed — values, never fields:
+- **Account Details** are not in the form (no repeats, 2026-12-14): the header card shows them —
+  Borrower's Name, then PN No. (`PGFC-<year>-<app no.>` — series to confirm with Finance) · Email ·
+  Contact Number; the chips are the approved loan, as on the Processing Slip's header (Approved Loan
+  Amount, Credit Type, Loan Facility, Approved Rate · Term). The report lists everything, Address included.
+- **Others**: **Release Date** (replaces the screenshot's Value Date; defaults to the slip's Expected
+  Date of Release), **Sub-facility** (Regular / Sangla Titulo / Clubflex), **Loan Cycle** (New /
+  Renewal / Restructured; defaults to the Credit Approval's).
+- **Loan Details**: Principal Amount, Computation Type, Interest Rate (% per month, like the slip),
+  Term + Term Unit, No. of Amortization (defaults from term ÷ interval), Payment Interval (Weekly /
+  Semi-Monthly / Monthly / Quarterly / Semi-Annual / Annual), Payment Method (the Credit Approval's
+  Mode of Payments list), Start of Payment (defaults to one interval after release).
+- **Rates** (typed): Service Charge, Opportunity Loss, Principal Penalty, Amortization Penalty,
+  Pastdue Interest, Pastdue Penalty.
+- **Outright Charges**: Processing Fee Rate, Insurance Type, Insurance Premium, Other Charges, Other
+  Charges Remarks.
+- **Computed** (values, three per row): Maturity Value, Monthly Amortization, Interest Discounted
+  (Discounted only), Processing Fee, Documentary Stamp, Loan Balance (₱0 for now), Total Outright
+  Charges (incl. the typed Insurance Premium and Other Charges — not repeated here), Net Proceeds =
+  Principal − Total Outright Charges. The DST "sample rate, to confirm with Finance" note is an info
+  icon (tooltip) on the Documentary Stamp label.
+
+Space saving (2026-12-14): Others (Release Date, Sub-facility, Loan Cycle) is the first row of Loan
+Details, under the card title (no separate group labels); the six Rates are one row on desktop (short
+labels, "in %"); tighter group spacing; the schedule table is dense (one line per payment).
+
+Fields left empty take the **Processing Slip's** value (Principal, Computation, Rate, Term, Processing
+Fee, Insurance), so the slip being locked after Submit never blocks the schedule.
+
+**Documentary Stamp** uses the Annotation Fee's sample rate (`computedFees().dst`: ₱40 on the first
+₱5,000, ₱20 per ₱5,000 after) — **to confirm with Finance**.
+
+**Schedule.** *Generate Amortization Schedule* builds one row per payment (Date with weekday, Balance,
+Principal, Interest, Total; a Release row on top and a Total row below), per the computation type —
+the Call Report loan-package formulas per payment period: Diminishing Balance (level payment, interest
+on the running balance), Add-on (equal principal, add-on interest split evenly), Discounted (equal
+principal, no interest — deducted upfront), Balloon (interest only, principal on the last row).
+Every cell is editable (`editScheduleCell`):
+- **Principal / Total** — the balance left is re-spread over the rows below, still ending at zero.
+- **Interest** — that row's interest and total only.
+- **Date** — the rows below follow, one interval apart.
+Edited rows are tinted (no icons in the table — dates read as text, "Thu, Jan 21, 2027", and a click opens the picker); **Reset to Generated** restores the generated rows.
+**Regenerate** (the button once a schedule exists): when a schedule input changes after generating
+(Principal, Computation, Rate, Term, No. of Amortization, Payment Interval, Start of Payment), a warning
+shows (it points to the card's Regenerate button — one button, not two) and Submit waits for it. Never automatic — that would wipe the cell
+edits. Charges (Processing Fee, DST, insurance…) don't touch the rows; the Computed figures follow live.
+
+**Preview & Submit.** The report preview card (I. Account Details, II. Loan Details, III. Rates,
+IV. Outright Charges, V. Amortization Schedule, sign-off) and the Submit decision card — Submit needs
+Release Date, Sub-facility, Loan Cycle, Payment Method, an up-to-date schedule that ends at zero.
+Status: Ready for Schedule → In Progress → Generated → Submitted.
+
+**State.** `review.amortization` (`AmortizationDraft`, `hydrateAmortization`); actions
+`setAmortization`, `submitAmortization`, `fillAmortizationSample` (fills every field and generates the
+schedule; Sangla Titulo, Monthly, Post Dated Check, sample rates and charges), `clearAmortizationSample`.
+
+## Check and Approve (2026-12-14)
+
+Both Loan Processing documents — the **Processing Slip** and the **Amortization Schedule** — go
+through Check → Approve in **Request → Report Approvals** after the officer Submits
+(`src/sections/admin/loan-processing/`):
+
+- **Statuses** (`LOAN_PROCESSING_APPROVAL_COPY`): Not Submitted → **For Checking** (Submit) →
+  **For Approval** (Mark as Checked) → **Approved**; **Returned** when the checker or the approver sends
+  it back. No Decline — the loan was approved at Credit Approval; this checks the computation.
+- **Report Approvals**: one row each (Type "Processing Slip" / "Amortization Schedule", always listed),
+  opening `/admin/report-approvals/processing-slip` or `/amortization-schedule`
+  (`LoanProcessingApprovalDetailView`): header card, the report in a card, then **Your Check** (Mark as
+  Checked / Return) while For Checking, **Your Decision** (Approve / Return) while For Approval. Return
+  asks for a reason (dialog, navy — never red).
+- **Return** reopens the officer's form (`submittedAt` cleared) with a notice above it: who returned
+  it, at which step, and why. Submitting again clears it and starts at For Checking.
+- **Officer's page**: the Submit card's line follows the progress ("waiting for checking / approval in
+  Report Approvals", then "Approved … by …"). The report's sign-off: Prepared, Submitted, Checked and
+  Approved By.
+- **State**: `approval: LoanProcessingApproval` on `review.loanAvailment` and `review.amortization`
+  (an older submitted document hydrates as For Checking); actions `checkLoanProcessing`,
+  `approveLoanProcessing`, `returnLoanProcessing` (doc, by, reason).
+- **Who**: whoever is signed in, in the demo. Who holds the checker / approver roles is **to confirm
+  with Credit Ops / Finance**; in production the checker must not be the preparer and the approver not
+  the checker (not enforced here — one login).
+
+The Submit cards use the design system's single-action layout (`AdminDecisionCard`: a lone primary
+sits at the right of the title).
+
+## Not built yet
+
+What happens after Submit (approval of the slip, release) — waiting for the business's flow. PDF
+export of the slip.

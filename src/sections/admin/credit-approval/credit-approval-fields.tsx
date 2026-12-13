@@ -102,7 +102,8 @@ export function FacilityField({
       <AdminLabeledField label={label}>
         <TextField {...common} select SelectProps={{ displayEmpty: true }}>
           <MenuItem value="" disabled>
-            Select {label.toLowerCase()}
+            {/* Without a required mark (2026-12-11). */}
+            Select {label.replace(/\s*\*$/, '').toLowerCase()}
           </MenuItem>
           {items.map((option) => (
             <MenuItem key={option} value={option} sx={{ fontSize: 13 }}>

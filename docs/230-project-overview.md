@@ -986,10 +986,15 @@ The admin shell renders one of two nav components depending on the current
   what happens once the client Accepts the Approval Letter in Reviews and
   Approval. One item for now: **Loan Availment** (`/admin/loan-availment`,
   `loan-availment/loan-availment-list-view.tsx`) — a list that always shows the
-  live application's row (Applicant, Approved Loan Amount, Accepted By, Accepted
-  On, Status): "Not ready" until the client's decision is Accepted, then
-  "Ready for Availment". Legal runs in parallel. The availment page itself is
-  the next build; the row isn't clickable yet.
+  live application's row (Applicant, Approved Loan Amount, Prepared By,
+  Submitted On, Status): "Ready for Availment" — nothing waits here — then "In Progress"
+  once the slip is started and "Submitted" once submitted. Legal runs in
+  parallel. The row opens the **Processing Slip** (`/admin/loan-availment/[id]`)
+  — see `docs/260-loan-availment.md`.
+  Second item (2026-12-14): **Amortization Schedule** (`/admin/amortization-schedule`,
+  `amortization-schedule/amortization-list-view.tsx`) — live row (Applicant, Principal, Release Date,
+  No. of Amortization, Status); the row opens the schedule form + editable generated table — see
+  `docs/260-loan-availment.md` § Amortization Schedule.
 
 **"Fee Approvals"** (`path: paths.admin.feeApprovals`) is nested as the
 first entry (`approvalItems`, `config-nav-admin.tsx`) under a separate

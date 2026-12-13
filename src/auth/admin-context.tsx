@@ -91,6 +91,9 @@ import { isSettled, canRespond, memoReady, memoEndorsementStamp, memoAttendeesFr
 import { SAMPLE_NEGATIVE_LIST, type NegativeListProcess } from 'src/sections/admin/negative-list';
 import { sampleMemoFields, buildSampleMemoVotes, simulateMemorandumOutcome, fillReviewsApprovalSampleInPlace } from 'src/sections/admin/reviews-approval/sample-reviews-approval';
 import type { ClientResponse, MemorandumFields, CollateralAmendment, ReviewsApprovalDraft } from 'src/sections/admin/reviews-approval/reviews-approval-types';
+import { checkedApproval, approvedApproval, returnedApproval, submittedApproval, type LoanProcessingDoc } from 'src/sections/admin/loan-processing/loan-processing-approval';
+import { hydrateAmortization, sampleAmortization, createInitialAmortization, type AmortizationDraft, type AmortizationDefaults } from 'src/sections/admin/amortization-schedule/amortization-state';
+import { hydrateLoanAvailment, sampleLoanAvailment, loanAvailmentMissing, createInitialLoanAvailment, type LoanAvailmentDraft } from 'src/sections/admin/loan-availment/loan-availment-state';
 import { SAMPLE_LEGAL_DOCUMENTS } from 'src/sections/admin/credit-approval/sample-credit-approval';
 import { hydrateFinancialOverview, buildSampleFinancialOverview, createInitialFinancialOverview } from 'src/sections/admin/financial-overview/financial-overview-state';
 import type { FinancialEvaluationOverview } from 'src/sections/admin/financial-overview/financial-overview-types';
@@ -2107,6 +2110,10 @@ export type ApplicationReview = {
   reviewsApproval: ReviewsApprovalDraft;
   // The legal documents and the legal team's decision, after Reviews and Approval (docs/220-legal.md).
   legal: LegalDraft;
+  // Loan Processing → Loan Availment: the Processing Slip, after the client Accepts (docs/260-loan-availment.md).
+  loanAvailment: LoanAvailmentDraft;
+  // Loan Processing → Amortization Schedule (docs/260-loan-availment.md § Amortization Schedule).
+  amortization: AmortizationDraft;
   // Per-report approvals for Financial Statement / Financial Highlights /
   // Cash Flow Statement (Request → Report Approvals) — see
   // src/sections/admin/financial-report-approvals.ts.
@@ -2329,6 +2336,25 @@ type AdminContextValue = AdminState & {
   /** Legal View (2026-12-10): Legal's edits to the Approval Letter (Account Name, Address, Terms and
    * Conditions) — until the step is settled; `null` puts back the auto-filled values. */
   setReviewsApprovalLetterFields: (fields: Record<string, string> | null) => void;
+  /** Loan Availment's Processing Slip (2026-12-11): the first edit stamps Date of Request and Prepared By. */
+  setLoanAvailment: (fields: Partial<LoanAvailmentDraft>, by: string | null) => void;
+  /** Submit the Processing Slip (2026-12-14) — once every required field is in; then it is locked. */
+  submitLoanAvailment: (by: string | null) => void;
+  /** Fill / Remove Sample Data (floating settings) for the Processing Slip. */
+  fillLoanAvailmentSample: (source: { amount: string; rate: string; term: string }, officer: string | null) => void;
+  clearLoanAvailmentSample: () => void;
+  /** Amortization Schedule (2026-12-14): fields and the (edited) schedule; the first edit stamps Prepared By. */
+  setAmortization: (fields: Partial<AmortizationDraft>, by: string | null) => void;
+  /** Submit the Amortization Schedule — the page checks it is complete; then it is locked. */
+  submitAmortization: (by: string | null) => void;
+  fillAmortizationSample: (defaults: AmortizationDefaults, officer: string | null) => void;
+  clearAmortizationSample: () => void;
+  /** Loan Processing's Check → Approve (2026-12-14, Report Approvals): the checker marks the submitted
+   * Processing Slip / Amortization Schedule as Checked → For Approval; the approver Approves. Either can
+   * Return it with a reason — the form reopens for the officer. */
+  checkLoanProcessing: (doc: LoanProcessingDoc, by: string) => void;
+  approveLoanProcessing: (doc: LoanProcessingDoc, by: string) => void;
+  returnLoanProcessing: (doc: LoanProcessingDoc, by: string, reason: string) => void;
   /** Endorse — the Presentation's voters vote on the memo (Report Approvals → Memorandum Approval). */
   endorseReviewsApprovalMemorandum: (by: string | null) => void;
   voteReviewsApprovalMemorandum: (committee: Committee, attendeeId: string, vote: AttendeeVote, remarks: string) => void;
@@ -3791,6 +3817,8 @@ export function createInitialReview(): ApplicationReview {
     presentation: createInitialPresentation(),
     reviewsApproval: createInitialReviewsApproval(),
     legal: createInitialLegal(),
+    loanAvailment: createInitialLoanAvailment(),
+    amortization: createInitialAmortization(),
     financialReportApprovals: createInitialFinancialReportApprovals(),
     stepTimestamps: {},
     stepCompletedAt: {},
@@ -4093,6 +4121,8 @@ function readStoredState(): AdminState {
         presentation: hydratePresentation(storedReview.presentation),
         reviewsApproval: hydrateReviewsApproval(storedReview.reviewsApproval),
         legal: hydrateLegal(storedReview.legal),
+        loanAvailment: hydrateLoanAvailment((storedReview as { loanAvailment?: Partial<LoanAvailmentDraft> }).loanAvailment),
+        amortization: hydrateAmortization((storedReview as { amortization?: Partial<AmortizationDraft> }).amortization),
         financialReportApprovals: hydrateFinancialReportApprovals(
           (storedReview as { financialReportApprovals?: unknown }).financialReportApprovals
         ),
@@ -5192,6 +5222,67 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             updatedAt: new Date().toISOString(),
           };
           return { ...prev, review: { ...prev.review, reviewsApproval: { ...current, approvalLetter } } };
+        }),
+      setLoanAvailment: (fields, by) =>
+        setState((prev) => {
+          const current = prev.review.loanAvailment;
+          if (current.submittedAt) return prev;
+          const loanAvailment = { ...current, ...fields, requestedAt: current.requestedAt ?? new Date().toISOString(), preparedBy: current.preparedBy ?? by };
+          return { ...prev, review: { ...prev.review, loanAvailment } };
+        }),
+      submitLoanAvailment: (by) =>
+        setState((prev) => {
+          const current = prev.review.loanAvailment;
+          if (current.submittedAt || loanAvailmentMissing(current)) return prev;
+          const loanAvailment = { ...current, submittedAt: new Date().toISOString(), submittedBy: by, approval: submittedApproval() };
+          return { ...prev, review: { ...prev.review, loanAvailment } };
+        }),
+      fillLoanAvailmentSample: (source, officer) =>
+        setState((prev) =>
+          prev.review.loanAvailment.submittedAt
+            ? prev
+            : { ...prev, review: { ...prev.review, loanAvailment: sampleLoanAvailment(prev.review.loanAvailment, source, officer) } }
+        ),
+      clearLoanAvailmentSample: () =>
+        setState((prev) => (prev.review.loanAvailment.sampleData ? { ...prev, review: { ...prev.review, loanAvailment: createInitialLoanAvailment() } } : prev)),
+      setAmortization: (fields, by) =>
+        setState((prev) => {
+          const current = prev.review.amortization;
+          if (current.submittedAt) return prev;
+          const amortization = { ...current, ...fields, startedAt: current.startedAt ?? new Date().toISOString(), preparedBy: current.preparedBy ?? by };
+          return { ...prev, review: { ...prev.review, amortization } };
+        }),
+      submitAmortization: (by) =>
+        setState((prev) => {
+          const current = prev.review.amortization;
+          if (current.submittedAt || !current.schedule) return prev;
+          return { ...prev, review: { ...prev.review, amortization: { ...current, submittedAt: new Date().toISOString(), submittedBy: by, approval: submittedApproval() } } };
+        }),
+      fillAmortizationSample: (defaults, officer) =>
+        setState((prev) =>
+          prev.review.amortization.submittedAt
+            ? prev
+            : { ...prev, review: { ...prev.review, amortization: sampleAmortization(prev.review.amortization, defaults, officer) } }
+        ),
+      clearAmortizationSample: () =>
+        setState((prev) => (prev.review.amortization.sampleData ? { ...prev, review: { ...prev.review, amortization: createInitialAmortization() } } : prev)),
+      checkLoanProcessing: (doc, by) =>
+        setState((prev) => {
+          const current = prev.review[doc];
+          return { ...prev, review: { ...prev.review, [doc]: { ...current, approval: checkedApproval(current.approval, by) } } };
+        }),
+      approveLoanProcessing: (doc, by) =>
+        setState((prev) => {
+          const current = prev.review[doc];
+          return { ...prev, review: { ...prev.review, [doc]: { ...current, approval: approvedApproval(current.approval, by) } } };
+        }),
+      // Return: the form reopens (no longer submitted) with the reason shown to the officer.
+      returnLoanProcessing: (doc, by, reason) =>
+        setState((prev) => {
+          const current = prev.review[doc];
+          const approval = returnedApproval(current.approval, by, reason);
+          if (approval === current.approval) return prev;
+          return { ...prev, review: { ...prev.review, [doc]: { ...current, approval, submittedAt: null, submittedBy: null } } };
         }),
       // Endorse: the Presentation's voters (every attendee, by committee) vote again, on the memo.
       endorseReviewsApprovalMemorandum: (by) =>

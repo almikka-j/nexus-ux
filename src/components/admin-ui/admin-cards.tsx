@@ -123,7 +123,10 @@ function DecisionButton({ action, variant }: { action: AdminDecisionAction; vari
   );
 }
 
-/** Title + subtitle + primary/secondary actions; `resolved` replaces the actions. */
+/** Title + subtitle + primary/secondary actions; `resolved` replaces the actions.
+ * Single action (2026-12-14): with only `primary` — no secondary / more / notice (fields) / headerAction —
+ * the button sits at the right of the title, like the Preview card's, and the card is one row shorter.
+ * Cards with fields or several decisions keep their buttons below. */
 export function AdminDecisionCard({
   title,
   subtitle,
@@ -147,14 +150,25 @@ export function AdminDecisionCard({
   resolved?: { tone: SemanticTone; message: ReactNode; icon?: string };
   notice?: ReactNode;
 }) {
+  const inline = !!primary && !secondary && !more?.length && !notice && !headerAction && !resolved;
   return (
     <Box sx={adminCardSx}>
-      <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems="flex-start" gap={1.5}>
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        justifyContent="space-between"
+        alignItems={inline ? { xs: 'flex-start', sm: 'center' } : 'flex-start'}
+        gap={1.5}
+      >
         <Box sx={{ minWidth: 0 }}>
           <Typography sx={adminTypographySx.cardTitle}>{title}</Typography>
           <Typography sx={adminTypographySx.denseSubtitle}>{subtitle}</Typography>
         </Box>
         {headerAction && <Box sx={{ flexShrink: 0 }}>{headerAction}</Box>}
+        {inline && primary && (
+          <Box sx={{ flexShrink: 0 }}>
+            <DecisionButton action={primary} variant="contained" />
+          </Box>
+        )}
       </Stack>
       {notice && <Box sx={{ mt: 2 }}>{notice}</Box>}
       {resolved ? (
@@ -170,6 +184,7 @@ export function AdminDecisionCard({
           <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#14172A' }}>{resolved.message}</Typography>
         </Stack>
       ) : (
+        !inline &&
         (primary || secondary || more?.length) && (
           <Stack direction="row" spacing={1.5} flexWrap="wrap" rowGap={1.5} sx={{ mt: 2 }}>
             {primary && <DecisionButton action={primary} variant="contained" />}

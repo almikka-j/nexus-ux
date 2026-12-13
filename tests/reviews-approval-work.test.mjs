@@ -148,7 +148,9 @@ test('Memorandum Approval (2026-12-10): the form on Reviews and Approval; its ow
   assert.ok(nav.indexOf("title: 'Memorandum Approval'") > nav.indexOf("title: 'Reviews and Approval'"));
   assert.ok(nav.indexOf("title: 'Memorandum Approval'") < nav.indexOf("title: 'Legal'"));
   // The memo's page keeps the nav item active.
-  assert.match(nav, /base === paths\.admin\.memorandumApprovals && pathname\.startsWith\(`\$\{base\}\/`\)/);
+  // Its memo pages keep the nav item active (2026-12-11: shared with Loan Availment's slip pages).
+  assert.match(nav, /base === paths\.admin\.memorandumApprovals \|\| base === paths\.admin\.loanAvailment/);
+  assert.match(nav, /withDetail && pathname\.startsWith\(`\$\{base\}\/`\)/);
   // Report Approvals: the vote; the nav's page: the admin's result (2026-12-10).
   assert.match(read('src/app/admin/report-approvals/[kind]/page.tsx'), /if \(params\.kind === 'memorandum'\) return <MemorandumApprovalDetailView mode="vote" \/>;/);
   assert.match(read('src/app/admin/memorandum-approvals/[id]/page.tsx'), /<MemorandumApprovalDetailView mode="admin" \/>/);

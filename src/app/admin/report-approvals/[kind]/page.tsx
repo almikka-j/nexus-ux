@@ -8,6 +8,7 @@ import { CreditApprovalApprovalDetailView } from 'src/sections/admin/credit-appr
 import { CreditScoringApprovalDetailView } from 'src/sections/admin/credit-scoring/credit-scoring-approval-detail-view';
 import { FinancialReportApprovalView } from 'src/sections/admin/financial-report-approval-view';
 import { PresentationApprovalDetailView } from 'src/sections/admin/presentation/presentation-approval-detail-view';
+import { LoanProcessingApprovalDetailView } from 'src/sections/admin/loan-processing/loan-processing-approval-detail-view';
 
 // ----------------------------------------------------------------------
 
@@ -27,5 +28,8 @@ export default function Page({ params }: { params: { kind: string } }) {
   // Memorandum Approval's vote (2026-12-10) — the committees vote here; the admin's result and
   // decision are on the Memorandum Approval nav's page.
   if (params.kind === 'memorandum') return <MemorandumApprovalDetailView mode="vote" />;
+  // Loan Processing's Check → Approve (2026-12-14).
+  if (params.kind === 'processing-slip') return <LoanProcessingApprovalDetailView doc="loanAvailment" />;
+  if (params.kind === 'amortization-schedule') return <LoanProcessingApprovalDetailView doc="amortization" />;
   return <CallReportApprovalBundleView />;
 }

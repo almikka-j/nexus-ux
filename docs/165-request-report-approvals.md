@@ -44,6 +44,15 @@ navigates to `paths.admin.reportApprovalsDetail('appraisal')`
 now point at `paths.admin.reportApprovals` instead of their own former
 list route.
 
+## Processing Slip & Amortization Schedule rows (added 2026-12-14)
+
+Loan Processing's two documents, one row each (always listed): Type pill "Processing Slip" /
+"Amortization Schedule"; Details = computation · amount / computation · n payments; Requested By =
+the document's Prepared By. Status: Not Submitted → For Checking → For Approval → Approved, or
+Returned. Opens `reportApprovalsDetail('processing-slip' | 'amortization-schedule')`
+(`LoanProcessingApprovalDetailView`): Your Check (Mark as Checked / Return), then Your Decision
+(Approve / Return). See `docs/260-loan-availment.md` § Check and Approve.
+
 ## Presentation row (added 2026-11-26)
 
 Type pill "Presentation" (info). Details `{committee} · Approved n/m` (the

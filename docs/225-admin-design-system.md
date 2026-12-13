@@ -483,6 +483,9 @@ Every icon is **Solar bold-duotone** (`solar:<name>-bold-duotone`) — the ones 
 - **Currency:** `react-number-format` `NumericFormat` as
   `customInput={TextField}`, `thousandSeparator=","`, `decimalScale={2}`,
   `allowNegative={false}`, a `₱` `startAdornment` in `TONE_COLORS.info.solid`.
+  The shared one is `AdminCurrencyField` (`admin-currency-field.tsx`); since 2026-12-11 it takes
+  `InputLabelProps` and is marked `outlinedLabel`, so inside `AdminLabeledField` it carries its name
+  on the border like a TextField (first used by Loan Availment's Processing Slip).
 - **Percent / integer:** same `NumericFormat` base with a `%`
   `endAdornment` / `decimalScale={0}`.
 - **Date:** native `<TextField type="date">` — no date-picker component.
@@ -628,6 +631,12 @@ these instead of re-typing the pattern.
   - `headerAction` (2026-12-10): a small outlined action at the card's top
     right, beside the title — an undo that is not a decision (Reviews and
     Approval's **Clear Deferred**). Same place as `AdminCardHeading`'s `action`.
+  - **Single action** (2026-12-14): with only `primary` — no `secondary`, `more`, `notice` (fields)
+    or `headerAction`, and not resolved — the button sits at the right of the title (vertically
+    centred; stacks under it on `xs`), like `AdminPreviewCard`'s button, and the card is one row
+    shorter. Automatic, no prop. Today: Credit Approval's Submit for Review, Loan Availment's Submit
+    Processing Slip, Amortization Schedule's Submit. Cards with fields or several decisions keep the
+    actions row below.
   - Approval detail pages title it "Your Decision".
 - **`AdminFactChip` / `AdminFactChipRow`** *(G11)*: the FactChip recipe
   below as components. Approval detail header cards use them.

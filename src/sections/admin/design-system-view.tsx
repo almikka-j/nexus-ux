@@ -208,9 +208,9 @@ const COMPONENT_REGISTRY: { g: string; name: string; purpose: string; source: st
   {
     g: "G10",
     name: "AdminDecisionCard",
-    purpose: "Decision card at the page end (headerAction: an undo top right)",
+    purpose: "Decision card at the page end (headerAction: an undo top right; a lone primary sits right of the title)",
     source: "components/admin-ui/admin-cards.tsx",
-    usedIn: "appraisal-approver-bundle-view, call-report-approval-bundle-view, call-report-view, credit-approval-approval-detail-view, credit-approval-view, credit-scoring-approval-detail-view, credit-scoring-view, financial-evaluation-view, financial-report-approval-view, initial-credit-checking-view, reconsideration-view, requirement-checklist-view"
+    usedIn: "amortization-detail-view, appraisal-approver-bundle-view, call-report-approval-bundle-view, call-report-view, credit-approval-approval-detail-view, credit-approval-view, credit-scoring-approval-detail-view, credit-scoring-view, financial-evaluation-view, financial-report-approval-view, initial-credit-checking-view, loan-availment-detail-view, reconsideration-view, requirement-checklist-view"
   },
   {
     g: "G11",
@@ -910,7 +910,9 @@ export function DesignSystemView() {
             Inline pattern, pending component extraction — screens re-declare a local `Field` /
             `CurrencyField` helper. No live inline error text: the submit button stays disabled until
             valid. Fields persist to localStorage on keystroke; a &ldquo;Save&rdquo; button only
-            stamps a timestamp.
+            stamps a timestamp. The shared ₱ input is <code>AdminCurrencyField</code>; inside
+            <code>AdminLabeledField</code> it carries its name on the border like a TextField
+            (2026-12-11, first used by Loan Availment&rsquo;s Processing Slip).
           </ShowcaseNote>
         </SectionCard>
 

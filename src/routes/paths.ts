@@ -114,9 +114,12 @@ export const paths = {
     memorandumApprovalDetail: (id: string) => `/admin/memorandum-approvals/${id}`,
     // Loan Processing → Loan Availment (2026-12-11): its own nav dropdown, after Reviews and Approval's Accepted.
     loanAvailment: '/admin/loan-availment',
+    loanAvailmentDetail: (id: string) => `/admin/loan-availment/${id}`,
+    amortizationSchedule: '/admin/amortization-schedule',
+    amortizationScheduleDetail: (id: string) => `/admin/amortization-schedule/${id}`,
     // `part` picks the financial report (financial-report kind only).
     reportApprovalsDetail: (
-      kind: 'call-report' | 'appraisal' | 'credit-scoring' | 'credit-approval' | 'financial-report' | 'presentation' | 'memorandum',
+      kind: 'call-report' | 'appraisal' | 'credit-scoring' | 'credit-approval' | 'financial-report' | 'presentation' | 'memorandum' | 'processing-slip' | 'amortization-schedule',
       part?: string
     ) => `/admin/report-approvals/${kind}${part ? `?part=${part}` : ''}`,
     // A single unified queue of every approved CI Fee / Appraisal Fee

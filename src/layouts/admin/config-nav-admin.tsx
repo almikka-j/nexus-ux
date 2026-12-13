@@ -93,6 +93,7 @@ export const approvalItems = [
 // Reviews and Approval — Loan Availment for now (runs in parallel with Legal).
 export const loanProcessingItems = [
   { title: 'Loan Availment', step: null, path: paths.admin.loanAvailment },
+  { title: 'Amortization Schedule', step: null, path: paths.admin.amortizationSchedule },
 ];
 
 // The nav's "⋯" (more) menu (2026-12-03): pages that aren't steps or
@@ -177,7 +178,9 @@ export function isAdminNavChildActive(
     const base = child.path.split('?')[0];
     // Memorandum Approval (2026-12-10): its memo pages (/admin/memorandum-approvals/[id]) keep the
     // nav item active too. Only this one — Account Solicitation's path is a prefix of every step's.
-    return pathname === base || (base === paths.admin.memorandumApprovals && pathname.startsWith(`${base}/`));
+    // Loan Availment's Processing Slip (/admin/loan-availment/[id], 2026-12-11) too.
+    const withDetail = base === paths.admin.memorandumApprovals || base === paths.admin.loanAvailment || base === paths.admin.amortizationSchedule;
+    return pathname === base || (withDetail && pathname.startsWith(`${base}/`));
   }
   return getAdminReviewStep(pathname, searchStep) === child.step;
 }
