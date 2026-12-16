@@ -685,10 +685,14 @@ these instead of re-typing the pattern.
   for every single-choice input (DOSRI, compliance, risk classification,
   approval authority, decision). The CI Report type toggle and Risk Overlay still style their own
   and are the candidates to adopt it.
-- **`AdminFormGroupLabel({ index?, title, hint? })`** *(G19, 2026-10-28)*:
+- **`AdminFormGroupLabel({ index?, title, hint?, action? })`** *(G19, 2026-10-28)*:
   an optional numbered circle (info tint), an uppercase 11.5/800 title and
   a muted "— hint", above one group of form fields or read-only values.
   Bank Loans uses it without numbers (Loan, Terms, Balances, Payments).
+  `action` (2026-12-15) sits at the right of the row — the group's
+  `AdminAddEntryButton` goes there instead of under the list (first used by
+  the Amortization Schedule's Co-makers → Add Co-maker). `AdminAddEntryButton`
+  takes `disabled` (e.g. while an entry is being added or edited).
 
 - **`AdminEntryCard({ label, title?, onRemove?, children })`** and
   **`AdminAddEntryButton({ label, onClick })`** *(G20, 2026-11-04)*: the

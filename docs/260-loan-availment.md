@@ -101,24 +101,49 @@ are computed — values, never fields:
   Contact Number; the chips are the approved loan, as on the Processing Slip's header (Approved Loan
   Amount, Credit Type, Loan Facility, Approved Rate · Term). The report lists everything, Address included.
 - **Others**: **Release Date** (replaces the screenshot's Value Date; defaults to the slip's Expected
-  Date of Release), **Sub-facility** (Regular / Sangla Titulo / Clubflex), **Loan Cycle** (New /
-  Renewal / Restructured; defaults to the Credit Approval's).
+  Date of Release). **Sub-facility** and **Loan Cycle** are values, not fields (2026-12-14): the Credit
+  Approval's Sub-Loan Facility (its snapshot, else the Call Report's facility) and Loan Cycle, shown
+  beside Start of Payment on the last row of Loan Details.
 - **Loan Details**: Principal Amount, Computation Type, Interest Rate (% per month, like the slip),
   Term + Term Unit, No. of Amortization (defaults from term ÷ interval), Payment Interval (Weekly /
   Semi-Monthly / Monthly / Quarterly / Semi-Annual / Annual), Payment Method (the Credit Approval's
   Mode of Payments list), Start of Payment (defaults to one interval after release).
 - **Rates** (typed): Service Charge, Opportunity Loss, Principal Penalty, Amortization Penalty,
   Pastdue Interest, Pastdue Penalty.
-- **Outright Charges**: Processing Fee Rate, Insurance Type, Insurance Premium, Other Charges, Other
-  Charges Remarks.
-- **Computed** (values, three per row): Maturity Value, Monthly Amortization, Interest Discounted
-  (Discounted only), Processing Fee, Documentary Stamp, Loan Balance (₱0 for now), Total Outright
-  Charges (incl. the typed Insurance Premium and Other Charges — not repeated here), Net Proceeds =
-  Principal − Total Outright Charges. The DST "sample rate, to confirm with Finance" note is an info
+- **Outright Charges**: Processing Fee Rate, **Interest Discounted** (a field since 2026-12-15 — shows
+  the computed amount, Discounted: Principal × monthly rate × term, else ₱0, until one is typed; emptied,
+  it goes back to the computed one), Insurance Type (**MRI / CLI / Mortgage** — the schedule's
+  own list, 2026-12-14; defaults to the slip's when it names MRI or CLI), Insurance Premium, **Insurance
+  Description** (rest of the row), Other Charges, Other Charges Remarks (rest of the row).
+- **Unpaid Loans modal** (2026-12-15, the legacy system's modal behind Loan Balance;
+  `amortization-unpaid-loans.tsx`, standard `lg` modal): the borrower's unpaid PGFC loans — Select
+  (checkbox, plus select-all) · PN No. (loan amount under it) · OS Balance (as recorded, not editable) ·
+  Int. Balance · Add'l Interest · Service Charge · Penalty · Other (all **editable** cells; a changed
+  cell is tinted) · Total (new). Footer: "n selected · Loan Balance ₱…", Cancel, **Save Changes**
+  (changes stay in the modal until Save). Saved on the schedule as `unpaidLoans` (each loan keeps its
+  `original` and `amounts`). **Loan Balance = the selected loans' totals** → Total Outright Charges and
+  Net Proceeds. The report lists the loans under IV (*Unpaid
+  Loans Paid Off*; a changed amount reads "new (was old)"). The list comes from the borrower's loan
+  records — **the link to the loan system is to confirm with Finance / Credit Ops**. Until then the
+  modal always has two demo records (no note about it in the modal — removed 2026-12-15) (`DEMO_UNPAID_LOANS`, none selected — Loan Balance ₱0 until the
+  officer ticks one; used while nothing is saved); Fill with Sample Data saves the same two with one
+  selected. Whether changing a penalty / interest needs a formal
+  waiver approval is a policy question for Credit Ops / Finance (today it is visible to the checker
+  and approver in the report).
+- **Co-makers** (2026-12-14): prefilled from the Call Report's co-makers. **No fields on show**
+  (2026-12-15): each co-maker is one line of values (name; relationship · contact · address) with Edit
+  and Remove; the fields (Complete Name, Relationship to Borrower, Contact Number, Complete Address) open
+  only for *Add Co-maker* or *Edit* (AdminInlineEdit — Cancel / Save Co-maker, Save needs a name); *Add Co-maker* sits at the right of the Co-makers title row (2026-12-15). The first change saves the list on the schedule (`comakers`; `null` = the Call
+  Report's). Report section V. Co-makers.
+- **Computed** (values, three per row): Maturity Value, Monthly Amortization, Processing Fee, Documentary Stamp, **Loan Balance**
+  (2026-12-15: the selected unpaid loans, with a **Select Loans** icon button beside it (scale icon,
+  tooltip "Select Loans", no text beside it; soft navy fill, no border, at the right end of the cell) — opens the Unpaid Loans modal, any loan type; the report shows the value only), Total Outright
+  Charges (incl. Interest Discounted, Loan Balance, Insurance Premium and Other Charges — not repeated here), Net Proceeds =
+  Principal − Total Outright Charges — shown as it is even below zero (amber, with a warning icon;
+  never hidden as ₱0), and Submit waits until it is not (2026-12-15). The DST "sample rate, to confirm with Finance" note is an info
   icon (tooltip) on the Documentary Stamp label.
 
-Space saving (2026-12-14): Others (Release Date, Sub-facility, Loan Cycle) is the first row of Loan
-Details, under the card title (no separate group labels); the six Rates are one row on desktop (short
+Space saving (2026-12-14): Release Date is the first field of Loan Details, under the card title (no separate group labels); the six Rates are one row on desktop (short
 labels, "in %"); tighter group spacing; the schedule table is dense (one line per payment).
 
 Fields left empty take the **Processing Slip's** value (Principal, Computation, Rate, Term, Processing
@@ -127,7 +152,8 @@ Fee, Insurance), so the slip being locked after Submit never blocks the schedule
 **Documentary Stamp** uses the Annotation Fee's sample rate (`computedFees().dst`: ₱40 on the first
 ₱5,000, ₱20 per ₱5,000 after) — **to confirm with Finance**.
 
-**Schedule.** *Generate Amortization Schedule* builds one row per payment (Date with weekday, Balance,
+**Schedule.** Generated **on its own** (2026-12-14, no button) once the loan details are complete —
+one row per payment (Date with weekday, Balance,
 Principal, Interest, Total; a Release row on top and a Total row below), per the computation type —
 the Call Report loan-package formulas per payment period: Diminishing Balance (level payment, interest
 on the running balance), Add-on (equal principal, add-on interest split evenly), Discounted (equal
@@ -137,15 +163,17 @@ Every cell is editable (`editScheduleCell`):
 - **Interest** — that row's interest and total only.
 - **Date** — the rows below follow, one interval apart.
 Edited rows are tinted (no icons in the table — dates read as text, "Thu, Jan 21, 2027", and a click opens the picker); **Reset to Generated** restores the generated rows.
-**Regenerate** (the button once a schedule exists): when a schedule input changes after generating
-(Principal, Computation, Rate, Term, No. of Amortization, Payment Interval, Start of Payment), a warning
-shows (it points to the card's Regenerate button — one button, not two) and Submit waits for it. Never automatic — that would wipe the cell
-edits. Charges (Processing Fee, DST, insurance…) don't touch the rows; the Computed figures follow live.
+**Regenerated on its own** (2026-12-14, replaces the Regenerate button): any change to a schedule input
+(Principal, Computation, Rate, Term, No. of Amortization, Payment Interval, Start of Payment) rebuilds
+the rows — the cell edits are replaced; emptying a needed input clears the schedule
+(`syncAmortizationSchedule`, which doesn't mark the page In Progress). Charges (Processing Fee, DST,
+insurance…) don't touch the rows; the Computed figures follow live.
 
 **Preview & Submit.** The report preview card (I. Account Details, II. Loan Details, III. Rates,
-IV. Outright Charges, V. Amortization Schedule, sign-off) and the Submit decision card — Submit needs
-Release Date, Sub-facility, Loan Cycle, Payment Method, an up-to-date schedule that ends at zero.
-Status: Ready for Schedule → In Progress → Generated → Submitted.
+IV. Outright Charges, V. Co-makers, VI. Amortization Schedule, sign-off) and the Submit decision card —
+Submit needs Release Date, Payment Method, a schedule that ends at zero.
+Status: Ready for Schedule → In Progress → For Checking (no separate "Generated" — the schedule
+generates on its own).
 
 **State.** `review.amortization` (`AmortizationDraft`, `hydrateAmortization`); actions
 `setAmortization`, `submitAmortization`, `fillAmortizationSample` (fills every field and generates the

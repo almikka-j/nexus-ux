@@ -11,9 +11,9 @@ import type { LoanAvailmentDraft, LoanAvailmentTermUnit } from '../loan-availmen
 
 // Amortization Schedule (docs/260-loan-availment.md § Amortization Schedule, 2026-12-14). Under Loan
 // Processing, after the Processing Slip: the officer completes the loan details (prefilled from the
-// slip — Principal, Computation, Rate, Term, Processing Fee, Insurance), the Others (Release Date,
-// Sub-facility, Loan Cycle), the penalty / past-due rates and the outright charges, then Generate
-// Amortization Schedule. Every cell of the generated table can be edited; an edit re-spreads the rows
+// slip — Principal, Computation, Rate, Term, Processing Fee, Insurance), the Release Date, the penalty /
+// past-due rates, the outright charges and the co-makers; the schedule generates (and regenerates) on
+// its own. Sub-facility and Loan Cycle are the Credit Approval's — values. Every cell of the generated table can be edited; an edit re-spreads the rows
 // below it so the balance still ends at zero. Grey items on the business's screenshot (Account
 // Details, Maturity Value, Monthly Amortization, Documentary Stamp, Net Proceeds…) are computed —
 // values, never fields.
@@ -22,7 +22,29 @@ export type PaymentInterval = 'Weekly' | 'Semi-Monthly' | 'Monthly' | 'Quarterly
 
 export const PAYMENT_INTERVAL_OPTIONS: PaymentInterval[] = ['Weekly', 'Semi-Monthly', 'Monthly', 'Quarterly', 'Semi-Annual', 'Annual'];
 
-export const SUB_FACILITY_OPTIONS = ['Regular', 'Sangla Titulo', 'Clubflex'];
+// Insurance Type (2026-12-14, the business's list for the schedule): MRI, CLI, Mortgage.
+export const AMORTIZATION_INSURANCE_OPTIONS = ['MRI', 'CLI', 'Mortgage'];
+
+/** The Processing Slip's insurance, read as one of the schedule's options ('' when none matches). */
+export const insuranceFromSlip = (value: string) =>
+  /\bMRI\b/.test(value) ? 'MRI' : /\bCLI\b/.test(value) ? 'CLI' : /mortgage/i.test(value) ? 'Mortgage' : '';
+
+/** A co-maker on the loan (2026-12-14) — prefilled from the Call Report's co-makers, any number. */
+export type AmortizationComaker = {
+  id: string;
+  name: string;
+  relationship: string;
+  contactNumber: string;
+  address: string;
+};
+
+export const createAmortizationComaker = (): AmortizationComaker => ({
+  id: crypto.randomUUID(),
+  name: '',
+  relationship: '',
+  contactNumber: '',
+  address: '',
+});
 
 export const RATE_FIELDS = [
   { key: 'serviceCharge', label: 'Service Charge Rate', short: 'Service Charge' },
@@ -49,16 +71,14 @@ export type AmortizationSchedule = {
   /** Row indexes the officer changed. */
   edited: number[];
   generatedAt: string;
-  /** The inputs the schedule was generated from — a change after that shows a notice. */
+  /** The inputs the schedule was generated from — a change regenerates it (2026-12-14). */
   signature: string;
 };
 
 export type AmortizationDraft = {
-  /** Others. yyyy-mm-dd; replaces the screenshot's Value Date. Empty → the slip's Expected Date of Release. */
+  /** Others. yyyy-mm-dd; replaces the screenshot's Value Date. Empty → the slip's Expected Date of Release.
+   * Sub-facility and Loan Cycle are values (2026-12-14) — the Credit Approval's, never fields. */
   releaseDate: string;
-  subFacility: string;
-  /** New / Renewal / Restructured. Empty → the Credit Approval's Loan Cycle. */
-  loanCycle: string;
   /** Loan Details. Empty → the Processing Slip's value. */
   principal: string;
   computationType: string;
@@ -75,10 +95,20 @@ export type AmortizationDraft = {
   rates: Record<RateKey, string>;
   /** Outright Charges. */
   processingFeeRate: string;
+  /** Typed (2026-12-15). Empty → computed: Discounted loans, Principal × Rate × Term; others ₱0. */
+  interestDiscounted: string;
+  /** MRI / CLI / Mortgage. Empty → the slip's, when it is one of them. */
   insuranceType: string;
+  insuranceDescription: string;
   insurancePremium: string;
   otherCharges: string;
   otherChargesRemarks: string;
+  /** The borrower's unpaid PGFC loans (2026-12-15): the selected ones, with any amounts the officer
+   * changed in the Unpaid Loans modal, make the Loan Balance. Empty → the borrower's records
+   * (DEMO_UNPAID_LOANS until the loan system is connected). */
+  unpaidLoans: UnpaidLoan[];
+  /** null → the Call Report's co-makers; a list once the officer adds, edits or removes one. */
+  comakers: AmortizationComaker[] | null;
   schedule: AmortizationSchedule | null;
   startedAt: string | null;
   preparedBy: string | null;
@@ -89,14 +119,60 @@ export type AmortizationDraft = {
   sampleData?: boolean;
 };
 
+// ----------------------------------------------------------------------
+// Unpaid loans (2026-12-15) — the borrower's earlier PGFC loans, paid off from this loan's proceeds.
+// Their list comes from the loan records (the backend, to connect — confirm with Finance / Credit
+// Ops); in the demo only the sample data has any.
+
+/** The amounts the officer may change in the modal (OS Balance stays as recorded). */
+export const UNPAID_LOAN_AMOUNTS = [
+  { key: 'interestBalance', label: 'Interest Balance', short: 'Int. Balance' },
+  { key: 'additionalInterest', label: 'Additional Interest', short: 'Add’l Interest' },
+  { key: 'serviceCharge', label: 'Service Charge', short: 'Service Charge' },
+  { key: 'penalty', label: 'Penalty', short: 'Penalty' },
+  { key: 'other', label: 'Other', short: 'Other' },
+] as const;
+
+export type UnpaidLoanAmountKey = (typeof UNPAID_LOAN_AMOUNTS)[number]['key'];
+
+export type UnpaidLoan = {
+  id: string;
+  pnNo: string;
+  loanAmount: number;
+  osBalance: number;
+  /** As recorded. */
+  original: Record<UnpaidLoanAmountKey, number>;
+  /** As the officer left them (equal to `original` until changed). */
+  amounts: Record<UnpaidLoanAmountKey, number>;
+  selected: boolean;
+};
+
+export const unpaidLoanTotal = (loan: UnpaidLoan) =>
+  Math.round((loan.osBalance + UNPAID_LOAN_AMOUNTS.reduce((sum, { key }) => sum + (loan.amounts[key] || 0), 0)) * 100) / 100;
+
+export const unpaidLoanEdited = (loan: UnpaidLoan, key: UnpaidLoanAmountKey) => Math.abs((loan.amounts[key] || 0) - (loan.original[key] || 0)) > 0.004;
+
+/** Loan Balance: the selected unpaid loans' totals. */
+export const loanBalanceOf = (loans: UnpaidLoan[]) =>
+  Math.round(loans.filter((loan) => loan.selected).reduce((sum, loan) => sum + unpaidLoanTotal(loan), 0) * 100) / 100;
+
+function sampleUnpaidLoan(id: string, pnNo: string, loanAmount: number, osBalance: number, amounts: Record<UnpaidLoanAmountKey, number>, selected: boolean): UnpaidLoan {
+  return { id, pnNo, loanAmount, osBalance, original: { ...amounts }, amounts: { ...amounts }, selected };
+}
+
+/** The borrower's unpaid loans until the loan system is connected (to confirm with Finance / Credit
+ * Ops): demo records, none selected — the officer ticks the ones this loan pays off. */
+export const DEMO_UNPAID_LOANS: UnpaidLoan[] = [
+  sampleUnpaidLoan('demo-unpaid-1', 'PGFC2024-005591', 500000, 182450, { interestBalance: 9850, additionalInterest: 1250.5, serviceCharge: 1500, penalty: 0, other: 0 }, false),
+  sampleUnpaidLoan('demo-unpaid-2', 'PGFC2023-004112', 300000, 45200, { interestBalance: 1200, additionalInterest: 0, serviceCharge: 500, penalty: 850, other: 0 }, false),
+];
+
 const emptyRates = (): Record<RateKey, string> =>
   Object.fromEntries(RATE_FIELDS.map((field) => [field.key, ''])) as Record<RateKey, string>;
 
 export function createInitialAmortization(): AmortizationDraft {
   return {
     releaseDate: '',
-    subFacility: '',
-    loanCycle: '',
     principal: '',
     computationType: '',
     interestRate: '',
@@ -108,10 +184,14 @@ export function createInitialAmortization(): AmortizationDraft {
     startOfPayment: '',
     rates: emptyRates(),
     processingFeeRate: '',
+    interestDiscounted: '',
     insuranceType: '',
+    insuranceDescription: '',
     insurancePremium: '',
     otherCharges: '',
     otherChargesRemarks: '',
+    unpaidLoans: [],
+    comakers: null,
     schedule: null,
     startedAt: null,
     preparedBy: null,
@@ -125,7 +205,9 @@ export function hydrateAmortization(value: Partial<AmortizationDraft> | null | u
   const base = createInitialAmortization();
   if (!value || typeof value !== 'object') return base;
   const schedule = value.schedule && Array.isArray(value.schedule.rows) ? value.schedule : null;
-  return { ...base, ...value, rates: { ...base.rates, ...(value.rates ?? {}) }, schedule, approval: hydrateApproval(value.approval, !!value.submittedAt) };
+  const comakers = Array.isArray(value.comakers) ? value.comakers : null;
+  const unpaidLoans = Array.isArray(value.unpaidLoans) ? value.unpaidLoans : [];
+  return { ...base, ...value, comakers, unpaidLoans, rates: { ...base.rates, ...(value.rates ?? {}) }, schedule, approval: hydrateApproval(value.approval, !!value.submittedAt) };
 }
 
 // ----------------------------------------------------------------------
@@ -135,6 +217,10 @@ export type AmortizationDefaults = {
   slip: LoanAvailmentDraft;
   /** The Credit Approval's Loan Cycle label (New / Renewal / Restructured), or ''. */
   loanCycle: string;
+  /** The Credit Approval's Sub-Loan Facility, or ''. */
+  subFacility: string;
+  /** The Call Report's co-makers. */
+  comakers: AmortizationComaker[];
 };
 
 const num = (raw: string | number | undefined | null) => {
@@ -168,7 +254,7 @@ export function addInterval(date: string, interval: PaymentInterval, times = 1):
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-export function effectiveAmortization(draft: AmortizationDraft, { slip, loanCycle }: AmortizationDefaults) {
+export function effectiveAmortization(draft: AmortizationDraft, { slip, loanCycle, subFacility, comakers }: AmortizationDefaults) {
   const termUnit = (draft.termUnit || slip.termUnit || 'Months') as LoanAvailmentTermUnit;
   const term = draft.term || slip.term;
   const paymentInterval = (draft.paymentInterval || 'Monthly') as PaymentInterval;
@@ -177,8 +263,8 @@ export function effectiveAmortization(draft: AmortizationDraft, { slip, loanCycl
   const releaseDate = draft.releaseDate || slip.expectedReleaseDate;
   return {
     releaseDate,
-    subFacility: draft.subFacility,
-    loanCycle: draft.loanCycle || loanCycle,
+    subFacility,
+    loanCycle,
     principal: draft.principal || slip.loanableAmount,
     computationType: draft.computationType || slip.computationType,
     interestRate: draft.interestRate || slip.interestRate,
@@ -190,7 +276,9 @@ export function effectiveAmortization(draft: AmortizationDraft, { slip, loanCycl
     numberOfAmortization: draft.numberOfAmortization || (computedCount ? String(computedCount) : ''),
     startOfPayment: draft.startOfPayment || addInterval(releaseDate, paymentInterval),
     processingFeeRate: draft.processingFeeRate || slip.processingFee,
-    insuranceType: draft.insuranceType || slip.insuranceType,
+    insuranceType: draft.insuranceType || insuranceFromSlip(slip.insuranceType),
+    comakers: draft.comakers ?? comakers,
+    unpaidLoans: draft.unpaidLoans?.length ? draft.unpaidLoans : DEMO_UNPAID_LOANS,
   };
 }
 
@@ -331,22 +419,31 @@ export function editScheduleCell(
 // ----------------------------------------------------------------------
 // The computed values (grey on the screenshot).
 
+/** Interest Discounted when none is typed: Discounted loans deduct the interest upfront
+ * (Principal × monthly rate × term in months); other computation types ₱0. */
+export function computedInterestDiscounted(inputs: EffectiveAmortization) {
+  return inputs.computationType === 'Discounted'
+    ? round2(num(inputs.principal) * (num(inputs.interestRate) / 100) * inputs.termMonths)
+    : 0;
+}
+
 export function amortizationFigures(draft: AmortizationDraft, inputs: EffectiveAmortization) {
   const principal = num(inputs.principal);
   const rows = draft.schedule?.rows ?? generateSchedule(inputs);
   const total = (row: ScheduleRow) => row.principal + row.interest;
   const maturityValue = round2(rows.reduce((sum, row) => sum + total(row), 0));
   const totalInterest = round2(rows.reduce((sum, row) => sum + row.interest, 0));
-  const interestDiscounted =
-    inputs.computationType === 'Discounted' ? round2(principal * (num(inputs.interestRate) / 100) * inputs.termMonths) : 0;
+  // A field since 2026-12-15: the typed amount, else the computed one.
+  const typedDiscount = (draft.interestDiscounted ?? '').trim();
+  const interestDiscounted = typedDiscount ? round2(num(typedDiscount)) : computedInterestDiscounted(inputs);
   const processingFee = round2(principal * (num(inputs.processingFeeRate) / 100));
   // DST — the Annotation Fee's sample rate (₱40 on the first ₱5,000, ₱20 per ₱5,000 after) until
   // Finance confirms it (2026-12-14).
   const documentaryStamp = computedFees(principal).dst;
   const insurancePremium = round2(num(draft.insurancePremium));
   const otherCharges = round2(num(draft.otherCharges));
-  // Loan Balance — an earlier loan netted out of a Renewal; none in the demo yet.
-  const loanBalance = 0;
+  // Loan Balance (2026-12-15): the unpaid loans selected in the Unpaid Loans modal.
+  const loanBalance = loanBalanceOf(inputs.unpaidLoans);
   const totalOutright = round2(interestDiscounted + processingFee + documentaryStamp + insurancePremium + otherCharges + loanBalance);
   return {
     principal,
@@ -366,23 +463,25 @@ export function amortizationFigures(draft: AmortizationDraft, inputs: EffectiveA
   };
 }
 
+export const NEGATIVE_PROCEEDS = 'The outright charges exceed the principal — Net Proceeds is below zero';
+
 export const DST_NOTE = 'Documentary Stamp uses the Annotation Fee’s sample rate until Finance confirms it.';
 
 /** What Submit still needs. */
 export function amortizationMissing(draft: AmortizationDraft, inputs: EffectiveAmortization): string {
   const missing = [
     !inputs.releaseDate && 'Release Date',
-    !inputs.subFacility && 'Sub-facility',
-    !inputs.loanCycle && 'Loan Cycle',
     !inputs.paymentMethod && 'Payment Method',
   ].filter(Boolean) as string[];
   const generate = generateMissing(inputs);
   if (missing.length) return `Fill in ${missing.join(', ')}`;
   if (generate) return generate;
-  if (!draft.schedule) return 'Generate the amortization schedule';
-  if (draft.schedule.signature !== scheduleSignature(inputs)) return 'Regenerate the schedule — the loan details changed';
+  // Generated and regenerated on their own (2026-12-14) — these only hold for the moment in between.
+  if (!draft.schedule || draft.schedule.signature !== scheduleSignature(inputs)) return 'Wait for the schedule to update';
   const left = balancesOf(num(inputs.principal), draft.schedule.rows).at(-1) ?? 0;
   if (Math.abs(left) > 0.009) return 'The schedule must pay the principal down to zero';
+  // Net Proceeds shown as it is, even below zero (2026-12-15) — never hidden as ₱0.
+  if (amortizationFigures(draft, inputs).netProceeds < 0) return NEGATIVE_PROCEEDS;
   return '';
 }
 
@@ -390,9 +489,16 @@ export function amortizationStatus(draft: AmortizationDraft): { label: string; t
   // Check → Approve (2026-12-14): For Checking → For Approval → Approved; Returned reopens the form.
   if (draft.approval.status !== 'not-submitted') return LOAN_PROCESSING_APPROVAL_COPY[draft.approval.status];
   if (draft.submittedAt) return LOAN_PROCESSING_APPROVAL_COPY['for-checking'];
-  if (draft.schedule) return { label: 'Generated', tone: 'warning' };
+  // The schedule generates on its own, so only the officer's own input marks it In Progress.
   if (draft.startedAt) return { label: 'In Progress', tone: 'warning' };
   return { label: 'Ready for Schedule', tone: 'info' };
+}
+
+/** The schedule, freshly generated from the inputs (null while they are incomplete). */
+export function freshSchedule(inputs: EffectiveAmortization): AmortizationSchedule | null {
+  if (generateMissing(inputs)) return null;
+  const rows = generateSchedule(inputs);
+  return { rows, generated: rows, edited: [], generatedAt: new Date().toISOString(), signature: scheduleSignature(inputs) };
 }
 
 /** Fill with Sample Data — every field, and the schedule generated. */
@@ -405,8 +511,6 @@ export function sampleAmortization(current: AmortizationDraft, defaults: Amortiz
   const next: AmortizationDraft = {
     ...current,
     releaseDate: release,
-    subFacility: 'Sangla Titulo',
-    loanCycle: defaults.loanCycle || 'New',
     principal: defaults.slip.loanableAmount || '1500000',
     computationType: defaults.slip.computationType || 'Diminishing Balance',
     interestRate: defaults.slip.interestRate || '1.5',
@@ -418,16 +522,23 @@ export function sampleAmortization(current: AmortizationDraft, defaults: Amortiz
     startOfPayment: '',
     rates: { serviceCharge: '1', opportunityLoss: '2', principalPenalty: '3', amortizationPenalty: '3', pastdueInterest: '2', pastduePenalty: '3' },
     processingFeeRate: defaults.slip.processingFee || '3',
-    insuranceType: defaults.slip.insuranceType || 'MRI and Fire',
+    insuranceType: insuranceFromSlip(defaults.slip.insuranceType) || 'MRI',
+    insuranceDescription: 'Mortgage Redemption Insurance on the borrower, for the full term of the loan',
     insurancePremium: '12500',
     otherCharges: '1500',
     otherChargesRemarks: 'Notarial and courier fees',
+    interestDiscounted: '',
+    unpaidLoans: [
+      sampleUnpaidLoan('sample-unpaid-1', 'PGFC2024-005591', 500000, 182450, { interestBalance: 9850, additionalInterest: 1250.5, serviceCharge: 1500, penalty: 0, other: 0 }, true),
+      sampleUnpaidLoan('sample-unpaid-2', 'PGFC2023-004112', 300000, 45200, { interestBalance: 1200, additionalInterest: 0, serviceCharge: 500, penalty: 850, other: 0 }, false),
+    ],
+    comakers: defaults.comakers.length
+      ? null
+      : [{ ...createAmortizationComaker(), name: 'Jose Santos', relationship: 'Spouse', contactNumber: '09181234567', address: '123 Rizal Avenue, Brgy. San Antonio, Makati City, Metro Manila' }],
     startedAt: current.startedAt ?? new Date().toISOString(),
     preparedBy: current.preparedBy ?? officer,
     sampleData: true,
   };
-  const inputs = effectiveAmortization(next, defaults);
-  const rows = generateSchedule(inputs);
-  next.schedule = { rows, generated: rows, edited: [], generatedAt: new Date().toISOString(), signature: scheduleSignature(inputs) };
+  next.schedule = freshSchedule(effectiveAmortization(next, defaults));
   return next;
 }

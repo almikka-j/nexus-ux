@@ -13,6 +13,8 @@ import TableHead from '@mui/material/TableHead';
 import TextField from '@mui/material/TextField';
 import InputBase from '@mui/material/InputBase';
 import Typography from '@mui/material/Typography';
+import Tooltip from '@mui/material/Tooltip';
+import IconButton from '@mui/material/IconButton';
 
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
@@ -26,19 +28,20 @@ import {
   FieldTable,
   adminCardSx,
   adminPageSx,
-  AdminNotice,
   adminFieldSx,
   FieldTableRow,
   useAdminToast,
   AdminCellInput,
   AdminTableCard,
   formatAdminDate,
+  StatusBadge,
+  AdminInlineEdit,
   AdminCardHeading,
   AdminPreviewCard,
+  AdminAddEntryButton,
   AdminDecisionCard,
   AdminLabeledField,
   AdminCurrencyField,
-  primaryNavyButtonSx,
   AdminFormGroupLabel,
   adminTableHeadRowSx,
   outlinedNavyButtonSx,
@@ -51,22 +54,25 @@ import { FacilityField } from '../credit-approval/credit-approval-fields';
 import { useAmortizationSource } from './amortization-source';
 import { money, pesoAmount, scheduleDate, ComputedFigures } from './amortization-figures';
 import { AmortizationReportModal } from './amortization-report';
+import { UnpaidLoansDialog } from './amortization-unpaid-loans';
 import { ReturnedNotice, approvalResolved } from '../loan-processing/loan-processing-progress';
-import { MODE_OF_PAYMENT_OPTIONS, LOAN_CYCLE_OPTIONS } from '../credit-approval/credit-approval-options';
-import { TERM_UNIT_OPTIONS, INSURANCE_TYPE_OPTIONS, COMPUTATION_TYPE_OPTIONS } from '../loan-availment/loan-availment-state';
+import { MODE_OF_PAYMENT_OPTIONS } from '../credit-approval/credit-approval-options';
+import { TERM_UNIT_OPTIONS, COMPUTATION_TYPE_OPTIONS } from '../loan-availment/loan-availment-state';
 import {
-  DST_NOTE,
   RATE_FIELDS,
   balancesOf,
-  generateSchedule,
+  freshSchedule,
+  computedInterestDiscounted,
   editScheduleCell,
   generateMissing,
   scheduleSignature,
   amortizationStatus,
   amortizationMissing,
-  SUB_FACILITY_OPTIONS,
   PAYMENT_INTERVAL_OPTIONS,
+  createAmortizationComaker,
+  AMORTIZATION_INSURANCE_OPTIONS,
   type RateKey,
+  type AmortizationComaker,
   type ScheduleCell,
   type PaymentInterval,
   type AmortizationDraft,
@@ -75,10 +81,10 @@ import {
 // ----------------------------------------------------------------------
 // Amortization Schedule (docs/260-loan-availment.md § Amortization Schedule, 2026-12-14). The
 // business's screenshot gives the content; the look is the design system's: the header card, one form
-// card — Account Details (values), Others, Loan Details, Rates and Outright Charges (three fields per
-// row, saved as you type) and the computed figures (values, never fields) — then the schedule card:
-// Generate Amortization Schedule builds the rows, every Date / Principal / Interest / Total cell can be
-// edited (the rows below follow), Reset to Generated undoes the edits. Then the report preview card
+// card — Sub-facility and Loan Cycle (values), Loan Details, Rates, Outright Charges and Co-makers
+// (three fields per row, saved as you type) and the computed figures (values, never fields) — then the
+// schedule card: the rows generate (and regenerate) on their own, every Date / Principal / Interest /
+// Total cell can be edited (the rows below follow), Reset to Generated undoes the edits. Then the report preview card
 // and the Submit decision card, like the Processing Slip.
 // ----------------------------------------------------------------------
 
@@ -144,17 +150,60 @@ const cellBoxSx = {
   '&:hover': { borderColor: '#EEF0F5' },
 } as const;
 
+/** A co-maker's fields — open only while adding or editing one (2026-12-15). */
+function ComakerForm({
+  value,
+  onChange,
+  onCancel,
+  onSave,
+}: {
+  value: AmortizationComaker;
+  onChange: (fields: Partial<AmortizationComaker>) => void;
+  onCancel: () => void;
+  onSave: () => void;
+}) {
+  return (
+    <AdminInlineEdit saveLabel="Save Co-maker" onCancel={onCancel} onSave={onSave} saveDisabled={!value.name.trim()}>
+      <Box sx={grid}>
+        <FacilityField label="Complete Name" kind="text" value={value.name} onChange={(name) => onChange({ name })} />
+        <FacilityField label="Relationship to Borrower" kind="text" value={value.relationship} onChange={(relationship) => onChange({ relationship })} />
+        <FacilityField label="Contact Number" kind="text" value={value.contactNumber} onChange={(contactNumber) => onChange({ contactNumber: contactNumber.replace(/[^\d+]/g, '') })} />
+        <Box sx={{ gridColumn: { sm: '1 / -1' } }}>
+          <FacilityField label="Complete Address" kind="text" value={value.address} onChange={(address) => onChange({ address })} />
+        </Box>
+      </Box>
+    </AdminInlineEdit>
+  );
+}
+
 export function AmortizationDetailView() {
-  const { hydrated, adminUser, setAmortization, submitAmortization, fillAmortizationSample, clearAmortizationSample } = useAdmin();
+  const { hydrated, adminUser, setAmortization, syncAmortizationSchedule, submitAmortization, fillAmortizationSample, clearAmortizationSample } = useAdmin();
   const { signUpData, application } = useRegistration();
   const { draft, defaults, inputs, figures, account } = useAmortizationSource();
   const { showToast, toastElement } = useAdminToast();
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [unpaidOpen, setUnpaidOpen] = useState(false);
+  // The co-maker being added or edited (its fields open only then — 2026-12-15).
+  const [comakerEdit, setComakerEdit] = useState<AmortizationComaker | null>(null);
   const officer = application?.assignedOfficer ?? (adminUser ? `${adminUser.firstName} ${adminUser.lastName}` : null);
   const submitted = !!draft.submittedAt;
   const missing = amortizationMissing(draft, inputs);
   const canGenerate = !generateMissing(inputs);
-  const stale = !!draft.schedule && draft.schedule.signature !== scheduleSignature(inputs);
+  const signature = scheduleSignature(inputs);
+
+  // Generated and regenerated on their own (2026-12-14, no button): once the loan details are complete
+  // the schedule is built, and any change to them (Principal, Computation, Rate, Term, No. of
+  // Amortization, Payment Interval, Start of Payment) rebuilds it — cell edits included. Cleared again
+  // if a needed detail is emptied.
+  const scheduleSignatureNow = draft.schedule?.signature ?? null;
+  useEffect(() => {
+    if (!hydrated || submitted) return;
+    if (canGenerate ? scheduleSignatureNow !== signature : scheduleSignatureNow !== null) {
+      syncAmortizationSchedule(canGenerate ? freshSchedule(inputs) : null);
+    }
+    // `inputs` follows `signature` for everything the schedule reads.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated, submitted, canGenerate, signature, scheduleSignatureNow, syncAmortizationSchedule]);
 
   useRegisterPageActions(
     useMemo(
@@ -208,10 +257,15 @@ export function AmortizationDetailView() {
   const set = (fields: Partial<AmortizationDraft>) => setAmortization(fields, officer);
   const setRate = (key: RateKey, value: string) => set({ rates: { ...draft.rates, [key]: value } });
 
-  const generate = () => {
-    const rows = generateSchedule(inputs);
-    set({ schedule: { rows, generated: rows, edited: [], generatedAt: new Date().toISOString(), signature: scheduleSignature(inputs) } });
-    showToast('Amortization schedule generated');
+  // Co-makers: editing the list (add / change / remove) starts from the Call Report's.
+  const comakers = inputs.comakers;
+  const setComakers = (next: AmortizationComaker[]) => set({ comakers: next });
+  const editComaker = (fields: Partial<AmortizationComaker>) => setComakerEdit((current) => (current ? { ...current, ...fields } : current));
+  const saveComaker = () => {
+    if (!comakerEdit) return;
+    const saved = { ...comakerEdit, name: comakerEdit.name.trim() };
+    setComakers(comakers.some((entry) => entry.id === saved.id) ? comakers.map((entry) => (entry.id === saved.id ? saved : entry)) : [...comakers, saved]);
+    setComakerEdit(null);
   };
   const editCell = (index: number, cell: ScheduleCell, raw: string) => {
     if (!draft.schedule) return;
@@ -255,14 +309,12 @@ export function AmortizationDetailView() {
             <Stack spacing={3}>
 
               <Stack spacing={2}>
-                {/* Others folded in as the first row (2026-12-14, space saving); no group label — the card's
-                    title already reads "Loan Details". */}
+                {/* Release Date first (2026-12-14, space saving); no group label — the card's title already
+                    reads "Loan Details". */}
                 <Box sx={{ ...grid, pt: 1 }}>
                   <AdminLabeledField label="Release Date *">
                     <TextField fullWidth type="date" size="small" value={inputs.releaseDate} onChange={(event) => set({ releaseDate: event.target.value })} inputProps={{ 'aria-label': 'Release Date' }} sx={adminFieldSx} />
                   </AdminLabeledField>
-                  <FieldTableSelect label="Sub-facility *" options={SUB_FACILITY_OPTIONS} value={inputs.subFacility} onChange={(subFacility) => set({ subFacility })} />
-                  <FieldTableSelect label="Loan Cycle *" options={LOAN_CYCLE_OPTIONS.map((option) => option.label)} value={inputs.loanCycle} onChange={(loanCycle) => set({ loanCycle })} />
                   <AdminLabeledField label="Principal Amount *">
                     <AdminCurrencyField label="Principal Amount *" value={inputs.principal} onChange={(principal) => set({ principal })} sx={{ ...adminFieldSx, width: '100%' }} />
                   </AdminLabeledField>
@@ -276,6 +328,13 @@ export function AmortizationDetailView() {
                   <AdminLabeledField label="Start of Payment *">
                     <TextField fullWidth type="date" size="small" value={inputs.startOfPayment} onChange={(event) => set({ startOfPayment: event.target.value })} inputProps={{ 'aria-label': 'Start of Payment' }} sx={adminFieldSx} />
                   </AdminLabeledField>
+                  {/* Sub-facility and Loan Cycle are the Credit Approval's (2026-12-14) — values, never fields;
+                      they fill the rest of the last row (no empty slot). */}
+                  <Box sx={{ gridColumn: { sm: '1 / -1', md: 'span 2' }, alignSelf: 'end' }}>
+                    <FieldTable>
+                      <FieldTableRow labelWidth={{ sm: 120, md: 130 }} pairs={[['Sub-facility', inputs.subFacility || '—'], ['Loan Cycle', inputs.loanCycle || '—']]} />
+                    </FieldTable>
+                  </Box>
                 </Box>
               </Stack>
 
@@ -293,10 +352,24 @@ export function AmortizationDetailView() {
                 <AdminFormGroupLabel title="Outright Charges" />
                 <Box sx={grid}>
                   <FacilityField label="Processing Fee Rate" kind="percent" value={inputs.processingFeeRate} onChange={(processingFeeRate) => set({ processingFeeRate })} />
-                  <FieldTableSelect label="Insurance Type" options={INSURANCE_TYPE_OPTIONS} value={inputs.insuranceType} onChange={(insuranceType) => set({ insuranceType })} />
+                  {/* Interest Discounted is a field (2026-12-15): shows the computed amount until one is typed;
+                      emptied, it goes back to the computed one. */}
+                  <AdminLabeledField label="Interest Discounted">
+                    <AdminCurrencyField
+                      label="Interest Discounted"
+                      value={draft.interestDiscounted || String(computedInterestDiscounted(inputs))}
+                      onChange={(interestDiscounted) => set({ interestDiscounted })}
+                      sx={{ ...adminFieldSx, width: '100%' }}
+                    />
+                  </AdminLabeledField>
+                  <FieldTableSelect label="Insurance Type" options={AMORTIZATION_INSURANCE_OPTIONS} value={inputs.insuranceType} onChange={(insuranceType) => set({ insuranceType })} />
                   <AdminLabeledField label="Insurance Premium">
                     <AdminCurrencyField label="Insurance Premium" value={draft.insurancePremium} onChange={(insurancePremium) => set({ insurancePremium })} sx={{ ...adminFieldSx, width: '100%' }} />
                   </AdminLabeledField>
+                  {/* Insurance Description spans the rest of the row — no empty slot. */}
+                  <Box sx={{ gridColumn: { sm: '1 / -1', md: 'span 2' } }}>
+                    <FacilityField label="Insurance Description" kind="text" value={draft.insuranceDescription} onChange={(insuranceDescription) => set({ insuranceDescription })} />
+                  </Box>
                   <AdminLabeledField label="Other Charges">
                     <AdminCurrencyField label="Other Charges" value={draft.otherCharges} onChange={(otherCharges) => set({ otherCharges })} sx={{ ...adminFieldSx, width: '100%' }} />
                   </AdminLabeledField>
@@ -307,9 +380,90 @@ export function AmortizationDetailView() {
                 </Box>
               </Stack>
 
+              <Stack spacing={2}>
+                {/* Co-makers (2026-12-14): the Call Report's, prefilled; add, change or remove any. No fields on
+                    show (2026-12-15): each co-maker is one line of values with Edit and Remove; the fields open
+                    only for Add Co-maker or Edit (AdminInlineEdit, G38). */}
+                {/* Add Co-maker sits on the title row (2026-12-15). */}
+                <AdminFormGroupLabel
+                  title="Co-makers"
+                  hint={comakers.length ? 'From the Call Report — add, change or remove' : 'None yet — add one if the loan has a co-maker'}
+                  action={<AdminAddEntryButton label="Add Co-maker" disabled={!!comakerEdit} onClick={() => setComakerEdit(createAmortizationComaker())} />}
+                />
+                {comakers.map((comaker, index) =>
+                  comakerEdit?.id === comaker.id ? (
+                    <ComakerForm key={comaker.id} value={comakerEdit} onChange={editComaker} onCancel={() => setComakerEdit(null)} onSave={saveComaker} />
+                  ) : (
+                    <Stack
+                      key={comaker.id}
+                      direction="row"
+                      alignItems="center"
+                      spacing={1.25}
+                      sx={{ px: 2, py: 1.25, borderRadius: '12px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' }}
+                    >
+                      <StatusBadge tone="info" label={`Co-maker ${index + 1}`} />
+                      <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <Typography noWrap sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>
+                          {comaker.name || 'No name yet'}
+                        </Typography>
+                        <Typography noWrap sx={{ fontSize: 12.5, color: '#5A6273' }}>
+                          {[comaker.relationship, comaker.contactNumber, comaker.address].filter(Boolean).join(' · ') || '—'}
+                        </Typography>
+                      </Box>
+                      <Button
+                        size="small"
+                        disabled={!!comakerEdit}
+                        onClick={() => setComakerEdit({ ...comaker })}
+                        startIcon={<Iconify icon="solar:pen-bold-duotone" width={15} />}
+                        sx={{ color: '#3448B0', '&:hover': { bgcolor: '#F5F6FA' } }}
+                      >
+                        Edit
+                      </Button>
+                      <Button
+                        size="small"
+                        disabled={!!comakerEdit}
+                        onClick={() => setComakers(comakers.filter((entry) => entry.id !== comaker.id))}
+                        startIcon={<Iconify icon="solar:trash-bin-trash-bold-duotone" width={15} />}
+                        sx={{ color: '#5A6273', '&:hover': { bgcolor: '#F5F6FA' } }}
+                      >
+                        Remove
+                      </Button>
+                    </Stack>
+                  )
+                )}
+                {comakerEdit && !comakers.some((entry) => entry.id === comakerEdit.id) && (
+                  <ComakerForm value={comakerEdit} onChange={editComaker} onCancel={() => setComakerEdit(null)} onSave={saveComaker} />
+                )}
+              </Stack>
+
               <Stack spacing={1.5}>
                 <AdminFormGroupLabel title="Computed" hint="From the details above" />
-                <ComputedFigures figures={figures} computationType={inputs.computationType} />
+                {/* Loan Balance is a computed value (2026-12-15) with Select Loans beside it — the Unpaid Loans modal. */}
+                <ComputedFigures
+                  figures={figures}
+                  loanBalanceAction={
+                    // An icon-only button (2026-12-15) at the right end of the cell; the name is in the tooltip.
+                    <Tooltip title="Select Loans">
+                      <IconButton
+                        size="small"
+                        aria-label="Select Loans"
+                        onClick={() => setUnpaidOpen(true)}
+                        // A soft navy fill, no border line (2026-12-15).
+                        sx={{
+                          width: 30,
+                          height: 30,
+                          flexShrink: 0,
+                          borderRadius: '8px',
+                          color: '#1C2A6E',
+                          bgcolor: 'rgba(28,42,110,0.08)',
+                          '&:hover': { bgcolor: 'rgba(28,42,110,0.16)' },
+                        }}
+                      >
+                        <Iconify icon="solar:scale-bold-duotone" width={17} />
+                      </IconButton>
+                    </Tooltip>
+                  }
+                />
               </Stack>
             </Stack>
           </Box>
@@ -320,46 +474,26 @@ export function AmortizationDetailView() {
             title="Amortization Schedule"
             subtitle={
               draft.schedule
-                ? `Generated ${formatAdminDate(draft.schedule.generatedAt, { time: true })}. ${submitted ? '' : 'Click a date or amount to edit it — the rows below follow.'}`
+                ? `Generated ${formatAdminDate(draft.schedule.generatedAt, { time: true })}. ${submitted ? '' : 'Updates on its own when the loan details change. Click a date or amount to edit it — the rows below follow.'}`
                 : canGenerate
-                  ? 'Generate the schedule from the loan details above.'
-                  : `${generateMissing(inputs)} to generate the schedule.`
+                  ? 'Generating the schedule…'
+                  : `${generateMissing(inputs)} — the schedule then generates on its own.`
             }
             action={
-              submitted ? undefined : (
-                <Stack direction="row" spacing={1}>
-                  {!!draft.schedule?.edited.length && (
-                    <Button
-                      variant="outlined"
-                      startIcon={<Iconify icon="solar:restart-bold-duotone" width={18} />}
-                      onClick={() => draft.schedule && set({ schedule: { ...draft.schedule, rows: draft.schedule.generated, edited: [] } })}
-                      sx={outlinedNavyButtonSx}
-                    >
-                      Reset to Generated
-                    </Button>
-                  )}
-                  <Button
-                    variant="contained"
-                    disabled={!canGenerate}
-                    startIcon={<Iconify icon="solar:calendar-add-bold-duotone" width={18} />}
-                    onClick={generate}
-                    sx={primaryNavyButtonSx}
-                  >
-                    {draft.schedule ? 'Regenerate' : 'Generate Amortization Schedule'}
-                  </Button>
-                </Stack>
+              // No Generate / Regenerate button (2026-12-14) — the schedule follows the details on its own.
+              // Only the cell edits can be undone.
+              submitted || !draft.schedule?.edited.length ? undefined : (
+                <Button
+                  variant="outlined"
+                  startIcon={<Iconify icon="solar:restart-bold-duotone" width={18} />}
+                  onClick={() => draft.schedule && set({ schedule: { ...draft.schedule, rows: draft.schedule.generated, edited: [] } })}
+                  sx={outlinedNavyButtonSx}
+                >
+                  Reset to Generated
+                </Button>
               )
             }
           />
-          {stale && !submitted && (
-            <Box sx={{ mb: 2 }}>
-              {/* Never regenerated on its own (2026-12-14) — that would wipe the officer's cell edits. One
-                  Regenerate button only: the card's (no second one in this notice). Submit waits for it. */}
-              <AdminNotice tone="warning" title="The loan details changed">
-                The schedule below still follows the earlier details. Click Regenerate to apply the change{draft.schedule?.edited.length ? ' — your cell edits will be replaced' : ''}.
-              </AdminNotice>
-            </Box>
-          )}
           {draft.schedule ? (
             <AdminTableCard
               compact
@@ -468,6 +602,16 @@ export function AmortizationDetailView() {
         />
       </Stack>
 
+      <UnpaidLoansDialog
+        open={unpaidOpen}
+        loans={inputs.unpaidLoans}
+        onClose={() => setUnpaidOpen(false)}
+        onSave={(unpaidLoans) => {
+          set({ unpaidLoans });
+          setUnpaidOpen(false);
+          showToast('Unpaid loans saved');
+        }}
+      />
       <AmortizationReportModal open={previewOpen} onClose={() => setPreviewOpen(false)} />
     </Container>
   );

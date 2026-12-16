@@ -22,7 +22,7 @@ import {
 import { longDate } from '../loan-availment/loan-availment-source';
 import { useAmortizationSource } from './amortization-source';
 import { approvalSignOff } from '../loan-processing/loan-processing-progress';
-import { DST_NOTE, RATE_FIELDS, balancesOf } from './amortization-state';
+import { DST_NOTE, RATE_FIELDS, balancesOf, unpaidLoanTotal, unpaidLoanEdited, UNPAID_LOAN_AMOUNTS } from './amortization-state';
 import { money, pesoAmount, scheduleDate, ComputedFigures } from './amortization-figures';
 
 // The Amortization Schedule as a report (docs/260-loan-availment.md § Amortization Schedule,
@@ -35,6 +35,7 @@ export function AmortizationReportContent() {
   const { draft, inputs, figures, account } = useAmortizationSource();
   const rows = draft.schedule?.rows ?? [];
   const balances = balancesOf(figures.principal, rows);
+  const paidOff = inputs.unpaidLoans.filter((loan) => loan.selected);
   const rates = RATE_FIELDS.map((field) => [field.label, pct(draft.rates[field.key])] as [string, string]);
   return (
     <Stack spacing={2.5}>
@@ -68,15 +69,51 @@ export function AmortizationReportContent() {
       <Stack spacing={1.25}>
         <AdminNumberedSectionHeader index="IV" title="Outright Charges" />
         <FieldTable>
-          <FieldTableRow pairs={[['Processing Fee Rate', pct(inputs.processingFeeRate)], ['Insurance Type', inputs.insuranceType || '—']]} />
-          <FieldTableRow pairs={[['Insurance Premium', pesoAmount(figures.insurancePremium)], ['Other Charges', pesoAmount(figures.otherCharges)]]} />
+          <FieldTableRow pairs={[['Processing Fee Rate', pct(inputs.processingFeeRate)], ['Interest Discounted', pesoAmount(figures.interestDiscounted)]]} />
+          <FieldTableRow pairs={[['Insurance Type', inputs.insuranceType || '—'], ['Insurance Premium', pesoAmount(figures.insurancePremium)]]} />
+          <FieldTableRow pairs={[['Other Charges', pesoAmount(figures.otherCharges)]]} />
+          <FieldTableRow pairs={[['Insurance Description', draft.insuranceDescription || '—']]} />
           <FieldTableRow pairs={[['Other Charges Remarks', draft.otherChargesRemarks || '—']]} />
         </FieldTable>
-        <ComputedFigures figures={figures} computationType={inputs.computationType} />
+        {/* The unpaid loans paid off (2026-12-15): changed amounts read "new (was old)" for the checker. */}
+        {paidOff.length > 0 && (
+          <Stack spacing={0.75}>
+            <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#5A6273' }}>Unpaid Loans Paid Off · {paidOff.length}</Typography>
+            <FieldColumnTable
+              labelColumn={false}
+              template="1.3fr repeat(7, 1fr)"
+              columns={['PN No.', 'OS Balance', ...UNPAID_LOAN_AMOUNTS.map((amount) => amount.short), 'Total']}
+              rows={paidOff.map((loan) => [
+                loan.pnNo,
+                money(loan.osBalance),
+                ...UNPAID_LOAN_AMOUNTS.map(({ key }) =>
+                  unpaidLoanEdited(loan, key) ? `${money(loan.amounts[key])} (was ${money(loan.original[key])})` : money(loan.amounts[key])
+                ),
+                money(unpaidLoanTotal(loan)),
+              ])}
+            />
+          </Stack>
+        )}
+        <ComputedFigures figures={figures} />
         <Typography sx={{ fontSize: 12, color: '#8891A6' }}>{DST_NOTE}</Typography>
       </Stack>
       <Stack spacing={1.25}>
-        <AdminNumberedSectionHeader index="V" title="Amortization Schedule" />
+        <AdminNumberedSectionHeader index="V" title="Co-makers" />
+        {inputs.comakers.length ? (
+          <FieldColumnTable
+            labelColumn={false}
+            template="1.2fr 1fr 1fr 2fr"
+            columns={['Complete Name', 'Relationship', 'Contact Number', 'Complete Address']}
+            rows={inputs.comakers.map((comaker) => [comaker.name || '—', comaker.relationship || '—', comaker.contactNumber || '—', comaker.address || '—'])}
+          />
+        ) : (
+          <FieldTable>
+            <FieldTableRow pairs={[['Co-makers', 'None']]} />
+          </FieldTable>
+        )}
+      </Stack>
+      <Stack spacing={1.25}>
+        <AdminNumberedSectionHeader index="VI" title="Amortization Schedule" />
         {rows.length ? (
           <FieldColumnTable
             labelColumn={false}

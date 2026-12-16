@@ -2345,6 +2345,8 @@ type AdminContextValue = AdminState & {
   clearLoanAvailmentSample: () => void;
   /** Amortization Schedule (2026-12-14): fields and the (edited) schedule; the first edit stamps Prepared By. */
   setAmortization: (fields: Partial<AmortizationDraft>, by: string | null) => void;
+  /** The schedule, generated / regenerated on its own (2026-12-14) — doesn't mark the page started. */
+  syncAmortizationSchedule: (schedule: AmortizationDraft['schedule']) => void;
   /** Submit the Amortization Schedule — the page checks it is complete; then it is locked. */
   submitAmortization: (by: string | null) => void;
   fillAmortizationSample: (defaults: AmortizationDefaults, officer: string | null) => void;
@@ -5251,6 +5253,12 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
           if (current.submittedAt) return prev;
           const amortization = { ...current, ...fields, startedAt: current.startedAt ?? new Date().toISOString(), preparedBy: current.preparedBy ?? by };
           return { ...prev, review: { ...prev.review, amortization } };
+        }),
+      syncAmortizationSchedule: (schedule) =>
+        setState((prev) => {
+          const current = prev.review.amortization;
+          if (current.submittedAt) return prev;
+          return { ...prev, review: { ...prev.review, amortization: { ...current, schedule } } };
         }),
       submitAmortization: (by) =>
         setState((prev) => {

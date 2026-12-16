@@ -513,7 +513,18 @@ export function AdminSegmentedControl<T extends string>({
 }
 
 /** "① LOAN — who & what": the label above one group of form fields; the number is optional (G19). */
-export function AdminFormGroupLabel({ index, title, hint }: { index?: number; title: string; hint?: string }) {
+export function AdminFormGroupLabel({
+  index,
+  title,
+  hint,
+  action,
+}: {
+  index?: number;
+  title: string;
+  hint?: string;
+  /** Shown at the right of the row (2026-12-15), e.g. the group's "+ Add …" button. */
+  action?: ReactNode;
+}) {
   return (
     <Stack direction="row" alignItems="center" spacing={1}>
       {index !== undefined && (
@@ -540,6 +551,7 @@ export function AdminFormGroupLabel({ index, title, hint }: { index?: number; ti
         {title}
       </Typography>
       {hint && <Typography sx={{ fontSize: 11.5, color: '#9AA2B4' }}>— {hint}</Typography>}
+      {action && <Box sx={{ ml: 'auto !important', flexShrink: 0 }}>{action}</Box>}
     </Stack>
   );
 }
@@ -860,10 +872,11 @@ export function AdminEntryCard({
 }
 
 /** "+ Add …" under a list of AdminEntryCards (G20). */
-export function AdminAddEntryButton({ label, onClick }: { label: string; onClick: () => void }) {
+export function AdminAddEntryButton({ label, onClick, disabled = false }: { label: string; onClick: () => void; disabled?: boolean }) {
   return (
     <Button
       onClick={onClick}
+      disabled={disabled}
       variant="outlined"
       size="small"
       startIcon={<Iconify icon="solar:add-circle-bold-duotone" width={18} />}

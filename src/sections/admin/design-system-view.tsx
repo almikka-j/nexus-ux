@@ -48,6 +48,7 @@ import {
   FieldColumnTable,
   AdminEntryCard,
   AdminAddEntryButton,
+  AdminFormGroupLabel,
   AdminInlineEdit,
   AdminFileDropzone,
   AdminFileTypeBadge,
@@ -257,9 +258,9 @@ const COMPONENT_REGISTRY: { g: string; name: string; purpose: string; source: st
   {
     g: "G19",
     name: "AdminFormGroupLabel",
-    purpose: "Form group label",
+    purpose: "Form group label (optional right-side action, e.g. + Add …)",
     source: "components/admin-ui/admin-cards.tsx",
-    usedIn: "bank-loans-modal"
+    usedIn: "bank-loans-modal, amortization-detail-view"
   },
   {
     g: "G20",
@@ -1447,6 +1448,23 @@ export function DesignSystemView() {
                 ['Source', <code key="value">components/admin-ui/admin-cards.tsx</code>],
                 ['Specs', 'card #FAFBFD, 1px #EEF0F5, radius 12px, p 16 · info badge label · Remove: small text button + trash, neutral #5A6273, hover #F5F6FA (never red)'],
                 ['Used in', 'bank-loans-modal, application-validation-card, application-profile-view (list editors)'],
+              ]}
+            />
+            <SubHeading>AdminFormGroupLabel with an action — Add on the title row</SubHeading>
+            <Stack spacing={1.5}>
+              <AdminFormGroupLabel
+                title="Co-makers"
+                hint="From the Call Report — add, change or remove"
+                action={<AdminAddEntryButton label="Add Co-maker" onClick={() => showToast('Co-maker form opened')} />}
+              />
+              <Typography sx={{ fontSize: 13, color: '#5A6273' }}>The group’s entries go here (one line each; their fields open only to add or edit).</Typography>
+            </Stack>
+            <Spec
+              rows={[
+                ['Component', <span key="value"><code>AdminFormGroupLabel({'{ index?, title, hint?, action? }'})</code> · G19 · <code>AdminAddEntryButton({'{ label, onClick, disabled? }'})</code> · G20</span>],
+                ['Source', <code key="value">components/admin-ui/admin-cards.tsx</code>],
+                ['Specs', 'title 11.5/800 uppercase #3B4256 · hint 11.5 #9AA2B4 · action at the right of the same row (ml auto), never under the list · Add disabled while an entry is being added or edited'],
+                ['Used in', 'amortization-detail-view (Co-makers → Add Co-maker)'],
               ]}
             />
             <AdminTableEmptyState compact icon="solar:document-text-bold-duotone" title="No promissory notes yet" description="Upload the signed promissory note with remarks." action={<AdminAddEntryButton label="Add Promissory Note" onClick={() => showToast('Promissory note added')} />} />

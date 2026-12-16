@@ -6,6 +6,7 @@ import { useAdmin } from 'src/auth/admin-context';
 
 import { useLegalContext } from '../legal/use-legal-context';
 import { useSlipSource } from '../loan-availment/loan-availment-source';
+import { LOAN_FACILITY_OPTIONS } from '../call-report/call-report-types';
 import { LOAN_CYCLE_OPTIONS } from '../credit-approval/credit-approval-options';
 import { amortizationFigures, effectiveAmortization, type AmortizationDefaults } from './amortization-state';
 
@@ -19,8 +20,25 @@ export function useAmortizationSource() {
   const context = useLegalContext();
   return useMemo(() => {
     const draft = review.amortization;
-    const loanCycle = LOAN_CYCLE_OPTIONS.find((option) => option.value === review.creditApproval.loanCycle)?.label ?? '';
-    const defaults: AmortizationDefaults = { slip: review.loanAvailment, loanCycle };
+    const sample = !!draft.sampleData;
+    // Sub-facility and Loan Cycle are values (2026-12-14): the Credit Approval's Sub-Loan Facility (its
+    // snapshot, else the Call Report's facility) and Loan Cycle. Sample data fills them when they're empty.
+    const loanCycle = LOAN_CYCLE_OPTIONS.find((option) => option.value === review.creditApproval.loanCycle)?.label || (sample ? 'New' : '');
+    const subFacility =
+      review.creditApproval.submittedSnapshot?.source.subLoanFacility ||
+      LOAN_FACILITY_OPTIONS.find((option) => option.value === review.callReport.loanFacilityChangedTo)?.label ||
+      (sample ? 'Sangla Titulo' : '');
+    // Co-makers: the Call Report's, until the officer changes the list here.
+    const comakers = review.callReport.comakerChanges
+      .filter((comaker) => comaker.completeName.trim())
+      .map((comaker) => ({
+        id: comaker.id,
+        name: comaker.completeName,
+        relationship: comaker.relationshipToBorrower,
+        contactNumber: comaker.contactNumber,
+        address: comaker.completeAddress,
+      }));
+    const defaults: AmortizationDefaults = { slip: review.loanAvailment, loanCycle, subFacility, comakers };
     const inputs = effectiveAmortization(draft, defaults);
     const figures = amortizationFigures(draft, inputs);
     const year = new Date(draft.startedAt ?? Date.now()).getFullYear();
@@ -50,5 +68,5 @@ export function useAmortizationSource() {
               : '—',
       },
     };
-  }, [review.amortization, review.creditApproval.loanCycle, review.loanAvailment, slipSource, context]);
+  }, [review.amortization, review.creditApproval, review.callReport, review.loanAvailment, slipSource, context]);
 }
