@@ -32,6 +32,7 @@ import {
 import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import { memoCount, memorandumStatus, MEMORANDUM_STATUS_COPY } from './reviews-approval-state';
+import { LiveApplicantCell } from '../live-applicant-cell';
 
 // ----------------------------------------------------------------------
 // Memorandum Approval list (2026-12-10) — its own nav item right under Reviews and Approval
@@ -104,8 +105,7 @@ export function MemorandumApprovalsView() {
                 sx={adminTableBodyRowSx({ clickable: true })}
               >
                 <TableCell>
-                  <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>{applicantName}</Typography>
-                  <Typography sx={{ fontSize: 12, color: '#8891A6' }}>App No. {appNo}</Typography>
+                  <LiveApplicantCell name={applicantName} email={signUpData.email} subtitle={`App No. ${appNo}`} />
                 </TableCell>
                 <TableCell>
                   <Typography sx={cellTextSx} noWrap title={memorandum.subject}>

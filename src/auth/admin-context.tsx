@@ -27,6 +27,7 @@ import {
 } from 'src/sections/admin/financial-statement-model';
 import type { BalanceSheetRowKey, BalanceSheetValues } from 'src/sections/admin/financial-statement-model';
 import {
+  isFinancialReportPartFilled,
   hydrateFinancialReportApprovals,
   createInitialFinancialReportApprovals,
 } from 'src/sections/admin/financial-report-approvals';
@@ -2248,6 +2249,8 @@ type AdminContextValue = AdminState & {
    * one bank statement, the Cash Flow Statement, the Financial Statement (all
    * 5 periods), Bank Loans, and Financial Highlights. */
   fillFinancialEvaluationSample: () => void;
+  /** Sample data only in the Financial Evaluation parts that are still blank (the Reports page's preview). */
+  fillFinancialEvaluationGaps: () => void;
   /** Dev/QA: reset all of the above to their empty defaults. */
   clearFinancialEvaluationSample: () => void;
   setFinancialStatementField: (
@@ -4142,7 +4145,9 @@ function removeSampleAmendments(profile: ApplicationProfile, draft: ReviewsAppro
   return ids.size ? { ...profile, collaterals: profile.collaterals.filter((item) => !ids.has(item.id)) } : profile;
 }
 
-export function AdminProvider({ children }: { children: React.ReactNode }) {
+// `preview` (2026-12-17, the Reports page): an in-memory copy — it starts from the saved state but
+// never writes back, so its sample fills don't touch the live application.
+export function AdminProvider({ children, preview = false }: { children: React.ReactNode; preview?: boolean }) {
   const [state, setState] = useState<AdminState>(initialState);
   // One Annotation Fee changed by id (the change returns the fee itself when it does not apply).
   const updateAnnotation = (id: string, change: (fee: AnnotationFeeDraft) => AnnotationFeeDraft) =>
@@ -4164,17 +4169,18 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   // a stale copy (e.g. the Legal page edits an Annotation Fee while Fee Approvals has it open).
   // The browser fires `storage` only in the other tabs and only when the value changed.
   useEffect(() => {
+    if (preview) return undefined;
     const onStorage = (event: StorageEvent) => {
       if (event.key === STORAGE_KEY && event.newValue) setState(readStoredState());
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
-  }, []);
+  }, [preview]);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || preview) return;
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  }, [state, hydrated]);
+  }, [state, hydrated, preview]);
 
   // Stamp (or clear) each step's completion time as its outcome changes.
   useEffect(() => {
@@ -4748,6 +4754,35 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
             financialReportApprovals: createInitialFinancialReportApprovals(),
           },
         })),
+      fillFinancialEvaluationGaps: () =>
+        setState((prev) => {
+          const { review } = prev;
+          const blank = (part: FinancialReportPart) => !isFinancialReportPartFilled(part, review);
+          const noBankLoans = !review.bankLoans.bankRows.length && !review.bankLoans.pgfcRows.length;
+          return {
+            ...prev,
+            review: {
+              ...review,
+              ...(blank('financial-statement')
+                ? {
+                    financialStatement: createSampleFinancialStatement(),
+                    financialStatementDetails: {
+                      productLine: 'Wholesale and Retail Trade',
+                      amd: '',
+                      remarks: '<p>Financial statements reviewed for the five reporting periods.</p>',
+                      submittedAt: new Date().toISOString(),
+                    },
+                  }
+                : {}),
+              ...(blank('financial-highlights')
+                ? { financialHighlights: createSampleFinancialHighlights(), financialHighlightsRemarks: '<p>Ratios and coverage metrics reviewed for the five reporting periods.</p>' }
+                : {}),
+              ...(blank('cash-flow') ? { cashFlowStatement: createSampleCashFlowStatement(), bankStatements: review.bankStatements.length ? review.bankStatements : [createSampleBankStatement()] } : {}),
+              ...(blank('overview') ? { financialEvaluationOverview: buildSampleFinancialOverview() } : {}),
+              ...(noBankLoans ? { bankLoans: createSampleBankLoans() } : {}),
+            },
+          };
+        }),
       clearFinancialEvaluationSample: () =>
         setState((prev) => ({
           ...prev,

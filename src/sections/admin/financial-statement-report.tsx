@@ -418,11 +418,6 @@ export function FinancialStatementReport({
         </Box>
       </Box>
 
-      <Typography sx={{ fontSize: 11, color: '#98A2B3', mt: 2, textAlign: 'center' }}>
-        Activity days use a 360-day year (Receivable ÷ Net Sales, Inventory and Payable ÷ Cost of
-        Goods Sold). All figures are computed on screen.
-      </Typography>
-
       <Box sx={{ mt: 2.5, p: 2, borderRadius: '12px', border: '1px solid #EEF0F5' }}>
         <Typography
           sx={{

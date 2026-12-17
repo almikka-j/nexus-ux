@@ -241,8 +241,9 @@ branched on whether a `period` is passed in:
     ROE, ROA, GPM, Operating Margin, Return on Sales, Total
     Assets/Equity, Debt/Equity, Debt/Asset, Interest Coverage, Debt
     Service Coverage. Divide-by-zero → `—`.
-  - **Basis** footnote (2026-10-28): activity days use a 360-day year
-    (Receivable ÷ Net Sales, Inventory and Payable ÷ COGS). **Debt
+  - **Basis** (2026-10-28): activity days use a 360-day year
+    (Receivable ÷ Net Sales, Inventory and Payable ÷ COGS); the report no longer shows this as a
+    footnote (removed 2026-12-17). **Debt
     Service Coverage ≈ `(NIAT + interest) / interest`** remains an
     approximation (no principal-due field).
   - New **Remarks** box (bordered, `financialStatementDetails.remarks`

@@ -47,6 +47,7 @@ import { LOAN_PROCESSING_APPROVAL_COPY } from './loan-processing/loan-processing
 import { memoCount, memorandumStatus, MEMORANDUM_STATUS_COPY } from './reviews-approval/reviews-approval-state';
 
 import type { CallReportApprovalStatus, HeadApprovalStatus } from 'src/auth/admin-context';
+import { LiveApplicantCell } from './live-applicant-cell';
 
 // ----------------------------------------------------------------------
 // Merged "Report Approvals" list — replaces the two former separate list
@@ -236,10 +237,7 @@ export function ReportApprovalsView() {
                     sx={adminTableBodyRowSx({ clickable: true })}
                   >
                     <TableCell>
-                      <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>
-                        {applicantName}
-                      </Typography>
-                      <Typography sx={{ fontSize: 12, color: '#8891A6' }}>App No. {appNo}</Typography>
+                      <LiveApplicantCell name={applicantName} email={signUpData.email} subtitle={`App No. ${appNo}`} />
                     </TableCell>
                     <TableCell>
                       <AdminTypePill label="Call Report" tone="info" />
@@ -270,10 +268,7 @@ export function ReportApprovalsView() {
                     sx={adminTableBodyRowSx({ clickable: true })}
                   >
                     <TableCell>
-                      <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>
-                        {applicantName}
-                      </Typography>
-                      <Typography sx={{ fontSize: 12, color: '#8891A6' }}>App No. {appNo}</Typography>
+                      <LiveApplicantCell name={applicantName} email={signUpData.email} subtitle={`App No. ${appNo}`} />
                     </TableCell>
                     <TableCell>
                       <AdminTypePill label="Appraisal Report" tone="warning" />
@@ -306,10 +301,7 @@ export function ReportApprovalsView() {
                     sx={adminTableBodyRowSx({ clickable: true })}
                   >
                     <TableCell>
-                      <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>
-                        {applicantName}
-                      </Typography>
-                      <Typography sx={{ fontSize: 12, color: '#8891A6' }}>App No. {appNo}</Typography>
+                      <LiveApplicantCell name={applicantName} email={signUpData.email} subtitle={`App No. ${appNo}`} />
                     </TableCell>
                     <TableCell>
                       <AdminTypePill label="Credit Scoring" tone="success" />
@@ -344,10 +336,7 @@ export function ReportApprovalsView() {
                     sx={adminTableBodyRowSx({ clickable: true })}
                   >
                     <TableCell>
-                      <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>
-                        {applicantName}
-                      </Typography>
-                      <Typography sx={{ fontSize: 12, color: '#8891A6' }}>App No. {appNo}</Typography>
+                      <LiveApplicantCell name={applicantName} email={signUpData.email} subtitle={`App No. ${appNo}`} />
                     </TableCell>
                     <TableCell>
                       <AdminTypePill label="Credit Approval" tone="success" />
@@ -382,10 +371,7 @@ export function ReportApprovalsView() {
                     sx={adminTableBodyRowSx({ clickable: true })}
                   >
                     <TableCell>
-                      <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>
-                        {applicantName}
-                      </Typography>
-                      <Typography sx={{ fontSize: 12, color: '#8891A6' }}>App No. {appNo}</Typography>
+                      <LiveApplicantCell name={applicantName} email={signUpData.email} subtitle={`App No. ${appNo}`} />
                     </TableCell>
                     <TableCell>
                       <AdminTypePill label="Presentation" tone="info" />
@@ -420,10 +406,7 @@ export function ReportApprovalsView() {
                     sx={adminTableBodyRowSx({ clickable: true })}
                   >
                     <TableCell>
-                      <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>
-                        {applicantName}
-                      </Typography>
-                      <Typography sx={{ fontSize: 12, color: '#8891A6' }}>App No. {appNo}</Typography>
+                      <LiveApplicantCell name={applicantName} email={signUpData.email} subtitle={`App No. ${appNo}`} />
                     </TableCell>
                     <TableCell>
                       <AdminTypePill label="Memorandum Approval" tone="info" />
@@ -462,10 +445,7 @@ export function ReportApprovalsView() {
                       sx={adminTableBodyRowSx({ clickable: true })}
                     >
                       <TableCell>
-                        <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>
-                          {applicantName}
-                        </Typography>
-                        <Typography sx={{ fontSize: 12, color: '#8891A6' }}>App No. {appNo}</Typography>
+                        <LiveApplicantCell name={applicantName} email={signUpData.email} subtitle={`App No. ${appNo}`} />
                       </TableCell>
                       <TableCell>
                         <AdminTypePill label={row.label} tone="info" />
@@ -507,10 +487,7 @@ export function ReportApprovalsView() {
                         sx={adminTableBodyRowSx({ clickable: true })}
                       >
                         <TableCell>
-                          <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>
-                            {applicantName}
-                          </Typography>
-                          <Typography sx={{ fontSize: 12, color: '#8891A6' }}>App No. {appNo}</Typography>
+                          <LiveApplicantCell name={applicantName} email={signUpData.email} subtitle={`App No. ${appNo}`} />
                         </TableCell>
                         <TableCell>
                           <AdminTypePill label="Financial Report" tone="info" />

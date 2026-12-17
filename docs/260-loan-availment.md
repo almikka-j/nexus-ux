@@ -17,8 +17,8 @@ system's (not the screenshot's).
 ## Pages
 
 - **List** — `/admin/loan-availment` (`loan-availment-list-view.tsx`). Always shows the live
-  application's row: Applicant (name, App No.), Approved Loan Amount (the Credit Line), Prepared By,
-  Submitted On, Status — **Ready for Availment**, **In Progress** (the slip is started), **Submitted**.
+  application's row (columns 2026-12-16): Applicant (name, App No.), Loan Facility (Credit Type under it),
+  Approved Amount (the Credit Line), Loanable Amount, Release Date (expected), Status — **Ready for Availment**, **In Progress** (the slip is started), **Submitted**.
   **Nothing waits here** (2026-12-14): no "Not ready", no waiting notice — once an application is in
   Loan Availment everything before it is done. The row opens the slip.
 - **Processing Slip** — `/admin/loan-availment/[id]` (`loan-availment-detail-view.tsx`, `id` = the
@@ -88,8 +88,9 @@ Sample Data** clears the slip, submitted or not (it resets the demo).
 
 ## Amortization Schedule (2026-12-14)
 
-Loan Processing's second page, after Loan Availment: `/admin/amortization-schedule` (list, live row:
-Applicant, Principal, Release Date, No. of Amortization, Status) → `/admin/amortization-schedule/[id]`.
+Loan Processing's second page, after Loan Availment: `/admin/amortization-schedule` (list, live row —
+columns 2026-12-16: Applicant (PN No. under it), Principal, Monthly Amortization, Payments (count ·
+interval, computation type under), Release → Maturity, Status) → `/admin/amortization-schedule/[id]`.
 Code: `src/sections/admin/amortization-schedule/` — `amortization-state.ts` (types, formulas, schedule
 edits), `amortization-source.ts` (defaults + account values), `amortization-figures.tsx`,
 `amortization-detail-view.tsx`, `amortization-report.tsx`, `amortization-list-view.tsx`.

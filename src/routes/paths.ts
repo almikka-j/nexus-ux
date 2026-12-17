@@ -71,6 +71,8 @@ export const paths = {
     negativeList: '/admin/negative-list',
     // Legal Document Management — the legal template library, reached from the nav's "⋯" menu.
     legalDocuments: '/admin/legal-documents',
+    // Reports (2026-12-16, the nav's "⋯"): every report's template on one page, picked from a dropdown.
+    reports: '/admin/reports',
     appraisalAppraiser: '/admin/appraisal-appraiser',
     appraisalAppraiserBundle: (bundleId: string) => `/admin/appraisal-appraiser/${bundleId}`,
     // Read-only Appraisal Report view for one bundle — opened in a new tab

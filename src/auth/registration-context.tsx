@@ -168,7 +168,9 @@ function readStoredState(): RegistrationState {
   }
 }
 
-export function RegistrationProvider({ children }: { children: React.ReactNode }) {
+// `preview` (2026-12-17, the Reports page): an in-memory copy that starts from the saved state and
+// never writes back.
+export function RegistrationProvider({ children, preview = false }: { children: React.ReactNode; preview?: boolean }) {
   const [state, setState] = useState<RegistrationState>(initialState);
   const [hydrated, setHydrated] = useState(false);
 
@@ -178,9 +180,9 @@ export function RegistrationProvider({ children }: { children: React.ReactNode }
   }, []);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || preview) return;
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  }, [state, hydrated]);
+  }, [state, hydrated, preview]);
 
   const value = useMemo<RegistrationContextValue>(
     () => ({

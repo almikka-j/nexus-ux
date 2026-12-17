@@ -54,6 +54,7 @@ import {
   buildSampleMachineriesReport,
 } from './appraisal/sample-appraisal-report';
 import { getAppraisalBundleStatus, APPRAISAL_BUNDLE_STATUS_COPY } from './appraisal/appraisal-bundle-status';
+import { LiveApplicantCell } from './live-applicant-cell';
 
 // ----------------------------------------------------------------------
 // This is the Appraiser's own workspace — framed as personal work ("My
@@ -532,12 +533,7 @@ export function AppraisalAppraiserView() {
                             </Typography>
                           </TableCell>
                           <TableCell>
-                            <Typography sx={{ fontSize: 13.5, color: '#5A6273' }}>
-                              {applicantName}
-                            </Typography>
-                            <Typography sx={{ fontSize: 11.5, color: '#8891A6' }}>
-                              App No. {getLoanNumber(signUpData!.email)}
-                            </Typography>
+                            <LiveApplicantCell name={applicantName} email={signUpData!.email} subtitle={`App No. ${getLoanNumber(signUpData!.email)}`} />
                           </TableCell>
                           <TableCell>
                             <Box

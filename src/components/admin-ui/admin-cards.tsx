@@ -41,6 +41,7 @@ export function AdminPreviewCard({
   disabled = false,
   disabledText,
   icon = 'solar:document-text-bold-duotone',
+  secondary,
 }: {
   text: string;
   buttonLabel: string;
@@ -48,6 +49,9 @@ export function AdminPreviewCard({
   disabled?: boolean;
   disabledText?: string;
   icon?: string;
+  /** A second outlined button before the preview (2026-12-16) — e.g. Edit beside Preview on a document
+   * card; same size and style, so the cards stay alike. */
+  secondary?: { label: string; onClick: () => void; icon?: string; disabled?: boolean };
 }) {
   return (
     <Box sx={adminCardSx}>
@@ -63,15 +67,28 @@ export function AdminPreviewCard({
             {disabled && disabledText ? disabledText : text}
           </Typography>
         </Stack>
-        <Button
-          onClick={onClick}
-          disabled={disabled}
-          variant="outlined"
-          startIcon={<Iconify icon={icon} width={18} />}
-          sx={{ ...outlinedNavyButtonSx, px: 2, flexShrink: 0 }}
-        >
-          {buttonLabel}
-        </Button>
+        <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
+          {secondary && (
+            <Button
+              onClick={secondary.onClick}
+              disabled={secondary.disabled}
+              variant="outlined"
+              startIcon={<Iconify icon={secondary.icon ?? 'solar:pen-bold-duotone'} width={18} />}
+              sx={{ ...outlinedNavyButtonSx, px: 2, flexShrink: 0 }}
+            >
+              {secondary.label}
+            </Button>
+          )}
+          <Button
+            onClick={onClick}
+            disabled={disabled}
+            variant="outlined"
+            startIcon={<Iconify icon={icon} width={18} />}
+            sx={{ ...outlinedNavyButtonSx, px: 2, flexShrink: 0 }}
+          >
+            {buttonLabel}
+          </Button>
+        </Stack>
       </Stack>
     </Box>
   );

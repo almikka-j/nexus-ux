@@ -97,10 +97,11 @@ export const loanProcessingItems = [
 ];
 
 // The nav's "⋯" (more) menu (2026-12-03): pages that aren't steps or
-// request queues — Negative List and Legal Document Management.
+// request queues — Negative List, Legal Document Management and (2026-12-16) Reports.
 export const moreItems = [
   { title: 'Negative List', step: null, path: paths.admin.negativeList },
   { title: 'Legal Document Management', step: null, path: paths.admin.legalDocuments },
+  { title: 'Reports', step: null, path: paths.admin.reports },
 ];
 
 export const adminNavData = [

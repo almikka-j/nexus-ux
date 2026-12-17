@@ -48,6 +48,7 @@ import {
   FieldColumnTable,
   AdminEntryCard,
   AdminAddEntryButton,
+  AdminPreviewCard,
   AdminFormGroupLabel,
   AdminInlineEdit,
   AdminFileDropzone,
@@ -202,7 +203,7 @@ const COMPONENT_REGISTRY: { g: string; name: string; purpose: string; source: st
   {
     g: "G9",
     name: "AdminPreviewCard",
-    purpose: "Preview card — text + button",
+    purpose: "Preview card — text + button (secondary: a second button before it, e.g. Edit)",
     source: "components/admin-ui/admin-cards.tsx",
     usedIn: "call-report-view, credit-approval-view, credit-scoring-view, initial-credit-checking-view"
   },
@@ -1465,6 +1466,24 @@ export function DesignSystemView() {
                 ['Source', <code key="value">components/admin-ui/admin-cards.tsx</code>],
                 ['Specs', 'title 11.5/800 uppercase #3B4256 · hint 11.5 #9AA2B4 · action at the right of the same row (ml auto), never under the list · Add disabled while an entry is being added or edited'],
                 ['Used in', 'amortization-detail-view (Co-makers → Add Co-maker)'],
+              ]}
+            />
+            <SubHeading>AdminPreviewCard with a second button — Edit + Preview</SubHeading>
+            <Stack spacing={1.5}>
+              <AdminPreviewCard
+                text="Promissory Note — PN No. PGFC-2026-000123, for Home Renovation / Construction."
+                secondary={{ label: 'Edit', icon: 'solar:pen-bold-duotone', onClick: () => showToast('Edit modal opened') }}
+                buttonLabel="Preview"
+                onClick={() => showToast('Preview opened')}
+              />
+              <AdminPreviewCard icon="solar:bill-list-bold-duotone" text="Disclosure Statement (R.A. 3765) — net proceeds ₱1,250,000.00." buttonLabel="Preview" onClick={() => showToast('Preview opened')} />
+            </Stack>
+            <Spec
+              rows={[
+                ['Component', <span key="value"><code>AdminPreviewCard({'{ text, buttonLabel, onClick, icon?, disabled?, disabledText?, secondary? }'})</code> · G9</span>],
+                ['Source', <code key="value">components/admin-ui/admin-cards.tsx</code>],
+                ['Specs', 'icon 18 + text 13 #5A6273 left · buttons right, outlined navy, same size · secondary { label, onClick, icon?, disabled? } sits before the main button (default icon pen) · several documents on one page = one card each, alike; no details on the card — the edit opens a modal'],
+                ['Used in', 'New (2026-12-16) — for a document card that is edited and previewed (Edit + Preview)'],
               ]}
             />
             <AdminTableEmptyState compact icon="solar:document-text-bold-duotone" title="No promissory notes yet" description="Upload the signed promissory note with remarks." action={<AdminAddEntryButton label="Add Promissory Note" onClick={() => showToast('Promissory note added')} />} />

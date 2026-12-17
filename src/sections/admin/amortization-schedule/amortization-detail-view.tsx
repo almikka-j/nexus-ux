@@ -151,7 +151,7 @@ const cellBoxSx = {
 } as const;
 
 /** A co-maker's fields — open only while adding or editing one (2026-12-15). */
-function ComakerForm({
+export function ComakerForm({
   value,
   onChange,
   onCancel,

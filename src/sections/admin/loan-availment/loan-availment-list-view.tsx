@@ -34,6 +34,7 @@ import { getLoanNumber } from 'src/utils/get-loan-number';
 
 import { useSlipSource } from './loan-availment-source';
 import { loanAvailmentStatus } from './loan-availment-state';
+import { LiveApplicantCell } from '../live-applicant-cell';
 
 // ----------------------------------------------------------------------
 // Loan Availment list (2026-12-11) — Loan Processing's first page. The live application is always
@@ -42,6 +43,7 @@ import { loanAvailmentStatus } from './loan-availment-state';
 // ----------------------------------------------------------------------
 
 const cellTextSx = { fontSize: 13.5, color: '#5A6273' } as const;
+const subTextSx = { fontSize: 12, color: '#8891A6' } as const;
 
 export function LoanAvailmentListView() {
   const router = useRouter();
@@ -87,11 +89,13 @@ export function LoanAvailmentListView() {
           <AdminTableCard>
             <TableHead>
               <TableRow sx={adminTableHeadRowSx}>
-                <TableCell sx={{ width: '26%' }}>Applicant</TableCell>
-                <TableCell sx={{ width: '20%' }}>Approved Loan Amount</TableCell>
-                <TableCell sx={{ width: '20%' }}>Prepared By</TableCell>
-                <TableCell sx={{ width: '16%' }}>Submitted On</TableCell>
-                <TableCell sx={{ width: '18%' }}>Status</TableCell>
+                {/* What the officer needs to pick the slip up (2026-12-16): the loan, the amounts, the release. */}
+                <TableCell sx={{ width: '24%' }}>Applicant</TableCell>
+                <TableCell sx={{ width: '18%' }}>Loan Facility</TableCell>
+                <TableCell sx={{ width: '16%' }}>Approved Amount</TableCell>
+                <TableCell sx={{ width: '16%' }}>Loanable Amount</TableCell>
+                <TableCell sx={{ width: '12%' }}>Release Date</TableCell>
+                <TableCell sx={{ width: '14%' }}>Status</TableCell>
                 <TableCell sx={{ width: 44 }} />
               </TableRow>
             </TableHead>
@@ -102,21 +106,20 @@ export function LoanAvailmentListView() {
                 sx={adminTableBodyRowSx({ clickable: true })}
               >
                 <TableCell>
-                  <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>{applicantName}</Typography>
-                  <Typography sx={{ fontSize: 12, color: '#8891A6' }}>App No. {appNo}</Typography>
+                  <LiveApplicantCell name={applicantName} email={signUpData.email} subtitle={`App No. ${appNo}`} />
+                </TableCell>
+                <TableCell>
+                  <Typography sx={cellTextSx}>{source.loanFacility}</Typography>
+                  <Typography sx={subTextSx}>{source.creditType}</Typography>
                 </TableCell>
                 <TableCell>
                   <Typography sx={cellTextSx}>{source.creditLine}</Typography>
                 </TableCell>
                 <TableCell>
-                  <Typography sx={cellTextSx} noWrap>
-                    {slip.preparedBy || '—'}
-                  </Typography>
+                  <Typography sx={cellTextSx}>{slip.loanableAmount ? `₱${Number(slip.loanableAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })}` : '—'}</Typography>
                 </TableCell>
                 <TableCell>
-                  <Typography sx={cellTextSx}>
-                    {slip.submittedAt ? formatAdminDate(slip.submittedAt) : '—'}
-                  </Typography>
+                  <Typography sx={cellTextSx}>{slip.expectedReleaseDate ? formatAdminDate(slip.expectedReleaseDate) : '—'}</Typography>
                 </TableCell>
                 <TableCell>
                   <StatusBadge tone={status.tone} label={status.label} />

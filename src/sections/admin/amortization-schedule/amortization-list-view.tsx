@@ -30,10 +30,11 @@ import {
   adminTableBodyRowSx,
   outlinedNavyButtonSx,
 } from 'src/components/admin-ui';
-import { getLoanNumber } from 'src/utils/get-loan-number';
 
+import { pesoAmount } from './amortization-figures';
 import { amortizationStatus } from './amortization-state';
 import { useAmortizationSource } from './amortization-source';
+import { LiveApplicantCell } from '../live-applicant-cell';
 
 // ----------------------------------------------------------------------
 // Amortization Schedule list (2026-12-14) — Loan Processing's second page. The live application is
@@ -42,16 +43,16 @@ import { useAmortizationSource } from './amortization-source';
 // ----------------------------------------------------------------------
 
 const cellTextSx = { fontSize: 13.5, color: '#5A6273' } as const;
+const subTextSx = { fontSize: 12, color: '#8891A6' } as const;
 
 export function AmortizationListView() {
   const router = useRouter();
   const { signUpData } = useRegistration();
   const { review } = useAdmin();
-  const { inputs, figures } = useAmortizationSource();
+  const { inputs, figures, account } = useAmortizationSource();
   const status = amortizationStatus(review.amortization);
 
   const applicantName = signUpData ? `${signUpData.firstName} ${signUpData.lastName}` : '';
-  const appNo = signUpData ? getLoanNumber(signUpData.email) : '';
 
   return (
     <Container disableGutters maxWidth={false} sx={{ ...adminPageSx, px: { xs: 2, md: 5 } }}>
@@ -85,11 +86,13 @@ export function AmortizationListView() {
           <AdminTableCard>
             <TableHead>
               <TableRow sx={adminTableHeadRowSx}>
-                <TableCell sx={{ width: '26%' }}>Applicant</TableCell>
-                <TableCell sx={{ width: '18%' }}>Principal</TableCell>
-                <TableCell sx={{ width: '18%' }}>Release Date</TableCell>
-                <TableCell sx={{ width: '18%' }}>No. of Amortization</TableCell>
-                <TableCell sx={{ width: '20%' }}>Status</TableCell>
+                {/* What the schedule is (2026-12-16): the loan, the payment, how many, from when to when. */}
+                <TableCell sx={{ width: '24%' }}>Applicant</TableCell>
+                <TableCell sx={{ width: '15%' }}>Principal</TableCell>
+                <TableCell sx={{ width: '16%' }}>Monthly Amortization</TableCell>
+                <TableCell sx={{ width: '16%' }}>Payments</TableCell>
+                <TableCell sx={{ width: '15%' }}>Release → Maturity</TableCell>
+                <TableCell sx={{ width: '14%' }}>Status</TableCell>
                 <TableCell sx={{ width: 44 }} />
               </TableRow>
             </TableHead>
@@ -100,17 +103,21 @@ export function AmortizationListView() {
                 sx={adminTableBodyRowSx({ clickable: true })}
               >
                 <TableCell>
-                  <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: '#14172A' }}>{applicantName}</Typography>
-                  <Typography sx={{ fontSize: 12, color: '#8891A6' }}>App No. {appNo}</Typography>
+                  <LiveApplicantCell name={applicantName} email={signUpData.email} subtitle={`PN No. ${account.promissoryNote}`} />
                 </TableCell>
                 <TableCell>
-                  <Typography sx={cellTextSx}>{figures.principal ? `₱${figures.principal.toLocaleString('en-US', { minimumFractionDigits: 2 })}` : '—'}</Typography>
+                  <Typography sx={cellTextSx}>{figures.principal ? pesoAmount(figures.principal) : '—'}</Typography>
                 </TableCell>
                 <TableCell>
-                  <Typography sx={cellTextSx}>{inputs.releaseDate ? formatAdminDate(inputs.releaseDate) : '—'}</Typography>
+                  <Typography sx={cellTextSx}>{figures.amortization ? pesoAmount(figures.amortization) : '—'}</Typography>
                 </TableCell>
                 <TableCell>
                   <Typography sx={cellTextSx}>{inputs.numberOfAmortization ? `${inputs.numberOfAmortization} · ${inputs.paymentInterval}` : '—'}</Typography>
+                  <Typography sx={subTextSx}>{inputs.computationType || '—'}</Typography>
+                </TableCell>
+                <TableCell>
+                  <Typography sx={cellTextSx}>{inputs.releaseDate ? formatAdminDate(inputs.releaseDate) : '—'}</Typography>
+                  <Typography sx={subTextSx}>{figures.maturityDate ? `to ${formatAdminDate(figures.maturityDate)}` : '—'}</Typography>
                 </TableCell>
                 <TableCell>
                   <StatusBadge tone={status.tone} label={status.label} />
