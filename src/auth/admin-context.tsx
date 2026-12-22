@@ -94,6 +94,7 @@ import { sampleMemoFields, buildSampleMemoVotes, simulateMemorandumOutcome, fill
 import type { ClientResponse, MemorandumFields, CollateralAmendment, ReviewsApprovalDraft } from 'src/sections/admin/reviews-approval/reviews-approval-types';
 import { checkedApproval, approvedApproval, returnedApproval, submittedApproval, type LoanProcessingDoc } from 'src/sections/admin/loan-processing/loan-processing-approval';
 import { hydrateAmortization, sampleAmortization, createInitialAmortization, type AmortizationDraft, type AmortizationDefaults } from 'src/sections/admin/amortization-schedule/amortization-state';
+import { hydratePnDisclosure, samplePnDisclosure, createInitialPnDisclosure, type PnDisclosureDraft } from 'src/sections/admin/pn-disclosure/pn-disclosure-state';
 import { hydrateLoanAvailment, sampleLoanAvailment, loanAvailmentMissing, createInitialLoanAvailment, type LoanAvailmentDraft } from 'src/sections/admin/loan-availment/loan-availment-state';
 import { SAMPLE_LEGAL_DOCUMENTS } from 'src/sections/admin/credit-approval/sample-credit-approval';
 import { hydrateFinancialOverview, buildSampleFinancialOverview, createInitialFinancialOverview } from 'src/sections/admin/financial-overview/financial-overview-state';
@@ -2115,6 +2116,8 @@ export type ApplicationReview = {
   loanAvailment: LoanAvailmentDraft;
   // Loan Processing → Amortization Schedule (docs/260-loan-availment.md § Amortization Schedule).
   amortization: AmortizationDraft;
+  // Loan Processing → PN & Disclosure (docs/260-loan-availment.md § PN & Disclosure, 2026-12-16).
+  pnDisclosure: PnDisclosureDraft;
   // Per-report approvals for Financial Statement / Financial Highlights /
   // Cash Flow Statement (Request → Report Approvals) — see
   // src/sections/admin/financial-report-approvals.ts.
@@ -2354,6 +2357,14 @@ type AdminContextValue = AdminState & {
   submitAmortization: (by: string | null) => void;
   fillAmortizationSample: (defaults: AmortizationDefaults, officer: string | null) => void;
   clearAmortizationSample: () => void;
+  /** PN & Disclosure (2026-12-16): the Loan Purpose and signatories; the first edit stamps Prepared By. */
+  setPnDisclosure: (fields: Partial<PnDisclosureDraft>, by: string | null) => void;
+  /** Submit both documents — one Check → Approve. */
+  submitPnDisclosure: (by: string | null) => void;
+  /** Fill with Sample Data — also fills the Amortization Schedule when the officer hasn't started one,
+   * so no figure on the page is blank. */
+  fillPnDisclosureSample: (amortizationDefaults: AmortizationDefaults, officer: string | null) => void;
+  clearPnDisclosureSample: () => void;
   /** Loan Processing's Check → Approve (2026-12-14, Report Approvals): the checker marks the submitted
    * Processing Slip / Amortization Schedule as Checked → For Approval; the approver Approves. Either can
    * Return it with a reason — the form reopens for the officer. */
@@ -3824,6 +3835,7 @@ export function createInitialReview(): ApplicationReview {
     legal: createInitialLegal(),
     loanAvailment: createInitialLoanAvailment(),
     amortization: createInitialAmortization(),
+    pnDisclosure: createInitialPnDisclosure(),
     financialReportApprovals: createInitialFinancialReportApprovals(),
     stepTimestamps: {},
     stepCompletedAt: {},
@@ -4128,6 +4140,7 @@ function readStoredState(): AdminState {
         legal: hydrateLegal(storedReview.legal),
         loanAvailment: hydrateLoanAvailment((storedReview as { loanAvailment?: Partial<LoanAvailmentDraft> }).loanAvailment),
         amortization: hydrateAmortization((storedReview as { amortization?: Partial<AmortizationDraft> }).amortization),
+        pnDisclosure: hydratePnDisclosure((storedReview as { pnDisclosure?: Partial<PnDisclosureDraft> }).pnDisclosure),
         financialReportApprovals: hydrateFinancialReportApprovals(
           (storedReview as { financialReportApprovals?: unknown }).financialReportApprovals
         ),
@@ -5309,6 +5322,30 @@ export function AdminProvider({ children, preview = false }: { children: React.R
         ),
       clearAmortizationSample: () =>
         setState((prev) => (prev.review.amortization.sampleData ? { ...prev, review: { ...prev.review, amortization: createInitialAmortization() } } : prev)),
+      setPnDisclosure: (fields, by) =>
+        setState((prev) => {
+          const current = prev.review.pnDisclosure;
+          if (current.submittedAt) return prev;
+          const pnDisclosure = { ...current, ...fields, startedAt: current.startedAt ?? new Date().toISOString(), preparedBy: current.preparedBy ?? by };
+          return { ...prev, review: { ...prev.review, pnDisclosure } };
+        }),
+      submitPnDisclosure: (by) =>
+        setState((prev) => {
+          const current = prev.review.pnDisclosure;
+          if (current.submittedAt) return prev;
+          return { ...prev, review: { ...prev.review, pnDisclosure: { ...current, submittedAt: new Date().toISOString(), submittedBy: by, approval: submittedApproval() } } };
+        }),
+      fillPnDisclosureSample: (amortizationDefaults, officer) =>
+        setState((prev) => {
+          if (prev.review.pnDisclosure.submittedAt) return prev;
+          let { amortization } = prev.review;
+          // The figures come from the schedule: a sample one when the officer hasn't started it — an
+          // officer's own schedule is never touched. (Its approval isn't waited on here.)
+          if (!amortization.startedAt && !amortization.submittedAt) amortization = sampleAmortization(amortization, amortizationDefaults, officer);
+          return { ...prev, review: { ...prev.review, amortization, pnDisclosure: samplePnDisclosure(prev.review.pnDisclosure, officer) } };
+        }),
+      clearPnDisclosureSample: () =>
+        setState((prev) => (prev.review.pnDisclosure.sampleData ? { ...prev, review: { ...prev.review, pnDisclosure: createInitialPnDisclosure() } } : prev)),
       checkLoanProcessing: (doc, by) =>
         setState((prev) => {
           const current = prev.review[doc];

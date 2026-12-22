@@ -25,7 +25,8 @@ type Step =
   | 'credit-scoring'
   | 'credit-approval'
   | 'loan-availment'
-  | 'amortization';
+  | 'amortization'
+  | 'pn-disclosure';
 
 export function ReportsSampleFiller() {
   const { signUpData, application, hydrated: regHydrated, loadSample } = useRegistration();
@@ -36,7 +37,7 @@ export function ReportsSampleFiller() {
   const done = useRef(new Set<Step>());
 
   const officer = application.assignedOfficer ?? (adminUser ? `${adminUser.firstName} ${adminUser.lastName}` : null);
-  const { callReport, creditScoring, creditApproval, loanAvailment } = review;
+  const { callReport, creditScoring, creditApproval, loanAvailment, pnDisclosure } = review;
 
   const blank: Record<Step, boolean> = {
     application: !signUpData || !application.personalInfo,
@@ -49,6 +50,7 @@ export function ReportsSampleFiller() {
     'credit-approval': !creditApproval.submittedSnapshot && !creditApproval.sampleData && creditApproval.aoJustification === '',
     'loan-availment': !loanAvailment.submittedAt && !loanAvailment.requestedAt && !loanAvailment.loanableAmount,
     amortization: !review.amortization.submittedAt && !review.amortization.startedAt,
+    'pn-disclosure': !pnDisclosure.submittedAt && !pnDisclosure.startedAt,
   };
   const order = Object.keys(blank) as Step[];
   const step = hydrated && regHydrated ? (order.find((key) => blank[key] && !done.current.has(key)) ?? null) : null;
@@ -88,6 +90,9 @@ export function ReportsSampleFiller() {
         break;
       case 'amortization':
         admin.fillAmortizationSample(amortization.defaults, officer);
+        break;
+      case 'pn-disclosure':
+        admin.fillPnDisclosureSample(amortization.defaults, officer);
         break;
       default:
         break;

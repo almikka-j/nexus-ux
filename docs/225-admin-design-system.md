@@ -561,7 +561,7 @@ Every icon is **Solar bold-duotone** (`solar:<name>-bold-duotone`) — the ones 
   live application via `LiveApplicantCell({ name, email, subtitle })` (`sections/admin/live-applicant-cell.tsx`):
   the name → Applicant Profile, the loan number (App No. / PN No.) → Application Profile, each its own
   click (the row still opens the step). Used by Report Approvals (every row), Memorandum Approvals,
-  Appraiser, Loan Availment, Amortization Schedule; the Application List, Fee
+  Appraiser, Loan Availment, Amortization Schedule, PN & Disclosure; the Application List, Fee
   Approvals and Payment already did it inline.
 - **`AdminAvatar` / `getAdminAvatarPalette(seed)`:** initial on a
   deterministic per-seed palette (6 tones), sizes 30 / 52 / 60. *(G4:
@@ -618,8 +618,11 @@ these instead of re-typing the pattern.
   the card that opens a page's formatted report. It sits directly above
   the decision card.
   - `secondary` (2026-12-16): `{ label, onClick, icon?, disabled? }` — a second outlined navy button
-    before the main one, same size (default icon pen) — e.g. **Edit** (opens a modal) + **Preview**.
-    Several documents on one page = one card each, alike — no details on the card.
+    before the main one, same size (default icon pen). PN & Disclosure: the Promissory Note's **Edit**
+    (opens a modal) + **Preview**; the Disclosure Statement's card has Preview only. Several documents
+    on one page = one card each, alike — no details on the card.
+  - `title` (2026-12-23): a card title over the text, which becomes its subtitle (the card-heading
+    type styles, no leading icon) — PN & Disclosure's Promissory Note and Disclosure Statement cards.
   - Layout: `adminCardSx`; an 18px `#5A6273` icon and a 13px `#5A6273`
     sentence on the left; an outlined navy button on the right. The row
     stacks on `xs`.
@@ -1060,13 +1063,13 @@ period.
   every report's page on one page — the report page's blue header (`ResultPageHeader`, no Back) with a
   grouped report dropdown at its right (Application: Call Report, Financial Statement, Financial
   Highlights, Cash Flow Statement, Bank Loans, Financial Overview, Credit Scoring, Credit Approval ·
-  Loan Processing: Processing Slip, Amortization Schedule); the
+  Loan Processing: Processing Slip, Amortization Schedule, Promissory Note, Disclosure Statement); the
   picked report below in the attached card, the same component its step shows. Every report has content
   (2026-12-17): the reports render inside preview providers (`<RegistrationProvider preview>` +
   `<AdminProvider preview>`: an in-memory copy of the live application, never written back) and
   `ReportsSampleFiller` puts sample data in each step that is still blank (application, Call Report,
   the Financial Evaluation parts via `fillFinancialEvaluationGaps`, Credit Scoring, Credit Approval,
-  Processing Slip, Amortization); the header meta says so. The page is `lg`, but `xl` for Financial Overview (`wide`, as on
+  Processing Slip, Amortization, PN & Disclosure); the header meta says so. The page is `lg`, but `xl` for Financial Overview (`wide`, as on
   its own page; 2026-12-17). The side nav shows it as a "More" section.
 - **Floating settings popover** (`nav-settings-button.tsx`, bottom-right
   gear): "Menu navigation" (the nav-mode toggle), "Page actions" (per-page

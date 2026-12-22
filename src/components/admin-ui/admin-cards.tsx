@@ -42,7 +42,10 @@ export function AdminPreviewCard({
   disabledText,
   icon = 'solar:document-text-bold-duotone',
   secondary,
+  title,
 }: {
+  /** With a title (2026-12-23) the card reads like the others: a card title over the text as its subtitle. */
+  title?: string;
   text: string;
   buttonLabel: string;
   onClick: () => void;
@@ -61,12 +64,21 @@ export function AdminPreviewCard({
         justifyContent="space-between"
         spacing={1.5}
       >
-        <Stack direction="row" spacing={1} alignItems="center">
-          <Iconify icon={icon} width={18} sx={{ color: '#5A6273', flexShrink: 0 }} />
-          <Typography sx={{ fontSize: 13, color: '#5A6273' }}>
-            {disabled && disabledText ? disabledText : text}
-          </Typography>
-        </Stack>
+        {title ? (
+          <Box sx={{ minWidth: 0 }}>
+            <Typography sx={adminTypographySx.cardTitle}>{title}</Typography>
+            <Typography component="div" sx={adminTypographySx.denseSubtitle}>
+              {disabled && disabledText ? disabledText : text}
+            </Typography>
+          </Box>
+        ) : (
+          <Stack direction="row" spacing={1} alignItems="center">
+            <Iconify icon={icon} width={18} sx={{ color: '#5A6273', flexShrink: 0 }} />
+            <Typography sx={{ fontSize: 13, color: '#5A6273' }}>
+              {disabled && disabledText ? disabledText : text}
+            </Typography>
+          </Stack>
+        )}
         <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
           {secondary && (
             <Button

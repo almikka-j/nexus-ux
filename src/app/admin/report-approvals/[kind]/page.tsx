@@ -31,5 +31,7 @@ export default function Page({ params }: { params: { kind: string } }) {
   // Loan Processing's Check → Approve (2026-12-14).
   if (params.kind === 'processing-slip') return <LoanProcessingApprovalDetailView doc="loanAvailment" />;
   if (params.kind === 'amortization-schedule') return <LoanProcessingApprovalDetailView doc="amortization" />;
+  // PN & Disclosure (2026-12-16) — both documents, one Check → Approve.
+  if (params.kind === 'pn-disclosure') return <LoanProcessingApprovalDetailView doc="pnDisclosure" />;
   return <CallReportApprovalBundleView />;
 }

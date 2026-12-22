@@ -119,9 +119,12 @@ export const paths = {
     loanAvailmentDetail: (id: string) => `/admin/loan-availment/${id}`,
     amortizationSchedule: '/admin/amortization-schedule',
     amortizationScheduleDetail: (id: string) => `/admin/amortization-schedule/${id}`,
+    // PN & Disclosure (2026-12-16): the Promissory Note and the Disclosure Statement on one page.
+    pnDisclosure: '/admin/pn-disclosure',
+    pnDisclosureDetail: (id: string) => `/admin/pn-disclosure/${id}`,
     // `part` picks the financial report (financial-report kind only).
     reportApprovalsDetail: (
-      kind: 'call-report' | 'appraisal' | 'credit-scoring' | 'credit-approval' | 'financial-report' | 'presentation' | 'memorandum' | 'processing-slip' | 'amortization-schedule',
+      kind: 'call-report' | 'appraisal' | 'credit-scoring' | 'credit-approval' | 'financial-report' | 'presentation' | 'memorandum' | 'processing-slip' | 'amortization-schedule' | 'pn-disclosure',
       part?: string
     ) => `/admin/report-approvals/${kind}${part ? `?part=${part}` : ''}`,
     // A single unified queue of every approved CI Fee / Appraisal Fee

@@ -26,6 +26,7 @@ import { calculateCreditScoring } from '../credit-scoring/credit-scoring-calcula
 import { ProcessingSlipReportContent } from '../loan-availment/loan-availment-report';
 import { AmortizationReportContent } from '../amortization-schedule/amortization-report';
 import { FinancialOverviewReportContent } from '../financial-overview/financial-overview-report';
+import { PromissoryNoteContent, DisclosureStatementContent } from '../pn-disclosure/pn-disclosure-reports';
 
 // ----------------------------------------------------------------------
 // Reports (2026-12-16, the nav's "⋯" menu): every report's page in one place — pick it from the
@@ -61,6 +62,8 @@ const REPORT_GROUPS: { title: string; reports: ReportEntry[] }[] = [
     reports: [
       { key: 'processing-slip', label: 'Processing Slip', step: 'Loan Availment', render: () => <ProcessingSlipReportContent /> },
       { key: 'amortization-schedule', label: 'Amortization Schedule', step: 'Amortization Schedule', render: () => <AmortizationReportContent /> },
+      { key: 'promissory-note', label: 'Promissory Note', step: 'PN & Disclosure', render: () => <PromissoryNoteContent /> },
+      { key: 'disclosure-statement', label: 'Disclosure Statement', step: 'PN & Disclosure', render: () => <DisclosureStatementContent /> },
     ],
   },
 ];

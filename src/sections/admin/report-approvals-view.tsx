@@ -132,6 +132,14 @@ export function ReportApprovalsView() {
       submittedAt: amortizationDraft.submittedAt,
       status: LOAN_PROCESSING_APPROVAL_COPY[amortizationDraft.approval.status],
     },
+    {
+      kind: 'pn-disclosure' as const,
+      label: 'PN & Disclosure',
+      details: 'Promissory Note · Disclosure Statement',
+      requestedBy: review.pnDisclosure.preparedBy || '—',
+      submittedAt: review.pnDisclosure.submittedAt,
+      status: LOAN_PROCESSING_APPROVAL_COPY[review.pnDisclosure.approval.status],
+    },
   ];
 
   // Presentation (presentation-view.tsx): the committee votes once it is presented.

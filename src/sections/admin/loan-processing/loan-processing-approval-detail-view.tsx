@@ -32,6 +32,9 @@ import { ProcessingSlipReportContent } from '../loan-availment/loan-availment-re
 import { pesoAmount } from '../amortization-schedule/amortization-figures';
 import { useAmortizationSource } from '../amortization-schedule/amortization-source';
 import { AmortizationReportContent } from '../amortization-schedule/amortization-report';
+import { longDate } from '../loan-availment/loan-availment-source';
+import { usePnDisclosureSource } from '../pn-disclosure/pn-disclosure-source';
+import { PromissoryNoteContent, DisclosureStatementContent } from '../pn-disclosure/pn-disclosure-reports';
 import { LOAN_PROCESSING_DOC_LABEL, LOAN_PROCESSING_APPROVAL_COPY, type LoanProcessingDoc } from './loan-processing-approval';
 
 // ----------------------------------------------------------------------
@@ -50,6 +53,7 @@ export function LoanProcessingApprovalDetailView({ doc }: { doc: LoanProcessingD
   const { signUpData } = useRegistration();
   const slip = useSlipSource();
   const amortization = useAmortizationSource();
+  const pn = usePnDisclosureSource();
   const [returnOpen, setReturnOpen] = useState(false);
   const [reason, setReason] = useState('');
 
@@ -78,6 +82,13 @@ export function LoanProcessingApprovalDetailView({ doc }: { doc: LoanProcessingD
           { label: 'Prepared By', value: draft.preparedBy || '—' },
           { label: 'Submitted On', value: at(draft.submittedAt) },
         ]
+      : doc === 'pnDisclosure'
+        ? [
+            { label: 'Principal', value: amortization.figures.principal ? pesoAmount(amortization.figures.principal) : '—' },
+            { label: 'Maturity Date', value: longDate(amortization.figures.maturityDate) },
+            { label: 'Prepared By', value: draft.preparedBy || '—' },
+            { label: 'Submitted On', value: at(draft.submittedAt) },
+          ]
       : [
           { label: 'Principal', value: amortization.figures.principal ? pesoAmount(amortization.figures.principal) : '—' },
           { label: 'Net Proceeds', value: amortization.figures.principal ? pesoAmount(amortization.figures.netProceeds) : '—' },
@@ -115,15 +126,29 @@ export function LoanProcessingApprovalDetailView({ doc }: { doc: LoanProcessingD
 
         <AdminApprovalHeaderCard
           title={slip.accountName || `${signUpData.firstName} ${signUpData.lastName}`}
-          subtitle={`${label} · ${doc === 'amortization' ? `PN No. ${amortization.account.promissoryNote}` : signUpData.email}`}
+          subtitle={`${label} · ${doc !== 'loanAvailment' ? `PN No. ${amortization.account.promissoryNote}` : signUpData.email}`}
           status={status}
           chips={chips}
         />
 
-        <Box sx={adminCardSx}>
-          <AdminCardHeading title={label} subtitle={`Review the ${label} below before ${approving ? 'deciding' : 'checking it'}.`} />
-          {doc === 'loanAvailment' ? <ProcessingSlipReportContent /> : <AmortizationReportContent />}
-        </Box>
+        {doc === 'pnDisclosure' ? (
+          // Two documents, one decision (2026-12-16): each report in its own card.
+          <>
+            <Box sx={adminCardSx}>
+              <AdminCardHeading title="Promissory Note" subtitle={`PN No. ${amortization.account.promissoryNote} — review it with the Disclosure Statement below.`} />
+              <PromissoryNoteContent />
+            </Box>
+            <Box sx={adminCardSx}>
+              <AdminCardHeading title="Disclosure Statement" subtitle={`Net proceeds ${pesoAmount(pn.disclosure.netProceeds)} — the same figures as the Amortization Schedule.`} />
+              <DisclosureStatementContent />
+            </Box>
+          </>
+        ) : (
+          <Box sx={adminCardSx}>
+            <AdminCardHeading title={label} subtitle={`Review the ${label} below before ${approving ? 'deciding' : 'checking it'}.`} />
+            {doc === 'loanAvailment' ? <ProcessingSlipReportContent /> : <AmortizationReportContent />}
+          </Box>
+        )}
 
         <AdminDecisionCard
           title={checking ? 'Your Check' : 'Your Decision'}

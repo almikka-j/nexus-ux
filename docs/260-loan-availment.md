@@ -1,7 +1,7 @@
 # Loan Availment (Loan Processing → Loan Availment)
 
 > **Maintenance rule:** update this file whenever anything under `src/sections/admin/loan-availment/`
-> or `src/sections/admin/amortization-schedule/`, the `review.loanAvailment` / `review.amortization` state / actions in `admin-context.tsx`, or the Loan Processing nav changes.
+> `src/sections/admin/amortization-schedule/` or `src/sections/admin/pn-disclosure/`, the `review.loanAvailment` / `review.amortization` / `review.pnDisclosure` state / actions in `admin-context.tsx`, or the Loan Processing nav changes.
 > Companion to `docs/218-reviews-and-approval.md` (the step before: the client Accepts the Approval
 > Letter), `docs/220-legal.md` (runs in parallel), and `docs/225-admin-design-system.md`.
 
@@ -180,9 +180,71 @@ generates on its own).
 `setAmortization`, `submitAmortization`, `fillAmortizationSample` (fills every field and generates the
 schedule; Sangla Titulo, Monthly, Post Dated Check, sample rates and charges), `clearAmortizationSample`.
 
+## PN & Disclosure (2026-12-16)
+
+Loan Processing's third page, after the Amortization Schedule: `/admin/pn-disclosure` (list, live row:
+Applicant (PN No. under it), Principal, Net Proceeds, Loan Purpose, Maturity Date, Status) → `/admin/pn-disclosure/[id]`. Code:
+`src/sections/admin/pn-disclosure/` — `pn-disclosure-state.ts` (draft, PN clauses, Disclosure figures),
+`pn-disclosure-source.ts`, `pn-disclosure-reports.tsx` (both reports, the preview modal, print),
+`pn-disclosure-detail-view.tsx`, `pn-edit-dialog.tsx`, `pn-disclosure-list-view.tsx`. The business's screenshots (legacy
+"Manage Details", PN, Disclosure Statement) give the content; the look is the design system's.
+
+**One page, two separate reports.** The Promissory Note and the Disclosure Statement on Loan / Credit
+Transaction (R.A. 3765, Truth in Lending Act) each have their own preview card → their own report modal
+with its own **Print** (the report alone, in a new window). One Submit sends both to one Check → Approve.
+
+**The page:** header card — the same as the Processing Slip's and the Amortization Schedule's
+(2026-12-16): PN No. · email · contact; chips Approved Loan Amount, Credit Type, Loan Facility, Approved
+Rate · Term (values, never fields) → two alike cards (`AdminPreviewCard`,
+2026-12-16 — no details on the page; each with a card title and subtitle since 2026-12-23): **Promissory Note** with **Edit** (gone once submitted) and
+**Preview**, and **Disclosure Statement** with **Preview** only (computed — nothing to edit) → **Submit
+PN & Disclosure**. **Edit Promissory Note** is a modal (`pn-edit-dialog.tsx`, standard header / footer,
+Cancel + Save Changes, toast "Promissory Note saved"): **Loan Purpose** (the Call Report's list —
+defaults to the Call Report's, else the application's; alone it spans the row, "Other" adds Specify;
+it fills PN clause 16) and **Signatories** (the borrower, then the schedule's co-makers until changed
+here — one line each with Edit / Remove, Add Signatory on the title row, fields only while adding /
+editing). **Nothing before it is waited on** (2026-12-16): once an application is at this page every
+earlier step counts as done — no "Amortization Schedule not approved" notice, no gate.
+
+**Promissory Note** (report layout since 2026-12-17 — numbered pill headers over FieldTables and the
+sign-off, like the Processing Slip and Amortization Schedule): **I Note Details** — PN No., Payee (the
+lender), Borrower, Loan Purpose, Principal, Interest Rate (the schedule's % per month × 12, per annum),
+Amount in Words, Value Date (Release Date), Maturity Date (the last payment), Payment (lump-sum when one
+payment, else installments); **II Promise to Pay** — the FOR VALUE RECEIVED paragraph; **III Terms and
+Conditions** — clauses 1–16 as a numbered list in a bordered box, like the Promise to Pay (not a table; the business's sample numbers two "16"s and no 11 —
+numbered in order here; clause 5's penalty = the schedule's Amortization Penalty rate, 5% when none);
+**IV Signatories** — laid out like the Sign-off (`AdminSignOff`): the borrower and each co-maker; then the sign-off
+(Prepared, Submitted, Checked, Approved By). **Wording to be reviewed by Legal.**
+
+**Disclosure Statement** — the same report layout as the Promissory Note since 2026-12-23: I Statement
+Details (Borrower, PN No., Address, R.A. 3765, Lender, Loan Granted), II Finance Charges, III Non-Finance
+Charges, IV Net Proceeds and Rates, V Schedule of Payment, VI Collateral, VII Additional Charges, VIII
+Certified Correct and IX Borrower's Acknowledgment (both laid out like the Sign-off), then the Sign-off;
+the form's lettering (A–D) stays in the row labels. Figures (`disclosureFigures`, all from the schedule): (A) Loan Granted = Principal;
+2 Finance Charges — interest on the schedule *not deducted*, Interest Discounted *deducted*, Processing
+Fee deducted → (B); 3 Non-Finance Charges, all deducted — Insurance Premium, Documentary Stamps, Others
+(Other Charges + the unpaid loans paid off) → (C); 4 Total Deductions (D) = B deducted + C; 5 Net
+Proceeds = A − D (**the schedule's Net Proceeds**); 6 finance charges ÷ loan granted; 7 EIR shown as
+the nominal rate p.a. (**the EIR method is to confirm with Finance**); 8 Schedule of Payment; 9
+Collateral (Real Estate / Chattels / Others / Unsecured from the application's collateral types); 10
+Additional Charges (penalty, 10% p.a. pre-termination, 10% / min ₱30,000 collection — the PN's);
+Certified Correct (laid out like the Sign-off since 2026-12-23 — `AdminSignOff`: title, name, the lender; `DISCLOSURE_CERTIFIERS` — the two officers on the business's sample, **to confirm
+with Finance**); the borrower's acknowledgment. Notarial Fees has no line of its own — part of Other
+Charges. The legacy sample's errors (the whole principal under Others, Net Proceeds ₱0) are not copied.
+
+**Submit** needs only a Loan Purpose. Status: Ready → In Progress →
+For Checking → For Approval → Approved (Returned reopens it). Report Approvals lists it as **PN &
+Disclosure** (`/admin/report-approvals/pn-disclosure`): both reports, each in its own card, one decision.
+
+**State.** `review.pnDisclosure` (`PnDisclosureDraft`: loanPurpose, loanPurposeOther, signatories |
+null, prepared / submitted, approval); actions `setPnDisclosure`, `submitPnDisclosure`,
+`fillPnDisclosureSample` (the Loan Purpose; when the officer hasn't started a schedule, also a sample
+Amortization Schedule, so no figure is blank), `clearPnDisclosureSample`.
+`LoanProcessingDoc` gained `pnDisclosure`.
+
 ## Check and Approve (2026-12-14)
 
-Both Loan Processing documents — the **Processing Slip** and the **Amortization Schedule** — go
+The Loan Processing documents — the **Processing Slip**, the **Amortization Schedule** and (2026-12-16) the **PN & Disclosure** — go
 through Check → Approve in **Request → Report Approvals** after the officer Submits
 (`src/sections/admin/loan-processing/`):
 

@@ -9,7 +9,7 @@ test('Reports sits in the nav ⋯ menu: the blue report header and a dropdown of
   const view = read('src/sections/admin/reports/reports-view.tsx');
   assert.match(nav, /\{ title: 'Reports', step: null, path: paths\.admin\.reports \}/);
   assert.match(view, /<ResultPageHeader title=\{report\.label\}[^>]*hideBack action=\{picker\}/);
-  for (const label of ['Call Report', 'Credit Approval', 'Processing Slip', 'Amortization Schedule']) {
+  for (const label of ['Call Report', 'Credit Approval', 'Processing Slip', 'Amortization Schedule', 'Promissory Note', 'Disclosure Statement']) {
     assert.ok(view.includes(`label: '${label}'`), label);
   }
 });
@@ -24,6 +24,7 @@ test('List tables: the name opens the Applicant Profile, the loan number the App
     'src/sections/admin/appraisal-appraiser-view.tsx',
     'src/sections/admin/loan-availment/loan-availment-list-view.tsx',
     'src/sections/admin/amortization-schedule/amortization-list-view.tsx',
+    'src/sections/admin/pn-disclosure/pn-disclosure-list-view.tsx',
   ]) {
     assert.match(read(file), /<LiveApplicantCell name=/, file);
   }
@@ -39,7 +40,7 @@ test('Reports always have content: preview providers (never saved) fill each bla
   // Preview never writes the live application back to storage.
   assert.match(admin, /if \(!hydrated \|\| preview\) return;\s*window\.localStorage\.setItem/);
   assert.match(registration, /if \(!hydrated \|\| preview\) return;\s*window\.localStorage\.setItem/);
-  for (const fill of ['loadSample(SAMPLE_APPLICATION)', 'fillFinancialEvaluationGaps()', 'fillCreditScoringSample()', 'fillCreditApprovalSample(', 'fillLoanAvailmentSample(', 'fillAmortizationSample(']) {
+  for (const fill of ['loadSample(SAMPLE_APPLICATION)', 'fillFinancialEvaluationGaps()', 'fillCreditScoringSample()', 'fillCreditApprovalSample(', 'fillLoanAvailmentSample(', 'fillAmortizationSample(', 'fillPnDisclosureSample(']) {
     assert.ok(filler.includes(fill), fill);
   }
 });

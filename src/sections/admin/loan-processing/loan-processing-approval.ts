@@ -9,7 +9,7 @@ import type { SemanticTone } from 'src/components/admin-ui';
 // Who checks / approves is to confirm with Credit Ops / Finance; in the demo it is whoever is signed in
 // (one login, so checker ≠ preparer and approver ≠ checker are not enforced).
 
-export type LoanProcessingDoc = 'loanAvailment' | 'amortization';
+export type LoanProcessingDoc = 'loanAvailment' | 'amortization' | 'pnDisclosure';
 
 export type LoanProcessingApprovalStatus = 'not-submitted' | 'for-checking' | 'for-approval' | 'approved' | 'returned';
 
@@ -83,4 +83,6 @@ export const LOAN_PROCESSING_APPROVAL_COPY: Record<LoanProcessingApprovalStatus,
 export const LOAN_PROCESSING_DOC_LABEL: Record<LoanProcessingDoc, string> = {
   loanAvailment: 'Processing Slip',
   amortization: 'Amortization Schedule',
+  // One approval for both documents (2026-12-16).
+  pnDisclosure: 'PN & Disclosure',
 };
