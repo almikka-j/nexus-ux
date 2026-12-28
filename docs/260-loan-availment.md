@@ -289,6 +289,12 @@ The Loan Processing documents — the **Processing Slip**, the **Amortization Sc
 through Check → Approve in **Request → Report Approvals** after the officer Submits
 (`src/sections/admin/loan-processing/`):
 
+- **No waiting for Submit (2026-12-29):** at Report Approvals a document is decided without the officer's
+  Submit — at a stage every earlier step counts as done. `atReview()` reads Not Submitted as **For Checking**
+  in the list, the header and the decision card (Mark as Checked / Return show right away; no "hasn't been
+  submitted yet"). Marking it Checked also stamps it submitted (`submittedAt` = the check, `submittedBy` = the
+  preparer), so the officer's form locks. Applies to the Processing Slip, Amortization Schedule, PN &
+  Disclosure and Request Release.
 - **Statuses** (`LOAN_PROCESSING_APPROVAL_COPY`): Not Submitted → **For Checking** (Submit) →
   **For Approval** (Mark as Checked) → **Approved**; **Returned** when the checker or the approver sends
   it back. No Decline — the loan was approved at Credit Approval; this checks the computation.

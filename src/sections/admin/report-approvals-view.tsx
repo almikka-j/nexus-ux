@@ -43,7 +43,7 @@ import { CREDIT_APPROVAL_STATUS_COPY } from './credit-approval/credit-approval-o
 import { committeeLabel, PRESENTATION_RESULT_COPY, PRESENTATION_STATUS_COPY } from './presentation/presentation-options';
 import { approvedCount, presentationStatus } from './presentation/presentation-state';
 import { useAmortizationSource } from './amortization-schedule/amortization-source';
-import { LOAN_PROCESSING_APPROVAL_COPY } from './loan-processing/loan-processing-approval';
+import { atReview, LOAN_PROCESSING_APPROVAL_COPY } from './loan-processing/loan-processing-approval';
 import { memoCount, memorandumStatus, MEMORANDUM_STATUS_COPY } from './reviews-approval/reviews-approval-state';
 
 import type { CallReportApprovalStatus, HeadApprovalStatus } from 'src/auth/admin-context';
@@ -122,7 +122,7 @@ export function ReportApprovalsView() {
       details: [slipDraft.computationType, slipDraft.loanableAmount && `₱${Number(slipDraft.loanableAmount).toLocaleString('en-US')}`].filter(Boolean).join(' · ') || '—',
       requestedBy: slipDraft.preparedBy || '—',
       submittedAt: slipDraft.submittedAt,
-      status: LOAN_PROCESSING_APPROVAL_COPY[slipDraft.approval.status],
+      status: LOAN_PROCESSING_APPROVAL_COPY[atReview(slipDraft.approval).status],
     },
     {
       kind: 'amortization-schedule' as const,
@@ -130,7 +130,7 @@ export function ReportApprovalsView() {
       details: amortizationInputs.numberOfAmortization ? `${amortizationInputs.computationType || '—'} · ${amortizationInputs.numberOfAmortization} payments` : '—',
       requestedBy: amortizationDraft.preparedBy || '—',
       submittedAt: amortizationDraft.submittedAt,
-      status: LOAN_PROCESSING_APPROVAL_COPY[amortizationDraft.approval.status],
+      status: LOAN_PROCESSING_APPROVAL_COPY[atReview(amortizationDraft.approval).status],
     },
     {
       kind: 'pn-disclosure' as const,
@@ -138,7 +138,7 @@ export function ReportApprovalsView() {
       details: 'Promissory Note · Disclosure Statement',
       requestedBy: review.pnDisclosure.preparedBy || '—',
       submittedAt: review.pnDisclosure.submittedAt,
-      status: LOAN_PROCESSING_APPROVAL_COPY[review.pnDisclosure.approval.status],
+      status: LOAN_PROCESSING_APPROVAL_COPY[atReview(review.pnDisclosure.approval).status],
     },
     // Request Release (2026-12-29) — Check → Note → Approve.
     {
@@ -147,7 +147,7 @@ export function ReportApprovalsView() {
       details: review.releaseRequest.requestType || 'Request for Loan Release',
       requestedBy: review.releaseRequest.preparedBy || '—',
       submittedAt: review.releaseRequest.submittedAt,
-      status: LOAN_PROCESSING_APPROVAL_COPY[review.releaseRequest.approval.status],
+      status: LOAN_PROCESSING_APPROVAL_COPY[atReview(review.releaseRequest.approval).status],
     },
   ];
 

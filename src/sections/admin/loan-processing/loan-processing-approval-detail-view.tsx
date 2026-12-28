@@ -36,7 +36,7 @@ import { longDate } from '../loan-availment/loan-availment-source';
 import { usePnDisclosureSource } from '../pn-disclosure/pn-disclosure-source';
 import { PromissoryNoteContent, DisclosureStatementContent } from '../pn-disclosure/pn-disclosure-reports';
 import { ReleaseRequestContent, RELEASE_REQUEST_TITLE } from '../release-request/release-request-report';
-import { LOAN_PROCESSING_DOC_LABEL, LOAN_PROCESSING_APPROVAL_COPY, type LoanProcessingDoc } from './loan-processing-approval';
+import { atReview, LOAN_PROCESSING_DOC_LABEL, LOAN_PROCESSING_APPROVAL_COPY, type LoanProcessingDoc } from './loan-processing-approval';
 
 // ----------------------------------------------------------------------
 // Report Approvals → Processing Slip / Amortization Schedule (docs/260-loan-availment.md § Check and
@@ -60,7 +60,8 @@ export function LoanProcessingApprovalDetailView({ doc }: { doc: LoanProcessingD
 
   const label = LOAN_PROCESSING_DOC_LABEL[doc];
   const draft = review[doc];
-  const { approval } = draft;
+  // Decided here without waiting for the officer's Submit (2026-12-29): Not Submitted reads as For Checking.
+  const approval = atReview(draft.approval);
   const me = adminUser ? `${adminUser.firstName} ${adminUser.lastName}` : 'Approver';
 
   if (!signUpData) {
@@ -107,9 +108,7 @@ export function LoanProcessingApprovalDetailView({ doc }: { doc: LoanProcessingD
       ? { tone: 'success' as const, message: `Approved ${at(approval.approvedAt)}${approval.approvedBy ? ` by ${approval.approvedBy}` : ''}.` }
       : approval.status === 'returned'
         ? { tone: 'warning' as const, icon: 'solar:undo-left-round-bold-duotone', message: `Returned ${at(approval.returnedAt)}${approval.returnedBy ? ` by ${approval.returnedBy}` : ''}: ${approval.returnReason || 'no reason given'}.` }
-        : !checking && !noting && !approving
-          ? { tone: 'neutral' as const, message: `The ${label} hasn't been submitted yet.` }
-          : undefined;
+        : undefined;
 
   const closeReturn = () => {
     setReturnOpen(false);
@@ -172,7 +171,7 @@ export function LoanProcessingApprovalDetailView({ doc }: { doc: LoanProcessingD
                   ? `${lastStep}, then approved.`
                   : approval.status === 'returned'
                     ? 'Returned to the officer — it comes back here once submitted again.'
-                    : 'Nothing to decide yet.'
+                    : ''
           }
           primary={
             checking

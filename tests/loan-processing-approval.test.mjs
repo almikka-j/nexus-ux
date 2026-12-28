@@ -14,7 +14,7 @@ const cards = read('src/components/admin-ui/admin-cards.tsx');
 test('Loan Processing Check → Approve: For Checking → For Approval → Approved, or Returned', () => {
   // For Noting (2026-12-29) only for the documents with the Noted step (the Request Release).
   assert.match(approval, /'not-submitted' \| 'for-checking' \| 'for-noting' \| 'for-approval' \| 'approved' \| 'returned'/);
-  assert.match(approval, /current\.status === 'for-checking' \? \{ \.\.\.current, status: withNoting \? 'for-noting' : 'for-approval'/);
+  assert.match(approval, /atReview\(current\)\.status === 'for-checking' \? \{ \.\.\.current, status: withNoting \? 'for-noting' : 'for-approval'/);
   assert.match(approval, /current\.status === 'for-noting' \? \{ \.\.\.current, status: 'for-approval'/);
   assert.match(approval, /export const NOTED_DOCS: LoanProcessingDoc\[\] = \['releaseRequest'\]/);
   assert.match(approval, /current\.status === 'for-approval' \? \{ \.\.\.current, status: 'approved'/);
@@ -48,4 +48,17 @@ test('The report sign-off: Submitted, Checked and Approved By; the officer sees 
 
 test('AdminDecisionCard: a lone primary sits at the right of the title', () => {
   assert.match(cards, /const inline = !!primary && !secondary && !more\?\.length && !notice && !headerAction && !resolved;/);
+});
+
+test('Report Approvals decides without waiting for the officer\'s Submit — Not Submitted reads as For Checking', () => {
+  const model = read('src/sections/admin/loan-processing/loan-processing-approval.ts');
+  assert.match(model, /export const atReview = \(current: LoanProcessingApproval\): LoanProcessingApproval =>\s*current\.status === 'not-submitted' \? \{ \.\.\.current, status: 'for-checking' \} : current;/);
+  assert.match(model, /const current = atReview\(raw\);/);
+  const view = read('src/sections/admin/loan-processing/loan-processing-approval-detail-view.tsx');
+  assert.match(view, /const approval = atReview\(draft\.approval\);/);
+  assert.doesNotMatch(view, /hasn't been submitted yet/);
+  const list = read('src/sections/admin/report-approvals-view.tsx');
+  assert.equal((list.match(/LOAN_PROCESSING_APPROVAL_COPY\[atReview\(/g) || []).length, 4);
+  const context = read('src/auth/admin-context.tsx');
+  assert.match(context, /submittedAt: approval\.checkedAt, submittedBy: current\.preparedBy \?\? by/);
 });

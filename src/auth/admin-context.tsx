@@ -5381,7 +5381,12 @@ export function AdminProvider({ children, preview = false }: { children: React.R
       checkLoanProcessing: (doc, by) =>
         setState((prev) => {
           const current = prev.review[doc];
-          return { ...prev, review: { ...prev.review, [doc]: { ...current, approval: checkedApproval(current.approval, by, NOTED_DOCS.includes(doc)) } } };
+          const approval = checkedApproval(current.approval, by, NOTED_DOCS.includes(doc));
+          if (approval === current.approval) return prev;
+          // Checked without the officer's Submit (decided at Report Approvals, 2026-12-29): it counts as
+          // submitted, so the officer's form locks.
+          const submitted = current.submittedAt ? {} : { submittedAt: approval.checkedAt, submittedBy: current.preparedBy ?? by };
+          return { ...prev, review: { ...prev.review, [doc]: { ...current, ...submitted, approval } } };
         }),
       noteLoanProcessing: (doc, by) =>
         setState((prev) => {

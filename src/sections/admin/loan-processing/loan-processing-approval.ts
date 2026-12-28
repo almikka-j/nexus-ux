@@ -61,12 +61,17 @@ export function hydrateApproval(value: Partial<LoanProcessingApproval> | null | 
   return { ...base, ...value, status };
 }
 
+/** At Report Approvals a document is decided without waiting for the officer's Submit (2026-12-29 —
+ * at a stage every earlier step counts as done): Not Submitted reads as For Checking there. */
+export const atReview = (current: LoanProcessingApproval): LoanProcessingApproval =>
+  current.status === 'not-submitted' ? { ...current, status: 'for-checking' } : current;
+
 /** Submit (or Submit again after a Return): For Checking; the earlier check / approval / return clear. */
 export const submittedApproval = (): LoanProcessingApproval => ({ ...createInitialApproval(), status: 'for-checking' });
 
 /** Checked → For Approval, or For Noting for a document with the Noted step. */
 export const checkedApproval = (current: LoanProcessingApproval, by: string, withNoting = false): LoanProcessingApproval =>
-  current.status === 'for-checking' ? { ...current, status: withNoting ? 'for-noting' : 'for-approval', checkedAt: new Date().toISOString(), checkedBy: by } : current;
+  atReview(current).status === 'for-checking' ? { ...current, status: withNoting ? 'for-noting' : 'for-approval', checkedAt: new Date().toISOString(), checkedBy: by } : current;
 
 export const notedApproval = (current: LoanProcessingApproval, by: string): LoanProcessingApproval =>
   current.status === 'for-noting' ? { ...current, status: 'for-approval', notedAt: new Date().toISOString(), notedBy: by } : current;
@@ -74,8 +79,9 @@ export const notedApproval = (current: LoanProcessingApproval, by: string): Loan
 export const approvedApproval = (current: LoanProcessingApproval, by: string): LoanProcessingApproval =>
   current.status === 'for-approval' ? { ...current, status: 'approved', approvedAt: new Date().toISOString(), approvedBy: by } : current;
 
-export const returnedApproval = (current: LoanProcessingApproval, by: string, reason: string): LoanProcessingApproval =>
-  current.status === 'for-checking' || current.status === 'for-noting' || current.status === 'for-approval'
+export const returnedApproval = (raw: LoanProcessingApproval, by: string, reason: string): LoanProcessingApproval => {
+  const current = atReview(raw);
+  return current.status === 'for-checking' || current.status === 'for-noting' || current.status === 'for-approval'
     ? {
         ...createInitialApproval(),
         status: 'returned',
@@ -84,7 +90,8 @@ export const returnedApproval = (current: LoanProcessingApproval, by: string, re
         returnReason: reason,
         returnedAtStep: current.status === 'for-checking' ? 'checking' : current.status === 'for-noting' ? 'noting' : 'approval',
       }
-    : current;
+    : raw;
+};
 
 export const LOAN_PROCESSING_APPROVAL_COPY: Record<LoanProcessingApprovalStatus, { label: string; tone: SemanticTone }> = {
   'not-submitted': { label: 'Not Submitted', tone: 'neutral' },
