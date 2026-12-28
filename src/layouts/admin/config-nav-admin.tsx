@@ -95,14 +95,16 @@ export const loanProcessingItems = [
   { title: 'Loan Availment', step: null, path: paths.admin.loanAvailment },
   { title: 'Amortization Schedule', step: null, path: paths.admin.amortizationSchedule },
   { title: 'PN & Disclosure', step: null, path: paths.admin.pnDisclosure },
+  // Request Release (2026-12-29): the Request for Loan Release, after the PN & Disclosure.
+  { title: 'Request Release', step: null, path: paths.admin.releaseRequest },
 ];
 
 // The nav's "⋯" (more) menu (2026-12-03): pages that aren't steps or
-// request queues — Negative List, Legal Document Management and (2026-12-16) Reports.
+// request queues — Negative List and Legal Document Management (Reports moved into the Application
+// Profile's Reports button, 2026-12-28).
 export const moreItems = [
   { title: 'Negative List', step: null, path: paths.admin.negativeList },
   { title: 'Legal Document Management', step: null, path: paths.admin.legalDocuments },
-  { title: 'Reports', step: null, path: paths.admin.reports },
 ];
 
 export const adminNavData = [
@@ -181,7 +183,7 @@ export function isAdminNavChildActive(
     // Memorandum Approval (2026-12-10): its memo pages (/admin/memorandum-approvals/[id]) keep the
     // nav item active too. Only this one — Account Solicitation's path is a prefix of every step's.
     // Loan Availment's Processing Slip (/admin/loan-availment/[id], 2026-12-11) too.
-    const withDetail = base === paths.admin.memorandumApprovals || base === paths.admin.loanAvailment || base === paths.admin.amortizationSchedule || base === paths.admin.pnDisclosure;
+    const withDetail = base === paths.admin.memorandumApprovals || base === paths.admin.loanAvailment || base === paths.admin.amortizationSchedule || base === paths.admin.pnDisclosure || base === paths.admin.releaseRequest;
     return pathname === base || (withDetail && pathname.startsWith(`${base}/`));
   }
   return getAdminReviewStep(pathname, searchStep) === child.step;

@@ -49,6 +49,7 @@ import {
   LoandexRecordsTable,
   PgfcExposureTable,
 } from '../bureau-results-tables';
+import { ReportPreviewDialog } from '../report-preview-dialog';
 
 // ----------------------------------------------------------------------
 // Entirely computed at render time from existing state — no new fields are
@@ -694,30 +695,10 @@ export function CreditCheckingResultContent({
 }
 
 export function CreditCheckingResultModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { review } = useAdmin();
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
-      <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', p: 3, pb: 2 }}>
-        <Box>
-          <Typography sx={{ fontSize: 18, fontWeight: 700, color: '#14172A' }}>
-            Initial Credit Checking Result
-          </Typography>
-        </Box>
-        <Stack direction="row" spacing={1}>
-          <Tooltip title="PDF export coming soon">
-            <span>
-              <IconButton disabled sx={{ border: '1px solid #E1E4ED', borderRadius: '10px', px: 1.5 }}>
-                <Iconify icon="solar:file-download-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
-              </IconButton>
-            </span>
-          </Tooltip>
-          <IconButton onClick={onClose} sx={{ border: '1px solid #E1E4ED', borderRadius: '10px' }}>
-            <Iconify icon="solar:close-circle-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
-          </IconButton>
-        </Stack>
-      </Box>
-      <DialogContent sx={{ px: 3, pb: 3 }}>
-        <CreditCheckingResultContent hideHeader />
-      </DialogContent>
-    </Dialog>
+    <ReportPreviewDialog open={open} onClose={onClose} title="Initial Credit Checking Result" submittedAt={review.stepCompletedAt?.creditChecking ?? null}>
+      <CreditCheckingResultContent hideHeader />
+    </ReportPreviewDialog>
   );
 }

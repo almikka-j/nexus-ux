@@ -281,14 +281,22 @@ export function ApplicationProfilePrintView() {
               rows={[
                 ...profile.comakers.map((item) => [
                   comakerName(item),
-                  item.relation,
+                  item.relationshipToBorrower,
                   formatProfileDate(item.birthday),
                   item.civilStatus,
                   item.citizenship,
-                  '',
-                  '',
+                  item.contactNumber,
+                  item.occupationEmployerName,
                 ]),
-                ...comakers.map((item) => [item.completeName, item.relationshipToBorrower, '', '', '', item.contactNumber, item.occupationEmployerName]),
+                ...comakers.map((item) => [
+                  item.completeName,
+                  item.relationshipToBorrower,
+                  formatProfileDate(item.birthday),
+                  item.civilStatus,
+                  item.citizenship,
+                  item.contactNumber,
+                  item.occupationEmployerName,
+                ]),
               ]}
             />
           </Box>

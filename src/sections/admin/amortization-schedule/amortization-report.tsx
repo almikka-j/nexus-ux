@@ -24,6 +24,7 @@ import { useAmortizationSource } from './amortization-source';
 import { approvalSignOff } from '../loan-processing/loan-processing-progress';
 import { DST_NOTE, RATE_FIELDS, balancesOf, unpaidLoanTotal, unpaidLoanEdited, UNPAID_LOAN_AMOUNTS } from './amortization-state';
 import { money, pesoAmount, scheduleDate, ComputedFigures } from './amortization-figures';
+import { ReportPreviewDialog } from '../report-preview-dialog';
 
 // The Amortization Schedule as a report (docs/260-loan-availment.md § Amortization Schedule,
 // 2026-12-14) — the report preview like the Processing Slip's and the Call Report's: numbered pill
@@ -54,7 +55,7 @@ export function AmortizationReportContent() {
           <FieldTableRow pairs={[['Principal Amount', figures.principal ? pesoAmount(figures.principal) : '—'], ['Computation Type', inputs.computationType || '—']]} />
           <FieldTableRow pairs={[['Interest Rate', inputs.interestRate ? `${inputs.interestRate}% per month` : '—'], ['Term', inputs.term ? `${inputs.term} ${inputs.termUnit.toLowerCase()}` : '—']]} />
           <FieldTableRow pairs={[['No. of Amortization', inputs.numberOfAmortization || '—'], ['Payment Interval', inputs.paymentInterval]]} />
-          <FieldTableRow pairs={[['Payment Method', inputs.paymentMethod || '—'], ['Release Date', longDate(inputs.releaseDate)]]} />
+          <FieldTableRow pairs={[['Payment Method', inputs.gslCompany ? `${inputs.paymentMethod} · ${inputs.gslCompany}` : inputs.paymentMethod || '—'], ['Release Date', longDate(inputs.releaseDate)]]} />
           <FieldTableRow pairs={[['Start of Payment', longDate(inputs.startOfPayment)], ['Maturity Date', longDate(figures.maturityDate)]]} />
         </FieldTable>
       </Stack>
@@ -104,7 +105,7 @@ export function AmortizationReportContent() {
             labelColumn={false}
             template="1.2fr 1fr 1fr 2fr"
             columns={['Complete Name', 'Relationship', 'Contact Number', 'Complete Address']}
-            rows={inputs.comakers.map((comaker) => [comaker.name || '—', comaker.relationship || '—', comaker.contactNumber || '—', comaker.address || '—'])}
+            rows={inputs.comakers.map((comaker) => [comaker.completeName || '—', comaker.relationshipToBorrower || '—', comaker.contactNumber || '—', comaker.completeAddress || '—'])}
           />
         ) : (
           <FieldTable>
@@ -151,30 +152,8 @@ export function AmortizationReportContent() {
 export function AmortizationReportModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { draft } = useAmortizationSource();
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
-      <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', p: 3, pb: 2 }}>
-        <Box>
-          <Typography sx={{ fontSize: 18, fontWeight: 700, color: '#14172A' }}>Amortization Schedule</Typography>
-          <Typography sx={{ fontSize: 12.5, color: '#8891A6', mt: 0.25 }}>
-            {draft.submittedAt ? `Submitted ${formatAdminDate(draft.submittedAt, { time: true })}` : 'Preview — not submitted yet'}
-          </Typography>
-        </Box>
-        <Stack direction="row" spacing={1}>
-          <Tooltip title="PDF export coming soon">
-            <span>
-              <IconButton disabled sx={{ border: '1px solid #E1E4ED', borderRadius: '10px', px: 1.5 }}>
-                <Iconify icon="solar:file-download-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
-              </IconButton>
-            </span>
-          </Tooltip>
-          <IconButton onClick={onClose} aria-label="Close" sx={{ border: '1px solid #E1E4ED', borderRadius: '10px' }}>
-            <Iconify icon="solar:close-circle-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
-          </IconButton>
-        </Stack>
-      </Box>
-      <DialogContent sx={{ px: 3, pb: 3 }}>
-        <AmortizationReportContent />
-      </DialogContent>
-    </Dialog>
+    <ReportPreviewDialog open={open} onClose={onClose} title="Amortization Schedule" submittedAt={draft.submittedAt}>
+      <AmortizationReportContent />
+    </ReportPreviewDialog>
   );
 }

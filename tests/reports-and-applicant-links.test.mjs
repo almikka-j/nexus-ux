@@ -4,12 +4,15 @@ import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
-test('Reports sits in the nav ⋯ menu: the blue report header and a dropdown of every report', () => {
+test('Reports live in the Application Profile: a list in the side panel, each report on its own with the blue report header', () => {
   const nav = read('src/layouts/admin/config-nav-admin.tsx');
   const view = read('src/sections/admin/reports/reports-view.tsx');
-  assert.match(nav, /\{ title: 'Reports', step: null, path: paths\.admin\.reports \}/);
-  assert.match(view, /<ResultPageHeader title=\{report\.label\}[^>]*hideBack action=\{picker\}/);
-  for (const label of ['Call Report', 'Credit Approval', 'Processing Slip', 'Amortization Schedule', 'Promissory Note', 'Disclosure Statement']) {
+  // Moved out of the nav's ⋯ menu (2026-12-28).
+  assert.doesNotMatch(nav, /title: 'Reports'/);
+  assert.match(read('src/sections/admin/application-profile/application-profile-view.tsx'), /<ReportsDialog /);
+  assert.match(view, /<ResultPageHeader title=\{report\.label\}[^>]*hideBack action=\{close\}/);
+  assert.doesNotMatch(view, /<TextField/);
+  for (const label of ['Full Application', 'Initial Credit Checking Result', 'Credit Investigation Report', 'Call Report', 'Credit Approval', 'Processing Slip', 'Amortization Schedule', 'Promissory Note', 'Disclosure Statement']) {
     assert.ok(view.includes(`label: '${label}'`), label);
   }
 });

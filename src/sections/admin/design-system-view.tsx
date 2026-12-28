@@ -60,8 +60,11 @@ import { CollapsibleSection, CollapsibleSectionBadge } from 'src/components/coll
 
 import { approvalLetterFields } from './reviews-approval/approval-letter-fields';
 import { LegalPreviewDialog } from './legal/legal-preview-dialog';
+import { ReportPreviewDialog } from './report-preview-dialog';
 
 import type { LegalDocDraft } from './legal/legal-types';
+import { ComakerForm } from './comakers/comaker-form';
+import { createComakerEntry, type Comaker } from './comakers/comaker';
 
 // ----------------------------------------------------------------------
 // Live showcase of the admin-portal design system — the visual counterpart
@@ -591,9 +594,11 @@ export function DesignSystemView() {
   const [aiExpanded, setAiExpanded] = useState(true);
   const [confirmTone, setConfirmTone] = useState<'default' | 'destructive' | 'delete' | null>(null);
   const [demoDocOpen, setDemoDocOpen] = useState(false);
+  const [demoReportOpen, setDemoReportOpen] = useState(false);
   const { showToast, toastElement } = useAdminToast();
   const [demoFiles, setDemoFiles] = useState<File[]>([]);
   const [demoInline, setDemoInline] = useState<{ name: string; remarks: string } | null>(null);
+  const [demoComaker, setDemoComaker] = useState<Comaker | null>(null);
   const [demoRows, setDemoRows] = useState([
     { id: 'a', refNo: 'TCT-2024-00981', type: 'Real Estate', value: '2500000' },
     { id: 'b', refNo: 'PLT-NBC-4412', type: 'Vehicle', value: '850000' },
@@ -1193,6 +1198,33 @@ export function DesignSystemView() {
             />
           </Box>
           <LegalPreviewDialog doc={demoDocOpen ? DEMO_DOC : null} fields={DEMO_DOC_FIELDS} onClose={() => setDemoDocOpen(false)} />
+
+          <Box sx={{ mt: 3 }}>
+            <SubHeading>Report preview dialog</SubHeading>
+            <Button variant="outlined" onClick={() => setDemoReportOpen(true)} startIcon={<Iconify icon="solar:eye-bold-duotone" width={18} />} sx={outlinedNavyButtonSx}>
+              Open report preview
+            </Button>
+            <Spec
+              rows={[
+                ['Component', <code key="value">ReportPreviewDialog({'{ open, onClose, title, submittedAt?, meta?, actions?, maxWidth? }'})</code>],
+                ['Source', <code key="value">sections/admin/report-preview-dialog.tsx</code>],
+                ['Specs', 'Dialog lg, transparent paper · the report page\'s blue header (ResultPageHeader, no Back): "Preview only" in place of "Generated …" until submitted, then "Submitted {date}" · Close (white outline) at its right, optional extra buttons before it (reportHeaderButtonSx) · the report in the white card under it'],
+                ['Rule', 'Preview only — no download / print in a report preview (2026-12-29)'],
+                ['Used in', 'Call Report, Initial Credit Checking, CI Report, Credit Scoring, Credit Approval, Processing Slip, Amortization Schedule, Promissory Note, Disclosure Statement, Request for Loan Release'],
+              ]}
+            />
+          </Box>
+          <ReportPreviewDialog
+            open={demoReportOpen}
+            onClose={() => setDemoReportOpen(false)}
+            title="Sample Report"
+            applicant={{ name: 'Juan Dela Cruz', email: 'juan.delacruz@example.com' }}
+          >
+            <FieldTable>
+              <FieldTableRow pairs={[['Borrower', 'Juan Dela Cruz'], ['Principal', '₱150,000.00']]} />
+              <FieldTableRow pairs={[['Term', '24 months'], ['Net Proceeds', '₱114,529.50']]} />
+            </FieldTable>
+          </ReportPreviewDialog>
         </SectionCard>
 
         {/* Report & list tables (G26) ---------------------------- */}
@@ -1360,6 +1392,33 @@ export function DesignSystemView() {
                 ['Fields', <span key="value"><code>adminFieldSx</code>: outlined label on the border (notch = 12px label), radius 10px, 13px text, white · 12-track grid: a field spans 3 / 4 (default) / 6 / 12 · three per row, a leftover spans the row · the same type and pick list as the field on other pages</span>],
                 ['Type-ahead', <span key="value"><code>Autocomplete freeSolo</code> + <code>adminFieldSx</code>: suggests known values, accepts a new one</span>],
                 ['Used in', 'application-profile-view (every group, Add Document, Add Promissory Note)'],
+              ]}
+            />
+            <SubHeading>ComakerForm — the one Add / Edit Co-maker</SubHeading>
+            {demoComaker ? (
+              <ComakerForm
+                value={demoComaker}
+                onChange={(fields) => setDemoComaker((current) => current && { ...current, ...fields })}
+                onCancel={() => setDemoComaker(null)}
+                onSave={() => {
+                  setDemoComaker(null);
+                  showToast('Co-maker saved');
+                }}
+              />
+            ) : (
+              <Box>
+                <Button variant="outlined" onClick={() => setDemoComaker(createComakerEntry())} sx={outlinedNavyButtonSx}>
+                  Open the Co-maker form
+                </Button>
+              </Box>
+            )}
+            <Spec
+              rows={[
+                ['Component', <span key="value"><code>ComakerForm({'{ value, onChange, onCancel, onSave, saveLabel? }'})</code> · <code>ComakerFields({'{ value, onChange }'})</code> (fields only)</span>],
+                ['Source', <span key="value"><code>sections/admin/comakers/comaker-form.tsx</code> · type + hydrate in <code>comakers/comaker.ts</code></span>],
+                ['Fields', 'First Name * · Middle Name · Last Name * / Prefix ▾ · Suffix · Relationship to Borrower / Birthdate · Birthplace · Citizenship / Civil Status ▾ · Contact Number · Monthly Income ₱ / Complete Address (row) / Occupation: Employer / Business Name · Years in Employment / Business · Primary ID / Secondary ID · Remarks (2 cols)'],
+                ['Rules', 'the same fields on every page — never a page-specific co-maker form · Save disabled until First and Last Name · completeName rebuilt from the name parts · saveLabel "Save Signatory" for the PN signatories'],
+                ['Used in', 'Call Report item 9 (ComakerFields) · Application Profile Co-Maker (same fields in its list form) · Amortization Schedule · PN & Disclosure (Signatories, Co-makers)'],
               ]}
             />
             <SubHeading>AdminTableEditRow — edit a table row in place</SubHeading>

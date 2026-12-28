@@ -1,19 +1,21 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import Box from '@mui/material/Box';
-import MenuItem from '@mui/material/MenuItem';
-import Container from '@mui/material/Container';
-import TextField from '@mui/material/TextField';
-import ListSubheader from '@mui/material/ListSubheader';
+import Dialog from '@mui/material/Dialog';
+import IconButton from '@mui/material/IconButton';
 
 import { useAdmin, AdminProvider } from 'src/auth/admin-context';
-import { RegistrationProvider } from 'src/auth/registration-context';
+import { useRegistration, RegistrationProvider } from 'src/auth/registration-context';
 
-import { adminCardSx, adminPageSx, adminFieldSx } from 'src/components/admin-ui';
+import { Iconify } from 'src/components/iconify';
+import { adminCardSx } from 'src/components/admin-ui';
 
 import { ResultPageHeader } from '../result-page-header';
+import { ApplicationFullDetails } from '../application-details-card';
+import { CiReportPreview } from '../credit-investigation/ci-report-preview';
+import { CreditCheckingResultContent } from '../call-report/credit-checking-result-modal';
 import { ReportsSampleFiller } from './reports-sample-filler';
 import { BankLoanReportContent } from '../bank-loan-report';
 import { CashFlowStatementReportContent } from '../cash-flow-statement-card';
@@ -27,10 +29,12 @@ import { ProcessingSlipReportContent } from '../loan-availment/loan-availment-re
 import { AmortizationReportContent } from '../amortization-schedule/amortization-report';
 import { FinancialOverviewReportContent } from '../financial-overview/financial-overview-report';
 import { PromissoryNoteContent, DisclosureStatementContent } from '../pn-disclosure/pn-disclosure-reports';
+import { ReleaseRequestContent } from '../release-request/release-request-report';
 
 // ----------------------------------------------------------------------
-// Reports (2026-12-16, the nav's "⋯" menu): every report's page in one place — pick it from the
-// dropdown to see its template, filled with the live application where it has data and with sample
+// Reports (2026-12-28: moved from the nav's "⋯" page into the Application Profile's Reports button):
+// the profile's side panel lists every report; each opens on its own in a dialog with the blue report
+// header (2026-12-28). Filled with the live application where it has data and with sample
 // data where it hasn't (2026-12-17). Read-only; each report is the same component its own step shows.
 // ----------------------------------------------------------------------
 
@@ -40,6 +44,23 @@ function CreditScoringTemplate() {
   return <CreditScoringReport report={draft.submittedSnapshot ?? { draft, computed: calculateCreditScoring(draft) }} />;
 }
 
+function CreditInvestigationTemplate() {
+  const { signUpData, application } = useRegistration();
+  const { review } = useAdmin();
+  const report = review.creditInvestigation.report;
+  return (
+    <CiReportPreview
+      report={report}
+      applicantName={signUpData ? `${signUpData.firstName} ${signUpData.lastName}` : ''}
+      financialInfo={application.financialInfo}
+      loanType={application.loanType}
+      comakers={review.callReport.comakers}
+      aiSummary={null}
+      investigatedBy={{ name: application.assignedOfficer, at: review.stepTimestamps.creditInvestigation ?? null }}
+    />
+  );
+}
+
 // `wide` — the report needs the wider page its own step uses (Financial Overview: xl, 2026-12-17).
 type ReportEntry = { key: string; label: string; step: string; wide?: boolean; render: () => ReactNode };
 
@@ -47,12 +68,25 @@ const REPORT_GROUPS: { title: string; reports: ReportEntry[] }[] = [
   {
     title: 'Application',
     reports: [
+      { key: 'full-application', label: 'Full Application', step: 'Borrower Application', render: () => <ApplicationFullDetails /> },
+      { key: 'credit-checking', label: 'Initial Credit Checking Result', step: 'Initial Credit Checking', render: () => <CreditCheckingResultContent hideHeader /> },
       { key: 'call-report', label: 'Call Report', step: 'Call Report', render: () => <CallReportResultContent hideHeader /> },
+      { key: 'credit-investigation', label: 'Credit Investigation Report', step: 'Credit Investigation', render: () => <CreditInvestigationTemplate /> },
+    ],
+  },
+  {
+    title: 'Financial Evaluation',
+    reports: [
       { key: 'financial-statement', label: 'Financial Statement', step: 'Financial Evaluation', render: () => <FinancialStatementReportContent /> },
       { key: 'financial-highlights', label: 'Financial Highlights', step: 'Financial Evaluation', render: () => <FinancialHighlightsReportContent /> },
       { key: 'cash-flow-statement', label: 'Cash Flow Statement', step: 'Financial Evaluation', render: () => <CashFlowStatementReportContent /> },
       { key: 'bank-loans', label: 'Bank Loans', step: 'Financial Evaluation', render: () => <BankLoanReportContent /> },
       { key: 'financial-overview', label: 'Financial Overview', step: 'Financial Evaluation', wide: true, render: () => <FinancialOverviewReportContent /> },
+    ],
+  },
+  {
+    title: 'Approval',
+    reports: [
       { key: 'credit-scoring', label: 'Credit Scoring', step: 'Credit Scoring', render: () => <CreditScoringTemplate /> },
       { key: 'credit-approval', label: 'Credit Approval', step: 'Credit Approval', render: () => <CreditApprovalDocument /> },
     ],
@@ -64,52 +98,54 @@ const REPORT_GROUPS: { title: string; reports: ReportEntry[] }[] = [
       { key: 'amortization-schedule', label: 'Amortization Schedule', step: 'Amortization Schedule', render: () => <AmortizationReportContent /> },
       { key: 'promissory-note', label: 'Promissory Note', step: 'PN & Disclosure', render: () => <PromissoryNoteContent /> },
       { key: 'disclosure-statement', label: 'Disclosure Statement', step: 'PN & Disclosure', render: () => <DisclosureStatementContent /> },
+      { key: 'release-request', label: 'Request for Loan Release', step: 'Request Release', render: () => <ReleaseRequestContent /> },
     ],
   },
 ];
 
 export const REPORT_LIST = REPORT_GROUPS.flatMap((group) => group.reports);
 
-export function ReportsView() {
-  const [selected, setSelected] = useState(REPORT_LIST[0].key);
-  const report = REPORT_LIST.find((entry) => entry.key === selected) ?? REPORT_LIST[0];
+export type ReportKey = (typeof REPORT_LIST)[number]['key'];
 
-  const picker = (
-    <TextField
-      select
-      size="small"
-      value={selected}
-      onChange={(event) => setSelected(event.target.value)}
-      inputProps={{ 'aria-label': 'Report' }}
-      sx={{ ...adminFieldSx, width: { xs: 1, sm: 280 } }}
+/** One report at a time (2026-12-28): opened from the Application Profile's Reports list. */
+export function ReportsDialog({ reportKey, onClose }: { reportKey: string | null; onClose: () => void }) {
+  const report = REPORT_LIST.find((entry) => entry.key === reportKey);
+
+  const close = (
+    <IconButton
+      onClick={onClose}
+      aria-label="Close"
+      sx={{ color: 'rgba(255,255,255,0.85)', border: '1px solid rgba(255,255,255,0.25)', borderRadius: '10px' }}
     >
-      {REPORT_GROUPS.flatMap((group) => [
-        <ListSubheader key={`group-${group.title}`} sx={{ fontSize: 11.5, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#8891A6', lineHeight: '32px' }}>
-          {group.title}
-        </ListSubheader>,
-        ...group.reports.map((entry) => (
-          <MenuItem key={entry.key} value={entry.key} sx={{ fontSize: 13.5 }}>
-            {entry.label}
-          </MenuItem>
-        )),
-      ])}
-    </TextField>
+      <Iconify icon="mingcute:close-line" width={18} />
+    </IconButton>
   );
 
   return (
-    <Container maxWidth={report.wide ? 'xl' : 'lg'} sx={adminPageSx}>
-      {/* The report page's blue header (ResultPageHeader) with the report picker at its right (2026-12-16). */}
-      <ResultPageHeader title={report.label} meta={`From ${report.step} · sample data where the application has none`} hideBack action={picker} />
-      <Box sx={{ ...adminCardSx, p: { xs: 2.5, md: 3 }, borderRadius: '0 0 16px 16px', borderTop: 'none', mb: 4 }}>
-        {/* Every report has content (2026-12-17): the reports read an in-memory copy of the live
-            application (preview providers — never saved), with sample data in each blank step. */}
-        <RegistrationProvider preview>
-          <AdminProvider preview>
-            <ReportsSampleFiller />
-            <Box key={report.key}>{report.render()}</Box>
-          </AdminProvider>
-        </RegistrationProvider>
-      </Box>
-    </Container>
+    <Dialog
+      open={!!report}
+      onClose={onClose}
+      fullWidth
+      maxWidth={report?.wide ? 'xl' : 'lg'}
+      scroll="body"
+      PaperProps={{ sx: { bgcolor: 'transparent', boxShadow: 'none', borderRadius: '16px', overflow: 'visible' } }}
+    >
+      {report && (
+        <>
+          {/* The report page's blue header (ResultPageHeader) with Close at its right. */}
+          <ResultPageHeader title={report.label} meta={`From ${report.step} · sample data where the application has none`} hideBack action={close} />
+          <Box sx={{ ...adminCardSx, p: { xs: 2.5, md: 3 }, borderRadius: '0 0 16px 16px', borderTop: 'none' }}>
+            {/* Every report has content (2026-12-17): the reports read an in-memory copy of the live
+                application (preview providers — never saved), with sample data in each blank step. */}
+            <RegistrationProvider preview>
+              <AdminProvider preview>
+                <ReportsSampleFiller />
+                <Box key={report.key}>{report.render()}</Box>
+              </AdminProvider>
+            </RegistrationProvider>
+          </Box>
+        </>
+      )}
+    </Dialog>
   );
 }

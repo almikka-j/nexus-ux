@@ -26,7 +26,7 @@ test('shared report renders the complete frozen scoring record without form cont
 test('preview dialog and bottom preview card use the live draft and computed result', () => {
   const dialog = read(`${base}credit-scoring-preview-dialog.tsx`);
   const view = read(`${base}credit-scoring-view.tsx`);
-  assert.match(dialog, /maxWidth="md"/);
+  assert.match(dialog, /<ReportPreviewDialog/);
   assert.match(dialog, /CreditScoringReport/);
   assert.match(view, /Preview Credit Scoring/);
   assert.match(view, /CreditScoringPreviewDialog/);
@@ -40,9 +40,8 @@ test('preview follows the shared report-result visual language', () => {
   assert.match(report, /function SectionHeader/);
   assert.match(report, /bgcolor: '#EEF1FE'/);
   assert.doesNotMatch(report, /adminCardSx/);
-  assert.match(dialog, /IconButton/);
-  assert.match(dialog, /Close preview/);
-  assert.match(dialog, /border: '1px solid #E1E4ED'/);
+  // The shared report preview (blue header, Close only) — 2026-12-29.
+  assert.match(dialog, /from '\.\.\/report-preview-dialog'/);
   assert.doesNotMatch(dialog, /bgcolor: '#F6F7FA'/);
 });
 

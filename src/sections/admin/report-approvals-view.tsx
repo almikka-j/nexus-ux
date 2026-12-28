@@ -140,6 +140,15 @@ export function ReportApprovalsView() {
       submittedAt: review.pnDisclosure.submittedAt,
       status: LOAN_PROCESSING_APPROVAL_COPY[review.pnDisclosure.approval.status],
     },
+    // Request Release (2026-12-29) — Check → Note → Approve.
+    {
+      kind: 'release-request' as const,
+      label: 'Request Release',
+      details: review.releaseRequest.requestType || 'Request for Loan Release',
+      requestedBy: review.releaseRequest.preparedBy || '—',
+      submittedAt: review.releaseRequest.submittedAt,
+      status: LOAN_PROCESSING_APPROVAL_COPY[review.releaseRequest.approval.status],
+    },
   ];
 
   // Presentation (presentation-view.tsx): the committee votes once it is presented.

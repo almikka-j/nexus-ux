@@ -6,13 +6,20 @@ import ts from 'typescript';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
+// The universal co-maker module (2026-12-28) the profile imports.
+function loadComaker() {
+  const exports = {};
+  runInNewContext(ts.transpileModule(read('src/sections/admin/comakers/comaker.ts'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports, crypto });
+  return exports;
+}
+
 function load() {
   const exports = {};
   runInNewContext(
     ts.transpileModule(read('src/sections/admin/application-profile/application-profile.ts'), {
       compilerOptions: { module: ts.ModuleKind.CommonJS },
     }).outputText,
-    { exports }
+    { exports, require: (path) => (path.endsWith('comakers/comaker') ? loadComaker() : {}) }
   );
   return exports;
 }
@@ -77,7 +84,9 @@ test('the profile page is the report shell with the borrower identity header and
   assert.match(view, /compact\s+\/\/[^\n]*\n\s+title=\{`Application \$\{getLoanNumber/);
   // Option 2: one compact line — name + current step, then App No. · loan type · officer; no email / mobile.
   assert.match(view, /<b>\{getLoanNumber\(signUpData\.email\)\}<\/b> · \{status\.context\.isBusinessLoan/);
-  assert.match(view, /tone=\{STEP_TONE\[currentStep as ReviewStep\]/);
+  // The furthest stage reached, through Loan Processing to Loan Release (2026-12-28).
+  assert.match(view, /<StatusBadge tone=\{stage\.tone\} label=\{`Currently at \$\{stage\.label\}`\} \/>/);
+  assert.match(view, /label: 'Loan Release', tone: 'success'/);
   // The name opens the Applicant Profile.
   assert.match(view, /component=\{RouterLink\}\s+href=\{paths\.admin\.applicantProfile\(id\)\}/);
   assert.doesNotMatch(view.slice(view.indexOf('one compact line'), view.indexOf('Progress and what')), /signUpData\.mobile/);
@@ -182,6 +191,8 @@ test('the profile page has Officer Notes, Download, Reports and Activity Log; th
   assert.match(view, /layout === 'side' && \(/);
   // The design system's side panel (Officer Notes' shell), not a plain dialog.
   assert.match(view, /<AdminSidePanel[\s\S]*title="Reports"/);
+  // Each report opens on its own (2026-12-28).
+  assert.match(view, /<ReportsDialog reportKey=\{reportKey\} onClose=/);
   assert.match(view, /<AdminSidePanel[\s\S]*title="Activity Log"/);
   assert.match(view, /key: 'application-profile-layout'/);
   assert.match(view, /<AdminSectionNav items=\{navItems\} \/>/);
@@ -514,12 +525,15 @@ test('Co-Maker: added on the profile with the staging fields (no Age); Call Repo
   assert.deepEqual([...hydrateApplicationProfile({}).comakers], []);
   assert.equal(buildSampleApplicationProfile({ monthlyIncome: 45000, city: 'Makati', isBusinessLoan: false, hasCollateral: false }).comakers.length, 1);
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
-  assert.match(view, /\{ key: 'prefix', label: 'Prefix', options: PREFIXES, span: 2, inTable: false \}/);
+  // The universal co-maker fields (2026-12-28), three per row.
+  assert.match(view, /\{ key: 'prefix', label: 'Prefix', options: PREFIXES, span: 4, inTable: false \}/);
+  assert.match(view, /\{ key: 'monthlyIncome', label: 'Monthly Income', money: true, span: 4, inTable: false \}/);
+  assert.match(view, /\{ key: 'completeAddress', label: 'Complete Address', span: 12, inTable: false \}/);
   assert.doesNotMatch(view, /key: 'age'/);
   assert.match(view, /\{ key: 'birthday', label: 'Birthdate', kind: 'date', span: 4, width: 110 \}/);
   assert.match(view, /\{ key: 'birthplace', label: 'Birthplace', span: 4 \}/);
   assert.match(view, /\{ key: 'citizenship', label: 'Citizenship', span: 4 \}/);
-  assert.match(view, /\{ key: 'civilStatus', label: 'Civil Status', options: CIVIL_STATUSES, span: 6 \}/);
+  assert.match(view, /\{ key: 'civilStatus', label: 'Civil Status', options: CIVIL_STATUSES, span: 4 \}/);
   // Every birthday field is labelled Birthdate.
   assert.doesNotMatch(view, /'Birthday'|'Birth Date'/);
   assert.match(view, /listTable\('comakers', 'Co-Makers'/);
@@ -729,7 +743,7 @@ test('Borrower Profile: the current application number opens its Application Pro
   assert.match(applicant, /currentProfileHref=\{isLive \? paths\.admin\.applicationProfile\(encodeURIComponent\(signUpData\.email\)\) : undefined\}/);
   assert.match(applicant, /entry\.isCurrent && currentProfileHref \?/);
   const view = read('src/sections/admin/application-profile/application-profile-view.tsx');
-  assert.match(view, /href=\{\(STEP_PAGE\[currentStep as ReviewStep\] \?\? paths\.admin\.creditChecking\)\(id\)\}/);
+  assert.match(view, /href=\{stage\.href\(id\)\}/);
   assert.match(view, />\s*View Application\s*</);
 });
 

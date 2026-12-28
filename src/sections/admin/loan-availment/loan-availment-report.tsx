@@ -22,6 +22,7 @@ import {
 
 import { approvalSignOff } from '../loan-processing/loan-processing-progress';
 import { peso, longDate, termLabel, useSlipSource } from './loan-availment-source';
+import { ReportPreviewDialog } from '../report-preview-dialog';
 
 // The Processing Slip as a report (docs/260-loan-availment.md, 2026-12-14) — the report preview like
 // the Call Report's (call-report-result-modal.tsx): the page's Preview card ("View the full processing
@@ -72,32 +73,9 @@ export function ProcessingSlipReportContent() {
 
 export function ProcessingSlipReportModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { review } = useAdmin();
-  const { submittedAt } = review.loanAvailment;
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
-      <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', p: 3, pb: 2 }}>
-        <Box>
-          <Typography sx={{ fontSize: 18, fontWeight: 700, color: '#14172A' }}>Processing Slip</Typography>
-          <Typography sx={{ fontSize: 12.5, color: '#8891A6', mt: 0.25 }}>
-            {submittedAt ? `Submitted ${formatAdminDate(submittedAt, { time: true })}` : 'Preview — not submitted yet'}
-          </Typography>
-        </Box>
-        <Stack direction="row" spacing={1}>
-          <Tooltip title="PDF export coming soon">
-            <span>
-              <IconButton disabled sx={{ border: '1px solid #E1E4ED', borderRadius: '10px', px: 1.5 }}>
-                <Iconify icon="solar:file-download-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
-              </IconButton>
-            </span>
-          </Tooltip>
-          <IconButton onClick={onClose} aria-label="Close" sx={{ border: '1px solid #E1E4ED', borderRadius: '10px' }}>
-            <Iconify icon="solar:close-circle-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
-          </IconButton>
-        </Stack>
-      </Box>
-      <DialogContent sx={{ px: 3, pb: 3 }}>
-        <ProcessingSlipReportContent />
-      </DialogContent>
-    </Dialog>
+    <ReportPreviewDialog open={open} onClose={onClose} title="Processing Slip" submittedAt={review.loanAvailment.submittedAt}>
+      <ProcessingSlipReportContent />
+    </ReportPreviewDialog>
   );
 }

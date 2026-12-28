@@ -56,7 +56,17 @@ export function buildSampleCallReportFields(params: {
   const sampleComakerId = crypto.randomUUID();
 
   const sampleComakerChange: CallReportComakerChange = {
-    completeName: 'Juan Dela Cruz',
+    prefix: 'Mr.',
+    firstName: 'Juan',
+    middleName: 'Reyes',
+    lastName: 'Dela Cruz',
+    suffix: '',
+    birthday: '1985-06-15',
+    birthplace: 'Quezon City',
+    citizenship: 'Filipino',
+    civilStatus: 'Married',
+    monthlyIncome: '45000',
+    completeName: 'Mr. Juan Reyes Dela Cruz',
     completeAddress: 'Quezon City, Metro Manila',
     contactNumber: '09171234567',
     relationshipToBorrower: 'Sibling',

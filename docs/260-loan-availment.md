@@ -104,11 +104,13 @@ are computed — values, never fields:
 - **Others**: **Release Date** (replaces the screenshot's Value Date; defaults to the slip's Expected
   Date of Release). **Sub-facility** and **Loan Cycle** are values, not fields (2026-12-14): the Credit
   Approval's Sub-Loan Facility (its snapshot, else the Call Report's facility) and Loan Cycle, shown
-  beside Start of Payment on the last row of Loan Details.
+  as two chips in the page header (2026-12-29 — no longer in Loan Details). Loan Details (2026-12-29), three per row: Release Date · Principal · Computation Type / Interest Rate · Term + Term Unit (one slot) · No. of Amortization / Payment Interval · Start of Payment · **Payment Method**; with Salary Deduction, **GSL Company** right under it across the row. **Sample data** follows the approved loan (amount, rate, term — `AmortizationDefaults.approved`) so it agrees with the header chips; the sample unpaid loan and insurance are sized to it.
 - **Loan Details**: Principal Amount, Computation Type, Interest Rate (% per month, like the slip),
   Term + Term Unit, No. of Amortization (defaults from term ÷ interval), Payment Interval (Weekly /
   Semi-Monthly / Monthly / Quarterly / Semi-Annual / Annual), Payment Method (the Credit Approval's
-  Mode of Payments list), Start of Payment (defaults to one interval after release).
+  Mode of Payments list), Start of Payment (defaults to one interval after release). **GSL Company** (2026-12-28): only when Payment Method is Salary Deduction — required, a dropdown
+  (`GSL_COMPANY_OPTIONS`, the current system's list — to confirm with Credit Ops); cleared from the inputs for any
+  other method; on the report it follows the Payment Method.
 - **Rates** (typed): Service Charge, Opportunity Loss, Principal Penalty, Amortization Penalty,
   Pastdue Interest, Pastdue Penalty.
 - **Outright Charges**: Processing Fee Rate, **Interest Discounted** (a field since 2026-12-15 — shows
@@ -135,7 +137,7 @@ are computed — values, never fields:
   (2026-12-15): each co-maker is one line of values (name; relationship · contact · address) with Edit
   and Remove; the fields (Complete Name, Relationship to Borrower, Contact Number, Complete Address) open
   only for *Add Co-maker* or *Edit* (AdminInlineEdit — Cancel / Save Co-maker, Save needs a name); *Add Co-maker* sits at the right of the Co-makers title row (2026-12-15). The first change saves the list on the schedule (`comakers`; `null` = the Call
-  Report's). Report section V. Co-makers.
+  Report's). Report section V. Co-makers. **Fields (2026-12-28):** the universal Co-maker form (docs/225 § Co-maker form) — the same as the Call Report's.
 - **Computed** (values, three per row): Maturity Value, Monthly Amortization, Processing Fee, Documentary Stamp, **Loan Balance**
   (2026-12-15: the selected unpaid loans, with a **Select Loans** icon button beside it (scale icon,
   tooltip "Select Loans", no text beside it; soft navy fill, no border, at the right end of the cell) — opens the Unpaid Loans modal, any loan type; the report shows the value only), Total Outright
@@ -183,7 +185,9 @@ schedule; Sangla Titulo, Monthly, Post Dated Check, sample rates and charges), `
 ## PN & Disclosure (2026-12-16)
 
 Loan Processing's third page, after the Amortization Schedule: `/admin/pn-disclosure` (list, live row:
-Applicant (PN No. under it), Principal, Net Proceeds, Loan Purpose, Maturity Date, Status) → `/admin/pn-disclosure/[id]`. Code:
+Applicant (PN No. under it), Principal, Net Proceeds, Loan Purpose, Maturity Date, Status — the figures come
+from the Processing Slip / Amortization Schedule, "—" until those are filled; the list has the same floating
+**Fill with Sample Data** / **Remove Sample Data** as the page, 2026-12-28) → `/admin/pn-disclosure/[id]`. Code:
 `src/sections/admin/pn-disclosure/` — `pn-disclosure-state.ts` (draft, PN clauses, Disclosure figures),
 `pn-disclosure-source.ts`, `pn-disclosure-reports.tsx` (both reports, the preview modal, print),
 `pn-disclosure-detail-view.tsx`, `pn-edit-dialog.tsx`, `pn-disclosure-list-view.tsx`. The business's screenshots (legacy
@@ -201,9 +205,7 @@ Rate · Term (values, never fields) → two alike cards (`AdminPreviewCard`,
 PN & Disclosure**. **Edit Promissory Note** is a modal (`pn-edit-dialog.tsx`, standard header / footer,
 Cancel + Save Changes, toast "Promissory Note saved"): **Loan Purpose** (the Call Report's list —
 defaults to the Call Report's, else the application's; alone it spans the row, "Other" adds Specify;
-it fills PN clause 16) and **Signatories** (the borrower, then the schedule's co-makers until changed
-here — one line each with Edit / Remove, Add Signatory on the title row, fields only while adding /
-editing). **Nothing before it is waited on** (2026-12-16): once an application is at this page every
+it fills PN clause 16), then two lists (2026-12-28): **Signatories** — the borrower, then the PN's own signatories (`draft.signatories`, empty by default; **Add Signatory**) — and **Co-makers** — **the Call Report's co-makers**, one list (`review.callReport.comakerChanges`; **Add Co-maker**). Both add / edit with the universal Co-maker form (docs/225 § Co-maker form; "Save Signatory" / "Save Co-maker"); one line per entry with Edit / Remove, one open at a time. Save Changes keeps the signatories on the PN and writes the co-makers back to the Call Report (`setCallReportComakerList`). **Nothing before it is waited on** (2026-12-16): once an application is at this page every
 earlier step counts as done — no "Amortization Schedule not approved" notice, no gate.
 
 **Promissory Note** (report layout since 2026-12-17 — numbered pill headers over FieldTables and the
@@ -213,7 +215,7 @@ Amount in Words, Value Date (Release Date), Maturity Date (the last payment), Pa
 payment, else installments); **II Promise to Pay** — the FOR VALUE RECEIVED paragraph; **III Terms and
 Conditions** — clauses 1–16 as a numbered list in a bordered box, like the Promise to Pay (not a table; the business's sample numbers two "16"s and no 11 —
 numbered in order here; clause 5's penalty = the schedule's Amortization Penalty rate, 5% when none);
-**IV Signatories** — laid out like the Sign-off (`AdminSignOff`): the borrower and each co-maker; then the sign-off
+**IV Signatories** — laid out like the Sign-off (`AdminSignOff`): the borrower, each signatory, then each named co-maker; then the sign-off
 (Prepared, Submitted, Checked, Approved By). **Wording to be reviewed by Legal.**
 
 **Disclosure Statement** — the same report layout as the Promissory Note since 2026-12-23: I Statement
@@ -241,6 +243,45 @@ null, prepared / submitted, approval); actions `setPnDisclosure`, `submitPnDiscl
 `fillPnDisclosureSample` (the Loan Purpose; when the officer hasn't started a schedule, also a sample
 Amortization Schedule, so no figure is blank), `clearPnDisclosureSample`.
 `LoanProcessingDoc` gained `pnDisclosure`.
+
+## Request Release (2026-12-29)
+
+Loan Processing's fourth page, after the PN & Disclosure (nav: **Request Release**): `/admin/request-release`
+(list, live row: Applicant (PN No. under it), Principal, Net Proceeds, Request Type, Release Date, Status; floating
+Fill / Remove Sample Data) → `/admin/request-release/[id]`. Code: `src/sections/admin/release-request/` —
+`release-request-state.ts` (draft, Request Type / Remarks options, `creditFacility`, missing, status, sample),
+`release-request-source.ts`, `release-request-report.tsx` (the form / report, preview modal with Print),
+`release-request-detail-view.tsx`, `release-request-list-view.tsx`. The business's screenshot (legacy "Request for
+Loan Release / Booking / Interest Repricing") gives the content; the look is the design system's report.
+
+**The whole form is on the page** (one document — no edit modal): header card (the same chips as the other
+Loan Processing pages), one card "Request for Loan Release" holding the form — **plain group labels** like the other
+forms (no blue pill headers on the form; the report keeps the roman-numbered pill headers), the figures as read-only
+FieldTable rows, the officer's part as fields — then the preview card **Preview Request for Loan Release** (the
+read-only report with the Sign-off in the shared `ReportPreviewDialog` — doc 225) and the Submit card, as on the Amortization Schedule. Sections: **I Borrower Details** (Borrower, Doing Business As — the profile's
+Business Name; Address; Borrower Type — Commercial for a business loan, Consumer for personal, to confirm; Industry —
+the profile's Industry Type; Collateral · PN No., Date Processed, Loan Facility, Request Type) · **II Facility for
+Release** (Type — the Sub-facility, else the Loan Facility; Amount, Term, Interest Rate · Effective — the Disclosure's
+rate, Release / Maturity Date, First and Monthly Amortization) · **III Manner of Release** (Principal less Processing
+Fee, Documentary Stamp, Insurance Premium, Loan Balance, Other Charges → Total Outright Charges, **Net Proceeds** — the
+Amortization Schedule's) · **IV Instructions** · **V Approved Credit Facilities** (Type, Credit Line — the Credit Approval's amount, Date
+Approved, Date Expired — a year after, Outstanding — the unpaid loan the schedule pays off, Available, Availment — this
+release, Line Available; basis to confirm with Finance) · **VI Check Payable To** · **VII Remarks / Requirements** — the current form's order (2026-12-29).
+On the page the officer's parts are plain fields, saved as they type: Instructions (full row); **Check Payable To**
+(Add Payable at the group's right): Request Type * (dropdown: New Release / Booking / Interest Repricing / Restructuring,
+to confirm with Credit Ops) with the first payee beside it (two columns), each added payee on its own full line; **Remarks
+/ Requirements**: Remarks * (dropdown: In-Order / With Exception) and, only when With Exception, Exception / Deficiencies
+* under it (page and report). Payees: each required, a Remove icon inside the field when more than one; empty list →
+one, the Business Name, else the borrower (`checkPayees`, older `checkPayableTo` hydrated into it). The report lists
+each payee under VI and the checkboxes (plus the deficiencies when With Exception) under VII. On the report V / VI read as text and checkboxes, and the Sign-off
+(**Processed, Checked, Noted, Approved By**) shows there, not on the form.
+
+**Submit** needs Request Type, Check Payable To, Remarks (and the deficiencies when With Exception); nothing before
+it is waited on. **Check → Note → Approve** in Report Approvals (row "Request Release",
+`/admin/report-approvals/release-request`): For Checking → Mark as Checked → **For Noting** → Mark as Noted → For
+Approval → Approve; Return at any step (`NOTED_DOCS`, `noteLoanProcessing`, `notedAt` / `notedBy`). Its approval
+moves the application to **Loan Release** (Application Profile's "Currently at"). Also in the profile's Reports
+("Request for Loan Release"). Fill with Sample Data fills every input (and a sample schedule when none is started).
 
 ## Check and Approve (2026-12-14)
 
@@ -273,5 +314,5 @@ sits at the right of the title).
 
 ## Not built yet
 
-What happens after Submit (approval of the slip, release) — waiting for the business's flow. PDF
+The Loan Release itself (after the Request Release is approved) — waiting for the business's flow. PDF
 export of the slip.

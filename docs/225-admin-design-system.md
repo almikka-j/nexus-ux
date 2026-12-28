@@ -462,6 +462,22 @@ Every icon is **Solar bold-duotone** (`solar:<name>-bold-duotone`) — the ones 
 - **Screens:** Legal (every document's View). Reviews and Approval's Approval Letter has its own view modal since 2026-12-04 (`ApprovalLetterViewDialog` — same page look, Download only).
 - **Showcase:** Dialogs & modals → "Open document view".
 
+### Report preview dialog (`ReportPreviewDialog`, 2026-12-29)
+
+- **Source:** `src/sections/admin/report-preview-dialog.tsx` — `ReportPreviewDialog({ open, onClose, title,
+  submittedAt?, meta?, actions?, maxWidth? = 'lg', applicant? })` and `reportHeaderButtonSx`.
+- **Purpose:** every report Preview — the same look as the Application Profile's Reports dialog.
+- **Layout:** transparent `Dialog` (`scroll="body"`); the report page's blue header (`ResultPageHeader`,
+  no Back) with **"Preview only"** in place of "Generated …" until the report is submitted, then
+  "Submitted {date}" (`stamp: { text }` / `{ label, at }`); Close (white outline, `mingcute:close-line`) at
+  its right, optional extra buttons before it (e.g. Open the report page, `reportHeaderButtonSx`); the
+  report in the white card (`adminCardSx`, 0 0 16 16 radius) under it.
+- **Rule:** preview only — no download / print / PDF export in a report preview.
+- **Screens:** Call Report, Initial Credit Checking, CI Report, Credit Scoring, Credit Approval,
+  Processing Slip, Amortization Schedule, Promissory Note, Disclosure Statement, Request for Loan Release.
+  (Legal documents keep `LegalPreviewDialog`, whose PDF / DOCX are the document itself.)
+- **Showcase:** Dialogs & modals → "Open report preview".
+
 ### Small edit dialog (pattern, not a component)
 
 - `<Dialog maxWidth="sm" fullWidth>`, `DialogTitle` at `16/700`, a
@@ -926,6 +942,12 @@ User details card and `ApplicationDetailsCard`'s collapsible header. Added
   convention — **pending component extraction.** Visual showcase:
   `design-system-view.tsx`'s "FactChip" section.
 
+### Co-maker form (shared component, 2026-12-28)
+
+- **One form for every co-maker:** `ComakerForm({ value, onChange, onCancel, onSave, saveLabel? })` (an `AdminInlineEdit`) and `ComakerFields({ value, onChange })` (fields only), in `src/sections/admin/comakers/comaker-form.tsx`; the type `Comaker`, `createComakerEntry`, `hydrateComaker` (older shapes: name / relationship / relation / address / occupation) and `namedComakers` in `comakers/comaker.ts`.
+- **Fields, three per row, no empty slot:** First Name * · Middle Name · Last Name * / Prefix ▾ · Suffix · Relationship to Borrower / Birthdate · Birthplace · Citizenship / Civil Status ▾ · Contact Number · Monthly Income ₱ / Complete Address (the row) / Occupation: Employer / Business Name · Years in Employment / Business · Primary ID – Type & ID No. / Secondary ID – Type & ID No. · Remarks / Others (two columns). Save stays disabled until First and Last Name; `completeName` is rebuilt from the name parts for the reports.
+- **Used by:** Call Report item 9 (`ComakerFields` in each entry card), Application Profile Co-Maker (the same fields, labels and order in its list form), Amortization Schedule, PN & Disclosure's Edit Promissory Note (Signatories with "Save Signatory", and Co-makers). CI's Comaker is read-only (from the Call Report). Never build a page-specific co-maker form.
+
 ### Field / FieldGrid / SectionLabel (shared component)
 
 - A printed-form look for read-only "view what was submitted" screens:
@@ -1058,19 +1080,20 @@ period.
   last is an icon-only 36px `eva:more-horizontal-fill` button (solid, not duotone — the duotone dots had a lighter middle dot) (10px
   radius, `#F1F3F8` on hover, `#EEF1FE` while open or on one of its pages)
   whose menu holds the pages that aren't steps or queues: **Negative List**,
-  **Legal Document Management** and (2026-12-16) **Reports** (`moreItems` in `config-nav-admin.tsx`,
-  `iconOnly: true`; 2026-12-03). **Reports** (`/admin/reports`, `sections/admin/reports/reports-view.tsx`):
-  every report's page on one page — the report page's blue header (`ResultPageHeader`, no Back) with a
-  grouped report dropdown at its right (Application: Call Report, Financial Statement, Financial
-  Highlights, Cash Flow Statement, Bank Loans, Financial Overview, Credit Scoring, Credit Approval ·
-  Loan Processing: Processing Slip, Amortization Schedule, Promissory Note, Disclosure Statement); the
-  picked report below in the attached card, the same component its step shows. Every report has content
-  (2026-12-17): the reports render inside preview providers (`<RegistrationProvider preview>` +
-  `<AdminProvider preview>`: an in-memory copy of the live application, never written back) and
-  `ReportsSampleFiller` puts sample data in each step that is still blank (application, Call Report,
-  the Financial Evaluation parts via `fillFinancialEvaluationGaps`, Credit Scoring, Credit Approval,
-  Processing Slip, Amortization, PN & Disclosure); the header meta says so. The page is `lg`, but `xl` for Financial Overview (`wide`, as on
-  its own page; 2026-12-17). The side nav shows it as a "More" section.
+  **Legal Document Management** (`moreItems` in `config-nav-admin.tsx`, `iconOnly: true`; 2026-12-03).
+  **Reports** (2026-12-16) left the ⋯ menu on 2026-12-28: the Application Profile's **Reports** side
+  panel lists every report (Full Application, Initial Credit Checking Result, Call Report, Credit
+  Investigation Report, Financial Statement, Financial Highlights, Cash Flow Statement, Bank Loans,
+  Financial Overview, Credit Scoring, Credit Approval, Processing Slip, Amortization Schedule, Promissory
+  Note, Disclosure Statement) and each opens **on its own** in `ReportsDialog`
+  (`sections/admin/reports/reports-view.tsx`): the blue report header (`ResultPageHeader`, no Back) with
+  Close at its right, the report below — the same component its step shows. Every report has content:
+  preview providers (`<RegistrationProvider preview>` + `<AdminProvider preview>`, an in-memory copy never
+  written back) and `ReportsSampleFiller` fill each blank step with sample data; the header meta says so.
+  `lg`, `xl` for Financial Overview.
+  `ResultPageHeader`'s `stamp` also takes `{ text }` (2026-12-29) — shown as is in place of "Generated {now}",
+  e.g. "Preview only" on a report not yet submitted (the Request Release preview, which uses this header
+  with Close only, no Print).
 - **Floating settings popover** (`nav-settings-button.tsx`, bottom-right
   gear): "Menu navigation" (the nav-mode toggle), "Page actions" (per-page
   dev/test actions registered via `useRegisterPageActions` — e.g. "Fill

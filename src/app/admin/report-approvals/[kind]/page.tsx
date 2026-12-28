@@ -33,5 +33,7 @@ export default function Page({ params }: { params: { kind: string } }) {
   if (params.kind === 'amortization-schedule') return <LoanProcessingApprovalDetailView doc="amortization" />;
   // PN & Disclosure (2026-12-16) — both documents, one Check → Approve.
   if (params.kind === 'pn-disclosure') return <LoanProcessingApprovalDetailView doc="pnDisclosure" />;
+  // Request Release (2026-12-29) — Check → Note → Approve.
+  if (params.kind === 'release-request') return <LoanProcessingApprovalDetailView doc="releaseRequest" />;
   return <CallReportApprovalBundleView />;
 }

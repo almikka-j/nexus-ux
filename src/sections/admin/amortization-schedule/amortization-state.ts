@@ -8,6 +8,7 @@ import {
   type LoanProcessingApproval,
 } from '../loan-processing/loan-processing-approval';
 import type { LoanAvailmentDraft, LoanAvailmentTermUnit } from '../loan-availment/loan-availment-state';
+import { withComakerName, hydrateComaker, createComakerEntry, type Comaker } from '../comakers/comaker';
 
 // Amortization Schedule (docs/260-loan-availment.md § Amortization Schedule, 2026-12-14). Under Loan
 // Processing, after the Processing Slip: the officer completes the loan details (prefilled from the
@@ -30,20 +31,11 @@ export const insuranceFromSlip = (value: string) =>
   /\bMRI\b/.test(value) ? 'MRI' : /\bCLI\b/.test(value) ? 'CLI' : /mortgage/i.test(value) ? 'Mortgage' : '';
 
 /** A co-maker on the loan (2026-12-14) — prefilled from the Call Report's co-makers, any number. */
-export type AmortizationComaker = {
-  id: string;
-  name: string;
-  relationship: string;
-  contactNumber: string;
-  address: string;
-};
+// The universal co-maker (2026-12-28) — the same fields as the Call Report's.
+export type AmortizationComaker = Comaker;
 
 export const createAmortizationComaker = (): AmortizationComaker => ({
-  id: crypto.randomUUID(),
-  name: '',
-  relationship: '',
-  contactNumber: '',
-  address: '',
+  ...createComakerEntry(),
 });
 
 export const RATE_FIELDS = [
@@ -90,6 +82,8 @@ export type AmortizationDraft = {
   numberOfAmortization: string;
   paymentInterval: PaymentInterval | '';
   paymentMethod: string;
+  /** Salary Deduction only (2026-12-28): the employer that deducts it. */
+  gslCompany: string;
   /** yyyy-mm-dd. Empty → one interval after the release date. */
   startOfPayment: string;
   rates: Record<RateKey, string>;
@@ -181,6 +175,7 @@ export function createInitialAmortization(): AmortizationDraft {
     numberOfAmortization: '',
     paymentInterval: '',
     paymentMethod: '',
+    gslCompany: '',
     startOfPayment: '',
     rates: emptyRates(),
     processingFeeRate: '',
@@ -205,7 +200,7 @@ export function hydrateAmortization(value: Partial<AmortizationDraft> | null | u
   const base = createInitialAmortization();
   if (!value || typeof value !== 'object') return base;
   const schedule = value.schedule && Array.isArray(value.schedule.rows) ? value.schedule : null;
-  const comakers = Array.isArray(value.comakers) ? value.comakers : null;
+  const comakers = Array.isArray(value.comakers) ? value.comakers.map(hydrateComaker) : null;
   const unpaidLoans = Array.isArray(value.unpaidLoans) ? value.unpaidLoans : [];
   return { ...base, ...value, comakers, unpaidLoans, rates: { ...base.rates, ...(value.rates ?? {}) }, schedule, approval: hydrateApproval(value.approval, !!value.submittedAt) };
 }
@@ -221,6 +216,9 @@ export type AmortizationDefaults = {
   subFacility: string;
   /** The Call Report's co-makers. */
   comakers: AmortizationComaker[];
+  /** The approved loan (Credit Approval / application) — amount, % per month, months — so sample data
+   * agrees with the header's Approved Loan Amount and Rate · Term (2026-12-29). */
+  approved?: { amount: string; rate: string; term: string };
 };
 
 const num = (raw: string | number | undefined | null) => {
@@ -273,6 +271,7 @@ export function effectiveAmortization(draft: AmortizationDraft, { slip, loanCycl
     termMonths,
     paymentInterval,
     paymentMethod: draft.paymentMethod,
+    gslCompany: draft.paymentMethod === 'Salary Deduction' ? draft.gslCompany : '',
     numberOfAmortization: draft.numberOfAmortization || (computedCount ? String(computedCount) : ''),
     startOfPayment: draft.startOfPayment || addInterval(releaseDate, paymentInterval),
     processingFeeRate: draft.processingFeeRate || slip.processingFee,
@@ -472,6 +471,7 @@ export function amortizationMissing(draft: AmortizationDraft, inputs: EffectiveA
   const missing = [
     !inputs.releaseDate && 'Release Date',
     !inputs.paymentMethod && 'Payment Method',
+    inputs.paymentMethod === 'Salary Deduction' && !inputs.gslCompany && 'GSL Company',
   ].filter(Boolean) as string[];
   const generate = generateMissing(inputs);
   if (missing.length) return `Fill in ${missing.join(', ')}`;
@@ -511,11 +511,12 @@ export function sampleAmortization(current: AmortizationDraft, defaults: Amortiz
   const next: AmortizationDraft = {
     ...current,
     releaseDate: release,
-    principal: defaults.slip.loanableAmount || '1500000',
+    // The approved loan's figures first (2026-12-29), so the sample matches the header chips.
+    principal: defaults.slip.loanableAmount || defaults.approved?.amount || '150000',
     computationType: defaults.slip.computationType || 'Diminishing Balance',
-    interestRate: defaults.slip.interestRate || '1.5',
-    term: defaults.slip.term || '18',
-    termUnit: defaults.slip.termUnit || 'Months',
+    interestRate: defaults.slip.interestRate || defaults.approved?.rate || '1.5',
+    term: defaults.slip.term || defaults.approved?.term || '24',
+    termUnit: defaults.slip.term ? defaults.slip.termUnit || 'Months' : 'Months',
     numberOfAmortization: '',
     paymentInterval: 'Monthly',
     paymentMethod: 'Post Dated Check',
@@ -524,17 +525,38 @@ export function sampleAmortization(current: AmortizationDraft, defaults: Amortiz
     processingFeeRate: defaults.slip.processingFee || '3',
     insuranceType: insuranceFromSlip(defaults.slip.insuranceType) || 'MRI',
     insuranceDescription: 'Mortgage Redemption Insurance on the borrower, for the full term of the loan',
-    insurancePremium: '12500',
+    insurancePremium: '1800',
     otherCharges: '1500',
     otherChargesRemarks: 'Notarial and courier fees',
     interestDiscounted: '',
     unpaidLoans: [
-      sampleUnpaidLoan('sample-unpaid-1', 'PGFC2024-005591', 500000, 182450, { interestBalance: 9850, additionalInterest: 1250.5, serviceCharge: 1500, penalty: 0, other: 0 }, true),
-      sampleUnpaidLoan('sample-unpaid-2', 'PGFC2023-004112', 300000, 45200, { interestBalance: 1200, additionalInterest: 0, serviceCharge: 500, penalty: 850, other: 0 }, false),
+      // Sized to the sample loan (2026-12-29): the balance deducted stays well under the principal.
+      sampleUnpaidLoan('sample-unpaid-1', 'PGFC2024-005591', 80000, 24450, { interestBalance: 1850, additionalInterest: 250.5, serviceCharge: 500, penalty: 0, other: 0 }, true),
+      sampleUnpaidLoan('sample-unpaid-2', 'PGFC2023-004112', 50000, 12200, { interestBalance: 600, additionalInterest: 0, serviceCharge: 250, penalty: 350, other: 0 }, false),
     ],
     comakers: defaults.comakers.length
       ? null
-      : [{ ...createAmortizationComaker(), name: 'Jose Santos', relationship: 'Spouse', contactNumber: '09181234567', address: '123 Rizal Avenue, Brgy. San Antonio, Makati City, Metro Manila' }],
+      : [
+          withComakerName({
+            ...createAmortizationComaker(),
+            prefix: 'Mr.',
+            firstName: 'Jose',
+            middleName: 'Reyes',
+            lastName: 'Santos',
+            relationshipToBorrower: 'Spouse',
+            birthday: '1986-03-21',
+            birthplace: 'Makati City',
+            citizenship: 'Filipino',
+            civilStatus: 'Married',
+            contactNumber: '09181234567',
+            monthlyIncome: '38000',
+            completeAddress: '123 Rizal Avenue, Brgy. San Antonio, Makati City, Metro Manila',
+            occupationEmployerName: 'Santos Trading',
+            yearsInEmploymentBusiness: '8',
+            primaryIdTypeAndNumber: 'UMID — 0111-2233445-6',
+            secondaryIdTypeAndNumber: "Driver's License — N02-34-567890",
+          }),
+        ],
     startedAt: current.startedAt ?? new Date().toISOString(),
     preparedBy: current.preparedBy ?? officer,
     sampleData: true,

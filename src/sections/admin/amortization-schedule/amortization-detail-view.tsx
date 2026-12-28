@@ -56,7 +56,7 @@ import { money, pesoAmount, scheduleDate, ComputedFigures } from './amortization
 import { AmortizationReportModal } from './amortization-report';
 import { UnpaidLoansDialog } from './amortization-unpaid-loans';
 import { ReturnedNotice, approvalResolved } from '../loan-processing/loan-processing-progress';
-import { MODE_OF_PAYMENT_OPTIONS } from '../credit-approval/credit-approval-options';
+import { SALARY_DEDUCTION, GSL_COMPANY_OPTIONS, MODE_OF_PAYMENT_OPTIONS } from '../credit-approval/credit-approval-options';
 import { TERM_UNIT_OPTIONS, COMPUTATION_TYPE_OPTIONS } from '../loan-availment/loan-availment-state';
 import {
   RATE_FIELDS,
@@ -77,6 +77,8 @@ import {
   type PaymentInterval,
   type AmortizationDraft,
 } from './amortization-state';
+import { withComakerName } from '../comakers/comaker';
+import { ComakerForm } from '../comakers/comaker-form';
 
 // ----------------------------------------------------------------------
 // Amortization Schedule (docs/260-loan-availment.md § Amortization Schedule, 2026-12-14). The
@@ -149,32 +151,6 @@ const cellBoxSx = {
   py: 0.25,
   '&:hover': { borderColor: '#EEF0F5' },
 } as const;
-
-/** A co-maker's fields — open only while adding or editing one (2026-12-15). */
-export function ComakerForm({
-  value,
-  onChange,
-  onCancel,
-  onSave,
-}: {
-  value: AmortizationComaker;
-  onChange: (fields: Partial<AmortizationComaker>) => void;
-  onCancel: () => void;
-  onSave: () => void;
-}) {
-  return (
-    <AdminInlineEdit saveLabel="Save Co-maker" onCancel={onCancel} onSave={onSave} saveDisabled={!value.name.trim()}>
-      <Box sx={grid}>
-        <FacilityField label="Complete Name" kind="text" value={value.name} onChange={(name) => onChange({ name })} />
-        <FacilityField label="Relationship to Borrower" kind="text" value={value.relationship} onChange={(relationship) => onChange({ relationship })} />
-        <FacilityField label="Contact Number" kind="text" value={value.contactNumber} onChange={(contactNumber) => onChange({ contactNumber: contactNumber.replace(/[^\d+]/g, '') })} />
-        <Box sx={{ gridColumn: { sm: '1 / -1' } }}>
-          <FacilityField label="Complete Address" kind="text" value={value.address} onChange={(address) => onChange({ address })} />
-        </Box>
-      </Box>
-    </AdminInlineEdit>
-  );
-}
 
 export function AmortizationDetailView() {
   const { hydrated, adminUser, setAmortization, syncAmortizationSchedule, submitAmortization, fillAmortizationSample, clearAmortizationSample } = useAdmin();
@@ -255,6 +231,7 @@ export function AmortizationDetailView() {
   }
 
   const set = (fields: Partial<AmortizationDraft>) => setAmortization(fields, officer);
+  const salaryDeduction = inputs.paymentMethod === SALARY_DEDUCTION;
   const setRate = (key: RateKey, value: string) => set({ rates: { ...draft.rates, [key]: value } });
 
   // Co-makers: editing the list (add / change / remove) starts from the Call Report's.
@@ -263,7 +240,7 @@ export function AmortizationDetailView() {
   const editComaker = (fields: Partial<AmortizationComaker>) => setComakerEdit((current) => (current ? { ...current, ...fields } : current));
   const saveComaker = () => {
     if (!comakerEdit) return;
-    const saved = { ...comakerEdit, name: comakerEdit.name.trim() };
+    const saved = withComakerName(comakerEdit);
     setComakers(comakers.some((entry) => entry.id === saved.id) ? comakers.map((entry) => (entry.id === saved.id ? saved : entry)) : [...comakers, saved]);
     setComakerEdit(null);
   };
@@ -294,6 +271,9 @@ export function AmortizationDetailView() {
             { label: 'Credit Type', value: account.creditType },
             { label: 'Loan Facility', value: account.loanFacility },
             { label: 'Approved Rate · Term', value: account.approvedTerms },
+            // The Credit Approval's (2026-12-29 — moved here from Loan Details): values, never fields.
+            { label: 'Sub-facility', value: inputs.subFacility || '—' },
+            { label: 'Loan Cycle', value: inputs.loanCycle || '—' },
           ]}
         />
 
@@ -320,21 +300,24 @@ export function AmortizationDetailView() {
                   </AdminLabeledField>
                   <FieldTableSelect label="Computation Type *" options={COMPUTATION_TYPE_OPTIONS} value={inputs.computationType} onChange={(computationType) => set({ computationType })} />
                   <FacilityField label="Interest Rate (per month) *" kind="percent" value={inputs.interestRate} onChange={(interestRate) => set({ interestRate })} />
-                  <FacilityField label="Term *" kind="text" value={inputs.term} onChange={(term) => set({ term: term.replace(/[^\d]/g, '') })} />
-                  <FieldTableSelect label="Term Unit" options={TERM_UNIT_OPTIONS} value={inputs.termUnit} onChange={(termUnit) => set({ termUnit: termUnit as AmortizationDraft['termUnit'] })} />
+                  {/* Term and its unit share one slot (2026-12-29) so the rows come out even. */}
+                  <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)' }}>
+                    <FacilityField label="Term *" kind="text" value={inputs.term} onChange={(term) => set({ term: term.replace(/[^\d]/g, '') })} />
+                    <FieldTableSelect label="Term Unit" options={TERM_UNIT_OPTIONS} value={inputs.termUnit} onChange={(termUnit) => set({ termUnit: termUnit as AmortizationDraft['termUnit'] })} />
+                  </Box>
                   <FacilityField label="No. of Amortization *" kind="text" value={inputs.numberOfAmortization} onChange={(value) => set({ numberOfAmortization: value.replace(/[^\d]/g, '') })} />
                   <FieldTableSelect label="Payment Interval" options={PAYMENT_INTERVAL_OPTIONS} value={inputs.paymentInterval} onChange={(paymentInterval) => set({ paymentInterval: paymentInterval as PaymentInterval, numberOfAmortization: '', startOfPayment: '' })} />
-                  <FieldTableSelect label="Payment Method *" options={MODE_OF_PAYMENT_OPTIONS} value={inputs.paymentMethod} onChange={(paymentMethod) => set({ paymentMethod })} />
                   <AdminLabeledField label="Start of Payment *">
                     <TextField fullWidth type="date" size="small" value={inputs.startOfPayment} onChange={(event) => set({ startOfPayment: event.target.value })} inputProps={{ 'aria-label': 'Start of Payment' }} sx={adminFieldSx} />
                   </AdminLabeledField>
-                  {/* Sub-facility and Loan Cycle are the Credit Approval's (2026-12-14) — values, never fields;
-                      they fill the rest of the last row (no empty slot). */}
-                  <Box sx={{ gridColumn: { sm: '1 / -1', md: 'span 2' }, alignSelf: 'end' }}>
-                    <FieldTable>
-                      <FieldTableRow labelWidth={{ sm: 120, md: 130 }} pairs={[['Sub-facility', inputs.subFacility || '—'], ['Loan Cycle', inputs.loanCycle || '—']]} />
-                    </FieldTable>
-                  </Box>
+                  {/* Payment Method ends the third row (2026-12-29); Salary Deduction adds GSL Company right under
+                      it, across the row (the company names are long). */}
+                  <FieldTableSelect label="Payment Method *" options={MODE_OF_PAYMENT_OPTIONS} value={inputs.paymentMethod} onChange={(paymentMethod) => set({ paymentMethod })} />
+                  {salaryDeduction && (
+                    <Box sx={{ gridColumn: '1 / -1' }}>
+                      <FieldTableSelect label="GSL Company *" options={GSL_COMPANY_OPTIONS} value={inputs.gslCompany} onChange={(gslCompany) => set({ gslCompany })} />
+                    </Box>
+                  )}
                 </Box>
               </Stack>
 
@@ -404,10 +387,10 @@ export function AmortizationDetailView() {
                       <StatusBadge tone="info" label={`Co-maker ${index + 1}`} />
                       <Box sx={{ flex: 1, minWidth: 0 }}>
                         <Typography noWrap sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>
-                          {comaker.name || 'No name yet'}
+                          {comaker.completeName || 'No name yet'}
                         </Typography>
                         <Typography noWrap sx={{ fontSize: 12.5, color: '#5A6273' }}>
-                          {[comaker.relationship, comaker.contactNumber, comaker.address].filter(Boolean).join(' · ') || '—'}
+                          {[comaker.relationshipToBorrower, comaker.contactNumber, comaker.occupationEmployerName, comaker.completeAddress].filter(Boolean).join(' · ') || '—'}
                         </Typography>
                       </Box>
                       <Button

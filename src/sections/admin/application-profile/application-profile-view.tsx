@@ -65,6 +65,7 @@ import {
   AdminNumberedSectionHeader,
   formatAdminDate,
 } from 'src/components/admin-ui';
+import type { SemanticTone } from 'src/components/admin-ui';
 
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
@@ -72,6 +73,7 @@ import { ConfirmDialog, confirmDialogActionToneSx } from 'src/components/custom-
 import { CollapsibleSection } from 'src/components/collapsible-section';
 
 import { ResultPageHeader } from '../result-page-header';
+import { ReportsDialog, REPORT_LIST } from '../reports/reports-view';
 import { collectStepDocuments, DOCUMENT_NAME_SUGGESTIONS } from './application-documents';
 import { StepDocumentsBrowser } from './step-documents-browser';
 import type { StepDocument } from './application-documents';
@@ -262,8 +264,8 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
       { key: 'expiryDate', label: 'Expiry Date', column: 'Expiry', kind: 'date', span: 4, inTable: false },
     ],
   },
-  // The staging Co-Maker form: the name on one row (Prefix · First · Middle · Last · Suffix),
-  // then Birthdate · Birthplace · Citizenship, then Relation · Civil Status as halves (no gaps).
+  // The one Co-maker form's fields (2026-12-28, src/sections/admin/comakers/comaker-form.tsx) — the same
+  // fields, labels and order as every other Add / Edit Co-maker, three per row.
   // Table: Name / Relation · Birthdate · Birthplace · Civil Status · Citizenship (own columns);
   // no Age — the birthdate already tells it.
   comakers: {
@@ -272,17 +274,25 @@ const LISTS: Record<ListKey, { entry: string; icon: string; empty: string; field
     tableOrder: ['name', 'birthday', 'birthplace', 'civilStatus', 'citizenship'],
     empty: 'No co-makers added yet',
     fields: [
-      { key: 'name', label: 'Name', column: 'Name / Relation', inForm: false, width: 210, derive: (entry) => comakerName(entry as unknown as ProfileComaker), sub: (entry) => entry.relation },
-      { key: 'prefix', label: 'Prefix', options: PREFIXES, span: 2, inTable: false },
-      { key: 'firstName', label: 'First Name', span: 3, inTable: false },
-      { key: 'middleName', label: 'Middle Name', span: 2, inTable: false },
-      { key: 'lastName', label: 'Last Name', span: 3, inTable: false },
-      { key: 'suffix', label: 'Suffix', placeholder: 'Sr., Jr., III', span: 2, inTable: false },
+      { key: 'name', label: 'Name', column: 'Name / Relation', inForm: false, width: 210, derive: (entry) => comakerName(entry as unknown as ProfileComaker), sub: (entry) => entry.relationshipToBorrower },
+      { key: 'firstName', label: 'First Name *', span: 4, inTable: false },
+      { key: 'middleName', label: 'Middle Name', span: 4, inTable: false },
+      { key: 'lastName', label: 'Last Name *', span: 4, inTable: false },
+      { key: 'prefix', label: 'Prefix', options: PREFIXES, span: 4, inTable: false },
+      { key: 'suffix', label: 'Suffix', span: 4, inTable: false },
+      { key: 'relationshipToBorrower', label: 'Relationship to Borrower', column: 'Relation', span: 4, inTable: false },
       { key: 'birthday', label: 'Birthdate', kind: 'date', span: 4, width: 110 },
       { key: 'birthplace', label: 'Birthplace', span: 4 },
       { key: 'citizenship', label: 'Citizenship', span: 4 },
-      { key: 'relation', label: 'Relation to Borrower', column: 'Relation', span: 6, inTable: false },
-      { key: 'civilStatus', label: 'Civil Status', options: CIVIL_STATUSES, span: 6 },
+      { key: 'civilStatus', label: 'Civil Status', options: CIVIL_STATUSES, span: 4 },
+      { key: 'contactNumber', label: 'Contact Number', span: 4, inTable: false },
+      { key: 'monthlyIncome', label: 'Monthly Income', money: true, span: 4, inTable: false },
+      { key: 'completeAddress', label: 'Complete Address', span: 12, inTable: false },
+      { key: 'occupationEmployerName', label: 'Occupation: Employer / Business Name', span: 4, inTable: false },
+      { key: 'yearsInEmploymentBusiness', label: 'Years in Employment / Business', span: 4, inTable: false },
+      { key: 'primaryIdTypeAndNumber', label: 'Primary ID – Type & ID No.', span: 4, inTable: false },
+      { key: 'secondaryIdTypeAndNumber', label: 'Secondary ID – Type & ID No.', span: 4, inTable: false },
+      { key: 'remarks', label: 'Remarks / Others', span: 8, inTable: false },
     ],
   },
   deposits: {
@@ -337,6 +347,37 @@ const STEP_LABELS: Record<string, string> = {
   reviewsApproval: 'Reviews and Approval',
   legal: 'Legal',
 };
+
+// The furthest stage the application has reached (2026-12-28) — by the process order, not by which
+// step was entered last — through Loan Processing to **Loan Release**, the last stage: the PN &
+// Disclosure (the last document before release) approved. Each stage opens its page.
+const REVIEW_ORDER: ReviewStep[] = [
+  'creditChecking',
+  'callReport',
+  'requirementChecklist',
+  'creditInvestigation',
+  'appraisal',
+  'financialEvaluation',
+  'creditScoring',
+  'creditApproval',
+  'presentation',
+  'reviewsApproval',
+  'legal',
+];
+
+type ApplicationStage = { label: string; tone: SemanticTone; href: (id: string) => string };
+
+function furthestStage(review: ReturnType<typeof useAdmin>['review']): ApplicationStage {
+  const { loanAvailment, amortization, pnDisclosure, releaseRequest } = review;
+  // Loan Release (2026-12-29): once the Request Release is approved (was: the PN & Disclosure's approval).
+  if (releaseRequest.approval.status === 'approved') return { label: 'Loan Release', tone: 'success', href: paths.admin.releaseRequestDetail };
+  if (releaseRequest.startedAt || releaseRequest.submittedAt) return { label: 'Request Release', tone: 'info', href: paths.admin.releaseRequestDetail };
+  if (pnDisclosure.startedAt || pnDisclosure.submittedAt) return { label: 'PN & Disclosure', tone: 'info', href: paths.admin.pnDisclosureDetail };
+  if (amortization.startedAt || amortization.submittedAt) return { label: 'Amortization Schedule', tone: 'info', href: paths.admin.amortizationScheduleDetail };
+  if (loanAvailment.requestedAt || loanAvailment.submittedAt) return { label: 'Loan Availment', tone: 'info', href: paths.admin.loanAvailmentDetail };
+  const step = [...REVIEW_ORDER].reverse().find((key) => review.stepTimestamps[key]) ?? 'creditChecking';
+  return { label: STEP_LABELS[step], tone: STEP_TONE[step] ?? 'info', href: STEP_PAGE[step] ?? paths.admin.creditChecking };
+}
 
 // "Edit" — opens one group (or section) for editing in place.
 function EditButton({ onClick }: { onClick: () => void }) {
@@ -473,6 +514,8 @@ export function ApplicationProfileView() {
   const status = useApplicationProfileStatus();
   const [notesOpen, setNotesOpen] = useState(false);
   const [reportsOpen, setReportsOpen] = useState(false);
+  // The report open in its dialog — one at a time, picked from the Reports list (2026-12-28).
+  const [reportKey, setReportKey] = useState<string | null>(null);
   const [activityOpen, setActivityOpen] = useState(false);
   const [showAllActivity, setShowAllActivity] = useState(false);
   // Editing is per group, in place: one group's table turns into its form.
@@ -614,8 +657,7 @@ export function ApplicationProfileView() {
     requiredTabs.add('trade-references');
   } else requiredTabs.add('work-info');
   if (status.context.hasCollateral) requiredTabs.add('collateral');
-  const enteredSteps = Object.keys(review.stepTimestamps).filter((step) => step !== 'reconsideration');
-  const currentStep = enteredSteps.length ? enteredSteps[enteredSteps.length - 1] : 'creditChecking';
+  const stage = furthestStage(review);
 
   // "2 missing", "Complete", or "Optional" — on the section header.
   // A section's badge; a section holding several tabs (Application Info + its
@@ -1309,11 +1351,8 @@ export function ApplicationProfileView() {
     comakers: review.callReport.comakerChanges
       .filter((comaker) => comaker.completeName.trim())
       .filter((comaker) => !profile.comakers.some((item) => comakerName(item).toLowerCase() === comaker.completeName.trim().toLowerCase()))
-      .map((comaker, index) => ({
-        id: `call-report-${index}`,
-        firstName: comaker.completeName.trim(),
-        relation: comaker.relationshipToBorrower,
-      })),
+      // The whole universal co-maker (2026-12-28) — every detail shows, not just the name.
+      .map(({ completeName: _name, ...comaker }, index) => ({ ...comaker, id: `call-report-${index}` })),
   };
   // One list entry's fields (a row's edit, or a new entry). 12 tracks on desktop: a field's
   // `span`, else the row shared equally (up to 4 per row).
@@ -1621,15 +1660,10 @@ export function ApplicationProfileView() {
   const open = (url: string) => window.open(url, '_blank', 'noopener,noreferrer');
 
   // Every report of this application; available once its step has started.
-  const reports = [
-    { label: 'Full Application', url: paths.admin.fullApplication(id), ready: true },
-    { label: 'Initial Credit Checking Result', url: paths.admin.creditCheckingResult(id), ready: !!review.stepTimestamps.creditChecking },
-    { label: 'Call Report', url: paths.admin.callReportResult(id), ready: !!review.stepTimestamps.callReport },
-    { label: 'Credit Investigation Report', url: paths.admin.creditInvestigationResult(id), ready: !!review.stepTimestamps.creditInvestigation },
-    { label: 'Financial Evaluation', url: paths.admin.financialEvaluationResult(id), ready: !!review.stepTimestamps.financialEvaluation },
-    { label: 'Credit Scoring', url: paths.admin.creditScoringResult(id), ready: !!review.creditScoring.submittedAt },
-    { label: 'Credit Approval', url: paths.admin.creditApprovalResult(id), ready: !!review.creditApproval.submittedAt },
-  ];
+  // Reports (2026-12-28): the list (side panel in Layout 1, right column in Layout 2) has every report;
+  // each opens on its own in a dialog with the blue report header — no new tabs; each has content
+  // (sample data where a step is blank).
+  const openReport = (key: string) => setReportKey(key);
 
   const activity = buildActivityLog({
     submittedAt: application.submittedAt ?? null,
@@ -1662,17 +1696,14 @@ export function ApplicationProfileView() {
   // Reports and Activity Log — in dialogs (Layout 1) or at the side (Layout 2).
   const reportsList = (
     <Stack spacing={0.25}>
-      {reports.map((report) => (
+      {REPORT_LIST.map((report) => (
         <ButtonBase
-          key={report.label}
-          disabled={!report.ready}
-          onClick={() => open(report.url)}
+          key={report.key}
+          onClick={() => openReport(report.key)}
           sx={{ justifyContent: 'space-between', gap: 1, px: 1.25, py: 0.9, borderRadius: '10px', textAlign: 'left', '&:hover': { bgcolor: '#FAFBFD' } }}
         >
-          <Typography sx={{ fontSize: 13, fontWeight: 600, color: report.ready ? '#14172A' : '#8891A6' }}>{report.label}</Typography>
-          <Typography sx={{ fontSize: report.ready ? 12.5 : 11.5, fontWeight: report.ready ? 700 : 600, color: report.ready ? '#1C2A6E' : '#8891A6', whiteSpace: 'nowrap' }}>
-            {report.ready ? 'View ›' : 'Not yet'}
-          </Typography>
+          <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#14172A' }}>{report.label}</Typography>
+          <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: '#1C2A6E', whiteSpace: 'nowrap' }}>View ›</Typography>
         </ButtonBase>
       ))}
     </Stack>
@@ -1913,10 +1944,7 @@ export function ApplicationProfileView() {
                 >
                   {fullName}
                 </Typography>
-                <StatusBadge
-                  tone={STEP_TONE[currentStep as ReviewStep] ?? 'info'}
-                  label={`Currently at ${STEP_LABELS[currentStep] ?? 'Initial Credit Checking'}`}
-                />
+                <StatusBadge tone={stage.tone} label={`Currently at ${stage.label}`} />
               </Stack>
               <Typography sx={adminTypographySx.denseSubtitle}>
                 <b>{getLoanNumber(signUpData.email)}</b> · {status.context.isBusinessLoan ? 'Business Loan' : 'Personal Loan'} ·
@@ -1930,7 +1958,7 @@ export function ApplicationProfileView() {
               size="small"
               variant="outlined"
               component={RouterLink}
-              href={(STEP_PAGE[currentStep as ReviewStep] ?? paths.admin.creditChecking)(id)}
+              href={stage.href(id)}
               startIcon={<Iconify icon="solar:document-text-bold-duotone" width={16} />}
               sx={outlinedNavyButtonSx}
             >
@@ -2519,16 +2547,17 @@ export function ApplicationProfileView() {
 
       <OfficerNotesDialog open={notesOpen} onClose={() => setNotesOpen(false)} notes={review.creditChecking.notes} />
 
-      {/* Layout 1 — Reports and Activity Log open here. */}
+      {/* Layout 1 — Reports and Activity Log open here. A report opens on its own over the panel. */}
       <AdminSidePanel
         open={reportsOpen}
         onClose={() => setReportsOpen(false)}
         icon="solar:documents-bold-duotone"
         title="Reports"
-        subtitle="Every report of this application — each opens in a new tab"
+        subtitle="Every report of this application — open one to view it"
       >
         <Box sx={{ ...adminCardSx, p: 1 }}>{reportsList}</Box>
       </AdminSidePanel>
+      <ReportsDialog reportKey={reportKey} onClose={() => setReportKey(null)} />
       <AdminSidePanel
         open={activityOpen}
         onClose={() => setActivityOpen(false)}

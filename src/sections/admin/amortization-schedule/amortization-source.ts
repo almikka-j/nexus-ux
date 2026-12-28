@@ -9,6 +9,7 @@ import { useSlipSource } from '../loan-availment/loan-availment-source';
 import { LOAN_FACILITY_OPTIONS } from '../call-report/call-report-types';
 import { LOAN_CYCLE_OPTIONS } from '../credit-approval/credit-approval-options';
 import { amortizationFigures, effectiveAmortization, type AmortizationDefaults } from './amortization-state';
+import { namedComakers } from '../comakers/comaker';
 
 // What the Amortization Schedule is computed from (docs/260-loan-availment.md § Amortization
 // Schedule): the Processing Slip's values and the Credit Approval's Loan Cycle as defaults, the
@@ -29,16 +30,9 @@ export function useAmortizationSource() {
       LOAN_FACILITY_OPTIONS.find((option) => option.value === review.callReport.loanFacilityChangedTo)?.label ||
       (sample ? 'Sangla Titulo' : '');
     // Co-makers: the Call Report's, until the officer changes the list here.
-    const comakers = review.callReport.comakerChanges
-      .filter((comaker) => comaker.completeName.trim())
-      .map((comaker) => ({
-        id: comaker.id,
-        name: comaker.completeName,
-        relationship: comaker.relationshipToBorrower,
-        contactNumber: comaker.contactNumber,
-        address: comaker.completeAddress,
-      }));
-    const defaults: AmortizationDefaults = { slip: review.loanAvailment, loanCycle, subFacility, comakers };
+    const comakers = namedComakers(review.callReport.comakerChanges);
+    const approved = { amount: slipSource.amount, rate: slipSource.rate, term: slipSource.term };
+    const defaults: AmortizationDefaults = { slip: review.loanAvailment, loanCycle, subFacility, comakers, approved };
     const inputs = effectiveAmortization(draft, defaults);
     const figures = amortizationFigures(draft, inputs);
     const year = new Date(draft.startedAt ?? Date.now()).getFullYear();
@@ -62,7 +56,10 @@ export function useAmortizationSource() {
         creditType: slipSource.creditType !== '—' ? slipSource.creditType : draft.sampleData ? 'SME Loan' : '—',
         approvedTerms:
           slipSource.approvedTerms !== '—'
-            ? slipSource.approvedTerms
+            ? // No approved rate yet: with sample data the schedule's rate fills it (no half chip).
+              draft.sampleData && !slipSource.rate && inputs.interestRate
+              ? `${inputs.interestRate}% · ${slipSource.approvedTerms}`
+              : slipSource.approvedTerms
             : draft.sampleData && inputs.interestRate
               ? `${inputs.interestRate}% · ${inputs.term} ${inputs.termUnit.toLowerCase()}`
               : '—',

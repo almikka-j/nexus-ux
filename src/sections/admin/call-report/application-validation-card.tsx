@@ -13,6 +13,8 @@ import { useRegistration } from 'src/auth/registration-context';
 import type { ValidationItemKey, ValidationStatus } from 'src/auth/admin-context';
 import { AdminEntryCard, AdminAddEntryButton, primaryNavyButtonSx } from 'src/components/admin-ui';
 
+import { ComakerFields } from '../comakers/comaker-form';
+
 import {
   cardSx,
   fieldSx,
@@ -498,84 +500,11 @@ export function ApplicationValidationCard() {
               <AdminEntryCard
                 key={comaker.id}
                 label={`Co-maker ${index + 1}`}
-                title={comaker.completeName}
+                title={comaker.completeName || 'New co-maker'}
                 onRemove={() => removeCallReportComaker(comaker.id)}
               >
-                <Stack spacing={1.5}>
-                  <Stack direction="row" spacing={1.5}>
-                    <TextField
-                      fullWidth
-                      label="Co-maker Complete Name"
-                      value={comaker.completeName}
-                      onChange={(event) => updateCallReportComaker(comaker.id, { completeName: event.target.value })}
-                      sx={fieldSx}
-                    />
-                    <TextField
-                      fullWidth
-                      label="Co-maker Complete Address"
-                      value={comaker.completeAddress}
-                      onChange={(event) => updateCallReportComaker(comaker.id, { completeAddress: event.target.value })}
-                      sx={fieldSx}
-                    />
-                  </Stack>
-                  <Stack direction="row" spacing={1.5}>
-                    <TextField
-                      fullWidth
-                      label="Co-maker Contact Number"
-                      value={comaker.contactNumber}
-                      onChange={(event) => updateCallReportComaker(comaker.id, { contactNumber: event.target.value })}
-                      sx={fieldSx}
-                    />
-                    <TextField
-                      fullWidth
-                      label="Relationship to Client/Borrower"
-                      value={comaker.relationshipToBorrower}
-                      onChange={(event) => updateCallReportComaker(comaker.id, { relationshipToBorrower: event.target.value })}
-                      sx={fieldSx}
-                    />
-                  </Stack>
-                  <Stack direction="row" spacing={1.5}>
-                    <TextField
-                      fullWidth
-                      label="Occupation: Employer / Business Name"
-                      value={comaker.occupationEmployerName}
-                      onChange={(event) => updateCallReportComaker(comaker.id, { occupationEmployerName: event.target.value })}
-                      sx={fieldSx}
-                    />
-                    <TextField
-                      fullWidth
-                      label="Years in Employment / Business"
-                      value={comaker.yearsInEmploymentBusiness}
-                      onChange={(event) => updateCallReportComaker(comaker.id, { yearsInEmploymentBusiness: event.target.value })}
-                      sx={fieldSx}
-                    />
-                  </Stack>
-                  <Stack direction="row" spacing={1.5}>
-                    <TextField
-                      fullWidth
-                      label="Primary ID – Type & ID No."
-                      value={comaker.primaryIdTypeAndNumber}
-                      onChange={(event) => updateCallReportComaker(comaker.id, { primaryIdTypeAndNumber: event.target.value })}
-                      sx={fieldSx}
-                    />
-                    <TextField
-                      fullWidth
-                      label="Secondary ID – Type & ID No."
-                      value={comaker.secondaryIdTypeAndNumber}
-                      onChange={(event) => updateCallReportComaker(comaker.id, { secondaryIdTypeAndNumber: event.target.value })}
-                      sx={fieldSx}
-                    />
-                  </Stack>
-                  <TextField
-                    fullWidth
-                    multiline
-                    minRows={2}
-                    label="Co-maker Remarks / Others"
-                    value={comaker.remarks}
-                    onChange={(event) => updateCallReportComaker(comaker.id, { remarks: event.target.value })}
-                    sx={fieldSx}
-                  />
-                </Stack>
+                {/* The one Co-maker form's fields (2026-12-28) — the same on every page. */}
+                <ComakerFields value={comaker} onChange={(fields) => updateCallReportComaker(comaker.id, fields)} />
               </AdminEntryCard>
             ))}
             <AdminAddEntryButton label="Add Co-maker" onClick={addCallReportComaker} />

@@ -33,18 +33,32 @@ test('One page, two separate reports — each its own preview and print', () => 
   assert.ok(!view.includes('<FieldTable') && !view.includes('Clause 16 of the PN reads'));
   assert.match(reports, /export function PromissoryNoteContent/);
   assert.match(reports, /export function DisclosureStatementContent/);
-  assert.match(reports, /function printDocument/);
+  // Preview only (2026-12-29): the shared report preview, no Print.
+  assert.doesNotMatch(reports, /function printDocument/);
+  assert.match(reports, /<ReportPreviewDialog/);
   // One Submit for both.
   assert.equal((view.match(/<AdminDecisionCard/g) || []).length, 1);
   assert.match(view, /title="Submit PN & Disclosure"/);
 });
 
-test('The figures are the Amortization Schedule’s; the officer sets Loan Purpose and signatories', () => {
+test('The figures are the Amortization Schedule’s; the officer sets Loan Purpose and the Call Report’s co-makers', () => {
   assert.match(source, /useAmortizationSource\(\)/);
-  assert.match(source, /draft\.signatories \?\? amortization\.inputs\.comakers/);
+  // One co-maker list (2026-12-28): the Call Report's, with its complete details; saved back there.
+  assert.match(source, /const comakers = callReport\.comakerChanges;/);
   const dialog = read(`${dir}/pn-edit-dialog.tsx`);
   assert.match(dialog, /label="Loan Purpose \*"/);
-  assert.match(dialog, /label="Add Signatory"/);
+  // Two lists (2026-12-28): Signatories (the PN's own) and Co-makers (the Call Report's), both with
+  // the one Co-maker form.
+  assert.match(dialog, /title="Signatories"[\s\S]*noun="Signatory"/);
+  assert.match(dialog, /title="Co-makers"[\s\S]*noun="Co-maker"/);
+  assert.match(dialog, /label=\{`Add \$\{noun\}`\}/);
+  assert.match(dialog, /import \{ ComakerForm \} from '\.\.\/comakers\/comaker-form';/);
+  assert.match(source, /const signatories = draft\.signatories \?\? \[\];/);
+  const form = read('src/sections/admin/comakers/comaker-form.tsx');
+  for (const field of ['First Name *', 'Last Name *', 'Birthdate', 'Civil Status', 'Monthly Income', 'Occupation: Employer / Business Name', 'Years in Employment / Business', 'Primary ID – Type & ID No.', 'Secondary ID – Type & ID No.', 'Remarks / Others']) {
+    assert.ok(form.includes(field), field);
+  }
+  assert.match(view, /setCallReportComakerList\(values\.comakers\)/);
   // No figure is a field.
   assert.ok(!/label="Principal/.test(view));
   assert.ok(!/label="Interest Rate/.test(view));

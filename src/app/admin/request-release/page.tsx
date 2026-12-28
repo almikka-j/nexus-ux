@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 
-import { ReportsView } from 'src/sections/admin/reports/reports-view';
+import { ReleaseRequestListView } from 'src/sections/admin/release-request/release-request-list-view';
 
 // ----------------------------------------------------------------------
 
 export const metadata: Metadata = {
-  title: 'Reports | HHC LMS',
+  title: 'Request Release | HHC LMS',
 };
 
 export default function Page() {
-  return <ReportsView />;
+  return <ReleaseRequestListView />;
 }

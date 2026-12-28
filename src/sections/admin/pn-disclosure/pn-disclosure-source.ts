@@ -10,7 +10,7 @@ import { useAmortizationSource } from '../amortization-schedule/amortization-sou
 import { collateralKinds, disclosureFigures } from './pn-disclosure-state';
 
 // What the PN & Disclosure are made from (docs/260-loan-availment.md § PN & Disclosure): the
-// Amortization Schedule's figures and co-makers, the Call Report's Loan Purpose, the application's
+// Amortization Schedule's figures, the Call Report's co-makers and Loan Purpose, the application's
 // collateral.
 
 export const LOAN_PURPOSE_LABELS = LOAN_PURPOSE_OPTIONS.map((option) => option.label);
@@ -28,7 +28,11 @@ export function usePnDisclosureSource() {
     const loanPurpose = draft.loanPurpose || callReportPurpose || applicationPurpose;
     const loanPurposeOther = draft.loanPurpose ? draft.loanPurposeOther : callReportPurpose === 'Other' ? callReport.loanPurposeOtherText : draft.loanPurposeOther;
     const purpose = loanPurpose === 'Other' ? loanPurposeOther.trim() : loanPurpose;
-    const signatories = draft.signatories ?? amortization.inputs.comakers;
+    // Two lists (2026-12-28): the PN's own Signatories (Add Signatory), and the Co-makers — the Call
+    // Report's list with its complete details (Add Co-maker saves there). The PN is signed by both.
+    const signatories = draft.signatories ?? [];
+    const comakers = callReport.comakerChanges;
+    const comakerSigners = comakers.filter((comaker) => comaker.completeName.trim());
     const collateralTypes = review.applicationProfile.collaterals.map((item) => item.type).filter(Boolean);
     const collateral = collateralKinds(collateralTypes.length || !amortization.draft.sampleData ? collateralTypes : ['Real Estate']);
     const disclosure = disclosureFigures(amortization.figures, amortization.inputs, amortization.draft.rates);
@@ -38,6 +42,8 @@ export function usePnDisclosureSource() {
       loanPurpose,
       loanPurposeOther,
       purpose,
+      comakers,
+      comakerSigners,
       signatories,
       collateral,
       disclosure,

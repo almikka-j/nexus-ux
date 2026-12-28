@@ -36,21 +36,21 @@ import { pnDisclosureStatus, pnDisclosureMissing } from './pn-disclosure-state';
 // ----------------------------------------------------------------------
 // PN & Disclosure (docs/260-loan-availment.md § PN & Disclosure, 2026-12-16). One page, two separate
 // reports. Every figure is the Amortization Schedule's (shown in the header, never re-typed); the
-// officer sets the Loan Purpose and the signatories. Each document has its own preview card (and
+// officer sets the Loan Purpose, the signatories and the co-makers. Each document has its own preview card (and
 // print); one Submit sends both to Check → Approve in Report Approvals. Nothing before it is waited on
 // (2026-12-16): at this page every earlier step counts as done — no "not approved yet" notice or gate.
 // ----------------------------------------------------------------------
 
 export function PnDisclosureDetailView() {
-  const { hydrated, adminUser, setPnDisclosure, submitPnDisclosure, fillPnDisclosureSample, clearPnDisclosureSample } = useAdmin();
+  const { hydrated, adminUser, setPnDisclosure, submitPnDisclosure, fillPnDisclosureSample, clearPnDisclosureSample, setCallReportComakerList } = useAdmin();
   const { signUpData, application } = useRegistration();
-  const { draft, amortization, loanPurpose, loanPurposeOther, purpose, signatories, disclosure } = usePnDisclosureSource();
+  const { draft, amortization, loanPurpose, loanPurposeOther, purpose, signatories, comakers, disclosure } = usePnDisclosureSource();
   const { account } = amortization;
   const { showToast, toastElement } = useAdminToast();
   const [preview, setPreview] = useState<PnDisclosureDoc | null>(null);
   // Edit Promissory Note — a modal (2026-12-16); the card itself shows no details.
   const [editOpen, setEditOpen] = useState(false);
-  const editValues = useMemo<PnEditValues>(() => ({ loanPurpose, loanPurposeOther, signatories }), [loanPurpose, loanPurposeOther, signatories]);
+  const editValues = useMemo<PnEditValues>(() => ({ loanPurpose, loanPurposeOther, signatories, comakers }), [loanPurpose, loanPurposeOther, signatories, comakers]);
   const officer = application?.assignedOfficer ?? (adminUser ? `${adminUser.firstName} ${adminUser.lastName}` : null);
   const submitted = !!draft.submittedAt;
   const missing = pnDisclosureMissing(purpose);
@@ -130,7 +130,7 @@ export function PnDisclosureDetailView() {
         <AdminPreviewCard
           icon="solar:document-text-bold-duotone"
           title="Promissory Note"
-          text={`PN No. ${account.promissoryNote}${purpose ? ` · for ${purpose}` : ''} — edit the Loan Purpose and signatories, or preview the note.`}
+          text={`PN No. ${account.promissoryNote}${purpose ? ` · for ${purpose}` : ''} — edit the Loan Purpose, signatories and co-makers, or preview the note.`}
           secondary={submitted ? undefined : { label: 'Edit', icon: 'solar:pen-bold-duotone', onClick: () => setEditOpen(true) }}
           buttonLabel="Preview"
           onClick={() => setPreview('promissory-note')}
@@ -176,7 +176,9 @@ export function PnDisclosureDetailView() {
         values={editValues}
         onClose={() => setEditOpen(false)}
         onSave={(values) => {
-          setPnDisclosure(values, officer);
+          setPnDisclosure({ loanPurpose: values.loanPurpose, loanPurposeOther: values.loanPurposeOther, signatories: values.signatories }, officer);
+          // Co-makers (2026-12-28): the Call Report's list — saved there.
+          setCallReportComakerList(values.comakers);
           setEditOpen(false);
           showToast('Promissory Note saved');
         }}

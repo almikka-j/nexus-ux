@@ -47,8 +47,9 @@ export function ResultPageHeader({
   backHref?: string;
   /** The page shows Back itself (e.g. above a multi-column layout). */
   hideBack?: boolean;
-  /** Replaces "Generated {now}" — e.g. a record page's "Updated {last change}"; at: null hides it. */
-  stamp?: { label: string; at: string | null };
+  /** Replaces "Generated {now}" — e.g. a record page's "Updated {last change}"; at: null hides it.
+   * `text` shows as is, no date (e.g. "Preview only" for a report not generated yet). */
+  stamp?: { label: string; at: string | null } | { text: string };
   /** One row: logo · title · stamp — the page shows the applicant itself (Application Profile). */
   compact?: boolean;
   /** Optional extra detail shown after App No. in the banner (e.g. the officer). The generated date/time is shown by the header itself. */
@@ -65,9 +66,14 @@ export function ResultPageHeader({
   useEffect(() => {
     setEmbedded(window.self !== window.top);
   }, []);
-  const stampLabel = stamp?.label ?? 'Generated';
-  const stampAt = stamp ? stamp.at : undefined;
+  const stampText = stamp && 'text' in stamp ? stamp.text : undefined;
+  const stampLabel = stamp && 'label' in stamp ? stamp.label : 'Generated';
+  const stampAt = stamp && 'at' in stamp ? stamp.at : undefined;
   useEffect(() => {
+    if (stampText) {
+      setGeneratedAt(stampText);
+      return;
+    }
     const at = stamp ? stampAt : new Date().toISOString();
     if (!at) {
       setGeneratedAt('');
@@ -78,7 +84,7 @@ export function ResultPageHeader({
       `${stampLabel} ${formatAdminDate(date, { time: true })}`
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stampLabel, stampAt]);
+  }, [stampLabel, stampAt, stampText]);
 
   if (!signUpData && !applicant) return null;
 

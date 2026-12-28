@@ -20,10 +20,14 @@ export function approvalResolved(doc: Submitted): { tone: SemanticTone; message:
     return { tone: 'success', message: `Approved ${at(approval.approvedAt)}${approval.approvedBy ? ` by ${approval.approvedBy}` : ''}.` };
   }
   if (approval.status === 'for-approval') {
+    const last = approval.notedAt ? `Noted ${at(approval.notedAt)}${approval.notedBy ? ` by ${approval.notedBy}` : ''}` : `Checked ${at(approval.checkedAt)}${approval.checkedBy ? ` by ${approval.checkedBy}` : ''}`;
+    return { tone: 'warning', icon: 'solar:hourglass-bold-duotone', message: `${last} — waiting for approval in Report Approvals.` };
+  }
+  if (approval.status === 'for-noting') {
     return {
       tone: 'warning',
       icon: 'solar:hourglass-bold-duotone',
-      message: `Checked ${at(approval.checkedAt)}${approval.checkedBy ? ` by ${approval.checkedBy}` : ''} — waiting for approval in Report Approvals.`,
+      message: `Checked ${at(approval.checkedAt)}${approval.checkedBy ? ` by ${approval.checkedBy}` : ''} — waiting to be noted in Report Approvals.`,
     };
   }
   if (doc.submittedAt) {
@@ -40,18 +44,22 @@ export function approvalResolved(doc: Submitted): { tone: SemanticTone; message:
 export function ReturnedNotice({ approval, label }: { approval: LoanProcessingApproval; label: string }) {
   if (approval.status !== 'returned') return null;
   return (
-    <AdminNotice tone="warning" title={`Returned at ${approval.returnedAtStep === 'approval' ? 'approval' : 'checking'}${approval.returnedBy ? ` by ${approval.returnedBy}` : ''}`}>
+    <AdminNotice tone="warning" title={`Returned at ${approval.returnedAtStep ?? 'checking'}${approval.returnedBy ? ` by ${approval.returnedBy}` : ''}`}>
       {approval.returnReason || 'No reason given.'} Fix the {label} and Submit it again.
     </AdminNotice>
   );
 }
 
-/** The report's sign-off entries after Prepared By: Submitted, Checked and Approved By. */
-export function approvalSignOff(doc: Submitted) {
+/** The report's sign-off entries after Prepared By: Submitted, Checked (Noted) and Approved By. */
+export function approvalSignOff(doc: Submitted, { withSubmitted = true, withNoting = false }: { withSubmitted?: boolean; withNoting?: boolean } = {}) {
   const { approval } = doc;
-  return [
+  const entries = [
     { label: 'Submitted By', name: doc.submittedBy || '—', meta: doc.submittedAt ? formatSignOffDate(doc.submittedAt) : undefined, pending: !doc.submittedAt },
     { label: 'Checked By', name: approval.checkedBy || '—', meta: approval.checkedAt ? formatSignOffDate(approval.checkedAt) : undefined, pending: !approval.checkedAt },
+    ...(withNoting
+      ? [{ label: 'Noted By', name: approval.notedBy || '—', meta: approval.notedAt ? formatSignOffDate(approval.notedAt) : undefined, pending: !approval.notedAt }]
+      : []),
     { label: 'Approved By', name: approval.approvedBy || '—', meta: approval.approvedAt ? formatSignOffDate(approval.approvedAt) : undefined, pending: !approval.approvedAt },
   ];
+  return withSubmitted ? entries : entries.slice(1);
 }

@@ -1,5 +1,7 @@
 'use client';
 
+import { useMemo } from 'react';
+
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
@@ -17,6 +19,7 @@ import { RouterLink } from 'src/routes/components';
 
 import { useAdmin } from 'src/auth/admin-context';
 import { useRegistration } from 'src/auth/registration-context';
+import { useRegisterPageActions } from 'src/layouts/admin/page-actions-context';
 
 import { Iconify } from 'src/components/iconify';
 import {
@@ -46,11 +49,31 @@ const cellTextSx = { fontSize: 13.5, color: '#5A6273' } as const;
 
 export function PnDisclosureListView() {
   const router = useRouter();
-  const { signUpData } = useRegistration();
-  const { review } = useAdmin();
-  const { amortization, disclosure, purpose } = usePnDisclosureSource();
+  const { signUpData, application } = useRegistration();
+  const { review, adminUser, fillPnDisclosureSample, clearPnDisclosureSample } = useAdmin();
+  const { draft, amortization, disclosure, purpose } = usePnDisclosureSource();
   const { figures, account } = amortization;
   const status = pnDisclosureStatus(review.pnDisclosure);
+  const officer = application?.assignedOfficer ?? (adminUser ? `${adminUser.firstName} ${adminUser.lastName}` : null);
+  const submitted = !!draft.submittedAt;
+
+  // The row's figures come from the Processing Slip and the Amortization Schedule; until those are filled
+  // they read "—". Fill with Sample Data (floating settings, 2026-12-28) — the same as on the page: the PN,
+  // and a sample schedule when the officer hasn't started one, so the row has every value.
+  useRegisterPageActions(
+    useMemo(
+      () =>
+        !signUpData
+          ? []
+          : [
+              ...(submitted
+                ? []
+                : [{ key: 'pn-disclosure-sample', label: 'Fill with Sample Data', icon: 'solar:magic-stick-3-bold-duotone', onClick: () => fillPnDisclosureSample(amortization.defaults, officer) }]),
+              ...(draft.sampleData ? [{ key: 'pn-disclosure-sample-clear', label: 'Remove Sample Data', icon: 'solar:eraser-bold-duotone', onClick: clearPnDisclosureSample }] : []),
+            ],
+      [signUpData, submitted, fillPnDisclosureSample, clearPnDisclosureSample, amortization.defaults, officer, draft.sampleData]
+    )
+  );
 
   const applicantName = signUpData ? `${signUpData.firstName} ${signUpData.lastName}` : '';
 

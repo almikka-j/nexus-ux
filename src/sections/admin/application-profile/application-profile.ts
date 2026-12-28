@@ -1,4 +1,5 @@
 import type { ReviewStep } from 'src/auth/admin-context';
+import { hydrateComaker, type Comaker } from '../comakers/comaker';
 
 // ----------------------------------------------------------------------
 // The Application Profile (docs/250-application-profile.md): the per-
@@ -58,19 +59,8 @@ export type ProfileDeposit = {
 export type ProfileAuditEntry = { id: string; field: string; label: string; from: string; to: string; by: string; at: string };
 
 /** A co-maker added on the profile — the staging app's Co-Maker form (no Age: the birthdate tells it). */
-export type ProfileComaker = {
-  id: string;
-  prefix: string;
-  firstName: string;
-  middleName: string;
-  lastName: string;
-  suffix: string;
-  birthday: string;
-  birthplace: string;
-  relation: string;
-  civilStatus: string;
-  citizenship: string;
-};
+// The universal co-maker (2026-12-28) — the name kept in parts (the full name is comakerName()).
+export type ProfileComaker = Omit<Comaker, 'completeName'>;
 
 /** "Mr. Jose Reyes Santos Jr." */
 export function comakerName(comaker: Pick<ProfileComaker, 'prefix' | 'firstName' | 'middleName' | 'lastName' | 'suffix'>): string {
@@ -391,6 +381,11 @@ export function hydrateApplicationProfile(stored: Partial<ApplicationProfile> | 
   (['collaterals', 'tradeReferences', 'topCustomers', 'topSuppliers', 'references', 'loans', 'deposits', 'creditCards', 'comakers', 'promissoryNotes', 'addedDocuments', 'audit'] as const).forEach((key) => {
     if (!Array.isArray(merged[key])) (merged as Record<string, unknown>)[key] = [];
   });
+  // Co-makers as the universal one (2026-12-28) — older ones gain the new fields (relation → relationship).
+  merged.comakers = merged.comakers.map((comaker) => {
+    const { completeName: _name, ...rest } = hydrateComaker(comaker);
+    return rest;
+  });
   return merged;
 }
 
@@ -627,9 +622,17 @@ export function buildSampleApplicationProfile(source: SampleProfileSource): Appl
         suffix: '',
         birthday: '1988-04-10',
         birthplace: 'Makati City',
-        relation: 'Brother',
+        relationshipToBorrower: 'Brother',
         civilStatus: 'Married',
         citizenship: 'Filipino',
+        contactNumber: '09171112222',
+        monthlyIncome: '52000',
+        completeAddress: '45 Mabini Street, Brgy. Poblacion, Makati City, Metro Manila',
+        occupationEmployerName: 'Santos Hardware',
+        yearsInEmploymentBusiness: '6',
+        primaryIdTypeAndNumber: 'UMID — 0222-3344556-7',
+        secondaryIdTypeAndNumber: 'Passport — P1234567A',
+        remarks: '',
       },
     ],
     creditCards: [{ id: 'sample-card-1', issuer: 'BPI (Bank of the Philippine Islands)', creditLimit: '100000', balance: '12500', expiryDate: '2028-09-30' }],

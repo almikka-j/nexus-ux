@@ -7,12 +7,13 @@ import {
   type LoanProcessingApproval,
 } from '../loan-processing/loan-processing-approval';
 import { round2, type AmortizationComaker, type AmortizationDraft, type EffectiveAmortization, type amortizationFigures } from '../amortization-schedule/amortization-state';
+import { hydrateComaker } from '../comakers/comaker';
 
 // PN & Disclosure (docs/260-loan-availment.md § PN & Disclosure, 2026-12-16). Loan Processing's third
 // page, after the Amortization Schedule: one page, two separate reports — the Promissory Note and the
 // Disclosure Statement on Loan / Credit Transaction (R.A. 3765, Truth in Lending Act). Every figure
 // comes from the Amortization Schedule (no second encoding); the officer only sets the Loan Purpose
-// and the signatories (the schedule's co-makers until changed here). One Submit, one Check → Approve
+// and the PN's own signatories (the co-makers are the Call Report's). One Submit, one Check → Approve
 // in Report Approvals for both documents.
 
 /** A co-maker signing the PN — the same shape as the schedule's co-makers. */
@@ -50,7 +51,7 @@ export function createInitialPnDisclosure(): PnDisclosureDraft {
 export function hydratePnDisclosure(value: Partial<PnDisclosureDraft> | null | undefined): PnDisclosureDraft {
   const base = createInitialPnDisclosure();
   if (!value || typeof value !== 'object') return base;
-  const signatories = Array.isArray(value.signatories) ? value.signatories : null;
+  const signatories = Array.isArray(value.signatories) ? value.signatories.map(hydrateComaker) : null;
   return { ...base, ...value, signatories, approval: hydrateApproval(value.approval, !!value.submittedAt) };
 }
 
@@ -191,7 +192,7 @@ export function pnDisclosureStatus(draft: PnDisclosureDraft): { label: string; t
   return { label: 'Ready', tone: 'info' };
 }
 
-/** Fill with Sample Data — the Loan Purpose; the signatories stay the schedule's. */
+/** Fill with Sample Data — the Loan Purpose; the signatories are left as they are. */
 export function samplePnDisclosure(current: PnDisclosureDraft, officer: string | null): PnDisclosureDraft {
   return {
     ...current,

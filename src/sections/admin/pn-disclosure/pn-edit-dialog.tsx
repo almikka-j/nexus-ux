@@ -16,16 +16,21 @@ import { Iconify } from 'src/components/iconify';
 import { StatusBadge, adminCardSx, adminTypographySx, primaryNavyButtonSx, AdminAddEntryButton, AdminFormGroupLabel } from 'src/components/admin-ui';
 
 import { FacilityField } from '../credit-approval/credit-approval-fields';
-import { ComakerForm } from '../amortization-schedule/amortization-detail-view';
-import { createAmortizationComaker } from '../amortization-schedule/amortization-state';
+import { ComakerForm } from '../comakers/comaker-form';
+import { withComakerName, createComakerEntry } from '../comakers/comaker';
 import { LOAN_PURPOSE_LABELS } from './pn-disclosure-source';
 
+import type { Comaker } from '../comakers/comaker';
+import type { CallReportComaker } from 'src/auth/admin-context';
 import type { PnSignatory } from './pn-disclosure-state';
 
 // Edit Promissory Note (2026-12-16) — the PN's only inputs, in the standard modal: Loan Purpose and the
-// signatories. Nothing is kept until Save Changes. The Disclosure Statement has nothing to edit.
+// signatories and co-makers. Nothing is kept until Save Changes. The Disclosure Statement has nothing to edit.
+// Two lists (2026-12-28): Signatories (Add Signatory) are the PN's own; Co-makers (Add Co-maker) are the
+// Call Report's list — a co-maker added or edited here is the Call Report's too. Both add / edit with the
+// one Co-maker form (src/sections/admin/comakers/comaker-form.tsx), so the fields match every other page.
 
-export type PnEditValues = { loanPurpose: string; loanPurposeOther: string; signatories: PnSignatory[] };
+export type PnEditValues = { loanPurpose: string; loanPurposeOther: string; signatories: PnSignatory[]; comakers: CallReportComaker[] };
 
 const grid = {
   display: 'grid',
@@ -35,6 +40,92 @@ const grid = {
 };
 
 const lineSx = { px: 2, py: 1.25, borderRadius: '12px', border: '1px solid #EEF0F5', bgcolor: '#FAFBFD' } as const;
+
+/** One list of people (Signatories, or Co-makers): a line each with Edit / Remove, the one Co-maker
+ * form only while adding or editing. */
+function PeopleList({
+  title,
+  hint,
+  noun,
+  people,
+  editing,
+  busy,
+  leading,
+  onEdit,
+  onChange,
+}: {
+  title: string;
+  hint: string;
+  noun: 'Signatory' | 'Co-maker';
+  people: Comaker[];
+  editing: Comaker | null;
+  busy: boolean;
+  leading?: React.ReactNode;
+  onEdit: (person: Comaker | null) => void;
+  onChange: (people: Comaker[]) => void;
+}) {
+  const save = () => {
+    if (!editing) return;
+    const saved = withComakerName(editing);
+    onChange(people.some((entry) => entry.id === saved.id) ? people.map((entry) => (entry.id === saved.id ? saved : entry)) : [...people, saved]);
+    onEdit(null);
+  };
+  const form = (key?: string) =>
+    editing && (
+      <ComakerForm
+        key={key}
+        value={editing}
+        saveLabel={`Save ${noun}`}
+        onChange={(fields) => onEdit({ ...editing, ...fields })}
+        onCancel={() => onEdit(null)}
+        onSave={save}
+      />
+    );
+  return (
+    <Box sx={adminCardSx}>
+      <Stack spacing={1.5}>
+        <AdminFormGroupLabel title={title} hint={hint} action={<AdminAddEntryButton label={`Add ${noun}`} disabled={busy} onClick={() => onEdit(createComakerEntry())} />} />
+        {leading}
+        {people.map((person, index) =>
+          editing?.id === person.id ? (
+            form(person.id)
+          ) : (
+            <Stack key={person.id} direction="row" alignItems="center" spacing={1.25} sx={lineSx}>
+              <StatusBadge tone="info" label={`${noun} ${index + 1}`} />
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Typography noWrap sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>
+                  {person.completeName || 'No name yet'}
+                </Typography>
+                <Typography noWrap sx={{ fontSize: 12.5, color: '#5A6273' }}>
+                  {[person.relationshipToBorrower, person.contactNumber, person.occupationEmployerName, person.completeAddress].filter(Boolean).join(' · ') || '—'}
+                </Typography>
+              </Box>
+              <Button
+                size="small"
+                disabled={busy}
+                onClick={() => onEdit({ ...person })}
+                startIcon={<Iconify icon="solar:pen-bold-duotone" width={15} />}
+                sx={{ color: '#3448B0', '&:hover': { bgcolor: '#F5F6FA' } }}
+              >
+                Edit
+              </Button>
+              <Button
+                size="small"
+                disabled={busy}
+                onClick={() => onChange(people.filter((entry) => entry.id !== person.id))}
+                startIcon={<Iconify icon="solar:trash-bin-trash-bold-duotone" width={15} />}
+                sx={{ color: '#5A6273', '&:hover': { bgcolor: '#F5F6FA' } }}
+              >
+                Remove
+              </Button>
+            </Stack>
+          )
+        )}
+        {editing && !people.some((entry) => entry.id === editing.id) && form()}
+      </Stack>
+    </Box>
+  );
+}
 
 export function PnEditDialog({
   open,
@@ -50,28 +141,21 @@ export function PnEditDialog({
   onSave: (values: PnEditValues) => void;
 }) {
   const [form, setForm] = useState(values);
-  // The signatory being added or edited — its fields open only then.
+  // The signatory / co-maker being added or edited — its fields open only then, one at a time.
   const [signatoryEdit, setSignatoryEdit] = useState<PnSignatory | null>(null);
+  const [comakerEdit, setComakerEdit] = useState<CallReportComaker | null>(null);
+  const busy = !!signatoryEdit || !!comakerEdit;
   useEffect(() => {
     if (open) {
       setForm(values);
       setSignatoryEdit(null);
+      setComakerEdit(null);
     }
   }, [open, values]);
 
   const edit = (fields: Partial<PnEditValues>) => setForm((current) => ({ ...current, ...fields }));
   const other = form.loanPurpose === 'Other';
-  const saveSignatory = () => {
-    if (!signatoryEdit) return;
-    const saved = { ...signatoryEdit, name: signatoryEdit.name.trim() };
-    edit({
-      signatories: form.signatories.some((entry) => entry.id === saved.id)
-        ? form.signatories.map((entry) => (entry.id === saved.id ? saved : entry))
-        : [...form.signatories, saved],
-    });
-    setSignatoryEdit(null);
-  };
-  const incomplete = !form.loanPurpose || (other && !form.loanPurposeOther.trim()) || !!signatoryEdit;
+  const incomplete = !form.loanPurpose || (other && !form.loanPurposeOther.trim()) || busy;
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="md" scroll="paper" PaperProps={{ sx: { borderRadius: '16px', bgcolor: '#F8F9FC' } }}>
@@ -79,7 +163,7 @@ export function PnEditDialog({
         <Stack direction="row" alignItems="center" spacing={2}>
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography sx={adminTypographySx.cardTitle}>Edit Promissory Note</Typography>
-            <Typography sx={adminTypographySx.denseSubtitle}>The loan purpose and who signs the PN. The figures come from the Amortization Schedule.</Typography>
+            <Typography sx={adminTypographySx.denseSubtitle}>The loan purpose, the signatories and the co-makers who sign the PN. The figures come from the Amortization Schedule.</Typography>
           </Box>
           <IconButton onClick={onClose} aria-label="Close">
             <Iconify icon="mingcute:close-line" width={22} />
@@ -106,59 +190,34 @@ export function PnEditDialog({
             </Stack>
           </Box>
 
-          <Box sx={adminCardSx}>
-            <Stack spacing={1.5}>
-              <AdminFormGroupLabel
-                title="Signatories"
-                hint="The borrower and the co-makers who sign the PN"
-                action={<AdminAddEntryButton label="Add Signatory" disabled={!!signatoryEdit} onClick={() => setSignatoryEdit(createAmortizationComaker())} />}
-              />
+          <PeopleList
+            title="Signatories"
+            hint="The borrower and anyone else who signs the PN"
+            noun="Signatory"
+            people={form.signatories}
+            editing={signatoryEdit}
+            busy={busy}
+            onEdit={setSignatoryEdit}
+            onChange={(signatories) => edit({ signatories })}
+            leading={
               <Stack direction="row" alignItems="center" spacing={1.25} sx={lineSx}>
                 <StatusBadge tone="neutral" label="Borrower" />
                 <Typography noWrap sx={{ fontSize: 13, fontWeight: 700, color: '#14172A', flex: 1, minWidth: 0 }}>
                   {borrower}
                 </Typography>
               </Stack>
-              {form.signatories.map((signatory, index) =>
-                signatoryEdit?.id === signatory.id ? (
-                  <ComakerForm key={signatory.id} value={signatoryEdit} onChange={(fields) => setSignatoryEdit({ ...signatoryEdit, ...fields })} onCancel={() => setSignatoryEdit(null)} onSave={saveSignatory} />
-                ) : (
-                  <Stack key={signatory.id} direction="row" alignItems="center" spacing={1.25} sx={lineSx}>
-                    <StatusBadge tone="info" label={`Co-maker ${index + 1}`} />
-                    <Box sx={{ flex: 1, minWidth: 0 }}>
-                      <Typography noWrap sx={{ fontSize: 13, fontWeight: 700, color: '#14172A' }}>
-                        {signatory.name || 'No name yet'}
-                      </Typography>
-                      <Typography noWrap sx={{ fontSize: 12.5, color: '#5A6273' }}>
-                        {[signatory.relationship, signatory.contactNumber, signatory.address].filter(Boolean).join(' · ') || '—'}
-                      </Typography>
-                    </Box>
-                    <Button
-                      size="small"
-                      disabled={!!signatoryEdit}
-                      onClick={() => setSignatoryEdit({ ...signatory })}
-                      startIcon={<Iconify icon="solar:pen-bold-duotone" width={15} />}
-                      sx={{ color: '#3448B0', '&:hover': { bgcolor: '#F5F6FA' } }}
-                    >
-                      Edit
-                    </Button>
-                    <Button
-                      size="small"
-                      disabled={!!signatoryEdit}
-                      onClick={() => edit({ signatories: form.signatories.filter((entry) => entry.id !== signatory.id) })}
-                      startIcon={<Iconify icon="solar:trash-bin-trash-bold-duotone" width={15} />}
-                      sx={{ color: '#5A6273', '&:hover': { bgcolor: '#F5F6FA' } }}
-                    >
-                      Remove
-                    </Button>
-                  </Stack>
-                )
-              )}
-              {signatoryEdit && !form.signatories.some((entry) => entry.id === signatoryEdit.id) && (
-                <ComakerForm value={signatoryEdit} onChange={(fields) => setSignatoryEdit({ ...signatoryEdit, ...fields })} onCancel={() => setSignatoryEdit(null)} onSave={saveSignatory} />
-              )}
-            </Stack>
-          </Box>
+            }
+          />
+          <PeopleList
+            title="Co-makers"
+            hint="The Call Report's co-makers — added or edited here, they are saved there too"
+            noun="Co-maker"
+            people={form.comakers}
+            editing={comakerEdit}
+            busy={busy}
+            onEdit={setComakerEdit}
+            onChange={(comakers) => edit({ comakers })}
+          />
         </Stack>
       </DialogContent>
 

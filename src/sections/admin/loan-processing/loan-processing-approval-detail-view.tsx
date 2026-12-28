@@ -35,6 +35,7 @@ import { AmortizationReportContent } from '../amortization-schedule/amortization
 import { longDate } from '../loan-availment/loan-availment-source';
 import { usePnDisclosureSource } from '../pn-disclosure/pn-disclosure-source';
 import { PromissoryNoteContent, DisclosureStatementContent } from '../pn-disclosure/pn-disclosure-reports';
+import { ReleaseRequestContent, RELEASE_REQUEST_TITLE } from '../release-request/release-request-report';
 import { LOAN_PROCESSING_DOC_LABEL, LOAN_PROCESSING_APPROVAL_COPY, type LoanProcessingDoc } from './loan-processing-approval';
 
 // ----------------------------------------------------------------------
@@ -49,7 +50,7 @@ import { LOAN_PROCESSING_DOC_LABEL, LOAN_PROCESSING_APPROVAL_COPY, type LoanProc
 const at = (iso: string | null) => (iso ? formatAdminDate(iso, { time: true }) : '—');
 
 export function LoanProcessingApprovalDetailView({ doc }: { doc: LoanProcessingDoc }) {
-  const { review, adminUser, checkLoanProcessing, approveLoanProcessing, returnLoanProcessing } = useAdmin();
+  const { review, adminUser, checkLoanProcessing, noteLoanProcessing, approveLoanProcessing, returnLoanProcessing } = useAdmin();
   const { signUpData } = useRegistration();
   const slip = useSlipSource();
   const amortization = useAmortizationSource();
@@ -72,7 +73,12 @@ export function LoanProcessingApprovalDetailView({ doc }: { doc: LoanProcessingD
 
   const status = LOAN_PROCESSING_APPROVAL_COPY[approval.status];
   const checking = approval.status === 'for-checking';
+  // The Noted step (2026-12-29, Request Release): Check → Note → Approve.
+  const noting = approval.status === 'for-noting';
   const approving = approval.status === 'for-approval';
+  const lastStep = approval.notedAt
+    ? `Noted ${at(approval.notedAt)}${approval.notedBy ? ` by ${approval.notedBy}` : ''}`
+    : `Checked ${at(approval.checkedAt)}${approval.checkedBy ? ` by ${approval.checkedBy}` : ''}`;
 
   const chips =
     doc === 'loanAvailment'
@@ -101,7 +107,7 @@ export function LoanProcessingApprovalDetailView({ doc }: { doc: LoanProcessingD
       ? { tone: 'success' as const, message: `Approved ${at(approval.approvedAt)}${approval.approvedBy ? ` by ${approval.approvedBy}` : ''}.` }
       : approval.status === 'returned'
         ? { tone: 'warning' as const, icon: 'solar:undo-left-round-bold-duotone', message: `Returned ${at(approval.returnedAt)}${approval.returnedBy ? ` by ${approval.returnedBy}` : ''}: ${approval.returnReason || 'no reason given'}.` }
-        : !checking && !approving
+        : !checking && !noting && !approving
           ? { tone: 'neutral' as const, message: `The ${label} hasn't been submitted yet.` }
           : undefined;
 
@@ -145,20 +151,25 @@ export function LoanProcessingApprovalDetailView({ doc }: { doc: LoanProcessingD
           </>
         ) : (
           <Box sx={adminCardSx}>
-            <AdminCardHeading title={label} subtitle={`Review the ${label} below before ${approving ? 'deciding' : 'checking it'}.`} />
-            {doc === 'loanAvailment' ? <ProcessingSlipReportContent /> : <AmortizationReportContent />}
+            <AdminCardHeading
+              title={doc === 'releaseRequest' ? RELEASE_REQUEST_TITLE : label}
+              subtitle={`Review the ${label} below before ${approving ? 'deciding' : noting ? 'noting it' : 'checking it'}.`}
+            />
+            {doc === 'loanAvailment' ? <ProcessingSlipReportContent /> : doc === 'releaseRequest' ? <ReleaseRequestContent /> : <AmortizationReportContent />}
           </Box>
         )}
 
         <AdminDecisionCard
-          title={checking ? 'Your Check' : 'Your Decision'}
+          title={checking ? 'Your Check' : noting ? 'Your Note' : 'Your Decision'}
           subtitle={
             approving
-              ? `Checked ${at(approval.checkedAt)}${approval.checkedBy ? ` by ${approval.checkedBy}` : ''}. Approve the ${label}, or return it to the officer with a reason.`
-              : checking
-                ? `Check the ${label}: mark it as checked to send it for approval, or return it to the officer with a reason.`
+              ? `${lastStep}. Approve the ${label}, or return it to the officer with a reason.`
+              : noting
+                ? `Checked ${at(approval.checkedAt)}${approval.checkedBy ? ` by ${approval.checkedBy}` : ''}. Mark the ${label} as noted to send it for approval, or return it to the officer with a reason.`
+                : checking
+                ? `Check the ${label}: mark it as checked to send it ${doc === 'releaseRequest' ? 'for noting' : 'for approval'}, or return it to the officer with a reason.`
                 : approval.status === 'approved'
-                  ? `Checked ${at(approval.checkedAt)}${approval.checkedBy ? ` by ${approval.checkedBy}` : ''}, then approved.`
+                  ? `${lastStep}, then approved.`
                   : approval.status === 'returned'
                     ? 'Returned to the officer — it comes back here once submitted again.'
                     : 'Nothing to decide yet.'
@@ -166,11 +177,13 @@ export function LoanProcessingApprovalDetailView({ doc }: { doc: LoanProcessingD
           primary={
             checking
               ? { label: 'Mark as Checked', tone: 'primary', icon: 'solar:checklist-minimalistic-bold-duotone', onClick: () => checkLoanProcessing(doc, me) }
-              : approving
-                ? { label: 'Approve', onClick: () => approveLoanProcessing(doc, me) }
-                : undefined
+              : noting
+                ? { label: 'Mark as Noted', tone: 'primary', icon: 'solar:check-read-bold-duotone', onClick: () => noteLoanProcessing(doc, me) }
+                : approving
+                  ? { label: 'Approve', onClick: () => approveLoanProcessing(doc, me) }
+                  : undefined
           }
-          secondary={checking || approving ? { label: 'Return', icon: 'solar:undo-left-round-bold-duotone', onClick: () => setReturnOpen(true) } : undefined}
+          secondary={checking || noting || approving ? { label: 'Return', icon: 'solar:undo-left-round-bold-duotone', onClick: () => setReturnOpen(true) } : undefined}
           resolved={resolved}
         />
       </Stack>

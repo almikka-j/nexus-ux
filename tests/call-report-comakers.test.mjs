@@ -10,9 +10,15 @@ function load() {
   const source = readFileSync(new URL('../src/sections/admin/call-report/call-report-comakers.ts', import.meta.url), 'utf8');
   const exports = {};
   let n = 0;
+  const crypto = { randomUUID: () => `id-${(n += 1)}` };
+  // The universal co-maker module (2026-12-28) it builds on.
+  const comaker = {};
+  const comakerSource = readFileSync(new URL('../src/sections/admin/comakers/comaker.ts', import.meta.url), 'utf8');
+  runInNewContext(ts.transpileModule(comakerSource, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports: comaker, crypto });
   runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, {
     exports,
-    crypto: { randomUUID: () => `id-${(n += 1)}` },
+    crypto,
+    require: () => comaker,
   });
   return exports;
 }
@@ -38,7 +44,9 @@ test('every named co-maker feeds CI, keeping the monthly income CI already has',
 
 test('older call reports with one co-maker become a one-entry list', () => {
   const { hydrateComakers } = load();
-  assert.deepEqual(plain(hydrateComakers({ comakerChanges: [{ id: 'x', completeName: 'A' }] })), [{ id: 'x', completeName: 'A' }]);
+  // Stored co-makers gain the universal fields (2026-12-28); a whole name goes into First Name.
+  const [stored] = plain(hydrateComakers({ comakerChanges: [{ id: 'x', completeName: 'A' }] }));
+  assert.deepEqual([stored.id, stored.completeName, stored.firstName, stored.monthlyIncome], ['x', 'A', 'A', '']);
   const legacy = plain(hydrateComakers({ comakerChange: { completeName: 'Ana Cruz', contactNumber: '0917' } }));
   assert.equal(legacy.length, 1);
   assert.deepEqual([legacy[0].completeName, legacy[0].contactNumber, typeof legacy[0].id], ['Ana Cruz', '0917', 'string']);
@@ -50,7 +58,7 @@ test('the Co-maker/Guarantee row lists every co-maker with Remove, plus Add Co-m
   const card = readFileSync(new URL('../src/sections/admin/call-report/application-validation-card.tsx', import.meta.url), 'utf8');
   assert.match(card, /callReport\.comakerChanges\.map\(\(comaker, index\) =>[\s\S]*<AdminEntryCard[\s\S]*label=\{`Co-maker \$\{index \+ 1\}`\}[\s\S]*onRemove=\{\(\) => removeCallReportComaker\(comaker\.id\)\}/);
   assert.match(card, /<AdminAddEntryButton label="Add Co-maker" onClick=\{addCallReportComaker\} \/>/);
-  assert.match(card, /updateCallReportComaker\(comaker\.id, \{ completeName: event\.target\.value \}\)/);
+  assert.match(card, /<ComakerFields value=\{comaker\} onChange=\{\(fields\) => updateCallReportComaker\(comaker\.id, fields\)\} \/>/);
   const report = readFileSync(new URL('../src/sections/admin/call-report/call-report-result-modal.tsx', import.meta.url), 'utf8');
   assert.match(report, /callReport\.comakerChanges[\s\S]*'CO-MAKERS\/GUARANTORS'/);
 });

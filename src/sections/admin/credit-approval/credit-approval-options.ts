@@ -30,6 +30,24 @@ export const LOAN_PRODUCT_OPTIONS = ['SME Loan', 'Housing Loan', 'Group Salary L
 // channels, until Credit Policy confirms the list.
 export const MODE_OF_PAYMENT_OPTIONS = ['Post Dated Check', 'Auto-Debit Arrangement', 'Over-the-Counter', 'Salary Deduction'];
 
+export const SALARY_DEDUCTION = 'Salary Deduction';
+
+// GSL Company (2026-12-28): the employer that deducts the amortization from salary — asked only for
+// Salary Deduction. The list as in the current system's dropdown; to confirm with Credit Ops.
+export const GSL_COMPANY_OPTIONS = [
+  'ANG-HORTALEZA CORPORATION',
+  'BARRIO FIESTA MANUFACTURING CORPORATION',
+  'EXECUTIVE OFFICE - AHC',
+  'EXECUTIVE OFFICE - PGC',
+  'EXECUTIVE OFFICE - PGFC',
+  'GV-TECH INNOVATIONS INC.',
+  'HBC',
+  'PRIME GLOBAL CORPORATION',
+  'PRIME GLOBAL FINANCE CORPORATION',
+  'PRIME GLOBAL FOOD EXPRESS CORPORATION',
+  'RBH, OPC',
+];
+
 // How each Credit Facility Summary particular is entered (like the Call
 // Report's loan package). Selects store the option label.
 export const FACILITY_FIELDS: Record<

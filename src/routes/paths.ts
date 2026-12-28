@@ -71,8 +71,6 @@ export const paths = {
     negativeList: '/admin/negative-list',
     // Legal Document Management — the legal template library, reached from the nav's "⋯" menu.
     legalDocuments: '/admin/legal-documents',
-    // Reports (2026-12-16, the nav's "⋯"): every report's template on one page, picked from a dropdown.
-    reports: '/admin/reports',
     appraisalAppraiser: '/admin/appraisal-appraiser',
     appraisalAppraiserBundle: (bundleId: string) => `/admin/appraisal-appraiser/${bundleId}`,
     // Read-only Appraisal Report view for one bundle — opened in a new tab
@@ -122,9 +120,12 @@ export const paths = {
     // PN & Disclosure (2026-12-16): the Promissory Note and the Disclosure Statement on one page.
     pnDisclosure: '/admin/pn-disclosure',
     pnDisclosureDetail: (id: string) => `/admin/pn-disclosure/${id}`,
+    // Request Release (2026-12-29): the Request for Loan Release.
+    releaseRequest: '/admin/request-release',
+    releaseRequestDetail: (id: string) => `/admin/request-release/${id}`,
     // `part` picks the financial report (financial-report kind only).
     reportApprovalsDetail: (
-      kind: 'call-report' | 'appraisal' | 'credit-scoring' | 'credit-approval' | 'financial-report' | 'presentation' | 'memorandum' | 'processing-slip' | 'amortization-schedule' | 'pn-disclosure',
+      kind: 'call-report' | 'appraisal' | 'credit-scoring' | 'credit-approval' | 'financial-report' | 'presentation' | 'memorandum' | 'processing-slip' | 'amortization-schedule' | 'pn-disclosure' | 'release-request',
       part?: string
     ) => `/admin/report-approvals/${kind}${part ? `?part=${part}` : ''}`,
     // A single unified queue of every approved CI Fee / Appraisal Fee

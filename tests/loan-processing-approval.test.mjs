@@ -12,8 +12,11 @@ const context = read('src/auth/admin-context.tsx');
 const cards = read('src/components/admin-ui/admin-cards.tsx');
 
 test('Loan Processing Check → Approve: For Checking → For Approval → Approved, or Returned', () => {
-  assert.match(approval, /'not-submitted' \| 'for-checking' \| 'for-approval' \| 'approved' \| 'returned'/);
-  assert.match(approval, /current\.status === 'for-checking' \? \{ \.\.\.current, status: 'for-approval'/);
+  // For Noting (2026-12-29) only for the documents with the Noted step (the Request Release).
+  assert.match(approval, /'not-submitted' \| 'for-checking' \| 'for-noting' \| 'for-approval' \| 'approved' \| 'returned'/);
+  assert.match(approval, /current\.status === 'for-checking' \? \{ \.\.\.current, status: withNoting \? 'for-noting' : 'for-approval'/);
+  assert.match(approval, /current\.status === 'for-noting' \? \{ \.\.\.current, status: 'for-approval'/);
+  assert.match(approval, /export const NOTED_DOCS: LoanProcessingDoc\[\] = \['releaseRequest'\]/);
   assert.match(approval, /current\.status === 'for-approval' \? \{ \.\.\.current, status: 'approved'/);
   // Return reopens the form: no longer submitted.
   assert.match(context, /approval, submittedAt: null, submittedBy: null/);

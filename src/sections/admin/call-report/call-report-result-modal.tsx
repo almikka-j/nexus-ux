@@ -52,6 +52,7 @@ import {
   CALL_REPORT_CONTROL_STATEMENT,
 } from './call-report-risk';
 import { AiVariance } from './call-report-ai-variance';
+import { ReportPreviewDialog } from '../report-preview-dialog';
 
 // ----------------------------------------------------------------------
 // Matches CreditCheckingResultContent's layout exactly (2026-10-24): every
@@ -505,28 +506,10 @@ export function CallReportResultContent({ hideHeader }: { hideHeader?: boolean }
 }
 
 export function CallReportResultModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { review } = useAdmin();
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
-      <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', p: 3, pb: 2 }}>
-        <Box>
-          <Typography sx={{ fontSize: 18, fontWeight: 700, color: '#14172A' }}>Call Report</Typography>
-        </Box>
-        <Stack direction="row" spacing={1}>
-          <Tooltip title="PDF export coming soon">
-            <span>
-              <IconButton disabled sx={{ border: '1px solid #E1E4ED', borderRadius: '10px', px: 1.5 }}>
-                <Iconify icon="solar:file-download-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
-              </IconButton>
-            </span>
-          </Tooltip>
-          <IconButton onClick={onClose} sx={{ border: '1px solid #E1E4ED', borderRadius: '10px' }}>
-            <Iconify icon="solar:close-circle-bold-duotone" width={18} sx={{ color: '#8891A6' }} />
-          </IconButton>
-        </Stack>
-      </Box>
-      <DialogContent sx={{ px: 3, pb: 3 }}>
-        <CallReportResultContent hideHeader />
-      </DialogContent>
-    </Dialog>
+    <ReportPreviewDialog open={open} onClose={onClose} title="Call Report" submittedAt={review.callReport.callReportSubmittedAt}>
+      <CallReportResultContent hideHeader />
+    </ReportPreviewDialog>
   );
 }

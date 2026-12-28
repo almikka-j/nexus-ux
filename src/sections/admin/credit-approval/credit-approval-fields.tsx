@@ -71,7 +71,7 @@ export function TextInput({
   return <AdminFieldRow label={label}>{field}</AdminFieldRow>;
 }
 
-export type FacilityFieldKind = 'select' | 'currency' | 'percent' | 'months' | 'text';
+export type FacilityFieldKind = 'select' | 'currency' | 'percent' | 'months' | 'text' | 'date';
 
 /** A Credit Facility Summary field, like the Call Report's loan package (label above):
  * ₱ / % / months adornments, or a select with a placeholder. */
@@ -81,12 +81,15 @@ export function FacilityField({
   value,
   options = [],
   onChange,
+  endAction,
 }: {
   label: string;
   kind: FacilityFieldKind;
   value: string;
   options?: string[];
   onChange: (value: string) => void;
+  /** A small icon button inside the text field's right end (e.g. Remove on a list entry). */
+  endAction?: React.ReactNode;
 }) {
   const common = {
     fullWidth: true,
@@ -103,7 +106,8 @@ export function FacilityField({
         <TextField {...common} select SelectProps={{ displayEmpty: true }}>
           <MenuItem value="" disabled>
             {/* Without a required mark (2026-12-11). */}
-            Select {label.replace(/\s*\*$/, '').toLowerCase()}
+            {/* Acronyms keep their capitals (2026-12-29): "Select GSL company". */}
+            Select {label.replace(/\s*\*$/, '').split(' ').map((word) => (/^[A-Z]{2,}$/.test(word) ? word : word.toLowerCase())).join(' ')}
           </MenuItem>
           {items.map((option) => (
             <MenuItem key={option} value={option} sx={{ fontSize: 13 }}>
@@ -114,6 +118,12 @@ export function FacilityField({
       </AdminLabeledField>
     );
   }
+  if (kind === 'date')
+    return (
+      <AdminLabeledField label={label}>
+        <TextField {...common} type="date" />
+      </AdminLabeledField>
+    );
   const adornment =
     kind === 'currency'
       ? { startAdornment: <InputAdornment position="start">₱</InputAdornment> }
@@ -121,7 +131,9 @@ export function FacilityField({
         ? { endAdornment: <InputAdornment position="end">%</InputAdornment> }
         : kind === 'months'
           ? { endAdornment: <InputAdornment position="end">months</InputAdornment> }
-          : undefined;
+          : endAction
+            ? { endAdornment: <InputAdornment position="end">{endAction}</InputAdornment> }
+            : undefined;
   return (
     <AdminLabeledField label={label}>
       <TextField {...common} InputProps={adornment} />

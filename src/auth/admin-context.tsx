@@ -21,6 +21,7 @@ import type { RequirementDocStatus } from 'src/sections/admin/requirement-checkl
 import { REQUIREMENT_DOC_META, APPRAISAL_DOC_META } from 'src/sections/admin/requirement-checklist-docs';
 import { buildSampleCreditScoring } from 'src/sections/admin/credit-scoring/sample-credit-scoring';
 import { createComaker, toCiComakers, hydrateComakers } from 'src/sections/admin/call-report/call-report-comakers';
+import type { Comaker } from 'src/sections/admin/comakers/comaker';
 import {
   createBlankBalanceSheet,
   migrateLegacyBalanceSheet,
@@ -92,7 +93,8 @@ import { isSettled, canRespond, memoReady, memoEndorsementStamp, memoAttendeesFr
 import { SAMPLE_NEGATIVE_LIST, type NegativeListProcess } from 'src/sections/admin/negative-list';
 import { sampleMemoFields, buildSampleMemoVotes, simulateMemorandumOutcome, fillReviewsApprovalSampleInPlace } from 'src/sections/admin/reviews-approval/sample-reviews-approval';
 import type { ClientResponse, MemorandumFields, CollateralAmendment, ReviewsApprovalDraft } from 'src/sections/admin/reviews-approval/reviews-approval-types';
-import { checkedApproval, approvedApproval, returnedApproval, submittedApproval, type LoanProcessingDoc } from 'src/sections/admin/loan-processing/loan-processing-approval';
+import { NOTED_DOCS, notedApproval, checkedApproval, approvedApproval, returnedApproval, submittedApproval, type LoanProcessingDoc } from 'src/sections/admin/loan-processing/loan-processing-approval';
+import { hydrateReleaseRequest, sampleReleaseRequest, createInitialReleaseRequest, type ReleaseRequestDraft } from 'src/sections/admin/release-request/release-request-state';
 import { hydrateAmortization, sampleAmortization, createInitialAmortization, type AmortizationDraft, type AmortizationDefaults } from 'src/sections/admin/amortization-schedule/amortization-state';
 import { hydratePnDisclosure, samplePnDisclosure, createInitialPnDisclosure, type PnDisclosureDraft } from 'src/sections/admin/pn-disclosure/pn-disclosure-state';
 import { hydrateLoanAvailment, sampleLoanAvailment, loanAvailmentMissing, createInitialLoanAvailment, type LoanAvailmentDraft } from 'src/sections/admin/loan-availment/loan-availment-state';
@@ -524,20 +526,12 @@ export type LoanTakeOutInfo = {
   status: string;
 };
 
-export type CallReportComakerChange = {
-  completeName: string;
-  completeAddress: string;
-  contactNumber: string;
-  relationshipToBorrower: string;
-  occupationEmployerName: string;
-  yearsInEmploymentBusiness: string;
-  primaryIdTypeAndNumber: string;
-  secondaryIdTypeAndNumber: string;
-  remarks: string;
-};
+// The universal co-maker (2026-12-28, src/sections/admin/comakers/comaker.ts) — the same fields on
+// every page.
+export type CallReportComakerChange = Omit<Comaker, 'id'>;
 
 // One co-maker / guarantor on the Call Report (Application Validation item 9).
-export type CallReportComaker = CallReportComakerChange & { id: string };
+export type CallReportComaker = Comaker;
 
 export type CiComakerEntry = {
   id: string;
@@ -2118,6 +2112,8 @@ export type ApplicationReview = {
   amortization: AmortizationDraft;
   // Loan Processing → PN & Disclosure (docs/260-loan-availment.md § PN & Disclosure, 2026-12-16).
   pnDisclosure: PnDisclosureDraft;
+  /** Request Release (2026-12-29) — the Request for Loan Release; Check → Note → Approve. */
+  releaseRequest: ReleaseRequestDraft;
   // Per-report approvals for Financial Statement / Financial Highlights /
   // Cash Flow Statement (Request → Report Approvals) — see
   // src/sections/admin/financial-report-approvals.ts.
@@ -2192,6 +2188,8 @@ type AdminContextValue = AdminState & {
   addCallReportComaker: () => void;
   updateCallReportComaker: (id: string, data: Partial<CallReportComakerChange>) => void;
   removeCallReportComaker: (id: string) => void;
+  /** Replace the whole co-maker list — PN & Disclosure's Edit Promissory Note saves into it (2026-12-28). */
+  setCallReportComakerList: (list: CallReportComaker[]) => void;
   setRequirementChecklist: (data: Partial<RequirementChecklist>) => void;
   addAppraisalGroup: (tctNumber: string, collateralType?: AppraisalCollateralType) => void;
   removeAppraisalGroup: (groupId: string) => void;
@@ -2365,10 +2363,18 @@ type AdminContextValue = AdminState & {
    * so no figure on the page is blank. */
   fillPnDisclosureSample: (amortizationDefaults: AmortizationDefaults, officer: string | null) => void;
   clearPnDisclosureSample: () => void;
+  /** Request Release (2026-12-29): the officer's inputs; the first edit stamps Processed By. */
+  setReleaseRequest: (fields: Partial<ReleaseRequestDraft>, by: string | null) => void;
+  submitReleaseRequest: (by: string | null) => void;
+  /** Fill with Sample Data — also fills the Amortization Schedule when the officer hasn't started one. */
+  fillReleaseRequestSample: (amortizationDefaults: AmortizationDefaults, officer: string | null) => void;
+  clearReleaseRequestSample: () => void;
   /** Loan Processing's Check → Approve (2026-12-14, Report Approvals): the checker marks the submitted
    * Processing Slip / Amortization Schedule as Checked → For Approval; the approver Approves. Either can
    * Return it with a reason — the form reopens for the officer. */
   checkLoanProcessing: (doc: LoanProcessingDoc, by: string) => void;
+  /** The Noted step (2026-12-29, Request Release): For Noting → For Approval. */
+  noteLoanProcessing: (doc: LoanProcessingDoc, by: string) => void;
   approveLoanProcessing: (doc: LoanProcessingDoc, by: string) => void;
   returnLoanProcessing: (doc: LoanProcessingDoc, by: string, reason: string) => void;
   /** Endorse — the Presentation's voters vote on the memo (Report Approvals → Memorandum Approval). */
@@ -3836,6 +3842,7 @@ export function createInitialReview(): ApplicationReview {
     loanAvailment: createInitialLoanAvailment(),
     amortization: createInitialAmortization(),
     pnDisclosure: createInitialPnDisclosure(),
+    releaseRequest: createInitialReleaseRequest(),
     financialReportApprovals: createInitialFinancialReportApprovals(),
     stepTimestamps: {},
     stepCompletedAt: {},
@@ -4141,6 +4148,7 @@ function readStoredState(): AdminState {
         loanAvailment: hydrateLoanAvailment((storedReview as { loanAvailment?: Partial<LoanAvailmentDraft> }).loanAvailment),
         amortization: hydrateAmortization((storedReview as { amortization?: Partial<AmortizationDraft> }).amortization),
         pnDisclosure: hydratePnDisclosure((storedReview as { pnDisclosure?: Partial<PnDisclosureDraft> }).pnDisclosure),
+        releaseRequest: hydrateReleaseRequest((storedReview as { releaseRequest?: Partial<ReleaseRequestDraft> }).releaseRequest),
         financialReportApprovals: hydrateFinancialReportApprovals(
           (storedReview as { financialReportApprovals?: unknown }).financialReportApprovals
         ),
@@ -4423,6 +4431,7 @@ export function AdminProvider({ children, preview = false }: { children: React.R
       updateCallReportComaker: (id, data) =>
         setCallReportComakers((list) => list.map((comaker) => (comaker.id === id ? { ...comaker, ...data } : comaker))),
       removeCallReportComaker: (id) => setCallReportComakers((list) => list.filter((comaker) => comaker.id !== id)),
+      setCallReportComakerList: (list) => setCallReportComakers(() => list),
       setRequirementChecklist: (data) =>
         setState((prev) => ({
           ...prev,
@@ -5346,10 +5355,38 @@ export function AdminProvider({ children, preview = false }: { children: React.R
         }),
       clearPnDisclosureSample: () =>
         setState((prev) => (prev.review.pnDisclosure.sampleData ? { ...prev, review: { ...prev.review, pnDisclosure: createInitialPnDisclosure() } } : prev)),
+      setReleaseRequest: (fields, by) =>
+        setState((prev) => {
+          const current = prev.review.releaseRequest;
+          if (current.submittedAt) return prev;
+          const releaseRequest = { ...current, ...fields, startedAt: current.startedAt ?? new Date().toISOString(), preparedBy: current.preparedBy ?? by };
+          return { ...prev, review: { ...prev.review, releaseRequest } };
+        }),
+      submitReleaseRequest: (by) =>
+        setState((prev) => {
+          const current = prev.review.releaseRequest;
+          if (current.submittedAt) return prev;
+          return { ...prev, review: { ...prev.review, releaseRequest: { ...current, submittedAt: new Date().toISOString(), submittedBy: by, approval: submittedApproval() } } };
+        }),
+      fillReleaseRequestSample: (amortizationDefaults, officer) =>
+        setState((prev) => {
+          if (prev.review.releaseRequest.submittedAt) return prev;
+          let { amortization } = prev.review;
+          // The figures come from the schedule: a sample one when the officer hasn't started it.
+          if (!amortization.startedAt && !amortization.submittedAt) amortization = sampleAmortization(amortization, amortizationDefaults, officer);
+          return { ...prev, review: { ...prev.review, amortization, releaseRequest: sampleReleaseRequest(prev.review.releaseRequest, officer) } };
+        }),
+      clearReleaseRequestSample: () =>
+        setState((prev) => (prev.review.releaseRequest.sampleData ? { ...prev, review: { ...prev.review, releaseRequest: createInitialReleaseRequest() } } : prev)),
       checkLoanProcessing: (doc, by) =>
         setState((prev) => {
           const current = prev.review[doc];
-          return { ...prev, review: { ...prev.review, [doc]: { ...current, approval: checkedApproval(current.approval, by) } } };
+          return { ...prev, review: { ...prev.review, [doc]: { ...current, approval: checkedApproval(current.approval, by, NOTED_DOCS.includes(doc)) } } };
+        }),
+      noteLoanProcessing: (doc, by) =>
+        setState((prev) => {
+          const current = prev.review[doc];
+          return { ...prev, review: { ...prev.review, [doc]: { ...current, approval: notedApproval(current.approval, by) } } };
         }),
       approveLoanProcessing: (doc, by) =>
         setState((prev) => {

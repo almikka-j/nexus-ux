@@ -73,7 +73,8 @@ test('Loan Availment: the report preview card + the Submit decision card, like t
   assert.match(view, /<AdminDecisionCard\s+title="Submit Processing Slip"/);
   assert.match(view, /<ProcessingSlipReportModal/);
   assert.doesNotMatch(paths, /loanAvailmentReport/);
-  assert.match(report, /PDF export coming soon/);
+  assert.match(report, /<ReportPreviewDialog open=\{open\} onClose=\{onClose\} title="Processing Slip"/);
+  assert.doesNotMatch(report, /PDF export coming soon/);
   assert.match(report, /<AdminNumberedSectionHeader index="I" title="Account" \/>/);
   assert.match(report, /<AdminNumberedSectionHeader index="II" title="Computation" \/>/);
   assert.match(report, /<AdminReportSignOff/);

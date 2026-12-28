@@ -24,7 +24,7 @@ test('Amortization Schedule: Release Date (not Value Date) a field; Sub-facility
   assert.ok(!/Value Date/.test(view));
   assert.ok(!view.includes('label="Sub-facility *"'));
   assert.ok(!view.includes('label="Loan Cycle *"'));
-  assert.match(view, /\['Sub-facility', inputs\.subFacility \|\| '—'\], \['Loan Cycle', inputs\.loanCycle \|\| '—'\]/);
+  assert.match(view, /\{ label: 'Sub-facility', value: inputs\.subFacility \|\| '—' \},\s*\{ label: 'Loan Cycle', value: inputs\.loanCycle \|\| '—' \}/);
   assert.match(source, /submittedSnapshot\?\.source\.subLoanFacility/);
   for (const label of ['Service Charge Rate', 'Opportunity Loss Rate', 'Principal Penalty Rate', 'Amortization Penalty Rate', 'Pastdue Interest Rate', 'Pastdue Penalty Rate']) {
     assert.ok(state.includes(`label: '${label}'`), label);
@@ -50,7 +50,9 @@ test('Amortization Schedule: insurance MRI / CLI / Mortgage with a description; 
   // No co-maker fields on show (2026-12-15): one line of values each; fields open only to add or edit.
   assert.ok(!view.includes('AdminEntryCard'));
   assert.match(view, /setComakerEdit\(createAmortizationComaker\(\)\)/);
-  assert.match(view, /<AdminInlineEdit saveLabel="Save Co-maker"/);
+  // The one Co-maker form (2026-12-28).
+  assert.match(view, /import \{ ComakerForm \} from '\.\.\/comakers\/comaker-form';/);
+  assert.match(read('src/sections/admin/comakers/comaker-form.tsx'), /saveLabel = 'Save Co-maker'/);
   assert.match(source, /review\.callReport\.comakerChanges/);
   assert.match(report, /AdminNumberedSectionHeader index="V" title="Co-makers"/);
 });

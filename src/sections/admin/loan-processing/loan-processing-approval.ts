@@ -8,15 +8,23 @@ import type { SemanticTone } from 'src/components/admin-ui';
 //
 // Who checks / approves is to confirm with Credit Ops / Finance; in the demo it is whoever is signed in
 // (one login, so checker ≠ preparer and approver ≠ checker are not enforced).
+//
+// Noted step (2026-12-29): the Request Release adds For Noting between checking and approval —
+// Check → Note → Approve, matching its four sign-offs (Processed, Checked, Noted, Approved By).
 
-export type LoanProcessingDoc = 'loanAvailment' | 'amortization' | 'pnDisclosure';
+export type LoanProcessingDoc = 'loanAvailment' | 'amortization' | 'pnDisclosure' | 'releaseRequest';
 
-export type LoanProcessingApprovalStatus = 'not-submitted' | 'for-checking' | 'for-approval' | 'approved' | 'returned';
+/** The documents with the Noted step. */
+export const NOTED_DOCS: LoanProcessingDoc[] = ['releaseRequest'];
+
+export type LoanProcessingApprovalStatus = 'not-submitted' | 'for-checking' | 'for-noting' | 'for-approval' | 'approved' | 'returned';
 
 export type LoanProcessingApproval = {
   status: LoanProcessingApprovalStatus;
   checkedAt: string | null;
   checkedBy: string | null;
+  notedAt: string | null;
+  notedBy: string | null;
   approvedAt: string | null;
   approvedBy: string | null;
   /** The last Return — shown to the officer until they Submit again. */
@@ -24,16 +32,18 @@ export type LoanProcessingApproval = {
   returnedBy: string | null;
   returnReason: string | null;
   /** At which step it was returned. */
-  returnedAtStep: 'checking' | 'approval' | null;
+  returnedAtStep: 'checking' | 'noting' | 'approval' | null;
 };
 
-const STATUSES: LoanProcessingApprovalStatus[] = ['not-submitted', 'for-checking', 'for-approval', 'approved', 'returned'];
+const STATUSES: LoanProcessingApprovalStatus[] = ['not-submitted', 'for-checking', 'for-noting', 'for-approval', 'approved', 'returned'];
 
 export function createInitialApproval(): LoanProcessingApproval {
   return {
     status: 'not-submitted',
     checkedAt: null,
     checkedBy: null,
+    notedAt: null,
+    notedBy: null,
     approvedAt: null,
     approvedBy: null,
     returnedAt: null,
@@ -54,27 +64,32 @@ export function hydrateApproval(value: Partial<LoanProcessingApproval> | null | 
 /** Submit (or Submit again after a Return): For Checking; the earlier check / approval / return clear. */
 export const submittedApproval = (): LoanProcessingApproval => ({ ...createInitialApproval(), status: 'for-checking' });
 
-export const checkedApproval = (current: LoanProcessingApproval, by: string): LoanProcessingApproval =>
-  current.status === 'for-checking' ? { ...current, status: 'for-approval', checkedAt: new Date().toISOString(), checkedBy: by } : current;
+/** Checked → For Approval, or For Noting for a document with the Noted step. */
+export const checkedApproval = (current: LoanProcessingApproval, by: string, withNoting = false): LoanProcessingApproval =>
+  current.status === 'for-checking' ? { ...current, status: withNoting ? 'for-noting' : 'for-approval', checkedAt: new Date().toISOString(), checkedBy: by } : current;
+
+export const notedApproval = (current: LoanProcessingApproval, by: string): LoanProcessingApproval =>
+  current.status === 'for-noting' ? { ...current, status: 'for-approval', notedAt: new Date().toISOString(), notedBy: by } : current;
 
 export const approvedApproval = (current: LoanProcessingApproval, by: string): LoanProcessingApproval =>
   current.status === 'for-approval' ? { ...current, status: 'approved', approvedAt: new Date().toISOString(), approvedBy: by } : current;
 
 export const returnedApproval = (current: LoanProcessingApproval, by: string, reason: string): LoanProcessingApproval =>
-  current.status === 'for-checking' || current.status === 'for-approval'
+  current.status === 'for-checking' || current.status === 'for-noting' || current.status === 'for-approval'
     ? {
         ...createInitialApproval(),
         status: 'returned',
         returnedAt: new Date().toISOString(),
         returnedBy: by,
         returnReason: reason,
-        returnedAtStep: current.status === 'for-checking' ? 'checking' : 'approval',
+        returnedAtStep: current.status === 'for-checking' ? 'checking' : current.status === 'for-noting' ? 'noting' : 'approval',
       }
     : current;
 
 export const LOAN_PROCESSING_APPROVAL_COPY: Record<LoanProcessingApprovalStatus, { label: string; tone: SemanticTone }> = {
   'not-submitted': { label: 'Not Submitted', tone: 'neutral' },
   'for-checking': { label: 'For Checking', tone: 'warning' },
+  'for-noting': { label: 'For Noting', tone: 'warning' },
   'for-approval': { label: 'For Approval', tone: 'warning' },
   approved: { label: 'Approved', tone: 'success' },
   returned: { label: 'Returned', tone: 'error' },
@@ -85,4 +100,5 @@ export const LOAN_PROCESSING_DOC_LABEL: Record<LoanProcessingDoc, string> = {
   amortization: 'Amortization Schedule',
   // One approval for both documents (2026-12-16).
   pnDisclosure: 'PN & Disclosure',
+  releaseRequest: 'Request Release',
 };
